@@ -3,7 +3,7 @@
   "displayName": "SAML 2.0 SSO",
   "category": "auth",
   "description": "SAML 2.0 Single Sign-On with external Identity Providers (Okta, Azure AD, Google Workspace)",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "zveltioMinVersion": "3.0.0-beta.113",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-auth-saml",
@@ -68,7 +68,7 @@
     "bundlePeers": true
   },
   "integrity": {
-    "engineSha256": "119ded6f072e6baa1e19176b9efb9f875fa72f82502b2787cd07a5e4de62f89a",
+    "engineSha256": "2fd3a05029dbfa8f785a4a33b60779bacaf7cbc0a29cf37cfd1a586d8352e2cc",
     "sourceSha256": "dbece124214d52be7ffd6d103ac15b9c250581345233c27996ebd95d07647ac0",
     "schemaSha256": "6d9602b1cf2028153f6ae46bacd66d401ab53e7e52c975c61d9090f840c7611e"
   },

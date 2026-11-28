@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.4 (2026-11-28)
+
+- build: rebuilt with the lockfile's dependencies (the previous bundle inlined hono 4.13.8 / kysely 0.29.7 from a stale install). No source change
+
 ## 4.0.3 (2026-11-28)
 
 - test: sign-in audit rows are matched on the engine's keyed hash of the subject and the typed identifier when the engine keeps one (engine extension-api v2 entry 11), on the clear value otherwise. No runtime change
