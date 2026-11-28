@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-11-28)
+
+- test: sign-in audit rows are matched on the engine's keyed hash of the subject and the typed identifier when the engine keeps one (engine extension-api v2 entry 11), on the clear value otherwise. No runtime change
+
 ## 3.0.1 (2026-11-21)
 
 - test: seed the stored secret with the engine's `maybeEncrypt`, which every engine version exports; `encryptField` now takes the row it is bound to (ADR 0059). No runtime change

@@ -219,15 +219,26 @@ d('auth/ldap — a directory sign-in is a session the engine accepts', () => {
 
   /** The engine's sign-in audit rows naming `who` (the DN or the typed user name). */
   const audited = (type: string, who: string) =>
-    e.harness.asEveryTenant(e.db, async (trx: any) =>
-      (
-        await e.sql`SELECT user_id, metadata->>'provider' AS provider, metadata->>'actor' AS actor,
-                           metadata->>'reason' AS reason
+    e.harness.asEveryTenant(e.db, async (trx: any) => {
+      // The trail keeps a keyed hash of the subject and the typed identifier, in
+      // the row's tenant (engine v2 entry 11); an engine before it kept them in clear.
+      const { idpIdentifierHash: hash } = await import(join(ENGINE, 'lib/extensions/sign-in.js'));
+      const rows = (
+        await e.sql`SELECT user_id, tenant_id, metadata->>'provider' AS provider, metadata->>'actor' AS actor,
+                           metadata->>'reason' AS reason, metadata->>'subject' AS subject,
+                           metadata->>'identifier' AS identifier, metadata->>'subject_hash' AS subject_hash,
+                           metadata->>'identifier_hash' AS identifier_hash
                       FROM zv_audit_log
-                     WHERE event_type = ${type}
-                       AND (metadata->>'subject' = ${who} OR metadata->>'identifier' = ${who})`.execute(trx)
-      ).rows,
-    );
+                     WHERE event_type = ${type}`.execute(trx)
+      ).rows as Record<string, string | null>[];
+      return rows
+        .filter((r) =>
+          typeof hash === 'function'
+            ? [r.subject_hash, r.identifier_hash].includes(hash(who, r.tenant_id))
+            : r.subject === who || r.identifier === who,
+        )
+        .map(({ user_id, provider, actor, reason }) => ({ user_id, provider, actor, reason }));
+    });
 
   it('a sign-in and a refused one each leave the engine audit entry, the provider as actor', async () => {
     const res = await login(alice);

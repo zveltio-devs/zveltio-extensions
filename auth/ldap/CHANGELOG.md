@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.3 (2026-11-28)
+
+- test: sign-in audit rows are matched on the engine's keyed hash of the subject and the typed identifier when the engine keeps one (engine extension-api v2 entry 11), on the clear value otherwise. No runtime change
+
 ## 4.0.2 (2026-11-22)
 
 - test: the bind password stays readable through a field-key rotation, and `zveltio rotate-keys` reseals it under the new key (ADR 0059 step 3). No runtime change
