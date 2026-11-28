@@ -18715,8 +18715,8 @@ var require_sax2 = __commonJS(function(exports) {
       }
       return Stream.prototype.on.call(me, ev, handler);
     };
-    var CDATA = "[CDATA[";
-    var DOCTYPE = "DOCTYPE";
+    var CDATAre = /^\[CDATA\[$/i;
+    var DOCTYPEre = /^DOCTYPE$/i;
     var XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
     var XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
     var rootNS = { xml: XML_NAMESPACE, xmlns: XMLNS_NAMESPACE };
@@ -18779,14 +18779,14 @@ var require_sax2 = __commonJS(function(exports) {
       SCRIPT: S++,
       SCRIPT_ENDING: S++
     };
-    sax.XML_ENTITIES = {
+    sax.XML_ENTITIES = Object.assign(Object.create(null), {
       amp: "&",
       gt: ">",
       lt: "<",
       quot: '"',
       apos: "'"
-    };
-    sax.ENTITIES = {
+    });
+    sax.ENTITIES = Object.assign(Object.create(null), {
       amp: "&",
       gt: ">",
       lt: "<",
@@ -19040,7 +19040,7 @@ var require_sax2 = __commonJS(function(exports) {
       clubs: 9827,
       hearts: 9829,
       diams: 9830
-    };
+    });
     Object.keys(sax.ENTITIES).forEach(function(key) {
       var e = sax.ENTITIES[key];
       var s = typeof e === "number" ? String.fromCharCode(e) : e;
@@ -19340,11 +19340,14 @@ Char: ` + parser.c;
         }
       }
       entity = entity.replace(/^0+/, "");
-      if (isNaN(num) || numStr.toLowerCase() !== entity || num < 0 || num > 1114111) {
+      if (isNaN(num) || numStr.toLowerCase() !== entity || num < 0 || num > 1114111 || !isXmlChar(num)) {
         strictFail(parser, "Invalid character entity");
         return "&" + parser.entity + ";";
       }
       return String.fromCodePoint(num);
+    }
+    function isXmlChar(num) {
+      return num === 9 || num === 10 || num === 13 || num >= 32 && num <= 55295 || num >= 57344 && num <= 65533 || num >= 65536 && num <= 1114111;
     }
     function beginWhiteSpace(parser, c) {
       if (c === "<") {
@@ -19487,12 +19490,12 @@ Char: ` + parser.c;
               parser.state = S.DOCTYPE_DTD;
               parser.doctype += "<!" + parser.sgmlDecl + c;
               parser.sgmlDecl = "";
-            } else if ((parser.sgmlDecl + c).toUpperCase() === CDATA) {
+            } else if (CDATAre.test(parser.sgmlDecl + c)) {
               emitNode(parser, "onopencdata");
               parser.state = S.CDATA;
               parser.sgmlDecl = "";
               parser.cdata = "";
-            } else if ((parser.sgmlDecl + c).toUpperCase() === DOCTYPE) {
+            } else if (DOCTYPEre.test(parser.sgmlDecl + c)) {
               parser.state = S.DOCTYPE;
               if (parser.doctype || parser.sawRoot) {
                 strictFail(parser, "Inappropriately located doctype declaration");
@@ -33676,4 +33679,4 @@ var engine_default = extension;
 export {
   engine_default as default
 };
-// @zveltio-bundled kysely@0.29.7
+// @zveltio-bundled kysely@0.29.9
