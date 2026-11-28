@@ -128,7 +128,6 @@ const ENGINE_SRC = join(REPO, '..', 'zveltio', 'packages', 'engine', 'src');
 const ENGINE_LIB = join(ENGINE_SRC, 'lib', 'extensions');
 const restrictP = import(join(ENGINE_LIB, 'extension-context.js'));
 const capsP = import(join(ENGINE_LIB, 'capabilities.js'));
-const broadcastP = import(join(ENGINE_LIB, 'broadcast.js'));
 const registerP = import(join(ENGINE_LIB, 'register.js'));
 const internalsP = import(join(ENGINE_LIB, 'internals.js'));
 const actionsP = import(join(ENGINE_LIB, 'actions.js'));
@@ -702,7 +701,6 @@ async function makeCtx(
     },
     onHealthCheck() {},
     // The engine's own: messages go on its bus and reach this process's handlers too.
-    broadcast: ((await broadcastP) as any).extensionBroadcast(extName),
     entityAccess: { register() {} },
     queryAlter: { register() {} },
     fieldTypeRegistry: { register() {}, get: () => undefined, getAll: () => [], list: () => [] },
