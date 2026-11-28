@@ -18715,8 +18715,8 @@ var require_sax2 = __commonJS(function(exports) {
       }
       return Stream.prototype.on.call(me, ev, handler);
     };
-    var CDATAre = /^\[CDATA\[$/i;
-    var DOCTYPEre = /^DOCTYPE$/i;
+    var CDATA = "[CDATA[";
+    var DOCTYPE = "DOCTYPE";
     var XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
     var XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
     var rootNS = { xml: XML_NAMESPACE, xmlns: XMLNS_NAMESPACE };
@@ -18779,14 +18779,14 @@ var require_sax2 = __commonJS(function(exports) {
       SCRIPT: S++,
       SCRIPT_ENDING: S++
     };
-    sax.XML_ENTITIES = Object.assign(Object.create(null), {
+    sax.XML_ENTITIES = {
       amp: "&",
       gt: ">",
       lt: "<",
       quot: '"',
       apos: "'"
-    });
-    sax.ENTITIES = Object.assign(Object.create(null), {
+    };
+    sax.ENTITIES = {
       amp: "&",
       gt: ">",
       lt: "<",
@@ -19040,7 +19040,7 @@ var require_sax2 = __commonJS(function(exports) {
       clubs: 9827,
       hearts: 9829,
       diams: 9830
-    });
+    };
     Object.keys(sax.ENTITIES).forEach(function(key) {
       var e = sax.ENTITIES[key];
       var s = typeof e === "number" ? String.fromCharCode(e) : e;
@@ -19340,14 +19340,11 @@ Char: ` + parser.c;
         }
       }
       entity = entity.replace(/^0+/, "");
-      if (isNaN(num) || numStr.toLowerCase() !== entity || num < 0 || num > 1114111 || !isXmlChar(num)) {
+      if (isNaN(num) || numStr.toLowerCase() !== entity || num < 0 || num > 1114111) {
         strictFail(parser, "Invalid character entity");
         return "&" + parser.entity + ";";
       }
       return String.fromCodePoint(num);
-    }
-    function isXmlChar(num) {
-      return num === 9 || num === 10 || num === 13 || num >= 32 && num <= 55295 || num >= 57344 && num <= 65533 || num >= 65536 && num <= 1114111;
     }
     function beginWhiteSpace(parser, c) {
       if (c === "<") {
@@ -19490,12 +19487,12 @@ Char: ` + parser.c;
               parser.state = S.DOCTYPE_DTD;
               parser.doctype += "<!" + parser.sgmlDecl + c;
               parser.sgmlDecl = "";
-            } else if (CDATAre.test(parser.sgmlDecl + c)) {
+            } else if ((parser.sgmlDecl + c).toUpperCase() === CDATA) {
               emitNode(parser, "onopencdata");
               parser.state = S.CDATA;
               parser.sgmlDecl = "";
               parser.cdata = "";
-            } else if (DOCTYPEre.test(parser.sgmlDecl + c)) {
+            } else if ((parser.sgmlDecl + c).toUpperCase() === DOCTYPE) {
               parser.state = S.DOCTYPE;
               if (parser.doctype || parser.sawRoot) {
                 strictFail(parser, "Inappropriately located doctype declaration");
@@ -33415,7 +33412,7 @@ class AliasedRawBuilderImpl {
   }
 }
 // /zveltio-extension/node_modules/kysely/dist/raw-builder/sql.js
-var sql = Object.assign((sqlFragments, ...parameters) => {
+var sql2 = Object.assign((sqlFragments, ...parameters) => {
   return createRawBuilder({
     queryId: createQueryId(),
     rawNode: RawNode.create(sqlFragments, parameters?.map(parseParameter) ?? [])
@@ -33460,7 +33457,7 @@ var sql = Object.assign((sqlFragments, ...parameters) => {
       rawNode: RawNode.createWithSql(sql)
     });
   },
-  join(array, separator = sql`, `) {
+  join(array, separator = sql2`, `) {
     const nodes = new Array(Math.max(2 * array.length - 1, 0));
     const sep = separator.toOperationNode();
     for (let i = 0;i < array.length; ++i) {
@@ -33618,7 +33615,7 @@ var callback2 = async (request, { host }) => {
   }
   const { db, internals } = context();
   const replayed = await internals.asSystem(["saml_spent_assertions"], () => db.transaction().execute(async (trx) => {
-    const claimed = await sql`
+    const claimed = await sql2`
         INSERT INTO zvd_saml_spent_assertions (assertion_id, expires_at)
         VALUES (${assertionId}, NOW() + INTERVAL '24 hours')
         ON CONFLICT (tenant_id, assertion_id) DO NOTHING
@@ -33626,7 +33623,7 @@ var callback2 = async (request, { host }) => {
       `.execute(trx);
     if (claimed.rows.length === 0)
       return true;
-    await sql`DELETE FROM zvd_saml_spent_assertions WHERE expires_at < NOW()`.execute(trx);
+    await sql2`DELETE FROM zvd_saml_spent_assertions WHERE expires_at < NOW()`.execute(trx);
     return false;
   }));
   if (replayed) {
@@ -33679,4 +33676,4 @@ var engine_default = extension;
 export {
   engine_default as default
 };
-// @zveltio-bundled kysely@0.29.9
+// @zveltio-bundled kysely@0.29.7
