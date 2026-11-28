@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0 (2026-11-28)
+
+- fix: the Twilio callback no longer needs the engine to load this extension inline. It kept `ctx.internals.asSystem` from `register()` to read the auth token, which the engine refuses an isolated extension (`register() used ctx.internals`). It now reads `sms_settings` with `host.own.list` (the extension as itself, read only, audited; ADR 0062 no-caller ingress) and queues `deliveryStatus`, which runs in the Deno runner like `deliver`. `register()` is empty. Same URL, signature check (HMAC-SHA1, constant-time compare) and answers; the token never reaches a response
+- requires engine 3.0.0-beta.134
+
 ## 2.3.0 (2026-11-28)
 
 - feat: the list filter by status again: quick filters above the rows (`facets`, DR-45), one button per status

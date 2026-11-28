@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -213,10 +216,6 @@ function sameText(a, b) {
     d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-var asSystem;
-function keepInternals(ctx) {
-  asSystem = ctx.internals.asSystem;
-}
 var twilioStatus = async (request, { host }) => {
   const signature = request.headers.get("x-twilio-signature") ?? "";
   if (!signature)
@@ -230,27 +229,24 @@ var twilioStatus = async (request, { host }) => {
       params.push([k, v]);
   });
   const field = (k) => params.find(([n]) => n === k)?.[1];
-  const { enqueue } = host;
-  if (!asSystem || !enqueue)
+  const { enqueue, own } = host;
+  if (!own || !enqueue)
     throw new Error("sms: the Twilio callback needs data:system");
-  const out = await asSystem([SETTINGS], async () => {
-    const { records } = await host.collections.list(SETTINGS, { limit: 1, count: "none" });
-    const s = records[0];
-    if (!s?.twilio_auth_token)
-      return { status: 403, body: { error: "Invalid signature" } };
-    const url = s.twilio_webhook_url ? String(s.twilio_webhook_url) : request.url;
-    const expected = await twilioSignature(String(s.twilio_auth_token), url, params);
-    if (!sameText(expected, signature))
-      return { status: 403, body: { error: "Invalid signature" } };
-    const sid = field("MessageSid");
-    const status = field("MessageStatus");
-    if (!sid || !status)
-      return { status: 400, body: { error: "Missing MessageSid or MessageStatus" } };
-    const error = field("ErrorCode");
-    await enqueue("deliveryStatus", { sid, status, ...error ? { error } : {} });
-    return { status: 200, body: { received: true } };
-  }, { reason: "twilio status callback" });
-  return answer2(out.body, out.status);
+  const { records } = await own.list(SETTINGS, { limit: 1, count: "none" });
+  const s = records[0];
+  if (!s?.twilio_auth_token)
+    return answer2({ error: "Invalid signature" }, 403);
+  const url = s.twilio_webhook_url ? String(s.twilio_webhook_url) : request.url;
+  const expected = await twilioSignature(String(s.twilio_auth_token), url, params);
+  if (!sameText(expected, signature))
+    return answer2({ error: "Invalid signature" }, 403);
+  const sid = field("MessageSid");
+  const status = field("MessageStatus");
+  if (!sid || !status)
+    return answer2({ error: "Missing MessageSid or MessageStatus" }, 400);
+  const error = field("ErrorCode");
+  await enqueue("deliveryStatus", { sid, status, ...error ? { error } : {} });
+  return answer2({ received: true }, 200);
 };
 
 // engine/index.ts
@@ -259,11 +255,9 @@ var extension = {
   category: "sms",
   mountStrategy: "subapp",
   actions: smsActions,
-  jobs: { deliveryStatus: jobs_default.deliveryStatus },
   routes: { twilioStatus },
-  async register(_app, ctx) {
-    keepInternals(ctx);
-  }
+  jobs: { deliveryStatus: jobs_default.deliveryStatus },
+  async register() {}
 };
 var engine_default = extension;
 export {

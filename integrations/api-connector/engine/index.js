@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -255,46 +258,39 @@ var jobs_default = { call, receive };
 // engine/routes.ts
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var answer = (body, status) => Response.json(body, { status });
-var asSystem;
-function keepInternals(ctx) {
-  asSystem = ctx.internals.asSystem;
-}
 var receiveWebhook = async (request, { host }) => {
   const id = new URL(request.url).searchParams.get("id") ?? "";
   const sig = request.headers.get("x-hub-signature-256") ?? request.headers.get("x-webhook-signature");
   if (!sig)
     return answer({ error: "Missing signature" }, 401);
   const raw = await request.text();
-  const { enqueue } = host;
-  if (!asSystem || !enqueue)
+  const { enqueue, own } = host;
+  if (!own || !enqueue)
     throw new Error("api-connector: the webhook receiver needs data:system");
-  const out = await asSystem([WEBHOOKS], async () => {
-    const refused = { status: 401, body: { error: "Invalid signature" } };
-    const w = UUID.test(id) ? await host.collections.read(WEBHOOKS, id) : null;
-    if (!w || !w.is_active || !w.secret)
-      return refused;
-    const provided = (sig.startsWith("sha256=") ? sig.slice(7) : sig).toLowerCase();
-    if (!sameText(provided, await hmacHex(String(w.secret), raw)))
-      return refused;
-    let payload = {};
-    try {
-      payload = JSON.parse(raw);
-    } catch {}
-    const headers = {};
-    request.headers.forEach((v, k) => {
-      headers[k] = v;
-    });
-    const ip = request.headers.get("x-forwarded-for");
-    await enqueue("receive", {
-      webhook_id: w.id,
-      delivery_key: provided,
-      payload,
-      headers,
-      ...ip ? { source_ip: ip.slice(0, 512) } : {}
-    });
-    return { status: 200, body: { received: true } };
-  }, { reason: "incoming webhook delivery" });
-  return answer(out.body, out.status);
+  const refused = () => answer({ error: "Invalid signature" }, 401);
+  const w = UUID.test(id) ? await own.read(WEBHOOKS, id) : null;
+  if (!w || !w.is_active || !w.secret)
+    return refused();
+  const provided = (sig.startsWith("sha256=") ? sig.slice(7) : sig).toLowerCase();
+  if (!sameText(provided, await hmacHex(String(w.secret), raw)))
+    return refused();
+  let payload = {};
+  try {
+    payload = JSON.parse(raw);
+  } catch {}
+  const headers = {};
+  request.headers.forEach((v, k) => {
+    headers[k] = v;
+  });
+  const ip = request.headers.get("x-forwarded-for");
+  await enqueue("receive", {
+    webhook_id: w.id,
+    delivery_key: provided,
+    payload,
+    headers,
+    ...ip ? { source_ip: ip.slice(0, 512) } : {}
+  });
+  return answer({ received: true }, 200);
 };
 
 // engine/index.ts
@@ -305,9 +301,7 @@ var extension = {
   actions: connectorActions,
   routes: { receiveWebhook },
   jobs: { receive: jobs_default.receive },
-  async register(_app, ctx) {
-    keepInternals(ctx);
-  }
+  async register() {}
 };
 var engine_default = extension;
 export {

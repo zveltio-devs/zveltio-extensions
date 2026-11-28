@@ -1,5 +1,5 @@
 // The incoming-webhook receiver, its declared handler called with a fake host: an in-memory
-// data API, `asSystem` and `enqueue` recorded. What the engine's `/ext` chain
+// data API, `host.own` and `enqueue` recorded. What the engine's `/ext` chain
 // does around it (the tenant, the public-route gate) is the contract test's;
 // this proves the signature check and what it queues. The signature is computed
 // here with node:crypto, independently of the route's WebCrypto.
@@ -15,23 +15,20 @@ const ID = '0b9d7f4e-6a51-4c1e-9d2a-3f1f5b7c9e01';
 /** `rows` are what the request's tenant transaction admits: tenancy is the engine's. */
 function setup(rows: Row[]) {
   const queued: { job: string; input: Row }[] = [];
-  const asSystem: string[][] = [];
-  ext.register(null, {
-    internals: {
-      asSystem: async (cs: string[], fn: () => Promise<unknown>) => {
-        asSystem.push(cs);
-        return fn();
+  const reads: string[] = [];
+  const host = {
+    own: {
+      read: async (c: string, id: string) => {
+        reads.push(c);
+        return rows.find((r) => r.id === id) ?? null;
       },
     },
-  });
-  const host = {
-    collections: { read: async (_c: string, id: string) => rows.find((r) => r.id === id) ?? null },
     enqueue: async (job: string, input: Row) => {
       queued.push({ job, input });
       return 'j1';
     },
   };
-  return { host, queued, asSystem };
+  return { host, queued, reads };
 }
 
 const hook = (extra: Row = {}) => ({ id: ID, is_active: true, secret: 'sec', ...extra });
@@ -62,7 +59,15 @@ describe('POST /webhooks/receive', () => {
         source_ip: '1.2.3.4',
       },
     });
-    expect(t.asSystem).toEqual([['connector_webhooks']]);
+    expect(t.reads).toEqual(['connector_webhooks']);
+  });
+
+  it('never puts the secret in an answer, and reads only through host.own', async () => {
+    const t = setup([hook({ secret: 'sec-secret-xyz' })]);
+    for (const sig of [sign('sec-secret-xyz'), sign('other')]) {
+      expect(await (await post(t, sig)).text()).not.toContain('sec-secret-xyz');
+    }
+    expect(Object.keys(t.host).sort()).toEqual(['enqueue', 'own']);
   });
 
   it('refuses a missing, forged or tampered signature, and queues nothing', async () => {
