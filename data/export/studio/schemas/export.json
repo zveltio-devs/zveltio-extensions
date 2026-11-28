@@ -1,105 +1,178 @@
 {
-  "sduiSchema": 1,
+  "spec": "zveltio.view/2",
+  "type": "list",
   "title": "data.export.title",
-  "subtitle": "data.export.subtitle",
-  "newLabel": "data.export.ui.export_collection",
-  "resources": [
+  "collection": "data_export_templates",
+  "fields": [
     {
-      "id": "templates",
-      "dataSource": "/api/data/data_export_templates?sort=name&order=asc&limit=500",
-      "dataPath": "records",
-      "columns": [
-        {
-          "key": "name",
-          "label": "data.export.col.name"
+      "field": "name",
+      "label": "data.export.col.name"
+    },
+    {
+      "field": "target_collection",
+      "label": "common.col.collection"
+    },
+    {
+      "field": "format",
+      "label": "data.export.col.format",
+      "display": "badge"
+    },
+    {
+      "field": "row_limit",
+      "label": "data.export.col.rows"
+    },
+    {
+      "field": "fields",
+      "label": "data.export.col.fields"
+    }
+  ],
+  "sort": "name",
+  "actions": [
+    {
+      "action": "export",
+      "label": "data.export.btn.csv",
+      "input": {
+        "format": "csv"
+      },
+      "prompt": [
+        "collection",
+        "limit",
+        "filter",
+        "fields"
+      ],
+      "files": {
+        "write": {
+          "name": "export.csv",
+          "maxBytes": 33554432
+        }
+      }
+    },
+    {
+      "action": "export",
+      "label": "data.export.btn.json",
+      "input": {
+        "format": "json"
+      },
+      "prompt": [
+        "collection",
+        "limit",
+        "filter",
+        "fields"
+      ],
+      "files": {
+        "write": {
+          "name": "export.json",
+          "maxBytes": 33554432
+        }
+      }
+    },
+    {
+      "action": "export",
+      "label": "data.export.btn.ndjson",
+      "input": {
+        "format": "ndjson"
+      },
+      "prompt": [
+        "collection",
+        "limit",
+        "filter",
+        "fields"
+      ],
+      "files": {
+        "write": {
+          "name": "export.ndjson",
+          "maxBytes": 33554432
+        }
+      }
+    }
+  ],
+  "rowActions": [
+    {
+      "action": "export",
+      "label": "data.export.btn.csv",
+      "input": {
+        "collection": {
+          "$record": "target_collection"
         },
-        {
-          "key": "target_collection",
-          "label": "common.col.collection"
+        "format": "csv",
+        "limit": {
+          "$record": "row_limit"
         },
+        "fields": {
+          "$record": "fields"
+        }
+      },
+      "when": [
         {
-          "key": "format",
-          "label": "data.export.col.format",
-          "type": "badge",
-          "badge": {
-            "colors": {}
-          }
-        },
-        {
-          "key": "row_limit",
-          "label": "data.export.col.rows"
-        },
-        {
-          "key": "fields",
-          "label": "data.export.col.fields",
-          "type": "mono"
+          "field": "format",
+          "op": "eq",
+          "value": "csv"
         }
       ],
-      "form": {
-        "endpoint": "/ext/data/export/{collection}",
-        "submit": {
-          "kind": "download"
-        },
-        "fields": [
-          {
-            "name": "collection",
-            "label": "data.export.col.collection",
-            "type": "relation",
-            "required": true,
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/collections",
-              "dataPath": "collections",
-              "valueKey": "name",
-              "labelKey": "name"
-            }
-          },
-          {
-            "name": "format",
-            "label": "data.export.col.format",
-            "type": "select",
-            "default": "csv",
-            "colSpan": 1,
-            "options": [
-              {
-                "value": "csv",
-                "label": "CSV"
-              },
-              {
-                "value": "json",
-                "label": "JSON"
-              },
-              {
-                "value": "ndjson",
-                "label": "NDJSON"
-              }
-            ]
-          },
-          {
-            "name": "limit",
-            "label": "data.export.rowLimit",
-            "type": "number",
-            "colSpan": 1,
-            "default": 1000
-          },
-          {
-            "name": "filter",
-            "label": "data.export.filterHint",
-            "mono": true,
-            "colSpan": 2,
-            "placeholder": "{\"status\":{\"eq\":\"active\"}}"
-          }
-        ]
-      },
-      "rowActions": [
-        {
-          "id": "download",
-          "label": "data.export.btn.download",
-          "icon": "Download",
-          "kind": "open",
-          "endpoint": "/ext/data/export/{target_collection}?format={format}&limit={row_limit}&fields={fields}"
+      "files": {
+        "write": {
+          "name": "export.csv",
+          "maxBytes": 33554432
         }
-      ]
+      }
+    },
+    {
+      "action": "export",
+      "label": "data.export.btn.json",
+      "input": {
+        "collection": {
+          "$record": "target_collection"
+        },
+        "format": "json",
+        "limit": {
+          "$record": "row_limit"
+        },
+        "fields": {
+          "$record": "fields"
+        }
+      },
+      "when": [
+        {
+          "field": "format",
+          "op": "eq",
+          "value": "json"
+        }
+      ],
+      "files": {
+        "write": {
+          "name": "export.json",
+          "maxBytes": 33554432
+        }
+      }
+    },
+    {
+      "action": "export",
+      "label": "data.export.btn.ndjson",
+      "input": {
+        "collection": {
+          "$record": "target_collection"
+        },
+        "format": "ndjson",
+        "limit": {
+          "$record": "row_limit"
+        },
+        "fields": {
+          "$record": "fields"
+        }
+      },
+      "when": [
+        {
+          "field": "format",
+          "op": "eq",
+          "value": "ndjson"
+        }
+      ],
+      "files": {
+        "write": {
+          "name": "export.ndjson",
+          "maxBytes": 33554432
+        }
+      }
     }
   ]
 }

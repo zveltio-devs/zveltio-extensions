@@ -1,15 +1,16 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
-import { exportRoutes } from './routes.js';
+import { exportActions } from './actions.js';
 
+// The templates are a collection this extension declares in `schema/collections/`;
+// the engine owns it. What is left in code is the one action in `actions.ts`.
 const extension: ZveltioExtension = {
   name: 'data/export',
   category: 'data',
-  // S3-01: sub-app mounted at /ext/data/export by the engine.
   mountStrategy: 'subapp',
 
-  async register(app, ctx) {
-    app.route('/', exportRoutes(ctx));
-  },
+  actions: exportActions,
+
+  async register() {},
 };
 
 export default extension;
