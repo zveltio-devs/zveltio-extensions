@@ -66,7 +66,9 @@ export function exportRoutes(ctx: ExtensionContext): Hono {
         type: 'data.export',
         userId: user?.id,
         resourceType: collection,
-        metadata: { format, record_count: rows.length, truncated, fields: wanted ?? null, filter: filter ?? null },
+        // Whether a filter applied, not the filter: its values may be personal data,
+        // and the engine refuses audit metadata that is not ids (v2 entry 12).
+        metadata: { format, record_count: rows.length, truncated, fields: wanted ?? null, filtered: Boolean(filter) },
         ip: c.req.header('x-forwarded-for') ?? c.req.header('x-real-ip') ?? undefined,
       });
 

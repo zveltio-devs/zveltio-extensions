@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0 (2026-11-28)
+
+- fix: the `data.export` audit row records `filtered: true|false` in place of the filter expression, whose values may be personal data. Engines from extension-api v2 entry 12 refuse audit metadata that is not ids, numbers, booleans or enum-like tokens (ADR 0060), and refused every filtered export
+
 ## 2.0.3 (2026-11-20)
 
 - test: `engine/export.test.ts` deletes its audit rows through the harness's `asAuditOwner`; the trail is append-only from engine migration 129 (ADR 0060). No code change; the version moves because the registry keeps a published version's archive immutable

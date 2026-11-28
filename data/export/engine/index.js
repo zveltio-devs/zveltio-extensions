@@ -7246,7 +7246,7 @@ function exportRoutes(ctx) {
       type: "data.export",
       userId: user?.id,
       resourceType: collection,
-      metadata: { format, record_count: rows.length, truncated, fields: wanted ?? null, filter: filter ?? null },
+      metadata: { format, record_count: rows.length, truncated, fields: wanted ?? null, filtered: Boolean(filter) },
       ip: c.req.header("x-forwarded-for") ?? c.req.header("x-real-ip") ?? undefined
     });
     const filename = `${collection}_export_${new Date().toISOString().split("T")[0]}`;

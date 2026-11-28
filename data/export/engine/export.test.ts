@@ -122,5 +122,9 @@ d('data/export — what the data API gives the caller, and no more', () => {
                                WHERE event_type = 'data.export' AND resource_type = ${C}`.execute(db);
     expect(audited.rows.map((r: Any) => r.user_id)).not.toContain(outsider.userId);
     expect(audited.rows.filter((r: Any) => r.user_id === member.userId)).toHaveLength(4);
+    // The filtered export records that a filter applied, never its values (engine v2 entry 12).
+    const meta = audited.rows.map((r: Any) => (typeof r.metadata === 'string' ? JSON.parse(r.metadata) : r.metadata));
+    expect(meta.filter((m: Any) => m.filtered === true)).toHaveLength(1);
+    expect(meta.some((m: Any) => 'filter' in m)).toBe(false);
   });
 });
