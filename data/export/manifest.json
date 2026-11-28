@@ -3,11 +3,13 @@
   "displayName": "Data Export",
   "category": "data",
   "description": "Export collection data as JSON, CSV or NDJSON through the data API, as the exporting user",
-  "version": "2.1.0",
-  "zveltioMinVersion": "3.0.0-beta.99",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-export",
-  "permissions": [],
+  "permissions": [
+    "files"
+  ],
   "collections": [
     "data_export_templates"
   ],
@@ -37,8 +39,74 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "3d3cf7dafcdb47a4914101365514a3057e77799206b3ee8c63d418d3c73a127a",
-    "sourceSha256": "b755cfb637f41239487c55544e0797c871ec6d4e3d61c6b9405a89d3e0eceefb",
+    "engineSha256": "308ff18e87952a9e2b7b1536f9c0cf3a7000198e18691b47cef325314c4978a3",
+    "sourceSha256": "2a26b5888082ea326454051bfc70cc95c725d6e80a335d5e26da37cbb6b2272f",
     "schemaSha256": "6bad941d7108ffeedf2439b64b27ec2648cb2bdedbdd81f081c9a6cb8aa8ea5a"
-  }
+  },
+  "actions": [
+    {
+      "name": "export",
+      "permission": {
+        "resource": "data_export_templates",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "collection"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "collection": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv",
+              "ndjson"
+            ],
+            "default": "json"
+          },
+          "filter": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "fields": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 10000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50000,
+            "default": 1000
+          },
+          "sort": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "default": "asc"
+          }
+        }
+      },
+      "reads": [
+        "data_export_templates",
+        "*"
+      ],
+      "writes": []
+    }
+  ]
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 (2026-11-28)
+
+- breaking: `GET /ext/data/export/:collection` is gone. It was a Hono route built on the engine's `ctx.internals.listRecords`, `recordsToCsv` and `audit`, so the extension could not load isolated (ADR 0062). The export is now the declared action `export` (`POST /ext/data/export/actions/export`, gated on `execute` on `data_export_templates`): same parameters (`collection`, `format`, `filter`, `fields`, `limit` 1..50000, `sort`, `order`), rows read through `host.collections.list` with `"*"` in `reads`, so the caller's grants, row policies and column permissions decide what is exported (ADR 0047). The result is `{ file }`, the one file the request's `$files.write` names (ADR 0052), in place of a streamed download
+- change: CSV is written here (every cell quoted, header from the requested fields when no row matches); the `X-Export-Truncated` header is gone, a JSON export still carries `truncated`; the extension's own `data.export` audit row is gone, the engine audits every action run
+- change: declares the `files` capability (stores the export file) and `"*"` in the action's `reads` (consented at install as `collections:any:read`)
+- change: the Studio page is a `view/2` list of the templates: CSV, JSON and NDJSON buttons ask for collection, limit, filter and fields; a template row offers its own format
+- test: the export test runs on `onEngine` against the action
+
 ## 2.1.0 (2026-11-28)
 
 - fix: the `data.export` audit row records `filtered: true|false` in place of the filter expression, whose values may be personal data. Engines from extension-api v2 entry 12 refuse audit metadata that is not ids, numbers, booleans or enum-like tokens (ADR 0060), and refused every filtered export

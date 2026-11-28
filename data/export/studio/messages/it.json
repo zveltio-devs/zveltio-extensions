@@ -1,5 +1,8 @@
 {
+  "data.export.btn.csv": "CSV",
   "data.export.btn.download": "Scarica",
+  "data.export.btn.json": "JSON",
+  "data.export.btn.ndjson": "NDJSON",
   "data.export.col.collection": "Collezione",
   "data.export.col.fields": "Campi",
   "data.export.col.format": "Formato",

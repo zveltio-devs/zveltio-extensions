@@ -1,5 +1,8 @@
 {
+  "data.export.btn.csv": "CSV",
   "data.export.btn.download": "Descarcă",
+  "data.export.btn.json": "JSON",
+  "data.export.btn.ndjson": "NDJSON",
   "data.export.col.collection": "Colecție",
   "data.export.col.fields": "Câmpuri",
   "data.export.col.format": "Format",

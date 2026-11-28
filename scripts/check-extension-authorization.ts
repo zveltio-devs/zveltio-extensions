@@ -351,10 +351,6 @@ const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
     ],
     why: 'routes write as the caller through the data API and render PDFs on the engine renderer; actions pending',
   },
-  'data/export': {
-    reach: ['internals.listRecords', 'internals.recordsToCsv', 'internals.audit'],
-    why: 'reads a collection the caller names at call time, as the caller; becomes an action with `"*"` reads (ADR 0047 d1)',
-  },
   'data/import': {
     reach: ['internals.createRecord', 'internals.readRecord', 'internals.updateRecord', 'internals.deleteRecord'],
     why: 'writes a collection the caller names at call time, as the caller; becomes an action (ext#387, ADR 0047 d1)',
