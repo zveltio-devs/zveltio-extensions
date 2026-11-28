@@ -20,13 +20,15 @@ const extension: ZveltioExtension = {
   mountStrategy: 'subapp',
 
   actions: pagesActions,
-  routes: { sitemap, robots },
-
-  async register(app) {
-    // The vocabularies the editor picks from. A Studio page cannot import
-    // outside `studio/src/`, so the engine, which can, hands the lists over.
-    app.get('/vocabulary', (c) => c.json({ icons: ICON_NAMES, motion: MOTION_TYPES }));
+  // `vocabulary`: the lists the editor picks from. A Studio page cannot import
+  // outside `studio/src/`, so the engine, which can, hands the lists over.
+  routes: {
+    sitemap,
+    robots,
+    vocabulary: () => Response.json({ icons: ICON_NAMES, motion: MOTION_TYPES }),
   },
+
+  async register() {},
 };
 
 export default extension;

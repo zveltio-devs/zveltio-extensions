@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0 (2026-11-28)
+
+- `GET /vocabulary` is a declared route (`access: "caller"`) instead of a Hono route mounted by `register()`, so the extension no longer needs to run inline (ADR 0062 step 4). Same path, same response
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.3.3 (2026-11-24)
 
 - Re-packed with no source change: the bundle freshness hash now also covers the files the engine bundle imports from outside `engine/` (`client/icons.ts`, `client/motion.ts`), so the recorded hash changes

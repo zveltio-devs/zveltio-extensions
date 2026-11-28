@@ -101,3 +101,13 @@ describe('robots.txt', () => {
     expect(body).toContain('Sitemap: http://cms.test/ext/content/pages/sitemap.xml');
   });
 });
+
+describe('vocabulary', () => {
+  it('is a declared route that hands the editor its lists', async () => {
+    const { default: ext } = await import('./index');
+    const { ICON_NAMES } = await import('../client/icons');
+    const { MOTION_TYPES } = await import('../client/motion');
+    const res = await (ext.routes as Record<string, () => Response>).vocabulary();
+    expect(await res.json()).toEqual({ icons: [...ICON_NAMES], motion: [...MOTION_TYPES] });
+  });
+});

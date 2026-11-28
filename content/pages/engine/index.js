@@ -2617,7 +2617,7 @@ var require_css_syntax_error = __commonJS(function(exports, module) {
             let subLineStart = Math.max(0, this.column - padding);
             let subLineEnd = Math.max(this.column + padding, endColumn + padding);
             let subLine = line.slice(subLineStart, subLineEnd);
-            let spacing = aside(gutter.replace(/\d/g, " ")) + line.slice(0, Math.min(this.column - 1, padding - 1)).replace(/[^\t]/g, " ");
+            let spacing = aside(gutter.replace(/\d/g, " ")) + line.slice(subLineStart, this.column - 1).replace(/[^\t]/g, " ");
             return mark(">") + aside(gutter) + highlight(subLine) + `
  ` + spacing + mark("^");
           }
@@ -7213,14 +7213,19 @@ var require_parser = __commonJS(function(exports, module) {
         } else if (token[1].toLowerCase() === "important") {
           let cache = tokens.slice(0);
           let str = "";
+          let bang = false;
           for (let j = i;j > 0; j--) {
             let type = cache[j][0];
-            if (str.trim().startsWith("!") && type !== "space") {
+            if (bang && type !== "space") {
               break;
             }
-            str = cache.pop()[1] + str;
+            let value = cache.pop()[1];
+            str = value + str;
+            let trimmed = value.trim();
+            if (trimmed.length > 0)
+              bang = trimmed[0] === "!";
           }
-          if (str.trim().startsWith("!")) {
+          if (bang) {
             node.important = true;
             node.raws.important = str;
             tokens = cache;
@@ -8282,7 +8287,7 @@ var require_processor = __commonJS(function(exports, module) {
 
   class Processor {
     constructor(plugins = []) {
-      this.version = "8.5.33";
+      this.version = "8.5.34";
       this.plugins = this.normalize(plugins);
     }
     normalize(plugins) {
@@ -10578,10 +10583,12 @@ var extension = {
   category: "content",
   mountStrategy: "subapp",
   actions: pagesActions,
-  routes: { sitemap, robots },
-  async register(app) {
-    app.get("/vocabulary", (c) => c.json({ icons: ICON_NAMES, motion: MOTION_TYPES }));
-  }
+  routes: {
+    sitemap,
+    robots,
+    vocabulary: () => Response.json({ icons: ICON_NAMES, motion: MOTION_TYPES })
+  },
+  async register() {}
 };
 var engine_default = extension;
 export {
