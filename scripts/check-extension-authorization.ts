@@ -56,16 +56,10 @@ const ALLOWLIST: Record<string, string> = {
   // (`validateSamlResponse`); it writes only the spent-assertion claim (as the
   // system) and the session the engine creates.
   'auth/saml/engine/routes.ts': 'SAML assertion consumer, authenticated by the IdP signature',
-  // Their one write route is a provider's webhook (`POST /webhook/stripe`,
-  // `POST /webhook/twilio`): no principal calls it, the provider's HMAC under
-  // the tenant's secret is the check, and the route writes at most the event's
-  // claim before it queues a job.
+  // Its one write route is a provider's webhook (`POST /webhook/stripe`): no
+  // principal calls it, the provider's HMAC under the tenant's secret is the
+  // check, and the route writes at most the event's claim before it queues a job.
   'billing/engine/index.ts': 'Stripe webhook, authenticated by the Stripe-Signature HMAC',
-  'sms/engine/routes.ts': 'Twilio status callback, authenticated by the X-Twilio-Signature HMAC',
-  // `POST /webhooks/receive`: a third party's delivery, authenticated by the
-  // HMAC-SHA256 under the webhook's own secret; it writes nothing and queues the
-  // `receive` job.
-  'integrations/api-connector/engine/routes.ts': 'incoming webhook, authenticated by the per-webhook HMAC',
 };
 
 /** Any helper that represents an authorization decision. */
@@ -365,15 +359,6 @@ const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
       'internals.updateRecord',
     ],
     why: 'introspects an external database, instance admin only; replaced by `zveltio adopt` (ADR 0054)',
-  },
-
-  'integrations/api-connector': {
-    reach: ['internals.asSystem'],
-    why: 'incoming webhook: no caller, the per-webhook HMAC is the check',
-  },
-  sms: {
-    reach: ['internals.asSystem'],
-    why: 'Twilio status callback: no caller, the signature is the check',
   },
 };
 

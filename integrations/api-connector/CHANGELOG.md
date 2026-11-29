@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 (2026-11-28)
+
+- fix: the incoming webhook no longer needs the engine to load this extension inline. It kept `ctx.internals.asSystem` from `register()` to read the webhook's secret, which the engine refuses an isolated extension (`register() used ctx.internals`). It now reads `connector_webhooks` with `host.own.read` (the extension as itself, read only, audited; ADR 0062 no-caller ingress) and queues `receive`, which runs in the Deno runner like `call`; the module no longer exports it. `register()` is empty. Same URL, signature check (HMAC-SHA256, constant-time compare) and answers; the secret never reaches a response
+- requires engine 3.0.0-beta.134
+
 ## 2.2.1 (2026-11-28)
 
 - fix: the extension loads again when the engine runs it inline (ADR 0062 d1 inline list). The `receive` job declares no egress, so an inline load runs it from the module (ADR 0022 d1), but only `engine/jobs.js` held it and the load was refused (`manifest job "receive" has no implementation`). The module now exports the same `receive`, as `sms` does with `deliveryStatus`

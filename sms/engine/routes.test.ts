@@ -1,5 +1,5 @@
 // Twilio's status callback, its declared handler called with a fake host: the
-// collections an in-memory list, `asSystem` and `enqueue` recorded. What the
+// collections an in-memory list, `host.own` and `enqueue` recorded. What the
 // engine does around it (the route, the tenant, the public access) is
 // `webhook.test.ts`'s, on the engine; this proves the signature check and what
 // it queues. The signature is computed here with node:crypto, independently of
@@ -15,23 +15,20 @@ const URL_ = 'https://t1.example.com/ext/sms/webhook/twilio';
 
 function setup(rows: Row[]) {
   const queued: { job: string; input: Row }[] = [];
-  const asSystem: string[][] = [];
-  ext.register(null, {
-    internals: {
-      asSystem: async (cs: string[], fn: () => Promise<unknown>) => {
-        asSystem.push(cs);
-        return fn();
+  const reads: string[] = [];
+  const host = {
+    own: {
+      list: async (c: string) => {
+        reads.push(c);
+        return { records: rows };
       },
     },
-  });
-  const host = {
-    collections: { list: async () => ({ records: rows }) },
     enqueue: async (job: string, input: Row) => {
       queued.push({ job, input });
       return 'j1';
     },
   };
-  return { host, queued, asSystem };
+  return { host, queued, reads };
 }
 
 const own = (extra: Row = {}) => ({ id: 's1', twilio_auth_token: 'tok', twilio_webhook_url: URL_, ...extra });
@@ -65,7 +62,15 @@ describe('POST /webhook/twilio', () => {
     const res = await post(t, sign('tok'));
     expect(res.status).toBe(200);
     expect(t.queued).toEqual([{ job: 'deliveryStatus', input: { sid: 'SM1', status: 'undelivered', error: '30003' } }]);
-    expect(t.asSystem).toEqual([['sms_settings']]);
+    expect(t.reads).toEqual(['sms_settings']);
+  });
+
+  it('never puts the token in an answer, and reads only through host.own', async () => {
+    const t = setup([own({ twilio_auth_token: 'tok-secret-xyz' })]);
+    for (const sig of [sign('tok-secret-xyz'), sign('other')]) {
+      expect(await (await post(t, sig)).text()).not.toContain('tok-secret-xyz');
+    }
+    expect(Object.keys(t.host).sort()).toEqual(['enqueue', 'own']);
   });
 
   it('refuses a missing, forged or tampered signature, and queues nothing', async () => {

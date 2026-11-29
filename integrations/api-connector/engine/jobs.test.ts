@@ -313,16 +313,13 @@ describe('receive', () => {
   });
 });
 
-// The engine loads this extension inline (ADR 0062 d1 list): a job that
-// declares no egress then runs from the module (ADR 0022 d1), so the packed
-// module must export every such job, or the load is refused.
-describe('inline load', () => {
-  it('the packed module exports each job that declares no egress', async () => {
+// Both jobs run in the engine's Deno runner (jobs.js): the module carries none,
+// and the load needs none (the extension is isolated, ADR 0062).
+describe('isolated load', () => {
+  it('the manifest declares the runner jobs; the module exports `receive` for an in-process load', async () => {
     const mod = (await import('./index.js')).default as { jobs?: Record<string, unknown> };
-    for (const j of manifest.jobs as Row[]) {
-      if ((j.egress ?? []).length === 0 && (j.egressSlots ?? []).length === 0) {
-        expect(typeof mod.jobs?.[j.name as string]).toBe('function');
-      }
-    }
+    expect(typeof mod.jobs?.receive).toBe('function');
+    expect((manifest.jobs as Row[]).map((j) => j.name).sort()).toEqual(['call', 'receive']);
+    expect(manifest.engine.isolation).toBeUndefined();
   });
 });

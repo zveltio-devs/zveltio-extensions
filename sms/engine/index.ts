@@ -1,7 +1,7 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import { smsActions } from './actions.js';
 import runnerJobs from './jobs.js';
-import { keepInternals, twilioStatus } from './routes.js';
+import { twilioStatus } from './routes.js';
 
 // The messages, the templates and the provider settings are collections this
 // extension declares in `schema/collections/` (manifest `collections`); the
@@ -15,14 +15,14 @@ const extension: ZveltioExtension = {
   mountStrategy: 'subapp',
 
   actions: smsActions,
-  // `deliveryStatus` declares no egress, so the engine runs it inline, from here
-  // (ADR 0022 decision 1); `deliver` calls the providers from the Deno runner.
-  jobs: { deliveryStatus: runnerJobs.deliveryStatus },
+  // Both jobs run in the engine's Deno runner (`jobs.ts`, ADR 0022): `deliver`
+  // calls the providers, `deliveryStatus` records the report the public route queued.
   routes: { twilioStatus },
 
-  async register(_app, ctx) {
-    keepInternals(ctx);
-  },
+  // A worker runs `deliveryStatus` in the Deno runner from `jobs.js`; the module export is
+  // what an in-process load (the test harness's `onEngine`) runs: same code.
+  jobs: { deliveryStatus: runnerJobs.deliveryStatus },
+  async register() {},
 };
 
 export default extension;
