@@ -148,12 +148,6 @@ const engineHandleP = import(join(ENGINE_LIB, '..', 'engine-handle.js'));
  */
 const ENGINE_MEMBERS = [
   'isSingleTenantInstance',
-  'countMembers',
-  'getDataStats',
-  'listRoles',
-  'getPublicSetting',
-  'readAuditActivity',
-  'countAuditActivity',
   'audit',
   'getUserNames',
   'exportUserData',
@@ -768,7 +762,7 @@ const allCollectionsActor = (userId: string) => ({
  * transaction too, as the engine does for every request: `ctx.db` then
  * resolves to it, and a statement that fails aborts the request's work — the
  * path a test of savepoints or of error recovery has to be on. What it gives is the "running
- * tenant" the engine's helpers act for — `countMembers`, `addTenantMember` and
+ * tenant" the engine's helpers act for — `addTenantMember`, `getUserNames` and
  * the rest refuse without one, as they do in the product.
  */
 
