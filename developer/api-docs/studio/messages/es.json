@@ -1,4 +1,6 @@
 {
+  "developer.api-docs.action.openapi": "Especificación OpenAPI",
+  "developer.api-docs.action.postman": "Colección de Postman",
   "developer.api-docs.btn.create": "Crear",
   "developer.api-docs.btn.newPage": "Nueva página",
   "developer.api-docs.btn.unpublish": "Despublicar",

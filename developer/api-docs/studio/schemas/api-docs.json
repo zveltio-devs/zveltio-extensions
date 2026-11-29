@@ -2,6 +2,28 @@
   "spec": "zveltio.view/2",
   "title": "developer.api-docs.title",
   "type": "tabs",
+  "actions": [
+    {
+      "action": "openapi",
+      "label": "developer.api-docs.action.openapi",
+      "files": {
+        "write": {
+          "name": "openapi.json",
+          "maxBytes": 4194304
+        }
+      }
+    },
+    {
+      "action": "postman",
+      "label": "developer.api-docs.action.postman",
+      "files": {
+        "write": {
+          "name": "postman-collection.json",
+          "maxBytes": 4194304
+        }
+      }
+    }
+  ],
   "items": [
     {
       "type": "list",

@@ -1,4 +1,6 @@
 {
+  "developer.api-docs.action.openapi": "Specificație OpenAPI",
+  "developer.api-docs.action.postman": "Colecție Postman",
   "developer.api-docs.btn.create": "Creează",
   "developer.api-docs.btn.newPage": "Pagină nouă",
   "developer.api-docs.btn.unpublish": "Retrage publicarea",

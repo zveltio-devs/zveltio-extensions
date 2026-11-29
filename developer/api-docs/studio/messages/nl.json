@@ -1,4 +1,6 @@
 {
+  "developer.api-docs.action.openapi": "OpenAPI-specificatie",
+  "developer.api-docs.action.postman": "Postman-collectie",
   "developer.api-docs.btn.create": "Aanmaken",
   "developer.api-docs.btn.newPage": "Nieuwe pagina",
   "developer.api-docs.btn.unpublish": "Publicatie intrekken",
