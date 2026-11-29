@@ -57167,7 +57167,8 @@ var traceabilityActions = {
 var extension = {
   name: "operations/traceability",
   category: "operations",
-  actions: traceabilityActions
+  actions: traceabilityActions,
+  async register() {}
 };
 var engine_default = extension;
 export {

@@ -10,6 +10,8 @@ const extension: ZveltioExtension = {
   name: 'operations/traceability',
   category: 'operations',
   actions: traceabilityActions,
+
+  async register() {},
 };
 
 export default extension;
