@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0 (2026-11-29)
+
+- BREAKING: the Stripe webhook secret is read from `billing_settings.stripe_webhook_secret` only. The `STRIPE_WEBHOOK_SECRET` environment fallback (single-tenant instances) is gone: an isolated extension has no config vars. **On upgrade, save the signing secret in Billing settings.** Until then webhooks are refused with 503 `Webhook secret not configured`, as for a secret never set (Stripe retries them for days)
+- fix: the webhook no longer needs the engine to load this extension inline. It read the secret with `ctx.internals.asSystem` kept from `register()`, which the engine refuses an isolated extension. It now reads `billing_settings` with `host.own.list` (the extension as itself, read only, audited; ADR 0062 no-caller ingress) and writes nothing; `register()` is empty and `applyEvent` runs in the Deno runner (`engine/jobs.ts`). Same URL, signature check (HMAC-SHA256, 300 s tolerance, constant-time compare) and answers; the secret never reaches a response
+- the event id is claimed by `applyEvent`, after the subscription is written, not by the route before it is queued. A job that fails (an invoice before its subscription) no longer leaves a claimed id for a retry to skip; Stripe's redelivery of an event whose job is still failing queues one more run, which is safe (the effect is idempotent). Two concurrent deliveries of one id both run; the second claim is a no-op
+- requires engine 3.0.0-beta.134
+
 ## 2.3.2 (2026-11-28)
 
 - test: `engine/webhook.test.ts` sets the environment's webhook secret as `ZVELTIO_EXT_BILLING__STRIPE_WEBHOOK_SECRET`; the engine stops reading the single-underscore spelling (extension-api v2 entry 6, ADR 0063). No code change; the version moves because the registry keeps a published version's archive immutable

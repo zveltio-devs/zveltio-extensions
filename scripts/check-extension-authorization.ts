@@ -56,10 +56,6 @@ const ALLOWLIST: Record<string, string> = {
   // (`validateSamlResponse`); it writes only the spent-assertion claim (as the
   // system) and the session the engine creates.
   'auth/saml/engine/routes.ts': 'SAML assertion consumer, authenticated by the IdP signature',
-  // Its one write route is a provider's webhook (`POST /webhook/stripe`): no
-  // principal calls it, the provider's HMAC under the tenant's secret is the
-  // check, and the route writes at most the event's claim before it queues a job.
-  'billing/engine/index.ts': 'Stripe webhook, authenticated by the Stripe-Signature HMAC',
 };
 
 /** Any helper that represents an authorization decision. */
@@ -318,10 +314,6 @@ const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
   'auth/saml': {
     reach: ['internals.asSystem'],
     why: 'assertion consumer: records the spent assertion before any session exists',
-  },
-  billing: {
-    reach: ['internals.asSystem', 'internals.isSingleTenantInstance'],
-    why: 'Stripe webhook: no caller, the signature is the check; claims the event as the system',
   },
   'compliance/gdpr': {
     reach: ['internals.exportUserData'],

@@ -2,9 +2,10 @@
 // engine loads it (manifest, declared collections, jobs), behind the engine's own
 // `/ext/*` chain — session prefetch, tenant resolution from the request's
 // subdomain, the auth gate that admits a public route. A signed event is claimed
-// once and queued; the `applyEvent` job writes `billing_subscriptions`, which only
-// this extension's actions and jobs may write (ADR 0013, ADR 0018). Each tenant
-// verifies with its own secret.
+// and queued by the route, which writes nothing; the `applyEvent` job writes
+// `billing_subscriptions`, which only this extension's actions and jobs may write
+// (ADR 0013, ADR 0018), then claims the event id. Each tenant verifies with its
+// own secret, read with `host.own`; there is no environment fallback.
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,7 +23,7 @@ const COLLECTIONS: string[] = manifest.collections;
 const STAMP = Date.now().toString(36);
 const A = { id: crypto.randomUUID(), slug: `bill-a-${STAMP}`, secret: 'whsec_tenant_a' };
 const B = { id: crypto.randomUUID(), slug: `bill-b-${STAMP}`, secret: 'whsec_tenant_b' };
-/** No settings row: on a multi-tenant instance the environment's secret does not stand in. */
+/** No settings row: the environment's secret never stands in. */
 const C = { id: crypto.randomUUID(), slug: `bill-c-${STAMP}`, secret: '' };
 /** A stored secret the instance's key cannot decrypt. */
 const D = { id: crypto.randomUUID(), slug: `bill-d-${STAMP}`, secret: 'enc:v1:not-a-ciphertext' };
@@ -80,7 +81,6 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
   }
 
   beforeAll(async () => {
-    process.env.ZVELTIO_EXT_BILLING__STRIPE_WEBHOOK_SECRET = GLOBAL;
     const mod = (p: string) => import(join(ENGINE, p));
     ({ sql } = await import(join(ENGINE, '../node_modules/kysely/dist/index.js')));
     const { Hono } = await import(join(ENGINE, '../node_modules/hono/dist/index.js'));
@@ -131,7 +131,6 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
   }, 120_000);
 
   afterAll(async () => {
-    delete process.env.ZVELTIO_EXT_BILLING__STRIPE_WEBHOOK_SECRET;
     if (!db) return;
     await jobs.unregisterJobs(NAME);
     await sql`DELETE FROM zv_extension_registry WHERE name = ${NAME}`.execute(db);
@@ -162,6 +161,8 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     const res = await deliver(A, event, A.secret);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ received: true });
+    // The route writes nothing: the claim is the job's.
+    expect(await queued(event.id)).toBe(1);
 
     const subs = await until(
       () => rows('zvd_billing_subscriptions', sql`stripe_subscription_id = 'sub_a1'`),
@@ -174,8 +175,11 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     const flag = await sql`SELECT written_by FROM zvd_collections WHERE name = 'billing_subscriptions'`.execute(db);
     expect(flag.rows[0].written_by).toBe('actions');
 
-    // The raw event is kept, as the object Stripe sent.
-    const stored = await rows('zvd_billing_webhook_events', sql`event_id = ${event.id}`);
+    // The raw event is kept, as the object Stripe sent, once the job has applied it.
+    const stored = await until(
+      () => rows('zvd_billing_webhook_events', sql`event_id = ${event.id}`),
+      (r: Any[]) => r.length > 0,
+    );
     expect(stored).toHaveLength(1);
     expect(stored[0].tenant_id).toBe(A.id);
     expect(stored[0].payload.data.object.id).toBe('sub_a1');
@@ -203,8 +207,20 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     const event = created('sub_bad');
     const res = await deliver(A, event, 'whsec_forged');
     expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).not.toContain(A.secret);
     expect(await queued(event.id)).toBe(0);
     expect(await rows('zvd_billing_webhook_events', sql`event_id = ${event.id}`)).toEqual([]);
+  });
+
+  it('refuses a request without a signature header', async () => {
+    const event = created('sub_nosig');
+    const res = await app.request('/ext/billing/webhook/stripe', {
+      method: 'POST',
+      headers: { host: `${A.slug}.billing.test`, 'content-type': 'application/json' },
+      body: JSON.stringify(event),
+    });
+    expect(res.status).toBe(400);
+    expect(await queued(event.id)).toBe(0);
   });
 
   it("refuses tenant A's secret on tenant B's endpoint", async () => {
@@ -215,7 +231,10 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     // B's own secret is accepted there, and the row is B's.
     const ok = await deliver(B, event, B.secret);
     expect(ok.status).toBe(200);
-    const stored = await rows('zvd_billing_webhook_events', sql`event_id = ${event.id}`);
+    const stored = await until(
+      () => rows('zvd_billing_webhook_events', sql`event_id = ${event.id}`),
+      (r: Any[]) => r.length > 0,
+    );
     expect(stored.map((r: Any) => r.tenant_id)).toEqual([B.id]);
   });
 
@@ -223,13 +242,15 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     const event = created('sub_enc');
     const res = await deliver(D, event, D.secret);
     expect(res.status).toBe(503);
+    expect(JSON.stringify(await res.json())).not.toContain(D.secret);
     expect(await queued(event.id)).toBe(0);
   });
 
-  it("does not verify with the environment's secret on a multi-tenant instance", async () => {
+  it("has no environment fallback: no stored secret is refused, whatever the environment holds", async () => {
     const event = created('sub_env');
     const res = await deliver(C, event, GLOBAL);
     expect(res.status).toBe(503);
+    expect(JSON.stringify(await res.json())).not.toContain(GLOBAL);
     expect(await queued(event.id)).toBe(0);
   });
 });

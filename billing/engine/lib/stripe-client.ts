@@ -145,13 +145,28 @@ const newer = (row: Row, when: string) =>
   row.last_event_at == null || new Date(row.last_event_at as string) <= new Date(when);
 const unchangedSince = (row: Row) => ({ expect: { last_event_at: [(row.last_event_at as string) ?? null] } });
 
+const EVENTS = 'billing_webhook_events';
+
 /**
- * The `applyEvent` job: one verified event the webhook route stored (and so
- * enqueued once), applied through the data API as this extension's job — the
- * only writer `billing_subscriptions` admits (`writtenBy: "actions"`). Re-running
- * it changes nothing, so a retried run is safe.
+ * The `applyEvent` job: one event the webhook route verified, applied through
+ * the data API as this extension's job — the only writer `billing_subscriptions`
+ * admits (`writtenBy: "actions"`). An event id already claimed is dropped. The
+ * claim is written last: re-running the effect changes nothing, so a run that
+ * failed (an invoice before its subscription) retries until it succeeds, and
+ * only then is the id claimed. Two deliveries racing both apply; the second
+ * claim hits the unique `event_id` (409) and is a no-op.
  */
 export async function applyStripeEvent(event: StripeEvent, host: JobHost): Promise<void> {
+  if (await first(host, EVENTS, { event_id: event.id })) return;
+  await applyEffect(event, host);
+  try {
+    await host.collections.insert(EVENTS, { event_id: event.id, event_type: event.type, payload: event });
+  } catch (err) {
+    if ((err as { status?: number }).status !== 409) throw err;
+  }
+}
+
+async function applyEffect(event: StripeEvent, host: JobHost): Promise<void> {
   const obj = event.data.object;
   const when = new Date(event.created * 1000).toISOString();
   switch (event.type) {
