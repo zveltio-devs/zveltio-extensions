@@ -307,10 +307,6 @@ const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
     reach: ['db', 'checkPermission', 'getUserRoles', 'internals.listRoles'],
     why: 'legacy widget queries over raw SQL; replaced by the aggregate route (ADR 0050) and view/2 `chart` (ADR 0051)',
   },
-  'auth/ldap': {
-    reach: ['internals.asSystem', 'internals.isTenantAdmin'],
-    why: 'directory sync writes users and memberships outside any caller session (ADR 0039 directory)',
-  },
   'auth/saml': {
     reach: ['internals.asSystem'],
     why: 'assertion consumer: records the spent assertion before any session exists',

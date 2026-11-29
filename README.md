@@ -49,7 +49,7 @@ for end-user applications. Import them directly:
 |---|---|
 | `ai` | `ai` (public API for the built-in AI engine) |
 | `analytics` | `quality` |
-| `auth` | `ldap`, `saml` |
+| `auth` | `saml` |
 | `billing` | `billing` |
 | `communications` | `mail` |
 | `compliance` | `gdpr`, `ro/documents`, `ro/efactura`, `ro/etransport`, `ro/procurement`, `ro/saft` |
