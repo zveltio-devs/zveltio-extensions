@@ -87,6 +87,8 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     h = await mod('testing/app-harness.js');
     jobs = await mod('lib/extensions/jobs.js');
     const { finalizeExtensionLoad } = await mod('lib/extensions/register.js');
+    // In process, unsigned: the test-only inline override, as the harness's onEngine takes it.
+    const { _setInlineForTests } = await mod('lib/extensions/load-phases.js');
     const { buildExtensionInternals } = await mod('lib/extensions/internals.js');
     const { ManifestSchema } = await mod('lib/extensions/manifest-schema.js');
     const { invalidateActivationCache } = await mod('lib/extensions/activation.js');
@@ -126,7 +128,12 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     const ctx = { db, internals: buildExtensionInternals() };
     const loader = { loaded: new Map(), modules: new Map(), lastLoadError: new Map(), extDirs: new Map(), forgetExtensionMessages: () => {}, ctx };
     const ext = (await import(join(import.meta.dir, 'index.js'))).default;
-    await finalizeExtensionLoad(loader, ext, NAME, EXT_DIR, app, ctx, parsed, new Set());
+    const wasInline = _setInlineForTests(true);
+    try {
+      await finalizeExtensionLoad(loader, ext, NAME, EXT_DIR, app, ctx, parsed, new Set());
+    } finally {
+      _setInlineForTests(wasInline);
+    }
     invalidateActivationCache();
   }, 120_000);
 

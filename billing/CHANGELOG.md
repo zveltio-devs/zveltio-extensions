@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-11-29)
+
+- test: the webhook test loads the extension in process under the engine's test-only inline override, as the harness's `onEngine` does; off the engine's inline list it was loaded as a worker and refused the module's job. No runtime change
+
 ## 3.0.0 (2026-11-29)
 
 - BREAKING: the Stripe webhook secret is read from `billing_settings.stripe_webhook_secret` only. The `STRIPE_WEBHOOK_SECRET` environment fallback (single-tenant instances) is gone: an isolated extension has no config vars. **On upgrade, save the signing secret in Billing settings.** Until then webhooks are refused with 503 `Webhook secret not configured`, as for a secret never set (Stripe retries them for days)
