@@ -5,7 +5,7 @@
 - feat!: the public Swagger UI page at `/ext/developer/api-docs/` is gone (ADR 0062 amendment 2026-11-28, ADR 0042): it was extension code in a browser
 - feat: actions `openapi` and `postman` store the caller's OpenAPI document and Postman collection as files (ADR 0052), built from `host.collections.catalog()`, so they name only what the caller may read; both list `"*"` in `reads`, consented as `collections:any:read`
 - the view's toolbar downloads both
-- runs isolated (no inline load)
+- runs isolated (no inline load); requires engine 3.0.0-beta.135 (`host.collections.catalog()`)
 
 ## 2.2.1 (2026-11-16)
 
