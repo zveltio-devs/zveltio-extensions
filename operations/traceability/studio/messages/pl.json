@@ -245,5 +245,6 @@
   "operations.traceability.scanner.tab.confirmDispatch": "Confirm dispatch",
   "operations.traceability.scanner.tab.directDispatch": "Direct dispatch",
   "operations.traceability.reports.download": "Download CSV",
-  "operations.traceability.labels.title": "Lot labels"
+  "operations.traceability.labels.title": "Lot labels",
+  "operations.traceability.reports.downloadAll": "Download (all dates)"
 }

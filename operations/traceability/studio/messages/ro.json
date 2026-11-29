@@ -245,5 +245,6 @@
   "operations.traceability.scanner.tab.confirmDispatch": "Confirmă expedierea",
   "operations.traceability.scanner.tab.directDispatch": "Expediere directă",
   "operations.traceability.reports.download": "Descarcă CSV",
-  "operations.traceability.labels.title": "Etichete loturi"
+  "operations.traceability.labels.title": "Etichete loturi",
+  "operations.traceability.reports.downloadAll": "Descarcă (toate datele)"
 }

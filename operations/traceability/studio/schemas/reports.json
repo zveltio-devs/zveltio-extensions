@@ -25,6 +25,21 @@
           "maxBytes": 33554432
         }
       }
+    },
+    {
+      "action": "report",
+      "label": "operations.traceability.reports.downloadAll",
+      "input": {
+        "kind": {
+          "$record": "kind"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "report.csv",
+          "maxBytes": 33554432
+        }
+      }
     }
   ]
 }
