@@ -22,71 +22,7 @@ function defineExtension(capabilities2, extension) {
   return Object.assign(extension, { capabilities: capabilities2 });
 }
 
-// engine/lib/stripe-client.ts
-var STRIPE_WEBHOOK_TOLERANCE_SECONDS = 300;
-function timingSafeEqualHex(a, b) {
-  if (a.length !== b.length)
-    return false;
-  let diff = 0;
-  for (let i = 0;i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
-}
-async function verifyStripeSignature(rawBody, signature, secret) {
-  const parts = {};
-  for (const part of signature.split(",")) {
-    const eqIdx = part.indexOf("=");
-    if (eqIdx === -1)
-      continue;
-    const k = part.slice(0, eqIdx);
-    const v = part.slice(eqIdx + 1);
-    if (!parts[k])
-      parts[k] = [];
-    parts[k].push(v);
-  }
-  const timestampStr = parts["t"]?.[0];
-  const v1Sigs = parts["v1"] ?? [];
-  if (!timestampStr || v1Sigs.length === 0) {
-    return { valid: false, reason: "missing t= or v1= in stripe-signature header" };
-  }
-  const timestamp = parseInt(timestampStr, 10);
-  if (!Number.isFinite(timestamp)) {
-    return { valid: false, reason: "invalid t= timestamp" };
-  }
-  const ageSec = Math.abs(Math.floor(Date.now() / 1000) - timestamp);
-  if (ageSec > STRIPE_WEBHOOK_TOLERANCE_SECONDS) {
-    return { valid: false, reason: `event timestamp drift ${ageSec}s exceeds tolerance ${STRIPE_WEBHOOK_TOLERANCE_SECONDS}s` };
-  }
-  const signedPayload = `${timestampStr}.${rawBody}`;
-  const encoder = new TextEncoder;
-  const keyMaterial = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sigBuffer = await crypto.subtle.sign("HMAC", keyMaterial, encoder.encode(signedPayload));
-  const computed = Array.from(new Uint8Array(sigBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  const match = v1Sigs.some((sig) => timingSafeEqualHex(sig, computed));
-  if (!match)
-    return { valid: false, reason: "no v1= signature matched" };
-  return { valid: true, timestamp };
-}
-async function parseWebhook(rawBody, signature, secret) {
-  const sig = await verifyStripeSignature(rawBody, signature, secret);
-  if (!sig.valid)
-    return { error: `Invalid signature: ${sig.reason}` };
-  let event;
-  try {
-    event = JSON.parse(rawBody);
-  } catch {
-    return { error: "Invalid JSON body" };
-  }
-  const obj = event?.data?.object;
-  if (!event?.id || !event.type || !obj || typeof obj !== "object" || Array.isArray(obj)) {
-    return { error: "Event is missing id, type or data.object" };
-  }
-  if (typeof event.created !== "number" || !Number.isFinite(event.created)) {
-    return { error: "Event is missing a numeric created" };
-  }
-  return { event };
-}
+// engine/jobs.js
 var STATUSES = new Set([
   "incomplete",
   "incomplete_expired",
@@ -164,10 +100,84 @@ async function applyEffect(event, host) {
     }
   }
 }
-
-// engine/jobs.ts
 var applyEvent = (input, host) => applyStripeEvent(input, host);
 var jobs_default = { applyEvent };
+
+// engine/lib/stripe-client.ts
+var STRIPE_WEBHOOK_TOLERANCE_SECONDS = 300;
+function timingSafeEqualHex(a, b) {
+  if (a.length !== b.length)
+    return false;
+  let diff = 0;
+  for (let i = 0;i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+async function verifyStripeSignature(rawBody, signature, secret) {
+  const parts = {};
+  for (const part of signature.split(",")) {
+    const eqIdx = part.indexOf("=");
+    if (eqIdx === -1)
+      continue;
+    const k = part.slice(0, eqIdx);
+    const v = part.slice(eqIdx + 1);
+    if (!parts[k])
+      parts[k] = [];
+    parts[k].push(v);
+  }
+  const timestampStr = parts["t"]?.[0];
+  const v1Sigs = parts["v1"] ?? [];
+  if (!timestampStr || v1Sigs.length === 0) {
+    return { valid: false, reason: "missing t= or v1= in stripe-signature header" };
+  }
+  const timestamp = parseInt(timestampStr, 10);
+  if (!Number.isFinite(timestamp)) {
+    return { valid: false, reason: "invalid t= timestamp" };
+  }
+  const ageSec = Math.abs(Math.floor(Date.now() / 1000) - timestamp);
+  if (ageSec > STRIPE_WEBHOOK_TOLERANCE_SECONDS) {
+    return { valid: false, reason: `event timestamp drift ${ageSec}s exceeds tolerance ${STRIPE_WEBHOOK_TOLERANCE_SECONDS}s` };
+  }
+  const signedPayload = `${timestampStr}.${rawBody}`;
+  const encoder = new TextEncoder;
+  const keyMaterial = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sigBuffer = await crypto.subtle.sign("HMAC", keyMaterial, encoder.encode(signedPayload));
+  const computed = Array.from(new Uint8Array(sigBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const match = v1Sigs.some((sig) => timingSafeEqualHex(sig, computed));
+  if (!match)
+    return { valid: false, reason: "no v1= signature matched" };
+  return { valid: true, timestamp };
+}
+async function parseWebhook(rawBody, signature, secret) {
+  const sig = await verifyStripeSignature(rawBody, signature, secret);
+  if (!sig.valid)
+    return { error: `Invalid signature: ${sig.reason}` };
+  let event;
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return { error: "Invalid JSON body" };
+  }
+  const obj = event?.data?.object;
+  if (!event?.id || !event.type || !obj || typeof obj !== "object" || Array.isArray(obj)) {
+    return { error: "Event is missing id, type or data.object" };
+  }
+  if (typeof event.created !== "number" || !Number.isFinite(event.created)) {
+    return { error: "Event is missing a numeric created" };
+  }
+  return { event };
+}
+var STATUSES2 = new Set([
+  "incomplete",
+  "incomplete_expired",
+  "trialing",
+  "active",
+  "past_due",
+  "canceled",
+  "unpaid",
+  "paused"
+]);
 
 // engine/routes.ts
 var SETTINGS = "billing_settings";
