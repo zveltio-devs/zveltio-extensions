@@ -623,7 +623,27 @@ function details(l: Row): LotWithDetails {
   };
 }
 
-/** Printable labels (PDF, base64) for up to 50 lots, one page each. */
+/** Printable labels (a stored PDF file, ADR 0052) for up to 50 lots, one page each. */
+const putFile = (host: Host, bytes: Uint8Array, contentType: string) => {
+  if (!host.files) throw new Error('This engine gives actions no host.files.');
+  return host.files.put(bytes, { contentType });
+};
+
+/** A cell starting with one of these runs as a formula when a spreadsheet opens the file. */
+const FORMULA_START = /^[=+\-@\t\r]/;
+/** `-3.5`, `+2`, `1e9`: values a spreadsheet should still read as numbers. */
+const NUMERIC = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+/** One quoted CSV cell a spreadsheet will not execute (the engine's `csvCell` rule). */
+const csvCell = (v: unknown) => {
+  const raw = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  const safe = FORMULA_START.test(raw) && !NUMERIC.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+};
+const toCsv = (rows: Row[]) => {
+  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+  return `${[cols.map(csvCell).join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n')}\n`;
+};
+
 const labels: ExtensionAction = async (input, host) => {
   const { lot_ids } = input as { lot_ids: string[] };
   const lots = (await all(host, LOTS, { id: { in: lot_ids } }, LOT_EXPAND)).map(details);
@@ -636,11 +656,7 @@ const labels: ExtensionAction = async (input, host) => {
     if (message.startsWith('Cannot print ')) throw new ActionRefusal(422, 'unprintable', message);
     throw err;
   }
-  return {
-    filename: lots.length === 1 ? `eticheta-${lots[0]!.lot_number}.pdf` : 'etichete-batch.pdf',
-    content_type: 'application/pdf',
-    data: Buffer.from(pdf).toString('base64'),
-  };
+  return { file: (await putFile(host, pdf, 'application/pdf')).id };
 };
 
 /** A scanned code: the lot it names, if it is available, with its item, supplier and place. */
@@ -674,6 +690,12 @@ const REPORT_ORDER: Record<string, [string, 1 | -1]> = {
  */
 // ponytail: date ranges are filtered here, not in the data API, whose JSON filter keeps one operator per field; a narrower server filter when that is fixed.
 const report: ExtensionAction = async (input, host) => {
+  const { rows } = await buildReport(input, host);
+  // A BOM, so a spreadsheet reads the diacritics as UTF-8.
+  return { file: (await putFile(host, new TextEncoder().encode(`\uFEFF${toCsv(rows)}`), 'text/csv')).id };
+};
+
+const buildReport = async (input: unknown, host: Host): Promise<{ rows: Row[] }> => {
   const { kind, from, to } = input as { kind: string; from?: string; to?: string };
   if (kind === 'ansvsa' && (!from || !to)) throw new ActionRefusal(400, 'range_required', 'from and to are required.');
   const cache: Cache = new Map();
@@ -783,7 +805,7 @@ const report: ExtensionAction = async (input, host) => {
   }
   const [key, dir] = REPORT_ORDER[kind]!;
   rows.sort((a, b) => String(a[key] ?? '').localeCompare(String(b[key] ?? '')) * dir);
-  return { kind, from: from ?? null, to: to ?? null, count: rows.length, rows };
+  return { rows };
 };
 
 export const traceabilityActions: Record<string, ExtensionAction> = {
