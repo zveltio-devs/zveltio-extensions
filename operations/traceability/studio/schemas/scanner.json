@@ -1,0 +1,45 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "traceability.scanner",
+  "title": "operations.traceability.scanner.title",
+  "type": "tabs",
+  "items": [
+    {
+      "type": "form",
+      "id": "scan",
+      "title": "operations.traceability.scanner.tab.scan",
+      "action": "scanLot",
+      "pick": {
+        "lot_id": "trace_lots"
+      }
+    },
+    {
+      "type": "form",
+      "id": "consume",
+      "title": "operations.traceability.scanner.tab.consume",
+      "action": "consumeLot",
+      "pick": {
+        "lot_id": "trace_lots",
+        "production_order_id": "trace_production_orders"
+      }
+    },
+    {
+      "type": "form",
+      "id": "confirmDispatch",
+      "title": "operations.traceability.scanner.tab.confirmDispatch",
+      "action": "confirmDispatch",
+      "pick": {
+        "id": "trace_dispatches"
+      }
+    },
+    {
+      "type": "form",
+      "id": "directDispatch",
+      "title": "operations.traceability.scanner.tab.directDispatch",
+      "action": "directDispatch",
+      "pick": {
+        "lot_id": "trace_lots"
+      }
+    }
+  ]
+}

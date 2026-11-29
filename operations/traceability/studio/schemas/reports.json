@@ -1,0 +1,30 @@
+{
+  "spec": "zveltio.view/2",
+  "type": "form",
+  "id": "traceability.reports",
+  "title": "operations.traceability.reports.title",
+  "action": "report",
+  "submit": [
+    {
+      "action": "report",
+      "label": "operations.traceability.reports.download",
+      "input": {
+        "kind": {
+          "$record": "kind"
+        },
+        "from": {
+          "$record": "from"
+        },
+        "to": {
+          "$record": "to"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "report.csv",
+          "maxBytes": 33554432
+        }
+      }
+    }
+  ]
+}

@@ -25,9 +25,9 @@
         "actions": [
           {
             "id": "label",
-            "kind": "download",
+            "kind": "navigate",
             "label": "operations.traceability.ui.printeaz_etichet",
-            "endpoint": "/ext/operations/traceability/app/tools.html?label={id}"
+            "href": "/traceability/labels"
           }
         ],
         "panels": [

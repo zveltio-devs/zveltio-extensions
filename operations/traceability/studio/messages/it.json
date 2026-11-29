@@ -155,7 +155,7 @@
   "operations.traceability.report.stock": "Snapshot scorte",
   "operations.traceability.reports.from": "Da",
   "operations.traceability.reports.report": "Report",
-  "operations.traceability.reports.title": "Report",
+  "operations.traceability.reports.title": "Reports (CSV)",
   "operations.traceability.reports.to": "A",
   "operations.traceability.scope.consumer": "Consumer recall",
   "operations.traceability.scope.internal": "Internal",
@@ -238,5 +238,12 @@
   "operations.traceability.col.reference": "Reference",
   "operations.traceability.col.unit": "Unit",
   "operations.traceability.col.warehouse": "Warehouse",
-  "operations.traceability.status.returned": "Returned"
+  "operations.traceability.status.returned": "Returned",
+  "operations.traceability.scanner.title": "Floor scanner",
+  "operations.traceability.scanner.tab.scan": "Look up a lot",
+  "operations.traceability.scanner.tab.consume": "Consume a lot",
+  "operations.traceability.scanner.tab.confirmDispatch": "Confirm dispatch",
+  "operations.traceability.scanner.tab.directDispatch": "Direct dispatch",
+  "operations.traceability.reports.download": "Download CSV",
+  "operations.traceability.labels.title": "Lot labels"
 }

@@ -6,17 +6,17 @@
   "pageActions": [
     {
       "id": "openScanner",
-      "kind": "open",
+      "kind": "navigate",
       "icon": "ScanSearch",
       "label": "operations.traceability.action.openScanner",
-      "endpoint": "/ext/operations/traceability/app/"
+      "href": "/traceability/scan"
     },
     {
       "id": "reports",
-      "kind": "open",
+      "kind": "navigate",
       "icon": "FileSpreadsheet",
       "label": "operations.traceability.action.reports",
-      "endpoint": "/ext/operations/traceability/app/tools.html"
+      "href": "/traceability/reports"
     }
   ],
   "resources": [
@@ -384,10 +384,10 @@
         },
         {
           "id": "label",
-          "kind": "open",
+          "kind": "navigate",
           "icon": "Download",
           "label": "operations.traceability.ui.printeaz_etichet",
-          "endpoint": "/ext/operations/traceability/app/tools.html?label={id}"
+          "href": "/traceability/labels"
         },
         {
           "id": "release",

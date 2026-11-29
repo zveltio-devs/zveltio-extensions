@@ -40,8 +40,15 @@ function fakeHost() {
   let seq = 0;
   const rows = (c: string) => (tables[c] ??= []);
   const find = (c: string, id: unknown) => rows(c).find((x) => x.id === id);
+  const stored: { bytes: Uint8Array; contentType?: string }[] = [];
   const host = {
     timezone: 'UTC',
+    files: {
+      put: async (bytes: Uint8Array, o?: { contentType?: string }) => {
+        stored.push({ bytes, contentType: o?.contentType });
+        return { id: `file-${stored.length}` };
+      },
+    },
     enqueue: async () => '',
     collections: {
       read: async (c: string, id: string) => {
@@ -77,7 +84,7 @@ function fakeHost() {
       delete: async () => {},
     },
   };
-  return { host: host as never, rows, c: host.collections };
+  return { host: host as never, rows, c: host.collections, stored };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {
@@ -252,9 +259,9 @@ describe('labels and reports', () => {
   it('prints a PDF label for a lot', async () => {
     const t = fakeHost();
     const { lot } = await stocked(t, 1);
-    const label = (await a.labels({ lot_ids: [lot] }, t.host)) as Row;
-    expect(label.content_type).toBe('application/pdf');
-    expect(Buffer.from(String(label.data), 'base64').subarray(0, 5).toString()).toBe('%PDF-');
+    expect(await a.labels({ lot_ids: [lot] }, t.host)).toEqual({ file: 'file-1' });
+    expect(t.stored[0]!.contentType).toBe('application/pdf');
+    expect(Buffer.from(t.stored[0]!.bytes).subarray(0, 5).toString()).toBe('%PDF-');
     await refusal(a.labels({ lot_ids: ['nope'] }, t.host), 'lot_not_found');
   });
 
@@ -263,9 +270,12 @@ describe('labels and reports', () => {
     await stocked(t, 1);
     await refusal(a.report({ kind: 'ansvsa' }, t.host), 'range_required');
     const day = String(t.rows('trace_lots')[0]!.reception_date);
-    const r = (await a.report({ kind: 'ansvsa', from: day, to: day }, t.host)) as { rows: Row[] };
-    expect(r.rows.map((x) => x['Cod produs'])).toEqual(['FLOUR']);
-    const none = (await a.report({ kind: 'ansvsa', from: '2000-01-01', to: '2000-01-02' }, t.host)) as { rows: Row[] };
-    expect(none.rows).toEqual([]);
+    expect(await a.report({ kind: 'ansvsa', from: day, to: day }, t.host)).toEqual({ file: 'file-1' });
+    expect(t.stored[0]!.contentType).toBe('text/csv');
+    const [head, line] = new TextDecoder().decode(t.stored[0]!.bytes).split('\n');
+    expect(head).toStartWith('"Număr lot intern","Cod produs"');
+    expect(line).toContain('"FLOUR"');
+    await a.report({ kind: 'ansvsa', from: '2000-01-01', to: '2000-01-02' }, t.host);
+    expect(new TextDecoder().decode(t.stored[1]!.bytes).trim().split('\n')).toEqual(['']);
   });
 });

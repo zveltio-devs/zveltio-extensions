@@ -1,0 +1,46 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "traceability.labels",
+  "type": "list",
+  "title": "operations.traceability.labels.title",
+  "collection": "trace_lots",
+  "fields": [
+    {
+      "field": "lot_number",
+      "label": "operations.traceability.col.lot"
+    },
+    {
+      "field": "status",
+      "label": "common.col.status",
+      "display": "badge"
+    },
+    {
+      "field": "quantity_remaining",
+      "label": "operations.traceability.col.qty"
+    },
+    {
+      "field": "best_before_date",
+      "label": "operations.traceability.col.bbd"
+    }
+  ],
+  "sort": "-created_at",
+  "rowActions": [
+    {
+      "action": "labels",
+      "label": "operations.traceability.ui.printeaz_etichet",
+      "input": {
+        "lot_ids": [
+          {
+            "$record": "id"
+          }
+        ]
+      },
+      "files": {
+        "write": {
+          "name": "eticheta.pdf",
+          "maxBytes": 4194304
+        }
+      }
+    }
+  ]
+}
