@@ -57026,7 +57026,7 @@ var REPORT_ORDER = {
 };
 var report = async (input, host) => {
   const { rows } = await buildReport(input, host);
-  return { file: (await putFile(host, new TextEncoder().encode(toCsv(rows)), "text/csv")).id };
+  return { file: (await putFile(host, new TextEncoder().encode(`\uFEFF${toCsv(rows)}`), "text/csv")).id };
 };
 var buildReport = async (input, host) => {
   const { kind, from, to } = input;

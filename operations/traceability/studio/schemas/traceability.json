@@ -387,7 +387,7 @@
           "kind": "navigate",
           "icon": "Download",
           "label": "operations.traceability.ui.printeaz_etichet",
-          "href": "/traceability/labels"
+          "href": "/traceability/labels/{id}"
         },
         {
           "id": "release",

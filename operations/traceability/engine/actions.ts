@@ -691,7 +691,8 @@ const REPORT_ORDER: Record<string, [string, 1 | -1]> = {
 // ponytail: date ranges are filtered here, not in the data API, whose JSON filter keeps one operator per field; a narrower server filter when that is fixed.
 const report: ExtensionAction = async (input, host) => {
   const { rows } = await buildReport(input, host);
-  return { file: (await putFile(host, new TextEncoder().encode(toCsv(rows)), 'text/csv')).id };
+  // A BOM, so a spreadsheet reads the diacritics as UTF-8.
+  return { file: (await putFile(host, new TextEncoder().encode(`\uFEFF${toCsv(rows)}`), 'text/csv')).id };
 };
 
 const buildReport = async (input: unknown, host: Host): Promise<{ rows: Row[] }> => {

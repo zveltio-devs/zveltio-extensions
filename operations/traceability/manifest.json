@@ -62,6 +62,12 @@
         "label": "Labels",
         "icon": "printer",
         "schema": "schemas/labels.json"
+      },
+      {
+        "path": "/admin/traceability/labels/:id",
+        "label": "Lot label",
+        "icon": "printer",
+        "schema": "schemas/labels-lot.json"
       }
     ],
     "navGroup": "operations"
@@ -985,8 +991,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "6a2884088d68680b5a10c289a3e4a6ee010e5823115e8abdfd48949627a0dfd3",
-    "sourceSha256": "4a5a3a5d797b029270d8e0dec117ce5175205d001f21b09a9b20d3805a328ff7",
+    "engineSha256": "5ea167f32e18724dd3dbfd119e74d12862270d8d0f75566b137bf4494ada9470",
+    "sourceSha256": "b7aaff87d5d81052032376596f9fa07fc8835a10fd64226e5a82a54e42539224",
     "schemaSha256": "e02c2b6855559ae5799fb72f3369aa10f518ca78fc0152df28d69b98f9d7028d"
   }
 }

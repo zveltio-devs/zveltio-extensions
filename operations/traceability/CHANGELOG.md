@@ -6,7 +6,7 @@
 - feat!: `labels` returns `{ file: <id> }`, a stored PDF (ADR 0052), not base64 in the response; `report` returns `{ file: <id> }`, a stored CSV of the report rows, not a JSON `rows` list. Both need the request's `$files.write` grant, which the views hand; the manifest asks the `files` permission
 - feat: the scanner is a view, `/admin/traceability/scan` (`traceability.scanner`, tabs of action forms: look up, consume, confirm dispatch, direct dispatch); a front end with a camera package draws it instead, others draw the forms
 - feat: reports at `/admin/traceability/reports` and lot labels at `/admin/traceability/labels` (a row action per lot); the old `/app` links of the Traceability page and lot detail point there
-
+- feat: reports at `/admin/traceability/reports` (one button with a date range, one without, for the reports that need none; a UTF-8 BOM so a spreadsheet reads the diacritics) and lot labels at `/admin/traceability/labels` (one lot per row, or the selected lots in one PDF) and `/admin/traceability/labels/:id` (the label of one lot); the old `/app` links of the Traceability page and lot detail point there
 ## 2.0.2 (2026-11-16)
 
 - build: repacked with hono 4.13.18 (security: GHSA-92p4-j3wq-jmqx, GHSA-39q9-qp46-w8xg, GHSA-h25j-2p75-qj33) and kysely 0.29.9, in lockstep with the engine; no behaviour change

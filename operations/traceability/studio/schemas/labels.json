@@ -42,5 +42,24 @@
         }
       }
     }
+  ],
+  "search": true,
+  "selectable": true,
+  "bulkActions": [
+    {
+      "action": "labels",
+      "label": "operations.traceability.ui.printeaz_etichet",
+      "input": {
+        "lot_ids": {
+          "$selection": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "etichete.pdf",
+          "maxBytes": 4194304
+        }
+      }
+    }
   ]
 }
