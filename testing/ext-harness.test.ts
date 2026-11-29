@@ -13,16 +13,14 @@ const BYOD = join(import.meta.dir, '..', 'developer', 'byod', 'engine');
 const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
 
 d('ext-harness: the engine helpers behind ctx', () => {
-  it('ctx.internals.countMembers is the engine’s, for the tenant the request runs as', async () => {
+  it('ctx.internals.isSingleTenantInstance is the engine’s', async () => {
     const { app, ctx } = await mountForTest(BYOD);
     // byod's router gates every path on `requireInstanceAdmin`, which the harness answers no.
     ctx.internals.requireInstanceAdmin = async () => true;
-    app.get('/__members', async (c: any) => c.json(await ctx.internals.countMembers()));
-    const res = await app.request('/__members');
+    app.get('/__single', async (c: any) => c.json({ single: await ctx.internals.isSingleTenantInstance() }));
+    const res = await app.request('/__single');
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { total: number; admins: number };
-    expect(body.total).toBeGreaterThan(0);
-    expect(typeof body.admins).toBe('number');
+    expect(typeof ((await res.json()) as { single: unknown }).single).toBe('boolean');
   });
 
   it('withTenantIsolation runs its callback in that tenant, on the extension’s table guard', async () => {
