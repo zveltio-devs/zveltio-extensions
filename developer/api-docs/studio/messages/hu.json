@@ -1,4 +1,6 @@
 {
+  "developer.api-docs.action.openapi": "OpenAPI-specifikáció",
+  "developer.api-docs.action.postman": "Postman-gyűjtemény",
   "developer.api-docs.btn.create": "Létrehozás",
   "developer.api-docs.btn.newPage": "Új oldal",
   "developer.api-docs.btn.unpublish": "Közzététel visszavonása",

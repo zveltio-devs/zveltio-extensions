@@ -1,5 +1,6 @@
 /**
- * The OpenAPI document, built in the visitor's browser from `GET /api/data`.
+ * The OpenAPI document, built from `host.collections.catalog()`, which is
+ * `GET /api/data`'s answer as the caller.
  *
  * `GET /api/data` answers with the collections the CALLER may read, and only
  * the fields they may read — the engine's gates, not this extension's. 1.x
@@ -7,12 +8,7 @@
  * signed-in member read the name and fields of collections the data API hides
  * from them, and the extension needed its own public/private switch to decide
  * who saw that. Built from the caller's own answer, the spec cannot name more
- * than the data API already shows them, and a visitor without a session or an
- * API key sees nothing.
- *
- * Both functions are serialised into the page with `Function.prototype
- * .toString()`, so they must stay self-contained: no imports, no reference to
- * anything outside their own body.
+ * than the data API already shows them.
  */
 
 export interface ReadableField {
@@ -172,6 +168,7 @@ export function buildPostman(spec: Json): Json {
         },
       })),
     })),
-    variable: [{ key: 'baseUrl', value: spec.servers[0]?.url ?? '' }],
+    // The engine's address is the caller's to set: the action does not know it.
+    variable: [{ key: 'baseUrl', value: '' }],
   };
 }

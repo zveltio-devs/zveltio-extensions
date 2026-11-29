@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-import { PAGE } from './page.js';
 import { buildPostman, buildSpec } from './spec.js';
 
 const readable = [
@@ -28,13 +27,9 @@ describe('developer/api-docs spec', () => {
     expect(buildSpec([], 'https://x.test').paths).toEqual({});
   });
 
-  it('serialises into a page that still runs', async () => {
-    const script = PAGE.split('<script>')[1]!.split('window.onload')[0]!;
-    // The page's own copies, not the imports: proves toString() kept them self-contained.
-    const page = new Function(`${script} return { buildSpec, buildPostman };`)();
-    const spec = page.buildSpec(readable, 'https://x.test');
-    expect(spec).toEqual(buildSpec(readable, 'https://x.test'));
-    expect(page.buildPostman(spec).item[1].item[0].request.url.raw).toBe('{{baseUrl}}/api/data/invoices/:id');
-    expect(buildPostman(spec)).toEqual(page.buildPostman(spec));
+  it('leaves the Postman base URL to the caller', () => {
+    const postman = buildPostman(buildSpec(readable, '/'));
+    expect(postman.variable).toEqual([{ key: 'baseUrl', value: '' }]);
+    expect(postman.item[1].item[0].request.url.raw).toBe('{{baseUrl}}/api/data/invoices/:id');
   });
 });
