@@ -5,6 +5,9 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -103,7 +106,19 @@ async function first(host, collection, filter) {
 }
 var newer = (row, when) => row.last_event_at == null || new Date(row.last_event_at) <= new Date(when);
 var unchangedSince = (row) => ({ expect: { last_event_at: [row.last_event_at ?? null] } });
+var EVENTS = "billing_webhook_events";
 async function applyStripeEvent(event, host) {
+  if (await first(host, EVENTS, { event_id: event.id }))
+    return;
+  await applyEffect(event, host);
+  try {
+    await host.collections.insert(EVENTS, { event_id: event.id, event_type: event.type, payload: event });
+  } catch (err) {
+    if (err.status !== 409)
+      throw err;
+  }
+}
+async function applyEffect(event, host) {
   const obj = event.data.object;
   const when = new Date(event.created * 1000).toISOString();
   switch (event.type) {
@@ -150,44 +165,34 @@ async function applyStripeEvent(event, host) {
   }
 }
 
+// engine/jobs.ts
+var applyEvent = (input, host) => applyStripeEvent(input, host);
+var jobs_default = { applyEvent };
+
 // engine/routes.ts
 var SETTINGS = "billing_settings";
-var EVENTS = "billing_webhook_events";
+var EVENTS2 = "billing_webhook_events";
 var answer = (body, status) => Response.json(body, { status });
-var kept;
-function keepInternals(ctx) {
-  kept = {
-    asSystem: ctx.internals.asSystem,
-    isSingleTenantInstance: ctx.internals.isSingleTenantInstance,
-    envSecret: ctx.config.vars.STRIPE_WEBHOOK_SECRET ?? ""
-  };
-}
 var stripeWebhook = async (request, { host }) => {
   const signature = request.headers.get("stripe-signature") ?? "";
   if (!signature)
     return answer({ error: "Missing stripe-signature header" }, 400);
   const raw = await request.text();
-  const { enqueue } = host;
-  if (!kept || !enqueue)
+  const { enqueue, own } = host;
+  if (!own || !enqueue)
     throw new Error("billing: the Stripe webhook needs data:system");
-  const { asSystem, isSingleTenantInstance, envSecret } = kept;
-  const out = await asSystem([SETTINGS, EVENTS], async () => {
-    const { records } = await host.collections.list(SETTINGS, { limit: 1, count: "none" });
-    const stored = records[0]?.stripe_webhook_secret;
-    const secret = stored ? String(stored) : await isSingleTenantInstance() ? envSecret : "";
-    if (!secret)
-      return { status: 503, body: { error: "Webhook secret not configured" } };
-    const { event, error } = await parseWebhook(raw, signature, secret);
-    if (!event)
-      return { status: 400, body: { error } };
-    const seen = await host.collections.list(EVENTS, { filter: { event_id: event.id }, limit: 1, count: "none" });
-    if (seen.records.length > 0)
-      return { status: 200, body: { received: true, duplicate: true } };
-    await host.collections.insert(EVENTS, { event_id: event.id, event_type: event.type, payload: JSON.parse(raw) });
-    await enqueue("applyEvent", event);
-    return { status: 200, body: { received: true } };
-  }, { reason: "stripe webhook" });
-  return answer(out.body, out.status);
+  const { records } = await own.list(SETTINGS, { limit: 1, count: "none" });
+  const secret = records[0]?.stripe_webhook_secret;
+  if (!secret)
+    return answer({ error: "Webhook secret not configured" }, 503);
+  const { event, error } = await parseWebhook(raw, signature, String(secret));
+  if (!event)
+    return answer({ error }, 400);
+  const seen = await own.list(EVENTS2, { filter: { event_id: event.id }, limit: 1, count: "none" });
+  if (seen.records.length > 0)
+    return answer({ received: true, duplicate: true }, 200);
+  await enqueue("applyEvent", event);
+  return answer({ received: true }, 200);
 };
 
 // engine/index.ts
@@ -195,13 +200,9 @@ var engine_default = defineExtension(["data:system"], {
   name: "billing",
   category: "billing",
   mountStrategy: "subapp",
-  jobs: {
-    applyEvent: (input, host) => applyStripeEvent(input, host)
-  },
+  jobs: { applyEvent: jobs_default.applyEvent },
   routes: { stripeWebhook },
-  async register(_app, ctx) {
-    keepInternals(ctx);
-  }
+  async register() {}
 });
 export {
   engine_default as default

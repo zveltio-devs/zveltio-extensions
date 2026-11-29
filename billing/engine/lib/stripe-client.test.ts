@@ -44,6 +44,7 @@ function fakeHost() {
   const tables: Record<string, Row[]> = {
     billing_plans: [{ id: 'plan-pro', stripe_price_id: 'price_pro' }],
     billing_subscriptions: [],
+    billing_webhook_events: [],
   };
   const matches = (r: Row, f: Row) => Object.entries(f).every(([k, v]) => r[k] === v);
   const host = {
@@ -100,6 +101,35 @@ describe('applyStripeEvent (the applyEvent job)', () => {
     // A replayed `created` (older) must not undo the later payment failure.
     await applyStripeEvent(created, host);
     expect(tables.billing_subscriptions![0]!.status).toBe('past_due');
+  });
+
+  it('claims an event id once: a second delivery changes nothing, a lost race is a no-op', async () => {
+    const { host, tables } = fakeHost();
+    const created = sub('customer.subscription.created', { id: 'sub_7', status: 'active' });
+    await applyStripeEvent(created, host);
+    await applyStripeEvent(created, host);
+    expect(tables.billing_webhook_events).toHaveLength(1);
+    expect(tables.billing_webhook_events![0]).toMatchObject({ event_id: created.id, event_type: created.type });
+
+    // Two concurrent runs: both passed the read, the second claim hits the unique key.
+    const race = sub('customer.subscription.created', { id: 'sub_8', status: 'active' });
+    const insert = host.collections.insert;
+    host.collections.insert = async (c: string, d: Row) => {
+      if (c === 'billing_webhook_events') throw Object.assign(new Error('unique'), { status: 409 });
+      return insert(c, d);
+    };
+    await applyStripeEvent(race, host);
+    expect(tables.billing_subscriptions).toHaveLength(2);
+  });
+
+  it('does not claim an event whose effect failed, so the retry applies it', async () => {
+    const { host, tables } = fakeHost();
+    const invoice = sub('invoice.payment_failed', { subscription: 'sub_9' });
+    await expect(applyStripeEvent(invoice, host)).rejects.toThrow('not recorded yet');
+    expect(tables.billing_webhook_events).toHaveLength(0);
+    await applyStripeEvent(sub('customer.subscription.created', { id: 'sub_9', status: 'active' }), host);
+    await applyStripeEvent(invoice, host);
+    expect(tables.billing_webhook_events!.map((r) => r.event_id)).toContain(invoice.id);
   });
 
   it('ignores an event older than the last one applied, and never revives a canceled one', async () => {

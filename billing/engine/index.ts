@@ -1,25 +1,23 @@
 import { defineExtension } from '@zveltio/sdk/extension';
-import { applyStripeEvent, type StripeEvent } from './lib/stripe-client.js';
-import { keepInternals, stripeWebhook } from './routes.js';
+import runnerJobs from './jobs.js';
+import { stripeWebhook } from './routes.js';
 
 // Plans, subscriptions, usage events, webhook events and the tenant's settings
 // are collections this extension declares in `schema/collections/` (manifest
 // `collections`); the engine creates them, owns their rules and serves them
 // through the data API. Stripe's webhook is the one route, declared in the
 // manifest `routes` and answered by a plain function (ADR 0039): it verifies the
-// signature with the tenant's secret, records the event id once, and enqueues
-// the `applyEvent` job, which writes the subscriptions (ADR 0018).
+// signature with the tenant's secret and enqueues the `applyEvent` job, which
+// claims the event id and writes the subscriptions (ADR 0018, ADR 0062).
 export default defineExtension(['data:system'], {
   name: 'billing',
   category: 'billing',
   mountStrategy: 'subapp',
 
-  jobs: {
-    applyEvent: (input, host) => applyStripeEvent(input as StripeEvent, host),
-  },
+  // A worker runs `applyEvent` in the Deno runner from `jobs.js`; the module export is
+  // what an in-process load (the test harness's `onEngine`) runs: same code.
+  jobs: { applyEvent: runnerJobs.applyEvent },
   routes: { stripeWebhook },
 
-  async register(_app, ctx) {
-    keepInternals(ctx);
-  },
+  async register() {},
 });
