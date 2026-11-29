@@ -296,10 +296,6 @@ function checkResourceDeclaration(extDir: string, code: string): string | null {
  * `ctx.internals` do not exist.
  */
 const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
-  'analytics/dashboard': {
-    reach: ['db', 'checkPermission', 'getUserRoles', 'internals.listRoles'],
-    why: 'legacy widget queries over raw SQL; replaced by the aggregate route (ADR 0050) and view/2 `chart` (ADR 0051)',
-  },
   'compliance/gdpr': {
     reach: ['internals.exportUserData'],
     why: 'Art. 15 export spans engine-owned identity tables no collection exposes',

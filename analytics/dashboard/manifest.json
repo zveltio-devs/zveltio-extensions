@@ -2,45 +2,20 @@
   "name": "analytics/dashboard",
   "displayName": "Dashboards",
   "category": "analytics",
-  "description": "Role-aware, per-user home dashboards — IT sets a default layout per role, each user personalizes within their permissions",
-  "version": "2.0.2",
-  "zveltioMinVersion": "3.0.0-beta.96",
+  "description": "Per-user home dashboard layouts: one personal row per user, owner-only; the client home reads them through the data API",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.136",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-dashboard",
-  "permissions": [
-    "audit:read"
-  ],
-  "i18nPrefixes": [
-    "analytics.dashboard"
-  ],
+  "permissions": [],
   "contributes": {
-    "engine": true,
-    "studio": true
-  },
-  "studio": {
-    "navGroup": "developer",
-    "pages": [
-      {
-        "path": "/admin/analytics/dashboard",
-        "label": "Analytics Dashboard",
-        "icon": "LayoutDashboard",
-        "schema": "schemas/dashboard.json"
-      }
-    ]
-  },
-  "engine": {
-    "entry": "engine/index.js",
-    "format": "esm",
-    "target": "bun",
-    "bundled": true,
-    "bundlePeers": false
+    "engine": false,
+    "studio": false
   },
   "collections": [
     "dashboard_layouts"
   ],
   "integrity": {
-    "engineSha256": "26c840d4bbc0046999c0d861da50860e3fd9ee7e8484c616a2a647bab88d8bca",
-    "sourceSha256": "0b8c6255d41431951eeeca69214ea637450f561375d4891e438a5dc92a31ef66",
-    "schemaSha256": "51c4cb48ece78c4a75f2ff63054023661cfa73570277fcc649a3b856b1a9252a"
+    "schemaSha256": "d4892b0acf0ca14d391d04d82f22ceb581f0ce6ef9bdea64494e2c2e27c7fa65"
   }
 }

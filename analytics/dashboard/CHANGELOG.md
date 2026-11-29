@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0 (2026-11-29)
+
+- feat!: no engine code. The 2.x routes (`/ext/analytics/dashboard`) are gone; the client home reads layouts through the data API and tenant facts from the engine's `GET /api/tenants/current/overview` (ADR 0065). Needs 3.0.0-beta.136
+- feat!: role layouts are removed (ADR 0065 amendment): without authorization logic in the extension any member could rewrite every role's default. The home resolves personal, then the default; `scope: "role"` is no longer written and the Studio checklist screen is deleted. No installation holds role layouts
+- feat!: `dashboard_layouts` carries the owner-only row rule (`created_by eq user_id`): each user reads and writes only their own row (`scope: "user"`, `owner` the user id). Fields and the unique index are unchanged
+- chore: `audit:read` permission, the Studio page and its messages are dropped
+
 ## 2.0.2 (2026-11-16)
 
 - build: repacked with hono 4.13.18 (security: GHSA-92p4-j3wq-jmqx, GHSA-39q9-qp46-w8xg, GHSA-h25j-2p75-qj33) and kysely 0.29.9, in lockstep with the engine; no behaviour change

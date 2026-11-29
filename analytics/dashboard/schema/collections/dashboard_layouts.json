@@ -1,5 +1,13 @@
 {
   "name": "dashboard_layouts",
+  "rowRules": [
+    {
+      "role": "*",
+      "field": "created_by",
+      "op": "eq",
+      "value": "user_id"
+    }
+  ],
   "fields": [
     {
       "name": "scope",
