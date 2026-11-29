@@ -49,14 +49,7 @@ const ROOT = process.argv[2] ?? process.cwd();
  * Short on purpose. An entry here is a decision someone has to defend in
  * review, which is the only thing that keeps a list like this short.
  */
-const ALLOWLIST: Record<string, string> = {
-  // Its one write route, `POST /callback`, is the SAML assertion consumer: the
-  // caller is a browser carrying an IdP-signed assertion, before any session
-  // exists, so there is no principal to ask. The signature is the check
-  // (`validateSamlResponse`); it writes only the spent-assertion claim (as the
-  // system) and the session the engine creates.
-  'auth/saml/engine/routes.ts': 'SAML assertion consumer, authenticated by the IdP signature',
-};
+const ALLOWLIST: Record<string, string> = {};
 
 /** Any helper that represents an authorization decision. */
 const AUTHORIZATION = [
@@ -306,10 +299,6 @@ const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
   'analytics/dashboard': {
     reach: ['db', 'checkPermission', 'getUserRoles', 'internals.listRoles'],
     why: 'legacy widget queries over raw SQL; replaced by the aggregate route (ADR 0050) and view/2 `chart` (ADR 0051)',
-  },
-  'auth/saml': {
-    reach: ['internals.asSystem'],
-    why: 'assertion consumer: records the spent assertion before any session exists',
   },
   'compliance/gdpr': {
     reach: ['internals.exportUserData'],
