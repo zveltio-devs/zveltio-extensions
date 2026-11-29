@@ -110,6 +110,7 @@
         "properties": {}
       },
       "reads": [
+        "apidoc_pages",
         "*"
       ],
       "writes": []
@@ -127,6 +128,7 @@
         "properties": {}
       },
       "reads": [
+        "apidoc_pages",
         "*"
       ],
       "writes": []
