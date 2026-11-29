@@ -383,7 +383,7 @@ async function seatHarnessGodOn(pool: any): Promise<void> {
  * Give the god seat back to the harness user. A suite that signs a god up
  * through the engine harness (`createGodSession`) demotes the harness user, and
  * every file is one process sharing one database: suites that run after it and
- * assume the harness user is the instance owner (auth/scim, auth/saml) then
+ * assume the harness user is the instance owner (auth/scim) then
  * act on an ordinary member. Call it from that suite's `afterAll`.
  */
 export async function seatHarnessGod(): Promise<void> {

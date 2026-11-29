@@ -1,8 +1,7 @@
 # Dependency updates for the official extensions repo.
 #
 # Each extension has its own peerDependencies declared in manifest.json
-# (e.g. SAML pulls @node-saml/node-saml, communications/mail
-# pulls nodemailer). Dependabot watches the root package.json — the
+# (e.g. communications/mail pulls nodemailer). Dependabot watches the root package.json — the
 # extension loader auto-installs peerDeps at runtime, so the root lockfile
 # remains the source of truth.
 
@@ -23,8 +22,6 @@ updates:
     groups:
       auth-providers:
         patterns:
-          - "@node-saml/*"
-          - "node-saml"
           - "openid-client"
       communications:
         patterns:
