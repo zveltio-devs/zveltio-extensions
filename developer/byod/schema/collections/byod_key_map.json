@@ -1,0 +1,30 @@
+{
+  "name": "byod_key_map",
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "collection",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "source_key",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "record_id",
+      "type": "uuid",
+      "required": true
+    }
+  ],
+  "indexes": [
+    {
+      "fields": [
+        "collection",
+        "source_key"
+      ],
+      "unique": true
+    }
+  ]
+}
