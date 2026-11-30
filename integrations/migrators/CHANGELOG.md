@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-11-30)
+
+- Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.
+
 ## 3.0.1 (2026-11-21)
 
 - test: seed the stored secret with the engine's `maybeEncrypt`, which every engine version exports; `encryptField` now takes the row it is bound to (ADR 0059). No runtime change

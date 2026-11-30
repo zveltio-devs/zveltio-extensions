@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-11-30)
+
+- Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.
+
 ## 2.4.0 (2026-11-28)
 
 - fix: the Twilio callback no longer needs the engine to load this extension inline. It kept `ctx.internals.asSystem` from `register()` to read the auth token, which the engine refuses an isolated extension (`register() used ctx.internals`). It now reads `sms_settings` with `host.own.list` (the extension as itself, read only, audited; ADR 0062 no-caller ingress) and queues `deliveryStatus`, which runs in the Deno runner like `deliver`. `register()` is empty. Same URL, signature check (HMAC-SHA1, constant-time compare) and answers; the token never reaches a response

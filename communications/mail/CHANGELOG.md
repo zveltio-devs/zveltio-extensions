@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 (2026-11-30)
+
+- Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.
+
 ## 2.3.0 (2026-11-17)
 
 - feat: mail syncs in the background. The job `syncAll` runs on the engine's clock every five minutes (the manifest's `schedule`, ADR 0048 decision 1), in every tenant where Mail is active: it syncs the active accounts synced longest ago, up to four a run (one run's relayed streams), skipping one a sync already holds unless that sync died (15 minutes). The `sync` action still syncs one account at once

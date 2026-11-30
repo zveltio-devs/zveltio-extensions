@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.3 (2026-11-30)
+
+- Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.
+
 ## 4.0.2 (2026-11-28)
 
 - test: the OAuth test loads the extension in process under the engine's test-only override, as engine ADR 0062 d1 makes every extension off the engine's inline list a worker; no runtime change
