@@ -1,5 +1,5 @@
 // The jobs as the engine runs them: the PACKED `engine/jobs.js`, in the
-// engine's own Deno runner (`runInDeno`, ADR 0022), with no permissions. Every
+// engine's own job runner (`runJobProcess`, ADR 0022 and 0062 d6), confined by the kernel. Every
 // collection call, slot read and tcp call is a message this test answers; tcp
 // calls are relayed to real servers on loopback (hoodiecrow-imap, a scripted
 // SMTP peer), and only to a host:port bound to the `mail` slot — all the
@@ -21,13 +21,11 @@ const ENGINE = join(import.meta.dir, '../../../../zveltio/packages/engine/src');
 const manifest = JSON.parse(readFileSync(join(import.meta.dir, '../manifest.json'), 'utf8'));
 const code = new Uint8Array(readFileSync(join(import.meta.dir, 'jobs.js')));
 
-let runInDeno: (r: Any) => Promise<void>;
-let deno = '';
+let runJobProcess: (r: Any) => Promise<void>;
 
 beforeAll(async () => {
   process.env.ZVELTIO_EXT_TRANSPORT = 'process';
-  ({ runInDeno } = await import(join(ENGINE, 'lib/extensions/job-runner.ts')));
-  deno = await (await import(join(ENGINE, 'lib/extensions/deno.ts'))).ensureDeno();
+  ({ runJobProcess } = await import(join(ENGINE, 'lib/extensions/job-runner.ts')));
 }, 120_000);
 
 let nextPort = 4140;
@@ -242,7 +240,7 @@ function world(bound: string[]) {
       }
       throw new Error(`unexpected host call ${name}`);
     };
-    await runInDeno({ extName: manifest.name, deno, code, job, input, timezone: 'UTC', memoryMb: 128, timeoutSeconds: 60, call });
+    await runJobProcess({ extName: manifest.name, code, job, input, timezone: 'UTC', memoryMb: 128, timeoutSeconds: 60, call });
   }
   return { table, put, rows, run, connects, files, fileCalls };
 }

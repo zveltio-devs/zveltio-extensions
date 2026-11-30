@@ -1,5 +1,5 @@
 // The jobs as the engine runs them: the PACKED `engine/jobs.js`, in the
-// engine's own Deno runner (`runInDeno`, ADR 0022), with no permissions — every
+// engine's own job runner (`runJobProcess`, ADR 0022 and 0062 d6), confined by the kernel — every
 // collection call, slot read and request a message the test answers. Each
 // request is also checked against the operator's binding of the `provider` slot,
 // which is all the engine would let the job reach (ADR 0026).
@@ -15,13 +15,11 @@ const ENGINE = join(import.meta.dir, '../../../zveltio/packages/engine/src');
 const manifest = JSON.parse(readFileSync(join(import.meta.dir, '../manifest.json'), 'utf8'));
 const code = new Uint8Array(readFileSync(join(import.meta.dir, 'jobs.js')));
 
-let runInDeno: (r: Any) => Promise<void>;
-let deno = '';
+let runJobProcess: (r: Any) => Promise<void>;
 
 beforeAll(async () => {
   process.env.ZVELTIO_EXT_TRANSPORT = 'process';
-  ({ runInDeno } = await import(join(ENGINE, 'lib/extensions/job-runner.ts')));
-  deno = await (await import(join(ENGINE, 'lib/extensions/deno.ts'))).ensureDeno();
+  ({ runJobProcess } = await import(join(ENGINE, 'lib/extensions/job-runner.ts')));
 }, 120_000);
 
 const b64 = (s: string) => Buffer.from(s).toString('base64');
@@ -91,9 +89,8 @@ function world(routes: Record<string, Route>, bound: string[] = ['llm.example.co
       }
       throw new Error(`unexpected host call ${name}`);
     };
-    await runInDeno({
+    await runJobProcess({
       extName: manifest.name,
-      deno,
       code,
       job,
       input,
