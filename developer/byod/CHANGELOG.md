@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.2.0 (2026-12-05)
+
+- feat: `byod_key_map` gains `bucket` (indexed) and `row_hash`, and the collection `byod_bucket_hash` (`collection`, `bucket`, `hash`; unique per tenant on `collection` + `bucket`) is declared: what `zveltio adopt sync` compares to copy only the changed rows since the last run (ADR 0054 slice 3c, bucket hashes). No default grants; the engine creates and owns them. No code change; the engine bundle is unchanged
 ## 2.1.0 (2026-11-30)
 
 - feat: declares the collection `byod_key_map` (`collection`, `source_key`, `record_id`; unique per tenant on `collection` + `source_key`): the key map `zveltio adopt data` keeps, source key to Zveltio record id, so a re-run copies nothing twice and foreign keys resolve to the adopted rows (ADR 0054 §3). No default grants; the engine creates and owns it. No code change; the engine bundle is unchanged. Needs engine 3.0.0-beta.136 or later

@@ -16,6 +16,15 @@
       "name": "record_id",
       "type": "uuid",
       "required": true
+    },
+    {
+      "name": "bucket",
+      "type": "text",
+      "indexed": true
+    },
+    {
+      "name": "row_hash",
+      "type": "text"
     }
   ],
   "indexes": [
