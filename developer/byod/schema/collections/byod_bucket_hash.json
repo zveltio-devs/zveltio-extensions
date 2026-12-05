@@ -1,0 +1,30 @@
+{
+  "name": "byod_bucket_hash",
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "collection",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "bucket",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "hash",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "indexes": [
+    {
+      "fields": [
+        "collection",
+        "bucket"
+      ],
+      "unique": true
+    }
+  ]
+}
