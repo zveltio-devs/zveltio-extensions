@@ -1,0 +1,39 @@
+{
+  "spec": "zveltio.view/2",
+  "title": "developer.byod.runs.title",
+  "type": "split",
+  "panes": [
+    {
+      "id": "runs",
+      "type": "list",
+      "collection": "byod_runs",
+      "fields": [
+        { "field": "started_at", "label": "developer.byod.col.started" },
+        { "field": "step", "label": "developer.byod.col.step", "display": "badge" },
+        { "field": "source", "label": "developer.byod.col.source", "display": "mono" },
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": { "completed": "success", "refused": "warning", "failed": "danger" }
+        },
+        { "field": "finished_at", "label": "developer.byod.col.finished" }
+      ],
+      "sort": "-started_at"
+    },
+    {
+      "type": "detail",
+      "collection": "byod_runs",
+      "record": { "$selected": "runs" },
+      "fields": [
+        "step",
+        "source",
+        "status",
+        "started_at",
+        "finished_at",
+        { "field": "error", "label": "developer.byod.col.error" },
+        { "field": "report", "label": "developer.byod.col.report" }
+      ]
+    }
+  ]
+}

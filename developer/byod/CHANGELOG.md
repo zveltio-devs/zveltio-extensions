@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0 (2026-12-06)
+
+- feat: declares the collection `byod_runs` (`step`, `source`, `status`, `started_at`, `finished_at`, `report`, `error`): `zveltio adopt data`, `sync`, `users` and `files` record each run there, with its per-table counts and at most 50 refusals, and never the source's credentials (ADR 0054: the Studio side is run history and reports). A new Studio page, Adopt runs, lists the runs and shows the selected one's report (`view/2`, data only). No default grants; the engine creates and owns the collection. No code change; the engine bundle is unchanged
+
 ## 2.2.0 (2026-12-05)
 
 - feat: `byod_key_map` gains `bucket` (indexed) and `row_hash`, and the collection `byod_bucket_hash` (`collection`, `bucket`, `hash`; unique per tenant on `collection` + `bucket`) is declared: what `zveltio adopt sync` compares to copy only the changed rows since the last run (ADR 0054 slice 3c, bucket hashes). No default grants; the engine creates and owns them. No code change; the engine bundle is unchanged
