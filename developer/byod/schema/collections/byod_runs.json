@@ -1,0 +1,46 @@
+{
+  "name": "byod_runs",
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "step",
+      "type": "enum",
+      "required": true,
+      "options": {
+        "values": ["data", "sync", "users", "files"]
+      }
+    },
+    {
+      "name": "source",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "options": {
+        "values": ["completed", "refused", "failed"]
+      }
+    },
+    {
+      "name": "started_at",
+      "type": "datetime",
+      "required": true,
+      "indexed": true
+    },
+    {
+      "name": "finished_at",
+      "type": "datetime",
+      "required": true
+    },
+    {
+      "name": "report",
+      "type": "json"
+    },
+    {
+      "name": "error",
+      "type": "textarea"
+    }
+  ]
+}

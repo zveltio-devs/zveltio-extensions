@@ -3,7 +3,7 @@
   "displayName": "BYOD Import",
   "category": "developer",
   "description": "External database schema introspection and import",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "zveltioMinVersion": "3.0.0-beta.136",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-byod",
@@ -21,6 +21,12 @@
         "label": "BYOD Import",
         "icon": "Database",
         "schema": "schemas/byod.json"
+      },
+      {
+        "path": "/admin/byod/runs",
+        "label": "Adopt runs",
+        "icon": "History",
+        "schema": "schemas/runs.json"
       }
     ],
     "navGroup": "developer"
@@ -39,12 +45,13 @@
   "integrity": {
     "engineSha256": "86821f4bff2429144933c437999ebfa57fa69cca510c7a86b59d253e84116366",
     "sourceSha256": "2199504c4a61d98ef198f56813f0937b9ae21542a8b359b587095d619dac2759",
-    "schemaSha256": "4e582067b7f07b33e5644a011edb16811183ac0429112e255352dfad159093cc"
+    "schemaSha256": "57b16740860c29f5e9ae232cf0e6842c26cff9a47bc12494451126bf7269dc4a"
   },
   "collections": [
     "byod_profiles",
     "byod_scans",
     "byod_key_map",
-    "byod_bucket_hash"
+    "byod_bucket_hash",
+    "byod_runs"
   ]
 }
