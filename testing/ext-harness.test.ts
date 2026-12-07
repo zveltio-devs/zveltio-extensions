@@ -9,14 +9,12 @@ import { join } from 'path';
 import { mountForTest } from './ext-harness';
 
 const d = process.env.TEST_DATABASE_URL && process.env.BETTER_AUTH_SECRET ? describe : describe.skip;
-const BYOD = join(import.meta.dir, '..', 'developer', 'byod', 'engine');
+const ENGINE = join(import.meta.dir, '..', 'content', 'documents', 'engine');
 const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
 
 d('ext-harness: the engine helpers behind ctx', () => {
   it('ctx.internals.isSingleTenantInstance is the engine’s', async () => {
-    const { app, ctx } = await mountForTest(BYOD);
-    // byod's router gates every path on `requireInstanceAdmin`, which the harness answers no.
-    ctx.internals.requireInstanceAdmin = async () => true;
+    const { app, ctx } = await mountForTest(ENGINE);
     app.get('/__single', async (c: any) => c.json({ single: await ctx.internals.isSingleTenantInstance() }));
     const res = await app.request('/__single');
     expect(res.status).toBe(200);
@@ -24,9 +22,7 @@ d('ext-harness: the engine helpers behind ctx', () => {
   });
 
   it('withTenantIsolation runs its callback in that tenant, on the extension’s table guard', async () => {
-    const { app, ctx } = await mountForTest(BYOD);
-    // byod's router gates every path on `requireInstanceAdmin`, which the harness answers no.
-    ctx.internals.requireInstanceAdmin = async () => true;
+    const { app, ctx } = await mountForTest(ENGINE);
     const { sql } = await import(join(import.meta.dir, '..', 'node_modules/kysely/dist/index.js'));
     app.get('/__enter', async (c: any) =>
       c.json(
@@ -46,14 +42,14 @@ d('ext-harness: the engine helpers behind ctx', () => {
   });
 
   it('entering another tenant needs tenant:enter, as in the engine', async () => {
-    const { ctx } = await mountForTest(BYOD);
+    const { ctx } = await mountForTest(ENGINE);
     await expect(
       ctx.internals.withTenantIsolation('00000000-0000-0000-0000-0000000000ff', async () => 1),
     ).rejects.toThrow(/tenant:enter/);
   });
 
   it('ctx.DDLManager reads the collection registry', async () => {
-    const { ctx } = await mountForTest(BYOD);
+    const { ctx } = await mountForTest(ENGINE);
     const all = await ctx.DDLManager.getCollections(ctx.db);
     expect(Array.isArray(all)).toBe(true);
     expect(await ctx.DDLManager.getCollection(ctx.db, `nope_${Date.now()}`)).toBeNull();

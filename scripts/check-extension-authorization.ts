@@ -322,17 +322,6 @@ const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
     reach: ['internals.createRecord', 'internals.readRecord', 'internals.updateRecord', 'internals.deleteRecord'],
     why: 'writes a collection the caller names at call time, as the caller; becomes an action (ext#387, ADR 0047 d1)',
   },
-  'developer/byod': {
-    reach: [
-      'db',
-      'internals.introspectSchema',
-      'internals.requireInstanceAdmin',
-      'internals.createRecord',
-      'internals.readRecord',
-      'internals.updateRecord',
-    ],
-    why: 'introspects an external database, instance admin only; replaced by `zveltio adopt` (ADR 0054)',
-  },
 };
 
 const REACH_MEMBERS = new Set(['db', 'checkPermission', 'getUserRoles']);
