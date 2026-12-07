@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0 (2026-12-07)
+
+- feat!: no engine code. The introspect routes (`/ext/developer/byod/preview`, `/import`, `/profiles/:id/run`, `/stats`) and the BYOD Import page are gone with the engine's unmanaged collections (ADR 0054 slice 4): `zveltio adopt` copies a database into managed collections, and the engine's migration 140 adopts the collections 2.x imported. Needs an engine with migration 140 to drop `ctx.internals.introspectSchema`; 2.x on that engine answers 500 on every route, so upgrade both together
+- chore: the `introspection` and `data:write` permissions and the page's messages are dropped. `byod_profiles` and `byod_scans` stay declared, unread and unwritten: the engine cannot yet drop a collection an extension stops declaring (the upgrade is refused, ADR 0012 slice 2), so they go when it can. The Adopt runs page, `byod_key_map`, `byod_bucket_hash` and `byod_runs` are unchanged
+
 ## 2.3.0 (2026-12-06)
 
 - feat: declares the collection `byod_runs` (`step`, `source`, `status`, `started_at`, `finished_at`, `report`, `error`): `zveltio adopt data`, `sync`, `users` and `files` record each run there, with its per-table counts and at most 50 refusals, and never the source's credentials (ADR 0054: the Studio side is run history and reports). A new Studio page, Adopt runs, lists the runs and shows the selected one's report (`view/2`, data only). No default grants; the engine creates and owns the collection. No code change; the engine bundle is unchanged

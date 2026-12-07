@@ -2,26 +2,17 @@
   "name": "developer/byod",
   "displayName": "BYOD Import",
   "category": "developer",
-  "description": "External database schema introspection and import",
-  "version": "2.3.0",
+  "description": "The Studio side of `zveltio adopt`: key maps, sync bucket hashes and the run history (ADR 0054)",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.136",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-byod",
-  "permissions": [
-    "introspection",
-    "data:write"
-  ],
+  "permissions": [],
   "i18nPrefixes": [
     "developer.byod"
   ],
   "studio": {
     "pages": [
-      {
-        "path": "/admin/introspect",
-        "label": "BYOD Import",
-        "icon": "Database",
-        "schema": "schemas/byod.json"
-      },
       {
         "path": "/admin/byod/runs",
         "label": "Adopt runs",
@@ -32,19 +23,10 @@
     "navGroup": "developer"
   },
   "contributes": {
-    "engine": true,
+    "engine": false,
     "studio": true
   },
-  "engine": {
-    "entry": "engine/index.js",
-    "format": "esm",
-    "target": "bun",
-    "bundled": true,
-    "bundlePeers": false
-  },
   "integrity": {
-    "engineSha256": "86821f4bff2429144933c437999ebfa57fa69cca510c7a86b59d253e84116366",
-    "sourceSha256": "2199504c4a61d98ef198f56813f0937b9ae21542a8b359b587095d619dac2759",
     "schemaSha256": "57b16740860c29f5e9ae232cf0e6842c26cff9a47bc12494451126bf7269dc4a"
   },
   "collections": [
