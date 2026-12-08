@@ -41,27 +41,38 @@ export function documentsRoutes(ctx: ExtensionContext): Hono {
 
   /**
    * The template's next number, `PREFIX-YEAR-0001` (or `PREFIX-0001` without
-   * the yearly reset). The sequence row is created on first use.
-   * ponytail: two concurrent issues can read the same number; `document_number`
-   * is unique, so the second answers 409 instead of a duplicate. A row lock
-   * (`expect`) when the data API's update grows one.
+   * the yearly reset). The sequence row is created on first use. The update
+   * expects the number it read: the engine locks the row and compares, so a
+   * concurrent issue waits for the first one's commit, finds the number taken
+   * and reads again. Two first uses of one template still meet the unique
+   * `template_id`: the second answers 409 and rolls back.
    */
   async function nextNumber(c: Context, templateId: string): Promise<string> {
     const year = new Date().getFullYear();
-    const list = await internals.listRecords(c, SEQUENCES, { limit: 1, filter: { template_id: { eq: templateId } } });
-    if (list.status !== 200) refuse(c, list.status, list.body as object);
-    const seq = (list.body as { records: Row[] }).records[0];
-    if (!seq) {
-      const created = await internals.createRecord(c, SEQUENCES, { template_id: templateId, next_number: 2, reset_year: year });
-      if (created.status !== 201) refuse(c, created.status, { error: 'Could not start the numbering', detail: created.body });
-      return `${(created.body as Row).prefix}-${year}-0001`;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const list = await internals.listRecords(c, SEQUENCES, { limit: 1, filter: { template_id: { eq: templateId } } });
+      if (list.status !== 200) refuse(c, list.status, list.body as object);
+      const seq = (list.body as { records: Row[] }).records[0];
+      if (!seq) {
+        const created = await internals.createRecord(c, SEQUENCES, { template_id: templateId, next_number: 2, reset_year: year });
+        if (created.status !== 201) refuse(c, created.status, { error: 'Could not start the numbering', detail: created.body });
+        return `${(created.body as Row).prefix}-${year}-0001`;
+      }
+      const reset = Boolean(seq.year_reset) && Number(seq.reset_year) !== year;
+      const n = reset ? 1 : Number(seq.next_number);
+      const updated = await internals.updateRecord(
+        c,
+        SEQUENCES,
+        String(seq.id),
+        { next_number: n + 1, reset_year: year },
+        { expect: { next_number: [seq.next_number as number], reset_year: [(seq.reset_year ?? null) as number | null] } },
+      );
+      if (updated.status === 409 && (updated.body as Row)?.code === 'precondition_failed') continue;
+      if (updated.status !== 200) refuse(c, updated.status, { error: 'Could not take a number', detail: updated.body });
+      const padded = String(n).padStart(4, '0');
+      return seq.year_reset ? `${seq.prefix}-${year}-${padded}` : `${seq.prefix}-${padded}`;
     }
-    const reset = Boolean(seq.year_reset) && Number(seq.reset_year) !== year;
-    const n = reset ? 1 : Number(seq.next_number);
-    const updated = await internals.updateRecord(c, SEQUENCES, String(seq.id), { next_number: n + 1, reset_year: year });
-    if (updated.status !== 200) refuse(c, updated.status, { error: 'Could not take a number', detail: updated.body });
-    const padded = String(n).padStart(4, '0');
-    return seq.year_reset ? `${seq.prefix}-${year}-${padded}` : `${seq.prefix}-${padded}`;
+    return refuse(c, 409, { error: 'Could not take a number: the sequence kept changing, try again' });
   }
 
   app.post('/generate/:templateId', zValidator('json', GenerateDocSchema), async (c) => {

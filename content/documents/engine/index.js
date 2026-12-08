@@ -7343,23 +7343,28 @@ function documentsRoutes(ctx) {
   const app = new Hono2;
   async function nextNumber(c, templateId) {
     const year = new Date().getFullYear();
-    const list = await internals.listRecords(c, SEQUENCES, { limit: 1, filter: { template_id: { eq: templateId } } });
-    if (list.status !== 200)
-      refuse(c, list.status, list.body);
-    const seq = list.body.records[0];
-    if (!seq) {
-      const created = await internals.createRecord(c, SEQUENCES, { template_id: templateId, next_number: 2, reset_year: year });
-      if (created.status !== 201)
-        refuse(c, created.status, { error: "Could not start the numbering", detail: created.body });
-      return `${created.body.prefix}-${year}-0001`;
+    for (let attempt = 0;attempt < 5; attempt++) {
+      const list = await internals.listRecords(c, SEQUENCES, { limit: 1, filter: { template_id: { eq: templateId } } });
+      if (list.status !== 200)
+        refuse(c, list.status, list.body);
+      const seq = list.body.records[0];
+      if (!seq) {
+        const created = await internals.createRecord(c, SEQUENCES, { template_id: templateId, next_number: 2, reset_year: year });
+        if (created.status !== 201)
+          refuse(c, created.status, { error: "Could not start the numbering", detail: created.body });
+        return `${created.body.prefix}-${year}-0001`;
+      }
+      const reset = Boolean(seq.year_reset) && Number(seq.reset_year) !== year;
+      const n = reset ? 1 : Number(seq.next_number);
+      const updated = await internals.updateRecord(c, SEQUENCES, String(seq.id), { next_number: n + 1, reset_year: year }, { expect: { next_number: [seq.next_number], reset_year: [seq.reset_year ?? null] } });
+      if (updated.status === 409 && updated.body?.code === "precondition_failed")
+        continue;
+      if (updated.status !== 200)
+        refuse(c, updated.status, { error: "Could not take a number", detail: updated.body });
+      const padded = String(n).padStart(4, "0");
+      return seq.year_reset ? `${seq.prefix}-${year}-${padded}` : `${seq.prefix}-${padded}`;
     }
-    const reset = Boolean(seq.year_reset) && Number(seq.reset_year) !== year;
-    const n = reset ? 1 : Number(seq.next_number);
-    const updated = await internals.updateRecord(c, SEQUENCES, String(seq.id), { next_number: n + 1, reset_year: year });
-    if (updated.status !== 200)
-      refuse(c, updated.status, { error: "Could not take a number", detail: updated.body });
-    const padded = String(n).padStart(4, "0");
-    return seq.year_reset ? `${seq.prefix}-${year}-${padded}` : `${seq.prefix}-${padded}`;
+    return refuse(c, 409, { error: "Could not take a number: the sequence kept changing, try again" });
   }
   app.post("/generate/:templateId", zValidator("json", GenerateDocSchema), async (c) => {
     const data = c.req.valid("json");

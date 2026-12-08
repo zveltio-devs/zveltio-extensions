@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3 (2026-12-08)
+
+- fix: concurrent issues of one template no longer answer 409. The sequence update now expects the number it read (`host.collections` `expect`: the engine locks the row and compares), so a second issue waits for the first one's commit, reads again and takes the next number
+
 ## 2.0.2 (2026-11-16)
 
 - build: repacked with hono 4.13.18 (security: GHSA-92p4-j3wq-jmqx, GHSA-39q9-qp46-w8xg, GHSA-h25j-2p75-qj33) and kysely 0.29.9, in lockstep with the engine; no behaviour change

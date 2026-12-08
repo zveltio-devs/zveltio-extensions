@@ -132,4 +132,14 @@ d('content/documents — a document is numbered and recorded as the caller', () 
     const [seq] = (await sql`SELECT next_number FROM zvd_document_number_sequences`.execute(db)).rows;
     expect(Number(seq.next_number)).toBe(3);
   });
+
+  it('concurrent issues of one template each take their own number', async () => {
+    const year = new Date().getFullYear();
+    const res = await Promise.all(
+      [1, 2, 3, 4].map(() => generate(ids.Offer, {}, member.cookie, { output_format: 'html' })),
+    );
+    expect(res.map((r: Any) => r.status)).toEqual([201, 201, 201, 201]);
+    const numbers = await Promise.all(res.map(async (r: Any) => (await r.json()).document.document_number));
+    expect(numbers.sort()).toEqual([3, 4, 5, 6].map((n) => `DOC-${year}-000${n}`));
+  });
 });
