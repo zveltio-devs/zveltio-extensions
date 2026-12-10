@@ -56981,8 +56981,7 @@ var csvCell = (v) => {
   const safe = FORMULA_START.test(raw) && !NUMERIC.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
 };
-var toCsv = (rows) => {
-  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+var toCsv = (cols, rows) => {
   return `${[cols.map(csvCell).join(","), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(","))].join(`
 `)}
 `;
@@ -57024,9 +57023,51 @@ var REPORT_ORDER = {
   consumptions: ["Data/Ora", -1],
   haccp: ["Data/Ora finalizare", -1]
 };
+var REPORT_COLUMNS = {
+  ansvsa: [
+    "Num\u0103r lot intern",
+    "Cod produs",
+    "Denumire produs",
+    "Tip",
+    "Tip lot",
+    "Furnizor",
+    "CUI furnizor",
+    "Lot furnizor",
+    "Cantitate recep\u021Bionat\u0103",
+    "Cantitate r\u0103mas\u0103",
+    "UM",
+    "Data recep\u021Bie",
+    "Data valabilitate",
+    "Data produc\u021Bie",
+    "Referin\u021B\u0103 factur\u0103",
+    "Status",
+    "Depozit",
+    "R\xE2nd",
+    "Raft"
+  ],
+  stock: [
+    "Cod",
+    "Produs",
+    "Tip",
+    "Categorie",
+    "Num\u0103r lot",
+    "Cantitate disponibil\u0103",
+    "UM",
+    "Valabil p\xE2n\u0103",
+    "Data recep\u021Bie",
+    "Furnizor",
+    "Depozit",
+    "R\xE2nd",
+    "Raft"
+  ],
+  receptions: ["Data/Ora", "Num\u0103r lot", "Produs", "Cod", "Cantitate", "UM", "Furnizor", "Factur\u0103", "Depozit", "Referin\u021B\u0103"],
+  consumptions: ["Data/Ora", "Lot consumat", "Materie prim\u0103", "Cantitate", "UM", "Ordin produc\u021Bie", "Lot finit", "Produs finit"],
+  haccp: ["Ordin produc\u021Bie", "Data/Ora finalizare", "Lot finit", "Produs", "Cantitate produs\u0103", "UM", "Verific\u0103ri CCP"]
+};
 var report = async (input, host) => {
   const { rows } = await buildReport(input, host);
-  return { file: (await putFile(host, new TextEncoder().encode(`\uFEFF${toCsv(rows)}`), "text/csv")).id };
+  const cols = REPORT_COLUMNS[input.kind];
+  return { file: (await putFile(host, new TextEncoder().encode(`\uFEFF${toCsv(cols, rows)}`), "text/csv")).id };
 };
 var buildReport = async (input, host) => {
   const { kind, from, to } = input;

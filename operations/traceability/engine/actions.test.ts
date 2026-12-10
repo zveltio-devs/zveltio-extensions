@@ -5,7 +5,7 @@
 // tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
-import { traceabilityActions as a } from './actions';
+import { buildReport, REPORT_COLUMNS, traceabilityActions as a } from './actions';
 
 type Row = Record<string, unknown>;
 
@@ -275,7 +275,29 @@ describe('labels and reports', () => {
     const [head, line] = new TextDecoder().decode(t.stored[0]!.bytes).split('\n');
     expect(head).toStartWith('"Număr lot intern","Cod produs"');
     expect(line).toContain('"FLOUR"');
-    await a.report({ kind: 'ansvsa', from: '2000-01-01', to: '2000-01-02' }, t.host);
-    expect(new TextDecoder().decode(t.stored[1]!.bytes).trim().split('\n')).toEqual(['']);
+    expect(head!.replace('\uFEFF', '')).toBe(REPORT_COLUMNS.ansvsa!.map((c) => `"${c}"`).join(','));
+  });
+
+  it('a report with no rows still names its columns', async () => {
+    for (const kind of Object.keys(REPORT_COLUMNS)) {
+      const t = fakeHost();
+      await a.report({ kind, from: '2000-01-01', to: '2000-01-02' }, t.host);
+      const lines = new TextDecoder().decode(t.stored[0]!.bytes).replace('\uFEFF', '').trim().split('\n');
+      expect(lines).toEqual([REPORT_COLUMNS[kind]!.map((c) => `"${c}"`).join(',')]);
+    }
+  });
+
+  it("every report's rows carry exactly its declared columns, in order", async () => {
+    const t = fakeHost();
+    const { item, lot } = await stocked(t, 5);
+    const order = id((await a.createProductionOrder({ output_item_id: item, planned_quantity: 1, unit: 'kg' }, t.host)) as Row);
+    await a.startProduction({ id: order }, t.host);
+    await a.consumeLot({ production_order_id: order, lot_id: lot, quantity_used: 1 }, t.host);
+    await a.completeProduction({ id: order, actual_quantity: 1 }, t.host);
+    for (const kind of Object.keys(REPORT_COLUMNS)) {
+      const { rows } = await buildReport({ kind, from: '2000-01-01', to: '2999-12-31' }, t.host);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) expect(Object.keys(row)).toEqual([...REPORT_COLUMNS[kind]!]);
+    }
   });
 });
