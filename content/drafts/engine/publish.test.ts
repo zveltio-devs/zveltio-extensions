@@ -153,4 +153,31 @@ d('content/drafts — publishing as the caller', () => {
     expect((await draftRow(unreviewed)).published_at).toBeNull();
     expect((await draftRow(later)).published_at).toBeNull();
   });
+
+  it('the schedule does not skip a refusal the database raised: it fails the call with it', async () => {
+    const past = (ms: number) => new Date(Date.now() - ms);
+    const approve = (rec: unknown, data: Record<string, unknown>) =>
+      JSON.stringify({ target_collection: C, record_id: rec, data });
+    // Due first: passes the data API's checks, and the database refuses it
+    // (23514, a CHECK the table carries: 422), which aborts the transaction.
+    await e.sql`ALTER TABLE ${e.sql.table(`zvd_${C}`)} ADD CONSTRAINT qty_small CHECK (qty < 1000)`.execute(e.db);
+    const nine = await seedDraft('nine', {});
+    const overflow = await seedDraft('overflow', {}, {
+      scheduled_at: past(120_000),
+      review_status: 'approved',
+      approved_data: approve((await draftRow(nine)).record_id, { qty: 5000 }),
+    });
+    const ten = await seedDraft('ten', {});
+    const after = await seedDraft('after', {}, {
+      scheduled_at: past(60_000),
+      review_status: 'approved',
+      approved_data: approve((await draftRow(ten)).record_id, { label: 'ten-v2' }),
+    });
+    const res = await run('publishDue', {});
+    const body = await res.json();
+    expect({ status: res.status, code: body.code }).toEqual({ status: 422, code: '23514' });
+    expect((await draftRow(overflow)).published_at).toBeNull();
+    expect((await draftRow(after)).published_at).toBeNull();
+    expect(await labels()).not.toContain('ten-v2');
+  });
 });

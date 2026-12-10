@@ -138,6 +138,14 @@ var bulkPublish = async (input, host) => {
     published.push(await publish(host, id));
   return { published };
 };
+async function intact(host, id) {
+  try {
+    await host.collections.read(DRAFTS, id);
+    return true;
+  } catch {
+    return false;
+  }
+}
 var publishDue = async (_input, host) => {
   const due = await host.collections.list(DRAFTS, {
     filter: {
@@ -155,7 +163,7 @@ var publishDue = async (_input, host) => {
     try {
       published.push(await publish(host, String(draft.id), true));
     } catch (err) {
-      if (!beforeAnyWrite.has(err))
+      if (!beforeAnyWrite.has(err) || !await intact(host, String(draft.id)))
         throw err;
       const { status, code } = err;
       skipped.push({ draft_id: draft.id, status, code });
