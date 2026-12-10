@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
