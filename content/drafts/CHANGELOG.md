@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1 (2026-12-10)
+
+- fix: `published_at` is `writtenBy: "actions"`: only `publishDraft`, `bulkPublish` and `publishDue` set it. A data API write that sets it, by anyone with `update` on `content_drafts` (admins and API keys included), is refused with 409 `written_by_actions`; before, a member could mark a draft published, or unpublish one, by hand. The other fields stay as they were
+- build: repacked with the current SDK (its reserved-path list gained `files`, `health`, `metrics`); no other bundle change
+
 ## 3.0.0 (2026-11-14)
 
 - feat!: the publish routes are actions (ADR 0039, ADR 0047): `POST /:id/publish` is `POST /ext/content/drafts/actions/publishDraft` (`{ id }`), `POST /bulk-publish` is `bulkPublish` (`{ draft_ids }`, 1 to 200 uuids) and `POST /schedule/process` is `publishDue` (`{}`). Each needs `execute` on `content_drafts`, granted to `tenant_member` at install, and answers `{ result }` with 200: `publishDraft` `{ draft_id, collection, record_id }`, `bulkPublish` `{ published }`, `publishDue` `{ published, skipped }` (no `success` key any more). The three list `"*"` in `writes`, because the target is the collection the draft names: they reach it only as the caller, under their grants, row rules and column rules, as the routes did through `ctx.internals.updateRecord`; install consent shows it as `collections:any:write`, and an engine from 3.0.0-beta.121 is required

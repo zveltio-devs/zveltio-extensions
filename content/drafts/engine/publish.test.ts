@@ -79,6 +79,24 @@ d('content/drafts — publishing as the caller', () => {
     expect((await again.json()).code).toBe('already_published');
   });
 
+  it('only the publish actions set published_at: the data API refuses it, even with update', async () => {
+    const id = await seedDraft('mark', { label: 'mark-v2' });
+    const patch = (body: unknown) =>
+      e.engineApp.request(`/api/data/content_drafts/${id}`, {
+        method: 'PATCH',
+        headers: { cookie: member.cookie, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const res = await patch({ published_at: new Date().toISOString() });
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as Any).code).toBe('written_by_actions');
+    expect((await draftRow(id)).published_at).toBeNull();
+    // The other fields stay editable with update.
+    expect((await patch({ draft_data: { label: 'mark-v3' } })).status).toBe(200);
+    expect((await run('publishDraft', { id })).status).toBe(200);
+    expect((await draftRow(id)).published_at).not.toBeNull();
+  });
+
   it('reaches the target only as the caller: no update, or no grant, publishes nothing', async () => {
     const id = await seedDraft('two', { label: 'two-v2' });
     expect((await run('publishDraft', { id }, reader.cookie)).status).toBe(403);
