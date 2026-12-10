@@ -144,8 +144,10 @@ async function publish(host: Host, id: string, scheduled = false): Promise<Row> 
   try {
     await host.collections.update(target, String(from.record), data);
   } catch (err) {
-    // 403, 404 and 422 are answered before the data API writes; anything else
-    // (a constraint the database raised) has aborted the transaction.
+    // The data API answers 403, 404 and 422 before it writes; anything else
+    // has aborted the transaction. The database raises some of those statuses
+    // too (a CHECK, a foreign key, its column guard), so `publishDue` still
+    // asks the transaction before it skips one.
     const status = (err as { status?: unknown } | null)?.status;
     if (typeof err === 'object' && err && (status === 403 || status === 404 || status === 422)) beforeAnyWrite.add(err);
     throw err;
@@ -163,6 +165,20 @@ const bulkPublish: ExtensionAction = async (input, host) => {
   return { published };
 };
 
+/**
+ * Whether the action's transaction still answers. A refusal the database
+ * raised has aborted it, whatever status the data API gave that refusal, and
+ * every statement after it fails until the call ends.
+ */
+async function intact(host: Host, id: string): Promise<boolean> {
+  try {
+    await host.collections.read(DRAFTS, id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Publish every approved draft the caller can see whose `scheduled_at` has passed. */
 const publishDue: ExtensionAction = async (_input, host) => {
   const due = (await host.collections.list(DRAFTS, {
@@ -178,14 +194,15 @@ const publishDue: ExtensionAction = async (_input, host) => {
   // One draft that can no longer go out (its record deleted, a rule changed)
   // is reported and skipped, or it would hold back every draft due after it.
   // Only a refusal raised before the draft wrote anything is skipped; one the
-  // database raised has aborted the transaction, and is thrown like any other.
+  // database raised has aborted the transaction, and fails the call with its
+  // own status and code.
   const published: Row[] = [];
   const skipped: Row[] = [];
   for (const draft of due.records) {
     try {
       published.push(await publish(host, String(draft.id), true));
     } catch (err) {
-      if (!beforeAnyWrite.has(err as object)) throw err;
+      if (!beforeAnyWrite.has(err as object) || !(await intact(host, String(draft.id)))) throw err;
       const { status, code } = err as { status: number; code: string };
       skipped.push({ draft_id: draft.id, status, code });
     }

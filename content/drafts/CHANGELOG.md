@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-10)
+
+- fix: `publishDue` skips a refused draft only while the call's transaction still answers. A refusal the database raised (a CHECK on the target table, a foreign key, the engine's column guard) carries a 403 or 422 like a data API refusal, but it has aborted the transaction: `publishDue` skipped it and then failed on the next statement with a 500 `internal_error`. It now asks the transaction (one read of the draft) before it skips, and fails the call with the database's own status and code (e.g. 422 `23514`), publishing nothing; a refusal the data API answered before writing is still reported in `skipped`
+
 ## 3.0.1 (2026-12-10)
 
 - fix: `published_at` is `writtenBy: "actions"`: only `publishDraft`, `bulkPublish` and `publishDue` set it. A data API write that sets it, by anyone with `update` on `content_drafts` (admins and API keys included), is refused with 409 `written_by_actions`; before, a member could mark a draft published, or unpublish one, by hand. The other fields stay as they were

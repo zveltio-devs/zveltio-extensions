@@ -3,7 +3,7 @@
   "displayName": "Content Drafts",
   "category": "content",
   "description": "Draft, review and publish workflow for content collections, through the data API as the publishing user",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.121",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-drafts",
@@ -42,8 +42,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "daf576cef2c5fba30c23a73f06940a1b946f2e70ae0cfb53be55a96d28e73370",
-    "sourceSha256": "c0b16b2b5d19d9bdc3b06366d6a473759af9ca7612f49d32888375385f55b4fd",
+    "engineSha256": "ab4c4cbd520efe104b7f4899d7663e6e8b0bd6249d17124404e5597232f581da",
+    "sourceSha256": "c0c92d380a8f47d0a6bffc78abcd009b34f97321f1c35aede9a34c56209027d0",
     "schemaSha256": "da937a3f4011ec46f159a298d222166bf54d559b40abb1234d865bdd92d043bc"
   },
   "actions": [
