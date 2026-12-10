@@ -3,7 +3,7 @@
   "displayName": "Trasabilitate Alimentară",
   "category": "operations",
   "description": "Trasabilitate alimentară conformă Reg. CE 178/2002 (Art. 18) și cerințelor ANSVSA România — recepție loturi, scanare QR, arbore bidirecțional, simulator recall.",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.96",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-traceability",
@@ -991,8 +991,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "5ea167f32e18724dd3dbfd119e74d12862270d8d0f75566b137bf4494ada9470",
-    "sourceSha256": "b7aaff87d5d81052032376596f9fa07fc8835a10fd64226e5a82a54e42539224",
+    "engineSha256": "35b92b4e4154b113658784ddce836afff8b66a2d2495a7bcf4c1c4333911a868",
+    "sourceSha256": "fb956c5bed44b1c49458855130acea1b603bbbed388a03195b06fa2d0461a18d",
     "schemaSha256": "e02c2b6855559ae5799fb72f3369aa10f518ca78fc0152df28d69b98f9d7028d"
   }
 }

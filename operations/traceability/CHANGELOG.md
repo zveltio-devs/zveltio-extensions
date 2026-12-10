@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-10)
+
+- fix: a `report` with no rows (an empty date range, no stock) writes its header line; it used to be an empty file, because the columns were read from the rows. Each report kind has a fixed column list
+
 ## 3.0.0 (2026-11-29)
 
 - feat!: the floor scanner PWA (`/ext/operations/traceability/app/`, `scan-app.ts`, `pwa/`) is gone, and with it the engine's inline-list need (ADR 0062 step 4): the extension runs isolated with its actions only

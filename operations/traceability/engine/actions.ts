@@ -639,8 +639,8 @@ const csvCell = (v: unknown) => {
   const safe = FORMULA_START.test(raw) && !NUMERIC.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
 };
-const toCsv = (rows: Row[]) => {
-  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+/** The header comes from the report's own column list, so a report with no rows still names its columns. */
+const toCsv = (cols: readonly string[], rows: Row[]) => {
   return `${[cols.map(csvCell).join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n')}\n`;
 };
 
@@ -684,6 +684,49 @@ const REPORT_ORDER: Record<string, [string, 1 | -1]> = {
   haccp: ['Data/Ora finalizare', -1],
 };
 
+/** Each report's columns, in the order the rows below write them. */
+export const REPORT_COLUMNS: Record<string, readonly string[]> = {
+  ansvsa: [
+    'Număr lot intern',
+    'Cod produs',
+    'Denumire produs',
+    'Tip',
+    'Tip lot',
+    'Furnizor',
+    'CUI furnizor',
+    'Lot furnizor',
+    'Cantitate recepționată',
+    'Cantitate rămasă',
+    'UM',
+    'Data recepție',
+    'Data valabilitate',
+    'Data producție',
+    'Referință factură',
+    'Status',
+    'Depozit',
+    'Rând',
+    'Raft',
+  ],
+  stock: [
+    'Cod',
+    'Produs',
+    'Tip',
+    'Categorie',
+    'Număr lot',
+    'Cantitate disponibilă',
+    'UM',
+    'Valabil până',
+    'Data recepție',
+    'Furnizor',
+    'Depozit',
+    'Rând',
+    'Raft',
+  ],
+  receptions: ['Data/Ora', 'Număr lot', 'Produs', 'Cod', 'Cantitate', 'UM', 'Furnizor', 'Factură', 'Depozit', 'Referință'],
+  consumptions: ['Data/Ora', 'Lot consumat', 'Materie primă', 'Cantitate', 'UM', 'Ordin producție', 'Lot finit', 'Produs finit'],
+  haccp: ['Ordin producție', 'Data/Ora finalizare', 'Lot finit', 'Produs', 'Cantitate produsă', 'UM', 'Verificări CCP'],
+};
+
 /**
  * The register reports (ANSVSA traceability, receptions, consumptions, stock,
  * HACCP), as rows with the column names an inspector reads.
@@ -691,11 +734,12 @@ const REPORT_ORDER: Record<string, [string, 1 | -1]> = {
 // ponytail: date ranges are filtered here, not in the data API, whose JSON filter keeps one operator per field; a narrower server filter when that is fixed.
 const report: ExtensionAction = async (input, host) => {
   const { rows } = await buildReport(input, host);
+  const cols = REPORT_COLUMNS[(input as { kind: string }).kind]!;
   // A BOM, so a spreadsheet reads the diacritics as UTF-8.
-  return { file: (await putFile(host, new TextEncoder().encode(`\uFEFF${toCsv(rows)}`), 'text/csv')).id };
+  return { file: (await putFile(host, new TextEncoder().encode(`\uFEFF${toCsv(cols, rows)}`), 'text/csv')).id };
 };
 
-const buildReport = async (input: unknown, host: Host): Promise<{ rows: Row[] }> => {
+export const buildReport = async (input: unknown, host: Host): Promise<{ rows: Row[] }> => {
   const { kind, from, to } = input as { kind: string; from?: string; to?: string };
   if (kind === 'ansvsa' && (!from || !to)) throw new ActionRefusal(400, 'range_required', 'from and to are required.');
   const cache: Cache = new Map();
