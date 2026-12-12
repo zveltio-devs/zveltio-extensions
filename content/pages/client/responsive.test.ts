@@ -73,12 +73,40 @@ describe('value validation', () => {
     expect(styleVars({ style: { backgroundColor: 'red' } })).toBe('--zv-bg:red');
   });
 
+  test('a theme colour is drawn as the Studio preview shows it', () => {
+    // The editor preview (Studio `safeCssColor`) takes these notations; the
+    // page refused them and dropped the colour without a word.
+    for (const c of [
+      'var(--brand)',
+      'var(--brand, #fff)',
+      'oklch(70% 0.1 200)',
+      'rgb(0 0 0 / 50%)',
+      'color-mix(in oklch, red 40%, var(--brand))',
+      'light-dark(#fff, #000)',
+    ]) {
+      expect(styleVars({ style: { textColor: c } })).toBe(`--zv-fg:${c}`);
+    }
+  });
+
   test('a colour field cannot smuggle a declaration', () => {
     // The field is free text in the editor and the result lands in a style
     // attribute on a public page.
     expect(styleVars({ style: { backgroundColor: 'red;position:fixed;top:0' } })).toBeUndefined();
     expect(styleVars({ style: { backgroundColor: 'url(javascript:alert(1))' } })).toBeUndefined();
     expect(styleVars({ style: { backgroundColor: 'expression(alert(1))' } })).toBeUndefined();
+    // A colour function cannot carry a declaration or another function.
+    for (const c of [
+      'rgb(;background-image:url(https://evil/x))',
+      'rgb(1,2,3);position:fixed',
+      'color-mix(in srgb, red, url(https://evil/x))',
+      'var(x)',
+      'rgb(1,2,3) rgb(4,5,6)',
+      '(red)',
+      'rgb(1,2,3',
+      'oklch(1 2 3) /* */',
+    ]) {
+      expect(styleVars({ style: { backgroundColor: c } })).toBeUndefined();
+    }
   });
 
   test('alignment is an enumeration, not free text', () => {

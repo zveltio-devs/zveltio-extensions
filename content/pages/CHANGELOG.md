@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.1 (2026-12-10)
+
+- A block's background and text colour take the notations a theme uses, `var(--brand)`, `oklch()`, `color-mix()`, `light-dark()` and the other colour functions, nested, as long as every call is a colour function and no character can end the declaration. The page refused them and dropped the colour while the Studio preview drew it. `url()`, `;` and unbalanced calls are still refused
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.4.0 (2026-11-28)
 
 - `GET /vocabulary` is a declared route (`access: "caller"`) instead of a Hono route mounted by `register()`, so the extension no longer needs to run inline (ADR 0062 step 4). Same path, same response
