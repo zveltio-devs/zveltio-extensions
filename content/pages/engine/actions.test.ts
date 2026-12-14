@@ -101,3 +101,49 @@ describe('restoreRevision', () => {
     expect(db.pages![0]).toMatchObject({ blocks: [{ type: 'text' }], meta: { a: 1 }, layout: 'wide' });
   });
 });
+
+describe('seed', () => {
+  const site = { id: 's1', name: 'Site', slug: 'site' };
+
+  it('adds one draft per ready-made page, Home as the homepage, each publishable', async () => {
+    const { host, db } = fakeHost({ page_sites: [site] });
+    const out = (await a.seed({ site_id: 's1' }, host)) as { created: Row[]; skipped: string[] };
+    expect(out.created.map((r) => r.slug)).toEqual(['home', 'about', 'services', 'contact', 'landing']);
+    expect(out.skipped).toEqual([]);
+    const pages = db.pages!;
+    expect(pages.map((p) => [p.title, p.is_homepage])).toEqual([
+      ['Home', true], ['About', false], ['Services', false], ['Contact', false], ['Landing', false],
+    ]);
+    expect(pages.every((p) => p.site_id === 's1' && p.kind === 'page' && (p.blocks as unknown[]).length > 0)).toBe(true);
+    expect(JSON.stringify(pages[0]!.blocks)).toContain('A clear headline for what you offer');
+    for (const p of pages) await a.publish({ id: String(p.id) }, host);
+    expect(db.page_publications).toHaveLength(5);
+  });
+
+  it('leaves the slugs the site has, adds nothing on a second run, keeps an existing homepage', async () => {
+    const mine = { id: 'm1', site_id: 's1', slug: 'about', title: 'Mine', is_homepage: false };
+    const start = { id: 'm2', site_id: 's1', slug: 'start', title: 'Start', is_homepage: true };
+    const { host, db } = fakeHost({ page_sites: [site], pages: [mine, start] });
+    const first = (await a.seed({ site_id: 's1' }, host)) as { created: Row[]; skipped: string[] };
+    expect(first.skipped).toEqual(['about']);
+    expect(db.pages!.find((p) => p.slug === 'about')).toEqual(mine);
+    expect(db.pages!.find((p) => p.slug === 'home')!.is_homepage).toBe(false);
+    const again = (await a.seed({ site_id: 's1' }, host)) as { created: Row[]; skipped: string[] };
+    expect(again.created).toEqual([]);
+    expect(db.pages).toHaveLength(6);
+  });
+
+  it('only looks at the pages of its own site', async () => {
+    const other = { id: 'o1', site_id: 's2', slug: 'home', is_homepage: true };
+    const { host, db } = fakeHost({ page_sites: [site], pages: [other] });
+    await a.seed({ site_id: 's1' }, host);
+    expect(db.pages!.filter((p) => p.site_id === 's1')).toHaveLength(5);
+    expect(db.pages!.find((p) => p.site_id === 's1' && p.slug === 'home')!.is_homepage).toBe(true);
+  });
+
+  it('refuses a site that is not there and writes nothing', async () => {
+    const { host, db } = fakeHost({});
+    await expect(a.seed({ site_id: 'nope' }, host)).rejects.toMatchObject({ status: 404 });
+    expect(db.pages).toBeUndefined();
+  });
+});

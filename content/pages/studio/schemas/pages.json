@@ -38,6 +38,16 @@
           "label": "common.edit"
         },
         {
+          "id": "seed",
+          "label": "content.pages.seed",
+          "method": "POST",
+          "endpoint": "/ext/content/pages/actions/seed",
+          "body": {
+            "site_id": "{id}"
+          },
+          "confirm": "content.pages.confirmSeed"
+        },
+        {
           "id": "delete",
           "icon": "Trash2",
           "variant": "text-error",
