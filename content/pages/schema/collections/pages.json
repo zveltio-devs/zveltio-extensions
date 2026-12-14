@@ -59,12 +59,6 @@
       "type": "text"
     },
     {
-      "name": "layout",
-      "type": "text",
-      "required": true,
-      "defaultValue": "default"
-    },
-    {
       "name": "layout_id",
       "type": "m2o",
       "options": {

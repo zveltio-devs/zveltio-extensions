@@ -32,7 +32,7 @@ function fakeHost(seed: Record<string, Row[]>) {
 }
 
 const page = {
-  id: 'p1', site_id: 's1', parent_id: 'p0', slug: 'about', title: 'About', kind: 'page', layout: 'default',
+  id: 'p1', site_id: 's1', parent_id: 'p0', slug: 'about', title: 'About', kind: 'page',
   locale: 'ro', is_homepage: false, is_noindex: false, sort_order: 2, meta: {}, popup_config: {}, record_filter: [],
   blocks: [{ id: 'b1', type: 'richtext', content: { html: '<p>hi</p><script>alert(1)</script>' } }],
 };
@@ -103,10 +103,10 @@ describe('restoreRevision', () => {
   it("puts the revision's content back into the draft", async () => {
     const { host, db } = fakeHost({
       pages: [{ ...page, blocks: [] }],
-      page_revisions: [{ id: 'r1', page_id: 'p1', content: { blocks: [{ type: 'text' }], meta: { a: 1 }, layout: 'wide' } }],
+      page_revisions: [{ id: 'r1', page_id: 'p1', content: { blocks: [{ type: 'text' }], meta: { a: 1 } } }],
     });
     await a.restoreRevision({ id: 'r1' }, host);
-    expect(db.pages![0]).toMatchObject({ blocks: [{ type: 'text' }], meta: { a: 1 }, layout: 'wide' });
+    expect(db.pages![0]).toMatchObject({ blocks: [{ type: 'text' }], meta: { a: 1 } });
   });
 
   it('puts its layout back while the layout exists, else leaves the page on the site default', async () => {
