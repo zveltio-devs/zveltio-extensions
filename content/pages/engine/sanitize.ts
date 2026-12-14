@@ -95,9 +95,24 @@ export function scrubHtml(input: string): string {
  * entry point explicitly invites — got the raw string.
  *
  * `items` (columns) is an array of HTML strings and is scrubbed element-wise for
- * the same reason.
+ * the same reason. `tabs` and `accordion` keep `{ title, content }` objects
+ * there, and their `content` is drawn as HTML too (see `scrubItem`).
  */
 const HTML_FIELDS = ['html', 'code', 'content', 'caption', 'text'] as const;
+
+/**
+ * One `items` entry: a legacy `columns` entry is an HTML string, a `tabs` or
+ * `accordion` panel an object whose `content` is HTML. Anything else (a `stats`
+ * figure) is left as it is.
+ */
+function scrubItem(v: unknown): unknown {
+  if (typeof v === 'string') return scrubHtml(v);
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const item = v as Record<string, unknown>;
+    if (typeof item.content === 'string') return { ...item, content: scrubHtml(item.content) };
+  }
+  return v;
+}
 
 /**
  * Scrub every block field the public renderer passes to {@html}, at every depth.
@@ -133,7 +148,7 @@ export function sanitizeBlocks(blocks: any[]): any[] {
 
     // A `columns` block holds one HTML string per column.
     if (Array.isArray(next.items)) {
-      next.items = next.items.map((v: unknown) => (typeof v === 'string' ? scrubHtml(v) : v));
+      next.items = next.items.map(scrubItem);
     }
 
     return { ...b, content: next };

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.8.0 (2026-12-14)
+
+- Five new blocks (ADR 0077 h), drawn by `@zveltio/ui`'s `PageBlock` on the public page and in the editor: `tabs` and `accordion` (`items` of `{ title, content }`, content HTML; an accordion may set `open_first`), `icon_box` (`icon`, `title`, `text`, `href`, `align`, `size`, `color`), `counter` (`value`, `prefix`, `suffix`, `label`, `duration`; counts up as it scrolls into view, the final figure without script or with reduced motion) and `countdown` (`target`, an ISO date-time, `label`, `expired_text`; drawn in the reader's clock and language once the page is in the browser)
+- `publish` accepts the new types (the page model in the engine part comes from `@zveltio/sdk/page`)
+- A write scrubs the `content` of every `items` entry that is an object (the panels of `tabs` and `accordion`) as HTML, as it already did for the HTML strings of `columns`
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.7.0 (2026-12-14)
 
 - A site can carry its own theme (ADR 0077 d1): `page_sites.theme`, a `json` field in the theme shape of ADR 0076 (`colors`, an optional `dark: { colors }`, `scheme`, `radius`, `font`, `density`). A site with a theme is drawn with it alone; a site without one takes the tenant's theme, else the instance's, as before. The engine adds the column when the update is applied

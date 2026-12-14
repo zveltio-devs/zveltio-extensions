@@ -133,6 +133,28 @@ describe('every {@html} field is scrubbed', () => {
     expect(out.content.items[1]).not.toContain('onclick');
   });
 
+  test('tabs and accordion panels scrub their content, titles and figures stay', () => {
+    for (const type of ['tabs', 'accordion']) {
+      const [out] = sanitizeBlocks([
+        {
+          type,
+          content: {
+            items: [
+              { title: 'One', content: '<p>a</p><img src=x onerror=alert(1)>' },
+              { title: 'Two', content: 7 },
+            ],
+          },
+        },
+      ]);
+      expect(out.content.items[0].title).toBe('One');
+      expect(out.content.items[0].content).toContain('<p>a</p>');
+      expect(out.content.items[0].content).not.toContain('onerror');
+      expect(out.content.items[1]).toEqual({ title: 'Two', content: 7 });
+    }
+    const [stats] = sanitizeBlocks([{ type: 'stats', content: { items: [{ value: '<b>1</b>', label: 'x' }] } }]);
+    expect(stats.content.items[0]).toEqual({ value: '<b>1</b>', label: 'x' });
+  });
+
   test('non-string values in the same fields are left alone', () => {
     const [out] = sanitizeBlocks([
       { type: 'collection_list', content: { content: 42, items: [1, 2], collection: 'contacts' } },
