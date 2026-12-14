@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.0 (2026-12-14)
+
+- feat!: `page_sites.primary_color` and `secondary_color` are gone, not deprecated: Zveltio has no production install to keep them for. A site is drawn with its own `theme`, else the tenant's (or the instance's) theme unchanged. `siteTheme(base, site)` no longer reads the two colours, `loadPage`'s `site` no longer carries `primary_color`, and Studio's site form no longer shows it. An instance that already has the two columns refuses this update until its database is reset: an extension cannot drop a field yet
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.7.0 (2026-12-14)
 
 - A site can carry its own theme (ADR 0077 d1): `page_sites.theme`, a `json` field in the theme shape of ADR 0076 (`colors`, an optional `dark: { colors }`, `scheme`, `radius`, `font`, `density`). A site with a theme is drawn with it alone; a site without one takes the tenant's theme, else the instance's, as before. The engine adds the column when the update is applied
