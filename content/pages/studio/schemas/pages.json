@@ -96,6 +96,14 @@
             "name": "primary_color",
             "label": "content.pages.field.primaryColor",
             "colSpan": 1
+          },
+          {
+            "name": "theme",
+            "label": "content.pages.field.theme",
+            "type": "json",
+            "mono": true,
+            "rows": 6,
+            "colSpan": 2
           }
         ]
       }
