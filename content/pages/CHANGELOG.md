@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.11.0 (2026-12-14)
+
+- The site's frame is data (ADR 0078 slice a, schema only; nothing draws it yet). `page_sites.header` and `footer` are `json` fields of closed choices, checked on every write: `arrangement` `inline` | `centered` | `stacked`, `width` `narrow` | `normal` | `wide` | `full`, `logo` and `menu` true or false; a header also takes `sticky` (true or false) and `mobile`, how it looks on a phone, one of four: `same` (as on a desktop), `compact` (logo and menu button in one slim bar), `burger` (the menu behind a button) or `hidden`. A key left out takes the front end's default; the logo, menu and call to action content come from the site and its `main` / `footer` menus
+- New collection `page_layouts`: one row per layout of a site (`site_id`, `name`, `is_default`, `show_header`, `width` `inherit` | `narrow` | `normal` | `wide` | `full`, `sidebar` `none` | `left` | `right`, `sections_before` / `sections_after` as block lists). A site's default is its row with `is_default` true. Like the other collections it is withheld from the default role grants (`defaultGrants: false`)
+- `pages.layout_id` references a layout (nullable, set to null when the layout is deleted). The old text `pages.layout` stays and is still written and snapshotted; a page with no `layout_id` takes its site's default layout. Existing pages need no change
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.10.1 (2026-12-14)
 
 - Text was escaped twice. A write scrubbed `text` and `caption` as HTML, but a heading, a call to action, an icon box and an image or video caption draw them as text, so an author's `&` reached the visitor as `&amp;`. They are no longer scrubbed. Rows already stored with `&amp;` in those fields keep it until they are saved again with the plain character

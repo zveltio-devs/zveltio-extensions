@@ -65,6 +65,14 @@
       "defaultValue": "default"
     },
     {
+      "name": "layout_id",
+      "type": "m2o",
+      "options": {
+        "related_collection": "page_layouts"
+      },
+      "indexed": true
+    },
+    {
       "name": "locale",
       "type": "text",
       "required": true,
@@ -149,6 +157,16 @@
       "type": "m2o",
       "field": "parent_id",
       "target": "pages",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "pages_layout_id",
+      "type": "m2o",
+      "field": "layout_id",
+      "target": "page_layouts",
       "targetField": "id",
       "onDelete": "SET NULL",
       "onUpdate": "CASCADE",
