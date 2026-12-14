@@ -4062,7 +4062,7 @@ var require_document = __commonJS(function(exports, module) {
   Document.default = Document;
 });
 
-// /zveltio-extension/node_modules/nanoid/non-secure/index.cjs
+// /zveltio-extension/node_modules/postcss/node_modules/nanoid/non-secure/index.cjs
 var require_non_secure = __commonJS(function(exports, module) {
   var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
   var customAlphabet = (alphabet, defaultSize = 21) => {
@@ -10399,7 +10399,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
   };
 });
 
-// ../zveltio-extensions/content/pages/client/icons.ts
+// client/icons.ts
 var ICONS = {
   star: "M11.5 3.2a.6.6 0 0 1 1 0l2.3 4.7 5.2.7a.6.6 0 0 1 .3 1l-3.7 3.6.9 5.1a.6.6 0 0 1-.9.7L12 17.6l-4.6 2.4a.6.6 0 0 1-.9-.7l.9-5.1-3.7-3.6a.6.6 0 0 1 .3-1l5.2-.7z",
   heart: "M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 12 5.4 5.5 5.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z",
@@ -10438,9 +10438,9 @@ var ICONS = {
 };
 var ICON_NAMES = Object.keys(ICONS).sort();
 
-// ../zveltio-extensions/content/pages/client/motion.ts
+// client/motion.ts
 var MOTION_TYPES = ["none", "fade", "up", "down", "left", "right", "zoom"];
-// packages/sdk/src/extension/action-refusal.ts
+// /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
 class ActionRefusal extends Error {
@@ -10454,7 +10454,7 @@ class ActionRefusal extends Error {
     this.name = "ActionRefusal";
   }
 }
-// packages/sdk/src/extension/reserved-paths.ts
+// /zveltio-extension/packages/sdk/src/extension/reserved-paths.ts
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
@@ -10474,7 +10474,7 @@ function isReservedPath(path) {
   const first = path.replace(/^\/+/, "").split("/")[0]?.toLowerCase() ?? "";
   return RESERVED_PATH_SEGMENTS.includes(first) || first.startsWith("favicon.");
 }
-// packages/sdk/src/page/index.ts
+// /zveltio-extension/packages/sdk/src/page/index.ts
 var BLOCK_TYPES = [
   "container",
   "hero",
@@ -11043,7 +11043,7 @@ function instantiatePage(id, options = {}) {
   return page.parts.flatMap((p) => instantiate(readyPart(p)?.blocks ?? [], options));
 }
 
-// ../zveltio-extensions/content/pages/engine/sanitize.ts
+// engine/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html());
 var OPTIONS = {
   allowedTags: [
@@ -11127,7 +11127,7 @@ function scrubHtml(input) {
     return input;
   return import_sanitize_html.default(input, OPTIONS);
 }
-var HTML_FIELDS = ["html", "code", "content", "caption", "text"];
+var HTML_FIELDS = ["html", "code", "content"];
 function scrubItem(v) {
   if (typeof v === "string")
     return scrubHtml(v);
@@ -11184,7 +11184,7 @@ function sanitizeBlocksForWrite(blocks) {
   return assignBlockIds(sanitizeBlocks(blocks));
 }
 
-// ../zveltio-extensions/content/pages/engine/actions.ts
+// engine/actions.ts
 async function one(host, collection, id, what) {
   const row = await host.collections.read(collection, id);
   if (!row)
@@ -11295,7 +11295,7 @@ var seed = async (input, host) => {
 };
 var pagesActions = { publish, restoreRevision, seed };
 
-// ../zveltio-extensions/content/pages/engine/sitemap.ts
+// engine/sitemap.ts
 var PAGE = 500;
 var MAX_URLS = 50000;
 function escapeXml(value) {
@@ -11351,7 +11351,7 @@ Sitemap: ${origin(request)}${at.pathname}
   });
 };
 
-// ../zveltio-extensions/content/pages/engine/index.ts
+// engine/index.ts
 var extension = {
   name: "content/pages",
   category: "content",

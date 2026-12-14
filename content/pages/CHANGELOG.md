@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.1 (2026-12-14)
+
+- Text was escaped twice. A write scrubbed `text` and `caption` as HTML, but a heading, a call to action, an icon box and an image or video caption draw them as text, so an author's `&` reached the visitor as `&amp;`. They are no longer scrubbed. Rows already stored with `&amp;` in those fields keep it until they are saved again with the plain character
+- A record bound into a data block's item template had the same fault in `items`: a tab or accordion title and a stats value or label were HTML-escaped, then escaped again when drawn. Only a panel's `content` and a `columns` entry are escaped now
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.10.0 (2026-12-14)
 
 - New action `seed` (ADR 0077 i): `{ site_id }` adds one draft page to the site for each ready-made page of `@zveltio/sdk/page` (`home`, `about`, `services`, `contact`, `landing`), built from its ready-made parts with English text. A slug the site already has is left alone, so a second run adds nothing; `home` becomes the homepage only when the site has none. Nothing is published. Studio's site list has an "Add sample pages" row action for it

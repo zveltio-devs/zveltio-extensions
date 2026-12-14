@@ -97,8 +97,14 @@ export function scrubHtml(input: string): string {
  * `items` (columns) is an array of HTML strings and is scrubbed element-wise for
  * the same reason. `tabs` and `accordion` keep `{ title, content }` objects
  * there, and their `content` is drawn as HTML too (see `scrubItem`).
+ *
+ * Only fields drawn as HTML belong here. `text` and `caption` were on the list,
+ * but a heading, a call to action, an icon box and a figure caption are text
+ * nodes: sanitize-html turned an `&` into `&amp;` on write and the renderer
+ * escaped it again, so the visitor read `Tom &amp; Jerry`. A text node needs no
+ * scrubbing, the renderer escapes it.
  */
-const HTML_FIELDS = ['html', 'code', 'content', 'caption', 'text'] as const;
+const HTML_FIELDS = ['html', 'code', 'content'] as const;
 
 /**
  * One `items` entry: a legacy `columns` entry is an HTML string, a `tabs` or

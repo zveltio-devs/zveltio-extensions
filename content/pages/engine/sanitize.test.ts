@@ -114,8 +114,6 @@ describe('every {@html} field is scrubbed', () => {
     ['content', 'richtext'],
     ['html', 'embed'],
     ['code', 'embed'],
-    ['caption', 'image'],
-    ['text', 'cta'],
   ])('content.%s (%s block)', (field, type) => {
     const [out] = sanitizeBlocks([{ type, content: { [field]: XSS } }]);
     const value = out.content[field] as string;
@@ -123,6 +121,22 @@ describe('every {@html} field is scrubbed', () => {
     expect(value).not.toContain('onerror');
     expect(value).not.toContain('<script');
     expect(value).not.toContain('alert(2)');
+  });
+
+  // `text` and `caption` were on the list, and no renderer draws them as HTML:
+  // a heading, a call to action, an icon box and a figure caption are text
+  // nodes. sanitize-html escaped an `&` on write and the renderer escaped it
+  // again, so an author's `Tom & Jerry` reached the visitor as `Tom &amp; Jerry`.
+  test.each([
+    ['text', 'heading'],
+    ['text', 'cta'],
+    ['text', 'icon_box'],
+    ['heading', 'cta'],
+    ['caption', 'image'],
+    ['caption', 'video'],
+  ])('content.%s (%s block) is text and stays as authored', (field, type) => {
+    const [out] = sanitizeBlocks([{ type, content: { [field]: 'Tom & Jerry <3' } }]);
+    expect(out.content[field]).toBe('Tom & Jerry <3');
   });
 
   test('a columns block scrubs every column', () => {

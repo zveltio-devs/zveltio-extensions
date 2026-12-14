@@ -132,6 +132,37 @@ describe('binding a block', () => {
   });
 });
 
+// Found shipping tabs and accordion (ADR 0077 h): `items` is an HTML key because
+// a `columns` block keeps one HTML string per column, and the walk escaped every
+// string under it. A tab's title, an accordion's title and a figure's value and
+// label are drawn as text nodes, so Svelte escaped them a second time and a
+// record's `A & B` reached the visitor as `A &amp; B`.
+describe('item objects under `items`', () => {
+  const row = { name: 'A & B <i>', n: '10 & up' };
+
+  test('a panel title is left raw and its content is escaped', () => {
+    for (const type of ['tabs', 'accordion']) {
+      const out = bindBlock(
+        { type, content: { items: [{ title: '{{name}}', content: '<p>{{name}}</p>' }] } },
+        row,
+        0,
+      );
+      expect(out.content.items[0].title).toBe('A & B <i>');
+      expect(out.content.items[0].content).toBe('<p>A &amp; B &lt;i&gt;</p>');
+    }
+  });
+
+  test('a figure value and label are left raw', () => {
+    const out = bindBlock({ type: 'stats', content: { items: [{ value: '{{n}}', label: '{{name}}' }] } }, row, 0);
+    expect(out.content.items[0]).toEqual({ value: '10 & up', label: 'A & B <i>' });
+  });
+
+  test('a column, an HTML string, is still escaped', () => {
+    const out = bindBlock({ type: 'columns', content: { items: ['<p>{{name}}</p>'] } }, row, 0);
+    expect(out.content.items[0]).toBe('<p>A &amp; B &lt;i&gt;</p>');
+  });
+});
+
 describe('placeholdersIn', () => {
   test('lists every field a template refers to, once', () => {
     const found = placeholdersIn({
