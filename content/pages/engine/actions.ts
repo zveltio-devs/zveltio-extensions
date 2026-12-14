@@ -53,6 +53,7 @@ const publish: ExtensionAction = async (input, host) => {
     blocks: sanitizeBlocksForWrite(blocks as unknown[]),
     meta: page.meta ?? {},
     layout: page.layout,
+    layout_id: page.layout_id ?? null,
     description: page.description ?? null,
     locale: page.locale,
     popup_config: page.popup_config ?? {},
@@ -90,10 +91,13 @@ const restoreRevision: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
   const revision = await one(host, 'page_revisions', id, 'revision');
   const c = (revision.content ?? {}) as Row;
+  // A layout deleted since that publish is not put back: the page takes its site's default.
+  const layout = c.layout_id ? await host.collections.read('page_layouts', String(c.layout_id)) : null;
   return host.collections.update('pages', String(revision.page_id), {
     blocks: Array.isArray(c.blocks) ? c.blocks : [],
     meta: c.meta ?? {},
     ...(c.layout ? { layout: c.layout } : {}),
+    layout_id: layout ? layout.id : null,
     description: c.description ?? null,
     ...(c.locale ? { locale: c.locale } : {}),
     popup_config: c.popup_config ?? {},

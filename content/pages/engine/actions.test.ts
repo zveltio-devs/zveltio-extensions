@@ -49,6 +49,14 @@ describe('publish', () => {
     expect(db.page_revisions).toHaveLength(2);
   });
 
+  it("snapshots the page's layout, so a visitor never reads the draft for it", async () => {
+    const { host, db } = fakeHost({ pages: [{ ...page, layout_id: 'l1' }, { ...page, id: 'p2', slug: 'team' }] });
+    await a.publish({ id: 'p1' }, host);
+    await a.publish({ id: 'p2' }, host);
+    expect((db.page_publications![0]!.content as Row).layout_id).toBe('l1');
+    expect((db.page_publications![1]!.content as Row).layout_id).toBeNull();
+  });
+
   it('refuses a slug under a reserved path', async () => {
     const { host, db } = fakeHost({ pages: [{ ...page, slug: 'api/x' }] });
     await expect(a.publish({ id: 'p1' }, host)).rejects.toMatchObject({ status: 400 });
@@ -99,6 +107,21 @@ describe('restoreRevision', () => {
     });
     await a.restoreRevision({ id: 'r1' }, host);
     expect(db.pages![0]).toMatchObject({ blocks: [{ type: 'text' }], meta: { a: 1 }, layout: 'wide' });
+  });
+
+  it('puts its layout back while the layout exists, else leaves the page on the site default', async () => {
+    const { host, db } = fakeHost({
+      pages: [{ ...page, layout_id: 'l9' }],
+      page_layouts: [{ id: 'l1', site_id: 's1', name: 'Docs' }],
+      page_revisions: [
+        { id: 'r1', page_id: 'p1', content: { blocks: [], layout_id: 'l1' } },
+        { id: 'r2', page_id: 'p1', content: { blocks: [], layout_id: 'gone' } },
+      ],
+    });
+    await a.restoreRevision({ id: 'r1' }, host);
+    expect(db.pages![0]!.layout_id).toBe('l1');
+    await a.restoreRevision({ id: 'r2' }, host);
+    expect(db.pages![0]!.layout_id).toBeNull();
   });
 });
 

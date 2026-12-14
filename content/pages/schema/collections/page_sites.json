@@ -83,6 +83,14 @@
       "message": "Header: arrangement is inline, centered or stacked; width is narrow, normal, wide or full; mobile is same, compact, burger or hidden; logo, menu and sticky are true or false."
     },
     {
+      "field": "header",
+      "rule": "custom",
+      "config": {
+        "expression": "value == null || !has(value.cta) || value.cta == null || (type(value.cta) == type({}) && value.cta.all(k, k in [\"label\", \"url\"]) && has(value.cta.label) && type(value.cta.label) == type(\"\") && value.cta.label.matches(\"\\\\S\") && size(value.cta.label) <= 80 && has(value.cta.url) && type(value.cta.url) == type(\"\") && size(value.cta.url) <= 2048 && value.cta.url.matches(\"^(/([^/\\\\\\\\]|$)|#|(?i:https?:|mailto:|tel:))\"))"
+      },
+      "message": "Header call to action: an object with a label (1 to 80 characters, not only spaces) and a url (up to 2048 characters) that is a path on the site such as /contact, an #anchor, an http(s) address, mailto: or tel:, and no other keys."
+    },
+    {
       "field": "footer",
       "rule": "custom",
       "config": {
