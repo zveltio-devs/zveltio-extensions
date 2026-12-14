@@ -42,6 +42,14 @@
       "type": "json"
     },
     {
+      "name": "header",
+      "type": "json"
+    },
+    {
+      "name": "footer",
+      "type": "json"
+    },
+    {
       "name": "custom_css",
       "type": "textarea"
     },
@@ -63,6 +71,24 @@
       "type": "boolean",
       "required": true,
       "defaultValue": true
+    }
+  ],
+  "validation": [
+    {
+      "field": "header",
+      "rule": "custom",
+      "config": {
+        "expression": "value == null || ((!has(value.arrangement) || value.arrangement in [\"inline\", \"centered\", \"stacked\"]) && (!has(value.width) || value.width in [\"narrow\", \"normal\", \"wide\", \"full\"]) && (!has(value.mobile) || value.mobile in [\"same\", \"compact\", \"burger\", \"hidden\"]) && (!has(value.logo) || value.logo in [true,false]) && (!has(value.menu) || value.menu in [true,false]) && (!has(value.sticky) || value.sticky in [true,false]))"
+      },
+      "message": "Header: arrangement is inline, centered or stacked; width is narrow, normal, wide or full; mobile is same, compact, burger or hidden; logo, menu and sticky are true or false."
+    },
+    {
+      "field": "footer",
+      "rule": "custom",
+      "config": {
+        "expression": "value == null || ((!has(value.arrangement) || value.arrangement in [\"inline\", \"centered\", \"stacked\"]) && (!has(value.width) || value.width in [\"narrow\", \"normal\", \"wide\", \"full\"]) && (!has(value.logo) || value.logo in [true,false]) && (!has(value.menu) || value.menu in [true,false]))"
+      },
+      "message": "Footer: arrangement is inline, centered or stacked; width is narrow, normal, wide or full; logo and menu are true or false."
     }
   ]
 }

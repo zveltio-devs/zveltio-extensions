@@ -1,0 +1,93 @@
+{
+  "name": "page_layouts",
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "site_id",
+      "type": "m2o",
+      "options": {
+        "related_collection": "page_sites"
+      },
+      "indexed": true,
+      "required": true
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "is_default",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": false
+    },
+    {
+      "name": "show_header",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": true
+    },
+    {
+      "name": "width",
+      "type": "enum",
+      "options": {
+        "values": [
+          "inherit",
+          "narrow",
+          "normal",
+          "wide",
+          "full"
+        ]
+      },
+      "required": true,
+      "defaultValue": "inherit"
+    },
+    {
+      "name": "sidebar",
+      "type": "enum",
+      "options": {
+        "values": [
+          "none",
+          "left",
+          "right"
+        ]
+      },
+      "required": true,
+      "defaultValue": "none"
+    },
+    {
+      "name": "sections_before",
+      "type": "json",
+      "required": true,
+      "defaultValue": []
+    },
+    {
+      "name": "sections_after",
+      "type": "json",
+      "required": true,
+      "defaultValue": []
+    }
+  ],
+  "indexes": [
+    {
+      "fields": [
+        "site_id",
+        "name"
+      ],
+      "unique": true
+    }
+  ],
+  "relations": [
+    {
+      "name": "page_layouts_site_id",
+      "type": "m2o",
+      "field": "site_id",
+      "target": "page_sites",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}
