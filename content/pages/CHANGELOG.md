@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.0 (2026-12-14)
+
+- `publish` checks the page's blocks against the page model (`validateBlocks` from `@zveltio/sdk/page`, ADR 0077) and refuses a page that fails with `422 invalid_blocks`, naming the first problem by JSON Pointer (`/blocks/1/type: Unknown block type "marquee".`). Nothing is published and no revision is kept. Pages stored before the model still publish: legacy block types, numeric strings and unset values are accepted
+- The renderer reads the block vocabulary, the breakpoints and the style and width keys from `@zveltio/sdk/page` instead of its own copies: `client/block-types.ts` is gone and `client/responsive.ts` no longer exports `BREAKPOINTS`, `styleKey` or `spanKey`. The client entry still exports `BLOCK_TYPES`, `LEGACY_BLOCK_TYPES`, `ALL_BLOCK_TYPES` and `BlockType`, now re-exported from the SDK, so a front end importing the renderer needs `@zveltio/sdk` installed
+- requires engine 3.0.0-beta.111 (unchanged; the model is bundled into the engine part)
+
 ## 2.4.1 (2026-12-10)
 
 - A block's background and text colour take the notations a theme uses, `var(--brand)`, `oklch()`, `color-mix()`, `light-dark()` and the other colour functions, nested, as long as every call is a colour function and no character can end the declaration. The page refused them and dropped the colour while the Studio preview drew it. `url()`, `;` and unbalanced calls are still refused

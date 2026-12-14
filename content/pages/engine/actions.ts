@@ -1,4 +1,5 @@
 import { ActionRefusal, type ExtensionAction, isReservedPath } from '@zveltio/sdk/extension';
+import { validateBlocks } from '@zveltio/sdk/page';
 import { sanitizeBlocksForWrite } from './sanitize.js';
 
 type Host = Parameters<ExtensionAction>[1];
@@ -17,8 +18,11 @@ async function first(host: Host, collection: string, filter: Row): Promise<Row |
 
 /**
  * Publish a page: what the public reads is `page_publications`, a snapshot
- * made here, never the draft in `pages`. The blocks are sanitized on the way
- * in, because they reach `{@html}`. Each publish also keeps a revision, which
+ * made here, never the draft in `pages`. The blocks are checked against the
+ * page model (`validateBlocks`, `@zveltio/sdk/page`, ADR 0077) and a page that
+ * fails is refused with 422 naming the first problem, so a block the renderer
+ * cannot draw never reaches the public. They are then sanitized on the way in,
+ * because they reach `{@html}`. Each publish also keeps a revision, which
  * `restoreRevision` puts back into the draft.
  */
 const publish: ExtensionAction = async (input, host) => {
@@ -32,10 +36,21 @@ const publish: ExtensionAction = async (input, host) => {
       'The slug must be lowercase letters, digits, "-" and "/", and not start with a path the engine reserves (api, ext, admin, app, auth, …).',
     );
   }
+  const blocks = page.blocks ?? [];
+  const issues = validateBlocks(blocks, '/blocks');
+  if (issues.length > 0) {
+    const [firstIssue] = issues;
+    const more = issues.length > 1 ? ` (and ${issues.length - 1} more)` : '';
+    throw new ActionRefusal(
+      422,
+      'invalid_blocks',
+      `The page's blocks do not follow the page model: ${firstIssue.pointer}: ${firstIssue.detail}${more}`,
+    );
+  }
   const parent = page.parent_id ? await host.collections.read('pages', String(page.parent_id)) : null;
 
   const content = {
-    blocks: sanitizeBlocksForWrite(Array.isArray(page.blocks) ? page.blocks : []),
+    blocks: sanitizeBlocksForWrite(blocks as unknown[]),
     meta: page.meta ?? {},
     layout: page.layout,
     description: page.description ?? null,

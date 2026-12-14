@@ -1963,6 +1963,9 @@ var init_dist = __esm(() => {
 // /zveltio-extension/node_modules/domutils/dist/querying.js
 var init_querying = () => {};
 
+// /zveltio-extension/node_modules/domutils/dist/traversal.js
+var init_traversal = () => {};
+
 // /zveltio-extension/node_modules/domutils/dist/legacy.js
 var init_legacy = () => {};
 
@@ -1983,9 +1986,6 @@ var init_helpers = __esm(() => {
     DocumentPosition[DocumentPosition["CONTAINED_BY"] = 16] = "CONTAINED_BY";
   })(DocumentPosition || (DocumentPosition = {}));
 });
-
-// /zveltio-extension/node_modules/domutils/dist/traversal.js
-var init_traversal = () => {};
 
 // /zveltio-extension/node_modules/domutils/dist/index.js
 var init_dist2 = __esm(() => {
@@ -4062,7 +4062,7 @@ var require_document = __commonJS(function(exports, module) {
   Document.default = Document;
 });
 
-// /zveltio-extension/node_modules/nanoid/non-secure/index.cjs
+// /zveltio-extension/node_modules/postcss/node_modules/nanoid/non-secure/index.cjs
 var require_non_secure = __commonJS(function(exports, module) {
   var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
   var customAlphabet = (alphabet, defaultSize = 21) => {
@@ -4137,7 +4137,7 @@ var require_base64_vlq = __commonJS(function(exports) {
   }
   function fromVLQSigned(aValue) {
     var isNegative = (aValue & 1) === 1;
-    var shifted = aValue >> 1;
+    var shifted = aValue >>> 1;
     return isNegative ? -shifted : shifted;
   }
   exports.encode = function base64VLQ_encode(aValue) {
@@ -4678,6 +4678,8 @@ var require_source_map_generator = __commonJS(function(exports) {
     this._names = new ArraySet;
     this._mappings = new MappingList;
     this._sourcesContents = null;
+    this._ignoredSources = null;
+    this._fromSourceMapContents = null;
   }
   SourceMapGenerator.prototype._version = 3;
   SourceMapGenerator.fromSourceMap = function SourceMapGenerator_fromSourceMap(aSourceMapConsumer, generatorOps) {
@@ -4708,19 +4710,36 @@ var require_source_map_generator = __commonJS(function(exports) {
       }
       generator.addMapping(newMapping);
     });
-    aSourceMapConsumer.sources.forEach(function(sourceFile) {
+    var isIgnored = [];
+    (aSourceMapConsumer.ignoreList || []).forEach(function(index) {
+      isIgnored[index] = true;
+    });
+    var contents = Object.create(null);
+    aSourceMapConsumer.sources.forEach(function(sourceFile, index) {
       var sourceRelative = sourceFile;
-      if (sourceRoot !== null) {
+      if (sourceRoot != null) {
         sourceRelative = util.relative(sourceRoot, sourceFile);
       }
       if (!generator._sources.has(sourceRelative)) {
         generator._sources.add(sourceRelative);
       }
-      var content = aSourceMapConsumer.sourceContentFor(sourceFile);
+      var content = aSourceMapConsumer.sourceContentFor(sourceFile, true);
       if (content != null) {
         generator.setSourceContent(sourceFile, content);
       }
+      if (isIgnored[index]) {
+        generator._setIgnored(sourceRelative);
+      }
+      if (sourceRoot != null) {
+        var key = util.toSetString(sourceRelative);
+        if (content != null || !Object.prototype.hasOwnProperty.call(contents, key)) {
+          contents[key] = content == null ? null : content;
+        }
+      }
     });
+    if (sourceRoot != null) {
+      generator._fromSourceMapContents = contents;
+    }
     return generator;
   };
   SourceMapGenerator.prototype.addMapping = function SourceMapGenerator_addMapping(aArgs) {
@@ -4755,6 +4774,7 @@ var require_source_map_generator = __commonJS(function(exports) {
     });
   };
   SourceMapGenerator.prototype.setSourceContent = function SourceMapGenerator_setSourceContent(aSourceFile, aSourceContent) {
+    this._fromSourceMapContents = null;
     var source = aSourceFile;
     if (this._sourceRoot != null) {
       source = util.relative(this._sourceRoot, source);
@@ -4771,7 +4791,14 @@ var require_source_map_generator = __commonJS(function(exports) {
       }
     }
   };
+  SourceMapGenerator.prototype._setIgnored = function SourceMapGenerator_setIgnored(aSource) {
+    if (!this._ignoredSources) {
+      this._ignoredSources = Object.create(null);
+    }
+    this._ignoredSources[util.toSetString(aSource)] = true;
+  };
   SourceMapGenerator.prototype.applySourceMap = function SourceMapGenerator_applySourceMap(aSourceMapConsumer, aSourceFile, aSourceMapPath) {
+    this._fromSourceMapContents = null;
     var sourceFile = aSourceFile;
     if (aSourceFile == null) {
       if (aSourceMapConsumer.file == null) {
@@ -4818,7 +4845,7 @@ var require_source_map_generator = __commonJS(function(exports) {
     this._sources = newSources;
     this._names = newNames;
     aSourceMapConsumer.sources.forEach(function(sourceFile) {
-      var content = aSourceMapConsumer.sourceContentFor(sourceFile);
+      var content = aSourceMapConsumer.sourceContentFor(sourceFile, true);
       if (content != null) {
         if (aSourceMapPath != null) {
           sourceFile = util.join(aSourceMapPath, sourceFile);
@@ -4917,12 +4944,31 @@ var require_source_map_generator = __commonJS(function(exports) {
       if (!this._sourcesContents) {
         return null;
       }
+      var exact = this._fromSourceMapContents;
+      if (exact) {
+        var exactKey = util.toSetString(source);
+        if (Object.prototype.hasOwnProperty.call(exact, exactKey)) {
+          return exact[exactKey];
+        }
+      }
       if (aSourceRoot != null) {
         source = util.relative(aSourceRoot, source);
       }
       var key = util.toSetString(source);
       return Object.prototype.hasOwnProperty.call(this._sourcesContents, key) ? this._sourcesContents[key] : null;
     }, this);
+  };
+  SourceMapGenerator.prototype._generateIgnoreList = function SourceMapGenerator_generateIgnoreList(aSources) {
+    var ignoreList = [];
+    if (!this._ignoredSources) {
+      return ignoreList;
+    }
+    for (var i = 0;i < aSources.length; i++) {
+      if (util.toSetString(aSources[i]) in this._ignoredSources) {
+        ignoreList.push(i);
+      }
+    }
+    return ignoreList;
   };
   SourceMapGenerator.prototype.toJSON = function SourceMapGenerator_toJSON() {
     var map = {
@@ -4939,6 +4985,12 @@ var require_source_map_generator = __commonJS(function(exports) {
     }
     if (this._sourcesContents) {
       map.sourcesContent = this._generateSourcesContent(map.sources, map.sourceRoot);
+    }
+    if (this._ignoredSources) {
+      var ignoreList = this._generateIgnoreList(map.sources);
+      if (ignoreList.length > 0) {
+        map.ignoreList = ignoreList;
+      }
     }
     return map;
   };
@@ -5244,10 +5296,11 @@ var require_source_map_consumer = __commonJS(function(exports) {
       return util.computeSourceURL(sourceRoot, s, aSourceMapURL);
     });
     this.sourceRoot = sourceRoot;
-    this.sourcesContent = sourcesContent;
+    this.sourcesContent = readSourcesContent(sourcesContent);
     this._mappings = mappings;
     this._sourceMapURL = aSourceMapURL;
     this.file = file;
+    this.ignoreList = readIgnoreList(sourceMap, sources.length);
   }
   BasicSourceMapConsumer.prototype = Object.create(SourceMapConsumer.prototype);
   BasicSourceMapConsumer.prototype.consumer = SourceMapConsumer;
@@ -5272,8 +5325,9 @@ var require_source_map_consumer = __commonJS(function(exports) {
     var names = smc._names = ArraySet.fromArray(aSourceMap._names.toArray(), true);
     var sources = smc._sources = ArraySet.fromArray(aSourceMap._sources.toArray(), true);
     smc.sourceRoot = aSourceMap._sourceRoot;
-    smc.sourcesContent = aSourceMap._generateSourcesContent(smc._sources.toArray(), smc.sourceRoot);
+    smc.sourcesContent = readSourcesContent(aSourceMap._generateSourcesContent(smc._sources.toArray(), smc.sourceRoot));
     smc.file = aSourceMap._file;
+    smc.ignoreList = typeof aSourceMap._generateIgnoreList === "function" ? aSourceMap._generateIgnoreList(smc._sources.toArray()) : [];
     smc._sourceMapURL = aSourceMapURL;
     smc._absoluteSources = smc._sources.toArray().map(function(s) {
       return util.computeSourceURL(smc.sourceRoot, s, aSourceMapURL);
@@ -5306,6 +5360,44 @@ var require_source_map_consumer = __commonJS(function(exports) {
       return this._absoluteSources.slice();
     }
   });
+  function readSourcesContent(aSourcesContent) {
+    if (!Array.isArray(aSourcesContent)) {
+      return aSourcesContent;
+    }
+    var copy = null;
+    for (var i = 0;i < aSourcesContent.length; i++) {
+      var content = aSourcesContent[i];
+      if (content != null && typeof content !== "string") {
+        if (copy === null) {
+          copy = new Array(aSourcesContent.length);
+          for (var j = 0;j < aSourcesContent.length; j++) {
+            if (j in aSourcesContent) {
+              copy[j] = aSourcesContent[j];
+            }
+          }
+        }
+        copy[i] = null;
+      }
+    }
+    return copy === null ? aSourcesContent : copy;
+  }
+  function readIgnoreList(aSourceMap, aSourceCount) {
+    var list = aSourceMap.ignoreList;
+    if (list == null) {
+      list = aSourceMap.x_google_ignoreList;
+    }
+    if (!Array.isArray(list)) {
+      return [];
+    }
+    var indices = list.filter(function(index) {
+      return isValidOffset(index) && index < aSourceCount;
+    }).sort(function(a, b) {
+      return a - b;
+    });
+    return indices.filter(function(index, i) {
+      return i === 0 || index !== indices[i - 1];
+    });
+  }
   function Mapping() {
     this.generatedLine = 0;
     this.generatedColumn = 0;
@@ -5399,10 +5491,18 @@ var require_source_map_consumer = __commonJS(function(exports) {
           mapping.originalLine += 1;
           mapping.originalColumn = previousOriginalColumn + segment[3];
           previousOriginalColumn = mapping.originalColumn;
+          if (previousOriginalLine < 0 || previousOriginalColumn < 0) {
+            mapping.source = null;
+            mapping.originalLine = null;
+            mapping.originalColumn = null;
+          }
           if (segment.length > 4) {
             mapping.name = previousName + segment[4];
             previousName += segment[4];
           }
+        }
+        if (mapping.generatedColumn < 0) {
+          continue;
         }
         generatedMappings.push(mapping);
         if (typeof mapping.originalLine === "number") {
@@ -5499,9 +5599,24 @@ var require_source_map_consumer = __commonJS(function(exports) {
     if (!this.sourcesContent) {
       return null;
     }
-    var index = this._findSourceIndex(aSource);
+    var index = this._sourceContentIndex(aSource);
     if (index >= 0) {
       return this.sourcesContent[index];
+    }
+    if (nullOnMissing) {
+      return null;
+    } else {
+      var relativeSource = aSource;
+      if (this.sourceRoot != null) {
+        relativeSource = util.relative(this.sourceRoot, relativeSource);
+      }
+      throw new Error('"' + relativeSource + '" is not in the SourceMap.');
+    }
+  };
+  BasicSourceMapConsumer.prototype._sourceContentIndex = function(aSource) {
+    var index = this._findSourceIndex(aSource);
+    if (index >= 0) {
+      return index;
     }
     var relativeSource = aSource;
     if (this.sourceRoot != null) {
@@ -5511,17 +5626,13 @@ var require_source_map_consumer = __commonJS(function(exports) {
     if (this.sourceRoot != null && (url = util.urlParse(this.sourceRoot))) {
       var fileUriAbsPath = relativeSource.replace(/^file:\/\//, "");
       if (url.scheme == "file" && this._sources.has(fileUriAbsPath)) {
-        return this.sourcesContent[this._sources.indexOf(fileUriAbsPath)];
+        return this._sources.indexOf(fileUriAbsPath);
       }
       if ((!url.path || url.path == "/") && this._sources.has("/" + relativeSource)) {
-        return this.sourcesContent[this._sources.indexOf("/" + relativeSource)];
+        return this._sources.indexOf("/" + relativeSource);
       }
     }
-    if (nullOnMissing) {
-      return null;
-    } else {
-      throw new Error('"' + relativeSource + '" is not in the SourceMap.');
-    }
+    return -1;
   };
   BasicSourceMapConsumer.prototype.generatedPositionFor = function SourceMapConsumer_generatedPositionFor(aArgs) {
     var source = util.getArg(aArgs, "source");
@@ -5563,6 +5674,7 @@ var require_source_map_consumer = __commonJS(function(exports) {
     }
     var version = util.getArg(sourceMap, "version");
     var sections = util.getArg(sourceMap, "sections");
+    var file = util.getArg(sourceMap, "file", undefined);
     if (version != this._version) {
       throw new Error("Unsupported version: " + version);
     }
@@ -5573,8 +5685,10 @@ var require_source_map_consumer = __commonJS(function(exports) {
       column: 0
     };
     var maxOffsetLine = 0;
+    var ignoreList = [];
+    var sourceCount = 0;
     this._sections = sections.map(function(s) {
-      if (s.url) {
+      if (s.url && s.map == null) {
         throw new Error("Support for url field in sections not implemented.");
       }
       var offset = util.getArg(s, "offset");
@@ -5598,6 +5712,10 @@ var require_source_map_consumer = __commonJS(function(exports) {
       if (totalOffsetLine > maxOffsetLine) {
         maxOffsetLine = totalOffsetLine;
       }
+      for (var i = 0;i < consumer.ignoreList.length; i++) {
+        ignoreList.push(sourceCount + consumer.ignoreList[i]);
+      }
+      sourceCount += countSources(consumer);
       return {
         generatedOffset: {
           generatedLine: offsetLine + 1,
@@ -5607,6 +5725,14 @@ var require_source_map_consumer = __commonJS(function(exports) {
       };
     });
     this._maxOffsetLine = maxOffsetLine;
+    this.ignoreList = ignoreList;
+    this._sourceCount = sourceCount;
+    if (file !== undefined) {
+      this.file = typeof file === "string" ? file : null;
+    }
+  }
+  function countSources(aConsumer) {
+    return aConsumer instanceof IndexedSourceMapConsumer ? aConsumer._sourceCount : aConsumer._absoluteSources.length;
   }
   function isValidOffset(aValue) {
     return typeof aValue === "number" && aValue >= 0 && aValue <= 9007199254740991 && Math.floor(aValue) === aValue;
@@ -5659,19 +5785,45 @@ var require_source_map_consumer = __commonJS(function(exports) {
     });
   };
   IndexedSourceMapConsumer.prototype.sourceContentFor = function IndexedSourceMapConsumer_sourceContentFor(aSource, nullOnMissing) {
+    var error = null;
     for (var i = 0;i < this._sections.length; i++) {
       var section = this._sections[i];
-      var content = section.consumer.sourceContentFor(aSource, true);
+      var content;
+      try {
+        content = section.consumer.sourceContentFor(aSource, true);
+      } catch (e) {
+        if (error === null) {
+          error = e;
+        }
+        continue;
+      }
       if (content || content === "") {
         return content;
       }
     }
-    if (nullOnMissing) {
-      return null;
-    } else {
+    if (error === null) {
+      if (nullOnMissing || hasSource(this, aSource)) {
+        return null;
+      }
       throw new Error('"' + aSource + '" is not in the SourceMap.');
     }
+    if (hasSource(this, aSource)) {
+      return null;
+    }
+    throw error;
   };
+  function hasSource(aConsumer, aSource) {
+    if (aConsumer instanceof IndexedSourceMapConsumer) {
+      return aConsumer._sections.some(function(section) {
+        return hasSource(section.consumer, aSource);
+      });
+    }
+    try {
+      return aConsumer._sourceContentIndex(aSource) >= 0;
+    } catch (e) {
+      return false;
+    }
+  }
   IndexedSourceMapConsumer.prototype._findSourceIndex = function(aSource) {
     this._generatedMappings;
     for (var i = 0;i < this._sections.length; i++) {
@@ -5696,16 +5848,17 @@ var require_source_map_consumer = __commonJS(function(exports) {
     for (var i = 0;i < this._sections.length; i++) {
       var section = this._sections[i];
       var sectionMappings = section.consumer._generatedMappings;
+      var sectionNameCount = section.consumer._names.toArray().length;
       for (var j = 0;j < sectionMappings.length; j++) {
         var mapping = sectionMappings[j];
-        var source = section.consumer._sources.at(mapping.source);
-        if (source !== null) {
-          source = util.computeSourceURL(section.consumer.sourceRoot, source, this._sourceMapURL);
+        var source = null;
+        if (mapping.source !== null) {
+          source = util.computeSourceURL(section.consumer.sourceRoot, section.consumer._sources.at(mapping.source), this._sourceMapURL);
+          this._sources.add(source);
+          source = this._sources.indexOf(source);
         }
-        this._sources.add(source);
-        source = this._sources.indexOf(source);
         var name = null;
-        if (mapping.name) {
+        if (mapping.name !== null && mapping.name >= 0 && mapping.name < sectionNameCount) {
           name = section.consumer._names.at(mapping.name);
           this._names.add(name);
           name = this._names.indexOf(name);
@@ -5801,7 +5954,7 @@ var require_source_node = __commonJS(function(exports) {
       node.add(remainingLines.splice(remainingLinesIndex).join(""));
     }
     aSourceMapConsumer.sources.forEach(function(sourceFile) {
-      var content = aSourceMapConsumer.sourceContentFor(sourceFile);
+      var content = aSourceMapConsumer.sourceContentFor(sourceFile, true);
       if (content != null) {
         if (aRelativePath != null) {
           sourceFile = util.join(aRelativePath, sourceFile);
@@ -5814,7 +5967,7 @@ var require_source_node = __commonJS(function(exports) {
       if (mapping === null || mapping.source === undefined) {
         node.add(code);
       } else {
-        var source = aRelativePath ? util.join(aRelativePath, mapping.source) : mapping.source;
+        var source = aRelativePath && mapping.source !== null ? util.join(aRelativePath, mapping.source) : mapping.source;
         node.add(new SourceNode(mapping.originalLine, mapping.originalColumn, source, code, mapping.name));
       }
     }
@@ -6369,7 +6522,7 @@ var require_input = __commonJS(function(exports, module) {
   }
 });
 
-// /zveltio-extension/node_modules/postcss/lib/root.js
+// /zveltio-extension/node_modules/postcss/lib/zveltio-extension.js
 var require_root = __commonJS(function(exports, module) {
   var Container = require_container();
   var LazyResult;
@@ -10305,6 +10458,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -10318,6 +10474,171 @@ function isReservedPath(path) {
   const first = path.replace(/^\/+/, "").split("/")[0]?.toLowerCase() ?? "";
   return RESERVED_PATH_SEGMENTS.includes(first) || first.startsWith("favicon.");
 }
+// /zveltio-extension/packages/sdk/src/page/index.ts
+var BLOCK_TYPES = [
+  "container",
+  "hero",
+  "richtext",
+  "image",
+  "cta",
+  "stats",
+  "embed",
+  "spacer",
+  "video",
+  "gallery",
+  "divider",
+  "icon",
+  "button",
+  "collection_list"
+];
+var LEGACY_BLOCK_TYPES = ["heading", "text", "html", "columns"];
+var ALL_BLOCK_TYPES = [...BLOCK_TYPES, ...LEGACY_BLOCK_TYPES];
+var CONTAINER_TYPE = "container";
+var TEMPLATE_TYPE = "collection_list";
+var BREAKPOINTS = ["base", "tablet", "desktop"];
+function styleKey(bp) {
+  return bp === "base" ? "style" : `style_${bp}`;
+}
+function spanKey(bp) {
+  if (bp === "base")
+    return "col_span_mobile";
+  if (bp === "tablet")
+    return "col_span";
+  return "col_span_desktop";
+}
+var BLOCK_STYLE_LENGTHS = [
+  "paddingTop",
+  "paddingBottom",
+  "paddingLeft",
+  "paddingRight",
+  "marginTop",
+  "marginBottom",
+  "borderRadius"
+];
+var BLOCK_STYLE_COLORS = ["backgroundColor", "textColor"];
+var BLOCK_TEXT_ALIGNS = ["left", "center", "right", "justify"];
+var KNOWN_TYPES = new Set(ALL_BLOCK_TYPES);
+var LENGTHS = new Set(BLOCK_STYLE_LENGTHS);
+var COLORS = new Set(BLOCK_STYLE_COLORS);
+var ALIGNS = new Set(BLOCK_TEXT_ALIGNS);
+function isRecord(v) {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+function unset(v) {
+  return v === null || v === undefined || v === "";
+}
+function checkStyle(bag, at, out) {
+  if (unset(bag))
+    return;
+  if (!isRecord(bag)) {
+    out.push({ pointer: at, detail: "A style is an object.", code: "invalid_style" });
+    return;
+  }
+  for (const [key, value] of Object.entries(bag)) {
+    if (unset(value))
+      continue;
+    const p = `${at}/${key}`;
+    if (LENGTHS.has(key)) {
+      const n = typeof value === "number" || typeof value === "string" ? Number(value) : Number.NaN;
+      if (!Number.isFinite(n))
+        out.push({ pointer: p, detail: `${key} is a number of pixels.`, code: "invalid_style" });
+    } else if (COLORS.has(key)) {
+      if (typeof value !== "string")
+        out.push({ pointer: p, detail: `${key} is a colour string.`, code: "invalid_style" });
+    } else if (key === "textAlign") {
+      if (typeof value !== "string" || !ALIGNS.has(value)) {
+        out.push({
+          pointer: p,
+          detail: `textAlign is one of ${BLOCK_TEXT_ALIGNS.join(", ")}.`,
+          code: "invalid_style"
+        });
+      }
+    }
+  }
+}
+function checkBlock(block, at, out) {
+  if (!isRecord(block)) {
+    out.push({ pointer: at, detail: "A block is an object.", code: "not_a_block" });
+    return;
+  }
+  const type = block.type;
+  if (typeof type !== "string" || !KNOWN_TYPES.has(type)) {
+    out.push({
+      pointer: `${at}/type`,
+      detail: `Unknown block type ${JSON.stringify(type)}.`,
+      code: "unknown_type"
+    });
+  }
+  if (block.id !== undefined && block.id !== null && (typeof block.id !== "string" || block.id === "")) {
+    out.push({
+      pointer: `${at}/id`,
+      detail: "A block id is a non-empty string.",
+      code: "invalid_id"
+    });
+  }
+  for (const bp of BREAKPOINTS) {
+    checkStyle(block[styleKey(bp)], `${at}/${styleKey(bp)}`, out);
+    const key = spanKey(bp);
+    const v = block[key];
+    if (unset(v))
+      continue;
+    const n = typeof v === "number" || typeof v === "string" ? Number(v) : Number.NaN;
+    if (!Number.isInteger(n) || n < 1 || n > 12) {
+      out.push({
+        pointer: `${at}/${key}`,
+        detail: `${key} is a whole number of twelfths, 1 to 12.`,
+        code: "invalid_span"
+      });
+    }
+  }
+  const content = block.content;
+  if (content === undefined || content === null)
+    return;
+  if (!isRecord(content)) {
+    out.push({
+      pointer: `${at}/content`,
+      detail: "A block content is an object.",
+      code: "invalid_content"
+    });
+    return;
+  }
+  if (content.children !== undefined && content.children !== null) {
+    if (type !== CONTAINER_TYPE) {
+      out.push({
+        pointer: `${at}/content/children`,
+        detail: `Only a ${CONTAINER_TYPE} holds child blocks.`,
+        code: "misplaced_children"
+      });
+    } else {
+      checkList(content.children, `${at}/content/children`, out);
+    }
+  }
+  const template = content.item_template;
+  if (template !== undefined && template !== null) {
+    if (type !== TEMPLATE_TYPE) {
+      out.push({
+        pointer: `${at}/content/item_template`,
+        detail: `Only a ${TEMPLATE_TYPE} holds an item template.`,
+        code: "misplaced_children"
+      });
+    } else {
+      checkBlock(template, `${at}/content/item_template`, out);
+    }
+  }
+}
+function checkList(blocks, at, out) {
+  if (!Array.isArray(blocks)) {
+    out.push({ pointer: at, detail: "Blocks are a list.", code: "not_a_list" });
+    return;
+  }
+  blocks.forEach((b, i) => checkBlock(b, `${at}/${i}`, out));
+}
+function validateBlocks(blocks, base = "") {
+  const out = [];
+  checkList(blocks, base, out);
+  return out;
+}
+
 // engine/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html());
 var OPTIONS = {
@@ -10467,9 +10788,16 @@ var publish = async (input, host) => {
   if (!/^[a-z0-9/-]+$/.test(slug) || isReservedPath(slug)) {
     throw new ActionRefusal(400, "reserved_slug", 'The slug must be lowercase letters, digits, "-" and "/", and not start with a path the engine reserves (api, ext, admin, app, auth, \u2026).');
   }
+  const blocks = page.blocks ?? [];
+  const issues = validateBlocks(blocks, "/blocks");
+  if (issues.length > 0) {
+    const [firstIssue] = issues;
+    const more = issues.length > 1 ? ` (and ${issues.length - 1} more)` : "";
+    throw new ActionRefusal(422, "invalid_blocks", `The page's blocks do not follow the page model: ${firstIssue.pointer}: ${firstIssue.detail}${more}`);
+  }
   const parent = page.parent_id ? await host.collections.read("pages", String(page.parent_id)) : null;
   const content = {
-    blocks: sanitizeBlocksForWrite(Array.isArray(page.blocks) ? page.blocks : []),
+    blocks: sanitizeBlocksForWrite(blocks),
     meta: page.meta ?? {},
     layout: page.layout,
     description: page.description ?? null,
