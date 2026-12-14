@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.13.0 (2026-12-14)
+
+- feat!: the text field `pages.layout` is gone, not deprecated: nothing read it, and `pages.layout_id` (2.11.0) names a page's layout. `publish` no longer copies it into the publication, `restoreRevision` no longer puts it back, and `seed` no longer writes it. An instance that already has the column refuses this update until its database is reset: an extension cannot drop a field yet
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.12.0 (2026-12-14)
 
 - The frame reaches the page (ADR 0078 slice b). `loadPage` returns `frame` (the site's `header` and `footer` with every key filled, and the `main` / `footer` menus) and `layout` (the layout the page names, else its site's default, else the built-in one), read through the `@zveltio/sdk/page` readers every front end shares. `@zveltio/ui`'s `SiteFrame` draws them. New `loadLayout`. A layout of another site is not used, and a visitor who may not read `page_layouts` gets the built-in layout

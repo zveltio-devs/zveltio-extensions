@@ -11267,7 +11267,6 @@ var publish = async (input, host) => {
   const content = {
     blocks: sanitizeBlocksForWrite(blocks),
     meta: page.meta ?? {},
-    layout: page.layout,
     layout_id: page.layout_id ?? null,
     description: page.description ?? null,
     locale: page.locale,
@@ -11305,7 +11304,6 @@ var restoreRevision = async (input, host) => {
   return host.collections.update("pages", String(revision.page_id), {
     blocks: Array.isArray(c.blocks) ? c.blocks : [],
     meta: c.meta ?? {},
-    ...c.layout ? { layout: c.layout } : {},
     layout_id: layout ? layout.id : null,
     description: c.description ?? null,
     ...c.locale ? { locale: c.locale } : {},
@@ -11336,7 +11334,6 @@ var seed = async (input, host) => {
       slug,
       kind: "page",
       description: READY_PAGE_MESSAGES[ready.description] ?? null,
-      layout: "default",
       locale: "en",
       blocks: instantiatePage(ready.id),
       meta: {},
