@@ -46,6 +46,10 @@
       "type": "color"
     },
     {
+      "name": "theme",
+      "type": "json"
+    },
+    {
       "name": "custom_css",
       "type": "textarea"
     },

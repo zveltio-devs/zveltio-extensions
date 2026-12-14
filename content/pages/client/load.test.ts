@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { loadMenus, loadPage, loadSite } from './load.js';
+import { loadMenus, loadPage, loadSite, ownTheme, siteTheme } from './load.js';
 import { filterJson, listUrl } from './query.js';
 
 /** A data API double: `collection -> rows`, filtered by equality (a scalar, or an `eq` operator). */
@@ -108,4 +108,39 @@ test("a record page's key joins the author's filter on the same field, and a sit
   const products = new URL(seen.find((u) => u.includes('/products')) as string, 'http://x');
   expect(JSON.parse(products.searchParams.get('filter') as string)).toEqual({ sku: { neq: 'HIDDEN', eq: 'A1' } });
   expect(await loadPage(api({ page_publications: [pub({})], page_sites: [{ ...site, is_active: false }] }), 'about')).toBeNull();
+});
+
+describe('siteTheme (ADR 0077 d1)', () => {
+  const tenant = { font: 'serif' as const, colors: { primary: '#111111', accent: '#222222' } };
+  const own = { colors: { primary: '#0055aa', 'primary-content': '#ffffff' }, dark: { colors: { primary: '#88bbff' } } };
+
+  test('a site with its own theme is drawn with it alone, its old colours ignored', () => {
+    expect(siteTheme(tenant, { theme: own, primary_color: '#ff0000', secondary_color: '#00ff00' })).toEqual(own);
+  });
+
+  test('a site without one takes the tenant theme, the deprecated colours on top', () => {
+    expect(siteTheme(tenant, { primary_color: '#069494', secondary_color: null })).toEqual({
+      font: 'serif',
+      colors: { primary: '#069494', accent: '#222222' },
+    });
+    expect(siteTheme(null, { secondary_color: '#00ff00' })).toEqual({ colors: { secondary: '#00ff00' } });
+    expect(siteTheme(tenant, { theme: null })).toBe(tenant);
+    expect(siteTheme(tenant, null)).toBe(tenant);
+    expect(siteTheme(undefined, {})).toBeNull();
+  });
+
+  test('a theme stored as text is read; anything that is not an object is no theme', () => {
+    expect(ownTheme({ theme: JSON.stringify(own) })).toEqual(own);
+    for (const theme of ['{not json', '[]', [], {}, 'x', 3, true, null, undefined]) {
+      expect(ownTheme({ theme })).toBeNull();
+    }
+    expect(siteTheme(tenant, { theme: '{not json', primary_color: '#069494' })?.colors?.primary).toBe('#069494');
+  });
+
+  test('loadPage carries the site theme', async () => {
+    const data = await loadPage(api({ page_publications: [pub({})], page_sites: [{ ...site, theme: own }] }), 'about');
+    expect(data?.site.theme).toEqual(own);
+    const none = await loadPage(api({ page_publications: [pub({})], page_sites: [site] }), 'about');
+    expect(none?.site.theme).toBeNull();
+  });
 });

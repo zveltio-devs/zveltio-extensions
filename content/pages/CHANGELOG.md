@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.0 (2026-12-14)
+
+- A site can carry its own theme (ADR 0077 d1): `page_sites.theme`, a `json` field in the theme shape of ADR 0076 (`colors`, an optional `dark: { colors }`, `scheme`, `radius`, `font`, `density`). A site with a theme is drawn with it alone; a site without one takes the tenant's theme, else the instance's, as before. The engine adds the column when the update is applied
+- `primary_color` and `secondary_color` are deprecated. They are still read, laid over the tenant's theme, but only for a site without its own theme; their removal waits for the next major version. Studio labels them so and shows the theme field below them
+- The client entry exports `siteTheme(base, site)`, the theme a host draws a site with, and `ownTheme(site)`. `loadPage`'s `site` carries `theme` (the site's own, or `null`). A front end draws the result with `@zveltio/ui`'s `themeVars` / `themeStyle`, which drop any value that is not a colour, a length or a known name
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.6.0 (2026-12-14)
 
 - The public renderer draws every leaf block with `@zveltio/ui`'s `PageBlock` (ADR 0077 d), the component the editor's canvas mounts, so what an author sees is what a visitor gets. `BlockRenderer` keeps the page's own parts: the twelve-column grid, per-size styling, motion, the record binding, containers and collection lists. Unknown types still show the "Unsupported block" placeholder. A front end importing the renderer now needs `@zveltio/ui` installed, beside `@zveltio/sdk`
