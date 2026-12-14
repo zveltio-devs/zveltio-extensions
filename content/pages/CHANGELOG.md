@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.0 (2026-12-14)
+
+- The public renderer draws every leaf block with `@zveltio/ui`'s `PageBlock` (ADR 0077 d), the component the editor's canvas mounts, so what an author sees is what a visitor gets. `BlockRenderer` keeps the page's own parts: the twelve-column grid, per-size styling, motion, the record binding, containers and collection lists. Unknown types still show the "Unsupported block" placeholder. A front end importing the renderer now needs `@zveltio/ui` installed, beside `@zveltio/sdk`
+- Visible changes, from the kit's components: buttons and boxes use the theme's radius (`rounded-box`), a hero's image has an empty `alt` (it is decorative; the title is the heading), and an icon's label is hidden from screen readers (the icon carries it as its accessible name). A hero's background and text colour and a divider's colour are drawn only in the theme notation the editor's colour picker writes (`#rgb`, `#rrggbb`, `#rrggbbaa`, `oklch(L C H)`); a hand-typed `red`, `rgb()` or `var(--brand)` there is no longer drawn on the public page, as the editor's canvas already did not draw it. A block's own background and text colour (Style) are unchanged
+- `GET /vocabulary` also returns `iconPaths`, the icon set as name to SVG path, so the editor's canvas draws icons
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.5.0 (2026-12-14)
 
 - `publish` checks the page's blocks against the page model (`validateBlocks` from `@zveltio/sdk/page`, ADR 0077) and refuses a page that fails with `422 invalid_blocks`, naming the first problem by JSON Pointer (`/blocks/1/type: Unknown block type "marquee".`). Nothing is published and no revision is kept. Pages stored before the model still publish: legacy block types, numeric strings and unset values are accepted

@@ -105,9 +105,13 @@ describe('robots.txt', () => {
 describe('vocabulary', () => {
   it('is a declared route that hands the editor its lists', async () => {
     const { default: ext } = await import('./index');
-    const { ICON_NAMES } = await import('../client/icons');
+    const { ICON_NAMES, ICONS } = await import('../client/icons');
     const { MOTION_TYPES } = await import('../client/motion');
     const res = await (ext.routes as Record<string, () => Response>).vocabulary();
-    expect(await res.json()).toEqual({ icons: [...ICON_NAMES], motion: [...MOTION_TYPES] });
+    expect(await res.json()).toEqual({
+      icons: [...ICON_NAMES],
+      iconPaths: { ...ICONS },
+      motion: [...MOTION_TYPES],
+    });
   });
 });
