@@ -4062,7 +4062,7 @@ var require_document = __commonJS(function(exports, module) {
   Document.default = Document;
 });
 
-// /zveltio-extension/node_modules/postcss/node_modules/nanoid/non-secure/index.cjs
+// /zveltio-extension/node_modules/nanoid/non-secure/index.cjs
 var require_non_secure = __commonJS(function(exports, module) {
   var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
   var customAlphabet = (alphabet, defaultSize = 21) => {
@@ -10489,7 +10489,12 @@ var BLOCK_TYPES = [
   "divider",
   "icon",
   "button",
-  "collection_list"
+  "collection_list",
+  "tabs",
+  "accordion",
+  "icon_box",
+  "counter",
+  "countdown"
 ];
 var LEGACY_BLOCK_TYPES = ["heading", "text", "html", "columns"];
 var ALL_BLOCK_TYPES = [...BLOCK_TYPES, ...LEGACY_BLOCK_TYPES];
@@ -10961,6 +10966,16 @@ function scrubHtml(input) {
   return import_sanitize_html.default(input, OPTIONS);
 }
 var HTML_FIELDS = ["html", "code", "content", "caption", "text"];
+function scrubItem(v) {
+  if (typeof v === "string")
+    return scrubHtml(v);
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const item = v;
+    if (typeof item.content === "string")
+      return { ...item, content: scrubHtml(item.content) };
+  }
+  return v;
+}
 function sanitizeBlocks(blocks) {
   if (!Array.isArray(blocks))
     return blocks;
@@ -10979,7 +10994,7 @@ function sanitizeBlocks(blocks) {
         next[field] = scrubHtml(next[field]);
     }
     if (Array.isArray(next.items)) {
-      next.items = next.items.map((v) => typeof v === "string" ? scrubHtml(v) : v);
+      next.items = next.items.map(scrubItem);
     }
     return { ...b, content: next };
   });
