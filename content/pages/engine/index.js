@@ -10797,6 +10797,25 @@ var READY_PARTS = [
     ]
   },
   {
+    id: "faq",
+    category: "content",
+    label: "page.ready.part.faq.label",
+    description: "page.ready.part.faq.description",
+    blocks: [
+      { type: "richtext", content: { content: [t("page.ready.part.faq.title", "h2")] } },
+      {
+        type: "accordion",
+        content: {
+          open_first: true,
+          items: [1, 2, 3].map((n) => ({
+            title: t(`page.ready.part.faq.item${n}.question`),
+            content: [t(`page.ready.part.faq.item${n}.answer`, "p")]
+          }))
+        }
+      }
+    ]
+  },
+  {
     id: "team",
     category: "social",
     label: "page.ready.part.team.label",
@@ -10953,6 +10972,15 @@ var READY_PAGE_MESSAGES = {
   "page.ready.part.stats.item2.label": "Happy customers",
   "page.ready.part.stats.item3.value": "24/7",
   "page.ready.part.stats.item3.label": "Support",
+  "page.ready.part.faq.label": "Questions and answers",
+  "page.ready.part.faq.description": "Common questions that open one at a time",
+  "page.ready.part.faq.title": "Frequently asked questions",
+  "page.ready.part.faq.item1.question": "How do I get started?",
+  "page.ready.part.faq.item1.answer": "Tell the visitor the first step and how long it takes.",
+  "page.ready.part.faq.item2.question": "What does it cost?",
+  "page.ready.part.faq.item2.answer": "Give the price, or say where to find it.",
+  "page.ready.part.faq.item3.question": "How can I reach you?",
+  "page.ready.part.faq.item3.answer": "Say how to contact you and when you answer.",
   "page.ready.part.team.label": "Team",
   "page.ready.part.team.description": "Three people with a photo, a name and a role",
   "page.ready.part.team.title": "Meet the team",
@@ -11042,6 +11070,32 @@ function instantiatePage(id, options = {}) {
     return [];
   return page.parts.flatMap((p) => instantiate(readyPart(p)?.blocks ?? [], options));
 }
+var FRAME_WIDTHS = ["narrow", "normal", "wide", "full"];
+var LAYOUT_WIDTHS = ["inherit", ...FRAME_WIDTHS];
+var DEFAULT_HEADER = Object.freeze({
+  arrangement: "inline",
+  width: "normal",
+  logo: true,
+  menu: true,
+  sticky: true,
+  mobile: "burger",
+  cta: null
+});
+var DEFAULT_FOOTER = Object.freeze({
+  arrangement: "inline",
+  width: "normal",
+  logo: false,
+  menu: true
+});
+var DEFAULT_LAYOUT = Object.freeze({
+  id: null,
+  name: "default",
+  show_header: true,
+  width: "inherit",
+  sidebar: "none",
+  sections_before: [],
+  sections_after: []
+});
 
 // engine/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html());
@@ -11214,6 +11268,7 @@ var publish = async (input, host) => {
     blocks: sanitizeBlocksForWrite(blocks),
     meta: page.meta ?? {},
     layout: page.layout,
+    layout_id: page.layout_id ?? null,
     description: page.description ?? null,
     locale: page.locale,
     popup_config: page.popup_config ?? {},
@@ -11246,10 +11301,12 @@ var restoreRevision = async (input, host) => {
   const { id } = input;
   const revision = await one(host, "page_revisions", id, "revision");
   const c = revision.content ?? {};
+  const layout = c.layout_id ? await host.collections.read("page_layouts", String(c.layout_id)) : null;
   return host.collections.update("pages", String(revision.page_id), {
     blocks: Array.isArray(c.blocks) ? c.blocks : [],
     meta: c.meta ?? {},
     ...c.layout ? { layout: c.layout } : {},
+    layout_id: layout ? layout.id : null,
     description: c.description ?? null,
     ...c.locale ? { locale: c.locale } : {},
     popup_config: c.popup_config ?? {},

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { DEFAULT_FOOTER, DEFAULT_HEADER, DEFAULT_LAYOUT } from '@zveltio/sdk/page';
 import { loadMenus, loadPage, loadSite, ownTheme, siteTheme } from './load.js';
 import { filterJson, listUrl } from './query.js';
 
@@ -74,9 +75,9 @@ describe('loadPage', () => {
   });
 });
 
-test('loadMenus reads main and footer, empty when unreadable', async () => {
-  const f = api({ page_menus: [{ menu_key: 'main', items: [{ label: 'Home', href: '/' }] }] });
-  expect(await loadMenus(f)).toEqual({ main: [{ label: 'Home', href: '/' }], footer: [] });
+test('loadMenus reads main and footer, drops items with nothing to link, empty when unreadable', async () => {
+  const f = api({ page_menus: [{ menu_key: 'main', items: [{ label: 'Home', slug: 'home' }, { label: 'Odd', href: '/' }] }] });
+  expect(await loadMenus(f)).toEqual({ main: [{ label: 'Home', slug: 'home', external: false }], footer: [] });
   expect(await loadMenus(api({}, 403))).toEqual({ main: [], footer: [] });
 });
 
@@ -138,5 +139,40 @@ describe('siteTheme (ADR 0077 d1)', () => {
     expect(data?.site.theme).toEqual(own);
     const none = await loadPage(api({ page_publications: [pub({})], page_sites: [site] }), 'about');
     expect(none?.site.theme).toBeNull();
+  });
+});
+
+describe('the site frame (ADR 0078)', () => {
+  const layouts = [
+    { id: 'l1', site_id: 's1', name: 'Plain', is_default: true, show_header: true, width: 'normal', sidebar: 'none', sections_before: [], sections_after: [] },
+    { id: 'l2', site_id: 's1', name: 'Docs', is_default: false, show_header: false, width: 'wide', sidebar: 'left', sections_before: [{ id: 'b', type: 'divider', content: {} }], sections_after: [] },
+    { id: 'l3', site_id: 's2', name: 'Other site', is_default: false, show_header: true, width: 'full', sidebar: 'right', sections_before: [], sections_after: [] },
+  ];
+  const header = { arrangement: 'centered', sticky: false, cta: { label: 'Call us', url: 'tel:+40' } };
+
+  test("the page carries its site's header, footer and menus, every key filled", async () => {
+    const f = api({
+      page_publications: [pub({})],
+      page_sites: [{ ...site, header, footer: { menu: false } }],
+      page_menus: [{ menu_key: 'footer', items: [{ label: 'Terms', slug: 'terms' }] }],
+    });
+    const out = await loadPage(f, 'about');
+    expect(out?.frame.header).toEqual({ ...DEFAULT_HEADER, arrangement: 'centered', sticky: false, cta: { label: 'Call us', url: 'tel:+40' } });
+    expect(out?.frame.footer).toEqual({ ...DEFAULT_FOOTER, menu: false });
+    expect(out?.frame.menus).toEqual({ main: [], footer: [{ label: 'Terms', slug: 'terms', external: false }] });
+  });
+
+  test('the layout the page names, else the site default, else the built-in one', async () => {
+    const page = (layout_id?: string) => pub({ content: { blocks: [], layout_id } });
+    const named = await loadPage(api({ page_publications: [page('l2')], page_sites: [site], page_layouts: layouts }), 'about');
+    expect(named?.layout).toMatchObject({ id: 'l2', show_header: false, width: 'wide', sidebar: 'left' });
+    expect(named?.layout.sections_before).toHaveLength(1);
+    const fallback = await loadPage(api({ page_publications: [page()], page_sites: [site], page_layouts: layouts }), 'about');
+    expect(fallback?.layout.id).toBe('l1');
+    // Another site's layout is not this page's: the site default stands.
+    const foreign = await loadPage(api({ page_publications: [page('l3')], page_sites: [site], page_layouts: layouts }), 'about');
+    expect(foreign?.layout.id).toBe('l1');
+    const none = await loadPage(api({ page_publications: [page('l2')], page_sites: [site] }), 'about');
+    expect(none?.layout).toEqual(DEFAULT_LAYOUT);
   });
 });

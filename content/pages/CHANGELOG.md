@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.12.0 (2026-12-14)
+
+- The frame reaches the page (ADR 0078 slice b). `loadPage` returns `frame` (the site's `header` and `footer` with every key filled, and the `main` / `footer` menus) and `layout` (the layout the page names, else its site's default, else the built-in one), read through the `@zveltio/sdk/page` readers every front end shares. `@zveltio/ui`'s `SiteFrame` draws them. New `loadLayout`. A layout of another site is not used, and a visitor who may not read `page_layouts` gets the built-in layout
+- `publish` snapshots `layout_id` into the publication, so a visitor never reads the draft for it; `restoreRevision` puts it back while that layout still exists
+- The header's call to action has a shape: `cta` is `{ "label", "url" }` and nothing else. The label has 1 to 80 characters and is not only spaces; the url has up to 2048 characters and is a path on the site (`/contact`), an `#anchor`, an http(s) address, `mailto:` or `tel:`. A new `page_sites` rule refuses any other `cta` at write
+- A menu item with no label, or with neither a `slug` nor a `url`, is no longer handed to the renderer
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.11.0 (2026-12-14)
 
 - The site's frame is data (ADR 0078 slice a, schema only; nothing draws it yet). `page_sites.header` and `footer` are `json` fields of closed choices, checked on every write: `arrangement` `inline` | `centered` | `stacked`, `width` `narrow` | `normal` | `wide` | `full`, `logo` and `menu` true or false; a header also takes `sticky` (true or false) and `mobile`, how it looks on a phone, one of four: `same` (as on a desktop), `compact` (logo and menu button in one slim bar), `burger` (the menu behind a button) or `hidden`. A key left out takes the front end's default; the logo, menu and call to action content come from the site and its `main` / `footer` menus
