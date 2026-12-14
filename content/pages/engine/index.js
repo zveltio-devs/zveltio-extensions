@@ -10638,6 +10638,243 @@ function validateBlocks(blocks, base = "") {
   checkList(blocks, base, out);
   return out;
 }
+var t = (key, tag) => tag ? { $t: key, tag } : { $t: key };
+var column = (span, children) => ({
+  type: "container",
+  col_span_mobile: 12,
+  col_span: span,
+  content: { children, gap: "sm" }
+});
+var feature = (n) => column(4, [
+  { type: "icon", content: { name: ["rocket", "shield", "heart"][n - 1] ?? "star", size: 32 } },
+  {
+    type: "richtext",
+    content: {
+      content: [
+        t(`page.ready.part.features.item${n}.title`, "h3"),
+        t(`page.ready.part.features.item${n}.text`, "p")
+      ]
+    }
+  }
+]);
+var member = (n) => column(4, [
+  { type: "image", content: { url: "", alt: t(`page.ready.part.team.member${n}.name`) } },
+  {
+    type: "richtext",
+    content: {
+      content: [
+        t(`page.ready.part.team.member${n}.name`, "h3"),
+        t(`page.ready.part.team.member${n}.role`, "p")
+      ]
+    }
+  }
+]);
+var READY_PARTS = [
+  {
+    id: "hero",
+    category: "header",
+    label: "page.ready.part.hero.label",
+    description: "page.ready.part.hero.description",
+    blocks: [
+      {
+        type: "hero",
+        content: {
+          title: t("page.ready.part.hero.title"),
+          subtitle: t("page.ready.part.hero.subtitle"),
+          cta_text: t("page.ready.part.hero.cta"),
+          cta_url: "/",
+          image_url: ""
+        }
+      }
+    ]
+  },
+  {
+    id: "hero_split",
+    category: "header",
+    label: "page.ready.part.hero_split.label",
+    description: "page.ready.part.hero_split.description",
+    blocks: [
+      {
+        type: "container",
+        content: {
+          gap: "lg",
+          children: [
+            column(6, [
+              {
+                type: "richtext",
+                content: {
+                  content: [
+                    t("page.ready.part.hero_split.title", "h1"),
+                    t("page.ready.part.hero_split.text", "p")
+                  ]
+                }
+              },
+              {
+                type: "button",
+                content: {
+                  label: t("page.ready.part.hero_split.cta"),
+                  href: "/",
+                  variant: "primary"
+                }
+              }
+            ]),
+            column(6, [
+              {
+                type: "image",
+                content: { url: "", alt: t("page.ready.part.hero_split.image_alt") }
+              }
+            ])
+          ]
+        }
+      }
+    ]
+  },
+  {
+    id: "page_header",
+    category: "header",
+    label: "page.ready.part.page_header.label",
+    description: "page.ready.part.page_header.description",
+    blocks: [
+      {
+        type: "richtext",
+        content: {
+          content: [
+            t("page.ready.part.page_header.title", "h1"),
+            t("page.ready.part.page_header.text", "p")
+          ]
+        }
+      }
+    ]
+  },
+  {
+    id: "text",
+    category: "content",
+    label: "page.ready.part.text.label",
+    description: "page.ready.part.text.description",
+    blocks: [
+      {
+        type: "richtext",
+        content: {
+          content: [t("page.ready.part.text.title", "h2"), t("page.ready.part.text.body", "p")]
+        }
+      }
+    ]
+  },
+  {
+    id: "features",
+    category: "content",
+    label: "page.ready.part.features.label",
+    description: "page.ready.part.features.description",
+    blocks: [
+      {
+        type: "richtext",
+        content: { content: [t("page.ready.part.features.title", "h2")] }
+      },
+      { type: "container", content: { gap: "lg", children: [feature(1), feature(2), feature(3)] } }
+    ]
+  },
+  {
+    id: "stats",
+    category: "content",
+    label: "page.ready.part.stats.label",
+    description: "page.ready.part.stats.description",
+    blocks: [
+      {
+        type: "stats",
+        content: {
+          columns: 3,
+          items: [1, 2, 3].map((n) => ({
+            value: t(`page.ready.part.stats.item${n}.value`),
+            label: t(`page.ready.part.stats.item${n}.label`)
+          }))
+        }
+      }
+    ]
+  },
+  {
+    id: "team",
+    category: "social",
+    label: "page.ready.part.team.label",
+    description: "page.ready.part.team.description",
+    blocks: [
+      { type: "richtext", content: { content: [t("page.ready.part.team.title", "h2")] } },
+      { type: "container", content: { gap: "lg", children: [member(1), member(2), member(3)] } }
+    ]
+  },
+  {
+    id: "testimonial",
+    category: "social",
+    label: "page.ready.part.testimonial.label",
+    description: "page.ready.part.testimonial.description",
+    blocks: [
+      {
+        type: "richtext",
+        content: {
+          content: [
+            t("page.ready.part.testimonial.quote", "blockquote"),
+            t("page.ready.part.testimonial.author", "p")
+          ]
+        }
+      }
+    ]
+  },
+  {
+    id: "contact",
+    category: "action",
+    label: "page.ready.part.contact.label",
+    description: "page.ready.part.contact.description",
+    blocks: [
+      {
+        type: "container",
+        content: {
+          gap: "lg",
+          children: [
+            column(6, [
+              {
+                type: "richtext",
+                content: {
+                  content: [
+                    t("page.ready.part.contact.title", "h2"),
+                    t("page.ready.part.contact.address", "p"),
+                    t("page.ready.part.contact.email", "p")
+                  ]
+                }
+              }
+            ]),
+            column(6, [
+              {
+                type: "button",
+                content: {
+                  label: t("page.ready.part.contact.cta"),
+                  href: "mailto:",
+                  variant: "primary"
+                }
+              }
+            ])
+          ]
+        }
+      }
+    ]
+  },
+  {
+    id: "cta",
+    category: "action",
+    label: "page.ready.part.cta.label",
+    description: "page.ready.part.cta.description",
+    blocks: [
+      {
+        type: "cta",
+        content: {
+          heading: t("page.ready.part.cta.heading"),
+          text: t("page.ready.part.cta.text"),
+          button_text: t("page.ready.part.cta.button"),
+          button_url: "/",
+          variant: "primary"
+        }
+      }
+    ]
+  }
+];
 
 // engine/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html());
@@ -10914,7 +11151,7 @@ var extension = {
   routes: {
     sitemap,
     robots,
-    vocabulary: () => Response.json({ icons: ICON_NAMES, motion: MOTION_TYPES })
+    vocabulary: () => Response.json({ icons: ICON_NAMES, iconPaths: ICONS, motion: MOTION_TYPES })
   },
   async register() {}
 };

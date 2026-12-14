@@ -22,10 +22,32 @@ import { HTML_KEYS, URL_KEYS } from './bind.js';
 const HERE = import.meta.dir;
 const read = (p: string) => Bun.file(join(HERE, p)).text();
 
+/**
+ * The leaves are drawn by the kit's `PageBlock` (ADR 0077 d), which the renderer
+ * mounts: the vocabulary and both sinks below live there now. Read from the
+ * engine checkout beside this repository, the one CI clones with the paired
+ * branch and the one `tsconfig.json` already resolves `@zveltio/*` against.
+ */
+const PAGE_BLOCK = join(HERE, '../../../../zveltio/packages/ui/src/blocks/PageBlock.svelte');
+const readPageBlock = () => Bun.file(PAGE_BLOCK).text();
+
+/** `c.<prop>` references in an expression, following `$derived` consts it names. */
+function contentProps(expr: string, src: string, seen = new Set<string>()): string[] {
+  const out = [...expr.matchAll(/\bc\.([a-zA-Z_][a-zA-Z0-9_]*)/g)].map((m) => m[1]);
+  for (const id of expr.matchAll(/\b([a-z][a-zA-Z0-9]*)\b/g)) {
+    const name = id[1];
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const def = src.match(new RegExp(`const ${name} = \\$derived\\(([\\s\\S]*?)\\);\\n`));
+    if (def) out.push(...contentProps(def[1], src, seen));
+  }
+  return out;
+}
+
 describe('block vocabulary', () => {
   test('the renderer draws every type, legacy included', async () => {
-    const src = await read('./BlockRenderer.svelte');
-    // `block.type === 'x'` — the only way this renderer dispatches.
+    const src = (await read('./BlockRenderer.svelte')) + (await readPageBlock());
+    // `block.type === 'x'` — the only way the renderer and `PageBlock` dispatch.
     const handled = new Set(
       [...src.matchAll(/block\.type === '([a-z_]+)'/g)].map((m) => m[1]),
     );
@@ -92,28 +114,26 @@ describe('motion settings', () => {
  */
 describe('the escaping list tracks the renderer', () => {
   test('every property handed to {@html} is in HTML_KEYS', async () => {
-    const src = await read('./BlockRenderer.svelte');
-
-    // Each `{@html …}` expression, and the `c.<prop>` references inside it.
-    const expressions = [...src.matchAll(/\{@html\s+([^}]*)\}/g)].map((m) => m[1]);
-    expect(expressions.length).toBeGreaterThan(0);
+    // The renderer's own markup has no `{@html}` left: every HTML sink is a
+    // `sanitize(…)` call in `PageBlock`, whose result `RichText` draws with
+    // `{@html}`. So the sinks are those calls, and the properties behind them.
+    expect(await read('./BlockRenderer.svelte')).not.toMatch(/\{@html\s/);
+    const src = await readPageBlock();
+    const calls = [...src.matchAll(/\bsanitize\(([^)]*\)?)\)/g)].map((m) => m[1]);
+    expect(calls.length).toBeGreaterThan(0);
 
     const referenced = new Set<string>();
-    for (const expr of expressions) {
-      const direct = [...expr.matchAll(/\bc\.([a-zA-Z_][a-zA-Z0-9_]*)/g)].map((m) => m[1]);
-      for (const d of direct) referenced.add(d);
-
-      // `{#each (Array.isArray(c.items) ? …) as col}` … `{@html safeHtml(String(col))}`
-      // names the loop variable, not the property. Attribute it to the nearest
-      // preceding each-block so the columns case is covered rather than skipped.
-      if (direct.length === 0) {
-        const at = src.indexOf(expr);
-        const before = src.slice(0, at);
-        const loops = [...before.matchAll(/#each\s*\(Array\.isArray\(c\.([a-zA-Z_][a-zA-Z0-9_]*)\)/g)];
-        const nearest = loops.at(-1);
-        expect(nearest, `no c.<prop> and no enclosing each for: {@html ${expr}}`).toBeDefined();
-        referenced.add(nearest![1]);
+    for (const expr of calls) {
+      const props = contentProps(expr, src);
+      // `{#each list(c.items) as col}` … `sanitize(str(col))` names the loop
+      // variable: attribute it to the nearest preceding each-block.
+      if (props.length === 0) {
+        const before = src.slice(0, src.indexOf(expr));
+        const nearest = [...before.matchAll(/#each\s+list\(c\.([a-zA-Z_][a-zA-Z0-9_]*)\)/g)].at(-1);
+        expect(nearest, `no c.<prop> and no enclosing each for: sanitize(${expr})`).toBeDefined();
+        props.push(nearest![1]);
       }
+      for (const p of props) referenced.add(p);
     }
 
     const unescaped = [...referenced].filter((k) => !HTML_KEYS.has(k)).sort();
@@ -128,12 +148,24 @@ describe('the escaping list tracks the renderer', () => {
     // an `href` is not escaped by Svelte and not seen by any sanitiser; if the
     // renderer grows a URL attribute this list does not name, a `javascript:`
     // URL from a record reaches a visitor's browser.
-    const src = (await read('./BlockRenderer.svelte')) +
+    const pageBlock = await readPageBlock();
+    const src = (await read('./BlockRenderer.svelte')) + pageBlock +
       (await read('./HeroSection.svelte')) +
       (await read('./CTASection.svelte'));
 
     const bound = new Set<string>();
+    // `PageBlock` hands URLs to the kit's components under their own prop names
+    // (`imageUrl`, a video's `url`) and as an action's second argument.
+    for (const m of pageBlock.matchAll(/\b(?:imageUrl|url)=\{([^}]*)\}/g)) {
+      for (const p of contentProps(m[1], pageBlock)) bound.add(p);
+    }
+    for (const m of pageBlock.matchAll(/\baction\(c\.[a-z_]+, c\.([a-z_]+)/g)) bound.add(m[1]);
     for (const m of src.matchAll(/\b(?:href|src)=\{([^}]*)\}/g)) {
+      const resolved = contentProps(m[1], pageBlock);
+      if (resolved.length > 0) {
+        for (const p of resolved) bound.add(p);
+        continue;
+      }
       const expr = m[1];
       for (const ref of expr.matchAll(/\bc\.([a-zA-Z_][a-zA-Z0-9_]*)/g)) bound.add(ref[1]);
       // `<img {src}>` where `{@const src = c.url ?? c.src}`, and the plain
@@ -167,7 +199,7 @@ describe('the escaping list tracks the renderer', () => {
     // The other direction. An extra key is not a hole, but it escapes values that
     // then show a visitor `&lt;img&gt;` where the record says `<img>` — the
     // display bug bind.ts's header says the narrow list exists to avoid.
-    const src = await read('./BlockRenderer.svelte');
+    const src = (await read('./BlockRenderer.svelte')) + (await readPageBlock());
     const text = src + (await read('./TextSection.svelte'));
     for (const key of HTML_KEYS) {
       expect(text, `HTML_KEYS has "${key}" but no {@html} mentions it`).toContain(key);

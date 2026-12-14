@@ -1,5 +1,5 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
-import { ICON_NAMES } from '../client/icons.js';
+import { ICON_NAMES, ICONS } from '../client/icons.js';
 import { MOTION_TYPES } from '../client/motion.js';
 import { pagesActions } from './actions.js';
 import { robots, sitemap } from './sitemap.js';
@@ -22,10 +22,13 @@ const extension: ZveltioExtension = {
   actions: pagesActions,
   // `vocabulary`: the lists the editor picks from. A Studio page cannot import
   // outside `studio/src/`, so the engine, which can, hands the lists over.
+  // `iconPaths` is the icon set itself (name to SVG path), so the editor's
+  // canvas draws an icon block the way the public renderer does.
   routes: {
     sitemap,
     robots,
-    vocabulary: () => Response.json({ icons: ICON_NAMES, motion: MOTION_TYPES }),
+    vocabulary: () =>
+      Response.json({ icons: ICON_NAMES, iconPaths: ICONS, motion: MOTION_TYPES }),
   },
 
   async register() {},

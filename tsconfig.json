@@ -20,6 +20,7 @@
     "paths": {
       "@zveltio/sdk": ["../zveltio/packages/sdk/src/index.ts"],
       "@zveltio/sdk/*": ["../zveltio/packages/sdk/src/*"],
+      "@zveltio/ui/*": ["../zveltio/packages/ui/src/*"],
       "svelte": ["../zveltio/packages/studio/node_modules/svelte"],
       "svelte/*": ["../zveltio/packages/studio/node_modules/svelte/*"],
       "@lucide/svelte": [
