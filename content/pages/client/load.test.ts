@@ -114,17 +114,13 @@ describe('siteTheme (ADR 0077 d1)', () => {
   const tenant = { font: 'serif' as const, colors: { primary: '#111111', accent: '#222222' } };
   const own = { colors: { primary: '#0055aa', 'primary-content': '#ffffff' }, dark: { colors: { primary: '#88bbff' } } };
 
-  test('a site with its own theme is drawn with it alone, its old colours ignored', () => {
-    expect(siteTheme(tenant, { theme: own, primary_color: '#ff0000', secondary_color: '#00ff00' })).toEqual(own);
+  test('a site with its own theme is drawn with it alone', () => {
+    expect(siteTheme(tenant, { theme: own })).toEqual(own);
   });
 
-  test('a site without one takes the tenant theme, the deprecated colours on top', () => {
-    expect(siteTheme(tenant, { primary_color: '#069494', secondary_color: null })).toEqual({
-      font: 'serif',
-      colors: { primary: '#069494', accent: '#222222' },
-    });
-    expect(siteTheme(null, { secondary_color: '#00ff00' })).toEqual({ colors: { secondary: '#00ff00' } });
+  test('a site without one takes the tenant theme unchanged', () => {
     expect(siteTheme(tenant, { theme: null })).toBe(tenant);
+    expect(siteTheme(tenant, {})).toBe(tenant);
     expect(siteTheme(tenant, null)).toBe(tenant);
     expect(siteTheme(undefined, {})).toBeNull();
   });
@@ -134,7 +130,7 @@ describe('siteTheme (ADR 0077 d1)', () => {
     for (const theme of ['{not json', '[]', [], {}, 'x', 3, true, null, undefined]) {
       expect(ownTheme({ theme })).toBeNull();
     }
-    expect(siteTheme(tenant, { theme: '{not json', primary_color: '#069494' })?.colors?.primary).toBe('#069494');
+    expect(siteTheme(tenant, { theme: '{not json' })).toBe(tenant);
   });
 
   test('loadPage carries the site theme', async () => {

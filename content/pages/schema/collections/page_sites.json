@@ -38,14 +38,6 @@
       "type": "url"
     },
     {
-      "name": "primary_color",
-      "type": "color"
-    },
-    {
-      "name": "secondary_color",
-      "type": "color"
-    },
-    {
       "name": "theme",
       "type": "json"
     },

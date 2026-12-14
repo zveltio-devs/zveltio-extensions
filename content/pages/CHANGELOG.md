@@ -1,10 +1,15 @@
 # Changelog
 
-## 2.8.0 (2026-12-14)
+## 2.9.0 (2026-12-14)
 
 - Five new blocks (ADR 0077 h), drawn by `@zveltio/ui`'s `PageBlock` on the public page and in the editor: `tabs` and `accordion` (`items` of `{ title, content }`, content HTML; an accordion may set `open_first`), `icon_box` (`icon`, `title`, `text`, `href`, `align`, `size`, `color`), `counter` (`value`, `prefix`, `suffix`, `label`, `duration`; counts up as it scrolls into view, the final figure without script or with reduced motion) and `countdown` (`target`, an ISO date-time, `label`, `expired_text`; drawn in the reader's clock and language once the page is in the browser)
 - `publish` accepts the new types (the page model in the engine part comes from `@zveltio/sdk/page`)
 - A write scrubs the `content` of every `items` entry that is an object (the panels of `tabs` and `accordion`) as HTML, as it already did for the HTML strings of `columns`
+- requires engine 3.0.0-beta.111 (unchanged)
+
+## 2.8.0 (2026-12-14)
+
+- feat!: `page_sites.primary_color` and `secondary_color` are gone, not deprecated: Zveltio has no production install to keep them for. A site is drawn with its own `theme`, else the tenant's (or the instance's) theme unchanged. `siteTheme(base, site)` no longer reads the two colours, `loadPage`'s `site` no longer carries `primary_color`, and Studio's site form no longer shows it. An instance that already has the two columns refuses this update until its database is reset: an extension cannot drop a field yet
 - requires engine 3.0.0-beta.111 (unchanged)
 
 ## 2.7.0 (2026-12-14)
