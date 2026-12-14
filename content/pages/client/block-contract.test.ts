@@ -16,7 +16,7 @@
 
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { ALL_BLOCK_TYPES } from './block-types.js';
+import { ALL_BLOCK_TYPES } from '@zveltio/sdk/page';
 import { HTML_KEYS, URL_KEYS } from './bind.js';
 
 const HERE = import.meta.dir;

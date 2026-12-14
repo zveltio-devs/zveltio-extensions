@@ -55,6 +55,36 @@ describe('publish', () => {
     expect(db.page_publications).toBeUndefined();
   });
 
+  it('refuses blocks the page model rejects, naming the first problem, and writes nothing', async () => {
+    const blocks = [
+      { id: 'b1', type: 'richtext', content: {} },
+      { id: 'b2', type: 'marquee' },
+      { id: 'b3', type: 'image', col_span: 13 },
+    ];
+    const { host, db } = fakeHost({ pages: [{ ...page, blocks }] });
+    const refused = a.publish({ id: 'p1' }, host);
+    await expect(refused).rejects.toMatchObject({ status: 422, code: 'invalid_blocks' });
+    await expect(refused).rejects.toThrow('/blocks/1/type: Unknown block type "marquee". (and 1 more)');
+    expect(db.page_publications).toBeUndefined();
+    expect(db.page_revisions).toBeUndefined();
+  });
+
+  it('refuses blocks that are not a list', async () => {
+    const { host } = fakeHost({ pages: [{ ...page, blocks: { type: 'hero' } }] });
+    await expect(a.publish({ id: 'p1' }, host)).rejects.toMatchObject({ status: 422, code: 'invalid_blocks' });
+  });
+
+  it('publishes a page stored before the model: legacy types, numeric strings, no blocks', async () => {
+    const legacy = [
+      { type: 'heading', content: { text: 'Hi' }, col_span: '6', style: { paddingTop: '8' } },
+      { id: 'c', type: 'container', content: { children: [{ type: 'html', content: { html: '<b>x</b>' } }] } },
+    ];
+    const { host, db } = fakeHost({ pages: [{ ...page, blocks: legacy }, { ...page, id: 'p2', blocks: null }] });
+    await a.publish({ id: 'p1' }, host);
+    await a.publish({ id: 'p2' }, host);
+    expect(db.page_publications).toHaveLength(2);
+  });
+
   it('refuses a page that is not there', async () => {
     const { host } = fakeHost({ pages: [] });
     await expect(a.publish({ id: 'nope' }, host)).rejects.toMatchObject({ status: 404 });

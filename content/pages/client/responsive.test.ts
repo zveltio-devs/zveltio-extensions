@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { spanClasses, spanKey, styleKey, styleVars } from './responsive.js';
+import { spanClasses, styleVars } from './responsive.js';
 
 describe('width across sizes', () => {
   test('a block with only col_span keeps exactly the classes it always had', () => {
@@ -112,19 +112,5 @@ describe('value validation', () => {
   test('alignment is an enumeration, not free text', () => {
     expect(styleVars({ style: { textAlign: 'center' } })).toBe('--zv-ta:center');
     expect(styleVars({ style: { textAlign: 'sideways' } })).toBeUndefined();
-  });
-});
-
-describe('key naming', () => {
-  test('style keys follow the size names', () => {
-    expect(styleKey('base')).toBe('style');
-    expect(styleKey('tablet')).toBe('style_tablet');
-    expect(styleKey('desktop')).toBe('style_desktop');
-  });
-
-  test('col_span stays the tablet key, so stored pages keep their shape', () => {
-    expect(spanKey('tablet')).toBe('col_span');
-    expect(spanKey('base')).toBe('col_span_mobile');
-    expect(spanKey('desktop')).toBe('col_span_desktop');
   });
 });

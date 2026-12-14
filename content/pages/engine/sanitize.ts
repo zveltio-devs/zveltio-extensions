@@ -144,8 +144,8 @@ export function sanitizeBlocks(blocks: any[]): any[] {
  * Give every block an `id`, so the parts that address a block by id work.
  *
  * The Studio assigns `crypto.randomUUID()` to each block it creates
- * (`BlockLibrary`, `BlockList`, `PropertiesPanel`, and `block-tree.ts` backfills
- * `b.id ?? crypto.randomUUID()`). The API did not, and stored whatever it was
+ * (`BlockLibrary`, `BlockList`, `PropertiesPanel`, and the page model's
+ * `ensureIds` in `@zveltio/sdk/page` backfills `b.id ?? crypto.randomUUID()`). The API did not, and stored whatever it was
  * given. So a page created through `POST /sites/:slug/pages` came back with
  * blocks that have no id, and `findBlockById` — which matches on `b.id` — could
  * never find them.
