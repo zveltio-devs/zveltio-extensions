@@ -1,5 +1,5 @@
 import { ActionRefusal, type ExtensionAction, isReservedPath } from '@zveltio/sdk/extension';
-import { validateBlocks } from '@zveltio/sdk/page';
+import { READY_PAGE_MESSAGES, READY_PAGES, instantiatePage, validateBlocks } from '@zveltio/sdk/page';
 import { sanitizeBlocksForWrite } from './sanitize.js';
 
 type Host = Parameters<ExtensionAction>[1];
@@ -106,4 +106,47 @@ const restoreRevision: ExtensionAction = async (input, host) => {
   });
 };
 
-export const pagesActions: Record<string, ExtensionAction> = { publish, restoreRevision };
+/**
+ * Sample pages for a site (ADR 0077 decision 6): one draft for each ready-made
+ * page of `@zveltio/sdk/page` (Home, About, Services, Contact, Landing), made
+ * of its ready-made parts, so a new site has something to edit and publish.
+ * The text is the English text of the parts. A slug the site already has is
+ * left alone, so running it twice adds nothing; Home becomes the homepage
+ * only when the site has none. Nothing is published: the author reads the
+ * drafts and publishes what they keep.
+ */
+const seed: ExtensionAction = async (input, host) => {
+  const { site_id } = input as { site_id: string };
+  await one(host, 'page_sites', site_id, 'site');
+  const hasHomepage = (await first(host, 'pages', { site_id, is_homepage: true })) !== null;
+
+  const created: Row[] = [];
+  const skipped: string[] = [];
+  for (const [index, ready] of READY_PAGES.entries()) {
+    const slug = ready.id;
+    if (await first(host, 'pages', { site_id, slug })) {
+      skipped.push(slug);
+      continue;
+    }
+    const row = await host.collections.insert('pages', {
+      site_id,
+      title: READY_PAGE_MESSAGES[ready.label] ?? slug,
+      slug,
+      kind: 'page',
+      description: READY_PAGE_MESSAGES[ready.description] ?? null,
+      layout: 'default',
+      locale: 'en',
+      blocks: instantiatePage(ready.id),
+      meta: {},
+      popup_config: {},
+      record_filter: [],
+      is_noindex: false,
+      is_homepage: slug === 'home' && !hasHomepage,
+      sort_order: index,
+    });
+    created.push({ id: row.id, slug });
+  }
+  return { created, skipped };
+};
+
+export const pagesActions: Record<string, ExtensionAction> = { publish, restoreRevision, seed };

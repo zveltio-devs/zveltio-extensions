@@ -3,7 +3,7 @@
   "displayName": "Pages",
   "category": "content",
   "description": "Pages built from blocks, grouped into sites. Authors edit drafts; publishing writes the sanitized snapshot a public website or a signed-in portal renders, read through the data API under the engine's rules.",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pages",
@@ -73,8 +73,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "cb075a6ed61e91a76f4757766d1408677c0efd87683aa0388b7433c2df201915",
-    "sourceSha256": "9116e7872d1a7643193d020f7cdc718ae6b7d38b55eacc045ecfa3ad34a4b6b0",
+    "engineSha256": "a3ba3d8b17c9e41b42077fb42ea5da8406b22c1794e28ce0780bccc3ca59064e",
+    "sourceSha256": "0280f66299c18ddfab4cf23af6bb0d1b893bd24b083f571a44048fc337a73136",
     "schemaSha256": "a30853be5a1c8250a8be1f250da3eb21c246a8f31751964418bb695b52a3edc7"
   },
   "collections": [
@@ -134,6 +134,33 @@
       },
       "reads": [
         "page_revisions",
+        "pages"
+      ],
+      "writes": [
+        "pages"
+      ]
+    },
+    {
+      "name": "seed",
+      "permission": {
+        "resource": "pages",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "site_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "page_sites",
         "pages"
       ],
       "writes": [

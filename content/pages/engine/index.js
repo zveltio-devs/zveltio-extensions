@@ -10399,7 +10399,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
   };
 });
 
-// client/icons.ts
+// ../zveltio-extensions/content/pages/client/icons.ts
 var ICONS = {
   star: "M11.5 3.2a.6.6 0 0 1 1 0l2.3 4.7 5.2.7a.6.6 0 0 1 .3 1l-3.7 3.6.9 5.1a.6.6 0 0 1-.9.7L12 17.6l-4.6 2.4a.6.6 0 0 1-.9-.7l.9-5.1-3.7-3.6a.6.6 0 0 1 .3-1l5.2-.7z",
   heart: "M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 12 5.4 5.5 5.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z",
@@ -10438,9 +10438,9 @@ var ICONS = {
 };
 var ICON_NAMES = Object.keys(ICONS).sort();
 
-// client/motion.ts
+// ../zveltio-extensions/content/pages/client/motion.ts
 var MOTION_TYPES = ["none", "fade", "up", "down", "left", "right", "zoom"];
-// /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
+// packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
 class ActionRefusal extends Error {
@@ -10454,7 +10454,7 @@ class ActionRefusal extends Error {
     this.name = "ActionRefusal";
   }
 }
-// /zveltio-extension/packages/sdk/src/extension/reserved-paths.ts
+// packages/sdk/src/extension/reserved-paths.ts
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
@@ -10474,7 +10474,7 @@ function isReservedPath(path) {
   const first = path.replace(/^\/+/, "").split("/")[0]?.toLowerCase() ?? "";
   return RESERVED_PATH_SEGMENTS.includes(first) || first.startsWith("favicon.");
 }
-// /zveltio-extension/packages/sdk/src/page/index.ts
+// packages/sdk/src/page/index.ts
 var BLOCK_TYPES = [
   "container",
   "hero",
@@ -10880,8 +10880,170 @@ var READY_PARTS = [
     ]
   }
 ];
+var READY_PAGES = [
+  {
+    id: "home",
+    label: "page.ready.page.home.label",
+    description: "page.ready.page.home.description",
+    parts: ["hero", "features", "stats", "testimonial", "cta"]
+  },
+  {
+    id: "about",
+    label: "page.ready.page.about.label",
+    description: "page.ready.page.about.description",
+    parts: ["page_header", "text", "team", "cta"]
+  },
+  {
+    id: "services",
+    label: "page.ready.page.services.label",
+    description: "page.ready.page.services.description",
+    parts: ["page_header", "features", "testimonial", "contact"]
+  },
+  {
+    id: "contact",
+    label: "page.ready.page.contact.label",
+    description: "page.ready.page.contact.description",
+    parts: ["page_header", "contact"]
+  },
+  {
+    id: "landing",
+    label: "page.ready.page.landing.label",
+    description: "page.ready.page.landing.description",
+    parts: ["hero_split", "features", "stats", "testimonial", "cta"]
+  }
+];
+var READY_PAGE_MESSAGES = {
+  "page.ready.category.header": "Headers",
+  "page.ready.category.content": "Content",
+  "page.ready.category.social": "People and trust",
+  "page.ready.category.action": "Calls to action",
+  "page.ready.part.hero.label": "Hero",
+  "page.ready.part.hero.description": "A large title, a line of text and a button",
+  "page.ready.part.hero.title": "A clear headline for what you offer",
+  "page.ready.part.hero.subtitle": "One sentence on who it is for and why it helps.",
+  "page.ready.part.hero.cta": "Get started",
+  "page.ready.part.hero_split.label": "Hero with image",
+  "page.ready.part.hero_split.description": "Title and button on one side, an image on the other",
+  "page.ready.part.hero_split.title": "Say what you do in a few words",
+  "page.ready.part.hero_split.text": "Add a short paragraph that explains the offer and the next step.",
+  "page.ready.part.hero_split.cta": "Learn more",
+  "page.ready.part.hero_split.image_alt": "Picture of the product",
+  "page.ready.part.page_header.label": "Page header",
+  "page.ready.part.page_header.description": "The page title and an introduction",
+  "page.ready.part.page_header.title": "Page title",
+  "page.ready.part.page_header.text": "An introduction of one or two sentences to this page.",
+  "page.ready.part.text.label": "Text section",
+  "page.ready.part.text.description": "A heading and a paragraph",
+  "page.ready.part.text.title": "Section heading",
+  "page.ready.part.text.body": "Write a few sentences here. Click any text on the page to change it.",
+  "page.ready.part.features.label": "Three features",
+  "page.ready.part.features.description": "Three columns, each with an icon, a title and a line",
+  "page.ready.part.features.title": "Why choose us",
+  "page.ready.part.features.item1.title": "First benefit",
+  "page.ready.part.features.item1.text": "A sentence on what this gives your visitor.",
+  "page.ready.part.features.item2.title": "Second benefit",
+  "page.ready.part.features.item2.text": "A sentence on what this gives your visitor.",
+  "page.ready.part.features.item3.title": "Third benefit",
+  "page.ready.part.features.item3.text": "A sentence on what this gives your visitor.",
+  "page.ready.part.stats.label": "Numbers",
+  "page.ready.part.stats.description": "Three key figures side by side",
+  "page.ready.part.stats.item1.value": "10+",
+  "page.ready.part.stats.item1.label": "Years of experience",
+  "page.ready.part.stats.item2.value": "500+",
+  "page.ready.part.stats.item2.label": "Happy customers",
+  "page.ready.part.stats.item3.value": "24/7",
+  "page.ready.part.stats.item3.label": "Support",
+  "page.ready.part.team.label": "Team",
+  "page.ready.part.team.description": "Three people with a photo, a name and a role",
+  "page.ready.part.team.title": "Meet the team",
+  "page.ready.part.team.member1.name": "First person",
+  "page.ready.part.team.member1.role": "Their role",
+  "page.ready.part.team.member2.name": "Second person",
+  "page.ready.part.team.member2.role": "Their role",
+  "page.ready.part.team.member3.name": "Third person",
+  "page.ready.part.team.member3.role": "Their role",
+  "page.ready.part.testimonial.label": "Testimonial",
+  "page.ready.part.testimonial.description": "A quote from a customer",
+  "page.ready.part.testimonial.quote": "A short quote from a happy customer goes here.",
+  "page.ready.part.testimonial.author": "Customer name, company",
+  "page.ready.part.contact.label": "Contact details",
+  "page.ready.part.contact.description": "Address, email and a button to write to you",
+  "page.ready.part.contact.title": "Get in touch",
+  "page.ready.part.contact.address": "Street and number, city",
+  "page.ready.part.contact.email": "hello@example.com",
+  "page.ready.part.contact.cta": "Send us an email",
+  "page.ready.part.cta.label": "Call to action",
+  "page.ready.part.cta.description": "A heading, a line and one button",
+  "page.ready.part.cta.heading": "Ready to start?",
+  "page.ready.part.cta.text": "Tell the visitor what happens when they click.",
+  "page.ready.part.cta.button": "Contact us",
+  "page.ready.page.home.label": "Home",
+  "page.ready.page.home.description": "A hero, features, numbers, a testimonial and a call to action",
+  "page.ready.page.about.label": "About",
+  "page.ready.page.about.description": "Your story and your team",
+  "page.ready.page.services.label": "Services",
+  "page.ready.page.services.description": "What you offer and how to reach you",
+  "page.ready.page.contact.label": "Contact",
+  "page.ready.page.contact.description": "Where and how to reach you",
+  "page.ready.page.landing.label": "Landing",
+  "page.ready.page.landing.description": "One offer, with an image, numbers and a call to action"
+};
+function isTextRef(v) {
+  return typeof v === "object" && v !== null && typeof v.$t === "string";
+}
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function resolve(value, text) {
+  if (isTextRef(value)) {
+    const s = text(value.$t);
+    return value.tag ? `<${value.tag}>${escapeHtml(s)}</${value.tag}>` : s;
+  }
+  if (Array.isArray(value)) {
+    if (value.length > 0 && value.every((v) => isTextRef(v) && v.tag)) {
+      return value.map((v) => resolve(v, text)).join("");
+    }
+    return value.map((v) => resolve(v, text));
+  }
+  if (typeof value === "object" && value !== null) {
+    const out = {};
+    for (const [k, v] of Object.entries(value))
+      out[k] = resolve(v, text);
+    return out;
+  }
+  return value;
+}
+function build(block, text, newId) {
+  const { children, ...rest } = block.content;
+  const content = resolve(rest, text);
+  if (children)
+    content.children = children.map((c) => build(c, text, newId));
+  const out = { id: newId(), type: block.type, content };
+  for (const key of ["col_span", "col_span_mobile", "col_span_desktop"]) {
+    if (block[key] !== undefined)
+      out[key] = block[key];
+  }
+  return out;
+}
+function instantiate(blocks, options = {}) {
+  const newId = options.newId ?? (() => crypto.randomUUID());
+  const text = (key) => options.translate?.(key) ?? READY_PAGE_MESSAGES[key] ?? key;
+  return blocks.map((b) => build(b, text, newId));
+}
+function readyPart(id) {
+  return READY_PARTS.find((p) => p.id === id);
+}
+function readyPage(id) {
+  return READY_PAGES.find((p) => p.id === id);
+}
+function instantiatePage(id, options = {}) {
+  const page = readyPage(id);
+  if (!page)
+    return [];
+  return page.parts.flatMap((p) => instantiate(readyPart(p)?.blocks ?? [], options));
+}
 
-// engine/sanitize.ts
+// ../zveltio-extensions/content/pages/engine/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html());
 var OPTIONS = {
   allowedTags: [
@@ -11022,7 +11184,7 @@ function sanitizeBlocksForWrite(blocks) {
   return assignBlockIds(sanitizeBlocks(blocks));
 }
 
-// engine/actions.ts
+// ../zveltio-extensions/content/pages/engine/actions.ts
 async function one(host, collection, id, what) {
   const row = await host.collections.read(collection, id);
   if (!row)
@@ -11099,9 +11261,41 @@ var restoreRevision = async (input, host) => {
     og_image: c.og_image ?? null
   });
 };
-var pagesActions = { publish, restoreRevision };
+var seed = async (input, host) => {
+  const { site_id } = input;
+  await one(host, "page_sites", site_id, "site");
+  const hasHomepage = await first(host, "pages", { site_id, is_homepage: true }) !== null;
+  const created = [];
+  const skipped = [];
+  for (const [index, ready] of READY_PAGES.entries()) {
+    const slug = ready.id;
+    if (await first(host, "pages", { site_id, slug })) {
+      skipped.push(slug);
+      continue;
+    }
+    const row = await host.collections.insert("pages", {
+      site_id,
+      title: READY_PAGE_MESSAGES[ready.label] ?? slug,
+      slug,
+      kind: "page",
+      description: READY_PAGE_MESSAGES[ready.description] ?? null,
+      layout: "default",
+      locale: "en",
+      blocks: instantiatePage(ready.id),
+      meta: {},
+      popup_config: {},
+      record_filter: [],
+      is_noindex: false,
+      is_homepage: slug === "home" && !hasHomepage,
+      sort_order: index
+    });
+    created.push({ id: row.id, slug });
+  }
+  return { created, skipped };
+};
+var pagesActions = { publish, restoreRevision, seed };
 
-// engine/sitemap.ts
+// ../zveltio-extensions/content/pages/engine/sitemap.ts
 var PAGE = 500;
 var MAX_URLS = 50000;
 function escapeXml(value) {
@@ -11157,7 +11351,7 @@ Sitemap: ${origin(request)}${at.pathname}
   });
 };
 
-// engine/index.ts
+// ../zveltio-extensions/content/pages/engine/index.ts
 var extension = {
   name: "content/pages",
   category: "content",

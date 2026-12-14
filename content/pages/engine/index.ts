@@ -7,12 +7,12 @@ import { robots, sitemap } from './sitemap.js';
 /**
  * Pages — pages made of blocks, grouped into sites.
  *
- * The extension declares its collections (`schema/collections/`) and two
+ * The extension declares its collections (`schema/collections/`) and its
  * actions; the engine creates, owns and serves the collections through the
  * data API, and its rules decide who reads and writes them. Authors edit
  * `pages`; `publish` writes the sanitized snapshot the site renders into
  * `page_publications`, which is what an operator opens to the `public` role
- * (ADR 0017) or to a portal's roles.
+ * (ADR 0017) or to a portal's roles. `seed` adds sample drafts to a site.
  */
 const extension: ZveltioExtension = {
   name: 'content/pages',

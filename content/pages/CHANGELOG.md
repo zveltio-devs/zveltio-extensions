@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.0 (2026-12-14)
+
+- New action `seed` (ADR 0077 i): `{ site_id }` adds one draft page to the site for each ready-made page of `@zveltio/sdk/page` (`home`, `about`, `services`, `contact`, `landing`), built from its ready-made parts with English text. A slug the site already has is left alone, so a second run adds nothing; `home` becomes the homepage only when the site has none. Nothing is published. Studio's site list has an "Add sample pages" row action for it
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.9.0 (2026-12-14)
 
 - Five new blocks (ADR 0077 h), drawn by `@zveltio/ui`'s `PageBlock` on the public page and in the editor: `tabs` and `accordion` (`items` of `{ title, content }`, content HTML; an accordion may set `open_first`), `icon_box` (`icon`, `title`, `text`, `href`, `align`, `size`, `color`), `counter` (`value`, `prefix`, `suffix`, `label`, `duration`; counts up as it scrolls into view, the final figure without script or with reduced motion) and `countdown` (`target`, an ISO date-time, `label`, `expired_text`; drawn in the reader's clock and language once the page is in the browser)
