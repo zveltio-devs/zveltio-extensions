@@ -112,7 +112,7 @@ d('compliance/gdpr — one member cannot act on another member’s records', () 
     const own = async (collection: string, who: { cookie: string; userId: string }) =>
       (
         (await (
-          await e.engineApp.request(`/api/data/${collection}?filter[created_by][eq]=${who.userId}&limit=500`, {
+          await e.engineApp.request(`/api/data/${collection}?created_by[eq]=${who.userId}&limit=500`, {
             headers: { cookie: who.cookie },
           })
         ).json()) as Any

@@ -39,6 +39,6 @@ The engine answers it: `GET /api/me/export` returns what it holds about the
 caller in every tenant (profile, audit, notifications, API keys, approval
 requests). The consents and requests the caller gave or submitted here they
 read through the data API as themselves, filtered on their id:
-`GET /api/data/gdpr_consent_records?filter[created_by][eq]=<id>` and the same on
+`GET /api/data/gdpr_consent_records?created_by[eq]=<id>` and the same on
 `gdpr_subject_requests` (the id is `GET /api/me`'s `user.id`). The collections'
 rules apply; a caller who may not read one gets 403 for it.
