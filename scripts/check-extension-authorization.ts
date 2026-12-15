@@ -304,20 +304,6 @@ const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
     reach: ['internals.asSystem'],
     why: 'ANAF upload/poll jobs run without a caller; ported after RFC phase D',
   },
-  'content/document-templates': {
-    reach: ['internals.createRecord', 'internals.readRecord', 'internals.generatePDFAsync'],
-    why: 'routes write as the caller through the data API and render PDFs on the engine renderer; actions pending',
-  },
-  'content/documents': {
-    reach: [
-      'internals.createRecord',
-      'internals.readRecord',
-      'internals.listRecords',
-      'internals.updateRecord',
-      'internals.generatePDFAsync',
-    ],
-    why: 'routes write as the caller through the data API and render PDFs on the engine renderer; actions pending',
-  },
   'data/import': {
     reach: ['internals.createRecord', 'internals.readRecord', 'internals.updateRecord', 'internals.deleteRecord'],
     why: 'writes a collection the caller names at call time, as the caller; becomes an action (ext#387, ADR 0047 d1)',

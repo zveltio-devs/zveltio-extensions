@@ -20,5 +20,31 @@
   "sort": "name",
   "edit": true,
   "delete": true,
-  "create": true
+  "create": true,
+  "rowActions": [
+    {
+      "action": "generate",
+      "label": "content.document-templates.btn.generate",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "is_active",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "files": {
+        "write": {
+          "name": {
+            "$record": "name"
+          },
+          "maxBytes": 33554432
+        }
+      }
+    }
+  ]
 }

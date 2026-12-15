@@ -1,119 +1,29 @@
 {
-  "sduiSchema": 1,
+  "spec": "zveltio.view/2",
+  "type": "list",
   "title": "content.documents.title",
-  "subtitle": "content.documents.subtitle",
-  "newLabel": "content.documents.btn.generate",
-  "resources": [
+  "collection": "generated_documents",
+  "fields": [
+    { "field": "document_number", "label": "common.col.number", "display": "mono" },
+    { "field": "template_name", "label": "content.documents.tab.templates" },
     {
-      "id": "generated",
-      "label": "content.documents.tab.generated",
-      "icon": "FileText",
-      "dataSource": "/api/data/generated_documents?sort=created_at&order=desc&limit=500",
-      "dataPath": "records",
-      "columns": [
-        {
-          "key": "document_number",
-          "label": "common.col.number",
-          "type": "mono"
-        },
-        {
-          "key": "template_name",
-          "label": "content.documents.tab.templates"
-        },
-        {
-          "key": "status",
-          "label": "common.col.status",
-          "type": "badge",
-          "badge": {
-            "colors": {
-              "active": "badge-success",
-              "revoked": "badge-error"
-            }
-          }
-        },
-        {
-          "key": "created_at",
-          "label": "common.col.created",
-          "type": "date"
-        }
-      ],
-      "rowActions": [
-        {
-          "id": "sign",
-          "icon": "PenLine",
-          "label": "content.documents.btn.sign",
-          "method": "POST",
-          "endpoint": "/api/data/document_signatures",
-          "visibleWhen": {
-            "field": "status",
-            "equals": "active"
-          },
-          "body": {
-            "document_id": "{id}"
-          },
-          "confirm": "content.documents.confirmSign"
-        },
-        {
-          "id": "revoke",
-          "icon": "Ban",
-          "variant": "text-error",
-          "label": "content.documents.btn.revoke",
-          "method": "PATCH",
-          "endpoint": "/api/data/generated_documents/{id}",
-          "visibleWhen": {
-            "field": "status",
-            "equals": "active"
-          },
-          "body": {
-            "status": "revoked"
-          },
-          "confirm": "content.documents.confirmRevoke"
-        }
-      ],
-      "form": {
-        "endpoint": "/ext/content/documents/generate/{template_id}",
-        "fields": [
-          {
-            "name": "template_id",
-            "label": "content.documents.tab.templates",
-            "type": "relation",
-            "required": true,
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/data/document_templates?is_active[eq]=true&sort=name&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": "name"
-            }
-          },
-          {
-            "name": "variables_data",
-            "label": "content.documents.col.variable",
-            "type": "json",
-            "mono": true,
-            "rows": 6,
-            "default": "{}",
-            "colSpan": 2
-          },
-          {
-            "name": "output_format",
-            "label": "content.documents.form.outputFormat",
-            "type": "select",
-            "default": "pdf",
-            "options": [
-              {
-                "value": "pdf",
-                "label": "content.documents.format.pdf"
-              },
-              {
-                "value": "html",
-                "label": "content.documents.format.html"
-              }
-            ],
-            "colSpan": 2
-          }
-        ]
-      }
+      "field": "status",
+      "label": "common.col.status",
+      "display": "badge",
+      "tones": { "active": "success", "revoked": "danger" }
+    },
+    { "field": "created_at", "label": "common.col.created" }
+  ],
+  "sort": "-created_at",
+  "actions": [
+    {
+      "action": "generate",
+      "label": "content.documents.btn.generate",
+      "input": { "output_format": "pdf" },
+      "prompt": ["template_id"],
+      "pick": { "template_id": "document_templates" },
+      "files": { "write": { "name": "document", "maxBytes": 33554432 } }
     }
-  ]
+  ],
+  "edit": true
 }

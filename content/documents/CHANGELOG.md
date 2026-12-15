@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 (2026-12-15)
+
+- feat!: `POST /ext/content/documents/generate/:templateId` is gone with every route: the extension loads as a worker and declares the action `generate` (`template_id`, `variables_data`, `source_collection`, `source_record_id`, `output_format`, `expires_hours`). It renders through the engine's `host.pdf.render` (ADR 0062 step 5), stores the PDF as a file of the caller's own and answers `{ document, file }`; `output_format: "html"` answers `{ document, html }` with no file. The `X-Document-Id` / `X-Document-Number` headers are gone: both are in `document`
+- feat!: numbering goes through `host.collections` (the same `expect` lock); exhausting the five retries answers 409 `numbering_busy`. A refused write or a failed PDF still keeps no document and takes no number: the action is one transaction
+- feat: Studio is `zveltio.view/2`: the list has a Generate button (pick a template, the PDF is saved as a file), and a Signatures page where a signer creates a `document_signatures` row. The 1.x/2.x one-click Sign and Revoke row buttons were data-API calls a view/2 button cannot make; revoking is the row's edit form (`status`)
+- fix: the PDF title option (`title`) was passed to the renderer, which does not take it; the renderer's page defaults are used
+- chore: requires `content/document-templates` 3.0.0 and engine 3.0.0-beta.147; permissions `documents`, `data:write`, `files`
+- known gap: the Studio button cannot enter `variables_data` (view/2 draws no input for an optional object), so documents made from the list get only `_document_number` and `_generated_at`; pass variables through the API
+
 ## 2.0.3 (2026-12-08)
 
 - fix: concurrent issues of one template no longer answer 409. The sequence update now expects the number it read (`host.collections` `expect`: the engine locks the row and compares), so a second issue waits for the first one's commit, reads again and takes the next number

@@ -15,5 +15,6 @@
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",
   "content.document-templates.ui.name": "Nom *",
-  "content.document-templates.ui.no_templates_yet": "Aucun modèle pour l'instant."
+  "content.document-templates.ui.no_templates_yet": "Aucun modèle pour l'instant.",
+  "content.document-templates.btn.generate": "Générer le PDF"
 }

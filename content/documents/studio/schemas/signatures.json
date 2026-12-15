@@ -1,0 +1,14 @@
+{
+  "spec": "zveltio.view/2",
+  "type": "list",
+  "title": "content.documents.signatures.title",
+  "collection": "document_signatures",
+  "fields": [
+    { "field": "document_id", "label": "content.documents.col.document" },
+    { "field": "statement", "label": "content.documents.col.statement" },
+    { "field": "created_by", "label": "content.documents.col.signer" },
+    { "field": "created_at", "label": "common.col.created" }
+  ],
+  "sort": "-created_at",
+  "create": true
+}
