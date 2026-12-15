@@ -15,5 +15,6 @@
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",
   "content.document-templates.ui.name": "Nume *",
-  "content.document-templates.ui.no_templates_yet": "Niciun șablon încă."
+  "content.document-templates.ui.no_templates_yet": "Niciun șablon încă.",
+  "content.document-templates.btn.generate": "Generează PDF"
 }

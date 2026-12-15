@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 (2026-12-15)
+
+- feat!: `POST /ext/content/document-templates/:id/generate` is gone with every route: the extension loads as a worker and declares the action `generate` (`{ id, variables? }`), which renders through the engine's `host.pdf.render` (ADR 0062 step 5) instead of `ctx.internals.generatePDFAsync`. It stores the PDF as a file of the caller's own and answers `{ file }`; the Studio list offers it as a row action. A client that took the PDF as the response body takes the stored file instead
+- fix: a template's `pdf_options` reached the renderer whole, and any key it did not know (1.x kept `title`, `format`...) was passed on. Only `pageSize` (1.x `page_size` still read), `orientation` and `margin` are passed now
+- fix: an inactive or missing template answers the action's 400 `template_inactive` / 404 `template_not_found`; a failed PDF rolls the request back, render row included
+- chore: permissions `documents`, `data:write`, `files`; requires engine 3.0.0-beta.147
+- known gap: the Studio button cannot enter `variables` (view/2 draws no input for an optional object), so it renders the template with none; pass them through the API
+
 ## 2.1.1 (2026-11-16)
 
 - build: repacked with hono 4.13.18 (security: GHSA-92p4-j3wq-jmqx, GHSA-39q9-qp46-w8xg, GHSA-h25j-2p75-qj33) and kysely 0.29.9, in lockstep with the engine; no behaviour change

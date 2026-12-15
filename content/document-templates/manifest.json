@@ -3,13 +3,14 @@
   "displayName": "Document Templates",
   "category": "content",
   "description": "HTML templates with {{variable}} interpolation, rendered to PDF as the caller",
-  "version": "2.1.1",
-  "zveltioMinVersion": "3.0.0-beta.111",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-document-templates",
   "permissions": [
     "documents",
-    "data:write"
+    "data:write",
+    "files"
   ],
   "collections": [
     "document_templates",
@@ -42,8 +43,39 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "d543bd0d93187d3436303bc3e94d1cc51cd0ae416a7246eb52c86c30b38a59af",
-    "sourceSha256": "72a70cd0f091064675727505f74c14d386b96c046d773f50034b702f49017a56",
+    "engineSha256": "872558eb77e71e292a197a68823d5b4a97e407300b0ae1abf3285f768bc38b47",
+    "sourceSha256": "c5db4dcdd641499c72b911af3d28b3f2d14f1d2fd7c4f274e2c7bea784890595",
     "schemaSha256": "17e66e04a795ff00e5957d096deb4d42181a926a20b343f5bffa16135b8db510"
-  }
+  },
+  "actions": [
+    {
+      "name": "generate",
+      "permission": {
+        "resource": "document_renders",
+        "action": "create"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variables": {
+            "type": "object"
+          }
+        }
+      },
+      "reads": [
+        "document_templates"
+      ],
+      "writes": [
+        "document_renders"
+      ]
+    }
+  ]
 }

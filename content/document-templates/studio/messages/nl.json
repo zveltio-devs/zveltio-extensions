@@ -15,5 +15,6 @@
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",
   "content.document-templates.ui.name": "Naam *",
-  "content.document-templates.ui.no_templates_yet": "Nog geen sjablonen."
+  "content.document-templates.ui.no_templates_yet": "Nog geen sjablonen.",
+  "content.document-templates.btn.generate": "PDF genereren"
 }

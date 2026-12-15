@@ -23,5 +23,9 @@
   "content.documents.btn.sign": "Semnează",
   "content.documents.btn.revoke": "Revocă",
   "content.documents.confirmSign": "Semnezi acest document în nume propriu?",
-  "content.documents.confirmRevoke": "Revoci acest document?"
+  "content.documents.confirmRevoke": "Revoci acest document?",
+  "content.documents.signatures.title": "Semnături",
+  "content.documents.col.document": "Document",
+  "content.documents.col.statement": "Declarație",
+  "content.documents.col.signer": "Semnat de"
 }

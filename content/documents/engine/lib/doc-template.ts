@@ -20,7 +20,7 @@
  * The rest of `doc-generator.ts` did not come with it, and the file is gone:
  *
  *   `generatePDF`             — a one-line delegation to `generatePDFAsync`.
- *                               The routes now call that directly; a wrapper
+ *                               The action now calls `host.pdf.render`; a wrapper
  *                               whose only job was to be importable from the
  *                               engine has nothing left to do here.
  *
@@ -33,7 +33,7 @@
  * `pdf-queue` stays in the engine and is NOT a leftover: it runs a pool of up
  * to four Bun `Worker`s. Spawning workers is ambient authority — exactly what
  * `check-ambient-authority` refuses an extension — so it belongs to the host,
- * like tenant isolation. `generatePDFAsync` remains on `ctx.internals`.
+ * like tenant isolation. The action reaches it as `host.pdf.render`.
  */
 
 /** Escape HTML special characters to prevent XSS in generated PDF content. */

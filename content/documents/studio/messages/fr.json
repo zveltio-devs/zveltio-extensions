@@ -23,5 +23,9 @@
   "content.documents.btn.sign": "Sign",
   "content.documents.btn.revoke": "Revoke",
   "content.documents.confirmSign": "Sign this document as yourself?",
-  "content.documents.confirmRevoke": "Revoke this document?"
+  "content.documents.confirmRevoke": "Revoke this document?",
+  "content.documents.signatures.title": "Signatures",
+  "content.documents.col.document": "Document",
+  "content.documents.col.statement": "Déclaration",
+  "content.documents.col.signer": "Signé par"
 }
