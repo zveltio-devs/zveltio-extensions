@@ -10,6 +10,7 @@ import { gdprActions } from './actions.js';
 const extension: ZveltioExtension = {
   name: 'compliance/gdpr',
   category: 'compliance',
+  mountStrategy: 'subapp',
 
   actions: gdprActions,
 

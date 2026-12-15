@@ -2,7 +2,7 @@
 
 ## 4.0.0 (2026-12-15)
 
-- feat!: `GET /ext/compliance/gdpr/export-my-data` is removed; the extension mounts no route and loads as a worker (ADR 0062 step 5). What kept it inline: the route read the engine's tables about the subject through `ctx.internals.exportUserData` (`auth:users`), which an isolated extension cannot hold. Now the engine answers Art. 15 itself, `GET /api/me/export` (engine 3.0.0-beta.147), and the caller's own consents and requests are data-API reads filtered on `created_by` (README). The `auth:users` permission is gone.
+- feat!: `GET /ext/compliance/gdpr/export-my-data` is removed; the extension mounts no route and can load as a worker (ADR 0062 step 5). What kept it inline: the route read the engine's tables about the subject through `ctx.internals.exportUserData` (`auth:users`), which an isolated extension cannot hold. Now the engine answers Art. 15 itself, `GET /api/me/export` (engine 3.0.0-beta.147), and the caller's own consents and requests are data-API reads filtered on `created_by` (README). The `auth:users` permission is gone.
 ## 3.1.1 (2026-11-20)
 
 - test: `engine/self-service.test.ts` deletes its audit rows through the harness's `asAuditOwner`; the trail is append-only from engine migration 129 (ADR 0060). No code change; the version moves because the registry keeps a published version's archive immutable

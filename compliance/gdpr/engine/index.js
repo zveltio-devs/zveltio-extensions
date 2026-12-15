@@ -131,6 +131,7 @@ var gdprActions = {
 var extension = {
   name: "compliance/gdpr",
   category: "compliance",
+  mountStrategy: "subapp",
   actions: gdprActions,
   async register() {}
 };
