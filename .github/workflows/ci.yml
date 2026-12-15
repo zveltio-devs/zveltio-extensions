@@ -347,9 +347,31 @@ jobs:
       - name: Sign the extensions as a registry download leaves them
         run: cd ../zveltio && bun scripts/sign-as-registry.ts "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
 
+      # Production runs every extension on the extension runner and refuses it
+      # without one (zveltio ADR 0062). Until the engine's inline list emptied,
+      # only the inline extensions ever loaded here, so the probe saw nothing
+      # else. Started as release.yml starts it: root, a uid per extension from
+      # the base, serving only the engine's uid. Bun and the checkout must be
+      # reachable by those uids.
+      - name: Start the extension runner
+        run: |
+          sudo install -m 0755 "$(command -v bun)" /usr/local/bin/bun
+          sudo chmod a+x "$HOME" "$HOME/work" "$(dirname "$GITHUB_WORKSPACE")"
+          chmod -R a+rX "$GITHUB_WORKSPACE" ../zveltio
+          sudo install -d -m 0755 /run/zveltio-ext
+          sudo env ZVELTIO_ENGINE_UID="$(id -u)" ZVELTIO_EXT_RUNNER_UID_BASE=200000 \
+            ZVELTIO_EXT_RUNNER_SOCKET=/run/zveltio-ext/runner.sock NODE_ENV=production \
+            /usr/local/bin/bun ../zveltio/packages/engine/src/binary-entry.ts ext-runner >/tmp/ext-runner.log 2>&1 &
+          for i in $(seq 1 30); do
+            [ -S /run/zveltio-ext/runner.sock ] && exit 0
+            sleep 1
+          done
+          echo "::error::the extension runner did not listen in 30s"; cat /tmp/ext-runner.log; exit 1
+
       - name: Boot engine + create god + probe SDUI contract
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zveltio_probe
+          ZVELTIO_EXT_RUNNER_SOCKET: /run/zveltio-ext/runner.sock
           VALKEY_URL: redis://localhost:6379
           BETTER_AUTH_SECRET: probe-secret-32-chars-long-zzzzzzzz
           BETTER_AUTH_URL: http://localhost:3000
@@ -428,6 +450,9 @@ jobs:
         with:
           bun-version: '1.4.4'
 
+      - name: Extension runner log (on failure)
+        if: failure()
+        run: tail -60 /tmp/ext-runner.log || true
       - name: Install PostGIS into the Postgres service
         # The pgvector image (needed for the engine's vector columns) doesn't
         # ship postgis, which the geospatial/postgis extension needs. Without
