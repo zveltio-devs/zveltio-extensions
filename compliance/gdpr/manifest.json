@@ -2,14 +2,13 @@
   "name": "compliance/gdpr",
   "displayName": "GDPR Compliance",
   "category": "compliance",
-  "description": "Data export and right to erasure (GDPR Art. 15, 17)",
-  "version": "3.1.1",
+  "description": "GDPR register: consents, data-subject requests, processing activities, breaches",
+  "version": "4.0.0",
   "zveltioMinVersion": "3.0.0-beta.115",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-gdpr",
   "permissions": [
-    "data:write",
-    "auth:users"
+    "data:write"
   ],
   "i18nPrefixes": [
     "compliance.gdpr"
@@ -190,8 +189,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "72c31a00ec9f6e459d81477225de0896d7033d8801d63b3ac0a358979645a769",
-    "sourceSha256": "3df033ceb65e8866414c807f91eb6dcd2038c5d8faec0cd5d57828e6880705f7",
+    "engineSha256": "7161c42aaa45dfb9af571961ab110b263ed70f041255e7580154c8b5b2a4c536",
+    "sourceSha256": "90e645a03d8db985bd51f11b8e968840e051283f21d6040148618816a73c1fa2",
     "schemaSha256": "a74f264bd938282e3d250552df6f523856348a97c1dde3bf792dbc915ff2f673"
   }
 }
