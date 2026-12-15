@@ -5,7 +5,7 @@
 // grants. The only operator step is the one a real operator takes: a DPO role
 // granted on the decisions. What only the real chain can show: a member neither
 // reads nor withdraws another member's consent, no member decides a request,
-// the DPO does, and the Art. 15 export holds the caller's own rows.
+// the DPO does, and a caller's own-rows read holds only their rows.
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
 import { onEngine } from '../../../testing/ext-harness';
@@ -106,22 +106,26 @@ d('compliance/gdpr — one member cannot act on another member’s records', () 
     expect(decisions.rows).toEqual([{ created_by: s.dpo.userId, to_status: 'completed' }]);
   });
 
-  it('the Art. 15 export holds the caller’s own consents and requests, no one else’s', async () => {
+  it('the Art. 15 read of their own rows: the data API filtered on created_by, no one else’s', async () => {
     const theirs = await result(await run('giveConsent', { purpose: 'theirs', granted: true }, s.b.cookie));
     const theirReq = await result(await run('submitRequest', { request_type: 'access' }, s.b.cookie));
-    // The DPO reads every member's requests; their export is still only their own.
+    const own = async (collection: string, who: { cookie: string; userId: string }) =>
+      (
+        (await (
+          await e.engineApp.request(`/api/data/${collection}?filter[created_by][eq]=${who.userId}&limit=500`, {
+            headers: { cookie: who.cookie },
+          })
+        ).json()) as Any
+      ).records as Any[];
+    // The DPO reads every member's requests; their own filter still answers only their own.
     for (const who of [s.a, s.dpo]) {
-      const res = await e.app.request('/ext/compliance/gdpr/export-my-data', { headers: { cookie: who.cookie } });
-      expect(res.status).toBe(200);
-      const body = (await res.json()) as Any;
-      expect(body.profile.id).toBe(who.userId);
-      for (const row of [...body.consents, ...body.subject_requests]) expect(row.created_by).toBe(who.userId);
-      expect(body.consents.map((r: Any) => r.id)).not.toContain(theirs.id);
-      expect(body.subject_requests.map((r: Any) => r.id)).not.toContain(theirReq.id);
+      const consents = await own('gdpr_consent_records', who);
+      const requests = await own('gdpr_subject_requests', who);
+      for (const row of [...consents, ...requests]) expect(row.created_by).toBe(who.userId);
+      expect(consents.map((r) => r.id)).not.toContain(theirs.id);
+      expect(requests.map((r) => r.id)).not.toContain(theirReq.id);
     }
-    const res = await e.app.request('/ext/compliance/gdpr/export-my-data', { headers: { cookie: s.a.cookie } });
-    const body = (await res.json()) as Any;
-    expect(body.consents.map((r: Any) => r.purpose).sort()).toEqual(['newsletter']);
-    expect(body.subject_requests.map((r: Any) => r.request_type)).toEqual(['erasure']);
+    expect((await own('gdpr_consent_records', s.a)).map((r) => r.purpose).sort()).toEqual(['newsletter']);
+    expect((await own('gdpr_subject_requests', s.a)).map((r) => r.request_type)).toEqual(['erasure']);
   });
 });

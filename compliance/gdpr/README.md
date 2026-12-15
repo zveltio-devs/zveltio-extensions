@@ -35,8 +35,10 @@ tenant grade other than `member` (`viewer`, say) plus that role.
 
 ## The subject's export (Art. 15)
 
-`GET /ext/compliance/gdpr/export-my-data` returns what the engine holds about
-the caller (profile, audit, notifications, API keys, approval requests, every
-tenant) and the consents and requests the caller gave or submitted in the
-request's tenant, read as the caller and filtered on `created_by`. Either is
-`null` when the caller may not read that collection at all.
+The engine answers it: `GET /api/me/export` returns what it holds about the
+caller in every tenant (profile, audit, notifications, API keys, approval
+requests). The consents and requests the caller gave or submitted here they
+read through the data API as themselves, filtered on their id:
+`GET /api/data/gdpr_consent_records?filter[created_by][eq]=<id>` and the same on
+`gdpr_subject_requests` (the id is `GET /api/me`'s `user.id`). The collections'
+rules apply; a caller who may not read one gets 403 for it.
