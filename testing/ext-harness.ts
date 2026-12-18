@@ -102,10 +102,10 @@ const kyselyP = import(join(REPO, 'node_modules/kysely/dist/index.js'));
 /**
  * The engine's OWN restriction code, not a copy of it.
  *
- * `ctx.db` here used to be the raw Kysely handle. In production it is a proxy
- * from `createRestrictedDb` that throws on any `zv_*` table outside the
- * extension's own namespace, and `ctx.internals` is a proxy from `gateInternals`
- * that throws on any member whose capability the manifest does not declare. So
+ * `ctx.db` here used to be the raw Kysely handle. In production an extension has
+ * no SQL (ADR 0062 d4): `ctx.db` refuses on first use. `ctx.internals` is a
+ * proxy from `gateInternals` that throws on any member whose capability the
+ * manifest does not declare. So
  * the suite ran every extension with strictly more power than it has in the
  * product, and could not fail on either boundary — the `ai` extension had been
  * calling `encryptSecret` without declaring `secrets` for as long as the code
@@ -126,7 +126,6 @@ const RECORDED_STUBS = new Set(
 
 const ENGINE_SRC = join(REPO, '..', 'zveltio', 'packages', 'engine', 'src');
 const ENGINE_LIB = join(ENGINE_SRC, 'lib', 'extensions');
-const restrictP = import(join(ENGINE_LIB, 'extension-context.js'));
 const capsP = import(join(ENGINE_LIB, 'capabilities.js'));
 const registerP = import(join(ENGINE_LIB, 'register.js'));
 const internalsP = import(join(ENGINE_LIB, 'internals.js'));
@@ -134,7 +133,6 @@ const actionsP = import(join(ENGINE_LIB, 'actions.js'));
 const problemP = import(join(ENGINE_LIB, '..', 'problem.js'));
 const tenancyP = import(join(ENGINE_LIB, '..', 'tenancy', 'index.js'));
 const ddlP = import(join(ENGINE_LIB, '..', 'data', 'index.js'));
-const engineHandleP = import(join(ENGINE_LIB, '..', 'engine-handle.js'));
 
 /**
  * Members of `ctx.internals` that are the ENGINE's here, called through the
@@ -490,27 +488,28 @@ async function makeCtx(
       construct: () => anyStub(),
     });
   }
-  const { createRestrictedDb } = (await restrictP) as any;
   const { gateInternals, bindsCaller } = (await capsP) as any;
   const extName = wiring?.extName ?? 'harness';
-  const allowedTables = wiring?.allowedTables ?? new Set<string>();
   const capabilities = wiring?.capabilities ?? [];
 
-  // The same proxy production hands over: `zvd_*` and this extension's own
-  // `zv_<name>_*` namespace, plus whatever its migrations created. Anything else
-  // throws here exactly as it would in the engine.
-  // A resolver, as the engine's `ctx.db` is: inside `withTenantIsolation` it is
-  // that tenant's transaction, so a statement there runs as `zveltio_rls` under
-  // the tenant's row policy rather than on the pool beside it.
-  const { getCurrentTenantTrx } = (await tenancyP) as any;
-  const restrictedDb = createRestrictedDb(
-    () => getCurrentTenantTrx() ?? db,
-    extName,
-    allowedTables,
-  );
+  // As the engine hands them over (ADR 0062 d4): an extension has no SQL, so
+  // `ctx.db`, `ctx.adminDb`, `ctx.reqDb(c)` and the `withTenantIsolation`
+  // callback's handle refuse on first use, exactly as `retiredDb` does there.
+  const retired = (member: string): any =>
+    new Proxy(
+      {},
+      {
+        get(_t, prop) {
+          if (prop === 'then' || typeof prop === 'symbol') return undefined;
+          throw new Error(
+            `Extension "${extName}" used ${member}, which is retired (ADR 0062): an extension ` +
+              'has no SQL; read and write collections through host.collections.',
+          );
+        },
+      },
+    );
   const { buildExtensionInternals } = (await internalsP) as any;
   const { DDLManager: engineDDL } = (await ddlP) as any;
-  const { engineHandle } = (await engineHandleP) as any;
   // The engine's bag behind the engine's gate, bound to this extension as the
   // caller: what `provisionUser` records as the actor, and what decides whether
   // `withTenantIsolation` may enter a tenant other than the running one.
@@ -522,12 +521,11 @@ async function makeCtx(
       return engineBag[m](...a);
     };
   }
-  // As `guardTenantTrx` hands it over: the callback's handle is the extension's
-  // table guard over the tenant transaction, not the bare transaction.
+  // As `guardTenantTrx` hands it over: the callback's handle is retired.
   engineMembers.withTenantIsolation = async (tenantId: string, fn: (trx: any) => unknown) => {
     await engineUsers();
     return engineBag.withTenantIsolation(tenantId, (trx: any) =>
-      fn(createRestrictedDb(trx, extName, allowedTables)),
+      fn(retired('the ctx.internals.withTenantIsolation handle')),
     );
   };
   const ddlManager = new Proxy(
@@ -535,20 +533,20 @@ async function makeCtx(
     {
       get: (_t, p) => {
         if (typeof p !== 'string' || !DDL_READS.has(p)) return anyStub();
-        // `engineHandle`, as `engineSqlHelper` applies it: the helper's SQL is the
-        // engine's, on whatever handle the extension passed.
-        return (...a: unknown[]) => engineDDL[p](...a.map((x) => engineHandle(x)));
+        // The engine's reads, on whatever handle the extension passed: a retired
+        // one refuses there as it does in the engine.
+        return (...a: unknown[]) => engineDDL[p](...a);
       },
     },
   );
 
   const ctx: any = {
-    db: restrictedDb,
+    db: retired('ctx.db'),
     // `adminDb` is the deliberate cross-tenant handle. Production gates it on
     // the `db:admin` capability; an extension without it gets the restricted
     // handle rather than a second unrestricted one.
-    adminDb: capabilities.includes('db:admin') ? db : restrictedDb,
-    reqDb: () => restrictedDb,
+    adminDb: retired('ctx.adminDb'),
+    reqDb: () => retired('ctx.reqDb(c)'),
     auth: {
       api: {
         getSession: async () => session,
@@ -1196,7 +1194,7 @@ export async function onEngine(engineDir: string): Promise<{
   const ext = (await import(join(engineDir, 'index.js'))).default;
   const wasInline = _setInlineForTests(true);
   try {
-    await finalizeExtensionLoad(loader, ext, name, extDir, app, ctx, parsed, new Set());
+    await finalizeExtensionLoad(loader, ext, name, extDir, app, ctx, parsed);
   } finally {
     _setInlineForTests(wasInline);
   }

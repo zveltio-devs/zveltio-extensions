@@ -110,7 +110,7 @@ d(`${NAME}: the ANAF sign-in on a real engine`, () => {
     const ext = (await import(join(import.meta.dir, 'index.js'))).default;
     const wasInline = _setInlineForTests(true);
     try {
-      await finalizeExtensionLoad(loader, ext, NAME, EXT_DIR, app, ctx, parsed, new Set());
+      await finalizeExtensionLoad(loader, ext, NAME, EXT_DIR, app, ctx, parsed);
     } finally {
       _setInlineForTests(wasInline);
     }
