@@ -21,24 +21,24 @@ d('ext-harness: the engine helpers behind ctx', () => {
     expect(typeof ((await res.json()) as { single: unknown }).single).toBe('boolean');
   });
 
-  it('withTenantIsolation runs its callback in that tenant, on the extension’s table guard', async () => {
+  it('withTenantIsolation enters the tenant and hands its callback a retired handle (ADR 0062)', async () => {
     const { app, ctx } = await mountForTest(ENGINE);
-    const { sql } = await import(join(import.meta.dir, '..', 'node_modules/kysely/dist/index.js'));
     app.get('/__enter', async (c: any) =>
       c.json(
         await ctx.internals.withTenantIsolation(DEFAULT_TENANT, async (trx: any) => {
-          const r = await sql`SELECT current_setting('zveltio.current_tenant', true) AS t`.execute(trx);
-          const refused = await sql`SELECT 1 FROM "user" LIMIT 1`.execute(trx).then(
-            () => false,
-            () => true,
-          );
-          return { tenant: r.rows[0]?.t, refused };
+          try {
+            trx.selectFrom('user');
+            return 'reached';
+          } catch (e) {
+            return (e as Error).message;
+          }
         }),
       ),
     );
     const res = await app.request('/__enter');
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ tenant: DEFAULT_TENANT, refused: true });
+    const out = await res.json();
+    expect(out).toContain('retired (ADR 0062)');
   });
 
   it('entering another tenant needs tenant:enter, as in the engine', async () => {
@@ -48,10 +48,10 @@ d('ext-harness: the engine helpers behind ctx', () => {
     ).rejects.toThrow(/tenant:enter/);
   });
 
-  it('ctx.DDLManager reads the collection registry', async () => {
+  it('ctx.db, ctx.adminDb and ctx.reqDb(c) refuse on first use, as in the engine (ADR 0062)', async () => {
     const { ctx } = await mountForTest(ENGINE);
-    const all = await ctx.DDLManager.getCollections(ctx.db);
-    expect(Array.isArray(all)).toBe(true);
-    expect(await ctx.DDLManager.getCollection(ctx.db, `nope_${Date.now()}`)).toBeNull();
+    for (const h of [ctx.db, ctx.adminDb, ctx.reqDb({} as never)]) {
+      expect(() => h.selectFrom('zvd_x')).toThrow(/retired \(ADR 0062\)/);
+    }
   });
 });

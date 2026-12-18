@@ -1194,7 +1194,7 @@ export async function onEngine(engineDir: string): Promise<{
   const ext = (await import(join(engineDir, 'index.js'))).default;
   const wasInline = _setInlineForTests(true);
   try {
-    await finalizeExtensionLoad(loader, ext, name, extDir, app, ctx, parsed, new Set());
+    await finalizeExtensionLoad(loader, ext, name, extDir, app, ctx, parsed);
   } finally {
     _setInlineForTests(wasInline);
   }

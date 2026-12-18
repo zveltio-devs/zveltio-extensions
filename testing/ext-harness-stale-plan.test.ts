@@ -11,6 +11,10 @@
 // engine's `zvd_collections`; once a new suite opened the engine pool before
 // `ai` was first mounted, `DDLManager.getCollection` failed inside unrelated
 // requests (ldap, i18n) as a 500 — in CI only, where the database is fresh.
+//
+// The fixtures read through the request's engine transaction, not
+// `ctx.db`, which is retired (ADR 0062 d4): what is measured is the engine
+// pool's plans, which an extension no longer reaches with SQL of its own.
 import { SQL } from 'bun';
 import { afterAll, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
@@ -20,6 +24,8 @@ import { mountForTest } from './ext-harness';
 
 const d = process.env.TEST_DATABASE_URL && process.env.BETTER_AUTH_SECRET ? describe : describe.skip;
 const TABLE = 'zvd_zz_stale_plan';
+// The engine's tenancy module, from the sibling checkout as `ext-harness.ts` reaches it.
+const TENANCY = join(import.meta.dir, '..', '..', 'zveltio', 'packages', 'engine', 'src', 'lib', 'tenancy', 'index.ts');
 
 // Two extensions over one table: the first creates it, the second adds a column.
 const root = mkdtempSync(join(tmpdir(), 'zv-stale-plan-'));
@@ -32,8 +38,8 @@ const fixture = (name: string, migration: string) => {
     `export default {
        name: '${name}',
        getMigrations: () => [${JSON.stringify(join(dir, '001.sql'))}],
-       register(app, ctx) {
-         app.get('/', async (c) => c.json(await ctx.db.selectFrom('${TABLE}').selectAll().where('id', '>', 0).execute()));
+       register(app) {
+         app.get('/', async (c) => c.json(await (await import(${JSON.stringify(TENANCY)})).getCurrentTenantTrx().selectFrom('${TABLE}').selectAll().where('id', '>', 0).execute()));
        },
      };`,
   );
