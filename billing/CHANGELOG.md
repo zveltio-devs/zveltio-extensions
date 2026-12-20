@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-20)
+
+- Tests only: the test calls `finalizeExtensionLoad` without the retired extension-roles set, as engine ADR 0062 step 6b drops that parameter. No runtime change.
+
 ## 3.0.1 (2026-11-29)
 
 - test: the webhook test loads the extension in process under the engine's test-only inline override, as the harness's `onEngine` does; off the engine's inline list it was loaded as a worker and refused the module's job. No runtime change
