@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.4 (2026-12-20)
+
+- Tests only: the test calls `finalizeExtensionLoad` without the retired extension-roles set, as engine ADR 0062 step 6b drops that parameter. No runtime change.
+
 ## 4.0.3 (2026-11-30)
 
 - Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.
