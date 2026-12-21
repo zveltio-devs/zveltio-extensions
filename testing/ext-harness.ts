@@ -247,6 +247,10 @@ const _bunDrivers = new Set<any>();
 async function engineDb(src: string): Promise<any> {
   const { Kysely } = (await import(Bun.resolveSync('kysely', src))) as any;
   const { BunSqlDialect } = (await import(join(src, 'db', 'bun-sql-dialect.js'))) as any;
+  // Sequenced as the engine's own `createDb` is: a worker extension joins a
+  // request's transaction only on a sequenced one (ADR 0062 step 6), and this
+  // pool becomes the engine's global one (`swapDbForTests`) in `engineUsers`.
+  const { sequenceTransactions } = (await import(join(src, 'db', 'trx-sequencer.js'))) as any;
   const dialect = new BunSqlDialect({ connectionString: DB_URL });
   const createDriver = dialect.createDriver.bind(dialect);
   dialect.createDriver = () => {
@@ -254,7 +258,7 @@ async function engineDb(src: string): Promise<any> {
     _bunDrivers.add(driver);
     return driver;
   };
-  return new Kysely({ dialect });
+  return sequenceTransactions(new Kysely({ dialect }));
 }
 
 /**
@@ -1155,13 +1159,9 @@ export async function onEngine(engineDir: string): Promise<{
   const { sql } = await import(join(ENGINE_SRC, '..', 'node_modules', 'kysely', 'dist', 'index.js'));
   const { Hono } = (await honoP) as any;
   const harness = await mod('testing/app-harness.js');
-  const { finalizeExtensionLoad } = await mod('lib/extensions/register.js');
-  // Since ADR 0062 d1 the engine, not the manifest, decides where an extension
-  // runs, and an unsigned worker never starts. This loads unsigned source in
-  // process, so it takes the test-only override, as the engine's own harness does.
-  const { _setInlineForTests } = await mod('lib/extensions/load-phases.js');
-  const { buildExtensionInternals } = await mod('lib/extensions/internals.js');
-  const { ManifestSchema } = await mod('lib/extensions/manifest-schema.js');
+  // Every extension runs as a worker (ADR 0062 step 6): a signed copy of this
+  // directory, its committed bundle, started over the process transport.
+  const { workerFixtures } = await mod('testing/worker-fixture.js');
   const { invalidateActivationCache } = await mod('lib/extensions/activation.js');
   const { getAuth } = await mod('lib/auth.js');
   const { sessionPrefetch } = await mod('middleware/session-prefetch.js');
@@ -1178,26 +1178,8 @@ export async function onEngine(engineDir: string): Promise<{
   app.use('/ext/*', tenantMiddleware);
   app.use('/ext/*', tenantMembershipMiddleware(getAuth(), createRequestScopedDb(db)));
   app.use('/ext/*', extensionAuthGate(getAuth(), db));
-  const parsed = ManifestSchema.parse(manifest);
-  await sql`DELETE FROM zv_extension_registry WHERE name = ${name}`.execute(db);
-  await sql`INSERT INTO zv_extension_registry (name, display_name, tenant_id, is_installed, is_enabled, manifest)
-            VALUES (${name}, ${name}, NULL, true, true, ${toJsonb(parsed)})`.execute(db);
-  const ctx = { db, auth: getAuth(), internals: buildExtensionInternals() };
-  const loader = {
-    loaded: new Map(),
-    modules: new Map(),
-    lastLoadError: new Map(),
-    extDirs: new Map(),
-    forgetExtensionMessages: () => {},
-    ctx,
-  };
-  const ext = (await import(join(engineDir, 'index.js'))).default;
-  const wasInline = _setInlineForTests(true);
-  try {
-    await finalizeExtensionLoad(loader, ext, name, extDir, app, ctx, parsed);
-  } finally {
-    _setInlineForTests(wasInline);
-  }
+  const fx = workerFixtures(db, app);
+  await fx.loadDir(extDir);
   invalidateActivationCache();
   return {
     app,
@@ -1206,6 +1188,7 @@ export async function onEngine(engineDir: string): Promise<{
     sql,
     harness,
     done: async () => {
+      await fx.stop();
       await sql`DELETE FROM zv_extension_registry WHERE name = ${name}`.execute(db);
       // dropTestCollection leaves the relation rows; a later apply of the same
       // collections would then build foreign keys onto columns not there yet.
