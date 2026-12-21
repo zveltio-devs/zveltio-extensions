@@ -149,14 +149,8 @@ const ENGINE_MEMBERS = [
   'getUserNames',
   'exportUserData',
   'resolveUserRole',
-  // Refuses by throwing (no gate principal, not an instance admin): a stub would be allowed.
-  'writeValidationRule',
-  'writeValidationRuleGroup',
   // The data API's read gate: a stub would answer every caller the same.
   'checkAccess',
-  // Stands collection permissions down, in the running tenant only, and audits:
-  // a stub would run `fn` with no tenant check and no audit row.
-  'asSystem',
   // The FIELD keyring: a stub hands an encrypted column back as `undefined`.
   'maybeDecrypt',
   'readScope',
@@ -474,8 +468,7 @@ async function makeCtx(
   const capabilities = wiring?.capabilities ?? [];
 
   // As the engine hands them over (ADR 0062 d4): an extension has no SQL, so
-  // `ctx.db`, `ctx.adminDb`, `ctx.reqDb(c)` and the `withTenantIsolation`
-  // callback's handle refuse on first use, exactly as `retiredDb` does there.
+  // `ctx.db`, `ctx.adminDb` and `ctx.reqDb(c)` refuse on first use, exactly as `retiredDb` does there.
   const retired = (member: string): any =>
     new Proxy(
       {},
@@ -492,8 +485,7 @@ async function makeCtx(
   const { buildExtensionInternals } = (await internalsP) as any;
   const { DDLManager: engineDDL } = (await ddlP) as any;
   // The engine's bag behind the engine's gate, bound to this extension as the
-  // caller: what `provisionUser` records as the actor, and what decides whether
-  // `withTenantIsolation` may enter a tenant other than the running one.
+  // caller: what `provisionUser` records as the actor.
   const engineBag = gateInternals(extName, buildExtensionInternals(), capabilities);
   const engineMembers: Record<string, unknown> = {};
   for (const m of ENGINE_MEMBERS) {
@@ -502,13 +494,6 @@ async function makeCtx(
       return engineBag[m](...a);
     };
   }
-  // As `guardTenantTrx` hands it over: the callback's handle is retired.
-  engineMembers.withTenantIsolation = async (tenantId: string, fn: (trx: any) => unknown) => {
-    await engineUsers();
-    return engineBag.withTenantIsolation(tenantId, (trx: any) =>
-      fn(retired('the ctx.internals.withTenantIsolation handle')),
-    );
-  };
   const ddlManager = new Proxy(
     {},
     {
