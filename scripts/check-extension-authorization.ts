@@ -275,41 +275,20 @@ function checkResourceDeclaration(extDir: string, code: string): string | null {
 }
 
 /**
- * First-party reach beyond the declared model (ADR 0056 d2, closes DR-14).
+ * Reach past the declared model (ADR 0056 d2, ADR 0062 d4).
  *
- * A first-party extension uses nothing a third party does not have — host
- * collections, actions, the data API as the caller — except what this list
- * names. The names are the raw handles the declared model replaces: `ctx.db`
- * (a SQL handle, row policies only), the authorization helpers the wave retired
- * (`checkPermission`, `getUserRoles`), and each `ctx.internals.<method>` (most
- * of them engine-side shortcuts, several of them `asSystem`).
- *
- * An extension reaching for a handle it is not listed for fails the gate. A
- * listed handle it no longer uses is reported so the entry can go: this list
- * only shrinks. Adding an entry is a decision against ADR 0056 d2 — the reason
- * must say why the declared model cannot do it yet, and what replaces it.
+ * An extension uses host collections, actions and the data API as the caller,
+ * and nothing else. The names below are the raw handles the declared model
+ * replaced: `ctx.db`, the authorization helpers the wave retired
+ * (`checkPermission`, `getUserRoles`) and each `ctx.internals.<method>`. Every
+ * extension runs as a worker, where none of them exists (ADR 0062 step 6), so
+ * there are no exceptions: the list that allowed some is gone.
  *
  * Lexical, like the rest of this file: it sees `ctx.db`, a destructure from
  * `ctx`, and `internals.<method>` under that name. A handle renamed on the way
- * (`const h = ctx; h.db`) passes unseen. Hygiene gate, not a boundary — the
- * boundary is that third-party code runs on the runner, where `ctx.db` and
- * `ctx.internals` do not exist.
+ * (`const h = ctx; h.db`) passes unseen. Hygiene gate, not a boundary: the
+ * boundary is the worker, where these handles do not exist.
  */
-const FIRST_PARTY_REACH: Record<string, { reach: string[]; why: string }> = {
-  'compliance/gdpr': {
-    reach: ['internals.exportUserData'],
-    why: 'Art. 15 export spans engine-owned identity tables no collection exposes',
-  },
-  'compliance/ro/efactura': {
-    reach: ['internals.asSystem'],
-    why: 'ANAF upload/poll jobs run without a caller; ported after RFC phase D',
-  },
-  'data/import': {
-    reach: ['internals.createRecord', 'internals.readRecord', 'internals.updateRecord', 'internals.deleteRecord'],
-    why: 'writes a collection the caller names at call time, as the caller; becomes an action (ext#387, ADR 0047 d1)',
-  },
-};
-
 const REACH_MEMBERS = new Set(['db', 'checkPermission', 'getUserRoles']);
 
 /** The raw handles one extension's engine code reaches for. */
@@ -330,7 +309,6 @@ const findings: string[] = [];
 const globalFindings: string[] = [];
 const resourceFindings: string[] = [];
 const reachFindings: string[] = [];
-const reachStale: string[] = [];
 let checked = 0;
 let exempt = 0;
 
@@ -359,12 +337,8 @@ for (const extDir of extensions) {
   const resourceIssue = checkResourceDeclaration(extDir, code);
   if (resourceIssue) resourceFindings.push(`${rel} — ${resourceIssue}`);
 
-  const allowed = new Set(FIRST_PARTY_REACH[rel]?.reach ?? []);
-  const reach = reachOf(code);
-  const extra = [...reach].filter((r) => !allowed.has(r)).sort();
-  if (extra.length > 0) reachFindings.push(`${rel} — ${extra.join(', ')}`);
-  const unused = [...allowed].filter((r) => !reach.has(r)).sort();
-  if (unused.length > 0) reachStale.push(`${rel} — ${unused.join(', ')}`);
+  const reach = [...reachOf(code)].sort();
+  if (reach.length > 0) reachFindings.push(`${rel} — ${reach.join(', ')}`);
 
   if (!WRITE_ROUTE.test(stripComments(guarded))) continue;
 
@@ -398,24 +372,15 @@ if (resourceFindings.length > 0) {
   );
 }
 
-for (const name of Object.keys(FIRST_PARTY_REACH)) {
-  if (!extensions.some((d) => relative(ROOT, d) === name)) reachStale.push(`${name} — no such extension`);
-}
-
-if (reachStale.length > 0) {
-  console.log(`extension-authorization: FIRST_PARTY_REACH lists ${reachStale.length} handle set(s) no longer used — remove them:`);
-  for (const f of reachStale) console.log(`  ${f}`);
-}
-
 if (reachFindings.length > 0) {
   console.error(
-    `\n❌ extension-authorization: ${reachFindings.length} extension(s) reach past the declared model without a FIRST_PARTY_REACH entry.\n`,
+    `\n❌ extension-authorization: ${reachFindings.length} extension(s) reach past the declared model.\n`,
   );
   for (const f of reachFindings) console.error(`  ${f}`);
   console.error(
     '\n  ADR 0056 d2: a first-party extension uses what a third party has — host\n' +
-      '  collections, actions, the data API as the caller. Use those. An entry in\n' +
-      '  FIRST_PARTY_REACH is a decision the owner takes, with its reason.\n',
+      '  collections, actions, the data API as the caller. Use those: the handles\n' +
+      '  above do not exist where extensions run (ADR 0062).\n',
   );
 }
 
