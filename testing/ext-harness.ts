@@ -127,7 +127,6 @@ const RECORDED_STUBS = new Set(
 const ENGINE_SRC = join(REPO, '..', 'zveltio', 'packages', 'engine', 'src');
 const ENGINE_LIB = join(ENGINE_SRC, 'lib', 'extensions');
 const capsP = import(join(ENGINE_LIB, 'capabilities.js'));
-const registerP = import(join(ENGINE_LIB, 'register.js'));
 const internalsP = import(join(ENGINE_LIB, 'internals.js'));
 const actionsP = import(join(ENGINE_LIB, 'actions.js'));
 const problemP = import(join(ENGINE_LIB, '..', 'problem.js'));
@@ -179,43 +178,21 @@ const DDL_READS = new Set([
 ]);
 
 /**
- * The wiring production gives an extension: its name, the tables it may touch,
- * and the capabilities its manifest declares.
- *
- * `buildAllowedTables` is the engine's own — it reads the extension's migrations
- * for `CREATE TABLE` and adds whatever `EXTENSION_TABLE_GRANTS` allows it to
- * reach in the engine's own schema. Deriving that here instead would be a third
- * copy of a rule that already has two consumers.
+ * The wiring production gives an extension: its name and the capabilities its
+ * manifest declares. Extensions have no SQL since ADR 0062 step 6b, so there are
+ * no allowed tables to derive: the set stays empty.
  */
 async function productionWiring(
   extDir: string,
   extName: string,
-  ext: any,
+  _ext: any,
 ): Promise<{
   extName: string;
   allowedTables: Set<string>;
   capabilities: readonly string[];
   manifest: Record<string, unknown> | null;
 }> {
-  const { buildAllowedTables, EXTENSION_TABLE_GRANTS } = (await registerP) as any;
-  const paths: string[] = typeof ext?.getMigrations === 'function' ? ext.getMigrations() : [];
-  let allowedTables = new Set<string>();
-  try {
-    allowedTables = await buildAllowedTables(paths, extName);
-    // The second step, and it is not optional: `buildAllowedTables` only returns
-    // tables it finds in the extension's OWN migrations, so a grant for a table
-    // the extension does not itself declare — which is most of them, since these
-    // are features that started in the engine — never comes out of it. `load.ts`
-    // adds the grant list separately right after the call. Reproducing only the
-    // first half made four extensions fail here on tables they are allowed to
-    // read in production.
-    for (const t of (EXTENSION_TABLE_GRANTS?.[extName] ?? []) as string[]) allowedTables.add(t);
-  } catch {
-    // buildAllowedTables reads the engine's own schema to decide what an
-    // extension may NOT create. Without a database it cannot, and refusing to
-    // run the whole suite over that would be worse than running it with the
-    // prefix rules alone — which are the ones that matter here.
-  }
+  const allowedTables = new Set<string>();
   let capabilities: readonly string[] = [];
   let manifest: Record<string, unknown> | null = null;
   try {
