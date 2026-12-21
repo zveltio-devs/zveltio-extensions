@@ -127,7 +127,6 @@ const RECORDED_STUBS = new Set(
 const ENGINE_SRC = join(REPO, '..', 'zveltio', 'packages', 'engine', 'src');
 const ENGINE_LIB = join(ENGINE_SRC, 'lib', 'extensions');
 const capsP = import(join(ENGINE_LIB, 'capabilities.js'));
-const registerP = import(join(ENGINE_LIB, 'register.js'));
 const internalsP = import(join(ENGINE_LIB, 'internals.js'));
 const actionsP = import(join(ENGINE_LIB, 'actions.js'));
 const problemP = import(join(ENGINE_LIB, '..', 'problem.js'));
@@ -150,14 +149,8 @@ const ENGINE_MEMBERS = [
   'getUserNames',
   'exportUserData',
   'resolveUserRole',
-  // Refuses by throwing (no gate principal, not an instance admin): a stub would be allowed.
-  'writeValidationRule',
-  'writeValidationRuleGroup',
   // The data API's read gate: a stub would answer every caller the same.
   'checkAccess',
-  // Stands collection permissions down, in the running tenant only, and audits:
-  // a stub would run `fn` with no tenant check and no audit row.
-  'asSystem',
   // The FIELD keyring: a stub hands an encrypted column back as `undefined`.
   'maybeDecrypt',
   'readScope',
@@ -179,43 +172,21 @@ const DDL_READS = new Set([
 ]);
 
 /**
- * The wiring production gives an extension: its name, the tables it may touch,
- * and the capabilities its manifest declares.
- *
- * `buildAllowedTables` is the engine's own — it reads the extension's migrations
- * for `CREATE TABLE` and adds whatever `EXTENSION_TABLE_GRANTS` allows it to
- * reach in the engine's own schema. Deriving that here instead would be a third
- * copy of a rule that already has two consumers.
+ * The wiring production gives an extension: its name and the capabilities its
+ * manifest declares. Extensions have no SQL since ADR 0062 step 6b, so there are
+ * no allowed tables to derive: the set stays empty.
  */
 async function productionWiring(
   extDir: string,
   extName: string,
-  ext: any,
+  _ext: any,
 ): Promise<{
   extName: string;
   allowedTables: Set<string>;
   capabilities: readonly string[];
   manifest: Record<string, unknown> | null;
 }> {
-  const { buildAllowedTables, EXTENSION_TABLE_GRANTS } = (await registerP) as any;
-  const paths: string[] = typeof ext?.getMigrations === 'function' ? ext.getMigrations() : [];
-  let allowedTables = new Set<string>();
-  try {
-    allowedTables = await buildAllowedTables(paths, extName);
-    // The second step, and it is not optional: `buildAllowedTables` only returns
-    // tables it finds in the extension's OWN migrations, so a grant for a table
-    // the extension does not itself declare — which is most of them, since these
-    // are features that started in the engine — never comes out of it. `load.ts`
-    // adds the grant list separately right after the call. Reproducing only the
-    // first half made four extensions fail here on tables they are allowed to
-    // read in production.
-    for (const t of (EXTENSION_TABLE_GRANTS?.[extName] ?? []) as string[]) allowedTables.add(t);
-  } catch {
-    // buildAllowedTables reads the engine's own schema to decide what an
-    // extension may NOT create. Without a database it cannot, and refusing to
-    // run the whole suite over that would be worse than running it with the
-    // prefix rules alone — which are the ones that matter here.
-  }
+  const allowedTables = new Set<string>();
   let capabilities: readonly string[] = [];
   let manifest: Record<string, unknown> | null = null;
   try {
@@ -247,6 +218,10 @@ const _bunDrivers = new Set<any>();
 async function engineDb(src: string): Promise<any> {
   const { Kysely } = (await import(Bun.resolveSync('kysely', src))) as any;
   const { BunSqlDialect } = (await import(join(src, 'db', 'bun-sql-dialect.js'))) as any;
+  // Sequenced as the engine's own `createDb` is: a worker extension joins a
+  // request's transaction only on a sequenced one (ADR 0062 step 6), and this
+  // pool becomes the engine's global one (`swapDbForTests`) in `engineUsers`.
+  const { sequenceTransactions } = (await import(join(src, 'db', 'trx-sequencer.js'))) as any;
   const dialect = new BunSqlDialect({ connectionString: DB_URL });
   const createDriver = dialect.createDriver.bind(dialect);
   dialect.createDriver = () => {
@@ -254,7 +229,7 @@ async function engineDb(src: string): Promise<any> {
     _bunDrivers.add(driver);
     return driver;
   };
-  return new Kysely({ dialect });
+  return sequenceTransactions(new Kysely({ dialect }));
 }
 
 /**
@@ -493,8 +468,7 @@ async function makeCtx(
   const capabilities = wiring?.capabilities ?? [];
 
   // As the engine hands them over (ADR 0062 d4): an extension has no SQL, so
-  // `ctx.db`, `ctx.adminDb`, `ctx.reqDb(c)` and the `withTenantIsolation`
-  // callback's handle refuse on first use, exactly as `retiredDb` does there.
+  // `ctx.db`, `ctx.adminDb` and `ctx.reqDb(c)` refuse on first use, exactly as `retiredDb` does there.
   const retired = (member: string): any =>
     new Proxy(
       {},
@@ -511,8 +485,7 @@ async function makeCtx(
   const { buildExtensionInternals } = (await internalsP) as any;
   const { DDLManager: engineDDL } = (await ddlP) as any;
   // The engine's bag behind the engine's gate, bound to this extension as the
-  // caller: what `provisionUser` records as the actor, and what decides whether
-  // `withTenantIsolation` may enter a tenant other than the running one.
+  // caller: what `provisionUser` records as the actor.
   const engineBag = gateInternals(extName, buildExtensionInternals(), capabilities);
   const engineMembers: Record<string, unknown> = {};
   for (const m of ENGINE_MEMBERS) {
@@ -521,13 +494,6 @@ async function makeCtx(
       return engineBag[m](...a);
     };
   }
-  // As `guardTenantTrx` hands it over: the callback's handle is retired.
-  engineMembers.withTenantIsolation = async (tenantId: string, fn: (trx: any) => unknown) => {
-    await engineUsers();
-    return engineBag.withTenantIsolation(tenantId, (trx: any) =>
-      fn(retired('the ctx.internals.withTenantIsolation handle')),
-    );
-  };
   const ddlManager = new Proxy(
     {},
     {
@@ -1155,13 +1121,9 @@ export async function onEngine(engineDir: string): Promise<{
   const { sql } = await import(join(ENGINE_SRC, '..', 'node_modules', 'kysely', 'dist', 'index.js'));
   const { Hono } = (await honoP) as any;
   const harness = await mod('testing/app-harness.js');
-  const { finalizeExtensionLoad } = await mod('lib/extensions/register.js');
-  // Since ADR 0062 d1 the engine, not the manifest, decides where an extension
-  // runs, and an unsigned worker never starts. This loads unsigned source in
-  // process, so it takes the test-only override, as the engine's own harness does.
-  const { _setInlineForTests } = await mod('lib/extensions/load-phases.js');
-  const { buildExtensionInternals } = await mod('lib/extensions/internals.js');
-  const { ManifestSchema } = await mod('lib/extensions/manifest-schema.js');
+  // Every extension runs as a worker (ADR 0062 step 6): a signed copy of this
+  // directory, its committed bundle, started over the process transport.
+  const { workerFixtures } = await mod('testing/worker-fixture.js');
   const { invalidateActivationCache } = await mod('lib/extensions/activation.js');
   const { getAuth } = await mod('lib/auth.js');
   const { sessionPrefetch } = await mod('middleware/session-prefetch.js');
@@ -1178,26 +1140,8 @@ export async function onEngine(engineDir: string): Promise<{
   app.use('/ext/*', tenantMiddleware);
   app.use('/ext/*', tenantMembershipMiddleware(getAuth(), createRequestScopedDb(db)));
   app.use('/ext/*', extensionAuthGate(getAuth(), db));
-  const parsed = ManifestSchema.parse(manifest);
-  await sql`DELETE FROM zv_extension_registry WHERE name = ${name}`.execute(db);
-  await sql`INSERT INTO zv_extension_registry (name, display_name, tenant_id, is_installed, is_enabled, manifest)
-            VALUES (${name}, ${name}, NULL, true, true, ${toJsonb(parsed)})`.execute(db);
-  const ctx = { db, auth: getAuth(), internals: buildExtensionInternals() };
-  const loader = {
-    loaded: new Map(),
-    modules: new Map(),
-    lastLoadError: new Map(),
-    extDirs: new Map(),
-    forgetExtensionMessages: () => {},
-    ctx,
-  };
-  const ext = (await import(join(engineDir, 'index.js'))).default;
-  const wasInline = _setInlineForTests(true);
-  try {
-    await finalizeExtensionLoad(loader, ext, name, extDir, app, ctx, parsed);
-  } finally {
-    _setInlineForTests(wasInline);
-  }
+  const fx = workerFixtures(db, app);
+  await fx.loadDir(extDir);
   invalidateActivationCache();
   return {
     app,
@@ -1206,6 +1150,7 @@ export async function onEngine(engineDir: string): Promise<{
     sql,
     harness,
     done: async () => {
+      await fx.stop();
       await sql`DELETE FROM zv_extension_registry WHERE name = ${name}`.execute(db);
       // dropTestCollection leaves the relation rows; a later apply of the same
       // collections would then build foreign keys onto columns not there yet.

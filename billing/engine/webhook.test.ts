@@ -80,24 +80,20 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     return probe();
   }
 
+  let fx: Any;
   beforeAll(async () => {
     const mod = (p: string) => import(join(ENGINE, p));
     ({ sql } = await import(join(ENGINE, '../node_modules/kysely/dist/index.js')));
     const { Hono } = await import(join(ENGINE, '../node_modules/hono/dist/index.js'));
     h = await mod('testing/app-harness.js');
     jobs = await mod('lib/extensions/jobs.js');
-    const { finalizeExtensionLoad } = await mod('lib/extensions/register.js');
-    // In process, unsigned: the test-only inline override, as the harness's onEngine takes it.
-    const { _setInlineForTests } = await mod('lib/extensions/load-phases.js');
-    const { buildExtensionInternals } = await mod('lib/extensions/internals.js');
-    const { ManifestSchema } = await mod('lib/extensions/manifest-schema.js');
+    const { workerFixtures } = await mod('testing/worker-fixture.js');
     const { invalidateActivationCache } = await mod('lib/extensions/activation.js');
     const { applyDeclaredCollections, readDeclaredCollections } = await mod('lib/extensions/declared-collections.js');
     const { getAuth } = await mod('lib/auth.js');
     const { sessionPrefetch } = await mod('middleware/session-prefetch.js');
     const { tenantMiddleware } = await mod('middleware/tenant.js');
     const { extensionAuthGate } = await mod('middleware/extension-auth-gate.js');
-    const { toJsonb } = await mod('lib/jsonb.js');
     const { maybeEncrypt } = await mod('lib/data/field-crypto.js');
 
     ({ db } = await h.getTestApp());
@@ -121,24 +117,14 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     app.use('/ext/*', tenantMiddleware);
     app.use('/ext/*', extensionAuthGate(getAuth(), db));
 
-    const parsed = ManifestSchema.parse(manifest);
-    await sql`DELETE FROM zv_extension_registry WHERE name = ${NAME}`.execute(db);
-    await sql`INSERT INTO zv_extension_registry (name, display_name, tenant_id, is_installed, is_enabled, manifest)
-              VALUES (${NAME}, ${NAME}, NULL, true, true, ${toJsonb(parsed)})`.execute(db);
-    const ctx = { db, internals: buildExtensionInternals() };
-    const loader = { loaded: new Map(), modules: new Map(), lastLoadError: new Map(), extDirs: new Map(), forgetExtensionMessages: () => {}, ctx };
-    const ext = (await import(join(import.meta.dir, 'index.js'))).default;
-    const wasInline = _setInlineForTests(true);
-    try {
-      await finalizeExtensionLoad(loader, ext, NAME, EXT_DIR, app, ctx, parsed);
-    } finally {
-      _setInlineForTests(wasInline);
-    }
+    fx = workerFixtures(db, app);
+    await fx.loadDir(EXT_DIR);
     invalidateActivationCache();
   }, 120_000);
 
   afterAll(async () => {
     if (!db) return;
+    await fx?.stop();
     await jobs.unregisterJobs(NAME);
     await sql`DELETE FROM zv_extension_registry WHERE name = ${NAME}`.execute(db);
     await sql`DELETE FROM pgboss.job WHERE name = ${jobs.jobQueueName(NAME, 'applyEvent')}`.execute(db).catch(() => {});

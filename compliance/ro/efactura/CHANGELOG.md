@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.5 (2026-12-21)
+
+- Tests only: the test loads a signed copy of the extension as a worker (`workerFixtures.loadDir`), as engine ADR 0062 step 6c deletes in-process loading and `_setInlineForTests`. No runtime change.
+
 ## 4.0.4 (2026-12-20)
 
 - Tests only: the test calls `finalizeExtensionLoad` without the retired extension-roles set, as engine ADR 0062 step 6b drops that parameter. No runtime change.
