@@ -7,7 +7,9 @@
 
 version: 2
 updates:
-  - package-ecosystem: npm
+  # `bun`, not `npm`: the npm_and_yarn updater cannot update bun.lock and
+  # aborted every run with "Bun is misconfigured in this repository".
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
