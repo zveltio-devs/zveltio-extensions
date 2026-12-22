@@ -88,6 +88,19 @@ describe('value validation', () => {
     }
   });
 
+  test('a theme colour or corner by name is drawn as the theme variable', () => {
+    expect(
+      styleVars({
+        style: { backgroundColor: 'primary', textColor: 'primary-content', borderRadius: 'box' },
+        style_desktop: { backgroundColor: 'base-200', borderRadius: 4 },
+      }),
+    ).toBe(
+      '--zv-br:var(--radius-box);--zv-bg:var(--color-primary);--zv-fg:var(--color-primary-content);' +
+        '--zv-br-lg:4px;--zv-bg-lg:var(--color-base-200)',
+    );
+    expect(styleVars({ style: { borderRadius: 'card' } })).toBeUndefined();
+  });
+
   test('a colour field cannot smuggle a declaration', () => {
     // The field is free text in the editor and the result lands in a style
     // attribute on a public page.

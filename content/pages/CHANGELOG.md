@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.14.0 (2026-12-22)
+
+- A block's colours can be the theme's (ADR 0077 slice f). `backgroundColor` and `textColor` in `style`, `style_tablet` and `style_desktop` take a theme colour by name (`primary`, `base-200`, any of `THEME_COLORS`), drawn as the theme has it, in light and in dark. A CSS colour of the author's own still works; the notations are the same as before
+- `borderRadius` also takes one of the theme's corners by name: `selector`, `field` or `box`. `publish` refuses any other text there (`invalid_style`)
+- The page draws colours and corners with `cssColor` and `cssRadius` of `@zveltio/sdk/theme`, as the editor's canvas does; the extension's own copy of the colour check is gone. A pixel corner is now held to 0 to 1000 on the page, as it was on the canvas
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.13.0 (2026-12-14)
 
 - feat!: the text field `pages.layout` is gone, not deprecated: nothing read it, and `pages.layout_id` (2.11.0) names a page's layout. `publish` no longer copies it into the publication, `restoreRevision` no longer puts it back, and `seed` no longer writes it. An instance that already has the column refuses this update until its database is reset: an extension cannot drop a field yet
