@@ -7,7 +7,9 @@
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pages",
-  "permissions": [],
+  "permissions": [
+    "data:write"
+  ],
   "routes": [
     {
       "method": "GET",
