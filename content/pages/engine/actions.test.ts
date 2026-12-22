@@ -37,6 +37,13 @@ const page = {
   blocks: [{ id: 'b1', type: 'richtext', content: { html: '<p>hi</p><script>alert(1)</script>' } }],
 };
 
+it('the manifest declares the capability the actions write with', async () => {
+  // Without it the engine refuses every `host.collections` write of an action;
+  // the fake host below has no such gate, so nothing else here would notice.
+  const manifest = await Bun.file(new URL('../manifest.json', import.meta.url)).json();
+  expect(manifest.permissions).toContain('data:write');
+});
+
 describe('publish', () => {
   it('writes a sanitized snapshot and a revision, and updates the snapshot on a second publish', async () => {
     const { host, db } = fakeHost({ pages: [page, { id: 'p0', slug: 'company' }] });
