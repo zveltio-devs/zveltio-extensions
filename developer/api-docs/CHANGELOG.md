@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-23)
+
+- Fixed: `publish` and `unpublish` failed with a 500 on a running engine. They write `apidoc_changelogs` through `host.collections`, which needs the `data:write` capability, and the manifest did not declare it. It does now, so installing or updating asks the administrator to approve it. The unit tests did not catch it: their host does not check capabilities
+
 ## 3.0.0 (unreleased)
 
 - feat!: the public Swagger UI page at `/ext/developer/api-docs/` is gone (ADR 0062 amendment 2026-11-28, ADR 0042): it was extension code in a browser
