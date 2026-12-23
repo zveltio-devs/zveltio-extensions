@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.14.1 (2026-12-23)
+
+- The calendar view and the page renderer no longer use the template forms svelte 5.62 deprecates: `{@const}` becomes `{const x = $derived(...)}` and `class:` folds into the `class` attribute. Nothing changes on screen. Paired with the engine's svelte 5.62 bump (zveltio#2162), whose Studio and client hold synced copies of these files
+- requires engine 3.0.0-beta.111 (unchanged)
+
 ## 2.14.0 (2026-12-22)
 
 - A block's colours can be the theme's (ADR 0077 slice f). `backgroundColor` and `textColor` in `style`, `style_tablet` and `style_desktop` take a theme colour by name (`primary`, `base-200`, any of `THEME_COLORS`), drawn as the theme has it, in light and in dark. A CSS colour of the author's own still works; the notations are the same as before
