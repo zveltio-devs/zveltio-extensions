@@ -143,6 +143,12 @@ jobs:
         # before an administrator updates. A bump without one shows nothing.
         run: bun scripts/check-changelogs.ts
 
+      - name: An action that writes declares data:write
+        # host.collections writes need the capability; without it every write
+        # answers 500 on a running engine, and the unit tests' fake host never
+        # notices (six extensions shipped that way, found 2026-12-22).
+        run: bun scripts/check-action-write-capability.ts
+
       - name: An extension whose archive changes gets a new version
         # The registry refuses other contents under a stored version (409
         # VERSION_EXISTS), and the archive carries tests and docs too: a test

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2 (2026-12-23)
+
+- Fixed: `chat` failed with a 500 on a running engine. It writes `ai_messages` through `host.collections`, which needs the `data:write` capability, and the manifest did not declare it. It does now, so installing or updating asks the administrator to approve it. The unit tests did not catch it: their host does not check capabilities
+- Rebuilt with the current `@zveltio/sdk`; no other runtime change
+
 ## 2.1.1 (2026-11-30)
 
 - Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.

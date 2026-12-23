@@ -1968,6 +1968,9 @@ var init_dist = __esm(() => {
 // /zveltio-extension/node_modules/domutils/dist/querying.js
 var init_querying = () => {};
 
+// /zveltio-extension/node_modules/domutils/dist/traversal.js
+var init_traversal = () => {};
+
 // /zveltio-extension/node_modules/domutils/dist/legacy.js
 var init_legacy = () => {};
 
@@ -1988,9 +1991,6 @@ var init_helpers = __esm(() => {
     DocumentPosition[DocumentPosition["CONTAINED_BY"] = 16] = "CONTAINED_BY";
   })(DocumentPosition || (DocumentPosition = {}));
 });
-
-// /zveltio-extension/node_modules/domutils/dist/traversal.js
-var init_traversal = () => {};
 
 // /zveltio-extension/node_modules/domutils/dist/index.js
 var init_dist2 = __esm(() => {
@@ -2047,7 +2047,7 @@ var init_is_plain_object = __esm(() => {
    */
 });
 
-// /zveltio-extension/node_modules/parse-srcset/src/parse-srcset.js
+// /zveltio-extension/node_modules/sanitize-html/lib/parse-srcset.js
 var require_parse_srcset = __commonJS(function(exports, module) {
   (function(root, factory) {
     if (typeof define === "function" && define.amd) {
@@ -2071,7 +2071,7 @@ var require_parse_srcset = __commonJS(function(exports, module) {
           return chars;
         }
       }
-      var inputLength = input.length, regexLeadingSpaces = /^[ \t\n\r\u000c]+/, regexLeadingCommasOrSpaces = /^[, \t\n\r\u000c]+/, regexLeadingNotSpaces = /^[^ \t\n\r\u000c]+/, regexTrailingCommas = /[,]+$/, regexNonNegativeInteger = /^\d+$/, regexFloatingPoint = /^-?(?:[0-9]+|[0-9]*\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/, url, descriptors, currentDescriptor, state, c, pos = 0, candidates = [];
+      var inputLength = input.length, regexLeadingSpaces = /^[ \t\n\r\u000c]+/, regexLeadingCommasOrSpaces = /^[, \t\n\r\u000c]+/, regexLeadingNotSpaces = /^[^ \t\n\r\u000c]+/, regexNonNegativeInteger = /^\d+$/, regexFloatingPoint = /^-?(?:[0-9]+|[0-9]*\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/, url, descriptors, currentDescriptor, state, c, pos = 0, candidates = [];
       while (true) {
         collectCharacters(regexLeadingCommasOrSpaces);
         if (pos >= inputLength) {
@@ -2080,7 +2080,11 @@ var require_parse_srcset = __commonJS(function(exports, module) {
         url = collectCharacters(regexLeadingNotSpaces);
         descriptors = [];
         if (url.slice(-1) === ",") {
-          url = url.replace(regexTrailingCommas, "");
+          var end = url.length;
+          while (end > 0 && url.charAt(end - 1) === ",") {
+            end--;
+          }
+          url = url.slice(0, end);
           parseDescriptors();
         } else {
           tokenize();
@@ -2284,7 +2288,7 @@ var require_css_syntax_error = __commonJS(function(exports, module) {
             let subLineStart = Math.max(0, this.column - padding);
             let subLineEnd = Math.max(this.column + padding, endColumn + padding);
             let subLine = line.slice(subLineStart, subLineEnd);
-            let spacing = aside(gutter.replace(/\d/g, " ")) + line.slice(0, Math.min(this.column - 1, padding - 1)).replace(/[^\t]/g, " ");
+            let spacing = aside(gutter.replace(/\d/g, " ")) + line.slice(subLineStart, this.column - 1).replace(/[^\t]/g, " ");
             return mark(">") + aside(gutter) + highlight(subLine) + `
  ` + spacing + mark("^");
           }
@@ -5188,14 +5192,19 @@ var require_parser = __commonJS(function(exports, module) {
         } else if (token[1].toLowerCase() === "important") {
           let cache = tokens.slice(0);
           let str = "";
+          let bang = false;
           for (let j = i;j > 0; j--) {
             let type = cache[j][0];
-            if (str.trim().startsWith("!") && type !== "space") {
+            if (bang && type !== "space") {
               break;
             }
-            str = cache.pop()[1] + str;
+            let value = cache.pop()[1];
+            str = value + str;
+            let trimmed = value.trim();
+            if (trimmed.length > 0)
+              bang = trimmed[0] === "!";
           }
-          if (str.trim().startsWith("!")) {
+          if (bang) {
             node.important = true;
             node.raws.important = str;
             tokens = cache;
@@ -6257,7 +6266,7 @@ var require_processor = __commonJS(function(exports, module) {
 
   class Processor {
     constructor(plugins = []) {
-      this.version = "8.5.33";
+      this.version = "8.5.34";
       this.plugins = this.normalize(plugins);
     }
     normalize(plugins) {
@@ -6716,18 +6725,24 @@ var require_launder = __commonJS(function(exports, module) {
   var dayjs = require_dayjs_min();
   function cleanHref(href) {
     href = href.replace(/[\x00-\x20]+/g, "");
-    while (true) {
-      const firstIndex = href.indexOf("<!--");
-      if (firstIndex === -1) {
-        break;
-      }
-      const lastIndex = href.indexOf("-->", firstIndex + 4);
-      if (lastIndex === -1) {
-        break;
-      }
-      href = href.substring(0, firstIndex) + href.substring(lastIndex + 3);
+    if (!href.includes("<!--")) {
+      return href;
     }
-    return href;
+    const out = [];
+    let i = 0;
+    while (i < href.length) {
+      out.push(href[i++]);
+      const n = out.length;
+      if (n >= 4 && out[n - 4] === "<" && out[n - 3] === "!" && out[n - 2] === "-" && out[n - 1] === "-") {
+        const end = href.indexOf("-->", i);
+        if (end === -1) {
+          return out.join("") + href.substring(i);
+        }
+        out.length = n - 4;
+        i = end + 3;
+      }
+    }
+    return out.join("");
   }
   function naughtyHref(href, options) {
     options = options || {};
@@ -6847,7 +6862,7 @@ var require_launder = __commonJS(function(exports, module) {
       }
       return s;
       function fixUrl(href) {
-        if (href.match(/^(((https?|ftp):\/\/)|((mailto|tel|sms):)|#|([^/.]+)?\/|[^/.]+$)/)) {
+        if (href.match(/^(((https?|ftp):\/\/)|((mailto|tel|sms):)|#|([^/.]+)?\/|[^/.]+$)/i)) {
           return href;
         } else if (href.match(/^[^/.]+\.[^/.]+/)) {
           const protocol = httpsFix ? "https://" : "http://";
@@ -7165,12 +7180,14 @@ var require_sanitize_html = __commonJS(function(exports, module) {
   module.exports = sanitizeHtml;
   var VALID_HTML_ATTRIBUTE_NAME = /^[^\0\t\n\f\r /<=>]+$/;
   var MAX_IFRAME_FALLBACK_DEPTH = 8;
+  var MAX_PARSER_DEPTH = 1000;
   function sanitizeHtml(html, options, _fallback) {
     if (html == null) {
       return "";
     }
     const baseDepth = _fallback && _fallback.depth || 0;
     const iframeFallbackDepth = _fallback && _fallback.iframeFallbackDepth || 0;
+    const inheritedForeignContent = !!(_fallback && _fallback.foreignContent);
     if (typeof html === "number") {
       html = html.toString();
     }
@@ -7199,6 +7216,9 @@ var require_sanitize_html = __commonJS(function(exports, module) {
     }
     options = Object.assign({}, sanitizeHtml.defaults, options);
     options.parser = Object.assign({}, htmlParserDefaults, options.parser);
+    if (options.escapeHtml !== undefined && typeof options.escapeHtml !== "function") {
+      throw new TypeError("escapeHtml must be a function");
+    }
     if (typeof html === "string" && !options.parser.xmlMode) {
       html = html.replaceAll("<![CDATA[", "<!&#91;CDATA[");
     }
@@ -7211,13 +7231,14 @@ var require_sanitize_html = __commonJS(function(exports, module) {
         logger.warn(`Your \`allowedTags\` option includes \`${tag}\`, which is inherently ` + "vulnerable to XSS attacks. Please remove it from `allowedTags`, or, " + "to disable this warning, add the `allowVulnerableTags` option and " + "ensure you are accounting for this risk.");
       }
     });
-    const nonTextTagsArray = options.nonTextTags || [
+    const nonTextTagsArray = (options.nonTextTags || [
       "script",
       "style",
       "textarea",
       "option",
       "xmp"
-    ];
+    ]).map((tag) => tag.toLowerCase());
+    const schemeCheckedAttributes = (options.allowedSchemesAppliedToAttributes || []).map((attribute) => attribute.toLowerCase());
     let allowedAttributesMap;
     let allowedAttributesGlobMap;
     if (options.allowedAttributes) {
@@ -7290,10 +7311,21 @@ var require_sanitize_html = __commonJS(function(exports, module) {
     let skipTextDepth;
     let rawTextEnd;
     let skipRawText;
+    let rawTextFrame;
     let addedText = false;
+    let parserDepth = 0;
+    let parserStopped = false;
     initializeState();
-    const parser = new Parser({
+    const handlers = {
       onopentag: function(name, attribs) {
+        if (parserStopped) {
+          return;
+        }
+        if (++parserDepth > MAX_PARSER_DEPTH) {
+          parserStopped = true;
+          parser.pause();
+          return;
+        }
         if (options.onOpenTag) {
           options.onOpenTag(name, attribs);
         }
@@ -7306,6 +7338,9 @@ var require_sanitize_html = __commonJS(function(exports, module) {
         }
         if (skipText) {
           skipTextDepth++;
+          if (rawTextEnd === null && name.toLowerCase() === "noscript") {
+            rawTextEnd = findRawTextEnd("noscript", parser.endIndex + 1);
+          }
           return;
         }
         const frame = new Frame(name, attribs);
@@ -7332,17 +7367,21 @@ var require_sanitize_html = __commonJS(function(exports, module) {
             transformMap[depth] = transformedTag.tagName;
           }
         }
+        const lowerName = (name || "").toLowerCase();
         if (!tagAllowed(name) || animatesUrlAttribute(name, attribs) || options.disallowedTagsMode === "recursiveEscape" && !isEmptyObject(skipMap) || options.nestingLimit != null && depth >= options.nestingLimit) {
           skip = true;
           skipMap[depth] = true;
           if (options.disallowedTagsMode === "discard" || options.disallowedTagsMode === "completelyDiscard") {
-            if (nonTextTagsArray.indexOf(name) !== -1) {
+            if (nonTextTagsArray.indexOf(lowerName) !== -1) {
               skipText = true;
               skipTextDepth = 1;
               if (frame.tag.toLowerCase() === "noscript") {
                 rawTextEnd = findRawTextEnd("noscript", parser.endIndex + 1);
               }
             }
+          } else if (options.disallowedTagsMode === "recursiveEscape" && rawTextEnd === null && frame.tag.toLowerCase() === "noscript") {
+            rawTextEnd = findRawTextEnd("noscript", parser.endIndex + 1);
+            rawTextFrame = frame;
           }
         }
         depth++;
@@ -7363,7 +7402,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
           result = "";
         }
         result += "<" + name;
-        if (name === "script") {
+        if (lowerName === "script") {
           if (options.allowedScriptHostnames || options.allowedScriptDomains) {
             frame.innerText = "";
           }
@@ -7387,10 +7426,12 @@ var require_sanitize_html = __commonJS(function(exports, module) {
             let passedAllowedAttributesMapCheck = false;
             if (!allowedAttributesMap || has(allowedAttributesMap, name) && allowedAttributesMap[name].indexOf(a) !== -1 || allowedAttributesMap["*"] && allowedAttributesMap["*"].indexOf(a) !== -1 || has(allowedAttributesGlobMap, name) && allowedAttributesGlobMap[name].test(a) || allowedAttributesGlobMap["*"] && allowedAttributesGlobMap["*"].test(a)) {
               passedAllowedAttributesMapCheck = true;
-            } else if (allowedAttributesMap && allowedAttributesMap[name]) {
-              for (const o of allowedAttributesMap[name]) {
-                if (isPlainObject(o) && o.name && o.name === a) {
-                  passedAllowedAttributesMapCheck = true;
+            } else if (allowedAttributesMap) {
+              const valueRules = [].concat(has(allowedAttributesMap, name) && allowedAttributesMap[name] || [], allowedAttributesMap["*"] || []).filter((o) => isPlainObject(o) && o.name && o.name === a);
+              if (valueRules.length) {
+                passedAllowedAttributesMapCheck = true;
+                let allowedValue = "";
+                for (const o of valueRules) {
                   let newValue = "";
                   if (o.multiple === true) {
                     const splitStrArray = value.split(" ");
@@ -7406,22 +7447,27 @@ var require_sanitize_html = __commonJS(function(exports, module) {
                   } else if (o.values.indexOf(value) >= 0) {
                     newValue = value;
                   }
-                  value = newValue;
+                  if (newValue !== "") {
+                    allowedValue = newValue;
+                    break;
+                  }
                 }
+                value = allowedValue;
               }
             }
             if (passedAllowedAttributesMapCheck) {
-              if (options.allowedSchemesAppliedToAttributes.indexOf(a) !== -1) {
+              const lowerA = a.toLowerCase();
+              if (schemeCheckedAttributes.indexOf(lowerA) !== -1) {
                 if (naughtyHref(name, value)) {
                   delete frame.attribs[a];
                   return;
                 }
               }
-              if (name === "meta" && a.toLowerCase() === "content" && isRefresh(attribs) && naughtyRefresh(value)) {
+              if (lowerName === "meta" && lowerA === "content" && isRefresh(attribs) && naughtyRefresh(value)) {
                 delete frame.attribs[a];
                 return;
               }
-              if (name === "script" && a === "src") {
+              if (lowerName === "script" && lowerA === "src") {
                 let allowed = true;
                 try {
                   const parsed = parseUrl(value);
@@ -7442,7 +7488,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
                   return;
                 }
               }
-              if (name === "iframe" && a === "src") {
+              if (lowerName === "iframe" && lowerA === "src") {
                 let allowed = true;
                 try {
                   const parsed = parseUrl(value);
@@ -7465,7 +7511,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
                   return;
                 }
               }
-              if (a === "srcset" || a === "imagesrcset") {
+              if (lowerA === "srcset" || lowerA === "imagesrcset") {
                 try {
                   let parsed = parseSrcset(value);
                   parsed.forEach(function(value) {
@@ -7490,7 +7536,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
                   return;
                 }
               }
-              if (a === "class") {
+              if (lowerA === "class") {
                 const allowedSpecificClasses = allowedClassesMap[name];
                 const allowedWildcardClasses = allowedClassesMap["*"];
                 const allowedSpecificClassesGlob = allowedClassesGlobMap[name];
@@ -7513,7 +7559,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
                   return;
                 }
               }
-              if (a === "style") {
+              if (lowerA === "style") {
                 if (options.parseStyleAttributes) {
                   try {
                     const abstractSyntaxTree = postcssParse(name + " {" + value + "}", { map: false });
@@ -7581,7 +7627,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
         } else if (tag && tagAllowed(tag) && (options.disallowedTagsMode === "discard" || options.disallowedTagsMode === "completelyDiscard") && tag === "script") {
           result += text;
         } else if (tag && tagAllowed(tag) && (options.disallowedTagsMode === "discard" || options.disallowedTagsMode === "completelyDiscard") && tag === "style") {
-          result += stack.some((frame) => [frame.tag, frame.name].some((name) => name === "svg" || name === "math")) ? text.replace(/</g, "\\3c ") : text;
+          result += inForeignContent() ? text.replace(/</g, "\\3c ") : text;
         } else if (tag && tagAllowed(tag) && (options.disallowedTagsMode === "discard" || options.disallowedTagsMode === "completelyDiscard") && (tag === "textarea" || tag === "xmp")) {
           if (tag === "xmp") {
             result += text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -7591,7 +7637,8 @@ var require_sanitize_html = __commonJS(function(exports, module) {
         } else if (tag === "iframe" && !tagAllowed(tag) && options.disallowedTagsMode === "discard" && iframeFallbackDepth < MAX_IFRAME_FALLBACK_DEPTH) {
           result += sanitizeHtml(text, options, {
             depth,
-            iframeFallbackDepth: iframeFallbackDepth + 1
+            iframeFallbackDepth: iframeFallbackDepth + 1,
+            foreignContent: inForeignContent()
           });
         } else if (!addedText) {
           const escaped = escapeHtml(text, false);
@@ -7607,10 +7654,19 @@ var require_sanitize_html = __commonJS(function(exports, module) {
         }
       },
       onclosetag: function(name, isImplied) {
+        if (parserStopped) {
+          return;
+        }
+        parserDepth--;
         if (options.onCloseTag) {
           options.onCloseTag(name, isImplied);
         }
         updateRawTextRegion();
+        if (rawTextFrame && !skipRawText && stack[stack.length - 1] === rawTextFrame && rawTextFrame.tag === name) {
+          const escaped = escapeHtml(html.substring(parser.startIndex, rawTextEnd), false);
+          result += options.textFilter ? options.textFilter(escaped, name) : escaped;
+          skipRawText = true;
+        }
         if (skipRawText) {
           const lastFrame = stack[stack.length - 1];
           if (!lastFrame || lastFrame.tag !== name) {
@@ -7635,8 +7691,15 @@ var require_sanitize_html = __commonJS(function(exports, module) {
           stack.push(frame);
           return;
         }
+        if (frame === rawTextFrame) {
+          rawTextFrame = null;
+        }
         skipText = options.enforceHtmlBoundary ? name === "html" : false;
         depth--;
+        if (transformMap[depth]) {
+          name = transformMap[depth];
+          delete transformMap[depth];
+        }
         const skip = skipMap[depth];
         if (skip) {
           delete skipMap[depth];
@@ -7646,10 +7709,6 @@ var require_sanitize_html = __commonJS(function(exports, module) {
           }
           tempResult = result;
           result = "";
-        }
-        if (transformMap[depth]) {
-          name = transformMap[depth];
-          delete transformMap[depth];
         }
         if (options.exclusiveFilter) {
           const filterResult = options.exclusiveFilter(frame);
@@ -7681,10 +7740,19 @@ var require_sanitize_html = __commonJS(function(exports, module) {
         }
         addedText = false;
       }
-    }, options.parser);
+    };
+    const parser = new Parser(handlers, options.parser);
     parser.write(html);
-    parser.end();
-    if (options.disallowedTagsMode === "escape" || options.disallowedTagsMode === "recursiveEscape") {
+    const stopped = parserStopped;
+    if (stopped) {
+      parserStopped = false;
+      while (stack.length) {
+        handlers.onclosetag(stack[stack.length - 1].tag, true);
+      }
+    } else {
+      parser.end();
+    }
+    if (!stopped && (options.disallowedTagsMode === "escape" || options.disallowedTagsMode === "recursiveEscape")) {
       const lastParsedIndex = parser.endIndex;
       if (lastParsedIndex != null && lastParsedIndex >= 0 && lastParsedIndex < html.length) {
         const unparsed = html.substring(lastParsedIndex);
@@ -7704,11 +7772,16 @@ var require_sanitize_html = __commonJS(function(exports, module) {
       skipTextDepth = 0;
       rawTextEnd = null;
       skipRawText = false;
+      rawTextFrame = null;
+    }
+    function inForeignContent() {
+      return inheritedForeignContent || stack.some((frame) => [frame.tag, frame.name].some((name) => /^(svg|math)$/i.test(name)));
     }
     function updateRawTextRegion() {
       if (rawTextEnd !== null && parser.startIndex >= rawTextEnd) {
         rawTextEnd = null;
         skipRawText = false;
+        rawTextFrame = null;
       }
     }
     function findRawTextEnd(tagName, from) {
@@ -7720,6 +7793,13 @@ var require_sanitize_html = __commonJS(function(exports, module) {
     function escapeHtml(s, quote) {
       if (typeof s !== "string") {
         s = s + "";
+      }
+      if (options.escapeHtml) {
+        const escaped = options.escapeHtml(s, !!quote);
+        if (typeof escaped !== "string") {
+          throw new TypeError("escapeHtml must return a string");
+        }
+        return escaped;
       }
       if (options.parser.decodeEntities) {
         s = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -7815,7 +7895,6 @@ var require_sanitize_html = __commonJS(function(exports, module) {
       if (!nameParts(name).some((part) => svgAnimationTags.includes(part))) {
         return false;
       }
-      const schemeCheckedAttributes = options.allowedSchemesAppliedToAttributes || [];
       return Object.keys(attribs || {}).some(function(attributeName) {
         if (!nameParts(attributeName).includes("attributename")) {
           return false;
@@ -7832,12 +7911,13 @@ var require_sanitize_html = __commonJS(function(exports, module) {
       if (value.startsWith("relative:")) {
         throw new Error("relative: exploit attempt");
       }
-      let base = "relative://relative-site";
+      let path = "";
       for (let i = 0;i < 100; i++) {
-        base += `/${i}`;
+        path += `/${i}`;
       }
-      const parsed = new URL(value, base);
-      const isRelativeUrl = parsed && parsed.hostname === "relative-site" && parsed.protocol === "relative:";
+      const parsed = new URL(value, `https://relative-site.invalid${path}`);
+      const parsedHttp = new URL(value, `http://relative-site.invalid${path}`);
+      const isRelativeUrl = parsed.origin === "https://relative-site.invalid" && parsedHttp.origin === "http://relative-site.invalid";
       return {
         isRelativeUrl,
         url: parsed

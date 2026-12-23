@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.2 (2026-12-23)
+
+- Fixed: `sync`, `send`, `fetchAttachment`, `newDraft`, `reply` and `setFlags` failed with a 500 on a running engine. They write through `host.collections`, which needs the `data:write` capability, and the manifest did not declare it. It does now, so installing or updating asks the administrator to approve it. The unit tests did not catch it: their host does not check capabilities
+- Rebuilt with the current `@zveltio/sdk` and the dependency versions the lockfile now pins (the bundled `sanitize-html` and `domutils` code moved); no change of its own
+
 ## 2.3.1 (2026-11-30)
 
 - Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.

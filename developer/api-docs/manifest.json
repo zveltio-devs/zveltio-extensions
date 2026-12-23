@@ -3,12 +3,13 @@
   "displayName": "API Documentation",
   "category": "developer",
   "description": "OpenAPI and Postman documents of the data API: each caller gets the collections they may read",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.135",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-api-docs",
   "permissions": [
-    "files"
+    "files",
+    "data:write"
   ],
   "i18nPrefixes": [
     "developer.api-docs"
