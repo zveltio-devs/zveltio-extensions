@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0 (2026-12-24)
+
+- fix: a new subscriber and a plan change pick the plan from the list instead of asking for its id
+- requires engine 3.0.0-beta.133
+
 ## 2.3.0 (2026-11-12)
 
 - feat: the Studio page is a `zveltio.view/2` view (ADR 0042): it names its collections and actions instead of URLs, and Studio draws it from the specification

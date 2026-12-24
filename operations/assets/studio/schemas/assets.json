@@ -120,7 +120,13 @@
         "accumulated_dep_account_id",
         "asset_account_id",
         "disposal_loss_account_id"
-      ]
+      ],
+      "pick": {
+        "depreciation_account_id": "accounts",
+        "accumulated_dep_account_id": "accounts",
+        "asset_account_id": "accounts",
+        "disposal_loss_account_id": "accounts"
+      }
     }
   ]
 }

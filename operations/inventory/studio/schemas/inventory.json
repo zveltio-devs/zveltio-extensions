@@ -164,7 +164,12 @@
             "unit_cost",
             "reference",
             "note"
-          ]
+          ],
+          "pick": {
+            "product_id": "products",
+            "warehouse_id": "warehouses",
+            "destination_warehouse_id": "warehouses"
+          }
         }
       ]
     },

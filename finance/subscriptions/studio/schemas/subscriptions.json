@@ -61,7 +61,10 @@
           "prompt": [
             "plan_id",
             "reason"
-          ]
+          ],
+          "pick": {
+            "plan_id": "subscription_plans"
+          }
         },
         {
           "action": "recordUsage",
@@ -123,7 +126,10 @@
             "email",
             "plan_id",
             "start_date"
-          ]
+          ],
+          "pick": {
+            "plan_id": "subscription_plans"
+          }
         }
       ]
     },

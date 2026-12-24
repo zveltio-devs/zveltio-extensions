@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.2 (2026-12-24)
+
+- fix: a new request picks its workflow from the list instead of asking for its id
+
 ## 2.2.1 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

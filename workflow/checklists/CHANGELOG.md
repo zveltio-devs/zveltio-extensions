@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0 (2026-12-24)
+
+- fix: attaching a checklist picks the template from the list instead of asking for its id
+- requires engine 3.0.0-beta.133
+
 ## 2.1.2 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

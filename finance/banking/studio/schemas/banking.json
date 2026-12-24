@@ -151,6 +151,9 @@
               "prompt": [
                 "linked_id"
               ],
+              "pick": {
+                "linked_id": "invoices"
+              },
               "when": [
                 {
                   "field": "type",

@@ -89,7 +89,11 @@
         "salary",
         "currency",
         "address"
-      ]
+      ],
+      "pick": {
+        "department_id": "departments",
+        "position_id": "job_positions"
+      }
     }
   ]
 }

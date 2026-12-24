@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 (2026-12-24)
+
+- fix: starting or stopping a timer and logging time pick the employee and the project from the list instead of asking for their ids
+- fix: the button that logs time says "Log time"; it said "New project"
+- fix: the duration column says minutes, which is what it holds; it said hours
+- requires engine 3.0.0-beta.133
+
 ## 2.3.1 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

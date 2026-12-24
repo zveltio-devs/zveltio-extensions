@@ -109,7 +109,10 @@
             "template_id",
             "collection",
             "record_id"
-          ]
+          ],
+          "pick": {
+            "template_id": "checklist_templates"
+          }
         }
       ]
     },
