@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-24)
+
+- fix: the details of a run name their fields in the user's language; they drew the raw field names
+
 ## 3.0.0 (2026-12-07)
 
 - feat!: no engine code. The introspect routes (`/ext/developer/byod/preview`, `/import`, `/profiles/:id/run`, `/stats`) and the BYOD Import page are gone with the engine's unmanaged collections (ADR 0054 slice 4): `zveltio adopt` copies a database into managed collections, and the engine's migration 140 adopts the collections 2.x imported. Needs an engine with migration 140 to drop `ctx.internals.introspectSchema`; 2.x on that engine answers 500 on every route, so upgrade both together

@@ -89,6 +89,7 @@
       "rowActions": [
         {
           "action": "deleteChecklist",
+          "label": "common.delete",
           "tone": "danger",
           "input": {
             "id": {

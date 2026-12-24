@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.3 (2026-12-24)
+
+- fix: the inbox, the conversation and the draft form name their fields in the user's language; the sender, date, attachment type and size, the identity and the send status drew the raw field names
+
 ## 2.3.2 (2026-12-23)
 
 - Fixed: `sync`, `send`, `fetchAttachment`, `newDraft`, `reply` and `setFlags` failed with a 500 on a running engine. They write through `host.collections`, which needs the `data:write` capability, and the manifest did not declare it. It does now, so installing or updating asks the administrator to approve it. The unit tests did not catch it: their host does not check capabilities

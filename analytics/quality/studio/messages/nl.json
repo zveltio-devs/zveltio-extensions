@@ -1,4 +1,5 @@
 {
+  "analytics.quality.col.issuesFound": "Gevonden problemen",
   "analytics.quality.btn.dismiss": "Dismiss",
   "analytics.quality.btn.dismissAll": "Dismiss all",
   "analytics.quality.btn.runScan": "Run scan",

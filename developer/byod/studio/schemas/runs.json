@@ -26,11 +26,11 @@
       "collection": "byod_runs",
       "record": { "$selected": "runs" },
       "fields": [
-        "step",
-        "source",
-        "status",
-        "started_at",
-        "finished_at",
+        { "field": "step", "label": "developer.byod.col.step" },
+        { "field": "source", "label": "developer.byod.col.source" },
+        { "field": "status", "label": "common.col.status" },
+        { "field": "started_at", "label": "developer.byod.col.started" },
+        { "field": "finished_at", "label": "developer.byod.col.finished" },
         { "field": "error", "label": "developer.byod.col.error" },
         { "field": "report", "label": "developer.byod.col.report" }
       ]

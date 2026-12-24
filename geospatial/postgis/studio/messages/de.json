@@ -1,12 +1,11 @@
 {
   "geospatial.postgis.col.entityId": "Entität",
   "geospatial.postgis.col.entityType": "Entitätstyp",
+  "geospatial.postgis.col.location": "Standort",
   "geospatial.postgis.col.recordedAt": "Erfasst am",
   "geospatial.postgis.col.source": "Quelle",
   "geospatial.postgis.empty": "Noch keine Daten.",
   "geospatial.postgis.subtitle": "Standortverlauf und Umkreissuche",
   "geospatial.postgis.tab.history": "Standortverlauf",
-  "geospatial.postgis.title": "Geodaten",
-  "geospatial.postgis.ui.latitude": "Breitengrad",
-  "geospatial.postgis.ui.longitude": "Längengrad"
+  "geospatial.postgis.title": "Geodaten"
 }

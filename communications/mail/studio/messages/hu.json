@@ -3,6 +3,8 @@
   "communications.mail.col.default": "Default",
   "communications.mail.col.host": "Host",
   "communications.mail.col.lastSync": "Utolsó szinkronizálás",
+  "communications.mail.col.sendError": "Küldési hiba",
+  "communications.mail.col.size": "Méret",
   "communications.mail.col.syncStatus": "Szinkronizálás állapota",
   "communications.mail.confirm.deleteFolder": "Törlöd ezt a mappát és üzeneteit a levelezőszerveren?",
   "communications.mail.confirmDeleteMessage": "Törli ezt az üzenetet?",

@@ -140,15 +140,26 @@
       "search": true,
       "selectable": true,
       "fields": [
-        "from_name",
-        "subject",
-        "received_at",
+        {
+          "field": "from_name",
+          "label": "common.col.from"
+        },
+        {
+          "field": "subject",
+          "label": "common.col.subject"
+        },
+        {
+          "field": "received_at",
+          "label": "common.col.date"
+        },
         {
           "field": "has_attachments",
+          "label": "communications.mail.ui.attachments",
           "display": "flag"
         },
         {
           "field": "is_starred",
+          "label": "communications.mail.ui.star",
           "display": "flag"
         }
       ],
@@ -355,8 +366,14 @@
               "field": "filename",
               "label": "common.col.file"
             },
-            "mime_type",
-            "size"
+            {
+              "field": "mime_type",
+              "label": "common.col.type"
+            },
+            {
+              "field": "size",
+              "label": "communications.mail.col.size"
+            }
           ],
           "rowActions": [
             {

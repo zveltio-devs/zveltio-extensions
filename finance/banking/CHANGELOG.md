@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 (2026-12-24)
+
+- fix: the account list of the Transactions tab names its columns in the user's language; it drew the raw field names (`bank name`)
+
 ## 2.2.0 (2026-11-12)
 
 - feat: the Studio page is a `zveltio.view/2` view (ADR 0042): it names its collections and actions instead of URLs, and Studio draws it from the specification

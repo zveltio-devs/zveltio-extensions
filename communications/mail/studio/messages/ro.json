@@ -3,6 +3,8 @@
   "communications.mail.col.default": "Default",
   "communications.mail.col.host": "Host",
   "communications.mail.col.lastSync": "Ultima sincronizare",
+  "communications.mail.col.sendError": "Eroare la trimitere",
+  "communications.mail.col.size": "Dimensiune",
   "communications.mail.col.syncStatus": "Stare sincronizare",
   "communications.mail.confirm.deleteFolder": "Ștergi acest dosar și mesajele lui de pe serverul de e-mail?",
   "communications.mail.confirmDeleteMessage": "Ștergi acest mesaj?",

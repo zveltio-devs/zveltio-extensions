@@ -14,7 +14,7 @@
     },
     {
       "field": "location",
-      "label": "geospatial.postgis.ui.latitude"
+      "label": "geospatial.postgis.col.location"
     },
     {
       "field": "source",
