@@ -172,6 +172,10 @@
           "source_ip": {
             "type": "string",
             "maxLength": 512
+          },
+          "delivery_key": {
+            "type": "string",
+            "maxLength": 128
           }
         }
       },

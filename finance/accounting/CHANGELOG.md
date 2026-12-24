@@ -2,7 +2,7 @@
 
 ## 2.3.1 (2026-12-24)
 
-- fix: a recurring entry whose line names its cost centre by code answered 500 on a running engine: the manifest did not list `cost_centers` in the `reads` of `createRecurring`
+- chore: `createRecurring` lists `cost_centers` in its `reads`: the helper it shares with `createEntry` can look one up. A recurring line carries no cost centre, so nothing changes for the caller
 
 ## 2.3.0 (2026-12-24)
 

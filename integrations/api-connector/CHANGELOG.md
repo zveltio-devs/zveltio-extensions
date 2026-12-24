@@ -2,7 +2,7 @@
 
 ## 2.3.3 (2026-12-24)
 
-- Fixed: a signed webhook delivery was accepted and then lost on a running engine. The `receive` job looks for an earlier copy of the delivery, and the manifest did not list `connector_webhook_events` in its `reads`, so the job failed. The unit tests did not catch it: their host does not read the manifest
+- Fixed: every signed webhook delivery answered 500 on a running engine and was lost. The route hands the `receive` job a `delivery_key` its input schema did not list, and the job looks for an earlier copy of the delivery in `connector_webhook_events`, which its `reads` did not list. The unit tests did not catch either: their host does not read the manifest
 
 ## 2.3.2 (2026-12-23)
 

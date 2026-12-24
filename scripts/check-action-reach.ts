@@ -15,6 +15,12 @@
  * `list`) or `writes` (`insert`, `update`, `delete`), or the list has `"*"`.
  * `host.actions.run` is held to `calls` in the same way.
  *
+ * The input is held to its schema too. An `enqueue` or `host.actions.run` whose
+ * input is written out as an object names no key the receiving job or action
+ * does not take, and leaves out none it requires: the API connector handed its
+ * `receive` job a `delivery_key` the schema did not list, so every signed
+ * webhook answered 500.
+ *
  * A name that comes from data cannot be read from the source; the last line
  * says how many such calls there are.
  *
@@ -31,6 +37,7 @@ interface Entry {
   reads?: string[];
   writes?: string[];
   calls?: string[];
+  input?: { properties?: Record<string, unknown>; required?: string[]; additionalProperties?: unknown };
 }
 type Kind = 'reads' | 'writes' | 'calls';
 type Names = ReadonlySet<string>;
@@ -205,6 +212,50 @@ for (const { kind, name, entries, index, runner } of sources) {
     }
   }
 }
+/** What is wrong with `input`, an object written out in the source, for `entry`'s schema. */
+function mismatch(input: ts.Expression | undefined, entry: Entry): string | null {
+  if (!input || !ts.isObjectLiteralExpression(input)) return null;
+  const type = checker.getTypeAtLocation(input);
+  const keys = type.getProperties().map((p) => p.name);
+  const takes = entry.input?.properties ?? {};
+  const unknown = entry.input?.additionalProperties === false ? keys.filter((k) => !(k in takes)) : [];
+  const missing = (entry.input?.required ?? []).filter((k) => !keys.includes(k));
+  if (unknown.length) return `passes ${unknown.join(', ')}, which its input does not take`;
+  // A spread of a loosely typed object may carry the missing key.
+  const open = input.properties.some(ts.isSpreadAssignment);
+  return missing.length && !open ? `leaves out ${missing.join(', ')}, which its input requires` : null;
+}
+
+const roots = manifests.map((m) => ({ ...m, root: `${resolve(m.dir)}/` }));
+let handed = 0;
+for (const file of program.getSourceFiles()) {
+  const own = file.isDeclarationFile ? undefined : roots.find((r) => file.fileName.startsWith(r.root));
+  if (!own) continue;
+  const visit = (node: ts.Node): void => {
+    node.forEachChild(visit);
+    if (!ts.isCallExpression(node)) return;
+    const callee = ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : node.expression.getText();
+    const ran = callee === 'run' && /(^|\.)actions[!?]?$/.test((node.expression as ts.PropertyAccessExpression).expression?.getText() ?? '');
+    if (callee !== 'enqueue' && !ran) return;
+    const [first, second, third] = node.arguments;
+    const [name] = first ? namesOf(ran ? (second as ts.Expression) : first, new Map()) : [];
+    const [target] = ran && first ? namesOf(first, new Map()) : [];
+    const entry = ran
+      ? manifests.find((m) => m.manifest.name === target)?.manifest.actions?.find((a) => a.name === name)
+      : own.manifest.jobs?.find((j) => j.name === name);
+    if (!name) return;
+    const at = `${file.fileName.slice(process.cwd().length + 1)}:${file.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
+    if (!entry) {
+      errors.push(`${at} runs "${ran ? `${target}.${name}` : name}", which no manifest declares`);
+      return;
+    }
+    handed++;
+    const wrong = mismatch(ran ? third : second, entry);
+    if (wrong) errors.push(`${at} runs "${name}" and ${wrong} — the engine refuses it`);
+  };
+  visit(file);
+}
+
 for (const e of errors) console.error(`✗ ${e}`);
 if (errors.length) process.exit(1);
-console.log(`✓ ${checked} actions and jobs list every collection they reach (${unread} calls name one that comes from data)`);
+console.log(`✓ ${checked} actions and jobs list every collection they reach (${unread} calls name one that comes from data); ${handed} calls hand a job or an action what it takes`);
