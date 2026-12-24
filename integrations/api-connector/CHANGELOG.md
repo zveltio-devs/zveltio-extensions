@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.3 (2026-12-24)
+
+- Fixed: a signed webhook delivery was accepted and then lost on a running engine. The `receive` job looks for an earlier copy of the delivery, and the manifest did not list `connector_webhook_events` in its `reads`, so the job failed. The unit tests did not catch it: their host does not read the manifest
+
 ## 2.3.2 (2026-12-23)
 
 - Fixed: `execute` failed with a 500 on a running engine. It writes `connector_calls` through `host.collections`, which needs the `data:write` capability, and the manifest did not declare it. It does now, so installing or updating asks the administrator to approve it. The unit tests did not catch it: their host does not check capabilities

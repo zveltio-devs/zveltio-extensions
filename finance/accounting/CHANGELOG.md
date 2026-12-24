@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 (2026-12-24)
+
+- fix: a recurring entry whose line names its cost centre by code answered 500 on a running engine: the manifest did not list `cost_centers` in the `reads` of `createRecurring`
+
 ## 2.3.0 (2026-12-24)
 
 - feat: a journal entry with its lines is written in Studio (New entry), and a draft's date, description and reference are edited there; the entries tab shows the lines of the chosen entry
