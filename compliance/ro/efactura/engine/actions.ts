@@ -1,6 +1,6 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
 import { FILES, INVOICES, MESSAGES, SETTINGS, authorizeUrl, fromBase64 } from './anaf.js';
-import { type InvoiceData, generateUBLXML } from './ubl-generator.js';
+import { addressProblems, type InvoiceData, generateUBLXML } from './ubl-generator.js';
 
 // The engine runs every action as the caller, through the data API, in the
 // request's transaction. What goes to ANAF is a job (`jobs.ts`): an action
@@ -86,7 +86,11 @@ const generateXml: ExtensionAction = async (input, host) => {
   if (!EDITABLE.includes(inv.status)) {
     throw new ActionRefusal(409, 'already_submitted', 'This invoice went to ANAF; its XML is the one filed.');
   }
-  const xml = generateUBLXML(toInvoiceData(inv));
+  const data = toInvoiceData(inv);
+  // ANAF refuses these after the upload; said here, while the invoice is still easy to correct.
+  const problems = addressProblems(data);
+  if (problems.length) throw new ActionRefusal(422, 'address_incomplete', `ANAF would refuse this invoice: ${problems.join('; ')}.`);
+  const xml = generateUBLXML(data);
   const file = await fileOf(host, id);
   // A new XML makes the PDF rendered from the old one wrong.
   if (file) await host.collections.update(FILES, file.id, { xml, pdf: null });

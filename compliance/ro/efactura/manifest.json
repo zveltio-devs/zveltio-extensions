@@ -85,7 +85,12 @@
           "invoice_date",
           "seller_name",
           "seller_cui",
+          "seller_address",
+          "seller_city",
+          "seller_county",
           "buyer_name",
+          "buyer_address",
+          "buyer_city",
           "lines"
         ],
         "additionalProperties": false,
@@ -119,7 +124,18 @@
           },
           "seller_address": {
             "type": "string",
+            "minLength": 1,
             "maxLength": 500
+          },
+          "seller_city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "seller_county": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
           },
           "seller_iban": {
             "type": "string",
@@ -136,7 +152,21 @@
           },
           "buyer_address": {
             "type": "string",
+            "minLength": 1,
             "maxLength": 500
+          },
+          "buyer_city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "buyer_county": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "buyer_country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
           },
           "lines": {
             "type": "array",
@@ -804,8 +834,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "907b15998f1e629be8774c9f3444fa7a06af63fbb1115a1b9a7461079bc5df28",
-    "sourceSha256": "5e0d0c77c603159f2abfd1bbcbd2878a8f443d3e47ca67407f7020d2e25e7649",
+    "engineSha256": "25181e6892c510d7092d814395183659e836bbc6cf8a08184424d9659befd75e",
+    "sourceSha256": "9bde3bdb748e305d79770f445b1f83ba0127c7949d1e1ec607048b6b8d4ed519",
     "schemaSha256": "f520983414adaec844057a34190b69320b7a9da234a509e24037242213df8b66",
     "jobsSha256": "28e4bc4dd91a11d21702cf30820cbc4676b8595853e4f0f41156c386e9561565"
   }
