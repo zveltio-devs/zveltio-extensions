@@ -1,8 +1,12 @@
 # Changelog
 
-## 3.0.3 (2026-12-24)
+## 3.0.4 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated
+
+## 3.0.3 (2026-12-24)
+
+- Tests only: the import test seeds a fetch's `columns` and `rows` as JSON (`::text::jsonb`), not as text. The engine no longer parses text stored in a `json` field. No runtime change.
 
 ## 3.0.2 (2026-11-30)
 

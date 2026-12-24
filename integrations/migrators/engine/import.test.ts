@@ -36,7 +36,7 @@ d('migrators importFetch — all or nothing, as the caller', () => {
       { source_field: 'Notes', column: 'notes', type: 'text' },
     ];
     const r = await e.sql`INSERT INTO zvd_migrator_fetches (connection_id, source, object, row_limit, status, columns, rows, total_rows)
-      VALUES (${conn}, 'notion', 'db1', 10, ${status}, ${JSON.stringify(columns)}::jsonb, ${JSON.stringify(rows)}::jsonb, ${rows.length})
+      VALUES (${conn}, 'notion', 'db1', 10, ${status}, ${JSON.stringify(columns)}::text::jsonb, ${JSON.stringify(rows)}::text::jsonb, ${rows.length})
       RETURNING id`.execute(e.db);
     return r.rows[0].id;
   }
