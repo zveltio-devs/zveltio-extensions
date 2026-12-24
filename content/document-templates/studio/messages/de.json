@@ -1,5 +1,4 @@
 {
-  "content.document-templates.bodyHint": "Body — use {{var}} for substitution",
   "content.document-templates.bodyHintRich": "Body — use {var} for substitution",
   "content.document-templates.btn.new": "Neue Vorlage",
   "content.document-templates.col.description": "Beschreibung",
@@ -10,7 +9,7 @@
   "content.document-templates.modal.new": "Neue Vorlage",
   "content.document-templates.placeholder.template": "Vorlage",
   "content.document-templates.subtitle": "Wiederverwendbare Vorlagen mit Variablenersetzung",
-  "content.document-templates.title": "{{title}}",
+  "content.document-templates.title": "Dokumentvorlagen",
   "content.document-templates.ui.format": "Format",
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",

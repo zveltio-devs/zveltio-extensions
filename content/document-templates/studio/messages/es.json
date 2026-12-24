@@ -1,5 +1,4 @@
 {
-  "content.document-templates.bodyHint": "Body — use {{var}} for substitution",
   "content.document-templates.bodyHintRich": "Body — use {var} for substitution",
   "content.document-templates.btn.new": "Nueva plantilla",
   "content.document-templates.col.description": "Descripción",
@@ -10,7 +9,7 @@
   "content.document-templates.modal.new": "Nueva plantilla",
   "content.document-templates.placeholder.template": "plantilla",
   "content.document-templates.subtitle": "Plantillas reutilizables con sustitución de variables",
-  "content.document-templates.title": "{{title}}",
+  "content.document-templates.title": "Plantillas de documentos",
   "content.document-templates.ui.format": "Formato",
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",
