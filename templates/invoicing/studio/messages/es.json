@@ -1,0 +1,7 @@
+{
+  "templates.invoicing.tab.inv_customers": "Clientes",
+  "templates.invoicing.tab.inv_invoices": "Facturas",
+  "templates.invoicing.tab.inv_line_items": "Líneas de factura",
+  "templates.invoicing.tab.inv_payments": "Pagos",
+  "templates.invoicing.title": "Inicio de facturación"
+}

@@ -1,27 +1,162 @@
 {
   "name": "inv_customers",
   "displayName": "Customers",
+  "translations": {
+    "ro": {
+      "displayName": "Clienți"
+    },
+    "de": {
+      "displayName": "Kunden"
+    },
+    "fr": {
+      "displayName": "Clients"
+    },
+    "es": {
+      "displayName": "Clientes"
+    },
+    "it": {
+      "displayName": "Clienti"
+    },
+    "hu": {
+      "displayName": "Ügyfelek"
+    },
+    "nl": {
+      "displayName": "Klanten"
+    },
+    "pl": {
+      "displayName": "Klienci"
+    }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
     },
     {
       "name": "email",
-      "type": "email"
+      "type": "email",
+      "label": "Email",
+      "translations": {
+        "ro": {
+          "label": "E-mail"
+        },
+        "de": {
+          "label": "E-Mail"
+        },
+        "fr": {
+          "label": "E-mail"
+        },
+        "es": {
+          "label": "Correo electrónico"
+        },
+        "it": {
+          "label": "Email"
+        },
+        "hu": {
+          "label": "E-mail"
+        },
+        "nl": {
+          "label": "E-mail"
+        },
+        "pl": {
+          "label": "E-mail"
+        }
+      }
     },
     {
       "name": "tax_id",
-      "type": "text"
+      "type": "text",
+      "label": "Tax ID",
+      "translations": {
+        "ro": {
+          "label": "Cod fiscal"
+        },
+        "de": {
+          "label": "Steuernummer"
+        },
+        "fr": {
+          "label": "Numéro fiscal"
+        },
+        "es": {
+          "label": "NIF"
+        },
+        "it": {
+          "label": "Codice fiscale"
+        },
+        "hu": {
+          "label": "Adószám"
+        },
+        "nl": {
+          "label": "Btw-nummer"
+        },
+        "pl": {
+          "label": "NIP"
+        }
+      }
     },
     {
       "name": "billing_address",
-      "type": "text"
+      "type": "text",
+      "label": "Billing address",
+      "translations": {
+        "ro": {
+          "label": "Adresă de facturare"
+        },
+        "de": {
+          "label": "Rechnungsadresse"
+        },
+        "fr": {
+          "label": "Adresse de facturation"
+        },
+        "es": {
+          "label": "Dirección de facturación"
+        },
+        "it": {
+          "label": "Indirizzo di fatturazione"
+        },
+        "hu": {
+          "label": "Számlázási cím"
+        },
+        "nl": {
+          "label": "Factuuradres"
+        },
+        "pl": {
+          "label": "Adres rozliczeniowy"
+        }
+      }
     },
     {
       "name": "currency",
       "type": "enum",
+      "label": "Currency",
       "options": {
         "values": [
           "EUR",
@@ -29,6 +164,32 @@
           "GBP",
           "RON"
         ]
+      },
+      "translations": {
+        "ro": {
+          "label": "Monedă"
+        },
+        "de": {
+          "label": "Währung"
+        },
+        "fr": {
+          "label": "Devise"
+        },
+        "es": {
+          "label": "Moneda"
+        },
+        "it": {
+          "label": "Valuta"
+        },
+        "hu": {
+          "label": "Pénznem"
+        },
+        "nl": {
+          "label": "Valuta"
+        },
+        "pl": {
+          "label": "Waluta"
+        }
       }
     }
   ]
