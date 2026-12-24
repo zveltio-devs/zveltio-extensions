@@ -216,6 +216,42 @@
       "edit": true,
       "delete": true,
       "create": true
+    },
+    {
+      "type": "list",
+      "collection": "ansvsa_unit_types",
+      "title": "templates.ansvsa.tab.ansvsa_unit_types",
+      "fields": [
+        {
+          "field": "code",
+          "label": "common.col.code",
+          "display": "mono"
+        },
+        {
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "annex9_ref",
+          "label": "templates.ansvsa.col.annex9"
+        },
+        {
+          "field": "is_active",
+          "label": "common.col.active"
+        }
+      ],
+      "sort": "code",
+      "search": true,
+      "actions": [
+        {
+          "action": "seed",
+          "label": "templates.ansvsa.btn.seed",
+          "confirm": "templates.ansvsa.confirm.seed"
+        }
+      ],
+      "edit": true,
+      "delete": true,
+      "create": true
     }
   ]
 }

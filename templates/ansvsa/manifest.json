@@ -3,8 +3,8 @@
   "displayName": "ANSVSA Official Control",
   "category": "templates",
   "description": "Starter app for the Romanian veterinary and food safety authority (ANSVSA): operators, units, requests, risk-based inspections, findings, samples, sanctions and alerts as 64 collections. Was the built-in ANSVSA template.",
-  "version": "1.0.0",
-  "zveltioMinVersion": "3.0.0-beta.112",
+  "version": "1.1.0",
+  "zveltioMinVersion": "3.0.0-beta.149",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-template-ansvsa",
   "i18nPrefixes": [
@@ -100,8 +100,59 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "55f87899ed5b2c04c428a70d264873a0ec584fc786a19e7b55a5fb21d80e2ab8",
-    "sourceSha256": "1bb45b3b66b0fe8985b48181e209dd169c7cd8840bb3e270db98e7d8051c75ad",
+    "engineSha256": "1c1f34a1c811b65d405a444c4a2dedcfc4a0569540325b4ccfe300607b180541",
+    "sourceSha256": "943e6322c5bb86ca9b4a72e3c71f933a1b27b1cc5d83a218d089c613f582d8ec",
     "schemaSha256": "a17c9504d939f0bec058fd2e7075f90b9885677cc22cf025b98e8b3f44b00cba"
-  }
+  },
+  "permissions": [
+    "data:write"
+  ],
+  "actions": [
+    {
+      "name": "seed",
+      "permission": {
+        "resource": "ansvsa_unit_types",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "reads": [
+        "ansvsa_counties",
+        "ansvsa_locality_types",
+        "ansvsa_legal_act_types",
+        "ansvsa_legal_acts",
+        "ansvsa_legal_entity_types",
+        "ansvsa_registered_unit_statuses",
+        "ansvsa_risk_classes",
+        "ansvsa_control_topics",
+        "ansvsa_approval_activities",
+        "ansvsa_request_templates",
+        "ansvsa_notifiable_diseases",
+        "ansvsa_scoring_configs",
+        "ansvsa_unit_types",
+        "ansvsa_checklist_sections",
+        "ansvsa_checklist_items"
+      ],
+      "writes": [
+        "ansvsa_counties",
+        "ansvsa_locality_types",
+        "ansvsa_legal_act_types",
+        "ansvsa_legal_acts",
+        "ansvsa_legal_entity_types",
+        "ansvsa_registered_unit_statuses",
+        "ansvsa_risk_classes",
+        "ansvsa_control_topics",
+        "ansvsa_approval_activities",
+        "ansvsa_request_templates",
+        "ansvsa_notifiable_diseases",
+        "ansvsa_scoring_configs",
+        "ansvsa_unit_types",
+        "ansvsa_checklist_sections",
+        "ansvsa_checklist_items"
+      ]
+    }
+  ]
 }
