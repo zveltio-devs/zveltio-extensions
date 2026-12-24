@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 3.1.0 (2026-12-24)
 
 - feat: the Drive and the client `FileUpload` send a file above 8 MB in parts (ADR 0083): a lost connection goes on from what the engine kept, and the size is bounded by `max_upload_size_mb`, not by the limit of one request

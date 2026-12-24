@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 2.1.1 (2026-12-24)
 
 - fix: the delete button of a checklist says Delete; it showed the action's name, `deleteChecklist`

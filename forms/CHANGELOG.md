@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 3.0.0 (2026-11-01)
 
 - feat!: forms absorb workflow/checklists. A response (`form_submissions`) is either one-shot (`submit`, as before: every required field at once, closed afterwards) or attached to a record (`attach` with `form_id`, `collection`, `record_id`) and filled field by field (`answer` with a map of field ids to values, `updateAnswer` for one answer's value, notes, assignee, due date and time spent); `submit` refuses a form that names a collection (`form_for_records`)

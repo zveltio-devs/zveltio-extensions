@@ -1,8 +1,8 @@
 {
+  "analytics.quality.btn.dismiss": "Ignoră",
+  "analytics.quality.btn.dismissAll": "Ignoră tot",
+  "analytics.quality.btn.runScan": "Rulează scanarea",
   "analytics.quality.col.issuesFound": "Probleme găsite",
-  "analytics.quality.btn.dismiss": "Dismiss",
-  "analytics.quality.btn.dismissAll": "Dismiss all",
-  "analytics.quality.btn.runScan": "Run scan",
   "analytics.quality.col.severity": "Severitate",
   "analytics.quality.empty": "Niciun date încă.",
   "analytics.quality.scan.anomalies": "Anomalies",

@@ -1,8 +1,8 @@
 {
+  "analytics.quality.btn.dismiss": "Odrzuć",
+  "analytics.quality.btn.dismissAll": "Odrzuć wszystkie",
+  "analytics.quality.btn.runScan": "Uruchom skanowanie",
   "analytics.quality.col.issuesFound": "Znalezione problemy",
-  "analytics.quality.btn.dismiss": "Dismiss",
-  "analytics.quality.btn.dismissAll": "Dismiss all",
-  "analytics.quality.btn.runScan": "Run scan",
   "analytics.quality.col.severity": "Ważność",
   "analytics.quality.empty": "Brak danych.",
   "analytics.quality.scan.anomalies": "Anomalies",

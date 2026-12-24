@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.3 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 2.1.2 (2026-12-23)
 
 - Fixed: `chat` failed with a 500 on a running engine. It writes `ai_messages` through `host.collections`, which needs the `data:write` capability, and the manifest did not declare it. It does now, so installing or updating asks the administrator to approve it. The unit tests did not catch it: their host does not check capabilities

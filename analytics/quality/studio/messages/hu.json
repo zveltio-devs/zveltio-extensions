@@ -1,8 +1,8 @@
 {
+  "analytics.quality.btn.dismiss": "Elvetés",
+  "analytics.quality.btn.dismissAll": "Összes elvetése",
+  "analytics.quality.btn.runScan": "Vizsgálat indítása",
   "analytics.quality.col.issuesFound": "Talált problémák",
-  "analytics.quality.btn.dismiss": "Dismiss",
-  "analytics.quality.btn.dismissAll": "Dismiss all",
-  "analytics.quality.btn.runScan": "Run scan",
   "analytics.quality.col.severity": "Súlyosság",
   "analytics.quality.empty": "Még nincsenek adatok.",
   "analytics.quality.scan.anomalies": "Anomalies",

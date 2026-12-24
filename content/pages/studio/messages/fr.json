@@ -19,7 +19,7 @@
   "content.pages.field.active": "Actif",
   "content.pages.field.allowedRoles": "Rôles autorisés",
   "content.pages.field.basePath": "Chemin de base",
-  "content.pages.field.blocks": "Blocks (JSON)",
+  "content.pages.field.blocks": "Blocs (JSON)",
   "content.pages.field.isPublic": "Site public (visiteurs anonymes)",
   "content.pages.field.logoUrl": "URL du logo",
   "content.pages.field.menuItems": "Éléments (JSON)",

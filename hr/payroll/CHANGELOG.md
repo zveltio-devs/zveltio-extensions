@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 2.0.0 (2026-10-30)
 
 - feat!: periods, payslips, adjustments, sick leave, meal vouchers, overtime, rates and exports are collections declared in `schema/collections/`, created and owned by the engine; no SQL migrations

@@ -3,7 +3,7 @@
   "integrations.migrators.action.fetch": "Obtener filas",
   "integrations.migrators.action.import": "Importar a colección",
   "integrations.migrators.col.error": "Error",
-  "integrations.migrators.col.object": "Object",
+  "integrations.migrators.col.object": "Objeto",
   "integrations.migrators.col.objectsAt": "Objetos comprobados",
   "integrations.migrators.col.objectsError": "Error de objetos",
   "integrations.migrators.col.rows": "Filas",

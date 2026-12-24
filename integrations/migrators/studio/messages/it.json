@@ -3,7 +3,7 @@
   "integrations.migrators.action.fetch": "Recupera righe",
   "integrations.migrators.action.import": "Importa nella raccolta",
   "integrations.migrators.col.error": "Errore",
-  "integrations.migrators.col.object": "Object",
+  "integrations.migrators.col.object": "Oggetto",
   "integrations.migrators.col.objectsAt": "Oggetti verificati",
   "integrations.migrators.col.objectsError": "Errore oggetti",
   "integrations.migrators.col.rows": "Righe",

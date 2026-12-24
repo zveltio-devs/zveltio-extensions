@@ -3,7 +3,7 @@
   "hr.payroll.btn.generate": "Generuj",
   "hr.payroll.btn.newPeriod": "Nowy okres",
   "hr.payroll.btn.pay": "Oznacz jako opłacone",
-  "hr.payroll.btn.revisal": "Revisal XML",
+  "hr.payroll.btn.revisal": "XML Revisal",
   "hr.payroll.col.gross": "Brutto",
   "hr.payroll.col.net": "Netto",
   "hr.payroll.empty": "Brak danych.",
@@ -20,7 +20,7 @@
   "hr.payroll.ui.new_payroll_period": "Nowy okres płacowy",
   "hr.payroll.ui.no_entries_click_generate": "Brak wpisów — kliknij Generuj.",
   "hr.payroll.ui.pay_date": "Pay date",
-  "payroll.form.month": "Month (1-12)",
-  "payroll.form.notes": "Notes",
-  "payroll.form.year": "Year"
+  "payroll.form.month": "Miesiąc (1-12)",
+  "payroll.form.notes": "Uwagi",
+  "payroll.form.year": "Rok"
 }

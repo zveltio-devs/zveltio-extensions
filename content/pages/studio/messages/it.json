@@ -19,7 +19,7 @@
   "content.pages.field.active": "Attivo",
   "content.pages.field.allowedRoles": "Ruoli consentiti",
   "content.pages.field.basePath": "Percorso base",
-  "content.pages.field.blocks": "Blocks (JSON)",
+  "content.pages.field.blocks": "Blocchi (JSON)",
   "content.pages.field.isPublic": "Sito pubblico (visitatori anonimi)",
   "content.pages.field.logoUrl": "URL del logo",
   "content.pages.field.menuItems": "Voci (JSON)",

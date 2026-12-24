@@ -5,7 +5,7 @@
   "ai.chat.deleteMessage": "Dit gesprek en de bijbehorende berichten worden definitief verwijderd.",
   "ai.chat.emptyChats": "Nog geen chats",
   "ai.chat.failed": "Het antwoord is mislukt.",
-  "ai.chat.messagePlaceholder": "Type a message… (Enter to send, Shift+Enter for newline)",
+  "ai.chat.messagePlaceholder": "Typ een bericht… (Enter om te verzenden, Shift+Enter voor een nieuwe regel)",
   "ai.chat.newChat": "Nieuwe chat",
   "ai.chat.startConversation": "Stuur een bericht om het gesprek te starten",
   "ai.provider.active": "Actief",

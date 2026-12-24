@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.4 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 2.3.3 (2026-12-24)
 
 - fix: the inbox, the conversation and the draft form name their fields in the user's language; the sender, date, attachment type and size, the identity and the send status drew the raw field names

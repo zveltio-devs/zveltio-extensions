@@ -3,7 +3,7 @@
   "integrations.migrators.action.fetch": "Pobierz wiersze",
   "integrations.migrators.action.import": "Importuj do kolekcji",
   "integrations.migrators.col.error": "Błąd",
-  "integrations.migrators.col.object": "Object",
+  "integrations.migrators.col.object": "Obiekt",
   "integrations.migrators.col.objectsAt": "Obiekty sprawdzone",
   "integrations.migrators.col.objectsError": "Błąd obiektów",
   "integrations.migrators.col.rows": "Wiersze",
