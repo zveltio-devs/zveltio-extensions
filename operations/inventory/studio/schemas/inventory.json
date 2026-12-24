@@ -1,5 +1,6 @@
 {
   "spec": "zveltio.view/2",
+  "id": "inventory",
   "title": "inventory.title",
   "type": "tabs",
   "items": [
@@ -36,7 +37,8 @@
       ],
       "sort": "name",
       "search": true,
-      "create": true
+      "create": true,
+      "edit": true
     },
     {
       "type": "list",
@@ -57,7 +59,8 @@
         }
       ],
       "sort": "name",
-      "create": true
+      "create": true,
+      "edit": true
     },
     {
       "type": "list",
@@ -83,7 +86,9 @@
         }
       ],
       "sort": "name",
-      "create": true
+      "create": true,
+      "edit": true,
+      "search": true
     },
     {
       "type": "list",
@@ -175,40 +180,215 @@
     },
     {
       "type": "list",
-      "collection": "purchase_orders",
-      "title": "inventory.tab.purchaseOrders",
+      "collection": "product_batches",
+      "title": "inventory.tab.batches",
       "fields": [
         {
-          "field": "number",
-          "label": "common.col.number",
+          "field": "product_id",
+          "label": "inventory.col.product"
+        },
+        {
+          "field": "warehouse_id",
+          "label": "inventory.col.warehouse"
+        },
+        {
+          "field": "batch_number",
+          "label": "inventory.col.batch",
           "display": "mono"
         },
         {
-          "field": "supplier_id",
-          "label": "inventory.col.supplier"
+          "field": "quantity",
+          "label": "inventory.col.quantity",
+          "display": "mono"
         },
         {
-          "field": "status",
-          "label": "common.col.status",
-          "display": "badge",
-          "tones": {
-            "draft": "muted",
-            "sent": "info",
-            "partial": "warning",
-            "received": "success",
-            "cancelled": "danger"
-          }
-        },
-        {
-          "field": "expected_date",
-          "label": "inventory.col.expected"
-        },
-        {
-          "field": "total",
-          "label": "common.col.total"
+          "field": "expiry_date",
+          "label": "inventory.col.expiry"
         }
       ],
-      "sort": "-created_at"
+      "filter": [
+        {
+          "field": "quantity",
+          "op": "gt",
+          "value": 0
+        }
+      ],
+      "sort": "expiry_date",
+      "search": true
+    },
+    {
+      "type": "split",
+      "title": "inventory.tab.purchaseOrders",
+      "panes": [
+        {
+          "id": "order",
+          "type": "list",
+          "collection": "purchase_orders",
+          "fields": [
+            {
+              "field": "number",
+              "label": "common.col.number",
+              "display": "mono"
+            },
+            {
+              "field": "supplier_id",
+              "label": "inventory.col.supplier"
+            },
+            {
+              "field": "status",
+              "label": "common.col.status",
+              "display": "badge",
+              "tones": {
+                "draft": "muted",
+                "sent": "info",
+                "partial": "warning",
+                "received": "success",
+                "cancelled": "danger"
+              }
+            },
+            {
+              "field": "expected_date",
+              "label": "inventory.col.expected"
+            },
+            {
+              "field": "total",
+              "label": "common.col.total"
+            }
+          ],
+          "sort": "-created_at",
+          "facets": [
+            "status"
+          ],
+          "search": true,
+          "edit": true,
+          "rowActions": [
+            {
+              "action": "sendPurchaseOrder",
+              "label": "inventory.btn.sendOrder",
+              "tone": "info",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "when": [
+                {
+                  "field": "status",
+                  "op": "eq",
+                  "value": "draft"
+                }
+              ]
+            },
+            {
+              "action": "receivePurchaseOrder",
+              "label": "inventory.btn.receiveAll",
+              "tone": "success",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "confirm": "inventory.confirm.receiveAll",
+              "when": [
+                {
+                  "field": "status",
+                  "op": "in",
+                  "value": [
+                    "draft",
+                    "sent",
+                    "partial"
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "cancelPurchaseOrder",
+              "label": "inventory.btn.cancelOrder",
+              "tone": "danger",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "confirm": "inventory.confirm.cancelOrder",
+              "when": [
+                {
+                  "field": "status",
+                  "op": "in",
+                  "value": [
+                    "draft",
+                    "sent",
+                    "partial"
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "navigate": "inventory.newOrder",
+              "label": "inventory.newOrder"
+            }
+          ]
+        },
+        {
+          "id": "orderLines",
+          "type": "list",
+          "collection": "purchase_order_lines",
+          "title": "inventory.orderLines",
+          "filter": [
+            {
+              "field": "po_id",
+              "op": "eq",
+              "value": {
+                "$selected": "order"
+              }
+            }
+          ],
+          "sort": "sort_order",
+          "fields": [
+            {
+              "field": "product_id",
+              "label": "inventory.col.product"
+            },
+            {
+              "field": "quantity_ordered",
+              "label": "inventory.col.ordered",
+              "display": "mono"
+            },
+            {
+              "field": "quantity_received",
+              "label": "inventory.col.received",
+              "display": "mono"
+            },
+            {
+              "field": "unit_cost",
+              "label": "inventory.col.unitCost"
+            },
+            {
+              "field": "total",
+              "label": "common.col.total"
+            }
+          ],
+          "rowActions": [
+            {
+              "action": "receiveLine",
+              "label": "inventory.btn.receive",
+              "tone": "success",
+              "input": {
+                "line_id": {
+                  "$record": "id"
+                }
+              },
+              "prompt": [
+                "quantity_received",
+                "batch_number",
+                "expiry_date"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "inventory.newOrder",
+  "title": "inventory.newOrder",
+  "type": "form",
+  "action": "createPurchaseOrder",
+  "pick": {
+    "supplier_id": "suppliers",
+    "warehouse_id": "warehouses"
+  },
+  "fields": [
+    {
+      "field": "supplier_id",
+      "label": "inventory.col.supplier"
+    },
+    {
+      "field": "warehouse_id",
+      "label": "inventory.col.warehouse"
+    },
+    {
+      "field": "expected_date",
+      "label": "inventory.col.expected"
+    },
+    {
+      "field": "currency",
+      "label": "common.col.currency"
+    },
+    {
+      "field": "notes",
+      "label": "common.col.notes"
+    },
+    {
+      "field": "lines",
+      "label": "inventory.orderLines"
+    }
+  ]
+}
