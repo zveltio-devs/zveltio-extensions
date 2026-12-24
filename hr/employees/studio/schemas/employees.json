@@ -1,99 +1,497 @@
 {
   "spec": "zveltio.view/2",
+  "id": "employees",
   "title": "hr.employees.title",
-  "type": "list",
-  "collection": "employees",
-  "fields": [
+  "type": "tabs",
+  "items": [
     {
-      "field": "employee_number",
-      "label": "hr.employees.col.number",
-      "display": "mono"
-    },
-    {
-      "field": "first_name",
-      "label": "hr.employees.col.name"
-    },
-    {
-      "field": "email",
-      "label": "hr.employees.col.email"
-    },
-    {
-      "field": "department_id",
-      "label": "hr.employees.col.department"
-    },
-    {
-      "field": "position_id",
-      "label": "hr.employees.col.position"
-    },
-    {
-      "field": "hire_date",
-      "label": "hr.employees.col.hireDate"
-    },
-    {
-      "field": "status",
-      "label": "hr.employees.col.status",
-      "display": "badge",
-      "tones": {
-        "active": "success",
-        "on_leave": "warning",
-        "terminated": "muted"
-      }
-    }
-  ],
-  "sort": "last_name",
-  "facets": [
-    "status"
-  ],
-  "search": true,
-  "rowActions": [
-    {
-      "action": "terminate",
-      "label": "hr.employees.btn.terminate",
-      "tone": "danger",
-      "input": {
-        "id": {
-          "$record": "id"
-        }
-      },
-      "prompt": [
-        "end_date"
-      ],
-      "when": [
+      "type": "list",
+      "collection": "employees",
+      "title": "hr.employees.tab.employees",
+      "fields": [
+        {
+          "field": "employee_number",
+          "label": "hr.employees.col.number",
+          "display": "mono"
+        },
+        {
+          "field": "first_name",
+          "label": "hr.employees.form.firstName"
+        },
+        {
+          "field": "last_name",
+          "label": "hr.employees.form.lastName"
+        },
+        {
+          "field": "email",
+          "label": "hr.employees.col.email"
+        },
+        {
+          "field": "department_id",
+          "label": "hr.employees.col.department"
+        },
+        {
+          "field": "position_id",
+          "label": "hr.employees.col.position"
+        },
+        {
+          "field": "hire_date",
+          "label": "hr.employees.col.hireDate"
+        },
         {
           "field": "status",
-          "op": "in",
-          "value": [
-            "active",
-            "inactive",
-            "on_leave"
+          "label": "hr.employees.col.status",
+          "display": "badge",
+          "tones": {
+            "active": "success",
+            "on_leave": "warning",
+            "terminated": "muted"
+          }
+        }
+      ],
+      "sort": "last_name",
+      "facets": [
+        "status"
+      ],
+      "search": true,
+      "rowActions": [
+        {
+          "action": "setSalary",
+          "label": "hr.employees.btn.setSalary",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "effective_date",
+            "salary",
+            "salary_type",
+            "currency",
+            "reason"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "active",
+                "inactive",
+                "on_leave"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "addEmergencyContact",
+          "label": "hr.employees.btn.addContact",
+          "input": {
+            "employee_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "name",
+            "relationship",
+            "phone",
+            "email",
+            "is_primary"
+          ]
+        },
+        {
+          "action": "terminate",
+          "label": "hr.employees.btn.terminate",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "end_date"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "active",
+                "inactive",
+                "on_leave"
+              ]
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "action": "hire",
+          "tone": "info",
+          "label": "hr.employees.new",
+          "prompt": [
+            "first_name",
+            "last_name",
+            "email",
+            "work_email",
+            "phone",
+            "hire_date",
+            "department_id",
+            "position_id",
+            "employment_type",
+            "salary",
+            "currency",
+            "address"
+          ],
+          "pick": {
+            "department_id": "departments",
+            "position_id": "job_positions"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "employment_contracts",
+      "title": "hr.employees.tab.contracts",
+      "fields": [
+        {
+          "field": "contract_number",
+          "label": "common.col.number",
+          "display": "mono"
+        },
+        {
+          "field": "employee_id",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "contract_type",
+          "label": "common.col.type"
+        },
+        {
+          "field": "start_date",
+          "label": "common.col.start"
+        },
+        {
+          "field": "end_date",
+          "label": "common.col.end"
+        },
+        {
+          "field": "salary",
+          "label": "hr.employees.form.salary"
+        },
+        {
+          "field": "currency",
+          "label": "common.col.currency"
+        },
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "draft": "muted",
+            "active": "success",
+            "suspended": "warning",
+            "ended": "muted"
+          }
+        }
+      ],
+      "sort": "-start_date",
+      "facets": [
+        "status"
+      ],
+      "search": true,
+      "rowActions": [
+        {
+          "action": "amendContract",
+          "label": "hr.employees.btn.amend",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "amendment_number",
+            "effective_date",
+            "salary",
+            "currency",
+            "weekly_hours",
+            "position_id",
+            "department_id",
+            "end_date",
+            "reason"
+          ],
+          "pick": {
+            "position_id": "job_positions",
+            "department_id": "departments"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "neq",
+              "value": "ended"
+            }
+          ]
+        },
+        {
+          "action": "suspendContract",
+          "label": "hr.employees.btn.suspend",
+          "tone": "warning",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "start_date",
+            "end_date",
+            "reason_code",
+            "notes"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "active"
+            }
+          ]
+        },
+        {
+          "action": "resumeContract",
+          "label": "hr.employees.btn.resume",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "end_date"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "suspended"
+            }
+          ]
+        },
+        {
+          "action": "endContract",
+          "label": "hr.employees.btn.end",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "ended_at",
+            "end_reason_code",
+            "notes"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "neq",
+              "value": "ended"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "navigate": "employees.contract",
+          "label": "hr.employees.contract.new"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "performance_reviews",
+      "title": "hr.employees.tab.reviews",
+      "fields": [
+        {
+          "field": "employee_id",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "cycle_id",
+          "label": "hr.employees.col.cycle"
+        },
+        {
+          "field": "overall_rating",
+          "label": "hr.employees.col.rating"
+        },
+        {
+          "field": "submitted_at",
+          "label": "hr.employees.col.submittedAt"
+        },
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "submitted": "info",
+            "acknowledged": "success"
+          }
+        }
+      ],
+      "facets": [
+        "status"
+      ],
+      "create": true,
+      "rowActions": [
+        {
+          "action": "submitReview",
+          "label": "common.submit",
+          "tone": "info",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "overall_rating",
+            "goals_rating",
+            "competency_rating",
+            "strengths",
+            "improvements",
+            "comments"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "pending"
+            }
+          ]
+        },
+        {
+          "action": "acknowledgeReview",
+          "label": "hr.employees.btn.acknowledge",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "submitted"
+            }
           ]
         }
       ]
-    }
-  ],
-  "actions": [
+    },
     {
-      "action": "hire",
-      "tone": "info",
-      "label": "hr.employees.new",
-      "prompt": [
-        "first_name",
-        "last_name",
-        "email",
-        "work_email",
-        "phone",
-        "hire_date",
-        "department_id",
-        "position_id",
-        "employment_type",
-        "salary",
-        "currency",
-        "address"
+      "type": "list",
+      "collection": "performance_cycles",
+      "title": "hr.employees.tab.cycles",
+      "fields": [
+        {
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "start_date",
+          "label": "common.col.start"
+        },
+        {
+          "field": "end_date",
+          "label": "common.col.end"
+        },
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge"
+        }
       ],
-      "pick": {
-        "department_id": "departments",
-        "position_id": "job_positions"
-      }
+      "sort": "-start_date",
+      "create": true,
+      "edit": true
+    },
+    {
+      "type": "list",
+      "collection": "employee_emergency_contacts",
+      "title": "hr.employees.tab.contacts",
+      "fields": [
+        {
+          "field": "employee_id",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "relationship",
+          "label": "hr.employees.col.relationship"
+        },
+        {
+          "field": "phone",
+          "label": "common.col.phone"
+        },
+        {
+          "field": "is_primary",
+          "label": "hr.employees.col.primary"
+        }
+      ],
+      "search": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "departments",
+      "title": "hr.employees.tab.departments",
+      "fields": [
+        {
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "parent_id",
+          "label": "common.col.parent"
+        },
+        {
+          "field": "description",
+          "label": "common.col.description"
+        }
+      ],
+      "sort": "name",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "job_positions",
+      "title": "hr.employees.tab.positions",
+      "fields": [
+        {
+          "field": "title",
+          "label": "common.col.title"
+        },
+        {
+          "field": "department_id",
+          "label": "common.col.department"
+        },
+        {
+          "field": "level",
+          "label": "hr.employees.col.level"
+        },
+        {
+          "field": "is_active",
+          "label": "common.col.active"
+        }
+      ],
+      "sort": "title",
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }
