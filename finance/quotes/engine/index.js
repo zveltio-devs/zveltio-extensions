@@ -26,6 +26,9 @@ function todayIn(timeZone, now = new Date) {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -44,6 +47,7 @@ function invoicing(host, action, input) {
 }
 var Q = "quotes";
 var QL = "quote_lines";
+var STANDARD_VAT = 21;
 var round2 = (x) => Math.round(x * 100) / 100;
 function addDays(iso, days) {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -67,7 +71,7 @@ var createQuote = async (input, host) => {
   const lines = d.lines.map((l, i) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? d.tax_rate ?? 19;
+    const tax_rate = l.tax_rate ?? d.tax_rate ?? STANDARD_VAT;
     const discount = l.discount ?? 0;
     const net = quantity * unit_price * (1 - discount / 100);
     const base = net * (1 - disc / 100);

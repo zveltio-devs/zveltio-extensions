@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -33,6 +36,7 @@ var CUSTOMERS = "pos_customers";
 var SERIES = "pos_order_series";
 var PAGE = 500;
 var TRIES = 5;
+var STANDARD_VAT = 21;
 var POINT_VALUE = 0.01;
 var n = (v) => Number(v ?? 0);
 var round2 = (v) => Math.round(v * 100) / 100;
@@ -126,7 +130,7 @@ var checkout = async (input, host) => {
   const session = await holdOpen(host, d.session_id);
   const lines = d.lines.map((l) => {
     const net = round2(l.quantity * l.unit_price * (1 - (l.discount ?? 0) / 100));
-    const tax = round2(net * (l.tax_rate ?? 19) / 100);
+    const tax = round2(net * (l.tax_rate ?? STANDARD_VAT) / 100);
     return { ...l, net, tax, total: round2(net + tax) };
   });
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
@@ -162,7 +166,7 @@ var checkout = async (input, host) => {
       sku: l.sku ?? null,
       quantity: l.quantity,
       unit_price: l.unit_price,
-      tax_rate: l.tax_rate ?? 19,
+      tax_rate: l.tax_rate ?? STANDARD_VAT,
       discount: l.discount ?? 0,
       total: l.total
     });

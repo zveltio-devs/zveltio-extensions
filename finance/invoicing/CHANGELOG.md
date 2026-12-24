@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.1 (2026-12-24)
+
+- fix: a line with no VAT rate takes 21%, Romania's standard rate since 1 August 2025, not 19%; the collection defaults too. Rows already written keep their rate
+- fix: a line with no VAT rate takes the invoice's own `tax_rate` when it states one; it was charged the standard rate while the invoice recorded the other
+- fix: a credit note line with no VAT rate takes the rate its invoice charged, so a note against an invoice of the old rate gives back what was charged
+
 ## 2.6.0 (2026-11-13)
 
 - feat: the company settings page is a `zveltio.view/2` form on the `company_profile` record (`record: "singleton"`, ADR 0042). Studio reads the tenant's one record and saves it through the data API, so saving needs `update` on `company_profile` (or `create` for the first save) instead of `execute`; the `saveCompany` action stays for other callers

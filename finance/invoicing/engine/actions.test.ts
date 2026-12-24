@@ -101,6 +101,15 @@ async function issue(host: unknown, input: Row) {
 }
 
 describe('createInvoice', () => {
+  it('a line with no rate takes the invoice\'s, or the standard one', async () => {
+    const { host } = await setup();
+    const lines = [{ description: 'x', quantity: 1, unit_price: 100 }];
+    const std = (await a.createInvoice({ ...BASE, lines }, host as never)) as Row;
+    const own = (await a.createInvoice({ ...BASE, tax_rate: 11, lines }, host as never)) as Row;
+    expect([std.tax_rate, std.total]).toEqual([21, 121]);
+    expect([own.tax_rate, own.total]).toEqual([11, 111]);
+  });
+
   it('drafts without a number, snapshots the seller and totals the lines per rate', async () => {
     const { host, rows } = await setup();
     const inv = (await a.createInvoice({ ...BASE, discount_percent: 10 }, host as never)) as Row;

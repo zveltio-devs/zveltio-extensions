@@ -22,6 +22,8 @@ const CUSTOMERS = 'pos_customers';
 const SERIES = 'pos_order_series';
 const PAGE = 500;
 const TRIES = 5;
+// Romania's standard VAT rate since 1 August 2025 (Legea 141/2025), for a line that states none.
+const STANDARD_VAT = 21;
 /** 1 point per currency unit spent; 1 point is worth 0.01. */
 const POINT_VALUE = 0.01;
 
@@ -143,7 +145,7 @@ const checkout: ExtensionAction = async (input, host) => {
   // Each line rounds to cents, and the order is the sum of its lines, so the receipt adds up.
   const lines = d.lines.map((l) => {
     const net = round2(l.quantity * l.unit_price * (1 - (l.discount ?? 0) / 100));
-    const tax = round2((net * (l.tax_rate ?? 19)) / 100);
+    const tax = round2((net * (l.tax_rate ?? STANDARD_VAT)) / 100);
     return { ...l, net, tax, total: round2(net + tax) };
   });
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
@@ -181,7 +183,7 @@ const checkout: ExtensionAction = async (input, host) => {
       sku: l.sku ?? null,
       quantity: l.quantity,
       unit_price: l.unit_price,
-      tax_rate: l.tax_rate ?? 19,
+      tax_rate: l.tax_rate ?? STANDARD_VAT,
       discount: l.discount ?? 0,
       total: l.total,
     });

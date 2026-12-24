@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 (2026-12-24)
+
+- fix: a line with no VAT rate takes 21%, Romania's standard rate since 1 August 2025, not 19%; the collection defaults too. Rows already written keep their rate
+
 ## 2.3.0 (2026-12-24)
 
 - feat: a New quote page in Studio, with its lines (action `createQuote`), opened from the list. Since the page became a view (2.x) a quote could be made only through the API

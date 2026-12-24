@@ -3,7 +3,7 @@
   "displayName": "Quotes & Proposals",
   "category": "finance",
   "description": "Quotes and proposals linked to CRM contacts, converted into invoices",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quotes",
@@ -224,8 +224,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "2852517fb6f49dffefd85dee70fdf862525b4e0db3680e1ae35dff8b75aef4ab",
-    "sourceSha256": "f22aaa9d4e9c3fc73b362a42ab1619bbcd09d581d35c121b84b612ca435d0b7e",
-    "schemaSha256": "e05ed125316c2f2fb0e081ca1d54aa26608f67423a32c6c3785f6444675b026a"
+    "engineSha256": "b0817b04d9ebb1f5b896b545f501ff6c7d0705e3c645122b814f72b20779b71d",
+    "sourceSha256": "8542919209e06df45f28e35a73e6c0d6a5b672e44d5ee4fb1a636e453cb56563",
+    "schemaSha256": "e1e0fceda9035cfe366a63284d566de2e89f7db53614b91acb3c64265445323d"
   }
 }

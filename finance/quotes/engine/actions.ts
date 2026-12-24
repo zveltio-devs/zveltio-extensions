@@ -32,6 +32,8 @@ function invoicing(host: Host, action: string, input: Row): Promise<unknown> {
 
 const Q = "quotes";
 const QL = "quote_lines";
+// Romania's standard VAT rate since 1 August 2025 (Legea 141/2025), for a line that states none.
+const STANDARD_VAT = 21;
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
 function addDays(iso: string, days: number): string {
@@ -78,7 +80,7 @@ const createQuote: ExtensionAction = async (input, host) => {
 	const lines = d.lines.map((l, i) => {
 		const quantity = l.quantity ?? 1;
 		const unit_price = l.unit_price ?? 0;
-		const tax_rate = l.tax_rate ?? (d.tax_rate as number | undefined) ?? 19;
+		const tax_rate = l.tax_rate ?? (d.tax_rate as number | undefined) ?? STANDARD_VAT;
 		const discount = l.discount ?? 0;
 		const net = quantity * unit_price * (1 - discount / 100);
 		const base = net * (1 - disc / 100);

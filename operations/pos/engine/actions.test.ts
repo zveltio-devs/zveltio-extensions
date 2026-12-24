@@ -83,7 +83,7 @@ describe('checkout', () => {
     const o2 = (await a.checkout({ session_id: s.id, lines: [{ product_name: 'Bag', quantity: 1, unit_price: 1 }] }, host)) as Row;
     expect([o1.number, o2.number]).toEqual(['POS-000001', 'POS-000002']);
     expect([o1.subtotal, o1.tax_amount, o1.loyalty_discount, o1.total, o1.loyalty_points_earned]).toEqual(['20', '2', '0.5', '21.5', '21']);
-    expect(rows('pos_order_lines').map((l) => l.total)).toEqual([22, 1.19]);
+    expect(rows('pos_order_lines').map((l) => l.total)).toEqual([22, 1.21]);
     // Only a line naming a product moves stock, out of the session's warehouse.
     expect(runs).toEqual([
       { extension: 'operations/inventory', action: 'moveStock', input: { product_id: 'p1', warehouse_id: 'w1', type: 'out', quantity: 2, reference: 'pos:POS-000001' } },
