@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -53,15 +56,13 @@ var logTime = async (input, host) => insertEntry(host, input);
 var startTimer = async (input, host) => {
   const d = input;
   await load(host, P, d.project_id, "project");
-  const data = {
-    task_description: "",
-    is_billable: true,
-    notes: null,
+  const running = await timerOf(host, d.employee_id);
+  if (running)
+    await host.collections.delete(T, running.id);
+  return host.collections.insert(T, {
     ...d,
     started_at: new Date().toISOString()
-  };
-  const running = await timerOf(host, d.employee_id);
-  return running ? host.collections.update(T, running.id, data) : host.collections.insert(T, data);
+  });
 };
 var stopTimer = async (input, host) => {
   const { employee_id } = input;
@@ -76,7 +77,7 @@ var stopTimer = async (input, host) => {
   return insertEntry(host, {
     employee_id,
     project_id: t.project_id,
-    task_description: t.task_description,
+    ...t.task_description ? { task_description: t.task_description } : {},
     is_billable: t.is_billable,
     notes: t.notes ?? null,
     date: end.toISOString().slice(0, 10),

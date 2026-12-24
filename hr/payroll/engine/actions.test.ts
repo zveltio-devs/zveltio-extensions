@@ -80,7 +80,7 @@ async function setup() {
     { id: 'h', first_name: 'Eva', last_name: 'Hourly', status: 'active', employment_type: 'part_time', salary: 50 },
   );
   r('employment_contracts').push(
-    { id: 'k1', employee_id: EMP, status: 'active', salary: 6000, salary_period: 'month', weekly_hours: 40 },
+    { id: 'k1', employee_id: EMP, status: 'active', salary: 6000, salary_period: 'month', weekly_hours: 40, contract_type: 'indefinite', position_id: 'p1', start_date: '2026-01-05T00:00:00.000Z' },
     { id: 'k2', employee_id: 's', status: 'suspended', salary: 9000, salary_period: 'month' },
     { id: 'k3', employee_id: 'h', status: 'active', salary: 50, salary_period: 'hour' },
   );
@@ -139,6 +139,14 @@ describe('hr/payroll actions', () => {
     expect(o).toMatchObject({ rate_multiplier: 1.75, amount: 242.31 }); // 6000 / 173.33 × 4 × 1.75
   });
 
+  it('days on sick leave are paid by the indemnity instead of the salary', async () => {
+    const { host, rows, period } = await setup();
+    await a.recordSickLeave({ period_id: period.id, employee_id: EMP, days: 2 }, host);
+    await a.generatePayroll({ period_id: period.id }, host);
+    // 6000 - 6000 / 21.75 × 2 = 5448.28, taxed; the indemnity of 413.79 is added to the net.
+    expect(rows('payroll_entries')[0]).toMatchObject({ gross_salary: 5448.28, sick_leave_days: 2, sick_leave_amount: 413.79, net_salary: 3651.03 });
+  });
+
   it('D112 escapes what it embeds; Revisal neutralises formulas', async () => {
     const { host, rows, period } = await setup();
     rows('employees')[0].national_id = '=cmd';
@@ -148,6 +156,6 @@ describe('hr/payroll actions', () => {
     expect(d.file_content).toContain('<CIF>&#60;1&#62;</CIF>');
     rows('employees')[0].national_id = '=cmd';
     const r = await a.exportRevisal({}, host);
-    expect(r.file_content).toContain(`"'=cmd","Pop","Ana"`);
+    expect(r.file_content).toContain(`"'=cmd","Pop","Ana","2026-01-05","p1","6000","indefinite",""`);
   });
 });

@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -196,7 +199,7 @@ var carryOver = async (input, host) => {
     if (next)
       await host.collections.update(B, next.id, carry);
     else
-      await host.collections.insert(B, { employee_id: b.employee_id, leave_type_id: b.leave_type_id, year: to, ...carry });
+      await host.collections.insert(B, { employee_id: b.employee_id, leave_type_id: b.leave_type_id, year: to, allocated_days: n(t.days_per_year), ...carry });
     processed++;
   }
   return { processed };

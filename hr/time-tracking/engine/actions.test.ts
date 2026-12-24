@@ -47,6 +47,9 @@ function fakeHost() {
 				return { records: out.slice(from, from + lim) };
 			},
 			insert: async (c: string, data: Row) => {
+				// As the engine: a required text sent empty is missing.
+				if (data.task_description === "")
+					throw new ActionRefusal(422, "validation_failed", "task_description is required");
 				const row = {
 					id: `00000000-0000-0000-0000-${String(++seq).padStart(12, "0")}`,
 					...DEFAULTS[c],
@@ -156,6 +159,14 @@ describe("hr/time-tracking actions", () => {
 		});
 		expect(rows("active_timers")).toHaveLength(0);
 		await refusal(a.stopTimer({ employee_id: EMP }, host), "no_timer");
+	});
+
+	it("a timer started without a description becomes an entry", async () => {
+		const { host, rows, project } = await setup();
+		await a.startTimer({ employee_id: EMP, project_id: project.id }, host);
+		rows("active_timers")[0].started_at = new Date(Date.now() - 5 * 60_000).toISOString();
+		await a.stopTimer({ employee_id: EMP }, host);
+		expect(rows("time_entries")[0]).toMatchObject({ duration_minutes: 5 });
 	});
 
 	it("a timer under a minute is discarded", async () => {

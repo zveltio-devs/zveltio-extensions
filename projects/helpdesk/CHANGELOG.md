@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.2 (2026-12-24)
+
+- fix: a ticket opened in a category takes the category's default priority when none is given; it was always medium
+
 ## 2.2.1 (2026-12-24)
 
 - fix: a new ticket picks its category from the list instead of asking for its id

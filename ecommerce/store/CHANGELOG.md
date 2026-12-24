@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.3 (2026-12-24)
+
+- fix: a coupon lowers the VAT of the order. VAT was computed on the full price, before the discount, so the customer paid VAT on money they did not spend
+
 ## 2.1.2 (2026-12-24)
 
 - fix: the VAT rate of a new product or tax rule defaults to 21%, Romania's standard rate since 1 August 2025, not 19%. Rows already saved keep theirs

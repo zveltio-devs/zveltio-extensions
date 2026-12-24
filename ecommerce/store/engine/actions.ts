@@ -145,7 +145,7 @@ const checkout: ExtensionAction = async (input, host) => {
     }
     const unit_price = n(v?.price ?? p.price);
     const net = round2(unit_price * l.quantity);
-    lines.push({ ...l, p, v, unit_price, net, tax: round2((net * n(p.tax_rate)) / 100) });
+    lines.push({ ...l, p, v, unit_price, net });
   }
   // One order is one currency, the products' own.
   const currency = String(lines[0].p.currency ?? 'RON');
@@ -153,8 +153,10 @@ const checkout: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'mixed_currencies', 'The products of one order are priced in one currency.');
   }
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
-  const tax_amount = round2(lines.reduce((s, l) => s + l.tax, 0));
   const discount = d.coupon_code ? await redeem(host, d.coupon_code, subtotal) : 0;
+  // A discount given at the sale lowers the taxed amount (Cod fiscal art. 286 (4) a): each line bears its share.
+  const paid = subtotal > 0 ? 1 - discount / subtotal : 1;
+  const tax_amount = round2(lines.reduce((s, l) => s + round2((l.net * paid * n(l.p.tax_rate)) / 100), 0));
 
   let shipping_cost = 0;
   let shipping_zone_id: unknown = null;

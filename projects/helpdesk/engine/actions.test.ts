@@ -63,17 +63,21 @@ const ticket = { title: 'Printer', description: 'It jams', requester_email: 'a@b
 describe('helpdesk actions', () => {
   it('open numbers tickets, starts the SLA clock and writes the first message', async () => {
     const { host, rows } = fakeHost();
-    const cat = await host.collections.insert('ticket_categories', { name: 'HW', sla_hours: 2 });
+    const cat = await host.collections.insert('ticket_categories', { name: 'HW', sla_hours: 2, default_priority: 'high' });
     const t1 = (await a.open(ticket, host)) as Row;
     const t2 = (await a.open({ ...ticket, category_id: cat.id }, host)) as Row;
     expect([t1.number, t2.number]).toEqual(['TKT-00001', 'TKT-00002']);
     expect(t1.sla_due_at).toBeNull();
+    // The category's priority, unless the caller names one.
+    expect(t2.priority).toBe('high');
+    expect((await a.open({ ...ticket, category_id: cat.id, priority: 'low' }, host)) as Row).toMatchObject({ priority: 'low' });
     const due = Date.parse(String(t2.sla_due_at)) - Date.now();
     expect(due).toBeGreaterThan(7_190_000);
     expect(due).toBeLessThanOrEqual(7_200_000);
     expect(rows('ticket_messages').map((m) => [m.ticket_id, m.content])).toEqual([
       [t1.id, 'It jams'],
       [t2.id, 'It jams'],
+      [expect.anything(), 'It jams'],
     ]);
     await expect(a.open({ ...ticket, category_id: 'nope' }, host)).rejects.toMatchObject({ status: 404 });
   });

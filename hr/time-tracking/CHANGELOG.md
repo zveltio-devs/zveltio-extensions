@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-24)
+
+- fix: a timer started without a description answered 422 `task_description is required` on a running engine; it starts now, and stopping it logs the time
+
 ## 2.4.0 (2026-12-24)
 
 - fix: starting or stopping a timer and logging time pick the employee and the project from the list instead of asking for their ids

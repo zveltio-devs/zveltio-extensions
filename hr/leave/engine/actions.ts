@@ -200,6 +200,8 @@ const initBalances: ExtensionAction = async (input, host) => {
  * What is left of each active employee's balance in `from_year`, up to the
  * type's `max_carry_days`, becomes the next year's carried days, expiring
  * `carryover_expiry_months` into it. Running it again sets the same figure.
+ * A balance it opens has the type's yearly days too: `initBalances` skips a
+ * balance that exists, so it would never get them.
  */
 const carryOver: ExtensionAction = async (input, host) => {
   const { from_year, employee_ids } = input as { from_year: number; employee_ids?: string[] };
@@ -216,7 +218,7 @@ const carryOver: ExtensionAction = async (input, host) => {
     const carry = { carried_over_days: Math.min(left, n(t.max_carry_days)), carryover_expires_at: expires };
     const next = await balanceOf(host, b.employee_id, b.leave_type_id, to);
     if (next) await host.collections.update(B, next.id as string, carry);
-    else await host.collections.insert(B, { employee_id: b.employee_id, leave_type_id: b.leave_type_id, year: to, ...carry });
+    else await host.collections.insert(B, { employee_id: b.employee_id, leave_type_id: b.leave_type_id, year: to, allocated_days: n(t.days_per_year), ...carry });
     processed++;
   }
   return { processed };
