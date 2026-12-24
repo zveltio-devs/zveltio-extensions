@@ -1,5 +1,4 @@
 {
-  "content.document-templates.bodyHint": "Body — use {{var}} for substitution",
   "content.document-templates.bodyHintRich": "Body — use {var} for substitution",
   "content.document-templates.btn.new": "New template",
   "content.document-templates.col.description": "Description",
@@ -10,7 +9,7 @@
   "content.document-templates.modal.new": "New template",
   "content.document-templates.placeholder.template": "template",
   "content.document-templates.subtitle": "Reusable templates with variable substitution",
-  "content.document-templates.title": "{{title}}",
+  "content.document-templates.title": "Document templates",
   "content.document-templates.ui.format": "Format",
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",
