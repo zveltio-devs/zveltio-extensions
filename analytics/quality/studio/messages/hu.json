@@ -2,6 +2,7 @@
   "analytics.quality.btn.dismiss": "Elvetés",
   "analytics.quality.btn.dismissAll": "Összes elvetése",
   "analytics.quality.btn.runScan": "Vizsgálat indítása",
+  "analytics.quality.col.issuesFound": "Talált problémák",
   "analytics.quality.col.severity": "Súlyosság",
   "analytics.quality.empty": "Még nincsenek adatok.",
   "analytics.quality.scan.anomalies": "Anomalies",
@@ -16,6 +17,6 @@
   "analytics.quality.ui.collection": "Gyűjtemény",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "Nincs megjeleníthető probléma. Futtass egy vizsgálatot.",
   "analytics.quality.ui.no_scans_yet": "Még nincsenek vizsgálatok.",
-  "analytics.quality.ui.scanType": "Scan type",
+  "analytics.quality.ui.scanType": "Vizsgálat típusa",
   "analytics.quality.ui.select_collection": "— Select collection —"
 }

@@ -2,6 +2,7 @@
   "analytics.quality.btn.dismiss": "Negeren",
   "analytics.quality.btn.dismissAll": "Alles negeren",
   "analytics.quality.btn.runScan": "Scan uitvoeren",
+  "analytics.quality.col.issuesFound": "Gevonden problemen",
   "analytics.quality.col.severity": "Ernst",
   "analytics.quality.empty": "Nog geen gegevens.",
   "analytics.quality.scan.anomalies": "Anomalies",
@@ -16,6 +17,6 @@
   "analytics.quality.ui.collection": "Collectie",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "Geen problemen om weer te geven. Voer een scan uit.",
   "analytics.quality.ui.no_scans_yet": "Nog geen scans.",
-  "analytics.quality.ui.scanType": "Scan type",
+  "analytics.quality.ui.scanType": "Scantype",
   "analytics.quality.ui.select_collection": "— Select collection —"
 }

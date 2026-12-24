@@ -2,6 +2,7 @@
   "analytics.quality.btn.dismiss": "Ignorer",
   "analytics.quality.btn.dismissAll": "Tout ignorer",
   "analytics.quality.btn.runScan": "Lancer l’analyse",
+  "analytics.quality.col.issuesFound": "Problèmes trouvés",
   "analytics.quality.col.severity": "Gravité",
   "analytics.quality.empty": "Aucune donnée pour l'instant.",
   "analytics.quality.scan.anomalies": "Anomalies",
@@ -16,6 +17,6 @@
   "analytics.quality.ui.collection": "Collection",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "Aucun problème à afficher. Lancez une analyse.",
   "analytics.quality.ui.no_scans_yet": "Aucune analyse pour l'instant.",
-  "analytics.quality.ui.scanType": "Scan type",
+  "analytics.quality.ui.scanType": "Type d’analyse",
   "analytics.quality.ui.select_collection": "— Sélectionner une collection —"
 }

@@ -8,9 +8,9 @@
       "type": "list",
       "collection": "quality_scans",
       "fields": [
-        "target_collection",
-        { "field": "scan_type", "display": "badge" },
-        "issues_found"
+        { "field": "target_collection", "label": "common.col.collection" },
+        { "field": "scan_type", "label": "analytics.quality.ui.scanType", "display": "badge" },
+        { "field": "issues_found", "label": "analytics.quality.col.issuesFound" }
       ],
       "sort": "-created_at",
       "actions": [

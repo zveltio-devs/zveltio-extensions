@@ -58,10 +58,22 @@
           "id": "master",
           "collection": "bank_accounts",
           "fields": [
-            "name",
-            "bank_name",
-            "iban",
-            "currency"
+            {
+              "field": "name",
+              "label": "common.col.name"
+            },
+            {
+              "field": "bank_name",
+              "label": "common.col.bank"
+            },
+            {
+              "field": "iban",
+              "label": "common.col.iban"
+            },
+            {
+              "field": "currency",
+              "label": "common.col.currency"
+            }
           ],
           "sort": "-created_at"
         },

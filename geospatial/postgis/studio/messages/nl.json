@@ -1,12 +1,11 @@
 {
   "geospatial.postgis.col.entityId": "Entiteit",
   "geospatial.postgis.col.entityType": "Entiteitstype",
+  "geospatial.postgis.col.location": "Locatie",
   "geospatial.postgis.col.recordedAt": "Vastgelegd op",
   "geospatial.postgis.col.source": "Bron",
   "geospatial.postgis.empty": "Nog geen gegevens.",
   "geospatial.postgis.subtitle": "Locatiegeschiedenis en zoeken in de buurt",
   "geospatial.postgis.tab.history": "Locatiegeschiedenis",
-  "geospatial.postgis.title": "Geospatiaal",
-  "geospatial.postgis.ui.latitude": "Breedtegraad",
-  "geospatial.postgis.ui.longitude": "Lengtegraad"
+  "geospatial.postgis.title": "Geospatiaal"
 }

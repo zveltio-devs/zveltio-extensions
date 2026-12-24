@@ -1,12 +1,11 @@
 {
   "geospatial.postgis.col.entityId": "Encja",
   "geospatial.postgis.col.entityType": "Typ encji",
+  "geospatial.postgis.col.location": "Lokalizacja",
   "geospatial.postgis.col.recordedAt": "Zarejestrowano",
   "geospatial.postgis.col.source": "Źródło",
   "geospatial.postgis.empty": "Brak danych.",
   "geospatial.postgis.subtitle": "Historia lokalizacji i wyszukiwanie w pobliżu",
   "geospatial.postgis.tab.history": "Historia lokalizacji",
-  "geospatial.postgis.title": "Geoprzestrzenny",
-  "geospatial.postgis.ui.latitude": "Szerokość geograficzna",
-  "geospatial.postgis.ui.longitude": "Długość geograficzna"
+  "geospatial.postgis.title": "Geoprzestrzenny"
 }

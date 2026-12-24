@@ -8,7 +8,10 @@
     "$param": "draft_id"
   },
   "fields": [
-    "identity_id",
+    {
+      "field": "identity_id",
+      "label": "common.col.from"
+    },
     {
       "field": "to_addresses",
       "label": "common.col.to"
@@ -35,6 +38,7 @@
     },
     {
       "field": "send_status",
+      "label": "common.col.status",
       "display": "badge",
       "tones": {
         "failed": "danger",
@@ -42,7 +46,10 @@
         "sending": "info"
       }
     },
-    "send_error"
+    {
+      "field": "send_error",
+      "label": "communications.mail.col.sendError"
+    }
   ],
   "submit": [
     {

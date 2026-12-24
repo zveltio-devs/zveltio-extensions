@@ -22,7 +22,10 @@
       "pageSize": 100,
       "fields": [
         "from_name",
-        "received_at",
+        {
+          "field": "received_at",
+          "label": "common.col.date"
+        },
         "snippet"
       ],
       "emphasisWhen": [

@@ -3,6 +3,8 @@
   "communications.mail.col.default": "Standaard",
   "communications.mail.col.host": "Host",
   "communications.mail.col.lastSync": "Laatste synchronisatie",
+  "communications.mail.col.sendError": "Verzendfout",
+  "communications.mail.col.size": "Grootte",
   "communications.mail.col.syncStatus": "Synchronisatiestatus",
   "communications.mail.confirm.deleteFolder": "Deze map en de berichten erin op de mailserver verwijderen?",
   "communications.mail.confirmDeleteMessage": "Dit bericht verwijderen?",

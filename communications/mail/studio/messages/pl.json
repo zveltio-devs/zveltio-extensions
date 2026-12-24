@@ -3,6 +3,8 @@
   "communications.mail.col.default": "Domyślny",
   "communications.mail.col.host": "Host",
   "communications.mail.col.lastSync": "Ostatnia synchronizacja",
+  "communications.mail.col.sendError": "Błąd wysyłania",
+  "communications.mail.col.size": "Rozmiar",
   "communications.mail.col.syncStatus": "Stan synchronizacji",
   "communications.mail.confirm.deleteFolder": "Usunąć ten folder i jego wiadomości z serwera poczty?",
   "communications.mail.confirmDeleteMessage": "Usunąć tę wiadomość?",

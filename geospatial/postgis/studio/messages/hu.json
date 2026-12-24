@@ -1,12 +1,11 @@
 {
   "geospatial.postgis.col.entityId": "Entitás",
   "geospatial.postgis.col.entityType": "Entitás típusa",
+  "geospatial.postgis.col.location": "Helyszín",
   "geospatial.postgis.col.recordedAt": "Rögzítve",
   "geospatial.postgis.col.source": "Forrás",
   "geospatial.postgis.empty": "Még nincsenek adatok.",
   "geospatial.postgis.subtitle": "Helyelőzmények és közelségi keresés",
   "geospatial.postgis.tab.history": "Helyelőzmények",
-  "geospatial.postgis.title": "Térinformatika",
-  "geospatial.postgis.ui.latitude": "Szélesség",
-  "geospatial.postgis.ui.longitude": "Hosszúság"
+  "geospatial.postgis.title": "Térinformatika"
 }
