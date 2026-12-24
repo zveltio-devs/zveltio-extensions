@@ -1,0 +1,25 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "accounting.newEntry",
+  "title": "finance.accounting.ui.new_journal_entry",
+  "type": "form",
+  "action": "createEntry",
+  "fields": [
+    {
+      "field": "date",
+      "label": "common.col.date"
+    },
+    {
+      "field": "description",
+      "label": "common.col.description"
+    },
+    {
+      "field": "reference",
+      "label": "finance.accounting.ui.document"
+    },
+    {
+      "field": "lines",
+      "label": "finance.accounting.ui.lines"
+    }
+  ]
+}
