@@ -57021,9 +57021,18 @@ var scanLot = async (input, host) => {
   return { ...details(lot), status: lot.status, quantity_initial: lot.quantity_initial };
 };
 var parseGs1 = async (input) => QRService.parseGS1Barcode(input.raw);
-var inRange = (v, from, to) => {
-  const d = day(v);
-  return d != null && (!from || d >= from) && (!to || d <= to);
+function localTime(v, timeZone) {
+  if (v == null)
+    return null;
+  const at = new Date(v);
+  const clock = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return `${todayIn(timeZone, at)} ${clock.format(at)}`;
+}
+var inRange = (d, from, to) => d != null && (!from || d >= from) && (!to || d <= to);
+var checkText = (c) => {
+  const limits = [c.limit_min == null ? "" : `min ${c.limit_min}`, c.limit_max == null ? "" : `max ${c.limit_max}`].filter(Boolean);
+  const value = [c.value, c.unit].filter((v) => v != null && v !== "").join(" ");
+  return `${c.ccp}: ${[value, limits.length ? `(${limits.join(", ")})` : "", c.ok ? "conform" : "neconform"].filter(Boolean).join(" ")}`;
 };
 var REPORT_ORDER = {
   ansvsa: ["Num\u0103r lot intern", 1],
@@ -57083,6 +57092,8 @@ var buildReport = async (input, host) => {
   if (kind === "ansvsa" && (!from || !to))
     throw new ActionRefusal(400, "range_required", "from and to are required.");
   const cache = new Map;
+  const at = (v) => localTime(v, host.timezone);
+  const on = (v) => at(v)?.slice(0, 10) ?? null;
   const expanded = (l) => ({
     item: l.item_id_expanded ?? {},
     supplier: l.supplier_id_expanded ?? {},
@@ -57091,7 +57102,7 @@ var buildReport = async (input, host) => {
   let rows;
   if (kind === "ansvsa" || kind === "stock") {
     const lots = await all(host, LOTS, kind === "stock" ? { status: "available" } : {}, LOT_EXPAND);
-    rows = lots.filter((l) => kind === "stock" || inRange(l.reception_date ?? l.created_at, from, to)).map((l) => {
+    rows = lots.filter((l) => kind === "stock" || inRange(day(l.reception_date) ?? on(l.created_at), from, to)).map((l) => {
       const { item, supplier, loc } = expanded(l);
       return kind === "stock" ? {
         Cod: item.code,
@@ -57130,14 +57141,14 @@ var buildReport = async (input, host) => {
       };
     });
   } else if (kind === "receptions") {
-    const moves = (await all(host, MOVES, { type: "reception" }, "lot_id,to_location_id")).filter((m) => inRange(m.created_at, from, to));
+    const moves = (await all(host, MOVES, { type: "reception", reference_type: "reception" }, "lot_id,to_location_id")).filter((m) => inRange(on(m.created_at), from, to));
     rows = [];
     for (const m of moves) {
       const lot = m.lot_id_expanded ?? {};
       const item = await cached(host, cache, "trace_items", lot.item_id);
       const supplier = await cached(host, cache, "trace_suppliers", lot.supplier_id);
       rows.push({
-        "Data/Ora": m.created_at,
+        "Data/Ora": at(m.created_at),
         "Num\u0103r lot": lot.lot_number,
         Produs: item?.name ?? null,
         Cod: item?.code ?? null,
@@ -57150,14 +57161,14 @@ var buildReport = async (input, host) => {
       });
     }
   } else if (kind === "consumptions") {
-    const used = (await all(host, CONSUMPTIONS, {}, "lot_id,production_order_id")).filter((c) => inRange(c.created_at, from, to));
+    const used = (await all(host, CONSUMPTIONS, {}, "lot_id,production_order_id")).filter((c) => inRange(on(c.created_at), from, to));
     rows = [];
     for (const c of used) {
       const lot = c.lot_id_expanded ?? {};
       const order = c.production_order_id_expanded ?? {};
       const out = await cached(host, cache, LOTS, order.output_lot_id);
       rows.push({
-        "Data/Ora": c.created_at,
+        "Data/Ora": at(c.created_at),
         "Lot consumat": lot.lot_number,
         "Materie prim\u0103": (await cached(host, cache, "trace_items", lot.item_id))?.name ?? null,
         Cantitate: c.quantity_used,
@@ -57168,18 +57179,18 @@ var buildReport = async (input, host) => {
       });
     }
   } else {
-    const orders = (await all(host, ORDERS, { status: "completed" }, "output_lot_id")).filter((o) => inRange(o.completed_at, from, to));
+    const orders = (await all(host, ORDERS, { status: "completed" }, "output_lot_id")).filter((o) => inRange(on(o.completed_at), from, to));
     rows = [];
     for (const o of orders) {
       const lot = o.output_lot_id_expanded ?? {};
       rows.push({
         "Ordin produc\u021Bie": o.order_number,
-        "Data/Ora finalizare": o.completed_at,
+        "Data/Ora finalizare": at(o.completed_at),
         "Lot finit": lot.lot_number,
         Produs: (await cached(host, cache, "trace_items", lot.item_id))?.name ?? null,
         "Cantitate produs\u0103": o.actual_quantity,
         UM: o.unit,
-        "Verific\u0103ri CCP": await all(host, CHECKS, { production_order_id: o.id })
+        "Verific\u0103ri CCP": (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join("; ")
       });
     }
   }

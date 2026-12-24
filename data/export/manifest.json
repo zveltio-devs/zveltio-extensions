@@ -3,7 +3,7 @@
   "displayName": "Data Export",
   "category": "data",
   "description": "Export collection data as JSON, CSV or NDJSON through the data API, as the exporting user",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-export",
@@ -39,8 +39,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "308ff18e87952a9e2b7b1536f9c0cf3a7000198e18691b47cef325314c4978a3",
-    "sourceSha256": "2a26b5888082ea326454051bfc70cc95c725d6e80a335d5e26da37cbb6b2272f",
+    "engineSha256": "aa39e370bc5b9e0908681b24918b139d9aed073bc544e4ff064c6eb338a71c16",
+    "sourceSha256": "b3248623b8cf5704aff1517a8e7887ca5e2da0a3d521c5f0032fa90f167c9401",
     "schemaSha256": "6bad941d7108ffeedf2439b64b27ec2648cb2bdedbdd81f081c9a6cb8aa8ea5a"
   },
   "actions": [

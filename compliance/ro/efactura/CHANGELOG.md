@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.7 (2026-12-24)
+
+- fix: an invoice's XML and PDF, ANAF's archive and a message's archive can be downloaded. The extension did not declare the `files` capability, so every download was refused with 403 `capability_required`. The administrator approves the new capability at update
+
 ## 4.0.6 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

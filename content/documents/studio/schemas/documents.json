@@ -22,7 +22,7 @@
       "input": { "output_format": "pdf" },
       "prompt": ["template_id"],
       "pick": { "template_id": "document_templates" },
-      "files": { "write": { "name": "document", "maxBytes": 33554432 } }
+      "files": { "write": { "name": "document.pdf", "maxBytes": 33554432 } }
     }
   ],
   "edit": true
