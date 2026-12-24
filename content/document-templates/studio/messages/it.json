@@ -1,5 +1,4 @@
 {
-  "content.document-templates.bodyHint": "Body — use {{var}} for substitution",
   "content.document-templates.bodyHintRich": "Body — use {var} for substitution",
   "content.document-templates.btn.new": "Nuovo modello",
   "content.document-templates.col.description": "Descrizione",
@@ -10,7 +9,7 @@
   "content.document-templates.modal.new": "Nuovo modello",
   "content.document-templates.placeholder.template": "modello",
   "content.document-templates.subtitle": "Modelli riutilizzabili con sostituzione di variabili",
-  "content.document-templates.title": "{{title}}",
+  "content.document-templates.title": "Modelli di documenti",
   "content.document-templates.ui.format": "Formato",
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0 (2026-12-24)
+
+- feat: the Drive and the client `FileUpload` send a file above 8 MB in parts (ADR 0083): a lost connection goes on from what the engine kept, and the size is bounded by `max_upload_size_mb`, not by the limit of one request
+- fix: `FileUpload` shows why an upload failed (it went to the browser console and the box went back to "Click or drag to upload"), takes a dropped file as its text says, can be reached with the keyboard, takes the same file again after a failure, and without `engineUrl` or `PUBLIC_ENGINE_URL` asks its own site rather than `http://localhost:3000`
+- remove: the Studio components `FilePicker` and `AttachmentManager`, which nothing drew; a stored file on a record is the engine's `file` field. `FilePicker` kept a signed URL as the value, which expires in an hour
+
 ## 3.0.0 (2026-11-19)
 
 - feat!: a new version is the action `addFileVersion` (`{ file_id, file, note? }`), handed the uploaded file in `$files.read` (ADR 0052): upload it first through `/api/storage/upload`, as the caller, then run the action. The action checks the file was handed and that the caller may read it, and records it after version 1. The route `POST /files/:id/versions` (multipart) is gone

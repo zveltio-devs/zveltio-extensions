@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1 (2026-12-24)
+
+- fix: the Studio page was headed "undefined}": its title message was the text `{{title}}` in all nine languages, which the message compiler reads as a parameter nobody passes. It is now "Document templates", translated
+- chore: the unused message `bodyHint`, with the same fault, is gone
+
 ## 3.0.0 (2026-12-15)
 
 - feat!: `POST /ext/content/document-templates/:id/generate` is gone with every route: the extension loads as a worker and declares the action `generate` (`{ id, variables? }`), which renders through the engine's `host.pdf.render` (ADR 0062 step 5) instead of `ctx.internals.generatePDFAsync`. It stores the PDF as a file of the caller's own and answers `{ file }`; the Studio list offers it as a row action. A client that took the PDF as the response body takes the stored file instead

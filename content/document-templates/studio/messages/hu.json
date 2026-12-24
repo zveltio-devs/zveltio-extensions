@@ -1,5 +1,4 @@
 {
-  "content.document-templates.bodyHint": "Body — use {{var}} for substitution",
   "content.document-templates.bodyHintRich": "Body — use {var} for substitution",
   "content.document-templates.btn.new": "Új sablon",
   "content.document-templates.col.description": "Leírás",
@@ -10,7 +9,7 @@
   "content.document-templates.modal.new": "Új sablon",
   "content.document-templates.placeholder.template": "sablon",
   "content.document-templates.subtitle": "Újrafelhasználható sablonok változóhelyettesítéssel",
-  "content.document-templates.title": "{{title}}",
+  "content.document-templates.title": "Dokumentumsablonok",
   "content.document-templates.ui.format": "Formátum",
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",
