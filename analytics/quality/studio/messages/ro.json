@@ -1,4 +1,5 @@
 {
+  "analytics.quality.col.issuesFound": "Probleme găsite",
   "analytics.quality.btn.dismiss": "Dismiss",
   "analytics.quality.btn.dismissAll": "Dismiss all",
   "analytics.quality.btn.runScan": "Run scan",
@@ -16,6 +17,6 @@
   "analytics.quality.ui.collection": "Colecție",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "Nicio problemă de afișat. Rulează o scanare.",
   "analytics.quality.ui.no_scans_yet": "Nicio scanare încă.",
-  "analytics.quality.ui.scanType": "Scan type",
+  "analytics.quality.ui.scanType": "Tip scanare",
   "analytics.quality.ui.select_collection": "— Select collection —"
 }

@@ -8,8 +8,14 @@
       "id": "master",
       "collection": "pos_sessions",
       "fields": [
-        "status",
-        "created_at"
+        {
+          "field": "status",
+          "label": "common.col.status"
+        },
+        {
+          "field": "created_at",
+          "label": "operations.pos.col.time"
+        }
       ],
       "sort": "-created_at",
       "rowActions": [

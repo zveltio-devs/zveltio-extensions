@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 (2026-12-24)
+
+- fix: the kanban's project list names its Name column in the user's language
+
 ## 2.1.0 (2026-11-12)
 
 - feat: the Kanban page is a `zveltio.view/2` view (ADR 0042): projects on the left, the selected project's tasks in one column per status; dragging a card patches its status through the data API as the signed-in user. The extension ships no Svelte code

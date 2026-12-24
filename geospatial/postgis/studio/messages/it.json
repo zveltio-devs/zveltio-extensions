@@ -1,12 +1,11 @@
 {
   "geospatial.postgis.col.entityId": "Entità",
   "geospatial.postgis.col.entityType": "Tipo di entità",
+  "geospatial.postgis.col.location": "Posizione",
   "geospatial.postgis.col.recordedAt": "Registrato il",
   "geospatial.postgis.col.source": "Origine",
   "geospatial.postgis.empty": "Ancora nessun dato.",
   "geospatial.postgis.subtitle": "Cronologia delle posizioni e ricerca di prossimità",
   "geospatial.postgis.tab.history": "Cronologia posizioni",
-  "geospatial.postgis.title": "Geospaziale",
-  "geospatial.postgis.ui.latitude": "Latitudine",
-  "geospatial.postgis.ui.longitude": "Longitudine"
+  "geospatial.postgis.title": "Geospaziale"
 }

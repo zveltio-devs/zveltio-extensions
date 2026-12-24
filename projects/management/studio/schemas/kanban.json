@@ -7,7 +7,7 @@
       "id": "project",
       "type": "list",
       "collection": "projects",
-      "fields": ["name", { "field": "status", "label": "projects.management.col.status", "display": "badge" }],
+      "fields": [{ "field": "name", "label": "common.col.name" }, { "field": "status", "label": "projects.management.col.status", "display": "badge" }],
       "sort": "-created_at",
       "search": true
     },

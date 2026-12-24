@@ -3,6 +3,8 @@
   "communications.mail.col.default": "Default",
   "communications.mail.col.host": "Host",
   "communications.mail.col.lastSync": "Last sync",
+  "communications.mail.col.sendError": "Send error",
+  "communications.mail.col.size": "Size",
   "communications.mail.col.syncStatus": "Sync status",
   "communications.mail.confirm.deleteFolder": "Delete this folder and its messages on the mail server?",
   "communications.mail.confirmDeleteMessage": "Delete this message?",

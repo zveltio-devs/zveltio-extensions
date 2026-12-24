@@ -1,12 +1,11 @@
 {
   "geospatial.postgis.col.entityId": "Entity",
   "geospatial.postgis.col.entityType": "Entity type",
+  "geospatial.postgis.col.location": "Location",
   "geospatial.postgis.col.recordedAt": "Recorded at",
   "geospatial.postgis.col.source": "Source",
   "geospatial.postgis.empty": "No data yet.",
   "geospatial.postgis.subtitle": "Location history and proximity search",
   "geospatial.postgis.tab.history": "Location history",
-  "geospatial.postgis.title": "Geospatial",
-  "geospatial.postgis.ui.latitude": "Latitude",
-  "geospatial.postgis.ui.longitude": "Longitude"
+  "geospatial.postgis.title": "Geospatial"
 }

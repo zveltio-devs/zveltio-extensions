@@ -1,12 +1,11 @@
 {
   "geospatial.postgis.col.entityId": "Entitate",
   "geospatial.postgis.col.entityType": "Tip entitate",
+  "geospatial.postgis.col.location": "Locație",
   "geospatial.postgis.col.recordedAt": "Înregistrat la",
   "geospatial.postgis.col.source": "Sursă",
   "geospatial.postgis.empty": "Niciun date încă.",
   "geospatial.postgis.subtitle": "Istoric de locații și căutare după proximitate",
   "geospatial.postgis.tab.history": "Istoric locații",
-  "geospatial.postgis.title": "Geospațial",
-  "geospatial.postgis.ui.latitude": "Latitudine",
-  "geospatial.postgis.ui.longitude": "Longitudine"
+  "geospatial.postgis.title": "Geospațial"
 }
