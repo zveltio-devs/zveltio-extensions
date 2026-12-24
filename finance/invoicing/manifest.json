@@ -3,7 +3,7 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "2.6.2",
+  "version": "2.7.0",
   "zveltioMinVersion": "3.0.0-beta.118",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-invoicing",
@@ -27,6 +27,18 @@
         "label": "invoicing.newInvoice",
         "icon": "FilePlus",
         "schema": "schemas/invoice-new.json"
+      },
+      {
+        "path": "/admin/finance/invoicing/credit-notes",
+        "label": "invoicing.creditNote.title",
+        "icon": "FileMinus",
+        "schema": "schemas/credit-notes.json"
+      },
+      {
+        "path": "/admin/finance/invoicing/credit-notes/new",
+        "label": "invoicing.creditNote.new",
+        "icon": "FilePlus",
+        "schema": "schemas/credit-note-new.json"
       },
       {
         "path": "/admin/finance/invoicing/company",
@@ -60,8 +72,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "ac341ccd321b8c2bd84ef857488e65fd8ed156f26661c99f751ebb4950e49ad1",
-    "sourceSha256": "3700ac222bc515b1ad5aeca72e16fc1d769f0804ab9940d3452fa54ef72accd5",
+    "engineSha256": "afccb9634378d14d443c8c60302735f7452acd75984abad0108f7384eebde992",
+    "sourceSha256": "7ea2f230e4c3ff3a182befb46928c7667e80f86e935eb5815901d818d40a31dd",
     "schemaSha256": "c56f86df88a07081c2ccdbbfbe90d98ec4b15a1669e1096be78bb0980c3b5f3d"
   },
   "collections": [
@@ -277,20 +289,24 @@
             ]
           },
           "issue_date": {
-            "type": "string"
+            "type": "string",
+            "format": "date"
           },
           "delivery_date": {
-            "type": "string"
+            "type": "string",
+            "format": "date"
           },
           "due_date": {
-            "type": "string"
+            "type": "string",
+            "format": "date"
           },
           "due_days": {
             "type": "integer",
             "minimum": 0
           },
           "exchange_date": {
-            "type": "string"
+            "type": "string",
+            "format": "date"
           },
           "vat_regime": {
             "enum": [
@@ -335,27 +351,33 @@
               "additionalProperties": false,
               "properties": {
                 "catalogue_item": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "invoicing.line.fromCatalogue"
                 },
                 "description": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "invoicing.form.description"
                 },
                 "quantity": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "title": "invoicing.form.qty"
                 },
                 "unit": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "invoicing.line.unit"
                 },
                 "unit_price": {
                   "type": "number",
-                  "minimum": 0
+                  "minimum": 0,
+                  "title": "invoicing.form.unitPrice"
                 },
                 "tax_rate": {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 100,
+                  "title": "invoicing.form.taxPercent"
                 },
                 "sort_order": {
                   "type": "integer"
@@ -398,11 +420,13 @@
           },
           "amount": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "invoicing.payment.amount"
           },
           "payment_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "invoicing.payment.date"
           },
           "payment_method": {
             "enum": [
@@ -411,10 +435,12 @@
               "transfer",
               "check",
               "other"
-            ]
+            ],
+            "title": "invoicing.payment.method"
           },
           "reference": {
-            "type": "string"
+            "type": "string",
+            "title": "invoicing.payment.reference"
           },
           "notes": {
             "type": "string"
@@ -607,23 +633,28 @@
               "receipt",
               "delivery_note",
               "quote"
-            ]
+            ],
+            "title": "invoicing.form.docType"
           },
           "series": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "invoicing.form.series"
           },
           "next_number": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "title": "invoicing.series.next"
           },
           "padding": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 10
+            "maximum": 10,
+            "title": "invoicing.series.padding"
           },
           "is_default": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "invoicing.series.isDefault"
           }
         }
       },
@@ -665,7 +696,6 @@
       "input": {
         "type": "object",
         "required": [
-          "client_name",
           "reason",
           "lines"
         ],
@@ -686,7 +716,8 @@
             "minLength": 1
           },
           "issue_date": {
-            "type": "string"
+            "type": "string",
+            "format": "date"
           },
           "currency": {
             "type": "string",
@@ -704,20 +735,24 @@
               "properties": {
                 "description": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "invoicing.form.description"
                 },
                 "quantity": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "title": "invoicing.form.qty"
                 },
                 "unit_price": {
                   "type": "number",
-                  "minimum": 0
+                  "minimum": 0,
+                  "title": "invoicing.form.unitPrice"
                 },
                 "tax_rate": {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 100,
+                  "title": "invoicing.form.taxPercent"
                 }
               }
             }
@@ -782,7 +817,8 @@
           },
           "invoice_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "invoicing.doc.invoice"
           }
         }
       },

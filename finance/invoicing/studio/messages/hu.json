@@ -114,5 +114,18 @@
   "invoicing.doc.creditNote": "Jóváírás",
   "invoicing.action.cancel": "Sztornó",
   "invoicing.action.convert": "Számlává alakítás",
-  "invoicing.cancelConfirm": "Sztornózza a számlát? A sorszáma megmarad; a számlázott összeg visszafordításához állítson ki jóváírást."
+  "invoicing.action.generateNext": "Következő létrehozása",
+  "invoicing.cancelConfirm": "Sztornózza a számlát? A sorszáma megmarad; a számlázott összeg visszafordításához állítson ki jóváírást.",
+  "invoicing.creditNote.applied": "Beszámítva",
+  "invoicing.creditNote.apply": "Beszámítás számlába",
+  "invoicing.creditNote.issue": "Kiállítás",
+  "invoicing.creditNote.new": "Új jóváírás",
+  "invoicing.creditNote.original": "Eredeti számla",
+  "invoicing.creditNote.reason": "Indok",
+  "invoicing.creditNote.title": "Jóváírások",
+  "invoicing.form.clientCity": "Település",
+  "invoicing.form.clientCountry": "Ország (két betű)",
+  "invoicing.form.clientCounty": "Megye",
+  "invoicing.form.issueDate": "Kiállítás dátuma",
+  "invoicing.form.recurring": "Ismétlődik"
 }

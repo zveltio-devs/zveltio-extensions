@@ -114,5 +114,18 @@
   "invoicing.doc.creditNote": "Creditnota",
   "invoicing.action.cancel": "Annuleren",
   "invoicing.action.convert": "Omzetten naar factuur",
-  "invoicing.cancelConfirm": "Deze factuur annuleren? Het nummer blijft behouden; maak een creditnota om het gefactureerde terug te draaien."
+  "invoicing.action.generateNext": "Volgende maken",
+  "invoicing.cancelConfirm": "Deze factuur annuleren? Het nummer blijft behouden; maak een creditnota om het gefactureerde terug te draaien.",
+  "invoicing.creditNote.applied": "Verrekend",
+  "invoicing.creditNote.apply": "Met een factuur verrekenen",
+  "invoicing.creditNote.issue": "Uitgeven",
+  "invoicing.creditNote.new": "Nieuwe creditnota",
+  "invoicing.creditNote.original": "Oorspronkelijke factuur",
+  "invoicing.creditNote.reason": "Reden",
+  "invoicing.creditNote.title": "Creditnota's",
+  "invoicing.form.clientCity": "Plaats",
+  "invoicing.form.clientCountry": "Land (twee letters)",
+  "invoicing.form.clientCounty": "Provincie",
+  "invoicing.form.issueDate": "Factuurdatum",
+  "invoicing.form.recurring": "Herhaalt zich"
 }

@@ -405,6 +405,9 @@ var claimQuoteNumber = async (input, host) => {
 var createCreditNote = async (input, host) => {
   const d = blankless(input);
   const original = d.original_invoice_id ? await load(host, I, d.original_invoice_id, "invoice") : null;
+  const client_name = d.client_name ?? original?.client_name;
+  if (!client_name)
+    throw new ActionRefusal(422, "client_required", "Name the client, or the invoice the note corrects.");
   const charged = original?.vat_breakdown;
   const rate = charged?.length === 1 ? n(charged[0].rate) : n(original?.tax_rate ?? STANDARD_VAT);
   const lines = d.lines.map((l) => {
@@ -419,8 +422,8 @@ var createCreditNote = async (input, host) => {
   const cn = await host.collections.insert(CN, {
     original_invoice_id: d.original_invoice_id ?? null,
     client_id: original?.client_id ?? null,
-    client_name: d.client_name,
-    client_email: d.client_email ?? null,
+    client_name,
+    client_email: d.client_email ?? original?.client_email ?? null,
     reason: d.reason,
     issue_date: d.issue_date ?? todayIn(host.timezone),
     currency: d.currency ?? original?.currency ?? "RON",

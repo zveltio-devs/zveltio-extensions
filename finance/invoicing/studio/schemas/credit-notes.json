@@ -1,0 +1,99 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "invoicing.creditNotes",
+  "title": "invoicing.creditNote.title",
+  "type": "list",
+  "collection": "credit_notes",
+  "fields": [
+    {
+      "field": "number",
+      "label": "invoicing.col.number",
+      "display": "mono"
+    },
+    {
+      "field": "original_invoice_id",
+      "label": "invoicing.creditNote.original"
+    },
+    {
+      "field": "client_name",
+      "label": "invoicing.col.client"
+    },
+    {
+      "field": "reason",
+      "label": "invoicing.creditNote.reason"
+    },
+    {
+      "field": "issue_date",
+      "label": "invoicing.form.issueDate"
+    },
+    {
+      "field": "total",
+      "label": "invoicing.col.total"
+    },
+    {
+      "field": "applied_amount",
+      "label": "invoicing.creditNote.applied"
+    },
+    {
+      "field": "status",
+      "label": "invoicing.col.status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "issued": "info",
+        "partially_applied": "warning",
+        "applied": "success"
+      }
+    }
+  ],
+  "sort": "-created_at",
+  "actions": [
+    {
+      "navigate": "invoicing.creditNote.new",
+      "label": "invoicing.creditNote.new"
+    }
+  ],
+  "rowActions": [
+    {
+      "action": "issueCreditNote",
+      "label": "invoicing.creditNote.issue",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "applyCreditNote",
+      "label": "invoicing.creditNote.apply",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "invoice_id"
+      ],
+      "pick": {
+        "invoice_id": "invoices"
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "issued",
+            "partially_applied"
+          ]
+        }
+      ]
+    }
+  ]
+}

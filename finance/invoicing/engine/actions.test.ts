@@ -238,6 +238,14 @@ describe('payments and credit notes', () => {
     await refusal(a.recordPayment({ id: inv.id }, host as never), 'invoice_not_payable');
   });
 
+  it("a credit note takes its client from the invoice it corrects, and is refused with neither", async () => {
+    const { host, id } = await sent();
+    const lines = [{ description: 'x', unit_price: 10 }];
+    const cn = (await a.createCreditNote({ client_name: '', reason: 'Return', original_invoice_id: id, lines }, host as never)) as Row;
+    expect(cn.client_name).toBe(BASE.client_name);
+    await refusal(a.createCreditNote({ reason: 'Return', lines }, host as never), 'client_required');
+  });
+
   it('a credit note credits at most what is outstanding, and keeps the rest for another invoice', async () => {
     const { host, rows, id } = await sent();
     const cn = (await a.createCreditNote(
