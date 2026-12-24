@@ -1,5 +1,4 @@
 {
-  "content.document-templates.bodyHint": "Body — use {{var}} for substitution",
   "content.document-templates.bodyHintRich": "Body — use {var} for substitution",
   "content.document-templates.btn.new": "Nieuw sjabloon",
   "content.document-templates.col.description": "Beschrijving",
@@ -10,7 +9,7 @@
   "content.document-templates.modal.new": "Nieuw sjabloon",
   "content.document-templates.placeholder.template": "sjabloon",
   "content.document-templates.subtitle": "Herbruikbare sjablonen met variabelevervanging",
-  "content.document-templates.title": "{{title}}",
+  "content.document-templates.title": "Documentsjablonen",
   "content.document-templates.ui.format": "Formaat",
   "content.document-templates.ui.html_pdf": "HTML (PDF)",
   "content.document-templates.ui.markdown": "Markdown",
