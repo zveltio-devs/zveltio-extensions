@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.3 (2026-12-24)
+
+- Tests only: the import test seeds a fetch's `columns` and `rows` as JSON (`::text::jsonb`), not as text. The engine no longer parses text stored in a `json` field. No runtime change.
+
 ## 3.0.2 (2026-11-30)
 
 - Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.
