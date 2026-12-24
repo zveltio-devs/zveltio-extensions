@@ -3,7 +3,7 @@
   "integrations.migrators.action.fetch": "Sorok lekérése",
   "integrations.migrators.action.import": "Importálás gyűjteménybe",
   "integrations.migrators.col.error": "Hiba",
-  "integrations.migrators.col.object": "Object",
+  "integrations.migrators.col.object": "Objektum",
   "integrations.migrators.col.objectsAt": "Objektumok ellenőrizve",
   "integrations.migrators.col.objectsError": "Objektumhiba",
   "integrations.migrators.col.rows": "Sorok",

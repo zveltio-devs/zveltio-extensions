@@ -5,7 +5,7 @@
   "ai.chat.deleteMessage": "Questa conversazione e i suoi messaggi verranno eliminati definitivamente.",
   "ai.chat.emptyChats": "Ancora nessuna chat",
   "ai.chat.failed": "La risposta non è riuscita.",
-  "ai.chat.messagePlaceholder": "Type a message… (Enter to send, Shift+Enter for newline)",
+  "ai.chat.messagePlaceholder": "Scrivi un messaggio… (Invio per inviare, Maiusc+Invio per andare a capo)",
   "ai.chat.newChat": "Nuova chat",
   "ai.chat.startConversation": "Invia un messaggio per iniziare la conversazione",
   "ai.provider.active": "Attivo",

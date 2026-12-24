@@ -1,8 +1,8 @@
 {
+  "analytics.quality.btn.dismiss": "Negeren",
+  "analytics.quality.btn.dismissAll": "Alles negeren",
+  "analytics.quality.btn.runScan": "Scan uitvoeren",
   "analytics.quality.col.issuesFound": "Gevonden problemen",
-  "analytics.quality.btn.dismiss": "Dismiss",
-  "analytics.quality.btn.dismissAll": "Dismiss all",
-  "analytics.quality.btn.runScan": "Run scan",
   "analytics.quality.col.severity": "Ernst",
   "analytics.quality.empty": "Nog geen gegevens.",
   "analytics.quality.scan.anomalies": "Anomalies",

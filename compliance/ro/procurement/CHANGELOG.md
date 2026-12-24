@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 2.4.0 (2026-11-28)
 
 - feat: the lists filter by status again: quick filters above the rows (`facets`, DR-45), one button per status

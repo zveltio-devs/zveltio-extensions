@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 3.0.1 (2026-12-10)
 
 - fix: a `report` with no rows (an empty date range, no stock) writes its header line; it used to be an empty file, because the columns were read from the rows. Each report kind has a fixed column list

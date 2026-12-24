@@ -1,8 +1,8 @@
 {
   "hr.time-tracking.badge.billable": "Factureerbaar",
   "hr.time-tracking.badge.internal": "Intern",
-  "hr.time-tracking.btn.startTimer": "Start timer",
-  "hr.time-tracking.btn.stopTimer": "Stop timer",
+  "hr.time-tracking.btn.startTimer": "Timer starten",
+  "hr.time-tracking.btn.stopTimer": "Timer stoppen",
   "hr.time-tracking.col.billable": "Factureerbaar",
   "hr.time-tracking.col.client": "Klant",
   "hr.time-tracking.col.hours": "Uren",

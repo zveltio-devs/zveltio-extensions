@@ -1,8 +1,8 @@
 {
   "hr.time-tracking.badge.billable": "Rozliczalny",
   "hr.time-tracking.badge.internal": "Wewnętrzny",
-  "hr.time-tracking.btn.startTimer": "Start timer",
-  "hr.time-tracking.btn.stopTimer": "Stop timer",
+  "hr.time-tracking.btn.startTimer": "Uruchom stoper",
+  "hr.time-tracking.btn.stopTimer": "Zatrzymaj stoper",
   "hr.time-tracking.col.billable": "Rozliczalny",
   "hr.time-tracking.col.client": "Klient",
   "hr.time-tracking.col.hours": "Godziny",

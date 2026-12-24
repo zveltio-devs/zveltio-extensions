@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 2.1.0 (2026-11-13)
 
 - feat: the register and the new-document form are `zveltio.view/2` views (ADR 0042). The form is an action form on `create` (page `/admin/compliance/ro/documents/new`, opened from the list's toolbar); Studio draws its `parties` input as a table of lines

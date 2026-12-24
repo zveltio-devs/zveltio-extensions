@@ -1,8 +1,8 @@
 {
   "hr.time-tracking.badge.billable": "Facturable",
   "hr.time-tracking.badge.internal": "Interno",
-  "hr.time-tracking.btn.startTimer": "Start timer",
-  "hr.time-tracking.btn.stopTimer": "Stop timer",
+  "hr.time-tracking.btn.startTimer": "Iniciar cronómetro",
+  "hr.time-tracking.btn.stopTimer": "Detener cronómetro",
   "hr.time-tracking.col.billable": "Facturable",
   "hr.time-tracking.col.client": "Cliente",
   "hr.time-tracking.col.hours": "Horas",

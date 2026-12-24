@@ -5,7 +5,7 @@
   "ai.chat.deleteMessage": "A beszélgetés és üzenetei véglegesen törlődnek.",
   "ai.chat.emptyChats": "Még nincsenek csevegések",
   "ai.chat.failed": "A válasz sikertelen.",
-  "ai.chat.messagePlaceholder": "Type a message… (Enter to send, Shift+Enter for newline)",
+  "ai.chat.messagePlaceholder": "Írjon üzenetet… (Enter: küldés, Shift+Enter: új sor)",
   "ai.chat.newChat": "Új csevegés",
   "ai.chat.startConversation": "Küldj üzenetet a beszélgetés megkezdéséhez",
   "ai.provider.active": "Aktív",

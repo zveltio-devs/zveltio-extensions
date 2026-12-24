@@ -3,7 +3,7 @@
   "hr.payroll.btn.generate": "Genereren",
   "hr.payroll.btn.newPeriod": "Nieuwe periode",
   "hr.payroll.btn.pay": "Markeer als betaald",
-  "hr.payroll.btn.revisal": "Revisal XML",
+  "hr.payroll.btn.revisal": "Revisal-XML",
   "hr.payroll.col.gross": "Bruto",
   "hr.payroll.col.net": "Netto",
   "hr.payroll.empty": "Nog geen gegevens.",
@@ -20,7 +20,7 @@
   "hr.payroll.ui.new_payroll_period": "Nieuwe salarisperiode",
   "hr.payroll.ui.no_entries_click_generate": "Geen vermeldingen — klik op Genereren.",
   "hr.payroll.ui.pay_date": "Pay date",
-  "payroll.form.month": "Month (1-12)",
-  "payroll.form.notes": "Notes",
-  "payroll.form.year": "Year"
+  "payroll.form.month": "Maand (1-12)",
+  "payroll.form.notes": "Notities",
+  "payroll.form.year": "Jaar"
 }

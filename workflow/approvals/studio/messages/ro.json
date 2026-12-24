@@ -1,6 +1,6 @@
 {
   "workflow.approvals.btn.newRequest": "Cerere nouă",
-  "workflow.approvals.cancelRequest": "Cancel request",
+  "workflow.approvals.cancelRequest": "Anulează cererea",
   "workflow.approvals.col.approverRole": "Rol aprobator",
   "workflow.approvals.col.approverUser": "Utilizator aprobator",
   "workflow.approvals.col.deadlineHours": "Termen (ore)",

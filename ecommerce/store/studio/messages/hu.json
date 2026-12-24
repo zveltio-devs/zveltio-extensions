@@ -2,7 +2,7 @@
   "ecommerce.store.btn.create": "Létrehozás",
   "ecommerce.store.btn.newProduct": "Új termék",
   "ecommerce.store.col.customer": "Ügyfél",
-  "ecommerce.store.col.orderNumber": "Order #",
+  "ecommerce.store.col.orderNumber": "Rendelésszám",
   "ecommerce.store.col.stock": "Készlet",
   "ecommerce.store.confirmDeleteProduct": "Törli ezt a terméket?",
   "ecommerce.store.empty": "Még nincsenek adatok.",
