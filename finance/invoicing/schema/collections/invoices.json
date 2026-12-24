@@ -276,6 +276,14 @@
         "related_collection": "invoices"
       },
       "writtenBy": "actions"
+    },
+    {
+      "name": "generated_from_id",
+      "type": "m2o",
+      "options": {
+        "related_collection": "invoices"
+      },
+      "writtenBy": "actions"
     }
   ],
   "relations": [
@@ -283,6 +291,16 @@
       "name": "invoices_converted_from_id",
       "type": "m2o",
       "field": "converted_from_id",
+      "target": "invoices",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "invoices_generated_from_id",
+      "type": "m2o",
+      "field": "generated_from_id",
       "target": "invoices",
       "targetField": "id",
       "onDelete": "SET NULL",

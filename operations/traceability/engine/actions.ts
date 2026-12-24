@@ -32,6 +32,12 @@ const TRIES = 5;
 const qty = (v: unknown) => Math.round(Number(v ?? 0) * 1e3) / 1e3;
 const day = (v: unknown) => (v == null ? null : String(v).slice(0, 10));
 const now = () => new Date().toISOString();
+
+function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 /** A quantity the schema accepted can still round to nothing at three decimals. */
 function positive(v: unknown): number {
   const q = qty(v);
@@ -322,7 +328,10 @@ const completeProduction: ExtensionAction = async (input, host) => {
     { status: 'completed', actual_quantity: q, completed_at: now() },
     'order_busy',
   );
-  await move(host, LOTS, String(lot.id), 'status', 'quarantine', { quantity_initial: q, quantity_remaining: q, status: 'available' }, 'lot_busy');
+  const item = await host.collections.read('trace_items', String(lot.item_id));
+  const made = todayIn(host.timezone);
+  const dates = { production_date: made, best_before_date: item?.shelf_life_days ? addDays(made, Number(item.shelf_life_days)) : null };
+  await move(host, LOTS, String(lot.id), 'status', 'quarantine', { quantity_initial: q, quantity_remaining: q, status: 'available', ...dates }, 'lot_busy');
   await host.collections.insert(MOVES, {
     lot_id: lot.id,
     type: 'reception',
@@ -378,15 +387,17 @@ async function downstream(host: Host, lotId: string) {
       });
       queue.push(String(lot.id));
     }
-    for (const m of await all(host, MOVES, { lot_id: current, type: 'dispatch' })) {
+    // The dispatch, not its stock movement: only the dispatch has the customer's name.
+    for (const s of await all(host, DISPATCHES, { lot_id: current, status: 'confirmed' })) {
       affectedCustomers.push({
         lot_id: current,
-        id: m.id,
-        quantity: m.quantity,
-        unit: m.unit,
-        customer_id: m.customer_id,
-        reference_number: m.reference_number,
-        performed_at: m.created_at,
+        id: s.id,
+        quantity: s.quantity_dispatched,
+        unit: s.unit,
+        customer_id: s.customer_id,
+        customer_name: s.customer_name,
+        reference_number: s.invoice_number,
+        performed_at: s.confirmed_at,
       });
     }
   }
@@ -395,7 +406,8 @@ async function downstream(host: Host, lotId: string) {
     affected_lots: affectedLots,
     affected_customers: affectedCustomers,
     total_lots_affected: affectedLots.length,
-    total_customers_affected: new Set(affectedCustomers.map((c) => c.customer_id).filter(Boolean)).size,
+    // Most customers are known by name only: an invoice line or a direct dispatch need not name a record.
+    total_customers_affected: new Set(affectedCustomers.map((c) => c.customer_id ?? c.customer_name).filter(Boolean)).size,
   };
 }
 

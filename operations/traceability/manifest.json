@@ -3,7 +3,7 @@
   "displayName": "Trasabilitate Alimentară",
   "category": "operations",
   "description": "Trasabilitate alimentară conformă Reg. CE 178/2002 (Art. 18) și cerințelor ANSVSA România — recepție loturi, scanare QR, arbore bidirecțional, simulator recall.",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "zveltioMinVersion": "3.0.0-beta.96",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-traceability",
@@ -546,7 +546,8 @@
       },
       "reads": [
         "trace_production_orders",
-        "trace_lots"
+        "trace_lots",
+        "trace_items"
       ],
       "writes": [
         "trace_production_orders",
@@ -579,7 +580,7 @@
         "trace_items",
         "trace_production_orders",
         "trace_lot_consumptions",
-        "trace_movements"
+        "trace_dispatches"
       ],
       "writes": []
     },
@@ -649,7 +650,7 @@
         "trace_items",
         "trace_production_orders",
         "trace_lot_consumptions",
-        "trace_movements"
+        "trace_dispatches"
       ],
       "writes": [
         "trace_lots",
@@ -991,8 +992,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "35b92b4e4154b113658784ddce836afff8b66a2d2495a7bcf4c1c4333911a868",
-    "sourceSha256": "fb956c5bed44b1c49458855130acea1b603bbbed388a03195b06fa2d0461a18d",
+    "engineSha256": "2867c21c00ee6b05e72a49c395bbfba1874c2a8dd79fff89419eb1b9ea7781b5",
+    "sourceSha256": "c80c946d5c47092991a22842659340af9ecd49004fdf425558872d7589ad71e7",
     "schemaSha256": "e02c2b6855559ae5799fb72f3369aa10f518ca78fc0152df28d69b98f9d7028d"
   }
 }

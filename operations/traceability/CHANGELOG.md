@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.3 (2026-12-24)
+
+- fix: a recall, or its simulation, names the customers a lot went to and counts them. Most customers are known by name only, and they were counted as 0 and listed without a name, with a negative quantity
+- fix: a lot that production completes gets its production date and, from the item's shelf life, its best-before date. `shelf_life_days` was asked for and never used, so own products never showed among the lots about to expire
+
 ## 3.0.2 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

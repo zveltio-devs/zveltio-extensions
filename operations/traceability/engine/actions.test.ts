@@ -7,6 +7,8 @@ import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { buildReport, REPORT_COLUMNS, traceabilityActions as a } from './actions';
 
+const today = () => new Date().toISOString().slice(0, 10);
+
 type Row = Record<string, unknown>;
 
 const DEFAULTS: Record<string, Row> = {
@@ -209,16 +211,18 @@ describe('tracing, recalls and dispatches', () => {
     await a.consumeLot({ production_order_id: order, lot_id: lot, quantity_used: 1 }, t.host);
     await a.completeProduction({ id: order, actual_quantity: 2 }, t.host);
     const finished = String(t.rows('trace_production_orders')[0]!.output_lot_id);
-    await a.directDispatch({ lot_id: finished, quantity_dispatched: 1, customer_name: 'Shop', customer_id: 'cust-1' }, t.host);
+    await a.directDispatch({ lot_id: finished, quantity_dispatched: 1, customer_name: 'Shop' }, t.host);
     return { t, lot, finished };
   }
 
   it('traces down to the finished lot and its customer, and up to the raw lot', async () => {
     const { t, lot, finished } = await chain();
-    const sim = (await a.simulateRecall({ lot_id: lot }, t.host)) as Row & { affected_lots: Row[] };
+    const sim = (await a.simulateRecall({ lot_id: lot }, t.host)) as Row & { affected_lots: Row[]; affected_customers: Row[] };
     // Two consumptions of one lot by one order: the order counts once.
     expect(sim.affected_lots.map((l) => l.output_lot_id)).toEqual([finished]);
+    // The customer is known by name only, as most are.
     expect([sim.total_customers_affected, sim.recommended_action]).toEqual([1, 'consumer_recall']);
+    expect(sim.affected_customers).toMatchObject([{ customer_name: 'Shop', quantity: '1' }]);
 
     const up = (await a.traceUpstream({ lot_id: finished }, t.host)) as Row & { inputs: Row[] };
     // Consumed twice, listed twice, each with its own ancestry: a repeat is not a cycle.
@@ -226,6 +230,19 @@ describe('tracing, recalls and dispatches', () => {
       [lot, false],
       [lot, false],
     ]);
+  });
+
+  it('a finished lot is dated from the shelf life of its item', async () => {
+    const { t, finished } = await chain();
+    const lot = () => t.rows('trace_lots').find((l) => l.id === finished)!;
+    expect(lot()).toMatchObject({ production_date: today(), best_before_date: null });
+    const item = String(lot().item_id);
+    t.rows('trace_items').find((i) => i.id === item)!.shelf_life_days = 5;
+    const order = id(await a.createProductionOrder({ output_item_id: item, planned_quantity: 1, unit: 'kg' }, t.host));
+    await a.startProduction({ id: order }, t.host);
+    await a.completeProduction({ id: order, actual_quantity: 1 }, t.host);
+    const made = t.rows('trace_lots').at(-1)!;
+    expect(Date.parse(String(made.best_before_date)) - Date.parse(String(made.production_date))).toBe(5 * 86_400_000);
   });
 
   it('a recall takes the lot and everything made from it; it resolves once', async () => {
