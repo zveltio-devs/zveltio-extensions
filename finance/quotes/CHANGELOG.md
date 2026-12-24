@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0 (2026-12-24)
+
+- feat: a New quote page in Studio, with its lines (action `createQuote`), opened from the list. Since the page became a view (2.x) a quote could be made only through the API
+
 ## 2.2.0 (2026-11-12)
 
 - feat: the Studio page is a `zveltio.view/2` view (ADR 0042): it names its collections and actions instead of URLs, and Studio draws it from the specification
