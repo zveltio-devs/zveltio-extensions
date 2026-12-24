@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.3 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 3.0.2 (2026-11-30)
 
 - Tests only: `engine/jobs.test.ts` runs the packed `jobs.js` through the engine's Bun job runner (ADR 0062 d6: Deno removed). No runtime change.

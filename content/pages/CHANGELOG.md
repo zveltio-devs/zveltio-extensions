@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.14.2 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 2.14.1 (2026-12-23)
 
 - The calendar view and the page renderer no longer use the template forms svelte 5.62 deprecates: `{@const}` becomes `{const x = $derived(...)}` and `class:` folds into the `class` attribute. Nothing changes on screen. Paired with the engine's svelte 5.62 bump (zveltio#2162), whose Studio and client hold synced copies of these files

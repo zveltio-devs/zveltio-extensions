@@ -3,7 +3,7 @@
   "displayName": "Cloud Storage",
   "category": "storage",
   "description": "Version history, favorites and retention policies over the engine's stored files",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-cloud",

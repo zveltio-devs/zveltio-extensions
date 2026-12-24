@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.6 (2026-12-24)
+
+- fix(i18n): messages that were still English in the other languages are translated
+
 ## 4.0.5 (2026-12-21)
 
 - Tests only: the test loads a signed copy of the extension as a worker (`workerFixtures.loadDir`), as engine ADR 0062 step 6c deletes in-process loading and `_setInlineForTests`. No runtime change.
