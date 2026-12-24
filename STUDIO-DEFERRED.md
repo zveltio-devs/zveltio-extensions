@@ -41,7 +41,7 @@ Tier-3 pages appear only where the product calls for them (e.g.
 | `content/documents` | Template variables are a JSON bag, not per-variable fields |
 | `hr/time-tracking` | Live "running" timer banner |
 | `sms` | Stats strip; body/template optional in the schema (the API requires one) |
-| `storage/cloud` | Drag-upload + breadcrumb file browser |
+| `storage/cloud` | Drag-upload in the Drive |
 
 ---
 
@@ -51,7 +51,7 @@ Tier-3 pages appear only where the product calls for them (e.g.
 |-----------|-----|-----------------|
 | `crm`, `ai`, `finance/invoicing` | Model 2.5 slot widgets (`contribute.ts`) | Yes, at build time |
 | `content/pages` | `ListView`/`CardView`/`CalendarView` + the Tier-3 **block builder** | Yes |
-| `geospatial/postgis`, `storage/cloud`, `content/pdf-viewer` | Field types / picker / preview | Yes |
+| `geospatial/postgis`, `content/pdf-viewer` | Field types / picker / preview | Yes |
 
 ---
 
