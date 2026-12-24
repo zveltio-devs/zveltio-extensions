@@ -28,6 +28,9 @@ function todayIn(timeZone, now = new Date) {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -164,18 +167,19 @@ function categorize(rules, tx) {
 async function rulesFor(host, accountId) {
   const [own, global] = await Promise.all([
     all(host, "bank_rules", { account_id: accountId }),
-    all(host, "bank_rules", { account_id: null })
+    all(host, "bank_rules", { account_id: { null: true } })
   ]);
   return [...own, ...global];
 }
-function fingerprint(accountId, t) {
+function fingerprint(accountId, t, nth = 0) {
   return createHash("sha256").update([
     accountId,
     String(t.date),
     t.type,
     String(t.amount),
     t.description ?? "",
-    t.reference ?? ""
+    t.reference ?? "",
+    ...nth ? [String(nth)] : []
   ].join("\x00")).digest("hex");
 }
 async function settleBalance(host, accountId) {
@@ -195,8 +199,12 @@ async function importRows(host, accountId, source, filename, txs) {
     rows_imported: 0
   });
   let imported = 0;
+  const repeats = new Map;
   for (const t of txs) {
-    const hash = fingerprint(accountId, t);
+    const line = fingerprint(accountId, t);
+    const nth = repeats.get(line) ?? 0;
+    repeats.set(line, nth + 1);
+    const hash = fingerprint(accountId, t, nth);
     const seen = await host.collections.list(T, {
       filter: { import_hash: hash },
       limit: 1,
@@ -254,15 +262,32 @@ var importTransactions = async (input, host) => {
   const d = input;
   return importRows(host, d.account_id, d.source ?? "csv", d.filename, d.transactions);
 };
+function text(bytes) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("latin1").decode(bytes);
+  }
+}
 var importMT940 = async (input, host) => {
   const d = input;
-  const parsed = parseMT940(d.content);
+  if (d.content === undefined === (d.file === undefined))
+    throw new ActionRefusal(400, "statement_required", "Name the statement once: its text, or its file.");
+  let { content, filename } = d;
+  if (d.file) {
+    if (!host.files)
+      throw new Error("This engine gives actions no host.files.");
+    const file = await host.files.read(d.file);
+    content = text(file.bytes);
+    filename ??= file.name;
+  }
+  const parsed = parseMT940(content);
   if (parsed.unparsed.length) {
     throw new ActionRefusal(400, "mt940_unparsed", `${parsed.unparsed.length} statement line(s) could not be read; nothing was imported.`);
   }
   if (!parsed.transactions.length)
     throw new ActionRefusal(400, "mt940_empty", "The statement holds no transactions.");
-  return importRows(host, d.account_id, "mt940", d.filename, parsed.transactions);
+  return importRows(host, d.account_id, "mt940", filename, parsed.transactions);
 };
 var recategorize = async (input, host) => {
   const d = input;
