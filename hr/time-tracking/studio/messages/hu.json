@@ -1,8 +1,8 @@
 {
   "hr.time-tracking.badge.billable": "Számlázható",
   "hr.time-tracking.badge.internal": "Belső",
-  "hr.time-tracking.btn.startTimer": "Start timer",
-  "hr.time-tracking.btn.stopTimer": "Stop timer",
+  "hr.time-tracking.btn.startTimer": "Időmérő indítása",
+  "hr.time-tracking.btn.stopTimer": "Időmérő leállítása",
   "hr.time-tracking.col.billable": "Számlázható",
   "hr.time-tracking.col.client": "Ügyfél",
   "hr.time-tracking.col.hours": "Órák",

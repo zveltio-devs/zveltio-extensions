@@ -12,7 +12,7 @@
   "compliance.ro.documents.confirmSign": "¿Marcar el documento como firmado?",
   "compliance.ro.documents.empty": "Aún no hay documentos.",
   "compliance.ro.documents.subtitle": "Compliance document management",
-  "compliance.ro.documents.title": "RO Documents",
+  "compliance.ro.documents.title": "Documentos RO",
   "compliance.ro.documents.toast.created": "Documento creado.",
   "compliance.ro.documents.type.contract": "Contrato",
   "compliance.ro.documents.type.dispozitiePlata": "Orden de pago",
@@ -25,9 +25,9 @@
   "compliance.ro.documents.ui.denumire": "Name",
   "compliance.ro.documents.ui.document_nou": "New document",
   "compliance.ro.documents.ui.num_auto": "Número (vacío: el siguiente del registro)",
-  "compliance.ro.documents.ui.num_r": "Number",
+  "compliance.ro.documents.ui.num_r": "Número",
   "compliance.ro.documents.ui.parties": "Partes implicadas",
   "compliance.ro.documents.ui.rol": "Role",
-  "compliance.ro.documents.ui.tip_document": "Tip document",
-  "compliance.ro.documents.ui.titlu": "Title"
+  "compliance.ro.documents.ui.tip_document": "Tipo de documento",
+  "compliance.ro.documents.ui.titlu": "Título"
 }

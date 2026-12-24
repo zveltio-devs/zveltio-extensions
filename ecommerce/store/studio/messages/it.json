@@ -2,7 +2,7 @@
   "ecommerce.store.btn.create": "Crea",
   "ecommerce.store.btn.newProduct": "Nuovo prodotto",
   "ecommerce.store.col.customer": "Cliente",
-  "ecommerce.store.col.orderNumber": "Order #",
+  "ecommerce.store.col.orderNumber": "N. ordine",
   "ecommerce.store.col.stock": "Scorte",
   "ecommerce.store.confirmDeleteProduct": "Eliminare questo prodotto?",
   "ecommerce.store.empty": "Ancora nessun dato.",

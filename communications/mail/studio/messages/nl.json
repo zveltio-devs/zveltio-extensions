@@ -1,6 +1,6 @@
 {
   "communications.mail.col.active": "Actief",
-  "communications.mail.col.default": "Default",
+  "communications.mail.col.default": "Standaard",
   "communications.mail.col.host": "Host",
   "communications.mail.col.lastSync": "Laatste synchronisatie",
   "communications.mail.col.syncStatus": "Synchronisatiestatus",
@@ -16,7 +16,7 @@
   "communications.mail.error.send": "Verzenden mislukt",
   "communications.mail.error.sync": "Synchronisatie mislukt",
   "communications.mail.form.actions": "Acties",
-  "communications.mail.form.displayName": "Display name",
+  "communications.mail.form.displayName": "Weergavenaam",
   "communications.mail.form.imapHost": "IMAP host",
   "communications.mail.form.imapPassword": "IMAP password",
   "communications.mail.form.imapPort": "IMAP port",

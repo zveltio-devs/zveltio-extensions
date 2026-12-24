@@ -1,7 +1,7 @@
 {
-  "analytics.quality.btn.dismiss": "Dismiss",
-  "analytics.quality.btn.dismissAll": "Dismiss all",
-  "analytics.quality.btn.runScan": "Run scan",
+  "analytics.quality.btn.dismiss": "Descartar",
+  "analytics.quality.btn.dismissAll": "Descartar todo",
+  "analytics.quality.btn.runScan": "Ejecutar análisis",
   "analytics.quality.col.severity": "Gravedad",
   "analytics.quality.empty": "Aún no hay datos.",
   "analytics.quality.scan.anomalies": "Anomalies",
