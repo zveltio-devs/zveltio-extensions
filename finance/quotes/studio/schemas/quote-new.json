@@ -1,0 +1,65 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "quotes.new",
+  "title": "quotes.new",
+  "type": "form",
+  "action": "createQuote",
+  "fields": [
+    {
+      "field": "title",
+      "label": "quotes.form.title"
+    },
+    {
+      "field": "client_name",
+      "label": "quotes.form.clientName"
+    },
+    {
+      "field": "client_email",
+      "label": "quotes.form.clientEmail"
+    },
+    {
+      "field": "valid_days",
+      "label": "finance.quotes.ui.valid_days"
+    },
+    {
+      "field": "valid_until",
+      "label": "quotes.form.validUntil"
+    },
+    {
+      "field": "currency",
+      "label": "quotes.form.currency"
+    },
+    {
+      "field": "tax_rate",
+      "label": "quotes.form.taxRate"
+    },
+    {
+      "field": "discount_percent",
+      "label": "quotes.form.discount"
+    },
+    {
+      "field": "series",
+      "label": "quotes.form.series"
+    },
+    {
+      "field": "po_number",
+      "label": "quotes.form.poNumber"
+    },
+    {
+      "field": "notes",
+      "label": "quotes.form.notes"
+    },
+    {
+      "field": "terms",
+      "label": "quotes.form.terms"
+    },
+    {
+      "field": "footer_notes",
+      "label": "quotes.form.footerNotes"
+    },
+    {
+      "field": "lines",
+      "label": "finance.quotes.section.lines"
+    }
+  ]
+}

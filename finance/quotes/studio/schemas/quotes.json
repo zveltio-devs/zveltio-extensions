@@ -41,6 +41,12 @@
   "sort": "-created_at",
   "edit": true,
   "delete": true,
+  "actions": [
+    {
+      "navigate": "quotes.new",
+      "label": "quotes.new"
+    }
+  ],
   "rowActions": [
     {
       "action": "convertToInvoice",
