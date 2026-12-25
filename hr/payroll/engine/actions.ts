@@ -15,16 +15,20 @@ const PER = 'payroll_periods';
 const ENT = 'payroll_entries';
 const PAGE = 500;
 
-/** Romanian statutory rates, used until a `payroll_rates` row says otherwise. */
-export const RO_RATES = {
-  cas_employee: 0.25,
-  cass_employee: 0.1,
-  income_tax: 0.1,
-  cas_employer: 0.04,
-  cam_employer: 0.0225,
-  personal_deduction_base: 500,
-};
-type Rates = typeof RO_RATES;
+/** What the law sets, as a `payroll_rates` row holds it: rates in percent, the deduction in lei. */
+export interface Rates {
+  cas_employee: number;
+  cass_employee: number;
+  income_tax: number;
+  cas_employer: number;
+  cam_employer: number;
+  sick_leave_rate: number;
+  personal_deduction_base: number;
+  /** Meal vouchers count towards the health contribution. */
+  meal_vouchers_cass: boolean;
+  /** Meal vouchers are taxed as income. */
+  meal_vouchers_income_tax: boolean;
+}
 
 /** The average working days in a month, which turn a monthly salary into a daily one. */
 const WORKING_DAYS = 21.75;
@@ -48,13 +52,32 @@ async function all(host: Host, collection: string, filter: Row): Promise<Row[]> 
   }
 }
 
-/** The rates from now on: the newest `payroll_rates` row, else the statutory ones. */
-async function loadRates(host: Host): Promise<Rates> {
-  const res = await host.collections.list('payroll_rates', { sort: 'updated_at', order: 'desc', limit: 1, count: 'none' });
+/** The rates in force on a day (`YYYY-MM-DD`): the `payroll_rates` row with the latest start up to it. */
+async function ratesOn(host: Host, on: string): Promise<Rates> {
+  const res = await host.collections.list('payroll_rates', {
+    filter: { valid_from: { lte: on } },
+    sort: 'valid_from',
+    order: 'desc',
+    limit: 1,
+    count: 'none',
+  });
   const r = ((res.records as Row[]) ?? [])[0];
-  if (!r) return RO_RATES;
-  return Object.fromEntries(Object.keys(RO_RATES).map((k) => [k, n(r[k])])) as Rates;
+  if (!r) throw new ActionRefusal(409, 'no_rates', `No payroll rates are in force on ${on}. Add them under Payroll rates.`);
+  return {
+    cas_employee: n(r.cas_employee),
+    cass_employee: n(r.cass_employee),
+    income_tax: n(r.income_tax),
+    cas_employer: n(r.cas_employer),
+    cam_employer: n(r.cam_employer),
+    sick_leave_rate: n(r.sick_leave_rate),
+    personal_deduction_base: n(r.personal_deduction_base),
+    meal_vouchers_cass: r.meal_vouchers_cass === true,
+    meal_vouchers_income_tax: r.meal_vouchers_income_tax === true,
+  };
 }
+
+/** A period is paid at the rates in force on its first day. */
+const periodRates = (host: Host, p: Row) => ratesOn(host, `${p.year}-${String(p.month).padStart(2, '0')}-01`);
 
 interface CalcInput {
   gross: number;
@@ -68,7 +91,7 @@ interface CalcInput {
 }
 
 /** One month's Romanian payslip from the gross and its additions. */
-export function computeRO(input: CalcInput, rates: Rates = RO_RATES) {
+export function computeRO(input: CalcInput, rates: Rates) {
   const {
     gross,
     personal_deduction = rates.personal_deduction_base,
@@ -80,14 +103,18 @@ export function computeRO(input: CalcInput, rates: Rates = RO_RATES) {
     deductions = 0,
   } = input;
   const total_gross = gross + overtime_amount + night_shift_bonus + taxable_bonuses;
-  const cas_employee = total_gross * rates.cas_employee;
-  const cass_employee = total_gross * rates.cass_employee;
-  const taxable_income = Math.max(0, total_gross - cas_employee - cass_employee - personal_deduction);
-  const income_tax = taxable_income * rates.income_tax;
+  const pct = (base: number, rate: number) => (base * rate) / 100;
+  const cas_employee = pct(total_gross, rates.cas_employee);
+  const cass_salary = pct(total_gross, rates.cass_employee);
+  const cass_vouchers = rates.meal_vouchers_cass ? pct(meal_vouchers, rates.cass_employee) : 0;
+  const cass_employee = cass_salary + cass_vouchers;
+  const taxed_vouchers = rates.meal_vouchers_income_tax ? meal_vouchers - cass_vouchers : 0;
+  const taxable_income = Math.max(0, total_gross - cas_employee - cass_salary + taxed_vouchers - personal_deduction);
+  const income_tax = pct(taxable_income, rates.income_tax);
   const net_salary =
     total_gross - cas_employee - cass_employee - income_tax + meal_vouchers + sick_leave_amount - deductions;
-  const cas_employer = total_gross * rates.cas_employer;
-  const cam = total_gross * rates.cam_employer;
+  const cas_employer = pct(total_gross, rates.cas_employer);
+  const cam = pct(total_gross, rates.cam_employer);
   return {
     gross_salary: gross,
     cas_employee: cents(cas_employee),
@@ -153,7 +180,7 @@ const sum = (rows: Row[], k: string) => rows.reduce((s, r) => s + n(r[k]), 0);
 const generatePayroll: ExtensionAction = async (input, host) => {
   const { period_id } = input as { period_id: string };
   const p = await openPeriod(host, period_id);
-  const rates = await loadRates(host);
+  const rates = await periodRates(host, p);
   const of = async (c: string) => all(host, c, { period_id });
   const [sick, vouchers, overtime, existing] = await Promise.all([
     of('payroll_sick_leave'),
@@ -194,6 +221,8 @@ const generatePayroll: ExtensionAction = async (input, host) => {
       income_tax_rate: rates.income_tax,
       cas_employer_rate: rates.cas_employer,
       cam_rate: rates.cam_employer,
+      meal_vouchers_cass: rates.meal_vouchers_cass,
+      meal_vouchers_income_tax: rates.meal_vouchers_income_tax,
     };
     if (entry) await host.collections.update(ENT, entry.id as string, row, { expect: { status: ['draft'] } });
     else await host.collections.insert(ENT, { ...row, period_id, employee_id: emp.employee_id });
@@ -225,12 +254,12 @@ const payPeriod: ExtensionAction = async (input, host) =>
     { paid_at: new Date().toISOString() },
   ]);
 
-/** Sick leave at 75% of the average daily gross; `days` are working days. */
+/** Sick leave at the period's `sick_leave_rate` of the average daily gross; `days` are working days. */
 const recordSickLeave: ExtensionAction = async (input, host) => {
   const d = input as Row & { period_id: string; employee_id: string; days: number };
-  await openPeriod(host, d.period_id);
+  const rates = await periodRates(host, await openPeriod(host, d.period_id));
   const t = await termsOf(host, d.employee_id);
-  return host.collections.insert('payroll_sick_leave', { ...d, amount: cents((t.salary / WORKING_DAYS) * d.days * 0.75) });
+  return host.collections.insert('payroll_sick_leave', { ...d, amount: cents(((t.salary / WORKING_DAYS) * d.days * rates.sick_leave_rate) / 100) });
 };
 
 /** Overtime at the hourly gross (weekly hours × 52 / 12 a month) times the multiplier. */
@@ -303,10 +332,10 @@ const exportRevisal: ExtensionAction = async (_input, host) => {
   return host.collections.insert('payroll_exports', { type: 'revisal', file_content });
 };
 
-/** A payslip for a figure, at the current rates; nothing is written. */
+/** A payslip for a figure, at the rates in force on `date` (today when left out); nothing is written. */
 const simulate: ExtensionAction = async (input, host) => {
-  const d = input as CalcInput & { gross_salary: number };
-  const rates = await loadRates(host);
+  const { date, ...d } = input as CalcInput & { gross_salary: number; date?: string };
+  const rates = await ratesOn(host, date ?? new Date().toISOString().slice(0, 10));
   return { ...computeRO({ ...d, gross: d.gross_salary }, rates), rates };
 };
 

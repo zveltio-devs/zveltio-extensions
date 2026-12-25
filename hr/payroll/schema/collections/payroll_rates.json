@@ -2,40 +2,63 @@
   "name": "payroll_rates",
   "fields": [
     {
+      "name": "valid_from",
+      "type": "date",
+      "required": true,
+      "unique": true
+    },
+    {
       "name": "cas_employee",
       "type": "decimal",
       "required": true,
-      "defaultValue": 0.25
+      "defaultValue": 25
     },
     {
       "name": "cass_employee",
       "type": "decimal",
       "required": true,
-      "defaultValue": 0.1
+      "defaultValue": 10
     },
     {
       "name": "income_tax",
       "type": "decimal",
       "required": true,
-      "defaultValue": 0.1
+      "defaultValue": 10
     },
     {
       "name": "cas_employer",
       "type": "decimal",
       "required": true,
-      "defaultValue": 0.04
+      "defaultValue": 0
     },
     {
       "name": "cam_employer",
       "type": "decimal",
       "required": true,
-      "defaultValue": 0.0225
+      "defaultValue": 2.25
+    },
+    {
+      "name": "sick_leave_rate",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 75
     },
     {
       "name": "personal_deduction_base",
       "type": "decimal",
+      "required": true
+    },
+    {
+      "name": "meal_vouchers_cass",
+      "type": "boolean",
       "required": true,
-      "defaultValue": 500
+      "defaultValue": true
+    },
+    {
+      "name": "meal_vouchers_income_tax",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": true
     }
   ],
   "validation": [
@@ -44,45 +67,54 @@
       "rule": "range",
       "config": {
         "min": 0,
-        "max": 1
+        "max": 100
       },
-      "message": "A rate is a fraction from 0 to 1."
+      "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "cass_employee",
       "rule": "range",
       "config": {
         "min": 0,
-        "max": 1
+        "max": 100
       },
-      "message": "A rate is a fraction from 0 to 1."
+      "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "income_tax",
       "rule": "range",
       "config": {
         "min": 0,
-        "max": 1
+        "max": 100
       },
-      "message": "A rate is a fraction from 0 to 1."
+      "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "cas_employer",
       "rule": "range",
       "config": {
         "min": 0,
-        "max": 1
+        "max": 100
       },
-      "message": "A rate is a fraction from 0 to 1."
+      "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "cam_employer",
       "rule": "range",
       "config": {
         "min": 0,
-        "max": 1
+        "max": 100
       },
-      "message": "A rate is a fraction from 0 to 1."
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "sick_leave_rate",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "personal_deduction_base",

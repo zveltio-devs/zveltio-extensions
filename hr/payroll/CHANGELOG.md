@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (2026-12-25)
+
+- feat: what the law sets is typed in Studio, on the new screen Payroll rates, and each set applies from a date (`payroll_rates.valid_from`). A period is paid at the rates in force on its first day, so a change made for next year leaves this year's payslips as they are; until now the row edited last applied to every period
+- feat: `payroll_rates` also holds the sick leave percentage (`sick_leave_rate`) and whether meal vouchers count for CASS and are taxed; each payslip keeps the values it was computed with
+- feat!: rates are percentages (`25`, `2.25`), not fractions, here and on the payslips. Without rates in force, `generatePayroll`, `recordSickLeave` and `simulate` answer 409 `no_rates`: figures written in the code are no longer used in silence. `simulate` takes a `date`
+- fix: a new row starts from today's law: the employer pays no CAS (4% is for particular working conditions only), and meal vouchers owe 10% CASS and 10% income tax. The personal deduction has no default, since it depends on the salary and on dependents
+- fix: the payslip columns no longer name a rate in their titles ("CAS 25%")
+
 ## 2.0.2 (2026-12-24)
 
 - fix: a payslip no longer pays the days on sick leave twice. The indemnity was added to a full month's salary; the salary now leaves out `salary / 21.75` for each of those working days

@@ -92,6 +92,7 @@ d(`${NAME}: declared collections`, () => {
       'payroll_rates.cass_employee:range',
       'payroll_rates.income_tax:range',
       'payroll_rates.personal_deduction_base:min',
+      'payroll_rates.sick_leave_rate:range',
       'payroll_sick_leave.amount:min',
       'payroll_sick_leave.days:min',
     ]);

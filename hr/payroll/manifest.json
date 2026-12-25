@@ -3,7 +3,7 @@
   "displayName": "Payroll RO",
   "category": "hr",
   "description": "Romanian payroll: CAS, CASS, income tax calculations, meal vouchers and Revisal XML export",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "zveltioMinVersion": "3.0.0-beta.92",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-payroll",
@@ -33,6 +33,12 @@
         "label": "Payroll RO",
         "icon": "Wallet",
         "schema": "schemas/payroll.json"
+      },
+      {
+        "path": "/admin/hr/payroll/rates",
+        "label": "hr.payroll.rates.title",
+        "icon": "Percent",
+        "schema": "schemas/rates.json"
       }
     ]
   },
@@ -44,9 +50,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "18740ee074909c6efdece253eb5c6cea25cf67020166091cd05000e3a7aeccf0",
-    "sourceSha256": "0184e98214bba678fa11975d408661c468bb20a4940062c0765654aeecec5ec9",
-    "schemaSha256": "fe8d87838131d76920f23ee479f8de5073761e3697e9164bea50995c05e5bec2"
+    "engineSha256": "137d8f4b620da05f9bea75dd442d2a73ebdb6901b10615719b0fef199c752f1a",
+    "sourceSha256": "8c7cd4678ea1200153ff613f0d59d76f7845f2759adadae9874e013564564834",
+    "schemaSha256": "3c369426e4f9895d9bc4a5e1ca9ef5cab808991975780a708d05977346a35067"
   },
   "collections": [
     "payroll_rates",
@@ -191,7 +197,8 @@
       "reads": [
         "employees",
         "employment_contracts",
-        "payroll_periods"
+        "payroll_periods",
+        "payroll_rates"
       ],
       "writes": [
         "payroll_sick_leave"
@@ -336,6 +343,10 @@
           "personal_deduction": {
             "type": "number",
             "minimum": 0
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
           }
         }
       },

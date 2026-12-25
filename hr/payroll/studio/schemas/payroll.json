@@ -76,7 +76,7 @@
         },
         {
           "key": "cas_employee",
-          "label": "CAS 25%",
+          "label": "CAS",
           "type": "currency",
           "currency": {
             "code": "RON"
@@ -84,7 +84,7 @@
         },
         {
           "key": "cass_employee",
-          "label": "CASS 10%",
+          "label": "CASS",
           "type": "currency",
           "currency": {
             "code": "RON"
@@ -92,7 +92,7 @@
         },
         {
           "key": "income_tax",
-          "label": "hr.payroll.preset.tax10",
+          "label": "hr.payroll.col.incomeTax",
           "type": "currency",
           "currency": {
             "code": "RON"

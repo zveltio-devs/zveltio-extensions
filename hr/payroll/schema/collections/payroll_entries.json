@@ -51,6 +51,18 @@
       "defaultValue": 0
     },
     {
+      "name": "meal_vouchers_cass",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": false
+    },
+    {
+      "name": "meal_vouchers_income_tax",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": false
+    },
+    {
       "name": "gross_salary",
       "type": "decimal",
       "required": true,
