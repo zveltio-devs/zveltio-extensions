@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 (2026-12-25)
+
+- feat: a media collection opens on its own page, with its files in order: `addFile` stores a file chosen in Studio and adds it at the end, `placeFile` changes its place, and a file can be opened or taken out. Before, a file entered a collection only through the API, by its id
+- feat: `media_collection_files.file` keeps the file's name, size and type beside `file_id`; rows written before, or without it, show no name
+- requires engine 3.0.0-beta.129, and the `data:write` and `files` capabilities
+
 ## 2.1.3 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

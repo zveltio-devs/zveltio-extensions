@@ -34,9 +34,24 @@
     {
       "name": "file_id",
       "type": "uuid",
-      "label": "File",
+      "label": "File ID",
       "required": true,
       "indexed": true,
+      "translations": {
+        "ro": { "label": "Fișier ID" },
+        "de": { "label": "Datei ID" },
+        "fr": { "label": "Fichier ID" },
+        "es": { "label": "Archivo ID" },
+        "it": { "label": "File ID" },
+        "hu": { "label": "Fájl ID" },
+        "nl": { "label": "Bestand ID" },
+        "pl": { "label": "Plik ID" }
+      }
+    },
+    {
+      "name": "file",
+      "type": "file",
+      "label": "File",
       "translations": {
         "ro": { "label": "Fișier" },
         "de": { "label": "Datei" },
