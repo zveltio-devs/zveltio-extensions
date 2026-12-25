@@ -91,6 +91,28 @@ describe('edit and restore', () => {
   });
 });
 
+describe('parties', () => {
+  it('are rows of the document, replaced as a whole and only on a draft', async () => {
+    const { host, tables } = fakeHost();
+    const other = await a.create({ type: 'pv', date: '2026-11-02', title: 'B', parties: [{ name: 'Gama', role: 'client' }] }, host);
+    const d = await a.create(
+      { type: 'contract', date: '2026-11-02', title: 'A', parties: [{ name: 'Alfa', role: 'prestator' }, { name: 'Beta', cui: '1', role: 'client' }] },
+      host,
+    );
+    const names = () => tables.ro_document_parties.filter((p) => p.document_id === d.id).map((p) => [p.position, p.name]);
+    expect(names()).toEqual([[0, 'Alfa'], [1, 'Beta']]);
+    expect(tables.ro_documents[1]).not.toHaveProperty('parties');
+    await a.edit({ id: d.id, title: 'A2' }, host);
+    expect(names()).toHaveLength(2);
+    await a.edit({ id: d.id, parties: [{ name: 'Delta', role: 'client' }] }, host);
+    expect(names()).toEqual([[0, 'Delta']]);
+    expect(tables.ro_document_parties.filter((p) => p.document_id === other.id)).toHaveLength(1);
+    await a.sign({ id: d.id }, host);
+    await expect(a.edit({ id: d.id, parties: [] }, host)).rejects.toMatchObject({ code: 'document_not_draft' });
+    expect(names()).toHaveLength(1);
+  });
+});
+
 describe('sign, archive, remove', () => {
   it('a signature names the author; a signed document is not signed again or removed', async () => {
     const { host, tables } = fakeHost();

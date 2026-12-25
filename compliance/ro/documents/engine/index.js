@@ -41,6 +41,7 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
 // engine/actions.ts
 var D = "ro_documents";
 var V = "ro_document_versions";
+var PARTIES = "ro_document_parties";
 var SERIES = "ro_document_series";
 var TRIES = 5;
 var PREFIX = {
@@ -95,16 +96,28 @@ async function snapshot(host, id, change_note, change) {
   await host.collections.insert(V, { document_id: id, version, content: doc.content ?? null, change_note });
   return host.collections.update(D, id, { ...change, version_number: version + 1 });
 }
+async function setParties(host, id, parties) {
+  const { records } = await host.collections.list(PARTIES, { filter: { document_id: id }, limit: 500, count: "none" });
+  for (const p of records)
+    await host.collections.delete(PARTIES, String(p.id));
+  for (const [position, p] of parties.entries())
+    await host.collections.insert(PARTIES, { document_id: id, position, ...p });
+}
 var create = async (input, host) => {
-  const d = input;
+  const { parties, ...d } = input;
   if (d.number?.startsWith(`${PREFIX[d.type]}-`)) {
     throw new ActionRefusal(422, "number_reserved", `Numbers starting ${PREFIX[d.type]}- are given by the register; leave the number blank.`);
   }
-  return host.collections.insert(D, { ...d, number: d.number || await nextNumber(host, d.type) });
+  const doc = await host.collections.insert(D, { ...d, number: d.number || await nextNumber(host, d.type) });
+  await setParties(host, doc.id, parties ?? []);
+  return doc;
 };
 var edit = async (input, host) => {
-  const { id, change_note, ...change } = input;
-  return snapshot(host, id, change_note ?? null, change);
+  const { id, change_note, parties, ...change } = input;
+  const doc = await snapshot(host, id, change_note ?? null, change);
+  if (parties)
+    await setParties(host, id, parties);
+  return doc;
 };
 var restore = async (input, host) => {
   const { id, version } = input;

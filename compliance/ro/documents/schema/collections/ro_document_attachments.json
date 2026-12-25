@@ -1,0 +1,79 @@
+{
+  "name": "ro_document_attachments",
+  "displayName": "Document attachments",
+  "translations": {
+    "ro": { "displayName": "Atașamentele documentului" },
+    "de": { "displayName": "Dokumentanhänge" },
+    "fr": { "displayName": "Pièces jointes du document" },
+    "es": { "displayName": "Adjuntos del documento" },
+    "it": { "displayName": "Allegati del documento" },
+    "hu": { "displayName": "A dokumentum mellékletei" },
+    "nl": { "displayName": "Documentbijlagen" },
+    "pl": { "displayName": "Załączniki dokumentu" }
+  },
+  "relations": [
+    {
+      "name": "ro_document_attachments_document_id",
+      "type": "m2o",
+      "field": "document_id",
+      "target": "ro_documents",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "fields": [
+    {
+      "name": "document_id",
+      "type": "m2o",
+      "label": "Document",
+      "required": true,
+      "indexed": true,
+      "options": { "related_collection": "ro_documents" },
+      "translations": {
+        "ro": { "label": "Document" },
+        "de": { "label": "Dokument" },
+        "fr": { "label": "Document" },
+        "es": { "label": "Documento" },
+        "it": { "label": "Documento" },
+        "hu": { "label": "Dokumentum" },
+        "nl": { "label": "Document" },
+        "pl": { "label": "Dokument" }
+      }
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
+    },
+    {
+      "name": "file",
+      "type": "file",
+      "label": "File",
+      "required": true,
+      "ownsFile": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
+    }
+  ]
+}

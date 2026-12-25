@@ -3,7 +3,7 @@
   "displayName": "RO Documents",
   "category": "compliance/ro",
   "description": "Romanian compliance document management — contracts, PVs, NIRs, dispozitii de plata",
-  "version": "2.1.4",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.118",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-documents",
@@ -26,6 +26,12 @@
         "label": "compliance.ro.documents.btn.new",
         "icon": "file-plus",
         "schema": "schemas/document-new.json"
+      },
+      {
+        "path": "/admin/compliance/ro/documents/:id",
+        "label": "compliance.ro.documents.document",
+        "icon": "file-text",
+        "schema": "schemas/document.json"
       }
     ],
     "navGroup": "compliance"
@@ -43,15 +49,17 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "03e650f2867faa037c971c6983c81f494883d36a04f97aad2399d3bc8b1045ff",
-    "sourceSha256": "18d3ff609753a831b0d9328b831e546e3eabee166e4d992bbd31f45ffc0731f7",
-    "schemaSha256": "ae5f89965abd5c1bf334c925e84f86b7d3dafb5e78fbb0ca45662b07566fa709"
+    "engineSha256": "251df369e60d125cb8a72b45b2fb8f7c9f3c79a970e7e7d93574c715b8dfa89a",
+    "sourceSha256": "fe17aab5418908fd701b2bcf69096e07bbf0f8c9f51691a99cc844ad43e4beaa",
+    "schemaSha256": "164df8f37b0af6c99ea1974a4273cc40f36ce6a18b26b34c87d8a67d1bb3079a"
   },
   "collections": [
     "ro_documents",
     "ro_document_versions",
     "ro_document_series",
-    "ro_document_signatures"
+    "ro_document_signatures",
+    "ro_document_parties",
+    "ro_document_attachments"
   ],
   "actions": [
     {
@@ -90,10 +98,12 @@
           },
           "title": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "compliance.ro.documents.col.title"
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "title": "compliance.ro.documents.field.category"
           },
           "parties": {
             "type": "array",
@@ -123,13 +133,17 @@
             }
           },
           "content": {
-            "type": "string"
+            "type": "string",
+            "title": "compliance.ro.documents.field.content",
+            "maxLength": 200000
           },
           "metadata": {
             "type": "object"
           },
           "internal_notes": {
-            "type": "string"
+            "type": "string",
+            "title": "compliance.ro.documents.field.internalNotes",
+            "maxLength": 5000
           },
           "file_url": {
             "type": "string"
@@ -137,11 +151,13 @@
         }
       },
       "reads": [
-        "ro_document_series"
+        "ro_document_series",
+        "ro_document_parties"
       ],
       "writes": [
         "ro_documents",
-        "ro_document_series"
+        "ro_document_series",
+        "ro_document_parties"
       ]
     },
     {
@@ -162,14 +178,18 @@
             "format": "uuid"
           },
           "change_note": {
-            "type": "string"
+            "type": "string",
+            "title": "compliance.ro.documents.field.changeNote",
+            "maxLength": 500
           },
           "title": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "compliance.ro.documents.col.title"
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "title": "compliance.ro.documents.field.category"
           },
           "parties": {
             "type": "array",
@@ -183,26 +203,33 @@
               "properties": {
                 "name": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "common.col.name"
                 },
                 "cui": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "common.col.taxId"
                 },
                 "role": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "common.col.role"
                 }
               }
             }
           },
           "content": {
-            "type": "string"
+            "type": "string",
+            "title": "compliance.ro.documents.field.content",
+            "maxLength": 200000
           },
           "metadata": {
             "type": "object"
           },
           "internal_notes": {
-            "type": "string"
+            "type": "string",
+            "title": "compliance.ro.documents.field.internalNotes",
+            "maxLength": 5000
           },
           "file_url": {
             "type": "string"
@@ -210,11 +237,13 @@
         }
       },
       "reads": [
-        "ro_documents"
+        "ro_documents",
+        "ro_document_parties"
       ],
       "writes": [
         "ro_documents",
-        "ro_document_versions"
+        "ro_document_versions",
+        "ro_document_parties"
       ]
     },
     {

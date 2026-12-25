@@ -17,6 +17,7 @@ type Row = Record<string, unknown>;
 
 const D = 'ro_documents';
 const V = 'ro_document_versions';
+const PARTIES = 'ro_document_parties';
 const SERIES = 'ro_document_series';
 const TRIES = 5;
 
@@ -93,20 +94,31 @@ async function snapshot(host: Host, id: string, change_note: string | null, chan
   return host.collections.update(D, id, { ...change, version_number: version + 1 });
 }
 
+/** The document's parties, in the order given, in place of those it had. */
+async function setParties(host: Host, id: unknown, parties: Row[]) {
+  const { records } = await host.collections.list(PARTIES, { filter: { document_id: id }, limit: 500, count: 'none' });
+  for (const p of records as Row[]) await host.collections.delete(PARTIES, String(p.id));
+  for (const [position, p] of parties.entries()) await host.collections.insert(PARTIES, { document_id: id, position, ...p });
+}
+
 /** A draft in the register, numbered from its type's series unless it brings a number. */
 const create: ExtensionAction = async (input, host) => {
-  const d = input as Row & { type: string; number?: string };
+  const { parties, ...d } = input as Row & { type: string; number?: string; parties?: Row[] };
   // A number of the series' own shape is the series' to give, or a later one would meet it.
   if (d.number?.startsWith(`${PREFIX[d.type]}-`)) {
     throw new ActionRefusal(422, 'number_reserved', `Numbers starting ${PREFIX[d.type]}- are given by the register; leave the number blank.`);
   }
-  return host.collections.insert(D, { ...d, number: d.number || (await nextNumber(host, d.type)) });
+  const doc = await host.collections.insert(D, { ...d, number: d.number || (await nextNumber(host, d.type)) });
+  await setParties(host, doc.id, parties ?? []);
+  return doc;
 };
 
 /** A draft's text or details changed; the text before the change is kept as a version. */
 const edit: ExtensionAction = async (input, host) => {
-  const { id, change_note, ...change } = input as Row & { id: string; change_note?: string };
-  return snapshot(host, id, change_note ?? null, change);
+  const { id, change_note, parties, ...change } = input as Row & { id: string; change_note?: string; parties?: Row[] };
+  const doc = await snapshot(host, id, change_note ?? null, change);
+  if (parties) await setParties(host, id, parties);
+  return doc;
 };
 
 /** A draft's text put back to an earlier version; the text it replaces is kept first. */

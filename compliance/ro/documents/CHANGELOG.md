@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- feat: a document has a page with its text, parties, attachments, signatures and earlier versions, one of which can be put back; Studio showed none of them
+- feat: a new document takes its text, category and internal notes; the form asked for neither, so a document made in Studio had no text. A draft's details and text are changed from its page
+- feat: files are attached to a document, a signed scan included (`ro_document_attachments`)
+- feat: the number series are listed
+- feat!: the parties are records of `ro_document_parties`, written by `create` and `edit`; `ro_documents.parties` is no longer read or written
+- fix: the button that signs a document said "Signed"
+
 ## 2.1.4 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

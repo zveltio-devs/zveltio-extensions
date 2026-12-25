@@ -100,16 +100,16 @@
     {
       "name": "parties",
       "type": "json",
-      "label": "Parties",
+      "label": "Parties (before 3.0)",
       "translations": {
-        "ro": { "label": "Părți" },
-        "de": { "label": "Parteien" },
-        "fr": { "label": "Parties" },
-        "es": { "label": "Partes" },
-        "it": { "label": "Parti" },
-        "hu": { "label": "Felek" },
-        "nl": { "label": "Partijen" },
-        "pl": { "label": "Strony" }
+        "ro": { "label": "Părți (înainte de 3.0)" },
+        "de": { "label": "Parteien (vor 3.0)" },
+        "fr": { "label": "Parties (avant 3.0)" },
+        "es": { "label": "Partes (antes de 3.0)" },
+        "it": { "label": "Parti (prima della 3.0)" },
+        "hu": { "label": "Felek (3.0 előtt)" },
+        "nl": { "label": "Partijen (vóór 3.0)" },
+        "pl": { "label": "Strony (przed 3.0)" }
       }
     },
     {
@@ -240,5 +240,13 @@
       }
     }
   ],
-  "indexes": [{ "fields": ["type", "number"], "unique": true }]
+  "indexes": [
+    {
+      "fields": [
+        "type",
+        "number"
+      ],
+      "unique": true
+    }
+  ]
 }
