@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0
+
+- feat: leave types, public holidays and balances are kept in Studio, with buttons that open a year's balances and carry over the days left. Without a type and a balance every request was refused, and both could be written only through the API
+- feat: requests and balances say whose they are (`employee_name`); whoever approved a request in Studio could not see it
+- feat: the request form asks for half a day; the reason of a request and of its rejection show in the list
+- fix: carried days never expired: `carryover_expires_at` was written and never read. From that day only those taken by leave that started before it count, for a new request and for the next `carryOver`
+
 ## 2.3.2 (2026-12-24)
 
 - fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
