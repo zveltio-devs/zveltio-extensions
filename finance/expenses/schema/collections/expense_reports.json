@@ -8,6 +8,11 @@
       "required": true
     },
     {
+      "name": "claimant",
+      "type": "text",
+      "description": "The person the money is paid back to."
+    },
+    {
       "name": "status",
       "type": "enum",
       "required": true,
@@ -67,7 +72,8 @@
       "name": "grand_total",
       "type": "decimal",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "description": "What is owed back: expenses the company paid itself are not in it."
     },
     {
       "name": "reimbursed_amount",
@@ -85,9 +91,9 @@
       "field": "status",
       "rule": "transition",
       "config": {
-        "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'submitted'] : previous == 'submitted' ? value in ['submitted', 'approved', 'rejected'] : previous == 'approved' ? value in ['approved', 'reimbursed'] : value == previous"
+        "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'submitted'] : previous == 'submitted' ? value in ['submitted', 'approved', 'rejected'] : previous == 'approved' ? value in ['approved', 'reimbursed'] : previous == 'rejected' ? value in ['rejected', 'draft'] : value == previous"
       },
-      "message": "A report goes draft, submitted, then approved or rejected; an approved report is reimbursed; rejected and reimbursed are final."
+      "message": "A report goes draft, submitted, then approved or rejected; an approved report is reimbursed; a rejected one goes back to draft; reimbursed is final."
     },
     {
       "field": "reimbursed_amount",

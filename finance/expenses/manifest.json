@@ -3,7 +3,7 @@
   "displayName": "Expenses",
   "category": "finance",
   "description": "Employee expense reports with receipt management, categorization and approval flow",
-  "version": "2.4.1",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-expenses",
@@ -27,6 +27,12 @@
         "label": "Expenses",
         "icon": "Receipt",
         "schema": "schemas/expenses.json"
+      },
+      {
+        "path": "/admin/finance/expenses/reports/:id",
+        "label": "finance.expenses.report.title",
+        "icon": "Receipt",
+        "schema": "schemas/report.json"
       }
     ]
   },
@@ -72,6 +78,11 @@
           "notes": {
             "type": "string",
             "title": "common.col.notes"
+          },
+          "claimant": {
+            "type": "string",
+            "title": "finance.expenses.col.claimant",
+            "maxLength": 300
           }
         }
       },
@@ -99,20 +110,31 @@
           },
           "title": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.title"
           },
           "currency": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 3
+            "maxLength": 3,
+            "title": "common.col.currency"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
+          },
+          "claimant": {
+            "type": "string",
+            "title": "finance.expenses.col.claimant",
+            "maxLength": 300
           }
         }
       },
       "reads": [
-        "expense_reports"
+        "expense_reports",
+        "expenses",
+        "mileage_entries",
+        "per_diem_entries"
       ],
       "writes": [
         "expense_reports"
@@ -148,7 +170,7 @@
       ]
     },
     {
-      "name": "addEntry",
+      "name": "addExpense",
       "permission": {
         "resource": "expense_reports",
         "action": "execute"
@@ -157,8 +179,9 @@
         "type": "object",
         "required": [
           "report_id",
-          "collection",
-          "entry"
+          "date",
+          "description",
+          "amount"
         ],
         "additionalProperties": false,
         "properties": {
@@ -166,25 +189,210 @@
             "type": "string",
             "format": "uuid"
           },
-          "collection": {
-            "enum": [
-              "expenses",
-              "mileage_entries",
-              "per_diem_entries"
-            ]
+          "date": {
+            "type": "string",
+            "title": "finance.expenses.col.date",
+            "format": "date"
           },
-          "entry": {
-            "type": "object"
+          "category": {
+            "type": "string",
+            "enum": [
+              "travel",
+              "meals",
+              "accommodation",
+              "supplies",
+              "software",
+              "fuel",
+              "entertainment",
+              "other"
+            ],
+            "title": "finance.expenses.col.category"
+          },
+          "description": {
+            "type": "string",
+            "title": "finance.expenses.col.description",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "amount": {
+            "type": "number",
+            "title": "finance.expenses.col.amount",
+            "exclusiveMinimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3,
+            "title": "common.col.currency"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "title": "finance.expenses.in.exchangeRate",
+            "exclusiveMinimum": 0
+          },
+          "tax_amount": {
+            "type": "number",
+            "title": "finance.expenses.in.vat",
+            "minimum": 0
+          },
+          "receipt_url": {
+            "type": "string",
+            "title": "finance.expenses.in.receiptUrl",
+            "format": "uri",
+            "maxLength": 2000
+          },
+          "not_reimbursable": {
+            "type": "boolean",
+            "title": "finance.expenses.in.notReimbursable"
           }
         }
       },
       "reads": [
-        "expense_reports"
-      ],
-      "writes": [
         "expense_reports",
         "expenses",
         "mileage_entries",
+        "per_diem_entries"
+      ],
+      "writes": [
+        "expense_reports",
+        "expenses"
+      ]
+    },
+    {
+      "name": "addMileage",
+      "permission": {
+        "resource": "expense_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "report_id",
+          "date",
+          "from_location",
+          "to_location",
+          "distance_km",
+          "rate_per_km"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "title": "finance.expenses.col.date",
+            "format": "date"
+          },
+          "from_location": {
+            "type": "string",
+            "title": "common.col.from",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "to_location": {
+            "type": "string",
+            "title": "common.col.to",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "finance.expenses.col.km",
+            "exclusiveMinimum": 0
+          },
+          "rate_per_km": {
+            "type": "number",
+            "title": "finance.expenses.col.ratePerKm",
+            "minimum": 0
+          },
+          "purpose": {
+            "type": "string",
+            "title": "finance.expenses.col.purpose",
+            "maxLength": 500
+          },
+          "vehicle_type": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "company",
+              "rental"
+            ],
+            "title": "finance.expenses.col.vehicle"
+          }
+        }
+      },
+      "reads": [
+        "expense_reports",
+        "expenses",
+        "mileage_entries",
+        "per_diem_entries"
+      ],
+      "writes": [
+        "expense_reports",
+        "mileage_entries"
+      ]
+    },
+    {
+      "name": "addPerDiem",
+      "permission": {
+        "resource": "expense_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "report_id",
+          "date",
+          "destination",
+          "rate"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "title": "finance.expenses.col.date",
+            "format": "date"
+          },
+          "destination": {
+            "type": "string",
+            "title": "finance.expenses.col.destination",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "rate": {
+            "type": "number",
+            "title": "finance.expenses.col.perDiemRate",
+            "exclusiveMinimum": 0
+          },
+          "meals_deducted": {
+            "type": "number",
+            "title": "finance.expenses.col.meals",
+            "minimum": 0
+          },
+          "is_abroad": {
+            "type": "boolean",
+            "title": "finance.expenses.in.abroad"
+          },
+          "partial_day": {
+            "type": "boolean",
+            "title": "finance.expenses.in.partialDay"
+          }
+        }
+      },
+      "reads": [
+        "expense_reports",
+        "expenses",
+        "mileage_entries",
+        "per_diem_entries"
+      ],
+      "writes": [
+        "expense_reports",
         "per_diem_entries"
       ]
     },
@@ -345,6 +553,32 @@
       ]
     },
     {
+      "name": "reopen",
+      "permission": {
+        "resource": "expense_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "expense_reports"
+      ],
+      "writes": [
+        "expense_reports"
+      ]
+    },
+    {
       "name": "reimburse",
       "permission": {
         "resource": "expense_reports",
@@ -378,7 +612,9 @@
               "transfer",
               "check",
               "other"
-            ]
+            ],
+            "type": "string",
+            "title": "finance.expenses.col.paymentMethod"
           },
           "reference": {
             "type": "string",
@@ -399,8 +635,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "ff13d19fa7939cddfd315239cfc78ddeecab388b4d1267e1c1c0f3d4043c02b0",
-    "sourceSha256": "f34653c21b9bf1a743980c1c7ee9ecc3c8c86f63c97c3cbe28dce8cd19b4d1ef",
-    "schemaSha256": "713e30025eeae405c95884d513c1c50660abcf8dbd012676157d8bffd6f7893a"
+    "engineSha256": "b6fc3561a6f0efc78cf6411df914adcc9a96ae0a487ddcc5ab17fe0fefb7453b",
+    "sourceSha256": "d6504eb479e8a1c41efdff7b6deef6ffded791839668226ce79a7ade28a633b9",
+    "schemaSha256": "49a6966ed0f87abfd19de01ac6fbc2e83ab3a983546626afdd34ba8d46f3d9f8"
   }
 }

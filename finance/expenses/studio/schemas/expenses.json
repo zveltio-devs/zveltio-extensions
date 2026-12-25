@@ -9,6 +9,10 @@
       "label": "finance.expenses.col.title"
     },
     {
+      "field": "claimant",
+      "label": "finance.expenses.col.claimant"
+    },
+    {
       "field": "submitted_at",
       "label": "finance.expenses.col.date"
     },
@@ -38,22 +42,6 @@
     "status"
   ],
   "rowActions": [
-    {
-      "action": "recalculate",
-      "label": "finance.expenses.action.recalculate",
-      "input": {
-        "id": {
-          "$record": "id"
-        }
-      },
-      "when": [
-        {
-          "field": "status",
-          "op": "eq",
-          "value": "draft"
-        }
-      ]
-    },
     {
       "action": "submit",
       "label": "finance.expenses.action.submit",
@@ -118,6 +106,7 @@
       "prompt": [
         "amount",
         "payment_date",
+        "payment_method",
         "reference"
       ],
       "when": [
@@ -125,6 +114,22 @@
           "field": "status",
           "op": "eq",
           "value": "approved"
+        }
+      ]
+    },
+    {
+      "action": "reopen",
+      "label": "finance.expenses.action.reopen",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "rejected"
         }
       ]
     }
@@ -136,9 +141,11 @@
       "label": "finance.expenses.new",
       "prompt": [
         "title",
+        "claimant",
         "currency",
         "notes"
       ]
     }
-  ]
+  ],
+  "open": "expenses.report"
 }
