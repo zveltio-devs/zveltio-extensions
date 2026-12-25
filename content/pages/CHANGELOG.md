@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.14.3 (2026-12-24)
-
-- fix: restoring a revision whose page had a layout answered 500 on a running engine: `restoreRevision` checks that the layout still exists, and the manifest did not list `page_layouts` in its `reads`
-
 ## 2.14.2 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

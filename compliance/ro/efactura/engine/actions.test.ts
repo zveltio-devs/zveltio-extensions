@@ -56,13 +56,7 @@ const draft = (extra: Row = {}): Row => ({
   currency: 'RON',
   seller_name: 'Seller SRL',
   seller_cui: '18547290',
-  seller_address: 'Str. Lungă 1',
-  seller_city: 'Brașov',
-  seller_county: 'Brașov',
   buyer_name: 'Buyer & Co',
-  buyer_address: 'Str. Mică 2',
-  buyer_city: 'Sector 3',
-  buyer_county: 'București',
   lines: [{ description: 'Work', quantity: 2, unit: 'H87', unit_price: 50, vat_rate: 19, vat_amount: 19, line_total: 119 }],
   subtotal: '100.00',
   vat_total: '19.00',
@@ -80,29 +74,6 @@ describe('generateXml', () => {
     expect(t.efactura_files[0].xml).toContain('<cbc:ID>F-7</cbc:ID>');
     expect(t.efactura_files[0].xml).toContain('Buyer &amp; Co');
     expect(t.efactura_invoices[0].status).toBe('xml_generated');
-  });
-
-  it('names what ANAF would refuse in the addresses, and writes no XML', async () => {
-    const refused = async (extra: Row) => {
-      const t: Record<string, Row[]> = { efactura_invoices: [draft(extra)], efactura_files: [] };
-      const err = await A.generateXml({ id: 'i1' }, fakeHost(t).host).then(() => null, (e) => e);
-      expect(t.efactura_files).toHaveLength(0);
-      expect(err).toMatchObject({ code: 'address_incomplete' });
-      return String(err.message);
-    };
-    expect(await refused({ seller_city: null, buyer_address: ' ' })).toMatch(/seller_city is missing.*buyer_address is missing/);
-    expect(await refused({ buyer_county: null })).toContain('buyer_county is missing');
-    expect(await refused({ seller_county: 'Atlantida' })).toContain('seller_county is not a county');
-    expect(await refused({ buyer_city: 'București' })).toContain('buyer_city must name the sector');
-  });
-
-  it('a buyer abroad needs no county', async () => {
-    const t: Record<string, Row[]> = {
-      efactura_invoices: [draft({ buyer_city: 'Wien', buyer_county: null, buyer_country: 'AT' })],
-      efactura_files: [],
-    };
-    await A.generateXml({ id: 'i1' }, fakeHost(t).host);
-    expect(t.efactura_files[0].xml).toContain('<cbc:CityName>Wien</cbc:CityName>');
   });
 
   it('a regenerated XML drops the PDF rendered from the old one', async () => {

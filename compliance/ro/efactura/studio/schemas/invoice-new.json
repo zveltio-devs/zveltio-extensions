@@ -34,14 +34,6 @@
       "label": "compliance.ro.efactura.form.sellerAddress"
     },
     {
-      "field": "seller_city",
-      "label": "compliance.ro.efactura.form.sellerCity"
-    },
-    {
-      "field": "seller_county",
-      "label": "compliance.ro.efactura.form.sellerCounty"
-    },
-    {
       "field": "seller_iban",
       "label": "common.col.iban"
     },
@@ -56,18 +48,6 @@
     {
       "field": "buyer_address",
       "label": "compliance.ro.efactura.form.buyerAddress"
-    },
-    {
-      "field": "buyer_city",
-      "label": "compliance.ro.efactura.form.buyerCity"
-    },
-    {
-      "field": "buyer_county",
-      "label": "compliance.ro.efactura.form.buyerCounty"
-    },
-    {
-      "field": "buyer_country",
-      "label": "compliance.ro.efactura.form.buyerCountry"
     },
     {
       "field": "lines",

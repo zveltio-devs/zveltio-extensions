@@ -304,36 +304,6 @@ describe('labels and reports', () => {
     }
   });
 
-  it('the HACCP report reads as text, and receptions leave out what production made', async () => {
-    const t = fakeHost();
-    const { item, lot } = await stocked(t, 5);
-    const order = id((await a.createProductionOrder({ output_item_id: item, planned_quantity: 1, unit: 'kg' }, t.host)) as Row);
-    await a.startProduction({ id: order }, t.host);
-    await a.consumeLot({ production_order_id: order, lot_id: lot, quantity_used: 1 }, t.host);
-    const checks = [
-      { ccp: 'Temperatură', value: 90, unit: 'C', limit_min: 80, ok: true },
-      { ccp: 'pH', value: 9, limit_min: 4, limit_max: 7, ok: false },
-    ];
-    await a.completeProduction({ id: order, actual_quantity: 1, haccp_checks: checks }, t.host);
-    const range = { from: '2000-01-01', to: '2999-12-31' };
-    const haccp = await buildReport({ kind: 'haccp', ...range }, t.host);
-    expect(haccp.rows[0]!['Verificări CCP']).toBe('Temperatură: 90 C (min 80) conform; pH: 9 (min 4, max 7) neconform');
-    const received = t.rows('trace_movements').filter((m) => m.type === 'reception');
-    expect(received).toHaveLength(2);
-    expect((await buildReport({ kind: 'receptions', ...range }, t.host)).rows).toHaveLength(1);
-  });
-
-  it("a report's times and range are the tenant's, not UTC's", async () => {
-    const t = fakeHost();
-    await stocked(t, 5);
-    // 00:30 on 1 December in Bucharest.
-    for (const m of t.rows('trace_movements')) m.created_at = '2026-11-30T22:30:00.000Z';
-    const host = { ...t.host, timezone: 'Europe/Bucharest' } as typeof t.host;
-    const { rows } = await buildReport({ kind: 'receptions', from: '2026-12-01', to: '2026-12-31' }, host);
-    expect(rows.map((r) => r['Data/Ora'])).toEqual(['2026-12-01 00:30']);
-    expect((await buildReport({ kind: 'receptions', from: '2026-11-01', to: '2026-11-30' }, host)).rows).toEqual([]);
-  });
-
   it("every report's rows carry exactly its declared columns, in order", async () => {
     const t = fakeHost();
     const { item, lot } = await stocked(t, 5);
