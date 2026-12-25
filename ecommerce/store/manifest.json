@@ -3,7 +3,7 @@
   "displayName": "eCommerce",
   "category": "ecommerce",
   "description": "Product catalog, orders, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "3.0.2",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ecommerce",
@@ -112,7 +112,8 @@
             "type": "object"
           },
           "shipping_address": {
-            "type": "object"
+            "type": "object",
+            "description": "`country` is compared with the countries of the rate's zone, as written there."
           },
           "payment_method": {
             "type": "string",
@@ -434,8 +435,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "7fbb7c0ee8d2fb0f63f7313aabf7c4202c25636408c1d64b63eaeb31682f5b60",
-    "sourceSha256": "1ae1b77ee0b2135ff6c2bc0e75493367b7f9eda49d225de9d5cdaeeeb7ad4943",
+    "engineSha256": "11902f212917422d9e376479da6f8eb541616c7f733604d85e410530d15d7a4d",
+    "sourceSha256": "4dc244aa045307adc5772a23ad9f01c57a104939e32c3a712c9114fc58f8111b",
     "schemaSha256": "e285c9213229d85e84d6e5ab3bc93906985eea1dd6047f3e90a1f94eae33c806"
   }
 }

@@ -49,6 +49,10 @@
           }
         },
         {
+          "field": "response_due_at",
+          "label": "projects.helpdesk.col.responseDue"
+        },
+        {
           "field": "sla_due_at",
           "label": "projects.helpdesk.col.slaDue"
         },

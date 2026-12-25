@@ -223,7 +223,12 @@ var issueInvoice = async (input, host) => {
   }, { expect: { current_period_start: [String(s.current_period_start)], status: [String(s.status)] } });
   const unbilled = { subscriber_id: d.id, invoice_id: { null: true } };
   const usage = await all(host, U, unbilled);
-  const usageAmount = round2(usage.reduce((sum, u) => sum + n(u.quantity) * n(u.unit_price), 0));
+  let covered = n(plan.max_usage);
+  const usageAmount = round2(usage.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).reduce((sum, u) => {
+    const free = Math.min(covered, n(u.quantity));
+    covered -= free;
+    return sum + (n(u.quantity) - free) * n(u.unit_price);
+  }, 0));
   const changes = await all(host, "plan_changes", unbilled);
   const prorationAmount = round2(changes.reduce((sum, c) => sum + n(c.proration_amount), 0));
   const price = round2(n(plan.price));

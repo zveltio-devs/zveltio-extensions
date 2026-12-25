@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 (2026-12-25)
+
+- feat: a ticket says by when it must be answered (`response_due_at`), from its category's hours to answer. The category asked for them and nothing used them
+
 ## 2.3.3 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `open.description`, `reply.content`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

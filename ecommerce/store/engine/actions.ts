@@ -198,6 +198,12 @@ const checkout: ExtensionAction = async (input, host) => {
     if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
       throw new ActionRefusal(404, 'shipping_rate_not_found', 'No such shipping rate.');
     }
+    // A zone that lists countries ships to those alone; one that lists none, anywhere. An address without a country is not judged.
+    const country = String(d.shipping_address?.country ?? '').trim().toLowerCase();
+    const countries = ((zone.countries as string[] | null) ?? []).map((c) => c.trim().toLowerCase()).filter(Boolean);
+    if (country && countries.length && !countries.includes(country)) {
+      throw new ActionRefusal(409, 'shipping_zone_country', `${rate.name} does not ship to ${String(d.shipping_address?.country)}.`);
+    }
     if (rate.type === 'weight') {
       // A rate by weight is for the parcels between its bounds; an open bound does not count.
       const weight = lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0);

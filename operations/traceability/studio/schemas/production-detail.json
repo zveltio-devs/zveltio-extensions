@@ -151,6 +151,31 @@
   "panels": [
     {
       "type": "list",
+      "title": "operations.traceability.recipe.items",
+      "collection": "trace_recipe_items",
+      "fields": [
+        "item_id",
+        "quantity_per_unit",
+        "unit",
+        {
+          "field": "is_critical_allergen",
+          "display": "flag"
+        },
+        "notes"
+      ],
+      "sort": "created_at",
+      "filter": [
+        {
+          "field": "recipe_id",
+          "op": "eq",
+          "value": {
+            "$record": "recipe_id"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
       "title": "operations.traceability.tab.consumptions",
       "collection": "trace_lot_consumptions",
       "fields": [

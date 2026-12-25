@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 (2026-12-25)
+
+- fix: a plan's included usage is not billed. An invoice charged every unit the subscriber used, the ones the plan covers (`max_usage`) too; it charges the units over them now
+
 ## 2.5.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `changePlan.reason`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

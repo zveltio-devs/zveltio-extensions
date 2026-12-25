@@ -49,16 +49,19 @@ var open = async (input, host) => {
   const last = await host.collections.list(T, { sort: "number", order: "desc", limit: 1, count: "none" });
   const lastNumber = String(last.records[0]?.number ?? "TKT-00000");
   const number = `TKT-${String((Number.parseInt(lastNumber.slice(4), 10) || 0) + 1).padStart(5, "0")}`;
+  const after = (hours) => hours == null ? null : new Date(Date.now() + Number(hours) * 3600000).toISOString();
   let sla_due_at = null;
+  let response_due_at = null;
   let priority = d.priority;
   if (d.category_id) {
     const cat = await host.collections.read("ticket_categories", d.category_id);
     if (!cat)
       throw new ActionRefusal(404, "category_not_found", "No such category.");
-    sla_due_at = new Date(Date.now() + Number(cat.sla_hours) * 3600000).toISOString();
+    sla_due_at = after(cat.sla_hours);
+    response_due_at = after(cat.sla_response_hours);
     priority ??= cat.default_priority;
   }
-  const ticket = await host.collections.insert(T, { ...d, ...priority && { priority }, number, sla_due_at });
+  const ticket = await host.collections.insert(T, { ...d, ...priority && { priority }, number, sla_due_at, response_due_at });
   await host.collections.insert(M, {
     ticket_id: ticket.id,
     author_name: d.requester_name ?? null,

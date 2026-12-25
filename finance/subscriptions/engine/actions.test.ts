@@ -156,6 +156,16 @@ describe("invoices", () => {
 		expect(next).toMatchObject({ usage_amount: 0, period_start: "2020-02-29" });
 	});
 
+	it("bills only the usage over what the plan includes, each period anew", async () => {
+		const { run, s } = await setup({ max_usage: 25 });
+		await run("recordUsage", { id: s.id, metric_name: "api", quantity: 20 });
+		await run("recordUsage", { id: s.id, metric_name: "api", quantity: 20 });
+		// 40 used, 25 included: 15 at 0.5.
+		expect(await run("issueInvoice", { id: s.id })).toMatchObject({ usage_amount: 7.5, total_amount: 56.5 });
+		await run("recordUsage", { id: s.id, metric_name: "api", quantity: 25 });
+		expect(await run("issueInvoice", { id: s.id })).toMatchObject({ usage_amount: 0, total_amount: 49 });
+	});
+
 	it("bills nothing ahead of the period, and ends a scheduled cancel instead of billing", async () => {
 		const { run, rows, s } = await setup();
 		await run("cancel", { id: s.id, at_period_end: true });

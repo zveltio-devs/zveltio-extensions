@@ -184,6 +184,21 @@
       }
     },
     {
+      "name": "response_due_at",
+      "type": "datetime",
+      "label": "Answer by",
+      "translations": {
+        "ro": { "label": "De răspuns până la" },
+        "de": { "label": "Zu beantworten bis" },
+        "fr": { "label": "À répondre avant" },
+        "es": { "label": "Responder antes de" },
+        "it": { "label": "Da rispondere entro" },
+        "hu": { "label": "Válaszadási határidő" },
+        "nl": { "label": "Te beantwoorden vóór" },
+        "pl": { "label": "Odpowiedzieć do" }
+      }
+    },
+    {
       "name": "sla_due_at",
       "type": "datetime",
       "label": "Solve by",
@@ -351,7 +366,9 @@
     {
       "field": "is_merged",
       "rule": "transition",
-      "config": { "expression": "previous != true || value == true" },
+      "config": {
+        "expression": "previous != true || value == true"
+      },
       "message": "A merged ticket stays merged: its messages live on the ticket it was merged into."
     }
   ]
