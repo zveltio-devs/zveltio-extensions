@@ -52,6 +52,9 @@
             "employee_id",
             "task_description"
           ],
+          "pick": {
+            "employee_id": "employees"
+          },
           "when": [
             {
               "field": "status",
@@ -65,7 +68,10 @@
           "label": "hr.time-tracking.btn.stopTimer",
           "prompt": [
             "employee_id"
-          ]
+          ],
+          "pick": {
+            "employee_id": "employees"
+          }
         }
       ],
       "create": true
@@ -89,7 +95,7 @@
         },
         {
           "field": "duration_minutes",
-          "label": "hr.time-tracking.col.hours"
+          "label": "hr.time-tracking.col.minutes"
         },
         {
           "field": "is_billable",
@@ -102,7 +108,7 @@
         {
           "action": "logTime",
           "tone": "info",
-          "label": "hr.time-tracking.ui.newProjectBtn",
+          "label": "hr.time-tracking.btn.logTime",
           "prompt": [
             "employee_id",
             "project_id",
@@ -110,7 +116,11 @@
             "duration_minutes",
             "is_billable",
             "task_description"
-          ]
+          ],
+          "pick": {
+            "employee_id": "employees",
+            "project_id": "time_projects"
+          }
         }
       ]
     }

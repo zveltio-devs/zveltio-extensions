@@ -111,7 +111,10 @@
         "category_id",
         "priority",
         "description"
-      ]
+      ],
+      "pick": {
+        "category_id": "ticket_categories"
+      }
     }
   ]
 }

@@ -120,7 +120,10 @@
             "workflow_id",
             "collection",
             "record_id"
-          ]
+          ],
+          "pick": {
+            "workflow_id": "approval_workflows"
+          }
         }
       ]
     },

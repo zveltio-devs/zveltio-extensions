@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 (2026-12-24)
+
+- fix: a stock movement picks the product and the warehouses from the list instead of asking for their ids
+- requires engine 3.0.0-beta.133
+
 ## 2.2.1 (2026-12-24)
 
 - fix: a new product's VAT rate defaults to 21%, Romania's standard rate since 1 August 2025, not 19%. Products already saved keep theirs

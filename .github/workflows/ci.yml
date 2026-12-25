@@ -149,6 +149,11 @@ jobs:
         # notices (six extensions shipped that way, found 2026-12-22).
         run: bun scripts/check-action-write-capability.ts
 
+      - name: A view never asks for a record's id
+        # An action input that holds an id is a text box unless the view names
+        # the collection to pick from; nine extensions asked people for UUIDs.
+        run: bun scripts/check-view-picks.ts
+
       - name: An extension whose archive changes gets a new version
         # The registry refuses other contents under a stored version (409
         # VERSION_EXISTS), and the archive carries tests and docs too: a test

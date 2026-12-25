@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 (2026-12-24)
+
+- fix: "Pay invoice" picks the invoice from the list instead of asking for its id
+- requires engine 3.0.0-beta.133
+
 ## 2.2.1 (2026-12-24)
 
 - fix: the account list of the Transactions tab names its columns in the user's language; it drew the raw field names (`bank name`)
