@@ -1,0 +1,100 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "procurement.budgetLine",
+  "title": "compliance.ro.procurement.budgetLine",
+  "type": "detail",
+  "collection": "procurement_budget_lines",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "code",
+      "display": "mono"
+    },
+    "name",
+    "year",
+    "allocated",
+    "currency",
+    "notes"
+  ],
+  "panels": [
+    {
+      "title": "compliance.ro.procurement.spent",
+      "type": "stat",
+      "format": "money",
+      "source": {
+        "collection": "procurement_orders",
+        "aggregate": "sum",
+        "field": "total",
+        "filter": [
+          {
+            "field": "budget_line_id",
+            "op": "eq",
+            "value": {
+              "$record": "id"
+            }
+          },
+          {
+            "field": "status",
+            "op": "in",
+            "value": [
+              "approved",
+              "received"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "compliance.ro.procurement.remaining",
+      "type": "stat",
+      "format": "money",
+      "source": {
+        "action": "budgetRemaining",
+        "input": {
+          "id": {
+            "$record": "id"
+          }
+        }
+      }
+    },
+    {
+      "title": "compliance.ro.procurement.tab.orders",
+      "type": "list",
+      "collection": "procurement_orders",
+      "filter": [
+        {
+          "field": "budget_line_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "date",
+        "supplier_name",
+        "description",
+        "total",
+        "currency",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "warning",
+            "approved": "info",
+            "received": "success",
+            "cancelled": "danger"
+          }
+        }
+      ],
+      "sort": "-date",
+      "open": "procurement.order"
+    }
+  ]
+}

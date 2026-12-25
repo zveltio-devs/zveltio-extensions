@@ -45,6 +45,8 @@ var S = "procurement_suppliers";
 var E = "procurement_supplier_evaluations";
 var B = "procurement_budget_lines";
 var D = "procurement_order_decisions";
+var OL = "procurement_order_lines";
+var NL = "procurement_reception_lines";
 var PAGE = 500;
 var SPENT = ["approved", "received"];
 var cents = (x) => Math.round(x * 100);
@@ -88,6 +90,12 @@ async function move(host, collection, id, from, change, code, message) {
 }
 var createOrder = async (input, host) => {
   const { items, supplier_id, supplier_name, supplier_cui, ...d } = input;
+  const currency = String(d.currency ?? "RON");
+  if (d.budget_line_id) {
+    const b = await load(host, B, String(d.budget_line_id), "budget_line_not_found", "budget line");
+    if (b.currency !== currency)
+      throw new ActionRefusal(409, "budget_currency", `Budget line ${b.code} is in ${b.currency}, the order in ${currency}.`);
+  }
   let subtotal = 0;
   let vat = 0;
   const lines = items.map((i) => {
@@ -97,15 +105,18 @@ var createOrder = async (input, host) => {
     vat += tax;
     return { ...i, unit: i.unit ?? "BUC", total: money(net), vat: money(tax) };
   });
-  return host.collections.insert(O, {
+  const order = await host.collections.insert(O, {
     ...d,
+    currency,
     ...await supplierOf(host, { supplier_id, supplier_name, supplier_cui }),
-    items: lines,
     subtotal: money(subtotal),
     vat_total: money(vat),
     total: money(subtotal + vat),
     status: "draft"
   });
+  for (const [position, l] of lines.entries())
+    await host.collections.insert(OL, { order_id: order.id, position, ...l });
+  return order;
 };
 var deleteDraft = async (input, host) => {
   const { id } = input;
@@ -145,13 +156,19 @@ var createReceptionNote = async (input, host) => {
   } else {
     throw new ActionRefusal(400, "supplier_required", "Name an order, a registered supplier or the supplier name.");
   }
+  const received = items ?? (order_id ? await all(host, OL, { order_id }) : []).sort((x, y) => Number(x.position) - Number(y.position)).map((l) => ({ description: String(l.description), ordered_qty: Number(l.quantity), received_qty: Number(l.quantity), unit: l.unit, unit_price: Number(l.unit_price) }));
+  if (received.length === 0)
+    throw new ActionRefusal(400, "items_required", "State what was received, or name the order it came from.");
   let total = 0;
-  const lines = items.map((i) => {
+  const lines = received.map((i) => {
     const c = cents(i.received_qty * i.unit_price);
     total += c;
     return { ...i, unit: i.unit ?? "BUC", total: money(c) };
   });
-  return host.collections.insert(N, { ...d, ...from, items: lines, total_value: money(total), status: "draft" });
+  const note = await host.collections.insert(N, { ...d, ...from, total_value: money(total), status: "draft" });
+  for (const [position, l] of lines.entries())
+    await host.collections.insert(NL, { note_id: note.id, position, ...l });
+  return note;
 };
 var confirmReceptionNote = async (input, host) => {
   const { id } = input;
@@ -167,6 +184,12 @@ var evaluateSupplier = async (input, host) => {
   };
   const [prev] = await all(host, E, { supplier_id: d.supplier_id, period: d.period });
   return prev ? host.collections.update(E, String(prev.id), row) : host.collections.insert(E, row);
+};
+var budgetRemaining = async (input, host) => {
+  const { id } = input;
+  const line = await load(host, B, id, "budget_line_not_found", "budget line");
+  const orders = await all(host, O, { budget_line_id: id, status: { in: SPENT } });
+  return money(orders.reduce((left, o) => left - cents(Number(o.total)), cents(Number(line.allocated))));
 };
 var budgetReport = async (input, host) => {
   const { year } = input;
@@ -218,6 +241,7 @@ var procurementActions = {
   createReceptionNote,
   confirmReceptionNote,
   evaluateSupplier,
+  budgetRemaining,
   budgetReport,
   spendingReport
 };

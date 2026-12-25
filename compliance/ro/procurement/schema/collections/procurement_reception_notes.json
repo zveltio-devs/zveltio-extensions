@@ -100,7 +100,6 @@
       "name": "items",
       "type": "json",
       "label": "Items",
-      "required": true,
       "translations": {
         "ro": { "label": "Articole" },
         "de": { "label": "Artikel" },

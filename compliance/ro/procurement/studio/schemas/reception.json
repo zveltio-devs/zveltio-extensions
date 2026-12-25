@@ -1,0 +1,75 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "procurement.reception",
+  "title": "compliance.ro.procurement.reception",
+  "type": "detail",
+  "collection": "procurement_reception_notes",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "warning",
+        "confirmed": "success"
+      }
+    },
+    "date",
+    "order_id",
+    "supplier_name",
+    "total_value",
+    "currency",
+    "discrepancies",
+    "confirmed_at"
+  ],
+  "actions": [
+    {
+      "action": "confirmReceptionNote",
+      "label": "compliance.ro.procurement.action.confirm",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "compliance.ro.procurement.lines",
+      "type": "list",
+      "collection": "procurement_reception_lines",
+      "filter": [
+        {
+          "field": "note_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "description",
+        "ordered_qty",
+        "received_qty",
+        "unit",
+        "unit_price",
+        "total"
+      ],
+      "sort": "position"
+    }
+  ]
+}

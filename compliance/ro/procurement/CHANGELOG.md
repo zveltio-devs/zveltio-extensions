@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- feat: an order, a reception note, a supplier, a contract and a budget line have their own pages in Studio; the items of an order or a note were shown nowhere
+- feat: a new order names a registered supplier, its contract and its budget line. Studio could only type a supplier's name, so no order was ever charged to a budget
+- feat: a budget line shows what was spent and what is left (`budgetRemaining`)
+- feat: a supplier is evaluated from its page
+- feat: `createReceptionNote` for an order, without items, receives everything ordered
+- fix: an order in one currency is not charged to a budget line in another (`budget_currency`); the sums were added as if equal
+- BREAKING: the items of orders and reception notes are records of `procurement_order_lines` and `procurement_reception_lines`. The old JSON field `items` stays declared, because an update cannot drop a field, and nothing writes it
+
 ## 2.4.3 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

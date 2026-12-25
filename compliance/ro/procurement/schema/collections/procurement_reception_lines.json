@@ -1,0 +1,307 @@
+{
+  "name": "procurement_reception_lines",
+  "displayName": "Reception note lines",
+  "translations": {
+    "ro": {
+      "displayName": "Linii din nota de recepție"
+    },
+    "de": {
+      "displayName": "Positionen des Wareneingangs"
+    },
+    "fr": {
+      "displayName": "Lignes de réception"
+    },
+    "es": {
+      "displayName": "Líneas de recepción"
+    },
+    "it": {
+      "displayName": "Righe di ricezione"
+    },
+    "hu": {
+      "displayName": "Átvételi tételek"
+    },
+    "nl": {
+      "displayName": "Ontvangstregels"
+    },
+    "pl": {
+      "displayName": "Pozycje przyjęcia"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "note_id",
+      "type": "m2o",
+      "label": "Reception note",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "procurement_reception_notes"
+      },
+      "translations": {
+        "ro": {
+          "label": "Notă de recepție"
+        },
+        "de": {
+          "label": "Wareneingang"
+        },
+        "fr": {
+          "label": "Bon de réception"
+        },
+        "es": {
+          "label": "Nota de recepción"
+        },
+        "it": {
+          "label": "Nota di ricezione"
+        },
+        "hu": {
+          "label": "Átvételi jegy"
+        },
+        "nl": {
+          "label": "Ontvangstbon"
+        },
+        "pl": {
+          "label": "Dokument przyjęcia"
+        }
+      }
+    },
+    {
+      "name": "position",
+      "type": "integer",
+      "label": "Position",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Poziție"
+        },
+        "de": {
+          "label": "Position"
+        },
+        "fr": {
+          "label": "Position"
+        },
+        "es": {
+          "label": "Posición"
+        },
+        "it": {
+          "label": "Posizione"
+        },
+        "hu": {
+          "label": "Sorszám"
+        },
+        "nl": {
+          "label": "Positie"
+        },
+        "pl": {
+          "label": "Pozycja"
+        }
+      }
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Omschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
+    },
+    {
+      "name": "ordered_qty",
+      "type": "decimal",
+      "label": "Ordered",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Comandat"
+        },
+        "de": {
+          "label": "Bestellt"
+        },
+        "fr": {
+          "label": "Commandé"
+        },
+        "es": {
+          "label": "Pedido"
+        },
+        "it": {
+          "label": "Ordinato"
+        },
+        "hu": {
+          "label": "Rendelt"
+        },
+        "nl": {
+          "label": "Besteld"
+        },
+        "pl": {
+          "label": "Zamówiono"
+        }
+      }
+    },
+    {
+      "name": "received_qty",
+      "type": "decimal",
+      "label": "Received",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Recepționat"
+        },
+        "de": {
+          "label": "Erhalten"
+        },
+        "fr": {
+          "label": "Reçu"
+        },
+        "es": {
+          "label": "Recibido"
+        },
+        "it": {
+          "label": "Ricevuto"
+        },
+        "hu": {
+          "label": "Átvett"
+        },
+        "nl": {
+          "label": "Ontvangen"
+        },
+        "pl": {
+          "label": "Przyjęto"
+        }
+      }
+    },
+    {
+      "name": "unit",
+      "type": "text",
+      "label": "Unit",
+      "required": true,
+      "defaultValue": "BUC",
+      "translations": {
+        "ro": {
+          "label": "UM"
+        },
+        "de": {
+          "label": "Einheit"
+        },
+        "fr": {
+          "label": "Unité"
+        },
+        "es": {
+          "label": "Unidad"
+        },
+        "it": {
+          "label": "Unità"
+        },
+        "hu": {
+          "label": "Egység"
+        },
+        "nl": {
+          "label": "Eenheid"
+        },
+        "pl": {
+          "label": "Jednostka"
+        }
+      }
+    },
+    {
+      "name": "unit_price",
+      "type": "decimal",
+      "label": "Unit price",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Preț unitar"
+        },
+        "de": {
+          "label": "Einzelpreis"
+        },
+        "fr": {
+          "label": "Prix unitaire"
+        },
+        "es": {
+          "label": "Precio unitario"
+        },
+        "it": {
+          "label": "Prezzo unitario"
+        },
+        "hu": {
+          "label": "Egységár"
+        },
+        "nl": {
+          "label": "Eenheidsprijs"
+        },
+        "pl": {
+          "label": "Cena jednostkowa"
+        }
+      }
+    },
+    {
+      "name": "total",
+      "type": "decimal",
+      "label": "Total",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Total"
+        },
+        "de": {
+          "label": "Gesamt"
+        },
+        "fr": {
+          "label": "Total"
+        },
+        "es": {
+          "label": "Total"
+        },
+        "it": {
+          "label": "Totale"
+        },
+        "hu": {
+          "label": "Összesen"
+        },
+        "nl": {
+          "label": "Totaal"
+        },
+        "pl": {
+          "label": "Razem"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "procurement_reception_lines_note_id",
+      "type": "m2o",
+      "field": "note_id",
+      "target": "procurement_reception_notes",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}
