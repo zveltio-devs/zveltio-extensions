@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.3 (2026-12-25)
+
+- fix: quantities, prices and totals of a printed invoice stand under their headings, to the right; the line total says that it includes VAT
+
 ## 3.0.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `createInvoice.vat_exemption_reason`, `createInvoice.notes`, `createCreditNote.reason`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one
