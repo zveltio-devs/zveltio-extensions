@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.0
+
+- feat: a project's hours are invoiced from Studio: `invoiceEntries` without `entry_ids` takes every billable hour not yet invoiced, up to the day `until`; the client's tax code comes from the project (`client_tax_id`)
+- feat: timesheets in Studio, with `recomputeTimesheet`, `submitTimesheet`, `approveTimesheet` and `rejectTimesheet`; approval refuses (409 `timesheet_out_of_date`) when hours were logged or deleted since it was submitted
+- feat: running timers have their own list, each with its stop button; entries, timers and timesheets say whose they are (`employee_name`)
+- feat: a project can be edited and archived in Studio
+- fix: time logged with "Billable" left unticked was billable. The input is now `not_billable`, in place of `is_billable`, for `logTime` and `startTimer`
+- fix: time on a project that is not billable was marked billable, and could be invoiced
+- fix: a rejected timesheet could never be corrected; computed again, it is a draft
+- fix: a timesheet asked for a day other than Monday covered a week of its own, over another's; it is the Monday to Sunday week that holds the day
+- fix: a timer stopped after midnight was dated by UTC, not by the tenant's time zone
+
 ## 2.4.2 (2026-12-24)
 
 - fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name

@@ -17,6 +17,10 @@
           "label": "hr.time-tracking.col.client"
         },
         {
+          "field": "client_tax_id",
+          "label": "hr.time-tracking.col.taxId"
+        },
+        {
           "field": "hourly_rate",
           "label": "hr.time-tracking.col.rate"
         },
@@ -50,7 +54,8 @@
           },
           "prompt": [
             "employee_id",
-            "task_description"
+            "task_description",
+            "not_billable"
           ],
           "pick": {
             "employee_id": "employees"
@@ -64,23 +69,43 @@
           ]
         },
         {
-          "action": "stopTimer",
-          "label": "hr.time-tracking.btn.stopTimer",
+          "action": "invoiceEntries",
+          "label": "hr.time-tracking.btn.invoice",
+          "tone": "success",
+          "input": {
+            "project_id": {
+              "$record": "id"
+            }
+          },
           "prompt": [
-            "employee_id"
+            "until",
+            "due_days",
+            "exchange_rate"
           ],
-          "pick": {
-            "employee_id": "employees"
-          }
+          "when": [
+            {
+              "field": "is_billable",
+              "op": "eq",
+              "value": true
+            }
+          ]
         }
       ],
-      "create": true
+      "create": true,
+      "edit": true,
+      "facets": [
+        "status"
+      ]
     },
     {
       "type": "list",
       "collection": "time_entries",
       "title": "hr.time-tracking.tab.entries",
       "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
         {
           "field": "project_id",
           "label": "common.col.project"
@@ -100,6 +125,10 @@
         {
           "field": "is_billable",
           "label": "hr.time-tracking.col.billable"
+        },
+        {
+          "field": "is_billed",
+          "label": "hr.time-tracking.col.billed"
         }
       ],
       "sort": "-date",
@@ -114,12 +143,181 @@
             "project_id",
             "date",
             "duration_minutes",
-            "is_billable",
+            "not_billable",
             "task_description"
           ],
           "pick": {
             "employee_id": "employees",
             "project_id": "time_projects"
+          }
+        }
+      ],
+      "facets": [
+        "is_billable",
+        "is_billed"
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "active_timers",
+      "title": "hr.time-tracking.tab.timers",
+      "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "project_id",
+          "label": "common.col.project"
+        },
+        {
+          "field": "task_description",
+          "label": "hr.time-tracking.ui.description"
+        },
+        {
+          "field": "started_at",
+          "label": "hr.time-tracking.col.started"
+        }
+      ],
+      "sort": "-started_at",
+      "rowActions": [
+        {
+          "action": "stopTimer",
+          "label": "hr.time-tracking.btn.stopTimer",
+          "input": {
+            "employee_id": {
+              "$record": "employee_id"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "timesheets",
+      "title": "hr.time-tracking.tab.timesheets",
+      "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "week_start",
+          "label": "common.col.from"
+        },
+        {
+          "field": "week_end",
+          "label": "common.col.to"
+        },
+        {
+          "field": "total_hours",
+          "label": "hr.time-tracking.col.hours"
+        },
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "draft": "muted",
+            "submitted": "warning",
+            "approved": "success",
+            "rejected": "danger"
+          }
+        },
+        {
+          "field": "rejection_reason",
+          "label": "common.col.reason"
+        }
+      ],
+      "sort": "-week_start",
+      "facets": [
+        "status"
+      ],
+      "rowActions": [
+        {
+          "action": "submitTimesheet",
+          "label": "hr.time-tracking.btn.submit",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "draft"
+            }
+          ]
+        },
+        {
+          "action": "approveTimesheet",
+          "label": "hr.time-tracking.btn.approve",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "submitted"
+            }
+          ]
+        },
+        {
+          "action": "rejectTimesheet",
+          "label": "hr.time-tracking.btn.reject",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "reason"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "submitted"
+            }
+          ]
+        },
+        {
+          "action": "recomputeTimesheet",
+          "label": "hr.time-tracking.btn.recompute",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "draft",
+                "rejected"
+              ]
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "action": "computeTimesheet",
+          "tone": "info",
+          "label": "hr.time-tracking.btn.newTimesheet",
+          "prompt": [
+            "employee_id",
+            "week_start"
+          ],
+          "pick": {
+            "employee_id": "employees"
           }
         }
       ]
