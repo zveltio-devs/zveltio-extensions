@@ -70,8 +70,7 @@ var hire = async (input, host) => {
       effective_date: d.hire_date,
       salary: d.salary,
       salary_type,
-      currency: emp.currency,
-      reason: "Initial salary"
+      currency: emp.currency
     });
   }
   return emp;

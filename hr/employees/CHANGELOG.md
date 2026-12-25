@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0 (2026-12-25)
+
+- feat: an employee has a page in Studio: contracts, salary history, documents, benefits, onboarding tasks, emergency contacts and reviews. Documents, benefits, onboarding tasks and the salary history had no screen
+- feat: an employee's document holds the uploaded file, deleted with the document; before, only a link could be typed. The link stays, no longer required
+- feat: an employment contract has a page with its amendments and suspensions
+- feat: a form changes an employee's personal details (e-mail, phone, address, identity number, bank account, department, manager). Studio had no way to change them after hiring. Salary and status still change only through their own actions there
+
 ## 2.4.2 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

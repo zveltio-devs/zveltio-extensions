@@ -156,7 +156,8 @@
             "position_id": "job_positions"
           }
         }
-      ]
+      ],
+      "open": "employees.employee"
     },
     {
       "type": "list",
@@ -312,7 +313,8 @@
           "navigate": "employees.contract",
           "label": "hr.employees.contract.new"
         }
-      ]
+      ],
+      "open": "employees.contractPage"
     },
     {
       "type": "list",
@@ -449,6 +451,42 @@
         }
       ],
       "search": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "hr.employees.tab.onboarding",
+      "type": "list",
+      "collection": "onboarding_tasks",
+      "fields": [
+        "employee_id",
+        "title",
+        "due_date",
+        "assigned_to",
+        "completed_at"
+      ],
+      "sort": "due_date",
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "hr.employees.tab.documents",
+      "type": "list",
+      "collection": "employee_documents",
+      "fields": [
+        "employee_id",
+        "type",
+        "name",
+        "expires_at"
+      ],
+      "sort": "expires_at",
+      "facets": [
+        "type"
+      ],
+      "search": true,
+      "create": true,
       "edit": true,
       "delete": true
     },

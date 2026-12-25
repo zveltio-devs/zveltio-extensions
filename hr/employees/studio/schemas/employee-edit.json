@@ -1,0 +1,29 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "employees.edit",
+  "title": "hr.employees.edit",
+  "type": "form",
+  "collection": "employees",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "first_name",
+    "last_name",
+    "email",
+    "work_email",
+    "phone",
+    "birth_date",
+    "gender",
+    "national_id",
+    "tax_id",
+    "address",
+    "department_id",
+    "position_id",
+    "manager_id",
+    "probation_end_date",
+    "iban",
+    "bank_name",
+    "notes"
+  ]
+}

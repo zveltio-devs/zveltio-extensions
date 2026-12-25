@@ -80,5 +80,13 @@
   "hr.employees.tab.positions": "Postes",
   "hr.employees.tab.reviews": "Évaluations",
   "hr.employees.title": "Employés",
-  "hr.employees.toast.created": "Employé créé"
+  "hr.employees.toast.created": "Employé créé",
+  "hr.employees.edit": "Informations personnelles",
+  "hr.employees.contract.one": "Contrat de travail",
+  "hr.employees.tab.onboarding": "Intégration",
+  "hr.employees.tab.documents": "Documents",
+  "hr.employees.panel.benefits": "Avantages",
+  "hr.employees.panel.salaries": "Historique des salaires",
+  "hr.employees.panel.amendments": "Avenants",
+  "hr.employees.panel.suspensions": "Suspensions"
 }
