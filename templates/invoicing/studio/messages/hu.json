@@ -1,0 +1,7 @@
+{
+  "templates.invoicing.tab.inv_customers": "Ügyfelek",
+  "templates.invoicing.tab.inv_invoices": "Számlák",
+  "templates.invoicing.tab.inv_line_items": "Számlatételek",
+  "templates.invoicing.tab.inv_payments": "Kifizetések",
+  "templates.invoicing.title": "Számlázás kezdőcsomag"
+}
