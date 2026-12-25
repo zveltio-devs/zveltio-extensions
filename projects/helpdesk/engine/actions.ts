@@ -1,4 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
+import { OPEN, runEscalations } from './escalation.js';
 
 // A ticket's life, as actions (`POST /ext/projects/helpdesk/actions/<name>`).
 // The engine runs each as the caller, inside the request transaction, through
@@ -12,7 +13,6 @@ type Row = Record<string, unknown>;
 
 const T = 'tickets';
 const M = 'ticket_messages';
-const OPEN = ['open', 'in_progress', 'pending_customer'];
 const IN_PROGRESS = { status: 'in_progress', resolved_at: null, closed_at: null };
 
 async function load(host: Host, id: string) {
@@ -212,50 +212,7 @@ const merge: ExtensionAction = async (input, host) => {
   return { merged: id, into: into_ticket_id };
 };
 
-/**
- * Run every active escalation rule over the open tickets it matches. A rule
- * fires once per ticket: the escalation record is its memory, and the unique
- * key on (ticket, rule) backs that up. Called by a scheduler holding an API key
- * or by hand; the run commits as one, and a failed run changes nothing and is
- * safe to repeat.
- */
-const escalate: ExtensionAction = async (_input, host) => {
-  const now = Date.now();
-  let escalated = 0;
-  for (const rule of await records(host, 'escalation_rules', { is_active: true })) {
-    const cutoff = new Date(now - Number(rule.condition_hours) * 3_600_000).toISOString();
-    const filter: Row = { is_merged: false };
-    if (rule.condition_type === 'sla_breach') {
-      Object.assign(filter, {
-        sla_due_at: { lt: new Date(now).toISOString() },
-        sla_breached: false,
-        status: { in: OPEN },
-      });
-    } else {
-      Object.assign(filter, { status: { in: ['open', 'in_progress'] }, created_at: { lt: cutoff } });
-      if (rule.condition_type === 'no_response') filter.first_response_at = { null: true };
-      else filter.resolved_at = { null: true };
-    }
-    if (rule.priority) filter.priority = rule.priority;
-    if (rule.category_id) filter.category_id = rule.category_id;
-    // ponytail: one page of 500 per rule and run; the rest wait for the next run.
-    for (const t of await records(host, T, filter)) {
-      if ((await records(host, 'ticket_escalations', { ticket_id: t.id, rule_id: rule.id }, 1)).length) continue;
-      await host.collections.insert('ticket_escalations', {
-        ticket_id: t.id,
-        rule_id: rule.id,
-        reason: `${String(rule.condition_type)} after ${String(rule.condition_hours)}h`,
-        notify_email: rule.action_notify_email ?? null,
-      });
-      const patch: Row = {};
-      if (rule.action_assign_to) patch.assignee_id = rule.action_assign_to;
-      if (rule.action_priority) patch.priority = rule.action_priority;
-      if (rule.condition_type === 'sla_breach') patch.sla_breached = true;
-      if (Object.keys(patch).length) await host.collections.update(T, t.id as string, patch);
-      escalated++;
-    }
-  }
-  return { escalated };
-};
+/** What the desk's clock does (`escalation.ts`), now. */
+const escalate: ExtensionAction = (_input, host) => runEscalations(host.collections);
 
 export const helpdeskActions = { open, reply, awaitCustomer, resolve, reopen, close, rate, merge, escalate };
