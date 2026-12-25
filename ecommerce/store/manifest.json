@@ -3,7 +3,7 @@
   "displayName": "eCommerce",
   "category": "ecommerce",
   "description": "Product catalog, orders, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "2.1.4",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ecommerce",
@@ -21,6 +21,36 @@
         "label": "eCommerce",
         "icon": "ShoppingBag",
         "schema": "schemas/store.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/new-order",
+        "label": "ecommerce.store.newOrder",
+        "icon": "FilePlus",
+        "schema": "schemas/order-new.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/orders/:id",
+        "label": "ecommerce.store.order",
+        "icon": "ShoppingBag",
+        "schema": "schemas/order.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/products/:id",
+        "label": "ecommerce.store.product",
+        "icon": "Package",
+        "schema": "schemas/product.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/customers/:id",
+        "label": "ecommerce.store.customer",
+        "icon": "User",
+        "schema": "schemas/customer.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/shipping/:id",
+        "label": "ecommerce.store.zone",
+        "icon": "Truck",
+        "schema": "schemas/zone.json"
       }
     ],
     "navGroup": "business"
@@ -70,11 +100,13 @@
         "properties": {
           "customer_email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "title": "ecommerce.store.input.customer_email"
           },
           "customer_name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "ecommerce.store.input.customer_name"
           },
           "billing_address": {
             "type": "object"
@@ -83,18 +115,22 @@
             "type": "object"
           },
           "payment_method": {
-            "type": "string"
+            "type": "string",
+            "title": "ecommerce.store.input.payment_method"
           },
           "coupon_code": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "ecommerce.store.input.coupon_code"
           },
           "shipping_rate_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "ecommerce.store.input.shipping_rate_id"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           },
           "session_id": {
             "type": "string",
@@ -113,15 +149,22 @@
               "properties": {
                 "product_id": {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "common.col.sku",
+                  "description": "The SKU of the product or of its variant, or the product's id."
                 },
                 "variant_id": {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "ecommerce.store.input.variant_id",
+                  "description": "The variant's SKU, or its id."
                 },
                 "quantity": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "title": "common.col.quantity"
                 }
               }
             }
@@ -145,6 +188,114 @@
         "ec_products",
         "ec_product_variants",
         "ec_abandoned_carts"
+      ]
+    },
+    {
+      "name": "advanceOrder",
+      "permission": {
+        "resource": "ec_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered"
+            ]
+          },
+          "tracking_number": {
+            "type": "string",
+            "minLength": 1,
+            "title": "ecommerce.store.input.tracking_number"
+          }
+        }
+      },
+      "reads": [
+        "ec_orders"
+      ],
+      "writes": [
+        "ec_orders"
+      ]
+    },
+    {
+      "name": "cancelOrder",
+      "permission": {
+        "resource": "ec_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_orders",
+        "ec_order_items",
+        "ec_products",
+        "ec_product_variants",
+        "ec_coupons"
+      ],
+      "writes": [
+        "ec_orders",
+        "ec_products",
+        "ec_product_variants",
+        "ec_coupons"
+      ]
+    },
+    {
+      "name": "refundOrder",
+      "permission": {
+        "resource": "ec_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "restock": {
+            "type": "boolean",
+            "title": "ecommerce.store.input.restock"
+          }
+        }
+      },
+      "reads": [
+        "ec_orders",
+        "ec_order_items",
+        "ec_products",
+        "ec_product_variants"
+      ],
+      "writes": [
+        "ec_orders",
+        "ec_products",
+        "ec_product_variants"
       ]
     },
     {
@@ -282,8 +433,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "d476e0f01cc60cf9a332dd2e5698b3c4a3be053d438f647b55da68930e876fa4",
-    "sourceSha256": "2e9bb72f02eb35067ffaa04d91234b0ee637ddfdfdb768f71b6a6d3273f56947",
-    "schemaSha256": "60f5024a6c4dcabaeaccd4a9f3f66b28f99bbbffb6d940bb35a1027f0bbea4ca"
+    "engineSha256": "7fbb7c0ee8d2fb0f63f7313aabf7c4202c25636408c1d64b63eaeb31682f5b60",
+    "sourceSha256": "1ae1b77ee0b2135ff6c2bc0e75493367b7f9eda49d225de9d5cdaeeeb7ad4943",
+    "schemaSha256": "e285c9213229d85e84d6e5ab3bc93906985eea1dd6047f3e90a1f94eae33c806"
   }
 }

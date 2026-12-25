@@ -35,6 +35,7 @@ var VARIANTS = "ec_product_variants";
 var ORDERS = "ec_orders";
 var SERIES = "ec_order_series";
 var CARTS = "ec_abandoned_carts";
+var ITEMS = "ec_order_items";
 var REVIEWS = "ec_product_reviews";
 var PAGE = 500;
 var TRIES = 5;
@@ -112,20 +113,45 @@ async function redeem(host, code, subtotal) {
         continue;
       throw err;
     }
-    return c.type === "percent" ? round2(subtotal * n(c.value) / 100) : Math.min(n(c.value), subtotal);
+    return c.type === "percent" ? round2(subtotal * Math.min(n(c.value), 100) / 100) : Math.min(n(c.value), subtotal);
   }
   throw new ActionRefusal(409, "coupon_busy", "The coupon is being used by other requests; try again.");
 }
+async function returnStock(host, orderId) {
+  for (const i of await all(host, ITEMS, { order_id: orderId })) {
+    const [collection, id] = i.variant_id ? [VARIANTS, i.variant_id] : [PRODUCTS, i.product_id];
+    if (id)
+      await takeStock(host, collection, String(id), -n(i.quantity), false, String(i.product_name));
+  }
+}
+async function unredeem(host, code) {
+  for (let attempt = 0;attempt < TRIES; attempt++) {
+    const c = await first(host, "ec_coupons", { code });
+    if (!c || !n(c.used_count))
+      return;
+    try {
+      await host.collections.update("ec_coupons", String(c.id), { used_count: n(c.used_count) - 1 }, { expect: { used_count: [String(c.used_count)] } });
+      return;
+    } catch (err) {
+      if (!busy(err))
+        throw err;
+    }
+  }
+  throw new ActionRefusal(409, "coupon_busy", "The coupon is being used by other requests; try again.");
+}
+var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+var byIdOrSku = (host, collection, key) => UUID.test(key) ? host.collections.read(collection, key) : first(host, collection, { sku: key });
 var checkout = async (input, host) => {
   const d = input;
   const lines = [];
   for (const l of d.lines) {
-    const p = await host.collections.read(PRODUCTS, l.product_id);
+    const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
+    const v = named ? await byIdOrSku(host, VARIANTS, named) : null;
+    const p = await byIdOrSku(host, PRODUCTS, v && !l.variant_id ? String(v.product_id) : l.product_id);
     if (!p || p.status !== "active")
       throw new ActionRefusal(404, "product_not_found", `No product ${l.product_id} for sale.`);
-    const v = l.variant_id ? await host.collections.read(VARIANTS, l.variant_id) : null;
-    if (l.variant_id && (!v || v.product_id !== p.id || !yes(v.is_active))) {
-      throw new ActionRefusal(404, "variant_not_found", `No variant ${l.variant_id} of ${p.name}.`);
+    if (l.variant_id && !v || v && (v.product_id !== p.id || !yes(v.is_active))) {
+      throw new ActionRefusal(404, "variant_not_found", `No variant ${named} of ${p.name}.`);
     }
     const unit_price = n(v?.price ?? p.price);
     const net = round2(unit_price * l.quantity);
@@ -146,6 +172,12 @@ var checkout = async (input, host) => {
     const zone = rate ? await host.collections.read("ec_shipping_zones", String(rate.zone_id)) : null;
     if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
       throw new ActionRefusal(404, "shipping_rate_not_found", "No such shipping rate.");
+    }
+    if (rate.type === "weight") {
+      const weight = lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0);
+      if (rate.min_weight != null && weight < n(rate.min_weight) || rate.max_weight != null && weight > n(rate.max_weight)) {
+        throw new ActionRefusal(409, "shipping_rate_weight", `${rate.name} is not for a parcel of ${round2(weight)}.`);
+      }
     }
     const free = rate.type === "free_above" && rate.free_above_amount != null && subtotal >= n(rate.free_above_amount);
     shipping_cost = free ? 0 : round2(n(rate.price));
@@ -170,7 +202,7 @@ var checkout = async (input, host) => {
   });
   for (const l of lines) {
     const name = l.v ? `${l.p.name} (${l.v.name})` : String(l.p.name);
-    await host.collections.insert("ec_order_items", {
+    await host.collections.insert(ITEMS, {
       order_id: order.id,
       product_id: l.p.id,
       variant_id: l.v?.id ?? null,
@@ -194,6 +226,42 @@ var checkout = async (input, host) => {
   }
   return order;
 };
+var BEFORE = {
+  processing: ["pending"],
+  shipped: ["pending", "processing"],
+  delivered: ["shipped"],
+  cancelled: ["pending", "processing"]
+};
+var step = (host, id, from, patch) => host.collections.update(ORDERS, id, patch, { expect: { status: from } }).catch((err) => {
+  throw busy(err) ? new ActionRefusal(409, "order_status", "The order is not at a step that allows this.") : err;
+});
+var advanceOrder = async (input, host) => {
+  const d = input;
+  await load(host, ORDERS, d.id, "order");
+  return step(host, d.id, BEFORE[d.status], { status: d.status, ...d.tracking_number ? { tracking_number: d.tracking_number } : {} });
+};
+var cancelOrder = async (input, host) => {
+  const d = input;
+  const order = await load(host, ORDERS, d.id, "order");
+  const cancelled = await step(host, d.id, BEFORE.cancelled, { status: "cancelled" });
+  await returnStock(host, d.id);
+  if (order.coupon_code)
+    await unredeem(host, order.coupon_code);
+  return cancelled;
+};
+var refundOrder = async (input, host) => {
+  const d = input;
+  const order = await load(host, ORDERS, d.id, "order");
+  if (order.payment_status !== "paid" && order.payment_status !== "partial") {
+    throw new ActionRefusal(409, "order_unpaid", "The order has no payment to return.");
+  }
+  if (order.status === "refunded")
+    throw new ActionRefusal(409, "order_status", "The order is already refunded.");
+  const refunded = await step(host, d.id, [String(order.status)], { status: "refunded", payment_status: "refunded" });
+  if (d.restock && order.status !== "cancelled")
+    await returnStock(host, d.id);
+  return refunded;
+};
 var saveCart = async (input, host) => {
   const d = input;
   const patch = {
@@ -212,7 +280,7 @@ var submitReview = async (input, host) => {
   let verified = false;
   if (d.order_id) {
     const o = await host.collections.read(ORDERS, d.order_id).catch(unreadable);
-    verified = !!o && String(o.customer_email).toLowerCase() === d.customer_email.toLowerCase() && o.status !== "cancelled" && o.status !== "refunded" && !!await first(host, "ec_order_items", { order_id: d.order_id, product_id: d.product_id }).catch(unreadable);
+    verified = !!o && String(o.customer_email).toLowerCase() === d.customer_email.toLowerCase() && o.status !== "cancelled" && o.status !== "refunded" && !!await first(host, ITEMS, { order_id: d.order_id, product_id: d.product_id }).catch(unreadable);
   }
   return host.collections.insert(REVIEWS, {
     product_id: d.product_id,
@@ -240,6 +308,9 @@ var moderateReview = async (input, host) => {
 };
 var storeActions = {
   checkout,
+  advanceOrder,
+  cancelOrder,
+  refundOrder,
   saveCart,
   submitReview,
   moderateReview

@@ -8,21 +8,17 @@
       "collection": "ec_products",
       "title": "ecommerce.store.tab.products",
       "fields": [
+        "name",
         {
-          "field": "name",
-          "label": "common.col.name"
+          "field": "sku",
+          "display": "mono"
         },
-        {
-          "field": "price",
-          "label": "common.col.price"
-        },
-        {
-          "field": "stock_qty",
-          "label": "ecommerce.store.col.stock"
-        },
+        "category_id",
+        "price",
+        "currency",
+        "stock_qty",
         {
           "field": "status",
-          "label": "common.col.status",
           "display": "badge",
           "tones": {
             "active": "success",
@@ -32,8 +28,13 @@
         }
       ],
       "sort": "-created_at",
-      "edit": true,
-      "create": true
+      "facets": [
+        "status"
+      ],
+      "search": true,
+      "open": "store.product",
+      "create": true,
+      "edit": true
     },
     {
       "type": "list",
@@ -42,27 +43,293 @@
       "fields": [
         {
           "field": "order_number",
-          "label": "ecommerce.store.col.orderNumber",
           "display": "mono"
         },
-        {
-          "field": "customer_name",
-          "label": "ecommerce.store.col.customer"
-        },
-        {
-          "field": "total",
-          "label": "common.col.total"
-        },
+        "customer_name",
+        "total",
+        "currency",
         {
           "field": "created_at",
           "label": "common.col.date"
         },
         {
           "field": "status",
-          "label": "common.col.status"
+          "display": "badge",
+          "tones": {
+            "pending": "muted",
+            "processing": "info",
+            "shipped": "warning",
+            "delivered": "success",
+            "cancelled": "danger",
+            "refunded": "danger"
+          }
+        },
+        {
+          "field": "payment_status",
+          "display": "badge",
+          "tones": {
+            "unpaid": "warning",
+            "paid": "success",
+            "partial": "info",
+            "refunded": "danger"
+          }
         }
       ],
-      "sort": "-created_at"
+      "sort": "-created_at",
+      "facets": [
+        "status",
+        "payment_status"
+      ],
+      "search": true,
+      "open": "store.order",
+      "edit": true,
+      "rowActions": [
+        {
+          "action": "advanceOrder",
+          "label": "ecommerce.store.btn.process",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "processing"
+          },
+          "tone": "info",
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "advanceOrder",
+          "label": "ecommerce.store.btn.ship",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "shipped"
+          },
+          "prompt": [
+            "tracking_number"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending",
+                "processing"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "advanceOrder",
+          "label": "ecommerce.store.btn.deliver",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "delivered"
+          },
+          "tone": "success",
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "shipped"
+              ]
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "navigate": "store.newOrder",
+          "label": "ecommerce.store.newOrder"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "ec_categories",
+      "title": "ecommerce.store.tab.categories",
+      "fields": [
+        "name",
+        "parent_id",
+        "sort_order",
+        {
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "sort_order",
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "ec_customers",
+      "title": "ecommerce.store.tab.customers",
+      "fields": [
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "tags"
+      ],
+      "sort": "last_name",
+      "search": true,
+      "open": "store.customer",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "ec_product_reviews",
+      "title": "ecommerce.store.tab.reviews",
+      "fields": [
+        "product_id",
+        "rating",
+        "title",
+        "body",
+        "customer_name",
+        {
+          "field": "is_verified_purchase",
+          "display": "flag"
+        },
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "approved": "success",
+            "rejected": "danger"
+          }
+        },
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        }
+      ],
+      "sort": "-created_at",
+      "facets": [
+        "status"
+      ],
+      "rowActions": [
+        {
+          "action": "moderateReview",
+          "label": "ecommerce.store.btn.approve",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "approved"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending",
+                "rejected"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "moderateReview",
+          "label": "ecommerce.store.btn.reject",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "rejected"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending",
+                "approved"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "ec_coupons",
+      "title": "ecommerce.store.tab.coupons",
+      "fields": [
+        {
+          "field": "code",
+          "display": "mono"
+        },
+        "type",
+        "value",
+        "min_order_amount",
+        "used_count",
+        "max_uses",
+        "valid_until",
+        {
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "-created_at",
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "ec_shipping_zones",
+      "title": "ecommerce.store.tab.shipping",
+      "fields": [
+        "name",
+        "countries",
+        "regions",
+        "sort_order",
+        {
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "sort_order",
+      "open": "store.zone",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "ec_abandoned_carts",
+      "title": "ecommerce.store.tab.carts",
+      "fields": [
+        "customer_name",
+        "customer_email",
+        "subtotal",
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "recovered_at"
+      ],
+      "sort": "-created_at",
+      "search": true
     }
   ]
 }

@@ -1,0 +1,72 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.customer",
+  "title": "ecommerce.store.customer",
+  "type": "detail",
+  "collection": "ec_customers",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "first_name",
+    "last_name",
+    "email",
+    "phone",
+    "tags",
+    "shipping_address",
+    "billing_address",
+    "notes"
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "ec_orders",
+      "title": "ecommerce.store.tab.orders",
+      "fields": [
+        {
+          "field": "order_number",
+          "display": "mono"
+        },
+        "total",
+        "currency",
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "pending": "muted",
+            "processing": "info",
+            "shipped": "warning",
+            "delivered": "success",
+            "cancelled": "danger",
+            "refunded": "danger"
+          }
+        },
+        {
+          "field": "payment_status",
+          "display": "badge",
+          "tones": {
+            "unpaid": "warning",
+            "paid": "success",
+            "partial": "info",
+            "refunded": "danger"
+          }
+        }
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "customer_email",
+          "op": "eq",
+          "value": {
+            "$record": "email"
+          }
+        }
+      ],
+      "open": "store.order"
+    }
+  ]
+}

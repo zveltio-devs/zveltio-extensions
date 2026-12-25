@@ -1,0 +1,165 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.product",
+  "title": "ecommerce.store.product",
+  "type": "detail",
+  "collection": "ec_products",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "sku",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "active": "success",
+        "draft": "muted",
+        "archived": "muted"
+      }
+    },
+    "category_id",
+    "short_description",
+    "price",
+    "compare_price",
+    "cost",
+    "currency",
+    "tax_rate",
+    "stock_qty",
+    {
+      "field": "track_stock",
+      "display": "flag"
+    },
+    {
+      "field": "allow_backorder",
+      "display": "flag"
+    },
+    "weight",
+    "tags",
+    "avg_rating",
+    "review_count"
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "ec_product_variants",
+      "title": "ecommerce.store.variants",
+      "fields": [
+        "name",
+        {
+          "field": "sku",
+          "display": "mono"
+        },
+        "price",
+        "stock_qty",
+        "weight",
+        "sort_order",
+        {
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "sort_order",
+      "filter": [
+        {
+          "field": "product_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "ec_product_reviews",
+      "title": "ecommerce.store.tab.reviews",
+      "fields": [
+        "rating",
+        "title",
+        "body",
+        "customer_name",
+        {
+          "field": "is_verified_purchase",
+          "display": "flag"
+        },
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "approved": "success",
+            "rejected": "danger"
+          }
+        },
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        }
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "product_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "facets": [
+        "status"
+      ],
+      "rowActions": [
+        {
+          "action": "moderateReview",
+          "label": "ecommerce.store.btn.approve",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "approved"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending",
+                "rejected"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "moderateReview",
+          "label": "ecommerce.store.btn.reject",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "rejected"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending",
+                "approved"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

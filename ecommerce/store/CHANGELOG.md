@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- feat: Studio runs the whole shop. New tabs for categories, customers, reviews, coupons, delivery zones and abandoned carts; a page for an order (its lines, its steps), a product (its variants and reviews), a customer (their orders) and a delivery zone (its rates); and a form for an order taken by phone
+- feat: `advanceOrder` takes an order through processing, shipped (with its tracking number) and delivered; `cancelOrder` puts the goods back in stock and does not count the coupon's use; `refundOrder` records the money returned, and puts the goods back when asked
+- feat: `checkout` takes a line by the SKU of the product or of its variant, not only by id
+- fix: a cancelled order kept its goods out of stock and its coupon used
+- fix: a delivery rate by weight is refused for a parcel outside its bounds; it was accepted for any weight
+- fix: a percentage coupon above 100 takes off the whole price, not more: the order's VAT went below zero
+- feat!: an order's `status` is written only by the actions above, not by a plain edit; its payment status, tracking number and notes stay plain edits
+
 ## 2.1.4 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

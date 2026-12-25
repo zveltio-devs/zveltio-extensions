@@ -5,7 +5,7 @@ import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
 // the data API (`host.collections`): a refusal rolls back everything the action
 // wrote — a purchase is its order, items, number, coupon use and stock, or none
 // of them. Categories, products, variants, customers, coupons, shipping and tax
-// rules are plain edits through `/api/data`; an order's number and money, its
+// rules are plain edits through `/api/data`; an order's number, money and status, its
 // items, the series, carts, reviews, a coupon's use count and a product's rating
 // are written only here (`writtenBy`). A storefront is a client holding an API
 // key the operator issues: what it may read and run is the engine's rules on
@@ -19,6 +19,7 @@ const VARIANTS = 'ec_product_variants';
 const ORDERS = 'ec_orders';
 const SERIES = 'ec_order_series';
 const CARTS = 'ec_abandoned_carts';
+const ITEMS = 'ec_order_items';
 const REVIEWS = 'ec_product_reviews';
 const PAGE = 500;
 const TRIES = 5;
@@ -114,10 +115,39 @@ async function redeem(host: Host, code: string, subtotal: number): Promise<numbe
       if (busy(err)) continue;
       throw err;
     }
-    return c.type === 'percent' ? round2((subtotal * n(c.value)) / 100) : Math.min(n(c.value), subtotal);
+    return c.type === 'percent' ? round2((subtotal * Math.min(n(c.value), 100)) / 100) : Math.min(n(c.value), subtotal);
   }
   throw new ActionRefusal(409, 'coupon_busy', 'The coupon is being used by other requests; try again.');
 }
+
+/** Give back what a cancelled or returned order took. */
+async function returnStock(host: Host, orderId: string) {
+  for (const i of await all(host, ITEMS, { order_id: orderId })) {
+    const [collection, id] = i.variant_id ? [VARIANTS, i.variant_id] : [PRODUCTS, i.product_id];
+    if (id) await takeStock(host, collection, String(id), -n(i.quantity), false, String(i.product_name));
+  }
+}
+
+/** A coupon's use by an order that never happened does not count. */
+async function unredeem(host: Host, code: unknown) {
+  for (let attempt = 0; attempt < TRIES; attempt++) {
+    const c = await first(host, 'ec_coupons', { code });
+    if (!c || !n(c.used_count)) return;
+    try {
+      await host.collections.update('ec_coupons', String(c.id), { used_count: n(c.used_count) - 1 }, { expect: { used_count: [String(c.used_count)] } });
+      return;
+    } catch (err) {
+      if (!busy(err)) throw err;
+    }
+  }
+  throw new ActionRefusal(409, 'coupon_busy', 'The coupon is being used by other requests; try again.');
+}
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** A row by its id, or by the SKU a person reads on the label. */
+const byIdOrSku = (host: Host, collection: string, key: string) =>
+  UUID.test(key) ? host.collections.read(collection, key) : first(host, collection, { sku: key });
 
 type Line = { product_id: string; variant_id?: string; quantity: number };
 
@@ -137,11 +167,13 @@ const checkout: ExtensionAction = async (input, host) => {
   // Prices are the shop's, never the caller's: each line is priced from the product or variant.
   const lines = [];
   for (const l of d.lines) {
-    const p = await host.collections.read(PRODUCTS, l.product_id);
+    // The SKU of a variant names its product too.
+    const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
+    const v = named ? await byIdOrSku(host, VARIANTS, named) : null;
+    const p = await byIdOrSku(host, PRODUCTS, v && !l.variant_id ? String(v.product_id) : l.product_id);
     if (!p || p.status !== 'active') throw new ActionRefusal(404, 'product_not_found', `No product ${l.product_id} for sale.`);
-    const v = l.variant_id ? await host.collections.read(VARIANTS, l.variant_id) : null;
-    if (l.variant_id && (!v || v.product_id !== p.id || !yes(v.is_active))) {
-      throw new ActionRefusal(404, 'variant_not_found', `No variant ${l.variant_id} of ${p.name}.`);
+    if ((l.variant_id && !v) || (v && (v.product_id !== p.id || !yes(v.is_active)))) {
+      throw new ActionRefusal(404, 'variant_not_found', `No variant ${named} of ${p.name}.`);
     }
     const unit_price = n(v?.price ?? p.price);
     const net = round2(unit_price * l.quantity);
@@ -165,6 +197,13 @@ const checkout: ExtensionAction = async (input, host) => {
     const zone = rate ? await host.collections.read('ec_shipping_zones', String(rate.zone_id)) : null;
     if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
       throw new ActionRefusal(404, 'shipping_rate_not_found', 'No such shipping rate.');
+    }
+    if (rate.type === 'weight') {
+      // A rate by weight is for the parcels between its bounds; an open bound does not count.
+      const weight = lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0);
+      if ((rate.min_weight != null && weight < n(rate.min_weight)) || (rate.max_weight != null && weight > n(rate.max_weight))) {
+        throw new ActionRefusal(409, 'shipping_rate_weight', `${rate.name} is not for a parcel of ${round2(weight)}.`);
+      }
     }
     const free = rate.type === 'free_above' && rate.free_above_amount != null && subtotal >= n(rate.free_above_amount);
     shipping_cost = free ? 0 : round2(n(rate.price));
@@ -190,7 +229,7 @@ const checkout: ExtensionAction = async (input, host) => {
   });
   for (const l of lines) {
     const name = l.v ? `${l.p.name} (${l.v.name})` : String(l.p.name);
-    await host.collections.insert('ec_order_items', {
+    await host.collections.insert(ITEMS, {
       order_id: order.id,
       product_id: l.p.id,
       variant_id: l.v?.id ?? null,
@@ -210,6 +249,54 @@ const checkout: ExtensionAction = async (input, host) => {
     if (cart && !cart.recovered_at) await host.collections.update(CARTS, String(cart.id), { recovered_at: new Date().toISOString() });
   }
   return order;
+};
+
+/** Which status an order may be in to reach the next one. */
+const BEFORE: Record<string, string[]> = {
+  processing: ['pending'],
+  shipped: ['pending', 'processing'],
+  delivered: ['shipped'],
+  cancelled: ['pending', 'processing'],
+};
+
+/** Write `patch` only if the order is still in one of `from`: a step taken twice acts once. */
+const step = (host: Host, id: string, from: string[], patch: Row) =>
+  host.collections.update(ORDERS, id, patch, { expect: { status: from } }).catch((err) => {
+    throw busy(err) ? new ActionRefusal(409, 'order_status', 'The order is not at a step that allows this.') : err;
+  });
+
+/** The order moves on: taken into work, sent, delivered. */
+const advanceOrder: ExtensionAction = async (input, host) => {
+  const d = input as { id: string; status: 'processing' | 'shipped' | 'delivered'; tracking_number?: string };
+  await load(host, ORDERS, d.id, 'order');
+  return step(host, d.id, BEFORE[d.status], { status: d.status, ...(d.tracking_number ? { tracking_number: d.tracking_number } : {}) });
+};
+
+/** An order that never left: its goods are back in stock and its coupon use is not counted. */
+const cancelOrder: ExtensionAction = async (input, host) => {
+  const d = input as { id: string };
+  const order = await load(host, ORDERS, d.id, 'order');
+  const cancelled = await step(host, d.id, BEFORE.cancelled, { status: 'cancelled' });
+  await returnStock(host, d.id);
+  if (order.coupon_code) await unredeem(host, order.coupon_code);
+  return cancelled;
+};
+
+/**
+ * The customer's money went back. The goods return to stock only when they
+ * came back sellable (`restock`); a cancelled order gave them back already.
+ * Recorded here, paid back wherever the customer paid.
+ */
+const refundOrder: ExtensionAction = async (input, host) => {
+  const d = input as { id: string; restock?: boolean };
+  const order = await load(host, ORDERS, d.id, 'order');
+  if (order.payment_status !== 'paid' && order.payment_status !== 'partial') {
+    throw new ActionRefusal(409, 'order_unpaid', 'The order has no payment to return.');
+  }
+  if (order.status === 'refunded') throw new ActionRefusal(409, 'order_status', 'The order is already refunded.');
+  const refunded = await step(host, d.id, [String(order.status)], { status: 'refunded', payment_status: 'refunded' });
+  if (d.restock && order.status !== 'cancelled') await returnStock(host, d.id);
+  return refunded;
 };
 
 /** A shopper's cart, kept by session so an unfinished one can be followed up. */
@@ -245,7 +332,7 @@ const submitReview: ExtensionAction = async (input, host) => {
       String(o.customer_email).toLowerCase() === d.customer_email.toLowerCase() &&
       o.status !== 'cancelled' &&
       o.status !== 'refunded' &&
-      !!(await first(host, 'ec_order_items', { order_id: d.order_id, product_id: d.product_id }).catch(unreadable));
+      !!(await first(host, ITEMS, { order_id: d.order_id, product_id: d.product_id }).catch(unreadable));
   }
   return host.collections.insert(REVIEWS, {
     product_id: d.product_id,
@@ -278,6 +365,9 @@ const moderateReview: ExtensionAction = async (input, host) => {
 
 export const storeActions: Record<string, ExtensionAction> = {
   checkout,
+  advanceOrder,
+  cancelOrder,
+  refundOrder,
   saveCart,
   submitReview,
   moderateReview,

@@ -1,0 +1,53 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.zone",
+  "title": "ecommerce.store.zone",
+  "type": "detail",
+  "collection": "ec_shipping_zones",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "countries",
+    "regions",
+    {
+      "field": "is_active",
+      "display": "flag"
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "ec_shipping_rates",
+      "title": "ecommerce.store.rates",
+      "fields": [
+        "name",
+        "type",
+        "price",
+        "min_weight",
+        "max_weight",
+        "free_above_amount",
+        "estimated_days_min",
+        "estimated_days_max",
+        {
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "price",
+      "filter": [
+        {
+          "field": "zone_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    }
+  ]
+}

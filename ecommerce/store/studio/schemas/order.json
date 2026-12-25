@@ -1,0 +1,194 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.order",
+  "title": "ecommerce.store.order",
+  "type": "detail",
+  "collection": "ec_orders",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "order_number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "pending": "muted",
+        "processing": "info",
+        "shipped": "warning",
+        "delivered": "success",
+        "cancelled": "danger",
+        "refunded": "danger"
+      }
+    },
+    {
+      "field": "payment_status",
+      "display": "badge",
+      "tones": {
+        "unpaid": "warning",
+        "paid": "success",
+        "partial": "info",
+        "refunded": "danger"
+      }
+    },
+    {
+      "field": "created_at",
+      "label": "common.col.date"
+    },
+    "customer_name",
+    "customer_email",
+    "subtotal",
+    "discount",
+    "coupon_code",
+    "tax_amount",
+    "shipping_cost",
+    "total",
+    "currency",
+    "payment_method",
+    "shipping_zone_id",
+    "tracking_number",
+    "shipping_address",
+    "billing_address",
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "advanceOrder",
+      "label": "ecommerce.store.btn.process",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "status": "processing"
+      },
+      "tone": "info",
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "pending"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "advanceOrder",
+      "label": "ecommerce.store.btn.ship",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "status": "shipped"
+      },
+      "prompt": [
+        "tracking_number"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "pending",
+            "processing"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "advanceOrder",
+      "label": "ecommerce.store.btn.deliver",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "status": "delivered"
+      },
+      "tone": "success",
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "shipped"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "refundOrder",
+      "label": "ecommerce.store.btn.refund",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "restock"
+      ],
+      "when": [
+        {
+          "field": "payment_status",
+          "op": "in",
+          "value": [
+            "paid",
+            "partial"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "cancelOrder",
+      "label": "ecommerce.store.btn.cancel",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "ecommerce.store.confirmCancel",
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "pending",
+            "processing"
+          ]
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "ec_order_items",
+      "title": "ecommerce.store.lines",
+      "fields": [
+        {
+          "field": "sku",
+          "display": "mono"
+        },
+        "product_name",
+        "variant_id",
+        "quantity",
+        "unit_price",
+        "tax_rate",
+        "total"
+      ],
+      "sort": "created_at",
+      "filter": [
+        {
+          "field": "order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    }
+  ]
+}
