@@ -17,7 +17,8 @@ import {
 // wrote the invoice or subscriber it settles (`author`), so the row rule
 // `author neq user_id` keeps anyone from settling their own (ADR 0016).
 
-type Host = Parameters<ExtensionAction>[1];
+// What both an action and the job may use.
+type Host = Pick<Parameters<ExtensionAction>[1], "collections" | "timezone">;
 type Row = Record<string, unknown>;
 
 const P = "subscription_plans";
@@ -26,6 +27,8 @@ const I = "subscription_invoices";
 const U = "subscription_usage";
 const T = "subscription_settlements";
 const PAGE = 500;
+/** Subscribers one run ends at most: a job makes at most 1,000 data API calls. */
+const MAX_ENDS = 300;
 const DAY = 86_400_000;
 /** Days after each failed payment before the next try; a failure past the last one makes the subscriber past due. */
 const DUNNING_DAYS = [1, 3, 7, 14];
@@ -389,6 +392,39 @@ const recordPaymentFailure: ExtensionAction = async (input, host) => {
 	});
 	return { attempt, next_attempt_at: next };
 };
+
+/**
+ * Cancels every subscriber whose cancel at period end has come due: the
+ * period it paid for, or its trial, is over. One whose current period was
+ * never billed keeps the service until that period ends too. The engine runs
+ * it every hour (`jobs.ts`).
+ */
+export async function endCancelled(host: Host) {
+	const today = todayIn(host.timezone);
+	const due = await host.collections.list(S, {
+		filter: { cancel_at_period_end: true, current_period_start: { lte: today } },
+		// The longest due first, so subscribers still in an unbilled period never hold back the ones to end.
+		sort: "current_period_end",
+		limit: MAX_ENDS,
+		count: "none",
+	});
+	let ended = 0;
+	for (const s of due.records as Row[]) {
+		const start = day(s.current_period_start);
+		const over =
+			day(s.current_period_end) <= today ||
+			s.status === "trialing" ||
+			(await all(host, I, { subscriber_id: s.id })).some((inv) => day(inv.period_end) === start);
+		if (!over) continue;
+		await updateSubscriber(host, s, {
+			status: "cancelled",
+			cancel_at_period_end: false,
+			cancelled_at: new Date().toISOString(),
+		});
+		ended++;
+	}
+	return { ended };
+}
 
 export const subscriptionsActions: Record<string, ExtensionAction> = {
 	subscribe,
