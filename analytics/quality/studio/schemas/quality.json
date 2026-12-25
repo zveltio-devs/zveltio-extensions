@@ -1,59 +1,125 @@
 {
   "spec": "zveltio.view/2",
   "title": "analytics.quality.title",
-  "type": "split",
-  "panes": [
+  "type": "tabs",
+  "items": [
     {
-      "id": "scan",
-      "type": "list",
-      "collection": "quality_scans",
-      "fields": [
-        { "field": "target_collection", "label": "common.col.collection" },
-        { "field": "scan_type", "label": "analytics.quality.ui.scanType", "display": "badge" },
-        { "field": "issues_found", "label": "analytics.quality.col.issuesFound" }
-      ],
-      "sort": "-created_at",
-      "actions": [
+      "type": "split",
+      "panes": [
         {
-          "action": "scan",
-          "label": "analytics.quality.btn.runScan",
-          "prompt": ["collection", "scan_type"]
+          "id": "scan",
+          "type": "list",
+          "collection": "quality_scans",
+          "fields": [
+            {
+              "field": "target_collection",
+              "label": "common.col.collection"
+            },
+            {
+              "field": "scan_type",
+              "label": "analytics.quality.ui.scanType",
+              "display": "badge"
+            },
+            {
+              "field": "issues_found",
+              "label": "analytics.quality.col.issuesFound"
+            }
+          ],
+          "sort": "-created_at",
+          "actions": [
+            {
+              "action": "scan",
+              "label": "analytics.quality.btn.runScan",
+              "prompt": [
+                "collection",
+                "scan_type"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "collection": "quality_issues",
+          "fields": [
+            {
+              "field": "severity",
+              "label": "analytics.quality.col.severity",
+              "display": "badge",
+              "tones": {
+                "error": "danger",
+                "warning": "warning",
+                "info": "info"
+              }
+            },
+            {
+              "field": "issue_type",
+              "label": "common.col.type"
+            },
+            {
+              "field": "field_name",
+              "label": "common.col.field",
+              "display": "mono"
+            },
+            {
+              "field": "description",
+              "label": "common.col.description"
+            }
+          ],
+          "filter": [
+            {
+              "field": "scan_id",
+              "op": "eq",
+              "value": {
+                "$selected": "scan"
+              }
+            },
+            {
+              "field": "dismissed",
+              "op": "eq",
+              "value": false
+            }
+          ],
+          "sort": "created_at",
+          "actions": [
+            {
+              "action": "dismissScan",
+              "label": "analytics.quality.btn.dismissAll",
+              "input": {
+                "scan_id": {
+                  "$selected": "scan"
+                }
+              }
+            }
+          ],
+          "rowActions": [
+            {
+              "action": "dismissIssue",
+              "label": "analytics.quality.btn.dismiss",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "title": "analytics.quality.tab.scans"
     },
     {
+      "title": "analytics.quality.tab.targets",
       "type": "list",
-      "collection": "quality_issues",
+      "collection": "quality_targets",
       "fields": [
-        {
-          "field": "severity",
-          "label": "analytics.quality.col.severity",
-          "display": "badge",
-          "tones": { "error": "danger", "warning": "warning", "info": "info" }
-        },
-        { "field": "issue_type", "label": "common.col.type" },
-        { "field": "field_name", "label": "common.col.field", "display": "mono" },
-        { "field": "description", "label": "common.col.description" }
+        "target_collection",
+        "max_error_issues",
+        "max_warning_issues",
+        "is_active"
       ],
-      "filter": [
-        { "field": "scan_id", "op": "eq", "value": { "$selected": "scan" } },
-        { "field": "dismissed", "op": "eq", "value": false }
-      ],
-      "sort": "created_at",
-      "actions": [
-        {
-          "action": "dismissScan",
-          "label": "analytics.quality.btn.dismissAll",
-          "input": { "scan_id": { "$selected": "scan" } }
-        }
-      ],
-      "rowActions": [
-        {
-          "action": "dismissIssue",
-          "label": "analytics.quality.btn.dismiss",
-          "input": { "id": { "$record": "id" } }
-        }
-      ]
+      "sort": "target_collection",
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }

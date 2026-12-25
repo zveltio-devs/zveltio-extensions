@@ -12,6 +12,8 @@
   "workflow.checklists.col.template": "Szablon",
   "workflow.checklists.confirmDelete": "Usunąć tę listę kontrolną?",
   "workflow.checklists.pageSubtitle": "Templates and recent activity",
+  "workflow.checklists.schemes": "Schematy punktacji",
+  "workflow.checklists.scores": "Wyniki",
   "workflow.checklists.tab.instances": "Aktywność",
   "workflow.checklists.tab.items": "Artykuły",
   "workflow.checklists.tab.recurrences": "Cykle",

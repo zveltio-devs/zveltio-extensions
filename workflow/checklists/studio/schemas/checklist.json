@@ -1,0 +1,120 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "checklists.checklist",
+  "title": "workflow.checklists.col.checklist",
+  "type": "detail",
+  "collection": "checklists",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "template_id",
+    {
+      "field": "collection",
+      "display": "mono"
+    },
+    {
+      "field": "record_id",
+      "display": "mono"
+    },
+    "completed_at",
+    "time_to_complete_minutes"
+  ],
+  "actions": [
+    {
+      "action": "deleteChecklist",
+      "label": "common.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "workflow.checklists.confirmDelete"
+    }
+  ],
+  "panels": [
+    {
+      "title": "workflow.checklists.tab.items",
+      "type": "list",
+      "collection": "checklist_items",
+      "filter": [
+        {
+          "field": "checklist_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "label",
+        "description",
+        "required",
+        "checked",
+        "checked_at",
+        "due_at",
+        "notes"
+      ],
+      "sort": "order_idx",
+      "rowActions": [
+        {
+          "action": "updateItem",
+          "label": "workflow.checklists.action.check",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "checked": true
+          },
+          "when": [
+            {
+              "field": "checked",
+              "op": "eq",
+              "value": false
+            }
+          ]
+        },
+        {
+          "action": "updateItem",
+          "label": "workflow.checklists.action.uncheck",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "checked": false
+          },
+          "when": [
+            {
+              "field": "checked",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "workflow.checklists.scores",
+      "type": "list",
+      "collection": "checklist_scores",
+      "filter": [
+        {
+          "field": "checklist_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "scheme_name",
+        "score",
+        "passed",
+        "computed_at"
+      ],
+      "sort": "-computed_at"
+    }
+  ]
+}

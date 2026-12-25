@@ -21,6 +21,9 @@
   "finance.subscriptions.col.reason": "Reason",
   "finance.subscriptions.col.started": "Started",
   "finance.subscriptions.col.subscriber": "Subscriber",
+  "finance.subscriptions.dunning": "Failed payments",
+  "finance.subscriptions.planChanges": "Plan changes",
+  "finance.subscriptions.settlements": "Payments and cancellations",
   "finance.subscriptions.subtitle": "Manage subscribers, plans, and dunning",
   "finance.subscriptions.tab.invoices": "Invoices",
   "finance.subscriptions.tab.plans": "Plans",
@@ -32,5 +35,6 @@
   "finance.subscriptions.ui.trial_days": "Trial days",
   "finance.subscriptions.ui.usage_billing": "Usage billing",
   "finance.subscriptions.ui.usage_unit_price": "Usage unit price",
-  "finance.subscriptions.ui.yearly": "Yearly"
+  "finance.subscriptions.ui.yearly": "Yearly",
+  "finance.subscriptions.usage": "Usage"
 }

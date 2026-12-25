@@ -21,6 +21,9 @@
   "finance.subscriptions.col.reason": "Powód",
   "finance.subscriptions.col.started": "Rozpoczęto",
   "finance.subscriptions.col.subscriber": "Subskrybent",
+  "finance.subscriptions.dunning": "Nieudane płatności",
+  "finance.subscriptions.planChanges": "Zmiany planu",
+  "finance.subscriptions.settlements": "Płatności i rezygnacje",
   "finance.subscriptions.subtitle": "Zarządzaj subskrybentami, planami i windykacją",
   "finance.subscriptions.tab.invoices": "Faktury",
   "finance.subscriptions.tab.plans": "Plany",
@@ -32,5 +35,6 @@
   "finance.subscriptions.ui.trial_days": "Dni próbne",
   "finance.subscriptions.ui.usage_billing": "Rozliczanie za zużycie",
   "finance.subscriptions.ui.usage_unit_price": "Cena jednostkowa zużycia",
-  "finance.subscriptions.ui.yearly": "Rocznie"
+  "finance.subscriptions.ui.yearly": "Rocznie",
+  "finance.subscriptions.usage": "Zużycie"
 }

@@ -21,6 +21,9 @@
   "finance.subscriptions.col.reason": "Reden",
   "finance.subscriptions.col.started": "Gestart",
   "finance.subscriptions.col.subscriber": "Abonnee",
+  "finance.subscriptions.dunning": "Mislukte betalingen",
+  "finance.subscriptions.planChanges": "Wijzigingen van abonnement",
+  "finance.subscriptions.settlements": "Betalingen en opzeggingen",
   "finance.subscriptions.subtitle": "Beheer abonnees, abonnementen en aanmaningen",
   "finance.subscriptions.tab.invoices": "Facturen",
   "finance.subscriptions.tab.plans": "Abonnementen",
@@ -32,5 +35,6 @@
   "finance.subscriptions.ui.trial_days": "Proefdagen",
   "finance.subscriptions.ui.usage_billing": "Verbruiksfacturering",
   "finance.subscriptions.ui.usage_unit_price": "Verbruiksprijs per eenheid",
-  "finance.subscriptions.ui.yearly": "Jaarlijks"
+  "finance.subscriptions.ui.yearly": "Jaarlijks",
+  "finance.subscriptions.usage": "Verbruik"
 }

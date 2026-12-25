@@ -31,5 +31,7 @@
   "quotes.form.terms": "Conditions",
   "quotes.form.title": "Titre",
   "quotes.form.validUntil": "Valable jusqu’au",
-  "quotes.new": "Nouveau devis"
+  "quotes.lines": "Lignes",
+  "quotes.new": "Nouveau devis",
+  "quotes.one": "Devis"
 }

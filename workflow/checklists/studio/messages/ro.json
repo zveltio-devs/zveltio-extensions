@@ -12,6 +12,8 @@
   "workflow.checklists.col.template": "Șablon",
   "workflow.checklists.confirmDelete": "Ștergeți această listă de verificare?",
   "workflow.checklists.pageSubtitle": "Templates and recent activity",
+  "workflow.checklists.schemes": "Scheme de punctare",
+  "workflow.checklists.scores": "Punctaje",
   "workflow.checklists.tab.instances": "Activitate",
   "workflow.checklists.tab.items": "Elemente",
   "workflow.checklists.tab.recurrences": "Recurențe",

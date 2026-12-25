@@ -12,6 +12,8 @@
   "workflow.checklists.col.template": "Sablon",
   "workflow.checklists.confirmDelete": "Törli ezt az ellenőrzőlistát?",
   "workflow.checklists.pageSubtitle": "Templates and recent activity",
+  "workflow.checklists.schemes": "Pontozási sémák",
+  "workflow.checklists.scores": "Pontszámok",
   "workflow.checklists.tab.instances": "Tevékenység",
   "workflow.checklists.tab.items": "Cikkek",
   "workflow.checklists.tab.recurrences": "Ismétlődések",

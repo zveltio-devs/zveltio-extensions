@@ -1,0 +1,135 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "approvals.request",
+  "title": "workflow.approvals.request",
+  "type": "detail",
+  "collection": "approval_requests",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "workflow_id",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "pending": "warning",
+        "approved": "success",
+        "rejected": "danger",
+        "cancelled": "muted"
+      }
+    },
+    "priority",
+    {
+      "field": "collection",
+      "display": "mono"
+    },
+    {
+      "field": "record_id",
+      "display": "mono"
+    },
+    "current_step_id",
+    "sla_due_at",
+    "sla_breached",
+    "completed_at",
+    "rejection_reason",
+    {
+      "field": "created_at",
+      "label": "common.col.date"
+    }
+  ],
+  "actions": [
+    {
+      "action": "decide",
+      "label": "common.approve",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "decision": "approved"
+      },
+      "prompt": [
+        "comment"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "pending"
+        }
+      ]
+    },
+    {
+      "action": "decide",
+      "label": "common.reject",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "decision": "rejected"
+      },
+      "prompt": [
+        "comment"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "pending"
+        }
+      ]
+    },
+    {
+      "action": "cancel",
+      "label": "workflow.approvals.cancelRequest",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "workflow.approvals.confirmCancel",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "pending"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "workflow.approvals.decisions",
+      "type": "list",
+      "collection": "approval_decisions",
+      "filter": [
+        {
+          "field": "request_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "step_name",
+        {
+          "field": "decision",
+          "display": "badge",
+          "tones": {
+            "approved": "success",
+            "rejected": "danger"
+          }
+        },
+        "comment"
+      ],
+      "sort": "created_at"
+    }
+  ]
+}

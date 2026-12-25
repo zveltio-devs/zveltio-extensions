@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-25)
+
+- feat: a draft has a page in Studio with its proposed values, comments, decisions and snapshots. Comments, decisions and snapshots had no screen
+
 ## 3.0.4 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

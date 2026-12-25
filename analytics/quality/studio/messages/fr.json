@@ -13,6 +13,8 @@
   "analytics.quality.subtitle": "Analyser les collections pour détecter les problèmes de qualité des données",
   "analytics.quality.tab.history": "Historique des analyses",
   "analytics.quality.tab.issues": "Problèmes",
+  "analytics.quality.tab.scans": "Analyses",
+  "analytics.quality.tab.targets": "Objectifs",
   "analytics.quality.title": "Qualité des données",
   "analytics.quality.ui.collection": "Collection",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "Aucun problème à afficher. Lancez une analyse.",

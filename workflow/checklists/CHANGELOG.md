@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 (2026-12-25)
+
+- feat: a checklist has a page in Studio with its items, ticked there, and its scores; scores had no screen
+- feat: a template has a page with its items and its scoring schemes; schemes had no screen
+
 ## 2.2.2 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

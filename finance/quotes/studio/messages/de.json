@@ -31,5 +31,7 @@
   "quotes.form.terms": "Bedingungen",
   "quotes.form.title": "Titel",
   "quotes.form.validUntil": "Gültig bis",
-  "quotes.new": "Neues Angebot"
+  "quotes.lines": "Positionen",
+  "quotes.new": "Neues Angebot",
+  "quotes.one": "Angebot"
 }

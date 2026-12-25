@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 (2026-12-25)
+
+- feat: a product has a page in Studio: stock in each warehouse, batches, movements, variants and purchase orders. Variants had no screen
+- feat: a warehouse has a page with what it holds and what moved
+
 ## 2.4.2 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

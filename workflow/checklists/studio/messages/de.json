@@ -12,6 +12,8 @@
   "workflow.checklists.col.template": "Vorlage",
   "workflow.checklists.confirmDelete": "Diese Checkliste löschen?",
   "workflow.checklists.pageSubtitle": "Templates and recent activity",
+  "workflow.checklists.schemes": "Bewertungsschemata",
+  "workflow.checklists.scores": "Bewertungen",
   "workflow.checklists.tab.instances": "Aktivität",
   "workflow.checklists.tab.items": "Artikel",
   "workflow.checklists.tab.recurrences": "Wiederholungen",

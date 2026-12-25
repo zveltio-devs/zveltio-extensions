@@ -21,6 +21,9 @@
   "finance.subscriptions.col.reason": "Indok",
   "finance.subscriptions.col.started": "Elindítva",
   "finance.subscriptions.col.subscriber": "Előfizető",
+  "finance.subscriptions.dunning": "Sikertelen fizetések",
+  "finance.subscriptions.planChanges": "Csomagváltások",
+  "finance.subscriptions.settlements": "Befizetések és lemondások",
   "finance.subscriptions.subtitle": "Előfizetők, csomagok és fizetési emlékeztetők kezelése",
   "finance.subscriptions.tab.invoices": "Számlák",
   "finance.subscriptions.tab.plans": "Csomagok",
@@ -32,5 +35,6 @@
   "finance.subscriptions.ui.trial_days": "Próbanapok",
   "finance.subscriptions.ui.usage_billing": "Fogyasztásalapú számlázás",
   "finance.subscriptions.ui.usage_unit_price": "Fogyasztási egységár",
-  "finance.subscriptions.ui.yearly": "Évente"
+  "finance.subscriptions.ui.yearly": "Évente",
+  "finance.subscriptions.usage": "Fogyasztás"
 }
