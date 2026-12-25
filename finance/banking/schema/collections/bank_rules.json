@@ -1,81 +1,170 @@
 {
   "name": "bank_rules",
+  "displayName": "Bank rules",
+  "translations": {
+    "ro": { "displayName": "Reguli bancare" },
+    "de": { "displayName": "Bankregeln" },
+    "fr": { "displayName": "Règles bancaires" },
+    "es": { "displayName": "Reglas bancarias" },
+    "it": { "displayName": "Regole bancarie" },
+    "hu": { "displayName": "Banki szabályok" },
+    "nl": { "displayName": "Bankregels" },
+    "pl": { "displayName": "Reguły bankowe" }
+  },
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "indexed": true,
-      "options": {
-        "related_collection": "bank_accounts"
+      "options": { "related_collection": "bank_accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "match_field",
       "type": "enum",
-      "options": {
-        "values": [
-          "description",
-          "counterparty_name",
-          "reference",
-          "amount"
-        ]
-      },
+      "label": "Field",
+      "options": { "values": ["description", "counterparty_name", "reference", "amount"] },
       "required": true,
-      "defaultValue": "description"
+      "defaultValue": "description",
+      "translations": {
+        "en": { "values": { "description": "Description", "counterparty_name": "Other party", "reference": "Reference", "amount": "Amount" } },
+        "ro": { "label": "Câmp", "values": { "description": "Descriere", "counterparty_name": "Partener", "reference": "Referință", "amount": "Sumă" } },
+        "de": { "label": "Feld", "values": { "description": "Beschreibung", "counterparty_name": "Gegenpartei", "reference": "Referenz", "amount": "Betrag" } },
+        "fr": { "label": "Champ", "values": { "description": "Description", "counterparty_name": "Contrepartie", "reference": "Référence", "amount": "Montant" } },
+        "es": { "label": "Campo", "values": { "description": "Descripción", "counterparty_name": "Contraparte", "reference": "Referencia", "amount": "Importe" } },
+        "it": { "label": "Campo", "values": { "description": "Descrizione", "counterparty_name": "Controparte", "reference": "Riferimento", "amount": "Importo" } },
+        "hu": { "label": "Mező", "values": { "description": "Leírás", "counterparty_name": "Partner", "reference": "Hivatkozás", "amount": "Összeg" } },
+        "nl": { "label": "Veld", "values": { "description": "Omschrijving", "counterparty_name": "Tegenpartij", "reference": "Referentie", "amount": "Bedrag" } },
+        "pl": { "label": "Pole", "values": { "description": "Opis", "counterparty_name": "Kontrahent", "reference": "Odniesienie", "amount": "Kwota" } }
+      }
     },
     {
       "name": "match_operator",
       "type": "enum",
-      "options": {
-        "values": [
-          "contains",
-          "equals",
-          "starts_with",
-          "ends_with",
-          "regex",
-          "gt",
-          "lt"
-        ]
-      },
+      "label": "Condition",
+      "options": { "values": ["contains", "equals", "starts_with", "ends_with", "regex", "gt", "lt"] },
       "required": true,
-      "defaultValue": "contains"
+      "defaultValue": "contains",
+      "translations": {
+        "en": { "values": { "contains": "Contains", "equals": "Equals", "starts_with": "Starts with", "ends_with": "Ends with", "regex": "Matches the pattern", "gt": "Greater than", "lt": "Less than" } },
+        "ro": { "label": "Condiție", "values": { "contains": "Conține", "equals": "Egal cu", "starts_with": "Începe cu", "ends_with": "Se termină cu", "regex": "Se potrivește cu șablonul", "gt": "Mai mare decât", "lt": "Mai mic decât" } },
+        "de": { "label": "Bedingung", "values": { "contains": "Enthält", "equals": "Ist gleich", "starts_with": "Beginnt mit", "ends_with": "Endet mit", "regex": "Passt zum Muster", "gt": "Größer als", "lt": "Kleiner als" } },
+        "fr": { "label": "Condition", "values": { "contains": "Contient", "equals": "Est égal à", "starts_with": "Commence par", "ends_with": "Se termine par", "regex": "Correspond au motif", "gt": "Supérieur à", "lt": "Inférieur à" } },
+        "es": { "label": "Condición", "values": { "contains": "Contiene", "equals": "Es igual a", "starts_with": "Empieza por", "ends_with": "Termina en", "regex": "Coincide con el patrón", "gt": "Mayor que", "lt": "Menor que" } },
+        "it": { "label": "Condizione", "values": { "contains": "Contiene", "equals": "Uguale a", "starts_with": "Inizia con", "ends_with": "Finisce con", "regex": "Corrisponde allo schema", "gt": "Maggiore di", "lt": "Minore di" } },
+        "hu": { "label": "Feltétel", "values": { "contains": "Tartalmazza", "equals": "Egyenlő", "starts_with": "Ezzel kezdődik", "ends_with": "Erre végződik", "regex": "Illik a mintára", "gt": "Nagyobb mint", "lt": "Kisebb mint" } },
+        "nl": { "label": "Voorwaarde", "values": { "contains": "Bevat", "equals": "Is gelijk aan", "starts_with": "Begint met", "ends_with": "Eindigt op", "regex": "Komt overeen met patroon", "gt": "Groter dan", "lt": "Kleiner dan" } },
+        "pl": { "label": "Warunek", "values": { "contains": "Zawiera", "equals": "Równa się", "starts_with": "Zaczyna się od", "ends_with": "Kończy się na", "regex": "Pasuje do wzorca", "gt": "Większe niż", "lt": "Mniejsze niż" } }
+      }
     },
     {
       "name": "match_value",
       "type": "text",
-      "required": true
+      "label": "Value",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valoare" },
+        "de": { "label": "Wert" },
+        "fr": { "label": "Valeur" },
+        "es": { "label": "Valor" },
+        "it": { "label": "Valore" },
+        "hu": { "label": "Érték" },
+        "nl": { "label": "Waarde" },
+        "pl": { "label": "Wartość" }
+      }
     },
     {
       "name": "category",
       "type": "text",
-      "required": true
+      "label": "Category",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
     },
     {
       "name": "type_override",
       "type": "enum",
-      "options": {
-        "values": [
-          "credit",
-          "debit"
-        ]
+      "label": "Type to set",
+      "options": { "values": ["credit", "debit"] },
+      "translations": {
+        "en": { "values": { "credit": "Credit", "debit": "Debit" } },
+        "ro": { "label": "Tipul de setat", "values": { "credit": "Credit", "debit": "Debit" } },
+        "de": { "label": "Zu setzender Typ", "values": { "credit": "Haben", "debit": "Soll" } },
+        "fr": { "label": "Type à appliquer", "values": { "credit": "Crédit", "debit": "Débit" } },
+        "es": { "label": "Tipo a aplicar", "values": { "credit": "Haber", "debit": "Debe" } },
+        "it": { "label": "Tipo da applicare", "values": { "credit": "Avere", "debit": "Dare" } },
+        "hu": { "label": "Beállítandó típus", "values": { "credit": "Követel", "debit": "Tartozik" } },
+        "nl": { "label": "In te stellen type", "values": { "credit": "Credit", "debit": "Debet" } },
+        "pl": { "label": "Typ do ustawienia", "values": { "credit": "Ma", "debit": "Winien" } }
       }
     },
     {
       "name": "priority",
       "type": "integer",
+      "label": "Priority",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Prioritate" },
+        "de": { "label": "Priorität" },
+        "fr": { "label": "Priorité" },
+        "es": { "label": "Prioridad" },
+        "it": { "label": "Priorità" },
+        "hu": { "label": "Prioritás" },
+        "nl": { "label": "Prioriteit" },
+        "pl": { "label": "Priorytet" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "relations": [

@@ -1,46 +1,132 @@
 {
   "name": "byod_runs",
+  "displayName": "Database transfer runs",
+  "translations": {
+    "ro": { "displayName": "Rulări de transfer" },
+    "de": { "displayName": "Übertragungsläufe" },
+    "fr": { "displayName": "Exécutions de transfert" },
+    "es": { "displayName": "Ejecuciones de transferencia" },
+    "it": { "displayName": "Esecuzioni di trasferimento" },
+    "hu": { "displayName": "Átviteli futások" },
+    "nl": { "displayName": "Overdrachtsruns" },
+    "pl": { "displayName": "Uruchomienia transferu" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "step",
       "type": "enum",
+      "label": "Step",
       "required": true,
-      "options": {
-        "values": ["data", "sync", "users", "files"]
+      "options": { "values": ["data", "sync", "users", "files"] },
+      "translations": {
+        "en": { "values": { "data": "Data", "sync": "Sync", "users": "Users", "files": "Files" } },
+        "ro": { "label": "Pas", "values": { "data": "Date", "sync": "Sincronizare", "users": "Utilizatori", "files": "Fișiere" } },
+        "de": { "label": "Schritt", "values": { "data": "Daten", "sync": "Abgleich", "users": "Benutzer", "files": "Dateien" } },
+        "fr": { "label": "Étape", "values": { "data": "Données", "sync": "Synchronisation", "users": "Utilisateurs", "files": "Fichiers" } },
+        "es": { "label": "Paso", "values": { "data": "Datos", "sync": "Sincronización", "users": "Usuarios", "files": "Archivos" } },
+        "it": { "label": "Passo", "values": { "data": "Dati", "sync": "Sincronizzazione", "users": "Utenti", "files": "File" } },
+        "hu": { "label": "Lépés", "values": { "data": "Adatok", "sync": "Szinkronizálás", "users": "Felhasználók", "files": "Fájlok" } },
+        "nl": { "label": "Stap", "values": { "data": "Gegevens", "sync": "Synchronisatie", "users": "Gebruikers", "files": "Bestanden" } },
+        "pl": { "label": "Krok", "values": { "data": "Dane", "sync": "Synchronizacja", "users": "Użytkownicy", "files": "Pliki" } }
       }
     },
     {
       "name": "source",
       "type": "text",
-      "required": true
+      "label": "Source",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sursă" },
+        "de": { "label": "Quelle" },
+        "fr": { "label": "Source" },
+        "es": { "label": "Origen" },
+        "it": { "label": "Origine" },
+        "hu": { "label": "Forrás" },
+        "nl": { "label": "Bron" },
+        "pl": { "label": "Źródło" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
-      "options": {
-        "values": ["completed", "refused", "failed"]
+      "options": { "values": ["completed", "refused", "failed"] },
+      "translations": {
+        "en": { "values": { "completed": "Completed", "refused": "Refused", "failed": "Failed" } },
+        "ro": { "label": "Status", "values": { "completed": "Finalizat", "refused": "Refuzat", "failed": "Eșuat" } },
+        "de": { "label": "Status", "values": { "completed": "Abgeschlossen", "refused": "Verweigert", "failed": "Fehlgeschlagen" } },
+        "fr": { "label": "Statut", "values": { "completed": "Terminé", "refused": "Refusé", "failed": "Échoué" } },
+        "es": { "label": "Estado", "values": { "completed": "Completado", "refused": "Rechazado", "failed": "Fallido" } },
+        "it": { "label": "Stato", "values": { "completed": "Completato", "refused": "Rifiutato", "failed": "Non riuscito" } },
+        "hu": { "label": "Állapot", "values": { "completed": "Befejezett", "refused": "Elutasítva", "failed": "Sikertelen" } },
+        "nl": { "label": "Status", "values": { "completed": "Voltooid", "refused": "Geweigerd", "failed": "Mislukt" } },
+        "pl": { "label": "Status", "values": { "completed": "Zakończony", "refused": "Odrzucony", "failed": "Nieudany" } }
       }
     },
     {
       "name": "started_at",
       "type": "datetime",
+      "label": "Started",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Început" },
+        "de": { "label": "Gestartet" },
+        "fr": { "label": "Démarré" },
+        "es": { "label": "Iniciado" },
+        "it": { "label": "Avviato" },
+        "hu": { "label": "Elindítva" },
+        "nl": { "label": "Gestart" },
+        "pl": { "label": "Rozpoczęto" }
+      }
     },
     {
       "name": "finished_at",
       "type": "datetime",
-      "required": true
+      "label": "Finished",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Terminat" },
+        "de": { "label": "Beendet" },
+        "fr": { "label": "Terminé" },
+        "es": { "label": "Finalizado" },
+        "it": { "label": "Terminato" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid" },
+        "pl": { "label": "Zakończono" }
+      }
     },
     {
       "name": "report",
-      "type": "json"
+      "type": "json",
+      "label": "Report",
+      "translations": {
+        "ro": { "label": "Raport" },
+        "de": { "label": "Bericht" },
+        "fr": { "label": "Rapport" },
+        "es": { "label": "Informe" },
+        "it": { "label": "Rapporto" },
+        "hu": { "label": "Jelentés" },
+        "nl": { "label": "Rapport" },
+        "pl": { "label": "Raport" }
+      }
     },
     {
       "name": "error",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Error",
+      "translations": {
+        "ro": { "label": "Eroare" },
+        "de": { "label": "Fehler" },
+        "fr": { "label": "Erreur" },
+        "es": { "label": "Error" },
+        "it": { "label": "Errore" },
+        "hu": { "label": "Hiba" },
+        "nl": { "label": "Fout" },
+        "pl": { "label": "Błąd" }
+      }
     }
   ]
 }

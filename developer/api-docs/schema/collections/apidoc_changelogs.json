@@ -1,41 +1,129 @@
 {
   "name": "apidoc_changelogs",
+  "displayName": "API changes",
+  "translations": {
+    "ro": { "displayName": "Modificări API" },
+    "de": { "displayName": "API-Änderungen" },
+    "fr": { "displayName": "Changements de l'API" },
+    "es": { "displayName": "Cambios de la API" },
+    "it": { "displayName": "Modifiche API" },
+    "hu": { "displayName": "API-változások" },
+    "nl": { "displayName": "API-wijzigingen" },
+    "pl": { "displayName": "Zmiany API" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "version",
       "type": "text",
-      "required": true
+      "label": "Version",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Versiune" },
+        "de": { "label": "Version" },
+        "fr": { "label": "Version" },
+        "es": { "label": "Versión" },
+        "it": { "label": "Versione" },
+        "hu": { "label": "Verzió" },
+        "nl": { "label": "Versie" },
+        "pl": { "label": "Wersja" }
+      }
     },
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "changes",
       "type": "textarea",
-      "required": true
+      "label": "Changes",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Modificări" },
+        "de": { "label": "Änderungen" },
+        "fr": { "label": "Changements" },
+        "es": { "label": "Cambios" },
+        "it": { "label": "Modifiche" },
+        "hu": { "label": "Változások" },
+        "nl": { "label": "Wijzigingen" },
+        "pl": { "label": "Zmiany" }
+      }
     },
     {
       "name": "breaking_changes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Breaking changes",
+      "translations": {
+        "ro": { "label": "Schimbări incompatibile" },
+        "de": { "label": "Inkompatible Änderungen" },
+        "fr": { "label": "Changements incompatibles" },
+        "es": { "label": "Cambios incompatibles" },
+        "it": { "label": "Modifiche incompatibili" },
+        "hu": { "label": "Nem kompatibilis változások" },
+        "nl": { "label": "Incompatibele wijzigingen" },
+        "pl": { "label": "Zmiany niezgodne" }
+      }
     },
     {
       "name": "migration_guide",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "How to migrate",
+      "translations": {
+        "ro": { "label": "Cum se face trecerea" },
+        "de": { "label": "Anleitung zum Umstieg" },
+        "fr": { "label": "Guide de migration" },
+        "es": { "label": "Guía de migración" },
+        "it": { "label": "Guida alla migrazione" },
+        "hu": { "label": "Átállási útmutató" },
+        "nl": { "label": "Migratiehandleiding" },
+        "pl": { "label": "Instrukcja migracji" }
+      }
     },
     {
       "name": "is_published",
       "type": "boolean",
+      "label": "Public",
       "required": true,
       "defaultValue": false,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Public" },
+        "de": { "label": "Öffentlich" },
+        "fr": { "label": "Public" },
+        "es": { "label": "Público" },
+        "it": { "label": "Pubblico" },
+        "hu": { "label": "Nyilvános" },
+        "nl": { "label": "Openbaar" },
+        "pl": { "label": "Publiczny" }
+      }
     },
     {
       "name": "published_at",
       "type": "date",
-      "writtenBy": "actions"
+      "label": "Published on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Publicat la" },
+        "de": { "label": "Veröffentlicht am" },
+        "fr": { "label": "Publié le" },
+        "es": { "label": "Publicado el" },
+        "it": { "label": "Pubblicato il" },
+        "hu": { "label": "Közzétéve" },
+        "nl": { "label": "Gepubliceerd op" },
+        "pl": { "label": "Opublikowano" }
+      }
     }
   ]
 }

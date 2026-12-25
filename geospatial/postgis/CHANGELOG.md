@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.2 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.3.1 (2026-12-24)
 
 - fix: the location column is headed Location; it said Latitude over a whole point

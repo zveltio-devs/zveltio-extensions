@@ -1,129 +1,310 @@
 {
   "name": "trace_lots",
+  "displayName": "Lots",
+  "translations": {
+    "ro": { "displayName": "Loturi" },
+    "de": { "displayName": "Chargen" },
+    "fr": { "displayName": "Lots" },
+    "es": { "displayName": "Lotes" },
+    "it": { "displayName": "Lotti" },
+    "hu": { "displayName": "Tételek" },
+    "nl": { "displayName": "Partijen" },
+    "pl": { "displayName": "Partie" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "item_id",
       "type": "m2o",
+      "label": "Item",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_items"
+      "options": { "related_collection": "trace_items" },
+      "translations": {
+        "ro": { "label": "Articol" },
+        "de": { "label": "Artikel" },
+        "fr": { "label": "Article" },
+        "es": { "label": "Artículo" },
+        "it": { "label": "Articolo" },
+        "hu": { "label": "Cikk" },
+        "nl": { "label": "Artikel" },
+        "pl": { "label": "Artykuł" }
       }
     },
     {
       "name": "lot_type",
       "type": "enum",
+      "label": "Lot type",
       "required": true,
-      "options": {
-        "values": [
-          "inbound",
-          "internal",
-          "outbound"
-        ]
+      "options": { "values": ["inbound", "internal", "outbound"] },
+      "translations": {
+        "en": { "values": { "inbound": "Incoming", "internal": "Internal", "outbound": "Outgoing" } },
+        "ro": { "label": "Tip de lot", "values": { "inbound": "Intrare", "internal": "Intern", "outbound": "Ieșire" } },
+        "de": { "label": "Chargenart", "values": { "inbound": "Eingang", "internal": "Intern", "outbound": "Ausgang" } },
+        "fr": { "label": "Type de lot", "values": { "inbound": "Entrant", "internal": "Interne", "outbound": "Sortant" } },
+        "es": { "label": "Tipo de lote", "values": { "inbound": "Entrada", "internal": "Interno", "outbound": "Salida" } },
+        "it": { "label": "Tipo di lotto", "values": { "inbound": "In entrata", "internal": "Interno", "outbound": "In uscita" } },
+        "hu": { "label": "Tétel típusa", "values": { "inbound": "Bejövő", "internal": "Belső", "outbound": "Kimenő" } },
+        "nl": { "label": "Partijtype", "values": { "inbound": "Inkomend", "internal": "Intern", "outbound": "Uitgaand" } },
+        "pl": { "label": "Rodzaj partii", "values": { "inbound": "Przychodząca", "internal": "Wewnętrzna", "outbound": "Wychodząca" } }
       }
     },
     {
       "name": "lot_number",
       "type": "text",
+      "label": "Lot",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Lot" },
+        "de": { "label": "Charge" },
+        "fr": { "label": "Lot" },
+        "es": { "label": "Lote" },
+        "it": { "label": "Lotto" },
+        "hu": { "label": "Tétel" },
+        "nl": { "label": "Partij" },
+        "pl": { "label": "Partia" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "quarantine",
-          "available",
-          "exhausted",
-          "recalled",
-          "returned"
-        ]
+      "options": { "values": ["quarantine", "available", "exhausted", "recalled", "returned"] },
+      "translations": {
+        "en": { "values": { "quarantine": "In quarantine", "available": "Available", "exhausted": "Used up", "recalled": "Recalled", "returned": "Returned" } },
+        "ro": { "label": "Status", "values": { "quarantine": "În carantină", "available": "Disponibil", "exhausted": "Epuizat", "recalled": "Rechemat", "returned": "Returnat" } },
+        "de": { "label": "Status", "values": { "quarantine": "In Quarantäne", "available": "Verfügbar", "exhausted": "Aufgebraucht", "recalled": "Zurückgerufen", "returned": "Zurückgegeben" } },
+        "fr": { "label": "Statut", "values": { "quarantine": "En quarantaine", "available": "Disponible", "exhausted": "Épuisé", "recalled": "Rappelé", "returned": "Retourné" } },
+        "es": { "label": "Estado", "values": { "quarantine": "En cuarentena", "available": "Disponible", "exhausted": "Agotado", "recalled": "Retirado", "returned": "Devuelto" } },
+        "it": { "label": "Stato", "values": { "quarantine": "In quarantena", "available": "Disponibile", "exhausted": "Esaurito", "recalled": "Richiamato", "returned": "Reso" } },
+        "hu": { "label": "Állapot", "values": { "quarantine": "Karanténban", "available": "Elérhető", "exhausted": "Elfogyott", "recalled": "Visszahívva", "returned": "Visszaküldve" } },
+        "nl": { "label": "Status", "values": { "quarantine": "In quarantaine", "available": "Beschikbaar", "exhausted": "Opgebruikt", "recalled": "Teruggeroepen", "returned": "Geretourneerd" } },
+        "pl": { "label": "Status", "values": { "quarantine": "W kwarantannie", "available": "Dostępna", "exhausted": "Wyczerpana", "recalled": "Wycofana", "returned": "Zwrócona" } }
       }
     },
     {
       "name": "quantity_initial",
       "type": "decimal",
-      "required": true
+      "label": "Initial quantity",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate inițială" },
+        "de": { "label": "Anfangsmenge" },
+        "fr": { "label": "Quantité initiale" },
+        "es": { "label": "Cantidad inicial" },
+        "it": { "label": "Quantità iniziale" },
+        "hu": { "label": "Kezdeti mennyiség" },
+        "nl": { "label": "Beginhoeveelheid" },
+        "pl": { "label": "Ilość początkowa" }
+      }
     },
     {
       "name": "quantity_remaining",
       "type": "decimal",
-      "required": true
+      "label": "Quantity",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Hoeveelheid" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "unit",
       "type": "enum",
+      "label": "Unit",
       "required": true,
-      "options": {
-        "values": [
-          "kg",
-          "g",
-          "l",
-          "ml",
-          "buc",
-          "cutie",
-          "sac",
-          "palet"
-        ]
+      "options": { "values": ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"] },
+      "translations": {
+        "en": { "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Piece", "cutie": "Box", "sac": "Bag", "palet": "Pallet" } },
+        "ro": { "label": "Unitate", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Bucată", "cutie": "Cutie", "sac": "Sac", "palet": "Palet" } },
+        "de": { "label": "Einheit", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stück", "cutie": "Karton", "sac": "Sack", "palet": "Palette" } },
+        "fr": { "label": "Unité", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pièce", "cutie": "Boîte", "sac": "Sac", "palet": "Palette" } },
+        "es": { "label": "Unidad", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Unidad", "cutie": "Caja", "sac": "Saco", "palet": "Palé" } },
+        "it": { "label": "Unità", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pezzo", "cutie": "Scatola", "sac": "Sacco", "palet": "Pallet" } },
+        "hu": { "label": "Egység", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Darab", "cutie": "Doboz", "sac": "Zsák", "palet": "Raklap" } },
+        "nl": { "label": "Eenheid", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stuk", "cutie": "Doos", "sac": "Zak", "palet": "Pallet" } },
+        "pl": { "label": "Jednostka", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Sztuka", "cutie": "Pudełko", "sac": "Worek", "palet": "Paleta" } }
       }
     },
     {
       "name": "supplier_id",
       "type": "m2o",
+      "label": "Supplier",
       "indexed": true,
-      "options": {
-        "related_collection": "trace_suppliers"
+      "options": { "related_collection": "trace_suppliers" },
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
       }
     },
     {
       "name": "supplier_lot_ref",
-      "type": "text"
+      "type": "text",
+      "label": "Supplier's lot",
+      "translations": {
+        "ro": { "label": "Lotul furnizorului" },
+        "de": { "label": "Lieferantencharge" },
+        "fr": { "label": "Lot du fournisseur" },
+        "es": { "label": "Lote del proveedor" },
+        "it": { "label": "Lotto del fornitore" },
+        "hu": { "label": "Szállító tétele" },
+        "nl": { "label": "Partij van leverancier" },
+        "pl": { "label": "Partia dostawcy" }
+      }
     },
     {
       "name": "best_before_date",
       "type": "date",
-      "indexed": true
+      "label": "Best before",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "A se consuma de preferință înainte de" },
+        "de": { "label": "Mindestens haltbar bis" },
+        "fr": { "label": "À consommer de préférence avant" },
+        "es": { "label": "Consumir preferentemente antes del" },
+        "it": { "label": "Da consumarsi preferibilmente entro" },
+        "hu": { "label": "Minőségét megőrzi" },
+        "nl": { "label": "Ten minste houdbaar tot" },
+        "pl": { "label": "Najlepiej spożyć przed" }
+      }
     },
     {
       "name": "production_date",
-      "type": "date"
+      "type": "date",
+      "label": "Made on",
+      "translations": {
+        "ro": { "label": "Fabricat la" },
+        "de": { "label": "Hergestellt am" },
+        "fr": { "label": "Fabriqué le" },
+        "es": { "label": "Fabricado el" },
+        "it": { "label": "Prodotto il" },
+        "hu": { "label": "Gyártás dátuma" },
+        "nl": { "label": "Gemaakt op" },
+        "pl": { "label": "Data produkcji" }
+      }
     },
     {
       "name": "reception_date",
       "type": "date",
-      "indexed": true
+      "label": "Received on",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Recepționat la" },
+        "de": { "label": "Erhalten am" },
+        "fr": { "label": "Reçu le" },
+        "es": { "label": "Recibido el" },
+        "it": { "label": "Ricevuto il" },
+        "hu": { "label": "Beérkezett ekkor" },
+        "nl": { "label": "Ontvangen op" },
+        "pl": { "label": "Otrzymano" }
+      }
     },
     {
       "name": "invoice_ref",
-      "type": "text"
+      "type": "text",
+      "label": "Supplier's invoice",
+      "translations": {
+        "ro": { "label": "Factura furnizorului" },
+        "de": { "label": "Lieferantenrechnung" },
+        "fr": { "label": "Facture fournisseur" },
+        "es": { "label": "Factura del proveedor" },
+        "it": { "label": "Fattura del fornitore" },
+        "hu": { "label": "Szállítói számla" },
+        "nl": { "label": "Factuur leverancier" },
+        "pl": { "label": "Faktura dostawcy" }
+      }
     },
     {
       "name": "location_id",
       "type": "m2o",
+      "label": "Location",
       "indexed": true,
-      "options": {
-        "related_collection": "trace_locations"
+      "options": { "related_collection": "trace_locations" },
+      "translations": {
+        "ro": { "label": "Locație" },
+        "de": { "label": "Standort" },
+        "fr": { "label": "Emplacement" },
+        "es": { "label": "Ubicación" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Hely" },
+        "nl": { "label": "Locatie" },
+        "pl": { "label": "Lokalizacja" }
       }
     },
     {
       "name": "location_notes",
-      "type": "text"
+      "type": "text",
+      "label": "Notes on the place",
+      "translations": {
+        "ro": { "label": "Note despre loc" },
+        "de": { "label": "Notizen zum Standort" },
+        "fr": { "label": "Notes sur l'emplacement" },
+        "es": { "label": "Notas de ubicación" },
+        "it": { "label": "Note sulla posizione" },
+        "hu": { "label": "Megjegyzés a helyről" },
+        "nl": { "label": "Notities bij locatie" },
+        "pl": { "label": "Uwagi o miejscu" }
+      }
     },
     {
       "name": "sscc",
-      "type": "text"
+      "type": "text",
+      "label": "SSCC",
+      "translations": {
+        "ro": { "label": "SSCC" },
+        "de": { "label": "SSCC" },
+        "fr": { "label": "SSCC" },
+        "es": { "label": "SSCC" },
+        "it": { "label": "SSCC" },
+        "hu": { "label": "SSCC" },
+        "nl": { "label": "SSCC" },
+        "pl": { "label": "SSCC" }
+      }
     },
     {
       "name": "gtin_scanned",
-      "type": "text"
+      "type": "text",
+      "label": "Scanned GTIN",
+      "translations": {
+        "ro": { "label": "GTIN scanat" },
+        "de": { "label": "Gescannte GTIN" },
+        "fr": { "label": "GTIN scanné" },
+        "es": { "label": "GTIN escaneado" },
+        "it": { "label": "GTIN scansionato" },
+        "hu": { "label": "Beolvasott GTIN" },
+        "nl": { "label": "Gescande GTIN" },
+        "pl": { "label": "Zeskanowany GTIN" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [
@@ -162,9 +343,7 @@
     {
       "field": "quantity_remaining",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A lot never holds less than nothing."
     }
   ]

@@ -1,30 +1,66 @@
 {
   "name": "byod_bucket_hash",
+  "displayName": "Sync fingerprints",
+  "translations": {
+    "ro": { "displayName": "Amprente sincronizare" },
+    "de": { "displayName": "Prüfsummen des Abgleichs" },
+    "fr": { "displayName": "Empreintes de synchronisation" },
+    "es": { "displayName": "Huellas de sincronización" },
+    "it": { "displayName": "Impronte di sincronizzazione" },
+    "hu": { "displayName": "Szinkron ellenőrző összegek" },
+    "nl": { "displayName": "Controlesommen synchronisatie" },
+    "pl": { "displayName": "Sumy kontrolne synchronizacji" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "collection",
       "type": "text",
-      "required": true
+      "label": "Collection",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Collezione" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "bucket",
       "type": "text",
-      "required": true
+      "label": "Storage bucket",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Spațiu de stocare" },
+        "de": { "label": "Speicher-Bucket" },
+        "fr": { "label": "Compartiment de stockage" },
+        "es": { "label": "Depósito" },
+        "it": { "label": "Bucket di archiviazione" },
+        "hu": { "label": "Tároló" },
+        "nl": { "label": "Opslagbucket" },
+        "pl": { "label": "Zasobnik" }
+      }
     },
     {
       "name": "hash",
       "type": "text",
-      "required": true
+      "label": "Fingerprint",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Amprentă" },
+        "de": { "label": "Prüfsumme" },
+        "fr": { "label": "Empreinte" },
+        "es": { "label": "Huella" },
+        "it": { "label": "Impronta" },
+        "hu": { "label": "Ellenőrző összeg" },
+        "nl": { "label": "Controlesom" },
+        "pl": { "label": "Suma kontrolna" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "collection",
-        "bucket"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["collection", "bucket"], "unique": true }]
 }

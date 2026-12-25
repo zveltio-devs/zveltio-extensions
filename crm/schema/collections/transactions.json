@@ -1,107 +1,275 @@
 {
   "name": "transactions",
+  "displayName": "Transactions",
+  "translations": {
+    "ro": { "displayName": "Tranzacții" },
+    "de": { "displayName": "Transaktionen" },
+    "fr": { "displayName": "Transactions" },
+    "es": { "displayName": "Transacciones" },
+    "it": { "displayName": "Transazioni" },
+    "hu": { "displayName": "Tranzakciók" },
+    "nl": { "displayName": "Transacties" },
+    "pl": { "displayName": "Transakcje" }
+  },
   "fields": [
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "invoice",
-          "payment",
-          "credit_note",
-          "expense",
-          "transfer",
-          "other"
-        ]
+      "options": { "values": ["invoice", "payment", "credit_note", "expense", "transfer", "other"] },
+      "translations": {
+        "en": { "values": { "invoice": "Invoice", "payment": "Payment", "credit_note": "Credit note", "expense": "Expense", "transfer": "Bank transfer", "other": "Other" } },
+        "ro": { "label": "Tip", "values": { "invoice": "Factură", "payment": "Plată", "credit_note": "Notă de creditare", "expense": "Cheltuială", "transfer": "Transfer bancar", "other": "Altele" } },
+        "de": { "label": "Typ", "values": { "invoice": "Rechnung", "payment": "Zahlung", "credit_note": "Gutschrift", "expense": "Aufwand", "transfer": "Überweisung", "other": "Sonstiges" } },
+        "fr": { "label": "Type", "values": { "invoice": "Facture", "payment": "Paiement", "credit_note": "Avoir", "expense": "Charge", "transfer": "Virement", "other": "Autre" } },
+        "es": { "label": "Tipo", "values": { "invoice": "Factura", "payment": "Pago", "credit_note": "Nota de crédito", "expense": "Gasto", "transfer": "Transferencia", "other": "Otro" } },
+        "it": { "label": "Tipo", "values": { "invoice": "Fattura", "payment": "Pagamento", "credit_note": "Nota di credito", "expense": "Costo", "transfer": "Bonifico", "other": "Altro" } },
+        "hu": { "label": "Típus", "values": { "invoice": "Számla", "payment": "Fizetés", "credit_note": "Jóváíró számla", "expense": "Költség", "transfer": "Átutalás", "other": "Egyéb" } },
+        "nl": { "label": "Type", "values": { "invoice": "Factuur", "payment": "Betaling", "credit_note": "Creditnota", "expense": "Kosten", "transfer": "Overschrijving", "other": "Overig" } },
+        "pl": { "label": "Typ", "values": { "invoice": "Faktura", "payment": "Płatność", "credit_note": "Nota kredytowa", "expense": "Koszt", "transfer": "Przelew", "other": "Inne" } }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "pending",
-          "completed",
-          "cancelled",
-          "refunded"
-        ]
+      "options": { "values": ["draft", "pending", "completed", "cancelled", "refunded"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "pending": "Pending", "completed": "Completed", "cancelled": "Cancelled", "refunded": "Refunded" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "pending": "În așteptare", "completed": "Finalizat", "cancelled": "Anulat", "refunded": "Rambursat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "pending": "Ausstehend", "completed": "Abgeschlossen", "cancelled": "Storniert", "refunded": "Erstattet" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "pending": "En attente", "completed": "Terminé", "cancelled": "Annulé", "refunded": "Remboursé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "pending": "Pendiente", "completed": "Completado", "cancelled": "Cancelado", "refunded": "Reembolsado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "pending": "In attesa", "completed": "Completato", "cancelled": "Annullato", "refunded": "Rimborsato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "pending": "Függőben", "completed": "Befejezett", "cancelled": "Törölve", "refunded": "Visszatérítve" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "pending": "In afwachting", "completed": "Voltooid", "cancelled": "Geannuleerd", "refunded": "Terugbetaald" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "pending": "Oczekujący", "completed": "Zakończony", "cancelled": "Anulowany", "refunded": "Zwrócono środki" } }
       }
     },
     {
       "name": "number",
-      "type": "text"
+      "type": "text",
+      "label": "Number",
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
     },
     {
       "name": "organization_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "organizations"
+      "label": "Organization",
+      "options": { "related_collection": "organizations" },
+      "translations": {
+        "ro": { "label": "Organizație" },
+        "de": { "label": "Organisation" },
+        "fr": { "label": "Organisation" },
+        "es": { "label": "Organización" },
+        "it": { "label": "Organizzazione" },
+        "hu": { "label": "Szervezet" },
+        "nl": { "label": "Organisatie" },
+        "pl": { "label": "Organizacja" }
       }
     },
     {
       "name": "contact_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "contacts"
+      "label": "Contact",
+      "options": { "related_collection": "contacts" },
+      "translations": {
+        "ro": { "label": "Contact" },
+        "de": { "label": "Kontakt" },
+        "fr": { "label": "Contact" },
+        "es": { "label": "Contacto" },
+        "it": { "label": "Contatto" },
+        "hu": { "label": "Kapcsolattartó" },
+        "nl": { "label": "Contact" },
+        "pl": { "label": "Kontakt" }
       }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
+      "label": "VAT",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "Áfa" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
     },
     {
       "name": "total_amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "due_date",
-      "type": "date"
+      "type": "date",
+      "label": "Due date",
+      "translations": {
+        "ro": { "label": "Scadență" },
+        "de": { "label": "Fällig am" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Vencimiento" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Esedékesség" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "paid_date",
-      "type": "date"
+      "type": "date",
+      "label": "Paid on",
+      "translations": {
+        "ro": { "label": "Plătită la" },
+        "de": { "label": "Bezahlt am" },
+        "fr": { "label": "Payé le" },
+        "es": { "label": "Pagado el" },
+        "it": { "label": "Pagato il" },
+        "hu": { "label": "Kifizetve ekkor" },
+        "nl": { "label": "Betaald op" },
+        "pl": { "label": "Zapłacono" }
+      }
     },
     {
       "name": "line_items",
-      "type": "json"
+      "type": "json",
+      "label": "Lines",
+      "translations": {
+        "ro": { "label": "Linii" },
+        "de": { "label": "Positionen" },
+        "fr": { "label": "Lignes" },
+        "es": { "label": "Líneas" },
+        "it": { "label": "Righe" },
+        "hu": { "label": "Sorok" },
+        "nl": { "label": "Regels" },
+        "pl": { "label": "Pozycje" }
+      }
     },
     {
       "name": "reference",
-      "type": "text"
+      "type": "text",
+      "label": "Reference",
+      "translations": {
+        "ro": { "label": "Referință" },
+        "de": { "label": "Referenz" },
+        "fr": { "label": "Référence" },
+        "es": { "label": "Referencia" },
+        "it": { "label": "Riferimento" },
+        "hu": { "label": "Hivatkozás" },
+        "nl": { "label": "Referentie" },
+        "pl": { "label": "Numer referencyjny" }
+      }
     },
     {
       "name": "tags",
-      "type": "tags"
+      "type": "tags",
+      "label": "Tags",
+      "translations": {
+        "ro": { "label": "Etichete" },
+        "de": { "label": "Schlagwörter" },
+        "fr": { "label": "Étiquettes" },
+        "es": { "label": "Etiquetas" },
+        "it": { "label": "Etichette" },
+        "hu": { "label": "Címkék" },
+        "nl": { "label": "Labels" },
+        "pl": { "label": "Tagi" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "metadata",
-      "type": "json"
+      "type": "json",
+      "label": "Extra data",
+      "translations": {
+        "ro": { "label": "Date suplimentare" },
+        "de": { "label": "Zusatzdaten" },
+        "fr": { "label": "Données supplémentaires" },
+        "es": { "label": "Datos adicionales" },
+        "it": { "label": "Dati aggiuntivi" },
+        "hu": { "label": "További adatok" },
+        "nl": { "label": "Extra gegevens" },
+        "pl": { "label": "Dane dodatkowe" }
+      }
     }
   ],
   "relations": [

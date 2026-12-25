@@ -1,45 +1,101 @@
 {
   "name": "payroll_meal_vouchers",
+  "displayName": "Meal vouchers",
+  "translations": {
+    "ro": { "displayName": "Tichete de masă" },
+    "de": { "displayName": "Essensgutscheine" },
+    "fr": { "displayName": "Titres-restaurant" },
+    "es": { "displayName": "Vales de comida" },
+    "it": { "displayName": "Buoni pasto" },
+    "hu": { "displayName": "Étkezési utalványok" },
+    "nl": { "displayName": "Maaltijdbonnen" },
+    "pl": { "displayName": "Bony żywieniowe" }
+  },
   "fields": [
     {
       "name": "period_id",
       "type": "m2o",
+      "label": "Period",
       "required": true,
-      "options": {
-        "related_collection": "payroll_periods"
+      "options": { "related_collection": "payroll_periods" },
+      "translations": {
+        "ro": { "label": "Perioadă" },
+        "de": { "label": "Zeitraum" },
+        "fr": { "label": "Période" },
+        "es": { "label": "Periodo" },
+        "it": { "label": "Periodo" },
+        "hu": { "label": "Időszak" },
+        "nl": { "label": "Periode" },
+        "pl": { "label": "Okres" }
       }
     },
     {
       "name": "employee_id",
       "type": "uuid",
-      "required": true
+      "label": "Employee",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "employee_name",
-      "type": "text"
+      "type": "text",
+      "label": "Employee",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "quantity",
       "type": "integer",
+      "label": "Number of vouchers",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Număr de tichete" },
+        "de": { "label": "Anzahl Gutscheine" },
+        "fr": { "label": "Nombre de titres" },
+        "es": { "label": "Número de vales" },
+        "it": { "label": "Numero di buoni" },
+        "hu": { "label": "Utalványok száma" },
+        "nl": { "label": "Aantal cheques" },
+        "pl": { "label": "Liczba bonów" }
+      }
     },
     {
       "name": "face_value",
       "type": "decimal",
+      "label": "Voucher value (RON)",
       "required": true,
-      "defaultValue": 40
+      "defaultValue": 40,
+      "translations": {
+        "ro": { "label": "Valoarea tichetului (RON)" },
+        "de": { "label": "Gutscheinwert (RON)" },
+        "fr": { "label": "Valeur du titre (RON)" },
+        "es": { "label": "Valor del vale (RON)" },
+        "it": { "label": "Valore del buono (RON)" },
+        "hu": { "label": "Utalvány értéke (RON)" },
+        "nl": { "label": "Waarde van de cheque (RON)" },
+        "pl": { "label": "Wartość bonu (RON)" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "period_id",
-        "employee_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["period_id", "employee_id"], "unique": true }],
   "relations": [
     {
       "name": "payroll_meal_vouchers_period_id",
@@ -56,17 +112,13 @@
     {
       "field": "quantity",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "This figure is not negative."
     },
     {
       "field": "face_value",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "This figure is not negative."
     }
   ]

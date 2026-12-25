@@ -1,49 +1,108 @@
 {
   "name": "fiscal_years",
+  "displayName": "Fiscal years",
+  "translations": {
+    "ro": { "displayName": "Ani fiscali" },
+    "de": { "displayName": "Geschäftsjahre" },
+    "fr": { "displayName": "Exercices" },
+    "es": { "displayName": "Ejercicios fiscales" },
+    "it": { "displayName": "Esercizi" },
+    "hu": { "displayName": "Pénzügyi évek" },
+    "nl": { "displayName": "Boekjaren" },
+    "pl": { "displayName": "Lata obrotowe" }
+  },
   "fields": [
     {
       "name": "year",
       "type": "integer",
+      "label": "Year",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "An" },
+        "de": { "label": "Jahr" },
+        "fr": { "label": "Année" },
+        "es": { "label": "Año" },
+        "it": { "label": "Anno" },
+        "hu": { "label": "Év" },
+        "nl": { "label": "Jaar" },
+        "pl": { "label": "Rok" }
+      }
     },
     {
       "name": "start_date",
       "type": "date",
-      "required": true
+      "label": "Start date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
     },
     {
       "name": "end_date",
       "type": "date",
-      "required": true
+      "label": "End date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "open",
-      "options": {
-        "values": [
-          "open",
-          "closed"
-        ]
-      },
-      "writtenBy": "actions"
+      "options": { "values": ["open", "closed"] },
+      "writtenBy": "actions",
+      "translations": {
+        "en": { "values": { "open": "Open", "closed": "Closed" } },
+        "ro": { "label": "Status", "values": { "open": "Deschis", "closed": "Închis" } },
+        "de": { "label": "Status", "values": { "open": "Offen", "closed": "Geschlossen" } },
+        "fr": { "label": "Statut", "values": { "open": "Ouvert", "closed": "Fermé" } },
+        "es": { "label": "Estado", "values": { "open": "Abierto", "closed": "Cerrado" } },
+        "it": { "label": "Stato", "values": { "open": "Aperto", "closed": "Chiuso" } },
+        "hu": { "label": "Állapot", "values": { "open": "Nyitott", "closed": "Lezárva" } },
+        "nl": { "label": "Status", "values": { "open": "Open", "closed": "Gesloten" } },
+        "pl": { "label": "Status", "values": { "open": "Otwarty", "closed": "Zamknięty" } }
+      }
     },
     {
       "name": "closed_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Closed on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Închis la" },
+        "de": { "label": "Geschlossen am" },
+        "fr": { "label": "Fermé le" },
+        "es": { "label": "Cerrado el" },
+        "it": { "label": "Chiuso il" },
+        "hu": { "label": "Lezárva ekkor" },
+        "nl": { "label": "Gesloten op" },
+        "pl": { "label": "Zamknięto" }
+      }
     }
   ],
   "validation": [
     {
       "field": "year",
       "rule": "range",
-      "config": {
-        "min": 2000,
-        "max": 2100
-      },
+      "config": { "min": 2000, "max": 2100 },
       "message": "A fiscal year is 2000 to 2100."
     },
     {

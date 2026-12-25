@@ -1,95 +1,223 @@
 {
   "name": "time_projects",
+  "displayName": "Projects for hours",
+  "translations": {
+    "ro": { "displayName": "Proiecte de pontaj" },
+    "de": { "displayName": "Zeitprojekte" },
+    "fr": { "displayName": "Projets de temps" },
+    "es": { "displayName": "Proyectos de tiempo" },
+    "it": { "displayName": "Progetti per le ore" },
+    "hu": { "displayName": "Időmérési projektek" },
+    "nl": { "displayName": "Urenprojecten" },
+    "pl": { "displayName": "Projekty czasu pracy" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "code",
-      "type": "text"
+      "type": "text",
+      "label": "Code",
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Code" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
     },
     {
       "name": "client_name",
-      "type": "text"
+      "type": "text",
+      "label": "Client",
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "client_tax_id",
       "type": "text",
-      "description": "The client's tax identification code, put on the invoices of the project's hours."
+      "label": "Client tax ID",
+      "description": "The client's tax identification code, put on the invoices of the project's hours.",
+      "translations": {
+        "ro": { "label": "CUI client" },
+        "de": { "label": "Steuernummer des Kunden" },
+        "fr": { "label": "N° fiscal du client" },
+        "es": { "label": "NIF del cliente" },
+        "it": { "label": "Codice fiscale del cliente" },
+        "hu": { "label": "Ügyfél adószáma" },
+        "nl": { "label": "Btw-nummer klant" },
+        "pl": { "label": "NIP klienta" }
+      }
     },
     {
       "name": "client_id",
-      "type": "text"
+      "type": "text",
+      "label": "Client ID",
+      "translations": {
+        "ro": { "label": "ID client" },
+        "de": { "label": "Kunden-ID" },
+        "fr": { "label": "ID du client" },
+        "es": { "label": "ID del cliente" },
+        "it": { "label": "ID cliente" },
+        "hu": { "label": "Ügyfél-azonosító" },
+        "nl": { "label": "Klant-ID" },
+        "pl": { "label": "ID klienta" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "is_billable",
       "type": "boolean",
+      "label": "Billable",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Facturabil" },
+        "de": { "label": "Abrechenbar" },
+        "fr": { "label": "Facturable" },
+        "es": { "label": "Facturable" },
+        "it": { "label": "Fatturabile" },
+        "hu": { "label": "Számlázható" },
+        "nl": { "label": "Factureerbaar" },
+        "pl": { "label": "Rozliczalny" }
+      }
     },
     {
       "name": "hourly_rate",
       "type": "decimal",
+      "label": "Hourly rate",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Tarif orar" },
+        "de": { "label": "Stundensatz" },
+        "fr": { "label": "Taux horaire" },
+        "es": { "label": "Tarifa por hora" },
+        "it": { "label": "Tariffa oraria" },
+        "hu": { "label": "Óradíj" },
+        "nl": { "label": "Uurtarief" },
+        "pl": { "label": "Stawka godzinowa" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "active",
       "indexed": true,
-      "options": {
-        "values": [
-          "active",
-          "archived"
-        ]
+      "options": { "values": ["active", "archived"] },
+      "translations": {
+        "en": { "values": { "active": "Active", "archived": "Archived" } },
+        "ro": { "label": "Status", "values": { "active": "Activ", "archived": "Arhivat" } },
+        "de": { "label": "Status", "values": { "active": "Aktiv", "archived": "Archiviert" } },
+        "fr": { "label": "Statut", "values": { "active": "Actif", "archived": "Archivé" } },
+        "es": { "label": "Estado", "values": { "active": "Activo", "archived": "Archivado" } },
+        "it": { "label": "Stato", "values": { "active": "Attivo", "archived": "Archiviato" } },
+        "hu": { "label": "Állapot", "values": { "active": "Aktív", "archived": "Archiválva" } },
+        "nl": { "label": "Status", "values": { "active": "Actief", "archived": "Gearchiveerd" } },
+        "pl": { "label": "Status", "values": { "active": "Aktywny", "archived": "Zarchiwizowany" } }
       }
     },
     {
       "name": "budget_hours",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Budgeted hours",
+      "translations": {
+        "ro": { "label": "Ore bugetate" },
+        "de": { "label": "Budgetierte Stunden" },
+        "fr": { "label": "Heures budgétées" },
+        "es": { "label": "Horas presupuestadas" },
+        "it": { "label": "Ore a budget" },
+        "hu": { "label": "Tervezett órák" },
+        "nl": { "label": "Begrote uren" },
+        "pl": { "label": "Godziny w budżecie" }
+      }
     },
     {
       "name": "budget_amount",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Budget",
+      "translations": {
+        "ro": { "label": "Buget" },
+        "de": { "label": "Budget" },
+        "fr": { "label": "Budget" },
+        "es": { "label": "Presupuesto" },
+        "it": { "label": "Budget" },
+        "hu": { "label": "Költségkeret" },
+        "nl": { "label": "Budget" },
+        "pl": { "label": "Budżet" }
+      }
     }
   ],
   "validation": [
-    {
-      "field": "hourly_rate",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A rate is not negative."
-    },
+    { "field": "hourly_rate", "rule": "min", "config": { "value": 0 }, "message": "A rate is not negative." },
     {
       "field": "budget_hours",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A budget is not negative."
     },
     {
       "field": "budget_amount",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A budget is not negative."
     }
   ]

@@ -1,22 +1,162 @@
 {
   "name": "procurement_supplier_evaluations",
+  "displayName": "Supplier evaluations",
+  "translations": {
+    "ro": { "displayName": "Evaluări de furnizori" },
+    "de": { "displayName": "Lieferantenbewertungen" },
+    "fr": { "displayName": "Évaluations de fournisseurs" },
+    "es": { "displayName": "Evaluaciones de proveedores" },
+    "it": { "displayName": "Valutazioni dei fornitori" },
+    "hu": { "displayName": "Szállítóértékelések" },
+    "nl": { "displayName": "Leveranciersbeoordelingen" },
+    "pl": { "displayName": "Oceny dostawców" }
+  },
   "writtenBy": "actions",
   "fields": [
-    { "name": "supplier_id", "type": "m2o", "required": true, "options": { "related_collection": "procurement_suppliers" } },
-    { "name": "period", "type": "text", "required": true },
-    { "name": "quality_score", "type": "integer", "required": true },
-    { "name": "delivery_score", "type": "integer", "required": true },
-    { "name": "price_score", "type": "integer", "required": true },
-    { "name": "overall_score", "type": "decimal", "required": true },
-    { "name": "notes", "type": "textarea" }
+    {
+      "name": "supplier_id",
+      "type": "m2o",
+      "label": "Supplier",
+      "required": true,
+      "options": { "related_collection": "procurement_suppliers" },
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
+      }
+    },
+    {
+      "name": "period",
+      "type": "text",
+      "label": "Period",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Perioadă" },
+        "de": { "label": "Zeitraum" },
+        "fr": { "label": "Période" },
+        "es": { "label": "Periodo" },
+        "it": { "label": "Periodo" },
+        "hu": { "label": "Időszak" },
+        "nl": { "label": "Periode" },
+        "pl": { "label": "Okres" }
+      }
+    },
+    {
+      "name": "quality_score",
+      "type": "integer",
+      "label": "Quality",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Calitate" },
+        "de": { "label": "Qualität" },
+        "fr": { "label": "Qualité" },
+        "es": { "label": "Calidad" },
+        "it": { "label": "Qualità" },
+        "hu": { "label": "Minőség" },
+        "nl": { "label": "Kwaliteit" },
+        "pl": { "label": "Jakość" }
+      }
+    },
+    {
+      "name": "delivery_score",
+      "type": "integer",
+      "label": "Delivery",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Livrare" },
+        "de": { "label": "Lieferung" },
+        "fr": { "label": "Livraison" },
+        "es": { "label": "Entrega" },
+        "it": { "label": "Consegna" },
+        "hu": { "label": "Szállítás" },
+        "nl": { "label": "Levering" },
+        "pl": { "label": "Dostawa" }
+      }
+    },
+    {
+      "name": "price_score",
+      "type": "integer",
+      "label": "Price",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Preț" },
+        "de": { "label": "Preis" },
+        "fr": { "label": "Prix" },
+        "es": { "label": "Precio" },
+        "it": { "label": "Prezzo" },
+        "hu": { "label": "Ár" },
+        "nl": { "label": "Prijs" },
+        "pl": { "label": "Cena" }
+      }
+    },
+    {
+      "name": "overall_score",
+      "type": "decimal",
+      "label": "Overall score",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Punctaj general" },
+        "de": { "label": "Gesamtnote" },
+        "fr": { "label": "Note globale" },
+        "es": { "label": "Puntuación global" },
+        "it": { "label": "Punteggio complessivo" },
+        "hu": { "label": "Összpontszám" },
+        "nl": { "label": "Totaalscore" },
+        "pl": { "label": "Ocena ogólna" }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
+    }
   ],
   "indexes": [{ "fields": ["supplier_id", "period"], "unique": true }],
   "relations": [
-    { "name": "procurement_supplier_evaluations_supplier_id", "type": "m2o", "field": "supplier_id", "target": "procurement_suppliers", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {} }
+    {
+      "name": "procurement_supplier_evaluations_supplier_id",
+      "type": "m2o",
+      "field": "supplier_id",
+      "target": "procurement_suppliers",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
-    { "field": "quality_score", "rule": "range", "config": { "min": 1, "max": 5 }, "message": "A score is 1 to 5." },
-    { "field": "delivery_score", "rule": "range", "config": { "min": 1, "max": 5 }, "message": "A score is 1 to 5." },
-    { "field": "price_score", "rule": "range", "config": { "min": 1, "max": 5 }, "message": "A score is 1 to 5." }
+    {
+      "field": "quality_score",
+      "rule": "range",
+      "config": { "min": 1, "max": 5 },
+      "message": "A score is 1 to 5."
+    },
+    {
+      "field": "delivery_score",
+      "rule": "range",
+      "config": { "min": 1, "max": 5 },
+      "message": "A score is 1 to 5."
+    },
+    {
+      "field": "price_score",
+      "rule": "range",
+      "config": { "min": 1, "max": 5 },
+      "message": "A score is 1 to 5."
+    }
   ]
 }

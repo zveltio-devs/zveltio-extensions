@@ -1,53 +1,131 @@
 {
   "name": "payroll_adjustments",
+  "displayName": "Bonuses and deductions",
+  "translations": {
+    "ro": { "displayName": "Prime și rețineri" },
+    "de": { "displayName": "Prämien und Abzüge" },
+    "fr": { "displayName": "Primes et retenues" },
+    "es": { "displayName": "Bonos y descuentos" },
+    "it": { "displayName": "Premi e trattenute" },
+    "hu": { "displayName": "Bónuszok és levonások" },
+    "nl": { "displayName": "Bonussen en inhoudingen" },
+    "pl": { "displayName": "Premie i potrącenia" }
+  },
   "fields": [
     {
       "name": "entry_id",
       "type": "m2o",
+      "label": "Journal entry",
       "required": true,
-      "options": {
-        "related_collection": "payroll_entries"
+      "options": { "related_collection": "payroll_entries" },
+      "translations": {
+        "ro": { "label": "Notă contabilă" },
+        "de": { "label": "Buchung" },
+        "fr": { "label": "Écriture" },
+        "es": { "label": "Asiento" },
+        "it": { "label": "Registrazione" },
+        "hu": { "label": "Könyvelési tétel" },
+        "nl": { "label": "Boeking" },
+        "pl": { "label": "Zapis księgowy" }
       }
     },
     {
       "name": "period_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "payroll_periods"
+      "label": "Period",
+      "options": { "related_collection": "payroll_periods" },
+      "translations": {
+        "ro": { "label": "Perioadă" },
+        "de": { "label": "Zeitraum" },
+        "fr": { "label": "Période" },
+        "es": { "label": "Periodo" },
+        "it": { "label": "Periodo" },
+        "hu": { "label": "Időszak" },
+        "nl": { "label": "Periode" },
+        "pl": { "label": "Okres" }
       }
     },
     {
       "name": "employee_name",
-      "type": "text"
+      "type": "text",
+      "label": "Employee",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
-      "options": {
-        "values": [
-          "bonus",
-          "deduction",
-          "advance",
-          "other"
-        ]
+      "options": { "values": ["bonus", "deduction", "advance", "other"] },
+      "translations": {
+        "en": { "values": { "bonus": "Bonus", "deduction": "Deduction", "advance": "Advance", "other": "Other" } },
+        "ro": { "label": "Tip", "values": { "bonus": "Primă", "deduction": "Reținere", "advance": "Avans", "other": "Altele" } },
+        "de": { "label": "Typ", "values": { "bonus": "Prämie", "deduction": "Abzug", "advance": "Vorschuss", "other": "Sonstiges" } },
+        "fr": { "label": "Type", "values": { "bonus": "Prime", "deduction": "Retenue", "advance": "Avance", "other": "Autre" } },
+        "es": { "label": "Tipo", "values": { "bonus": "Bono", "deduction": "Descuento", "advance": "Anticipo", "other": "Otro" } },
+        "it": { "label": "Tipo", "values": { "bonus": "Premio", "deduction": "Trattenuta", "advance": "Anticipo", "other": "Altro" } },
+        "hu": { "label": "Típus", "values": { "bonus": "Bónusz", "deduction": "Levonás", "advance": "Előleg", "other": "Egyéb" } },
+        "nl": { "label": "Type", "values": { "bonus": "Bonus", "deduction": "Inhouding", "advance": "Voorschot", "other": "Overig" } },
+        "pl": { "label": "Typ", "values": { "bonus": "Premia", "deduction": "Potrącenie", "advance": "Zaliczka", "other": "Inne" } }
       }
     },
     {
       "name": "description",
       "type": "text",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
-      "required": true
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "taxable",
       "type": "boolean",
+      "label": "Taxed",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Se impozitează" },
+        "de": { "label": "Steuerpflichtig" },
+        "fr": { "label": "Imposable" },
+        "es": { "label": "Sujeto a impuestos" },
+        "it": { "label": "Tassabile" },
+        "hu": { "label": "Adóköteles" },
+        "nl": { "label": "Belast" },
+        "pl": { "label": "Opodatkowane" }
+      }
     }
   ],
   "relations": [
@@ -76,9 +154,7 @@
     {
       "field": "amount",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "An adjustment is a positive amount."
     }
   ]

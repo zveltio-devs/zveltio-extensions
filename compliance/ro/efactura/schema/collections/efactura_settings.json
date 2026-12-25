@@ -1,86 +1,244 @@
 {
   "name": "efactura_settings",
+  "displayName": "e-Factura settings",
+  "translations": {
+    "ro": { "displayName": "Setări e-Factura" },
+    "de": { "displayName": "e-Factura-Einstellungen" },
+    "fr": { "displayName": "Réglages e-Factura" },
+    "es": { "displayName": "Ajustes de e-Factura" },
+    "it": { "displayName": "Impostazioni e-Factura" },
+    "hu": { "displayName": "e-Factura beállítások" },
+    "nl": { "displayName": "e-Factura-instellingen" },
+    "pl": { "displayName": "Ustawienia e-Factura" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "scope",
       "type": "enum",
+      "label": "Applies to",
       "required": true,
       "unique": true,
       "defaultValue": "tenant",
-      "options": {
-        "values": [
-          "tenant"
-        ]
+      "options": { "values": ["tenant"] },
+      "translations": {
+        "en": { "values": { "tenant": "Company" } },
+        "ro": { "label": "Se aplică la", "values": { "tenant": "Firmă" } },
+        "de": { "label": "Gilt für", "values": { "tenant": "Firma" } },
+        "fr": { "label": "Portée", "values": { "tenant": "Entreprise" } },
+        "es": { "label": "Ámbito", "values": { "tenant": "Empresa" } },
+        "it": { "label": "Ambito", "values": { "tenant": "Azienda" } },
+        "hu": { "label": "Hatókör", "values": { "tenant": "Cég" } },
+        "nl": { "label": "Bereik", "values": { "tenant": "Bedrijf" } },
+        "pl": { "label": "Zakres", "values": { "tenant": "Firma" } }
       }
     },
     {
       "name": "environment",
       "type": "enum",
+      "label": "Target",
       "required": true,
       "defaultValue": "test",
-      "options": {
-        "values": [
-          "test",
-          "prod"
-        ]
+      "options": { "values": ["test", "prod"] },
+      "translations": {
+        "en": { "values": { "test": "Test", "prod": "Live" } },
+        "ro": { "label": "Destinație", "values": { "test": "Test", "prod": "Producție" } },
+        "de": { "label": "Ziel", "values": { "test": "Test", "prod": "Echtbetrieb" } },
+        "fr": { "label": "Cible", "values": { "test": "Test", "prod": "Production" } },
+        "es": { "label": "Destino", "values": { "test": "Prueba", "prod": "Producción" } },
+        "it": { "label": "Destinazione", "values": { "test": "Test", "prod": "Produzione" } },
+        "hu": { "label": "Cél", "values": { "test": "Teszt", "prod": "Éles" } },
+        "nl": { "label": "Doel", "values": { "test": "Test", "prod": "Productie" } },
+        "pl": { "label": "Cel", "values": { "test": "Testowe", "prod": "Produkcyjne" } }
       }
     },
     {
       "name": "seller_cif",
-      "type": "text"
+      "type": "text",
+      "label": "Filing CIF",
+      "translations": {
+        "ro": { "label": "CIF depunător" },
+        "de": { "label": "Einreichende USt-IdNr." },
+        "fr": { "label": "CIF déclarant" },
+        "es": { "label": "CIF declarante" },
+        "it": { "label": "P. IVA dichiarante" },
+        "hu": { "label": "Beküldő adószám" },
+        "nl": { "label": "Indienend btw-nummer" },
+        "pl": { "label": "NIP składającego" }
+      }
     },
     {
       "name": "client_id",
-      "type": "text"
+      "type": "text",
+      "label": "Client ID",
+      "translations": {
+        "ro": { "label": "ID client" },
+        "de": { "label": "Client-ID" },
+        "fr": { "label": "ID client" },
+        "es": { "label": "ID de cliente" },
+        "it": { "label": "ID client" },
+        "hu": { "label": "Kliensazonosító" },
+        "nl": { "label": "Client-ID" },
+        "pl": { "label": "ID klienta" }
+      }
     },
     {
       "name": "client_secret",
-      "type": "secret"
+      "type": "secret",
+      "label": "Client secret",
+      "translations": {
+        "ro": { "label": "Secret client" },
+        "de": { "label": "Client-Secret" },
+        "fr": { "label": "Secret client" },
+        "es": { "label": "Secreto de cliente" },
+        "it": { "label": "Segreto client" },
+        "hu": { "label": "Kliens titok" },
+        "nl": { "label": "Clientgeheim" },
+        "pl": { "label": "Klucz tajny klienta" }
+      }
     },
     {
       "name": "callback_url",
-      "type": "url"
+      "type": "url",
+      "label": "Callback URL",
+      "translations": {
+        "ro": { "label": "URL de callback" },
+        "de": { "label": "Callback-URL" },
+        "fr": { "label": "URL de rappel" },
+        "es": { "label": "URL de retorno" },
+        "it": { "label": "URL di callback" },
+        "hu": { "label": "Visszahívási URL" },
+        "nl": { "label": "Callback-URL" },
+        "pl": { "label": "URL zwrotny" }
+      }
     },
     {
       "name": "oauth_state",
       "type": "secret",
-      "writtenBy": "actions"
+      "label": "Sign-in code",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Cod de autentificare" },
+        "de": { "label": "Anmeldecode" },
+        "fr": { "label": "Code de connexion" },
+        "es": { "label": "Código de inicio de sesión" },
+        "it": { "label": "Codice di accesso" },
+        "hu": { "label": "Bejelentkezési kód" },
+        "nl": { "label": "Aanmeldcode" },
+        "pl": { "label": "Kod logowania" }
+      }
     },
     {
       "name": "oauth_state_expires_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Sign-in code expires on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Codul de autentificare expiră la" },
+        "de": { "label": "Anmeldecode läuft ab am" },
+        "fr": { "label": "Le code de connexion expire le" },
+        "es": { "label": "El código caduca el" },
+        "it": { "label": "Il codice scade il" },
+        "hu": { "label": "Bejelentkezési kód lejárata" },
+        "nl": { "label": "Aanmeldcode verloopt op" },
+        "pl": { "label": "Kod logowania wygasa" }
+      }
     },
     {
       "name": "oauth_started_by",
       "type": "text",
-      "writtenBy": "actions"
+      "label": "Sign-in started by",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Autentificare începută de" },
+        "de": { "label": "Anmeldung gestartet von" },
+        "fr": { "label": "Connexion lancée par" },
+        "es": { "label": "Inicio de sesión iniciado por" },
+        "it": { "label": "Accesso avviato da" },
+        "hu": { "label": "Bejelentkezést indította" },
+        "nl": { "label": "Aanmelding gestart door" },
+        "pl": { "label": "Logowanie rozpoczął" }
+      }
     },
     {
       "name": "access_token",
       "type": "secret",
-      "writtenBy": "actions"
+      "label": "Access token",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Token de acces" },
+        "de": { "label": "Zugriffstoken" },
+        "fr": { "label": "Jeton d'accès" },
+        "es": { "label": "Token de acceso" },
+        "it": { "label": "Token di accesso" },
+        "hu": { "label": "Hozzáférési token" },
+        "nl": { "label": "Toegangstoken" },
+        "pl": { "label": "Token dostępu" }
+      }
     },
     {
       "name": "refresh_token",
       "type": "secret",
-      "writtenBy": "actions"
+      "label": "Refresh token",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Token de reînnoire" },
+        "de": { "label": "Aktualisierungstoken" },
+        "fr": { "label": "Jeton d'actualisation" },
+        "es": { "label": "Token de actualización" },
+        "it": { "label": "Token di aggiornamento" },
+        "hu": { "label": "Frissítési token" },
+        "nl": { "label": "Vernieuwingstoken" },
+        "pl": { "label": "Token odświeżania" }
+      }
     },
     {
       "name": "token_expires_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Token expires",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Token expiră" },
+        "de": { "label": "Token läuft ab" },
+        "fr": { "label": "Expiration du jeton" },
+        "es": { "label": "Caducidad del token" },
+        "it": { "label": "Scadenza token" },
+        "hu": { "label": "Token lejárata" },
+        "nl": { "label": "Token verloopt" },
+        "pl": { "label": "Token wygasa" }
+      }
     },
     {
       "name": "last_verified_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Last verified",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Ultima verificare" },
+        "de": { "label": "Zuletzt geprüft" },
+        "fr": { "label": "Dernière vérification" },
+        "es": { "label": "Última verificación" },
+        "it": { "label": "Ultima verifica" },
+        "hu": { "label": "Utoljára ellenőrizve" },
+        "nl": { "label": "Laatst gecontroleerd" },
+        "pl": { "label": "Ostatnio sprawdzono" }
+      }
     },
     {
       "name": "last_error",
       "type": "textarea",
-      "writtenBy": "actions"
+      "label": "Last error",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Ultima eroare" },
+        "de": { "label": "Letzter Fehler" },
+        "fr": { "label": "Dernière erreur" },
+        "es": { "label": "Último error" },
+        "it": { "label": "Ultimo errore" },
+        "hu": { "label": "Utolsó hiba" },
+        "nl": { "label": "Laatste fout" },
+        "pl": { "label": "Ostatni błąd" }
+      }
     }
   ]
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.4 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.3.3 (2026-12-24)
 
 - Fixed: every signed webhook delivery answered 500 on a running engine and was lost. The route hands the `receive` job a `delivery_key` its input schema did not list, and the job looks for an earlier copy of the delivery in `connector_webhook_events`, which its `reads` did not list. The unit tests did not catch either: their host does not read the manifest

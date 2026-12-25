@@ -1,10 +1,92 @@
 {
   "name": "canned_responses",
+  "displayName": "Canned responses",
+  "translations": {
+    "ro": { "displayName": "Răspunsuri standard" },
+    "de": { "displayName": "Textbausteine" },
+    "fr": { "displayName": "Réponses types" },
+    "es": { "displayName": "Respuestas predefinidas" },
+    "it": { "displayName": "Risposte predefinite" },
+    "hu": { "displayName": "Sablonválaszok" },
+    "nl": { "displayName": "Standaardantwoorden" },
+    "pl": { "displayName": "Gotowe odpowiedzi" }
+  },
   "fields": [
-    { "name": "name", "type": "text", "required": true },
-    { "name": "shortcut", "type": "text", "unique": true },
-    { "name": "content", "type": "textarea", "required": true },
-    { "name": "category_id", "type": "m2o", "options": { "related_collection": "ticket_categories" } }
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "shortcut",
+      "type": "text",
+      "label": "Shortcut",
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Prescurtare" },
+        "de": { "label": "Kürzel" },
+        "fr": { "label": "Raccourci" },
+        "es": { "label": "Atajo" },
+        "it": { "label": "Scorciatoia" },
+        "hu": { "label": "Rövidítés" },
+        "nl": { "label": "Snelkoppeling" },
+        "pl": { "label": "Skrót" }
+      }
+    },
+    {
+      "name": "content",
+      "type": "textarea",
+      "label": "Message",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Mesaj" },
+        "de": { "label": "Nachricht" },
+        "fr": { "label": "Message" },
+        "es": { "label": "Mensaje" },
+        "it": { "label": "Messaggio" },
+        "hu": { "label": "Üzenet" },
+        "nl": { "label": "Bericht" },
+        "pl": { "label": "Wiadomość" }
+      }
+    },
+    {
+      "name": "category_id",
+      "type": "m2o",
+      "label": "Category",
+      "options": { "related_collection": "ticket_categories" },
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
+    }
   ],
-  "relations": [{ "name": "canned_responses_category_id", "type": "m2o", "field": "category_id", "target": "ticket_categories", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {} }]
+  "relations": [
+    {
+      "name": "canned_responses_category_id",
+      "type": "m2o",
+      "field": "category_id",
+      "target": "ticket_categories",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
 }

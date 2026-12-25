@@ -1,87 +1,296 @@
 {
   "name": "company_profile",
+  "displayName": "Company details",
+  "translations": {
+    "ro": { "displayName": "Datele firmei" },
+    "de": { "displayName": "Firmendaten" },
+    "fr": { "displayName": "Fiche de l'entreprise" },
+    "es": { "displayName": "Datos de la empresa" },
+    "it": { "displayName": "Dati aziendali" },
+    "hu": { "displayName": "Cégadatok" },
+    "nl": { "displayName": "Bedrijfsgegevens" },
+    "pl": { "displayName": "Dane firmy" }
+  },
   "fields": [
     {
       "name": "singleton",
       "type": "text",
+      "label": "Single record",
       "required": true,
       "unique": true,
-      "defaultValue": "company"
+      "defaultValue": "company",
+      "translations": {
+        "ro": { "label": "Înregistrare unică" },
+        "de": { "label": "Einziger Datensatz" },
+        "fr": { "label": "Enregistrement unique" },
+        "es": { "label": "Registro único" },
+        "it": { "label": "Record unico" },
+        "hu": { "label": "Egyetlen rekord" },
+        "nl": { "label": "Enkel record" },
+        "pl": { "label": "Jedyny rekord" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "legal_name",
-      "type": "text"
+      "type": "text",
+      "label": "Legal name",
+      "translations": {
+        "ro": { "label": "Denumire legală" },
+        "de": { "label": "Firmenname" },
+        "fr": { "label": "Raison sociale" },
+        "es": { "label": "Razón social" },
+        "it": { "label": "Ragione sociale" },
+        "hu": { "label": "Cégnév" },
+        "nl": { "label": "Statutaire naam" },
+        "pl": { "label": "Nazwa prawna" }
+      }
     },
     {
       "name": "tax_id",
-      "type": "text"
+      "type": "text",
+      "label": "Tax ID",
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "USt-IdNr." },
+        "fr": { "label": "N° TVA" },
+        "es": { "label": "NIF" },
+        "it": { "label": "P. IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
     },
     {
       "name": "reg_no",
-      "type": "text"
+      "type": "text",
+      "label": "Registration no.",
+      "translations": {
+        "ro": { "label": "Nr. Reg. Com." },
+        "de": { "label": "Handelsregister-Nr." },
+        "fr": { "label": "N° d'immatriculation" },
+        "es": { "label": "N.º de registro" },
+        "it": { "label": "N. registro imprese" },
+        "hu": { "label": "Cégjegyzékszám" },
+        "nl": { "label": "KvK-nummer" },
+        "pl": { "label": "Numer KRS" }
+      }
     },
     {
       "name": "vat_payer",
       "type": "boolean",
+      "label": "VAT registered",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Plătitor de TVA" },
+        "de": { "label": "USt-pflichtig" },
+        "fr": { "label": "Assujetti à la TVA" },
+        "es": { "label": "Sujeto a IVA" },
+        "it": { "label": "Soggetto IVA" },
+        "hu": { "label": "ÁFA-alany" },
+        "nl": { "label": "Btw-plichtig" },
+        "pl": { "label": "Płatnik VAT" }
+      }
     },
     {
       "name": "vat_on_collection",
       "type": "boolean",
+      "label": "VAT on collection",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "TVA la încasare" },
+        "de": { "label": "Ist-Besteuerung" },
+        "fr": { "label": "TVA sur encaissements" },
+        "es": { "label": "IVA de caja" },
+        "it": { "label": "IVA per cassa" },
+        "hu": { "label": "Pénzforgalmi ÁFA" },
+        "nl": { "label": "Kasstelsel" },
+        "pl": { "label": "VAT kasowy" }
+      }
     },
     {
       "name": "address",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Address",
+      "translations": {
+        "ro": { "label": "Adresă" },
+        "de": { "label": "Adresse" },
+        "fr": { "label": "Adresse" },
+        "es": { "label": "Dirección" },
+        "it": { "label": "Indirizzo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Adres" },
+        "pl": { "label": "Adres" }
+      }
     },
     {
       "name": "city",
-      "type": "text"
+      "type": "text",
+      "label": "City",
+      "translations": {
+        "ro": { "label": "Localitate" },
+        "de": { "label": "Stadt" },
+        "fr": { "label": "Ville" },
+        "es": { "label": "Ciudad" },
+        "it": { "label": "Città" },
+        "hu": { "label": "Város" },
+        "nl": { "label": "Plaats" },
+        "pl": { "label": "Miasto" }
+      }
     },
     {
       "name": "county",
-      "type": "text"
+      "type": "text",
+      "label": "County",
+      "translations": {
+        "ro": { "label": "Județ" },
+        "de": { "label": "Kreis" },
+        "fr": { "label": "Département" },
+        "es": { "label": "Provincia" },
+        "it": { "label": "Provincia" },
+        "hu": { "label": "Megye" },
+        "nl": { "label": "Provincie" },
+        "pl": { "label": "Województwo" }
+      }
     },
     {
       "name": "country",
       "type": "text",
+      "label": "Country",
       "required": true,
-      "defaultValue": "RO"
+      "defaultValue": "RO",
+      "translations": {
+        "ro": { "label": "Țară" },
+        "de": { "label": "Land" },
+        "fr": { "label": "Pays" },
+        "es": { "label": "País" },
+        "it": { "label": "Paese" },
+        "hu": { "label": "Ország" },
+        "nl": { "label": "Land" },
+        "pl": { "label": "Kraj" }
+      }
     },
     {
       "name": "iban",
-      "type": "text"
+      "type": "text",
+      "label": "IBAN",
+      "translations": {
+        "ro": { "label": "IBAN" },
+        "de": { "label": "IBAN" },
+        "fr": { "label": "IBAN" },
+        "es": { "label": "IBAN" },
+        "it": { "label": "IBAN" },
+        "hu": { "label": "IBAN" },
+        "nl": { "label": "IBAN" },
+        "pl": { "label": "IBAN" }
+      }
     },
     {
       "name": "bank",
-      "type": "text"
+      "type": "text",
+      "label": "Bank",
+      "translations": {
+        "ro": { "label": "Banca" },
+        "de": { "label": "Bank" },
+        "fr": { "label": "Banque" },
+        "es": { "label": "Banco" },
+        "it": { "label": "Banca" },
+        "hu": { "label": "Bank" },
+        "nl": { "label": "Bank" },
+        "pl": { "label": "Bank" }
+      }
     },
     {
       "name": "share_capital",
-      "type": "text"
+      "type": "text",
+      "label": "Share capital",
+      "translations": {
+        "ro": { "label": "Capital social" },
+        "de": { "label": "Stammkapital" },
+        "fr": { "label": "Capital social" },
+        "es": { "label": "Capital social" },
+        "it": { "label": "Capitale sociale" },
+        "hu": { "label": "Jegyzett tőke" },
+        "nl": { "label": "Maatschappelijk kapitaal" },
+        "pl": { "label": "Kapitał zakładowy" }
+      }
     },
     {
       "name": "email",
-      "type": "email"
+      "type": "email",
+      "label": "Client email",
+      "translations": {
+        "ro": { "label": "Email client" },
+        "de": { "label": "Kunden-E-Mail" },
+        "fr": { "label": "E-mail du client" },
+        "es": { "label": "Correo del cliente" },
+        "it": { "label": "Email cliente" },
+        "hu": { "label": "Ügyfél e-mail" },
+        "nl": { "label": "Klant e-mail" },
+        "pl": { "label": "E-mail klienta" }
+      }
     },
     {
       "name": "phone",
-      "type": "phone"
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
     },
     {
       "name": "website",
-      "type": "url"
+      "type": "url",
+      "label": "Website",
+      "translations": {
+        "ro": { "label": "Site web" },
+        "de": { "label": "Website" },
+        "fr": { "label": "Site web" },
+        "es": { "label": "Sitio web" },
+        "it": { "label": "Sito web" },
+        "hu": { "label": "Weboldal" },
+        "nl": { "label": "Website" },
+        "pl": { "label": "Strona" }
+      }
     },
     {
       "name": "logo_url",
-      "type": "url"
+      "type": "url",
+      "label": "Logo URL",
+      "translations": {
+        "ro": { "label": "Adresă logo" },
+        "de": { "label": "Logo-URL" },
+        "fr": { "label": "URL du logo" },
+        "es": { "label": "URL del logotipo" },
+        "it": { "label": "URL logo" },
+        "hu": { "label": "Logó URL" },
+        "nl": { "label": "Logo-URL" },
+        "pl": { "label": "URL logo" }
+      }
     }
   ],
   "validation": [

@@ -1,44 +1,116 @@
 {
   "name": "checklist_scoring_schemes",
+  "displayName": "Scoring schemes",
+  "translations": {
+    "ro": { "displayName": "Scheme de punctaj" },
+    "de": { "displayName": "Bewertungsschemata" },
+    "fr": { "displayName": "Barèmes" },
+    "es": { "displayName": "Esquemas de puntuación" },
+    "it": { "displayName": "Schemi di punteggio" },
+    "hu": { "displayName": "Pontozási sémák" },
+    "nl": { "displayName": "Scoreschema's" },
+    "pl": { "displayName": "Schematy punktacji" }
+  },
   "fields": [
     {
       "name": "template_id",
       "type": "m2o",
+      "label": "Template",
       "indexed": true,
-      "options": {
-        "related_collection": "checklist_templates"
-      },
-      "required": true
+      "options": { "related_collection": "checklist_templates" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Șablon" },
+        "de": { "label": "Vorlage" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Plantilla" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Sablon" },
+        "nl": { "label": "Sjabloon" },
+        "pl": { "label": "Szablon" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "method",
       "type": "enum",
-      "options": {
-        "values": [
-          "weighted_completion"
-        ]
-      },
+      "label": "Method",
+      "options": { "values": ["weighted_completion"] },
       "required": true,
-      "defaultValue": "weighted_completion"
+      "defaultValue": "weighted_completion",
+      "translations": {
+        "en": { "values": { "weighted_completion": "Weighted completion" } },
+        "ro": { "label": "Metodă", "values": { "weighted_completion": "Completare ponderată" } },
+        "de": { "label": "Methode", "values": { "weighted_completion": "Gewichtete Erfüllung" } },
+        "fr": { "label": "Méthode", "values": { "weighted_completion": "Achèvement pondéré" } },
+        "es": { "label": "Método", "values": { "weighted_completion": "Cumplimiento ponderado" } },
+        "it": { "label": "Metodo", "values": { "weighted_completion": "Completamento ponderato" } },
+        "hu": { "label": "Metódus", "values": { "weighted_completion": "Súlyozott teljesítés" } },
+        "nl": { "label": "Methode", "values": { "weighted_completion": "Gewogen voltooiing" } },
+        "pl": { "label": "Metoda", "values": { "weighted_completion": "Ważone wykonanie" } }
+      }
     },
     {
       "name": "pass_threshold",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Pass from (%)",
+      "translations": {
+        "ro": { "label": "Trecut de la (%)" },
+        "de": { "label": "Bestanden ab (%)" },
+        "fr": { "label": "Réussi à partir de (%)" },
+        "es": { "label": "Aprobado desde (%)" },
+        "it": { "label": "Superato da (%)" },
+        "hu": { "label": "Megfelelt ettől (%)" },
+        "nl": { "label": "Geslaagd vanaf (%)" },
+        "pl": { "label": "Zaliczone od (%)" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "relations": [
@@ -53,23 +125,12 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "template_id",
-        "name"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["template_id", "name"], "unique": true }],
   "validation": [
     {
       "field": "pass_threshold",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A pass threshold is a percentage, 0 to 100."
     }
   ]

@@ -1,51 +1,146 @@
 {
   "name": "generated_documents",
+  "displayName": "Generated documents",
+  "translations": {
+    "ro": { "displayName": "Documente generate" },
+    "de": { "displayName": "Erstellte Dokumente" },
+    "fr": { "displayName": "Documents générés" },
+    "es": { "displayName": "Documentos generados" },
+    "it": { "displayName": "Documenti generati" },
+    "hu": { "displayName": "Létrehozott dokumentumok" },
+    "nl": { "displayName": "Gemaakte documenten" },
+    "pl": { "displayName": "Wygenerowane dokumenty" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "template_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Template",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Șablon" },
+        "de": { "label": "Vorlage" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Plantilla" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Sablon" },
+        "nl": { "label": "Sjabloon" },
+        "pl": { "label": "Szablon" }
+      }
     },
     {
       "name": "template_name",
       "type": "text",
-      "required": true
+      "label": "Templates",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Șabloane" },
+        "de": { "label": "Vorlagen" },
+        "fr": { "label": "Modèles" },
+        "es": { "label": "Plantillas" },
+        "it": { "label": "Modelli" },
+        "hu": { "label": "Sablonok" },
+        "nl": { "label": "Sjablonen" },
+        "pl": { "label": "Szablony" }
+      }
     },
     {
       "name": "document_number",
       "type": "text",
+      "label": "Number",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
     },
     {
       "name": "source_collection",
-      "type": "text"
+      "type": "text",
+      "label": "From collection",
+      "translations": {
+        "ro": { "label": "Din colecția" },
+        "de": { "label": "Aus Sammlung" },
+        "fr": { "label": "Depuis la collection" },
+        "es": { "label": "De la colección" },
+        "it": { "label": "Dalla raccolta" },
+        "hu": { "label": "Forrásgyűjtemény" },
+        "nl": { "label": "Uit collectie" },
+        "pl": { "label": "Z kolekcji" }
+      }
     },
     {
       "name": "source_record_id",
       "type": "text",
-      "indexed": true
+      "label": "Source record",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Înregistrarea sursă" },
+        "de": { "label": "Quelldatensatz" },
+        "fr": { "label": "Enregistrement source" },
+        "es": { "label": "Registro de origen" },
+        "it": { "label": "Record di origine" },
+        "hu": { "label": "Forrásrekord" },
+        "nl": { "label": "Bronrecord" },
+        "pl": { "label": "Rekord źródłowy" }
+      }
     },
     {
       "name": "variables_used",
-      "type": "json"
+      "type": "json",
+      "label": "Values used",
+      "translations": {
+        "ro": { "label": "Valori folosite" },
+        "de": { "label": "Verwendete Werte" },
+        "fr": { "label": "Valeurs utilisées" },
+        "es": { "label": "Valores usados" },
+        "it": { "label": "Valori usati" },
+        "hu": { "label": "Használt értékek" },
+        "nl": { "label": "Gebruikte waarden" },
+        "pl": { "label": "Użyte wartości" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
-      "options": {
-        "values": [
-          "active",
-          "revoked"
-        ]
-      },
+      "label": "Status",
+      "options": { "values": ["active", "revoked"] },
       "required": true,
-      "defaultValue": "active"
+      "defaultValue": "active",
+      "translations": {
+        "en": { "values": { "active": "Active", "revoked": "Revoked" } },
+        "ro": { "label": "Status", "values": { "active": "Activ", "revoked": "Revocat" } },
+        "de": { "label": "Status", "values": { "active": "Aktiv", "revoked": "Widerrufen" } },
+        "fr": { "label": "Statut", "values": { "active": "Actif", "revoked": "Révoqué" } },
+        "es": { "label": "Estado", "values": { "active": "Activo", "revoked": "Revocado" } },
+        "it": { "label": "Stato", "values": { "active": "Attivo", "revoked": "Revocato" } },
+        "hu": { "label": "Állapot", "values": { "active": "Aktív", "revoked": "Visszavonva" } },
+        "nl": { "label": "Status", "values": { "active": "Actief", "revoked": "Ingetrokken" } },
+        "pl": { "label": "Status", "values": { "active": "Aktywny", "revoked": "Unieważniony" } }
+      }
     },
     {
       "name": "expires_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Valid until",
+      "translations": {
+        "ro": { "label": "Valabil până la" },
+        "de": { "label": "Gültig bis" },
+        "fr": { "label": "Valable jusqu'au" },
+        "es": { "label": "Válido hasta" },
+        "it": { "label": "Valido fino al" },
+        "hu": { "label": "Érvényes eddig" },
+        "nl": { "label": "Geldig tot" },
+        "pl": { "label": "Ważne do" }
+      }
     }
   ]
 }

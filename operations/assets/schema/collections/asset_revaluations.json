@@ -1,47 +1,117 @@
 {
   "name": "asset_revaluations",
+  "displayName": "Asset revaluations",
+  "translations": {
+    "ro": { "displayName": "Reevaluări mijloace fixe" },
+    "de": { "displayName": "Neubewertungen" },
+    "fr": { "displayName": "Réévaluations" },
+    "es": { "displayName": "Revaluaciones de activos" },
+    "it": { "displayName": "Rivalutazioni dei beni" },
+    "hu": { "displayName": "Eszközátértékelések" },
+    "nl": { "displayName": "Herwaarderingen" },
+    "pl": { "displayName": "Przeszacowania" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "asset_id",
       "type": "m2o",
+      "label": "Asset",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "assets"
+      "options": { "related_collection": "assets" },
+      "translations": {
+        "ro": { "label": "Mijloc fix" },
+        "de": { "label": "Anlage" },
+        "fr": { "label": "Immobilisation" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Bene" },
+        "hu": { "label": "Eszköz" },
+        "nl": { "label": "Activum" },
+        "pl": { "label": "Środek trwały" }
       }
     },
     {
       "name": "revaluation_date",
       "type": "date",
-      "required": true
+      "label": "Revalued on",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Reevaluat la" },
+        "de": { "label": "Neubewertet am" },
+        "fr": { "label": "Réévalué le" },
+        "es": { "label": "Revaluado el" },
+        "it": { "label": "Rivalutato il" },
+        "hu": { "label": "Átértékelve ekkor" },
+        "nl": { "label": "Geherwaardeerd op" },
+        "pl": { "label": "Data przeszacowania" }
+      }
     },
     {
       "name": "previous_value",
       "type": "decimal",
-      "required": true
+      "label": "Previous value",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valoare anterioară" },
+        "de": { "label": "Vorheriger Wert" },
+        "fr": { "label": "Valeur précédente" },
+        "es": { "label": "Valor anterior" },
+        "it": { "label": "Valore precedente" },
+        "hu": { "label": "Korábbi érték" },
+        "nl": { "label": "Vorige waarde" },
+        "pl": { "label": "Poprzednia wartość" }
+      }
     },
     {
       "name": "new_value",
       "type": "decimal",
-      "required": true
+      "label": "New value",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valoare nouă" },
+        "de": { "label": "Neuer Wert" },
+        "fr": { "label": "Nouvelle valeur" },
+        "es": { "label": "Nuevo valor" },
+        "it": { "label": "Nuovo valore" },
+        "hu": { "label": "Új érték" },
+        "nl": { "label": "Nieuwe waarde" },
+        "pl": { "label": "Nowa wartość" }
+      }
     },
     {
       "name": "method",
       "type": "enum",
+      "label": "Method",
       "required": true,
       "defaultValue": "market",
-      "options": {
-        "values": [
-          "market",
-          "cost",
-          "expert_opinion"
-        ]
+      "options": { "values": ["market", "cost", "expert_opinion"] },
+      "translations": {
+        "en": { "values": { "market": "Market value", "cost": "Cost", "expert_opinion": "Expert valuation" } },
+        "ro": { "label": "Metodă", "values": { "market": "Valoare de piață", "cost": "Cost", "expert_opinion": "Evaluare de expert" } },
+        "de": { "label": "Methode", "values": { "market": "Marktwert", "cost": "Kosten", "expert_opinion": "Gutachten" } },
+        "fr": { "label": "Méthode", "values": { "market": "Valeur de marché", "cost": "Coût", "expert_opinion": "Avis d'expert" } },
+        "es": { "label": "Método", "values": { "market": "Valor de mercado", "cost": "Coste", "expert_opinion": "Peritaje" } },
+        "it": { "label": "Metodo", "values": { "market": "Valore di mercato", "cost": "Costo", "expert_opinion": "Perizia" } },
+        "hu": { "label": "Metódus", "values": { "market": "Piaci érték", "cost": "Költség", "expert_opinion": "Szakértői értékelés" } },
+        "nl": { "label": "Methode", "values": { "market": "Marktwaarde", "cost": "Kostprijs", "expert_opinion": "Taxatie door expert" } },
+        "pl": { "label": "Metoda", "values": { "market": "Wartość rynkowa", "cost": "Koszt", "expert_opinion": "Wycena rzeczoznawcy" } }
       }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

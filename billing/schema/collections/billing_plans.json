@@ -1,37 +1,99 @@
 {
   "name": "billing_plans",
+  "displayName": "Subscription plans",
+  "translations": {
+    "ro": { "displayName": "Planuri de abonament" },
+    "de": { "displayName": "Abopläne" },
+    "fr": { "displayName": "Formules d'abonnement" },
+    "es": { "displayName": "Planes de suscripción" },
+    "it": { "displayName": "Piani di abbonamento" },
+    "hu": { "displayName": "Előfizetési csomagok" },
+    "nl": { "displayName": "Abonnementen" },
+    "pl": { "displayName": "Plany abonamentowe" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "stripe_price_id",
       "type": "text",
-      "unique": true
+      "label": "Stripe price ID",
+      "unique": true,
+      "translations": {
+        "ro": { "label": "ID preț Stripe" },
+        "de": { "label": "Stripe-Preis-ID" },
+        "fr": { "label": "ID de prix Stripe" },
+        "es": { "label": "ID de precio de Stripe" },
+        "it": { "label": "ID prezzo Stripe" },
+        "hu": { "label": "Stripe árazonosító" },
+        "nl": { "label": "Stripe-prijs-ID" },
+        "pl": { "label": "ID ceny Stripe" }
+      }
     },
     {
       "name": "limits",
-      "type": "json"
+      "type": "json",
+      "label": "Limits",
+      "translations": {
+        "ro": { "label": "Limite" },
+        "de": { "label": "Grenzen" },
+        "fr": { "label": "Limites" },
+        "es": { "label": "Límites" },
+        "it": { "label": "Limiti" },
+        "hu": { "label": "Korlátok" },
+        "nl": { "label": "Limieten" },
+        "pl": { "label": "Limity" }
+      }
     },
     {
       "name": "price_cents",
       "type": "integer",
-      "required": true
+      "label": "Price",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Preț" },
+        "de": { "label": "Preis" },
+        "fr": { "label": "Prix" },
+        "es": { "label": "Precio" },
+        "it": { "label": "Prezzo" },
+        "hu": { "label": "Ár" },
+        "nl": { "label": "Prijs" },
+        "pl": { "label": "Cena" }
+      }
     },
     {
       "name": "interval",
       "type": "enum",
-      "options": {
-        "values": [
-          "month",
-          "year"
-        ]
-      },
+      "label": "Interval",
+      "options": { "values": ["month", "year"] },
       "required": true,
-      "defaultValue": "month"
+      "defaultValue": "month",
+      "translations": {
+        "en": { "values": { "month": "Monthly", "year": "Yearly" } },
+        "ro": { "label": "Interval", "values": { "month": "Lunar", "year": "Anual" } },
+        "de": { "label": "Intervall", "values": { "month": "Monatlich", "year": "Jährlich" } },
+        "fr": { "label": "Intervalle", "values": { "month": "Mensuel", "year": "Annuel" } },
+        "es": { "label": "Intervalo", "values": { "month": "Mensual", "year": "Anual" } },
+        "it": { "label": "Intervallo", "values": { "month": "Mensile", "year": "Annuale" } },
+        "hu": { "label": "Időköz", "values": { "month": "Havonta", "year": "Évente" } },
+        "nl": { "label": "Interval", "values": { "month": "Maandelijks", "year": "Jaarlijks" } },
+        "pl": { "label": "Okres", "values": { "month": "Miesięcznie", "year": "Rocznie" } }
+      }
     }
   ]
 }

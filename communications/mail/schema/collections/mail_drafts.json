@@ -1,105 +1,273 @@
 {
   "name": "mail_drafts",
+  "displayName": "Mail drafts",
+  "translations": {
+    "ro": { "displayName": "Ciorne e-mail" },
+    "de": { "displayName": "E-Mail-Entwürfe" },
+    "fr": { "displayName": "Brouillons de messages" },
+    "es": { "displayName": "Borradores de correo" },
+    "it": { "displayName": "Bozze e-mail" },
+    "hu": { "displayName": "E-mail-piszkozatok" },
+    "nl": { "displayName": "E-mailconcepten" },
+    "pl": { "displayName": "Szkice wiadomości" }
+  },
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "mail_accounts"
+      "options": { "related_collection": "mail_accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "identity_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "mail_identities"
+      "label": "From",
+      "options": { "related_collection": "mail_identities" },
+      "translations": {
+        "ro": { "label": "De la" },
+        "de": { "label": "Von" },
+        "fr": { "label": "De" },
+        "es": { "label": "De" },
+        "it": { "label": "Da" },
+        "hu": { "label": "Feladó" },
+        "nl": { "label": "Van" },
+        "pl": { "label": "Od" }
       }
     },
     {
       "name": "to_addresses",
-      "type": "json"
+      "type": "json",
+      "label": "To",
+      "translations": {
+        "ro": { "label": "Către" },
+        "de": { "label": "An" },
+        "fr": { "label": "À" },
+        "es": { "label": "Para" },
+        "it": { "label": "A" },
+        "hu": { "label": "Címzett" },
+        "nl": { "label": "Aan" },
+        "pl": { "label": "Do" }
+      }
     },
     {
       "name": "cc_addresses",
-      "type": "json"
+      "type": "json",
+      "label": "Cc",
+      "translations": {
+        "ro": { "label": "Cc" },
+        "de": { "label": "Cc" },
+        "fr": { "label": "Cc" },
+        "es": { "label": "Cc" },
+        "it": { "label": "Cc" },
+        "hu": { "label": "Másolat" },
+        "nl": { "label": "Cc" },
+        "pl": { "label": "DW" }
+      }
     },
     {
       "name": "bcc_addresses",
-      "type": "json"
+      "type": "json",
+      "label": "Bcc",
+      "translations": {
+        "ro": { "label": "Bcc" },
+        "de": { "label": "BCC" },
+        "fr": { "label": "Cci" },
+        "es": { "label": "Cco" },
+        "it": { "label": "Ccn" },
+        "hu": { "label": "Titkos másolat" },
+        "nl": { "label": "Bcc" },
+        "pl": { "label": "UDW" }
+      }
     },
     {
       "name": "subject",
-      "type": "text"
+      "type": "text",
+      "label": "Subject",
+      "translations": {
+        "ro": { "label": "Subiect" },
+        "de": { "label": "Betreff" },
+        "fr": { "label": "Objet" },
+        "es": { "label": "Asunto" },
+        "it": { "label": "Oggetto" },
+        "hu": { "label": "Tárgy" },
+        "nl": { "label": "Onderwerp" },
+        "pl": { "label": "Temat" }
+      }
     },
     {
       "name": "body_text",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Text",
+      "translations": {
+        "ro": { "label": "Text" },
+        "de": { "label": "Text" },
+        "fr": { "label": "Texte" },
+        "es": { "label": "Texto" },
+        "it": { "label": "Testo" },
+        "hu": { "label": "Szöveg" },
+        "nl": { "label": "Tekst" },
+        "pl": { "label": "Tekst" }
+      }
     },
     {
       "name": "body_html",
-      "type": "richtext"
+      "type": "richtext",
+      "label": "Body",
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Inhalt" },
+        "fr": { "label": "Corps" },
+        "es": { "label": "Cuerpo" },
+        "it": { "label": "Corpo" },
+        "hu": { "label": "Törzs" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Treść" }
+      }
     },
     {
       "name": "in_reply_to",
-      "type": "text"
+      "type": "text",
+      "label": "Reply to",
+      "translations": {
+        "ro": { "label": "Răspuns la" },
+        "de": { "label": "Antwort auf" },
+        "fr": { "label": "En réponse à" },
+        "es": { "label": "Respuesta a" },
+        "it": { "label": "In risposta a" },
+        "hu": { "label": "Válasz erre" },
+        "nl": { "label": "Antwoord op" },
+        "pl": { "label": "Odpowiedź na" }
+      }
     },
     {
       "name": "references_header",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Message thread",
+      "translations": {
+        "ro": { "label": "Firul mesajelor" },
+        "de": { "label": "Nachrichtenverlauf" },
+        "fr": { "label": "Fil des messages" },
+        "es": { "label": "Hilo de mensajes" },
+        "it": { "label": "Filo dei messaggi" },
+        "hu": { "label": "Üzenetlánc" },
+        "nl": { "label": "Berichtenreeks" },
+        "pl": { "label": "Wątek wiadomości" }
+      }
     },
     {
       "name": "original_message_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "mail_messages"
+      "label": "Original message",
+      "options": { "related_collection": "mail_messages" },
+      "translations": {
+        "ro": { "label": "Mesajul inițial" },
+        "de": { "label": "Ursprüngliche Nachricht" },
+        "fr": { "label": "Message d'origine" },
+        "es": { "label": "Mensaje original" },
+        "it": { "label": "Messaggio originale" },
+        "hu": { "label": "Eredeti üzenet" },
+        "nl": { "label": "Oorspronkelijk bericht" },
+        "pl": { "label": "Wiadomość pierwotna" }
       }
     },
     {
       "name": "attachments",
       "type": "file",
-      "options": {
-        "multiple": true
+      "label": "Attachments",
+      "options": { "multiple": true },
+      "translations": {
+        "ro": { "label": "Atașamente" },
+        "de": { "label": "Anhänge" },
+        "fr": { "label": "Pièces jointes" },
+        "es": { "label": "Adjuntos" },
+        "it": { "label": "Allegati" },
+        "hu": { "label": "Mellékletek" },
+        "nl": { "label": "Bijlagen" },
+        "pl": { "label": "Załączniki" }
       }
     },
     {
       "name": "priority",
       "type": "enum",
+      "label": "Priority",
       "required": true,
       "defaultValue": "normal",
-      "options": {
-        "values": [
-          "high",
-          "normal",
-          "low"
-        ]
+      "options": { "values": ["high", "normal", "low"] },
+      "translations": {
+        "en": { "values": { "high": "High", "normal": "Normal", "low": "Low" } },
+        "ro": { "label": "Prioritate", "values": { "high": "Ridicată", "normal": "Normală", "low": "Scăzută" } },
+        "de": { "label": "Priorität", "values": { "high": "Hoch", "normal": "Normal", "low": "Niedrig" } },
+        "fr": { "label": "Priorité", "values": { "high": "Haute", "normal": "Normale", "low": "Basse" } },
+        "es": { "label": "Prioridad", "values": { "high": "Alta", "normal": "Normal", "low": "Baja" } },
+        "it": { "label": "Priorità", "values": { "high": "Alta", "normal": "Normale", "low": "Bassa" } },
+        "hu": { "label": "Prioritás", "values": { "high": "Magas", "normal": "Normál", "low": "Alacsony" } },
+        "nl": { "label": "Prioriteit", "values": { "high": "Hoog", "normal": "Normaal", "low": "Laag" } },
+        "pl": { "label": "Priorytet", "values": { "high": "Wysoki", "normal": "Normalny", "low": "Niski" } }
       }
     },
     {
       "name": "request_read_receipt",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Ask for a read receipt",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Cere confirmare de citire" },
+        "de": { "label": "Lesebestätigung anfordern" },
+        "fr": { "label": "Demander un accusé de lecture" },
+        "es": { "label": "Pedir confirmación de lectura" },
+        "it": { "label": "Chiedi conferma di lettura" },
+        "hu": { "label": "Olvasási visszaigazolás kérése" },
+        "nl": { "label": "Leesbevestiging vragen" },
+        "pl": { "label": "Żądaj potwierdzenia odczytu" }
+      }
     },
     {
       "name": "send_status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "draft",
       "writtenBy": "actions",
-      "options": {
-        "values": [
-          "draft",
-          "queued",
-          "sending",
-          "failed"
-        ]
+      "options": { "values": ["draft", "queued", "sending", "failed"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "queued": "Queued", "sending": "Sending", "failed": "Failed" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "queued": "La rând", "sending": "Se trimite", "failed": "Eșuat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "queued": "In der Warteschlange", "sending": "Wird gesendet", "failed": "Fehlgeschlagen" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "queued": "En file d'attente", "sending": "Envoi en cours", "failed": "Échoué" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "queued": "En cola", "sending": "Enviando", "failed": "Fallido" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "queued": "In coda", "sending": "Invio in corso", "failed": "Non riuscito" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "queued": "Sorban áll", "sending": "Küldés alatt", "failed": "Sikertelen" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "queued": "In de wachtrij", "sending": "Wordt verzonden", "failed": "Mislukt" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "queued": "W kolejce", "sending": "Wysyłanie", "failed": "Nieudany" } }
       }
     },
     {
       "name": "send_error",
       "type": "textarea",
-      "writtenBy": "actions"
+      "label": "Send error",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Eroare la trimitere" },
+        "de": { "label": "Sendefehler" },
+        "fr": { "label": "Erreur d’envoi" },
+        "es": { "label": "Error de envío" },
+        "it": { "label": "Errore di invio" },
+        "hu": { "label": "Küldési hiba" },
+        "nl": { "label": "Verzendfout" },
+        "pl": { "label": "Błąd wysyłania" }
+      }
     }
   ],
   "relations": [

@@ -1,77 +1,188 @@
 {
   "name": "expenses",
+  "displayName": "Expenses",
+  "translations": {
+    "ro": { "displayName": "Cheltuieli" },
+    "de": { "displayName": "Ausgaben" },
+    "fr": { "displayName": "Dépenses" },
+    "es": { "displayName": "Gastos" },
+    "it": { "displayName": "Spese" },
+    "hu": { "displayName": "Kiadások" },
+    "nl": { "displayName": "Uitgaven" },
+    "pl": { "displayName": "Wydatki" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "report_id",
       "type": "m2o",
+      "label": "Report",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "expense_reports"
+      "options": { "related_collection": "expense_reports" },
+      "translations": {
+        "ro": { "label": "Decont" },
+        "de": { "label": "Abrechnung" },
+        "fr": { "label": "Note de frais" },
+        "es": { "label": "Informe" },
+        "it": { "label": "Nota spese" },
+        "hu": { "label": "Elszámolás" },
+        "nl": { "label": "Declaratie" },
+        "pl": { "label": "Rozliczenie" }
       }
     },
     {
       "name": "date",
       "type": "date",
-      "required": true
+      "label": "Date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "category",
       "type": "enum",
+      "label": "Category",
       "required": true,
       "indexed": true,
       "defaultValue": "other",
       "options": {
-        "values": [
-          "travel",
-          "meals",
-          "accommodation",
-          "supplies",
-          "software",
-          "fuel",
-          "entertainment",
-          "other"
-        ]
+        "values": ["travel", "meals", "accommodation", "supplies", "software", "fuel", "entertainment", "other"]
+      },
+      "translations": {
+        "en": { "values": { "travel": "Travel", "meals": "Meals", "accommodation": "Accommodation", "supplies": "Supplies", "software": "Software", "fuel": "Fuel", "entertainment": "Business entertainment", "other": "Other" } },
+        "ro": { "label": "Categorie", "values": { "travel": "Transport", "meals": "Masă", "accommodation": "Cazare", "supplies": "Consumabile", "software": "Software", "fuel": "Combustibil", "entertainment": "Protocol", "other": "Altele" } },
+        "de": { "label": "Kategorie", "values": { "travel": "Reise", "meals": "Verpflegung", "accommodation": "Unterkunft", "supplies": "Verbrauchsmaterial", "software": "Software", "fuel": "Kraftstoff", "entertainment": "Bewirtung", "other": "Sonstiges" } },
+        "fr": { "label": "Catégorie", "values": { "travel": "Déplacement", "meals": "Repas", "accommodation": "Hébergement", "supplies": "Fournitures", "software": "Logiciel", "fuel": "Carburant", "entertainment": "Représentation", "other": "Autre" } },
+        "es": { "label": "Categoría", "values": { "travel": "Viaje", "meals": "Comidas", "accommodation": "Alojamiento", "supplies": "Material", "software": "Software", "fuel": "Combustible", "entertainment": "Representación", "other": "Otro" } },
+        "it": { "label": "Categoria", "values": { "travel": "Viaggio", "meals": "Pasti", "accommodation": "Alloggio", "supplies": "Materiali", "software": "Software", "fuel": "Carburante", "entertainment": "Rappresentanza", "other": "Altro" } },
+        "hu": { "label": "Kategória", "values": { "travel": "Utazás", "meals": "Étkezés", "accommodation": "Szállás", "supplies": "Kellékek", "software": "Szoftver", "fuel": "Üzemanyag", "entertainment": "Reprezentáció", "other": "Egyéb" } },
+        "nl": { "label": "Categorie", "values": { "travel": "Reiskosten", "meals": "Maaltijden", "accommodation": "Verblijf", "supplies": "Benodigdheden", "software": "Software", "fuel": "Brandstof", "entertainment": "Representatie", "other": "Overig" } },
+        "pl": { "label": "Kategoria", "values": { "travel": "Podróż", "meals": "Posiłki", "accommodation": "Nocleg", "supplies": "Materiały", "software": "Oprogramowanie", "fuel": "Paliwo", "entertainment": "Reprezentacja", "other": "Inne" } }
       }
     },
     {
       "name": "description",
       "type": "text",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
-      "required": true
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "exchange_rate",
       "type": "decimal",
+      "label": "Exchange rate",
       "required": true,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Curs valutar" },
+        "de": { "label": "Wechselkurs" },
+        "fr": { "label": "Taux de change" },
+        "es": { "label": "Tipo de cambio" },
+        "it": { "label": "Tasso di cambio" },
+        "hu": { "label": "Árfolyam" },
+        "nl": { "label": "Wisselkoers" },
+        "pl": { "label": "Kurs wymiany" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
+      "label": "Of which VAT",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Din care TVA" },
+        "de": { "label": "Davon MwSt." },
+        "fr": { "label": "Dont TVA" },
+        "es": { "label": "De ello IVA" },
+        "it": { "label": "Di cui IVA" },
+        "hu": { "label": "Ebből áfa" },
+        "nl": { "label": "Waarvan btw" },
+        "pl": { "label": "W tym VAT" }
+      }
     },
     {
       "name": "receipt_url",
-      "type": "url"
+      "type": "url",
+      "label": "Receipt",
+      "translations": {
+        "ro": { "label": "Chitanță" },
+        "de": { "label": "Beleg" },
+        "fr": { "label": "Reçu" },
+        "es": { "label": "Recibo" },
+        "it": { "label": "Ricevuta" },
+        "hu": { "label": "Bizonylat" },
+        "nl": { "label": "Bon" },
+        "pl": { "label": "Paragon" }
+      }
     },
     {
       "name": "is_reimbursable",
       "type": "boolean",
+      "label": "To pay back",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "De rambursat" },
+        "de": { "label": "Zu erstatten" },
+        "fr": { "label": "À rembourser" },
+        "es": { "label": "A reembolsar" },
+        "it": { "label": "Da rimborsare" },
+        "hu": { "label": "Visszatérítendő" },
+        "nl": { "label": "Terug te betalen" },
+        "pl": { "label": "Do zwrotu" }
+      }
     }
   ],
   "relations": [
@@ -90,17 +201,13 @@
     {
       "field": "amount",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "An expense is a positive amount."
     },
     {
       "field": "exchange_rate",
       "rule": "min",
-      "config": {
-        "value": 0.000001
-      },
+      "config": { "value": 1e-06 },
       "message": "An exchange rate is positive."
     }
   ]

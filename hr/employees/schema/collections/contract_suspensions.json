@@ -1,13 +1,107 @@
 {
   "name": "contract_suspensions",
+  "displayName": "Contract suspensions",
+  "translations": {
+    "ro": { "displayName": "Suspendări de contract" },
+    "de": { "displayName": "Vertragsaussetzungen" },
+    "fr": { "displayName": "Suspensions de contrat" },
+    "es": { "displayName": "Suspensiones de contrato" },
+    "it": { "displayName": "Sospensioni del contratto" },
+    "hu": { "displayName": "Szerződésfelfüggesztések" },
+    "nl": { "displayName": "Contractschorsingen" },
+    "pl": { "displayName": "Zawieszenia umów" }
+  },
   "fields": [
-    {"name": "contract_id", "type": "m2o", "required": true, "indexed": true, "options": {"related_collection": "employment_contracts"}},
-    {"name": "start_date", "type": "date", "required": true},
-    {"name": "end_date", "type": "date"},
-    {"name": "reason_code", "type": "text"},
-    {"name": "notes", "type": "textarea"}
+    {
+      "name": "contract_id",
+      "type": "m2o",
+      "label": "Contract",
+      "required": true,
+      "indexed": true,
+      "options": { "related_collection": "employment_contracts" },
+      "translations": {
+        "ro": { "label": "Contract" },
+        "de": { "label": "Vertrag" },
+        "fr": { "label": "Contrat" },
+        "es": { "label": "Contrato" },
+        "it": { "label": "Contratto" },
+        "hu": { "label": "Szerződés" },
+        "nl": { "label": "Contract" },
+        "pl": { "label": "Umowa" }
+      }
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "label": "Start date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "label": "End date",
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
+    },
+    {
+      "name": "reason_code",
+      "type": "text",
+      "label": "Reason for suspension",
+      "translations": {
+        "ro": { "label": "Temeiul suspendării" },
+        "de": { "label": "Grund des Ruhens" },
+        "fr": { "label": "Motif de suspension" },
+        "es": { "label": "Motivo de la suspensión" },
+        "it": { "label": "Motivo della sospensione" },
+        "hu": { "label": "Felfüggesztés oka" },
+        "nl": { "label": "Reden van schorsing" },
+        "pl": { "label": "Podstawa zawieszenia" }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
+    }
   ],
   "relations": [
-    {"name": "contract_suspensions_contract_id", "type": "m2o", "field": "contract_id", "target": "employment_contracts", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "contract_suspensions_contract_id",
+      "type": "m2o",
+      "field": "contract_id",
+      "target": "employment_contracts",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

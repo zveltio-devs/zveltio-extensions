@@ -1,81 +1,182 @@
 {
   "name": "trace_production_orders",
+  "displayName": "Production orders",
+  "translations": {
+    "ro": { "displayName": "Comenzi de producție" },
+    "de": { "displayName": "Produktionsaufträge" },
+    "fr": { "displayName": "Ordres de fabrication" },
+    "es": { "displayName": "Órdenes de producción" },
+    "it": { "displayName": "Ordini di produzione" },
+    "hu": { "displayName": "Gyártási rendelések" },
+    "nl": { "displayName": "Productieorders" },
+    "pl": { "displayName": "Zlecenia produkcyjne" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "order_number",
       "type": "text",
+      "label": "Order number",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Nr. comandă" },
+        "de": { "label": "Auftragsnummer" },
+        "fr": { "label": "N° de commande" },
+        "es": { "label": "N.º de pedido" },
+        "it": { "label": "N. ordine" },
+        "hu": { "label": "Rendelésszám" },
+        "nl": { "label": "Ordernummer" },
+        "pl": { "label": "Nr zamówienia" }
+      }
     },
     {
       "name": "recipe_id",
       "type": "m2o",
+      "label": "Recipe",
       "indexed": true,
-      "options": {
-        "related_collection": "trace_recipes"
+      "options": { "related_collection": "trace_recipes" },
+      "translations": {
+        "ro": { "label": "Rețetă" },
+        "de": { "label": "Rezeptur" },
+        "fr": { "label": "Recette" },
+        "es": { "label": "Receta" },
+        "it": { "label": "Ricetta" },
+        "hu": { "label": "Receptúra" },
+        "nl": { "label": "Recept" },
+        "pl": { "label": "Receptura" }
       }
     },
     {
       "name": "output_lot_id",
       "type": "m2o",
+      "label": "Lot made",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_lots"
+      "options": { "related_collection": "trace_lots" },
+      "translations": {
+        "ro": { "label": "Lot rezultat" },
+        "de": { "label": "Hergestellte Charge" },
+        "fr": { "label": "Lot obtenu" },
+        "es": { "label": "Lote obtenido" },
+        "it": { "label": "Lotto ottenuto" },
+        "hu": { "label": "Készült tétel" },
+        "nl": { "label": "Gemaakte partij" },
+        "pl": { "label": "Partia wytworzona" }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "draft",
-          "in_progress",
-          "completed",
-          "cancelled"
-        ]
+      "options": { "values": ["draft", "in_progress", "completed", "cancelled"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "in_progress": "In progress", "completed": "Completed", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "in_progress": "În lucru", "completed": "Finalizat", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "in_progress": "In Arbeit", "completed": "Abgeschlossen", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "in_progress": "En cours", "completed": "Terminé", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "in_progress": "En curso", "completed": "Completado", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "in_progress": "In corso", "completed": "Completato", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "in_progress": "Folyamatban", "completed": "Befejezett", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "in_progress": "Bezig", "completed": "Voltooid", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "in_progress": "W toku", "completed": "Zakończony", "cancelled": "Anulowany" } }
       }
     },
     {
       "name": "planned_quantity",
       "type": "decimal",
-      "required": true
+      "label": "Planned quantity",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate planificată" },
+        "de": { "label": "Geplante Menge" },
+        "fr": { "label": "Quantité prévue" },
+        "es": { "label": "Cantidad prevista" },
+        "it": { "label": "Quantità prevista" },
+        "hu": { "label": "Tervezett mennyiség" },
+        "nl": { "label": "Geplande hoeveelheid" },
+        "pl": { "label": "Ilość planowana" }
+      }
     },
     {
       "name": "actual_quantity",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Actual quantity",
+      "translations": {
+        "ro": { "label": "Cantitate reală" },
+        "de": { "label": "Tatsächliche Menge" },
+        "fr": { "label": "Quantité réelle" },
+        "es": { "label": "Cantidad real" },
+        "it": { "label": "Quantità effettiva" },
+        "hu": { "label": "Tényleges mennyiség" },
+        "nl": { "label": "Werkelijke hoeveelheid" },
+        "pl": { "label": "Ilość rzeczywista" }
+      }
     },
     {
       "name": "unit",
       "type": "enum",
+      "label": "Unit",
       "required": true,
-      "options": {
-        "values": [
-          "kg",
-          "g",
-          "l",
-          "ml",
-          "buc",
-          "cutie",
-          "sac",
-          "palet"
-        ]
+      "options": { "values": ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"] },
+      "translations": {
+        "en": { "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Piece", "cutie": "Box", "sac": "Bag", "palet": "Pallet" } },
+        "ro": { "label": "Unitate", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Bucată", "cutie": "Cutie", "sac": "Sac", "palet": "Palet" } },
+        "de": { "label": "Einheit", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stück", "cutie": "Karton", "sac": "Sack", "palet": "Palette" } },
+        "fr": { "label": "Unité", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pièce", "cutie": "Boîte", "sac": "Sac", "palet": "Palette" } },
+        "es": { "label": "Unidad", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Unidad", "cutie": "Caja", "sac": "Saco", "palet": "Palé" } },
+        "it": { "label": "Unità", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pezzo", "cutie": "Scatola", "sac": "Sacco", "palet": "Pallet" } },
+        "hu": { "label": "Egység", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Darab", "cutie": "Doboz", "sac": "Zsák", "palet": "Raklap" } },
+        "nl": { "label": "Eenheid", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stuk", "cutie": "Doos", "sac": "Zak", "palet": "Pallet" } },
+        "pl": { "label": "Jednostka", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Sztuka", "cutie": "Pudełko", "sac": "Worek", "palet": "Paleta" } }
       }
     },
     {
       "name": "started_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Started",
+      "translations": {
+        "ro": { "label": "Început" },
+        "de": { "label": "Gestartet" },
+        "fr": { "label": "Démarré" },
+        "es": { "label": "Iniciado" },
+        "it": { "label": "Avviato" },
+        "hu": { "label": "Elindítva" },
+        "nl": { "label": "Gestart" },
+        "pl": { "label": "Rozpoczęto" }
+      }
     },
     {
       "name": "completed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Completed on",
+      "translations": {
+        "ro": { "label": "Finalizat la" },
+        "de": { "label": "Abgeschlossen am" },
+        "fr": { "label": "Terminé le" },
+        "es": { "label": "Completado el" },
+        "it": { "label": "Completato il" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid op" },
+        "pl": { "label": "Zakończono" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

@@ -1,28 +1,81 @@
 {
   "name": "efactura_files",
+  "displayName": "e-Factura files",
+  "translations": {
+    "ro": { "displayName": "Fișiere e-Factura" },
+    "de": { "displayName": "e-Factura-Dateien" },
+    "fr": { "displayName": "Fichiers e-Factura" },
+    "es": { "displayName": "Archivos e-Factura" },
+    "it": { "displayName": "File e-Factura" },
+    "hu": { "displayName": "e-Factura fájlok" },
+    "nl": { "displayName": "e-Factura-bestanden" },
+    "pl": { "displayName": "Pliki e-Factura" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "invoice_id",
       "type": "m2o",
+      "label": "Invoice",
       "required": true,
       "unique": true,
-      "options": {
-        "related_collection": "efactura_invoices"
+      "options": { "related_collection": "efactura_invoices" },
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
       }
     },
     {
       "name": "xml",
       "type": "textarea",
-      "required": true
+      "label": "XML file",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Fișier XML" },
+        "de": { "label": "XML-Datei" },
+        "fr": { "label": "Fichier XML" },
+        "es": { "label": "Archivo XML" },
+        "it": { "label": "File XML" },
+        "hu": { "label": "XML-fájl" },
+        "nl": { "label": "XML-bestand" },
+        "pl": { "label": "Plik XML" }
+      }
     },
     {
       "name": "pdf",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "PDF file",
+      "translations": {
+        "ro": { "label": "Fișier PDF" },
+        "de": { "label": "PDF-Datei" },
+        "fr": { "label": "Fichier PDF" },
+        "es": { "label": "Archivo PDF" },
+        "it": { "label": "File PDF" },
+        "hu": { "label": "PDF-fájl" },
+        "nl": { "label": "PDF-bestand" },
+        "pl": { "label": "Plik PDF" }
+      }
     },
     {
       "name": "archive",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Signed archive",
+      "translations": {
+        "ro": { "label": "Arhivă semnată" },
+        "de": { "label": "Signiertes Archiv" },
+        "fr": { "label": "Archive signée" },
+        "es": { "label": "Archivo firmado" },
+        "it": { "label": "Archivio firmato" },
+        "hu": { "label": "Aláírt archívum" },
+        "nl": { "label": "Ondertekend archief" },
+        "pl": { "label": "Podpisane archiwum" }
+      }
     }
   ],
   "relations": [

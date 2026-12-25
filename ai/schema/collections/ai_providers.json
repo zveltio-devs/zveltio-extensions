@@ -1,19 +1,133 @@
 {
   "name": "ai_providers",
+  "displayName": "AI providers",
+  "translations": {
+    "ro": { "displayName": "Furnizori AI" },
+    "de": { "displayName": "KI-Anbieter" },
+    "fr": { "displayName": "Fournisseurs IA" },
+    "es": { "displayName": "Proveedores de IA" },
+    "it": { "displayName": "Fornitori IA" },
+    "hu": { "displayName": "AI-szolgáltatók" },
+    "nl": { "displayName": "AI-aanbieders" },
+    "pl": { "displayName": "Dostawcy AI" }
+  },
   "defaultGrants": false,
   "fields": [
-    { "name": "name", "type": "text", "required": true, "unique": true },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
     {
       "name": "kind",
       "type": "enum",
+      "label": "Kind",
       "required": true,
       "defaultValue": "openai",
-      "options": { "values": ["openai", "anthropic", "ollama", "openai_compatible"] }
+      "options": { "values": ["openai", "anthropic", "ollama", "openai_compatible"] },
+      "translations": {
+        "en": { "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "OpenAI-compatible" } },
+        "ro": { "label": "Tip", "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "Compatibil OpenAI" } },
+        "de": { "label": "Art", "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "OpenAI-kompatibel" } },
+        "fr": { "label": "Type", "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "Compatible OpenAI" } },
+        "es": { "label": "Tipo", "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "Compatible con OpenAI" } },
+        "it": { "label": "Tipo", "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "Compatibile con OpenAI" } },
+        "hu": { "label": "Fajta", "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "OpenAI-kompatibilis" } },
+        "nl": { "label": "Soort", "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "OpenAI-compatibel" } },
+        "pl": { "label": "Rodzaj", "values": { "openai": "OpenAI", "anthropic": "Anthropic", "ollama": "Ollama", "openai_compatible": "Zgodny z OpenAI" } }
+      }
     },
-    { "name": "base_url", "type": "url" },
-    { "name": "api_key", "type": "secret" },
-    { "name": "default_model", "type": "text", "required": true },
-    { "name": "is_active", "type": "boolean", "required": true, "defaultValue": true },
-    { "name": "is_default", "type": "boolean", "required": true, "defaultValue": false }
+    {
+      "name": "base_url",
+      "type": "url",
+      "label": "Base URL",
+      "translations": {
+        "ro": { "label": "URL de bază" },
+        "de": { "label": "Basis-URL" },
+        "fr": { "label": "URL de base" },
+        "es": { "label": "URL base" },
+        "it": { "label": "URL di base" },
+        "hu": { "label": "Alap URL" },
+        "nl": { "label": "Basis-URL" },
+        "pl": { "label": "Bazowy URL" }
+      }
+    },
+    {
+      "name": "api_key",
+      "type": "secret",
+      "label": "API key",
+      "translations": {
+        "ro": { "label": "Cheie API" },
+        "de": { "label": "API-Schlüssel" },
+        "fr": { "label": "Clé API" },
+        "es": { "label": "Clave API" },
+        "it": { "label": "Chiave API" },
+        "hu": { "label": "API-kulcs" },
+        "nl": { "label": "API-sleutel" },
+        "pl": { "label": "Klucz API" }
+      }
+    },
+    {
+      "name": "default_model",
+      "type": "text",
+      "label": "Default model",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Model implicit" },
+        "de": { "label": "Standardmodell" },
+        "fr": { "label": "Modèle par défaut" },
+        "es": { "label": "Modelo predeterminado" },
+        "it": { "label": "Modello predefinito" },
+        "hu": { "label": "Alapértelmezett modell" },
+        "nl": { "label": "Standaardmodel" },
+        "pl": { "label": "Model domyślny" }
+      }
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "label": "Active",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
+    },
+    {
+      "name": "is_default",
+      "type": "boolean",
+      "label": "Default",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Implicit" },
+        "de": { "label": "Standard" },
+        "fr": { "label": "Par défaut" },
+        "es": { "label": "Predeterminado" },
+        "it": { "label": "Predefinito" },
+        "hu": { "label": "Alapértelmezett" },
+        "nl": { "label": "Standaard" },
+        "pl": { "label": "Domyślny" }
+      }
+    }
   ]
 }

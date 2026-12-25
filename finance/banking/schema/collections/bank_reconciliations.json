@@ -1,41 +1,100 @@
 {
   "name": "bank_reconciliations",
+  "displayName": "Bank matches",
+  "translations": {
+    "ro": { "displayName": "Potriviri bancare" },
+    "de": { "displayName": "Bankabgleiche" },
+    "fr": { "displayName": "Rapprochements bancaires" },
+    "es": { "displayName": "Conciliaciones bancarias" },
+    "it": { "displayName": "Riconciliazioni bancarie" },
+    "hu": { "displayName": "Banki egyeztetések" },
+    "nl": { "displayName": "Bankafstemmingen" },
+    "pl": { "displayName": "Uzgodnienia bankowe" }
+  },
   "fields": [
     {
       "name": "transaction_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "bank_transactions"
-      },
+      "label": "Transaction",
+      "options": { "related_collection": "bank_transactions" },
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Tranzacție" },
+        "de": { "label": "Transaktion" },
+        "fr": { "label": "Transaction" },
+        "es": { "label": "Transacción" },
+        "it": { "label": "Transazione" },
+        "hu": { "label": "Tranzakció" },
+        "nl": { "label": "Transactie" },
+        "pl": { "label": "Transakcja" }
+      }
     },
     {
       "name": "linked_type",
       "type": "enum",
-      "options": {
-        "values": [
-          "invoice",
-          "expense",
-          "manual"
-        ]
-      },
+      "label": "Linked with",
+      "options": { "values": ["invoice", "expense", "manual"] },
       "required": true,
-      "defaultValue": "manual"
+      "defaultValue": "manual",
+      "translations": {
+        "en": { "values": { "invoice": "Invoice", "expense": "Expense", "manual": "Manual" } },
+        "ro": { "label": "Legată de", "values": { "invoice": "Factură", "expense": "Cheltuială", "manual": "Manual" } },
+        "de": { "label": "Verknüpft mit", "values": { "invoice": "Rechnung", "expense": "Aufwand", "manual": "Manuell" } },
+        "fr": { "label": "Lié à", "values": { "invoice": "Facture", "expense": "Charge", "manual": "Manuel" } },
+        "es": { "label": "Vinculado con", "values": { "invoice": "Factura", "expense": "Gasto", "manual": "Manual" } },
+        "it": { "label": "Collegato a", "values": { "invoice": "Fattura", "expense": "Costo", "manual": "Manuale" } },
+        "hu": { "label": "Kapcsolva", "values": { "invoice": "Számla", "expense": "Költség", "manual": "Kézi" } },
+        "nl": { "label": "Gekoppeld aan", "values": { "invoice": "Factuur", "expense": "Kosten", "manual": "Handmatig" } },
+        "pl": { "label": "Powiązano z", "values": { "invoice": "Faktura", "expense": "Koszt", "manual": "Ręcznie" } }
+      }
     },
     {
       "name": "linked_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Matching record",
+      "translations": {
+        "ro": { "label": "Înregistrarea corespondentă" },
+        "de": { "label": "Zugehöriger Datensatz" },
+        "fr": { "label": "Enregistrement correspondant" },
+        "es": { "label": "Registro correspondiente" },
+        "it": { "label": "Record corrispondente" },
+        "hu": { "label": "Kapcsolódó rekord" },
+        "nl": { "label": "Bijbehorend record" },
+        "pl": { "label": "Odpowiadający rekord" }
+      }
     },
     {
       "name": "matched_amount",
       "type": "decimal",
+      "label": "Matched amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă potrivită" },
+        "de": { "label": "Zugeordneter Betrag" },
+        "fr": { "label": "Montant rapproché" },
+        "es": { "label": "Importe conciliado" },
+        "it": { "label": "Importo abbinato" },
+        "hu": { "label": "Párosított összeg" },
+        "nl": { "label": "Gekoppeld bedrag" },
+        "pl": { "label": "Kwota uzgodniona" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

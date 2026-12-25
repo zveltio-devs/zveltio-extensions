@@ -1,12 +1,34 @@
 {
   "name": "media_favorites",
+  "displayName": "Favourite media",
+  "translations": {
+    "ro": { "displayName": "Media favorite" },
+    "de": { "displayName": "Lieblingsmedien" },
+    "fr": { "displayName": "Médias favoris" },
+    "es": { "displayName": "Medios favoritos" },
+    "it": { "displayName": "Media preferiti" },
+    "hu": { "displayName": "Kedvenc médiák" },
+    "nl": { "displayName": "Favoriete media" },
+    "pl": { "displayName": "Ulubione media" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "file_id",
       "type": "uuid",
+      "label": "File",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     }
   ]
 }

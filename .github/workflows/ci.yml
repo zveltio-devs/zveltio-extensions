@@ -165,6 +165,11 @@ jobs:
         # `extension validate` cannot tell a misspelt message key from text.
         run: bun scripts/check-input-names.ts
 
+      - name: Every declared collection, field and choice is named in each language
+        # Without labels a generated form, a filter and a badge draw the stored
+        # names: 39 extensions showed "part_time" and "Hire Date" in Romanian.
+        run: bun scripts/check-collection-labels.ts
+
       - name: An extension whose archive changes gets a new version
         # The registry refuses other contents under a stored version (409
         # VERSION_EXISTS), and the archive carries tests and docs too: a test

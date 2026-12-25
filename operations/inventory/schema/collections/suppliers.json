@@ -1,61 +1,180 @@
 {
   "name": "suppliers",
+  "displayName": "Suppliers",
+  "translations": {
+    "ro": { "displayName": "Furnizori" },
+    "de": { "displayName": "Lieferanten" },
+    "fr": { "displayName": "Fournisseurs" },
+    "es": { "displayName": "Proveedores" },
+    "it": { "displayName": "Fornitori" },
+    "hu": { "displayName": "Szállítók" },
+    "nl": { "displayName": "Leveranciers" },
+    "pl": { "displayName": "Dostawcy" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "contact_name",
-      "type": "text"
+      "type": "text",
+      "label": "Contact person",
+      "translations": {
+        "ro": { "label": "Persoană de contact" },
+        "de": { "label": "Ansprechpartner" },
+        "fr": { "label": "Personne à contacter" },
+        "es": { "label": "Persona de contacto" },
+        "it": { "label": "Referente" },
+        "hu": { "label": "Kapcsolattartó" },
+        "nl": { "label": "Contactpersoon" },
+        "pl": { "label": "Osoba kontaktowa" }
+      }
     },
     {
       "name": "email",
-      "type": "email"
+      "type": "email",
+      "label": "Email",
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "phone",
-      "type": "phone"
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
     },
     {
       "name": "address",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Address",
+      "translations": {
+        "ro": { "label": "Adresă" },
+        "de": { "label": "Adresse" },
+        "fr": { "label": "Adresse" },
+        "es": { "label": "Dirección" },
+        "it": { "label": "Indirizzo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Adres" },
+        "pl": { "label": "Adres" }
+      }
     },
     {
       "name": "tax_id",
-      "type": "text"
+      "type": "text",
+      "label": "Tax ID",
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "Steuernummer" },
+        "fr": { "label": "N° fiscal" },
+        "es": { "label": "NIF" },
+        "it": { "label": "Partita IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
     },
     {
       "name": "payment_terms",
       "type": "integer",
+      "label": "Payment terms",
       "required": true,
-      "defaultValue": 30
+      "defaultValue": 30,
+      "translations": {
+        "ro": { "label": "Termen de plată" },
+        "de": { "label": "Zahlungsbedingungen" },
+        "fr": { "label": "Conditions de paiement" },
+        "es": { "label": "Condiciones de pago" },
+        "it": { "label": "Condizioni di pagamento" },
+        "hu": { "label": "Fizetési feltételek" },
+        "nl": { "label": "Betalingsvoorwaarden" },
+        "pl": { "label": "Warunki płatności" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "validation": [
     {
       "field": "payment_terms",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "Payment terms are not negative."
     }
   ]

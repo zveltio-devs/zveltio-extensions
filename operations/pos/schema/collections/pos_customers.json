@@ -1,58 +1,155 @@
 {
   "name": "pos_customers",
+  "displayName": "Shop customers",
+  "translations": {
+    "ro": { "displayName": "Clienți casă" },
+    "de": { "displayName": "Kassenkunden" },
+    "fr": { "displayName": "Clients de caisse" },
+    "es": { "displayName": "Clientes de caja" },
+    "it": { "displayName": "Clienti cassa" },
+    "hu": { "displayName": "Pénztári vásárlók" },
+    "nl": { "displayName": "Kassaklanten" },
+    "pl": { "displayName": "Klienci kasy" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "email",
       "type": "email",
-      "unique": true
+      "label": "Email",
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "phone",
-      "type": "phone"
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
     },
     {
       "name": "contact_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Contact",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Contact" },
+        "de": { "label": "Kontakt" },
+        "fr": { "label": "Contact" },
+        "es": { "label": "Contacto" },
+        "it": { "label": "Contatto" },
+        "hu": { "label": "Kapcsolattartó" },
+        "nl": { "label": "Contact" },
+        "pl": { "label": "Kontakt" }
+      }
     },
     {
       "name": "loyalty_points",
       "type": "integer",
+      "label": "Points",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Puncte" },
+        "de": { "label": "Punkte" },
+        "fr": { "label": "Points" },
+        "es": { "label": "Puntos" },
+        "it": { "label": "Punti" },
+        "hu": { "label": "Pontok" },
+        "nl": { "label": "Punten" },
+        "pl": { "label": "Punkty" }
+      }
     },
     {
       "name": "total_spent",
       "type": "decimal",
+      "label": "Total spent",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Total cheltuit" },
+        "de": { "label": "Insgesamt ausgegeben" },
+        "fr": { "label": "Total dépensé" },
+        "es": { "label": "Total gastado" },
+        "it": { "label": "Totale speso" },
+        "hu": { "label": "Összes költés" },
+        "nl": { "label": "Totaal besteed" },
+        "pl": { "label": "Wydano razem" }
+      }
     },
     {
       "name": "visit_count",
       "type": "integer",
+      "label": "Visits",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Vizite" },
+        "de": { "label": "Besuche" },
+        "fr": { "label": "Visites" },
+        "es": { "label": "Visitas" },
+        "it": { "label": "Visite" },
+        "hu": { "label": "Látogatások" },
+        "nl": { "label": "Bezoeken" },
+        "pl": { "label": "Wizyty" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "validation": [
     {
       "field": "loyalty_points",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A customer holds no negative points."
     }
   ]

@@ -1,47 +1,90 @@
 {
   "name": "stock_levels",
+  "displayName": "Stock levels",
+  "translations": {
+    "ro": { "displayName": "Niveluri de stoc" },
+    "de": { "displayName": "Lagerbestände" },
+    "fr": { "displayName": "Niveaux de stock" },
+    "es": { "displayName": "Niveles de existencias" },
+    "it": { "displayName": "Livelli di scorta" },
+    "hu": { "displayName": "Készletszintek" },
+    "nl": { "displayName": "Voorraadniveaus" },
+    "pl": { "displayName": "Stany magazynowe" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "product_id",
       "type": "m2o",
+      "label": "Product",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "products"
+      "options": { "related_collection": "products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
       }
     },
     {
       "name": "warehouse_id",
       "type": "m2o",
+      "label": "Warehouse",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "warehouses"
+      "options": { "related_collection": "warehouses" },
+      "translations": {
+        "ro": { "label": "Depozit" },
+        "de": { "label": "Lager" },
+        "fr": { "label": "Entrepôt" },
+        "es": { "label": "Almacén" },
+        "it": { "label": "Magazzino" },
+        "hu": { "label": "Raktár" },
+        "nl": { "label": "Magazijn" },
+        "pl": { "label": "Magazyn" }
       }
     },
     {
       "name": "quantity",
       "type": "decimal",
+      "label": "Quantity",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Aantal" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "reserved_qty",
       "type": "decimal",
+      "label": "Reserved",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Rezervat" },
+        "de": { "label": "Reserviert" },
+        "fr": { "label": "Réservé" },
+        "es": { "label": "Reservado" },
+        "it": { "label": "Riservato" },
+        "hu": { "label": "Foglalt" },
+        "nl": { "label": "Gereserveerd" },
+        "pl": { "label": "Zarezerwowane" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "product_id",
-        "warehouse_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["product_id", "warehouse_id"], "unique": true }],
   "relations": [
     {
       "name": "stock_levels_product_id",
@@ -68,17 +111,13 @@
     {
       "field": "quantity",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "Stock on hand is not negative."
     },
     {
       "field": "reserved_qty",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A reservation is not negative."
     }
   ]

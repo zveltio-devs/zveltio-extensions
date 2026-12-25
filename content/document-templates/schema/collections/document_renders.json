@@ -1,17 +1,48 @@
 {
   "name": "document_renders",
+  "displayName": "Printed documents",
+  "translations": {
+    "ro": { "displayName": "Documente tipărite" },
+    "de": { "displayName": "Gedruckte Dokumente" },
+    "fr": { "displayName": "Documents imprimés" },
+    "es": { "displayName": "Documentos impresos" },
+    "it": { "displayName": "Documenti stampati" },
+    "hu": { "displayName": "Nyomtatott dokumentumok" },
+    "nl": { "displayName": "Afgedrukte documenten" },
+    "pl": { "displayName": "Wydrukowane dokumenty" }
+  },
   "fields": [
     {
       "name": "template_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "document_templates"
-      },
-      "indexed": true
+      "label": "Template",
+      "options": { "related_collection": "document_templates" },
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Șablon" },
+        "de": { "label": "Vorlage" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Plantilla" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Sablon" },
+        "nl": { "label": "Sjabloon" },
+        "pl": { "label": "Szablon" }
+      }
     },
     {
       "name": "variables",
-      "type": "json"
+      "type": "json",
+      "label": "Variables",
+      "translations": {
+        "ro": { "label": "Variabile" },
+        "de": { "label": "Variablen" },
+        "fr": { "label": "Variables" },
+        "es": { "label": "Variables" },
+        "it": { "label": "Variabili" },
+        "hu": { "label": "Változók" },
+        "nl": { "label": "Variabelen" },
+        "pl": { "label": "Zmienne" }
+      }
     }
   ],
   "relations": [

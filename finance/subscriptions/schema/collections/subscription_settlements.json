@@ -1,39 +1,85 @@
 {
   "name": "subscription_settlements",
+  "displayName": "Subscription settlements",
+  "translations": {
+    "ro": { "displayName": "Regularizări de abonament" },
+    "de": { "displayName": "Aboabrechnungen" },
+    "fr": { "displayName": "Régularisations d'abonnement" },
+    "es": { "displayName": "Liquidaciones de suscripción" },
+    "it": { "displayName": "Regolazioni di abbonamento" },
+    "hu": { "displayName": "Előfizetési elszámolások" },
+    "nl": { "displayName": "Abonnementsafrekeningen" },
+    "pl": { "displayName": "Rozliczenia abonamentów" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "subscriber_id",
       "type": "m2o",
+      "label": "Subscriber",
       "indexed": true,
-      "options": {
-        "related_collection": "subscribers"
-      },
-      "required": true
+      "options": { "related_collection": "subscribers" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Abonat" },
+        "de": { "label": "Abonnent" },
+        "fr": { "label": "Abonné" },
+        "es": { "label": "Suscriptor" },
+        "it": { "label": "Abbonato" },
+        "hu": { "label": "Előfizető" },
+        "nl": { "label": "Abonnee" },
+        "pl": { "label": "Abonent" }
+      }
     },
     {
       "name": "invoice_id",
       "type": "m2o",
+      "label": "Invoice",
       "indexed": true,
-      "options": {
-        "related_collection": "subscription_invoices"
+      "options": { "related_collection": "subscription_invoices" },
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
       }
     },
     {
       "name": "kind",
       "type": "enum",
+      "label": "Kind",
       "required": true,
-      "options": {
-        "values": [
-          "invoice_paid",
-          "cancelled",
-          "cancel_at_period_end"
-        ]
+      "options": { "values": ["invoice_paid", "cancelled", "cancel_at_period_end"] },
+      "translations": {
+        "en": { "values": { "invoice_paid": "Invoice paid", "cancelled": "Cancelled", "cancel_at_period_end": "Ends with the period" } },
+        "ro": { "label": "Tip", "values": { "invoice_paid": "Factură plătită", "cancelled": "Anulat", "cancel_at_period_end": "Se încheie la sfârșitul perioadei" } },
+        "de": { "label": "Art", "values": { "invoice_paid": "Rechnung bezahlt", "cancelled": "Storniert", "cancel_at_period_end": "Endet mit dem Zeitraum" } },
+        "fr": { "label": "Type", "values": { "invoice_paid": "Facture payée", "cancelled": "Annulé", "cancel_at_period_end": "Se termine avec la période" } },
+        "es": { "label": "Tipo", "values": { "invoice_paid": "Factura pagada", "cancelled": "Cancelado", "cancel_at_period_end": "Termina con el periodo" } },
+        "it": { "label": "Tipo", "values": { "invoice_paid": "Fattura pagata", "cancelled": "Annullato", "cancel_at_period_end": "Termina con il periodo" } },
+        "hu": { "label": "Fajta", "values": { "invoice_paid": "Számla kifizetve", "cancelled": "Törölve", "cancel_at_period_end": "Az időszakkal véget ér" } },
+        "nl": { "label": "Soort", "values": { "invoice_paid": "Factuur betaald", "cancelled": "Geannuleerd", "cancel_at_period_end": "Eindigt met de periode" } },
+        "pl": { "label": "Rodzaj", "values": { "invoice_paid": "Faktura opłacona", "cancelled": "Anulowany", "cancel_at_period_end": "Kończy się z okresem" } }
       }
     },
     {
       "name": "author",
-      "type": "text"
+      "type": "text",
+      "label": "Author",
+      "translations": {
+        "ro": { "label": "Autor" },
+        "de": { "label": "Autor" },
+        "fr": { "label": "Auteur" },
+        "es": { "label": "Autor" },
+        "it": { "label": "Autore" },
+        "hu": { "label": "Szerző" },
+        "nl": { "label": "Auteur" },
+        "pl": { "label": "Autor" }
+      }
     }
   ],
   "relations": [

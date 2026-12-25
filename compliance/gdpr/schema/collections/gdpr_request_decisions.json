@@ -1,48 +1,87 @@
 {
   "name": "gdpr_request_decisions",
+  "displayName": "Request history",
+  "translations": {
+    "ro": { "displayName": "Istoricul cererilor" },
+    "de": { "displayName": "Verlauf der Anfragen" },
+    "fr": { "displayName": "Historique des demandes" },
+    "es": { "displayName": "Historial de solicitudes" },
+    "it": { "displayName": "Cronologia delle richieste" },
+    "hu": { "displayName": "Kérelmek előzményei" },
+    "nl": { "displayName": "Geschiedenis van verzoeken" },
+    "pl": { "displayName": "Historia wniosków" }
+  },
   "writtenBy": "actions",
   "defaultGrants": false,
   "fields": [
     {
       "name": "request_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "gdpr_subject_requests"
-      },
+      "label": "Request",
+      "options": { "related_collection": "gdpr_subject_requests" },
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Cerere" },
+        "de": { "label": "Anfrage" },
+        "fr": { "label": "Demande" },
+        "es": { "label": "Solicitud" },
+        "it": { "label": "Richiesta" },
+        "hu": { "label": "Kérelem" },
+        "nl": { "label": "Verzoek" },
+        "pl": { "label": "Wniosek" }
+      }
     },
     {
       "name": "from_status",
       "type": "enum",
-      "options": {
-        "values": [
-          "pending",
-          "in_progress",
-          "completed",
-          "rejected",
-          "withdrawn"
-        ]
-      },
-      "required": true
+      "label": "Previous status",
+      "options": { "values": ["pending", "in_progress", "completed", "rejected", "withdrawn"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "pending": "Pending", "in_progress": "In progress", "completed": "Completed", "rejected": "Rejected", "withdrawn": "Withdrawn" } },
+        "ro": { "label": "Starea anterioară", "values": { "pending": "În așteptare", "in_progress": "În lucru", "completed": "Finalizat", "rejected": "Respins", "withdrawn": "Retrasă" } },
+        "de": { "label": "Vorheriger Status", "values": { "pending": "Ausstehend", "in_progress": "In Arbeit", "completed": "Abgeschlossen", "rejected": "Abgelehnt", "withdrawn": "Zurückgezogen" } },
+        "fr": { "label": "Ancien statut", "values": { "pending": "En attente", "in_progress": "En cours", "completed": "Terminé", "rejected": "Refusé", "withdrawn": "Retiré" } },
+        "es": { "label": "Estado anterior", "values": { "pending": "Pendiente", "in_progress": "En curso", "completed": "Completado", "rejected": "Rechazado", "withdrawn": "Retirada" } },
+        "it": { "label": "Stato precedente", "values": { "pending": "In attesa", "in_progress": "In corso", "completed": "Completato", "rejected": "Respinto", "withdrawn": "Ritirata" } },
+        "hu": { "label": "Korábbi állapot", "values": { "pending": "Függőben", "in_progress": "Folyamatban", "completed": "Befejezett", "rejected": "Elutasítva", "withdrawn": "Visszavonva" } },
+        "nl": { "label": "Vorige status", "values": { "pending": "In afwachting", "in_progress": "Bezig", "completed": "Voltooid", "rejected": "Afgewezen", "withdrawn": "Ingetrokken" } },
+        "pl": { "label": "Poprzedni status", "values": { "pending": "Oczekujący", "in_progress": "W toku", "completed": "Zakończony", "rejected": "Odrzucony", "withdrawn": "Wycofany" } }
+      }
     },
     {
       "name": "to_status",
       "type": "enum",
-      "options": {
-        "values": [
-          "pending",
-          "in_progress",
-          "completed",
-          "rejected",
-          "withdrawn"
-        ]
-      },
-      "required": true
+      "label": "New status",
+      "options": { "values": ["pending", "in_progress", "completed", "rejected", "withdrawn"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "pending": "Pending", "in_progress": "In progress", "completed": "Completed", "rejected": "Rejected", "withdrawn": "Withdrawn" } },
+        "ro": { "label": "Starea nouă", "values": { "pending": "În așteptare", "in_progress": "În lucru", "completed": "Finalizat", "rejected": "Respins", "withdrawn": "Retrasă" } },
+        "de": { "label": "Neuer Status", "values": { "pending": "Ausstehend", "in_progress": "In Arbeit", "completed": "Abgeschlossen", "rejected": "Abgelehnt", "withdrawn": "Zurückgezogen" } },
+        "fr": { "label": "Nouveau statut", "values": { "pending": "En attente", "in_progress": "En cours", "completed": "Terminé", "rejected": "Refusé", "withdrawn": "Retiré" } },
+        "es": { "label": "Estado nuevo", "values": { "pending": "Pendiente", "in_progress": "En curso", "completed": "Completado", "rejected": "Rechazado", "withdrawn": "Retirada" } },
+        "it": { "label": "Nuovo stato", "values": { "pending": "In attesa", "in_progress": "In corso", "completed": "Completato", "rejected": "Respinto", "withdrawn": "Ritirata" } },
+        "hu": { "label": "Új állapot", "values": { "pending": "Függőben", "in_progress": "Folyamatban", "completed": "Befejezett", "rejected": "Elutasítva", "withdrawn": "Visszavonva" } },
+        "nl": { "label": "Nieuwe status", "values": { "pending": "In afwachting", "in_progress": "Bezig", "completed": "Voltooid", "rejected": "Afgewezen", "withdrawn": "Ingetrokken" } },
+        "pl": { "label": "Nowy status", "values": { "pending": "Oczekujący", "in_progress": "W toku", "completed": "Zakończony", "rejected": "Odrzucony", "withdrawn": "Wycofany" } }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

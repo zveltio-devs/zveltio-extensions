@@ -1,52 +1,131 @@
 {
   "name": "gdpr_consent_records",
+  "displayName": "Consents",
+  "translations": {
+    "ro": { "displayName": "Consimțăminte" },
+    "de": { "displayName": "Einwilligungen" },
+    "fr": { "displayName": "Consentements" },
+    "es": { "displayName": "Consentimientos" },
+    "it": { "displayName": "Consensi" },
+    "hu": { "displayName": "Hozzájárulások" },
+    "nl": { "displayName": "Toestemmingen" },
+    "pl": { "displayName": "Zgody" }
+  },
   "writtenBy": "actions",
-  "rowRules": [
-    {
-      "role": "tenant_member",
-      "field": "created_by",
-      "op": "eq",
-      "value": "user_id"
-    }
-  ],
+  "rowRules": [{ "role": "tenant_member", "field": "created_by", "op": "eq", "value": "user_id" }],
   "fields": [
     {
       "name": "purpose",
       "type": "text",
+      "label": "Purpose",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Scop" },
+        "de": { "label": "Zweck" },
+        "fr": { "label": "Objet" },
+        "es": { "label": "Propósito" },
+        "it": { "label": "Scopo" },
+        "hu": { "label": "Cél" },
+        "nl": { "label": "Doel" },
+        "pl": { "label": "Cel" }
+      }
     },
     {
       "name": "subject",
       "type": "text",
-      "description": "The person it is about, when it was recorded for them; empty when they did it themselves (created_by)."
+      "label": "Person concerned",
+      "description": "The person it is about, when it was recorded for them; empty when they did it themselves (created_by).",
+      "translations": {
+        "ro": { "label": "Persoana vizată" },
+        "de": { "label": "Betroffene Person" },
+        "fr": { "label": "Personne concernée" },
+        "es": { "label": "Persona interesada" },
+        "it": { "label": "Persona interessata" },
+        "hu": { "label": "Érintett" },
+        "nl": { "label": "Betrokkene" },
+        "pl": { "label": "Osoba, której dane dotyczą" }
+      }
     },
     {
       "name": "processing_activity_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "gdpr_processing_activities"
-      },
-      "indexed": true
+      "label": "Activity",
+      "options": { "related_collection": "gdpr_processing_activities" },
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Activitate" },
+        "de": { "label": "Aktivität" },
+        "fr": { "label": "Activité" },
+        "es": { "label": "Actividad" },
+        "it": { "label": "Attività" },
+        "hu": { "label": "Tevékenység" },
+        "nl": { "label": "Activiteit" },
+        "pl": { "label": "Aktywność" }
+      }
     },
     {
       "name": "granted",
       "type": "boolean",
-      "required": true
+      "label": "Given",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Acordat" },
+        "de": { "label": "Erteilt" },
+        "fr": { "label": "Donné" },
+        "es": { "label": "Otorgado" },
+        "it": { "label": "Concesso" },
+        "hu": { "label": "Megadva" },
+        "nl": { "label": "Gegeven" },
+        "pl": { "label": "Udzielona" }
+      }
     },
     {
       "name": "source",
       "type": "text",
+      "label": "Source",
       "required": true,
-      "defaultValue": "web"
+      "defaultValue": "web",
+      "translations": {
+        "ro": { "label": "Sursă" },
+        "de": { "label": "Quelle" },
+        "fr": { "label": "Source" },
+        "es": { "label": "Origen" },
+        "it": { "label": "Origine" },
+        "hu": { "label": "Forrás" },
+        "nl": { "label": "Bron" },
+        "pl": { "label": "Źródło" }
+      }
     },
     {
       "name": "expires_at",
-      "type": "date"
+      "type": "date",
+      "label": "Valid until",
+      "translations": {
+        "ro": { "label": "Valabil până la" },
+        "de": { "label": "Gültig bis" },
+        "fr": { "label": "Valable jusqu'au" },
+        "es": { "label": "Válido hasta" },
+        "it": { "label": "Valido fino al" },
+        "hu": { "label": "Érvényes eddig" },
+        "nl": { "label": "Geldig tot" },
+        "pl": { "label": "Ważne do" }
+      }
     },
     {
       "name": "withdrawn_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Withdrawn",
+      "translations": {
+        "ro": { "label": "Retras" },
+        "de": { "label": "Zurückgezogen" },
+        "fr": { "label": "Retiré" },
+        "es": { "label": "Retirado" },
+        "it": { "label": "Ritirato" },
+        "hu": { "label": "Visszavonva" },
+        "nl": { "label": "Ingetrokken" },
+        "pl": { "label": "Wycofano" }
+      }
     }
   ],
   "relations": [

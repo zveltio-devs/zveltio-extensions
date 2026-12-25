@@ -3,7 +3,7 @@
   "displayName": "Document Templates",
   "category": "content",
   "description": "HTML templates with {{variable}} interpolation, rendered to PDF as the caller",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-document-templates",
@@ -45,7 +45,7 @@
   "integrity": {
     "engineSha256": "872558eb77e71e292a197a68823d5b4a97e407300b0ae1abf3285f768bc38b47",
     "sourceSha256": "c5db4dcdd641499c72b911af3d28b3f2d14f1d2fd7c4f274e2c7bea784890595",
-    "schemaSha256": "17e66e04a795ff00e5957d096deb4d42181a926a20b343f5bffa16135b8db510"
+    "schemaSha256": "b5c3c68cf129469579eee488964e0d1ee0d46085e7b4f278e071a1be677d8399"
   },
   "actions": [
     {

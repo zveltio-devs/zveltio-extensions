@@ -1,38 +1,111 @@
 {
   "name": "mail_identities",
+  "displayName": "Sender identities",
+  "translations": {
+    "ro": { "displayName": "Identități de expeditor" },
+    "de": { "displayName": "Absenderidentitäten" },
+    "fr": { "displayName": "Identités d'expéditeur" },
+    "es": { "displayName": "Identidades de remitente" },
+    "it": { "displayName": "Identità mittente" },
+    "hu": { "displayName": "Feladói azonosságok" },
+    "nl": { "displayName": "Afzenderidentiteiten" },
+    "pl": { "displayName": "Tożsamości nadawcy" }
+  },
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "mail_accounts"
+      "options": { "related_collection": "mail_accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "email_address",
       "type": "email",
-      "required": true
+      "label": "Email",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "display_name",
-      "type": "text"
+      "type": "text",
+      "label": "Display name",
+      "translations": {
+        "ro": { "label": "Nume afișat" },
+        "de": { "label": "Anzeigename" },
+        "fr": { "label": "Nom affiché" },
+        "es": { "label": "Nombre visible" },
+        "it": { "label": "Nome visualizzato" },
+        "hu": { "label": "Megjelenített név" },
+        "nl": { "label": "Weergavenaam" },
+        "pl": { "label": "Nazwa wyświetlana" }
+      }
     },
     {
       "name": "reply_to",
-      "type": "email"
+      "type": "email",
+      "label": "Reply address",
+      "translations": {
+        "ro": { "label": "Adresă de răspuns" },
+        "de": { "label": "Antwortadresse" },
+        "fr": { "label": "Adresse de réponse" },
+        "es": { "label": "Dirección de respuesta" },
+        "it": { "label": "Indirizzo di risposta" },
+        "hu": { "label": "Válaszcím" },
+        "nl": { "label": "Antwoordadres" },
+        "pl": { "label": "Adres odpowiedzi" }
+      }
     },
     {
       "name": "is_default",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Default",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Implicit" },
+        "de": { "label": "Standard" },
+        "fr": { "label": "Par défaut" },
+        "es": { "label": "Predeterminado" },
+        "it": { "label": "Predefinito" },
+        "hu": { "label": "Alapértelmezett" },
+        "nl": { "label": "Standaard" },
+        "pl": { "label": "Domyślny" }
+      }
     },
     {
       "name": "signature_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "mail_signatures"
+      "label": "Signature",
+      "options": { "related_collection": "mail_signatures" },
+      "translations": {
+        "ro": { "label": "Semnătură" },
+        "de": { "label": "Signatur" },
+        "fr": { "label": "Signature" },
+        "es": { "label": "Firma" },
+        "it": { "label": "Firma" },
+        "hu": { "label": "Aláírás" },
+        "nl": { "label": "Handtekening" },
+        "pl": { "label": "Podpis" }
       }
     }
   ],

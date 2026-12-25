@@ -1,62 +1,214 @@
 {
   "name": "contacts",
+  "displayName": "Contacts",
+  "translations": {
+    "ro": { "displayName": "Contacte" },
+    "de": { "displayName": "Kontakte" },
+    "fr": { "displayName": "Contacts" },
+    "es": { "displayName": "Contactos" },
+    "it": { "displayName": "Contatti" },
+    "hu": { "displayName": "Kapcsolattartók" },
+    "nl": { "displayName": "Contacten" },
+    "pl": { "displayName": "Kontakty" }
+  },
   "fields": [
     {
       "name": "first_name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "last_name",
-      "type": "text"
+      "type": "text",
+      "label": "Last name",
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Nachname" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Apellido" },
+        "it": { "label": "Cognome" },
+        "hu": { "label": "Vezetéknév" },
+        "nl": { "label": "Achternaam" },
+        "pl": { "label": "Nazwisko" }
+      }
     },
     {
       "name": "email",
       "type": "email",
-      "indexed": true
+      "label": "Email",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "phone",
-      "type": "phone"
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
     },
     {
       "name": "company",
-      "type": "text"
+      "type": "text",
+      "label": "Company",
+      "translations": {
+        "ro": { "label": "Companie" },
+        "de": { "label": "Unternehmen" },
+        "fr": { "label": "Entreprise" },
+        "es": { "label": "Empresa" },
+        "it": { "label": "Azienda" },
+        "hu": { "label": "Cég" },
+        "nl": { "label": "Bedrijf" },
+        "pl": { "label": "Firma" }
+      }
     },
     {
       "name": "organization_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "organizations"
+      "label": "Organization",
+      "options": { "related_collection": "organizations" },
+      "translations": {
+        "ro": { "label": "Organizație" },
+        "de": { "label": "Organisation" },
+        "fr": { "label": "Organisation" },
+        "es": { "label": "Organización" },
+        "it": { "label": "Organizzazione" },
+        "hu": { "label": "Szervezet" },
+        "nl": { "label": "Organisatie" },
+        "pl": { "label": "Organizacja" }
       }
     },
     {
       "name": "organization_role",
-      "type": "text"
+      "type": "text",
+      "label": "Role in the company",
+      "translations": {
+        "ro": { "label": "Rol în firmă" },
+        "de": { "label": "Rolle in der Firma" },
+        "fr": { "label": "Rôle dans l'entreprise" },
+        "es": { "label": "Función en la empresa" },
+        "it": { "label": "Ruolo in azienda" },
+        "hu": { "label": "Szerep a cégben" },
+        "nl": { "label": "Rol in bedrijf" },
+        "pl": { "label": "Rola w firmie" }
+      }
     },
     {
       "name": "job_title",
-      "type": "text"
+      "type": "text",
+      "label": "Job title",
+      "translations": {
+        "ro": { "label": "Funcție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Fonction" },
+        "es": { "label": "Cargo" },
+        "it": { "label": "Mansione" },
+        "hu": { "label": "Beosztás" },
+        "nl": { "label": "Functie" },
+        "pl": { "label": "Stanowisko" }
+      }
     },
     {
       "name": "avatar_url",
-      "type": "url"
+      "type": "url",
+      "label": "Picture",
+      "translations": {
+        "ro": { "label": "Fotografie" },
+        "de": { "label": "Bild" },
+        "fr": { "label": "Photo" },
+        "es": { "label": "Foto" },
+        "it": { "label": "Foto" },
+        "hu": { "label": "Kép" },
+        "nl": { "label": "Foto" },
+        "pl": { "label": "Zdjęcie" }
+      }
     },
     {
       "name": "source",
-      "type": "text"
+      "type": "text",
+      "label": "Source",
+      "translations": {
+        "ro": { "label": "Sursă" },
+        "de": { "label": "Quelle" },
+        "fr": { "label": "Source" },
+        "es": { "label": "Origen" },
+        "it": { "label": "Origine" },
+        "hu": { "label": "Forrás" },
+        "nl": { "label": "Bron" },
+        "pl": { "label": "Źródło" }
+      }
     },
     {
       "name": "tags",
-      "type": "tags"
+      "type": "tags",
+      "label": "Tags",
+      "translations": {
+        "ro": { "label": "Etichete" },
+        "de": { "label": "Schlagwörter" },
+        "fr": { "label": "Étiquettes" },
+        "es": { "label": "Etiquetas" },
+        "it": { "label": "Etichette" },
+        "hu": { "label": "Címkék" },
+        "nl": { "label": "Labels" },
+        "pl": { "label": "Tagi" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "metadata",
-      "type": "json"
+      "type": "json",
+      "label": "Extra data",
+      "translations": {
+        "ro": { "label": "Date suplimentare" },
+        "de": { "label": "Zusatzdaten" },
+        "fr": { "label": "Données supplémentaires" },
+        "es": { "label": "Datos adicionales" },
+        "it": { "label": "Dati aggiuntivi" },
+        "hu": { "label": "További adatok" },
+        "nl": { "label": "Extra gegevens" },
+        "pl": { "label": "Dane dodatkowe" }
+      }
     }
   ],
   "relations": [

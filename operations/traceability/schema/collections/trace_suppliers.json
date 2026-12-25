@@ -1,36 +1,124 @@
 {
   "name": "trace_suppliers",
+  "displayName": "Suppliers of lots",
+  "translations": {
+    "ro": { "displayName": "Furnizori de loturi" },
+    "de": { "displayName": "Chargenlieferanten" },
+    "fr": { "displayName": "Fournisseurs de lots" },
+    "es": { "displayName": "Proveedores de lotes" },
+    "it": { "displayName": "Fornitori di lotti" },
+    "hu": { "displayName": "Tételek szállítói" },
+    "nl": { "displayName": "Leveranciers van partijen" },
+    "pl": { "displayName": "Dostawcy partii" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "cui",
       "type": "text",
-      "indexed": true
+      "label": "Tax ID",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "Steuernummer" },
+        "fr": { "label": "Identifiant fiscal" },
+        "es": { "label": "NIF" },
+        "it": { "label": "Partita IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
     },
     {
       "name": "contact_person",
-      "type": "text"
+      "type": "text",
+      "label": "Contact person",
+      "translations": {
+        "ro": { "label": "Persoană de contact" },
+        "de": { "label": "Ansprechpartner" },
+        "fr": { "label": "Personne à contacter" },
+        "es": { "label": "Persona de contacto" },
+        "it": { "label": "Referente" },
+        "hu": { "label": "Kapcsolattartó" },
+        "nl": { "label": "Contactpersoon" },
+        "pl": { "label": "Osoba kontaktowa" }
+      }
     },
     {
       "name": "phone",
-      "type": "phone"
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
     },
     {
       "name": "email",
-      "type": "email"
+      "type": "email",
+      "label": "Email",
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "address",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Address",
+      "translations": {
+        "ro": { "label": "Adresă" },
+        "de": { "label": "Adresse" },
+        "fr": { "label": "Adresse" },
+        "es": { "label": "Dirección" },
+        "it": { "label": "Indirizzo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Adres" },
+        "pl": { "label": "Adres" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
-      "defaultValue": true
+      "label": "Active",
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ]
 }

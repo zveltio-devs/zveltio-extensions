@@ -1,40 +1,128 @@
 {
   "name": "ec_abandoned_carts",
+  "displayName": "Abandoned carts",
+  "translations": {
+    "ro": { "displayName": "Coșuri abandonate" },
+    "de": { "displayName": "Abgebrochene Warenkörbe" },
+    "fr": { "displayName": "Paniers abandonnés" },
+    "es": { "displayName": "Carritos abandonados" },
+    "it": { "displayName": "Carrelli abbandonati" },
+    "hu": { "displayName": "Elhagyott kosarak" },
+    "nl": { "displayName": "Verlaten winkelwagens" },
+    "pl": { "displayName": "Porzucone koszyki" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "session_id",
       "type": "text",
+      "label": "Session",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Sesiune" },
+        "de": { "label": "Sitzung" },
+        "fr": { "label": "Session" },
+        "es": { "label": "Sesión" },
+        "it": { "label": "Sessione" },
+        "hu": { "label": "Munkamenet" },
+        "nl": { "label": "Sessie" },
+        "pl": { "label": "Sesja" }
+      }
     },
     {
       "name": "customer_email",
-      "type": "email"
+      "type": "email",
+      "label": "Customer's email",
+      "translations": {
+        "ro": { "label": "E-mail client" },
+        "de": { "label": "E-Mail des Kunden" },
+        "fr": { "label": "E-mail du client" },
+        "es": { "label": "Correo del cliente" },
+        "it": { "label": "E-mail del cliente" },
+        "hu": { "label": "Vásárló e-mail-címe" },
+        "nl": { "label": "E-mail klant" },
+        "pl": { "label": "E-mail klienta" }
+      }
     },
     {
       "name": "customer_name",
-      "type": "text"
+      "type": "text",
+      "label": "Customer",
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "items",
       "type": "json",
-      "required": true
+      "label": "Items",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Articole" },
+        "de": { "label": "Artikel" },
+        "fr": { "label": "Articles" },
+        "es": { "label": "Artículos" },
+        "it": { "label": "Articoli" },
+        "hu": { "label": "Tételek" },
+        "nl": { "label": "Artikelen" },
+        "pl": { "label": "Pozycje" }
+      }
     },
     {
       "name": "subtotal",
       "type": "decimal",
+      "label": "Subtotal",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Subtotal" },
+        "de": { "label": "Zwischensumme" },
+        "fr": { "label": "Sous-total" },
+        "es": { "label": "Subtotal" },
+        "it": { "label": "Subtotale" },
+        "hu": { "label": "Részösszeg" },
+        "nl": { "label": "Subtotaal" },
+        "pl": { "label": "Suma częściowa" }
+      }
     },
     {
       "name": "recovery_token",
       "type": "text",
-      "required": true
+      "label": "Recovery token",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Token de recuperare" },
+        "de": { "label": "Wiederherstellungstoken" },
+        "fr": { "label": "Jeton de récupération" },
+        "es": { "label": "Token de recuperación" },
+        "it": { "label": "Token di recupero" },
+        "hu": { "label": "Helyreállítási token" },
+        "nl": { "label": "Hersteltoken" },
+        "pl": { "label": "Token odzyskiwania" }
+      }
     },
     {
       "name": "recovered_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Recovered on",
+      "translations": {
+        "ro": { "label": "Recuperat la" },
+        "de": { "label": "Zurückgewonnen am" },
+        "fr": { "label": "Récupéré le" },
+        "es": { "label": "Recuperado el" },
+        "it": { "label": "Recuperato il" },
+        "hu": { "label": "Visszaszerezve" },
+        "nl": { "label": "Hersteld op" },
+        "pl": { "label": "Odzyskano" }
+      }
     }
   ]
 }

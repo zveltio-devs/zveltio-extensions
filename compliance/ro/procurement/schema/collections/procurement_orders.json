@@ -1,39 +1,403 @@
 {
   "name": "procurement_orders",
+  "displayName": "Purchase requests",
+  "translations": {
+    "ro": { "displayName": "Referate și comenzi de achiziție" },
+    "de": { "displayName": "Beschaffungsaufträge" },
+    "fr": { "displayName": "Commandes d'achat" },
+    "es": { "displayName": "Órdenes de adquisición" },
+    "it": { "displayName": "Ordini di approvvigionamento" },
+    "hu": { "displayName": "Beszerzési megrendelések" },
+    "nl": { "displayName": "Aanschaforders" },
+    "pl": { "displayName": "Zlecenia zakupu" }
+  },
   "writtenBy": "actions",
   "fields": [
-    { "name": "number", "type": "text", "required": true, "unique": true },
-    { "name": "date", "type": "date", "required": true, "indexed": true },
-    { "name": "supplier_id", "type": "m2o", "indexed": true, "options": { "related_collection": "procurement_suppliers" } },
-    { "name": "supplier_name", "type": "text", "required": true },
-    { "name": "supplier_cui", "type": "text", "required": true },
-    { "name": "contract_id", "type": "m2o", "options": { "related_collection": "procurement_contracts" } },
-    { "name": "budget_line_id", "type": "m2o", "indexed": true, "options": { "related_collection": "procurement_budget_lines" } },
-    { "name": "description", "type": "textarea", "required": true },
-    { "name": "category", "type": "text" },
-    { "name": "items", "type": "json", "required": true },
-    { "name": "subtotal", "type": "decimal", "required": true, "defaultValue": 0 },
-    { "name": "vat_total", "type": "decimal", "required": true, "defaultValue": 0 },
-    { "name": "total", "type": "decimal", "required": true, "defaultValue": 0 },
-    { "name": "currency", "type": "text", "required": true, "defaultValue": "RON" },
-    { "name": "priority", "type": "enum", "required": true, "defaultValue": "normal", "options": { "values": ["low", "normal", "high", "urgent"] } },
-    { "name": "status", "type": "enum", "required": true, "defaultValue": "draft", "indexed": true, "options": { "values": ["draft", "approved", "received", "cancelled"] } },
-    { "name": "approved_at", "type": "datetime" },
-    { "name": "received_at", "type": "datetime" },
-    { "name": "cancelled_at", "type": "datetime" },
-    { "name": "cancellation_reason", "type": "textarea" },
-    { "name": "notes", "type": "textarea" }
+    {
+      "name": "number",
+      "type": "text",
+      "label": "Number",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
+    },
+    {
+      "name": "date",
+      "type": "date",
+      "label": "Date",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
+    },
+    {
+      "name": "supplier_id",
+      "type": "m2o",
+      "label": "Supplier",
+      "indexed": true,
+      "options": { "related_collection": "procurement_suppliers" },
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
+      }
+    },
+    {
+      "name": "supplier_name",
+      "type": "text",
+      "label": "Supplier",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Beszállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
+      }
+    },
+    {
+      "name": "supplier_cui",
+      "type": "text",
+      "label": "Tax ID",
+      "required": true,
+      "translations": {
+        "ro": { "label": "CUI / CIF" },
+        "de": { "label": "Steuernummer" },
+        "fr": { "label": "N° de TVA" },
+        "es": { "label": "NIF / CIF" },
+        "it": { "label": "Partita IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
+    },
+    {
+      "name": "contract_id",
+      "type": "m2o",
+      "label": "Contract",
+      "options": { "related_collection": "procurement_contracts" },
+      "translations": {
+        "ro": { "label": "Contract" },
+        "de": { "label": "Vertrag" },
+        "fr": { "label": "Contrat" },
+        "es": { "label": "Contrato" },
+        "it": { "label": "Contratto" },
+        "hu": { "label": "Szerződés" },
+        "nl": { "label": "Contract" },
+        "pl": { "label": "Umowa" }
+      }
+    },
+    {
+      "name": "budget_line_id",
+      "type": "m2o",
+      "label": "Budget line",
+      "indexed": true,
+      "options": { "related_collection": "procurement_budget_lines" },
+      "translations": {
+        "ro": { "label": "Linie bugetară" },
+        "de": { "label": "Budgetposten" },
+        "fr": { "label": "Ligne budgétaire" },
+        "es": { "label": "Partida presupuestaria" },
+        "it": { "label": "Riga di budget" },
+        "hu": { "label": "Költségkeret" },
+        "nl": { "label": "Budgetregel" },
+        "pl": { "label": "Pozycja budżetu" }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
+    },
+    {
+      "name": "category",
+      "type": "text",
+      "label": "Category",
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
+    },
+    {
+      "name": "items",
+      "type": "json",
+      "label": "Items",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Articole" },
+        "de": { "label": "Artikel" },
+        "fr": { "label": "Articles" },
+        "es": { "label": "Artículos" },
+        "it": { "label": "Articoli" },
+        "hu": { "label": "Tételek" },
+        "nl": { "label": "Artikelen" },
+        "pl": { "label": "Pozycje" }
+      }
+    },
+    {
+      "name": "subtotal",
+      "type": "decimal",
+      "label": "Subtotal",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Subtotal" },
+        "de": { "label": "Zwischensumme" },
+        "fr": { "label": "Sous-total" },
+        "es": { "label": "Subtotal" },
+        "it": { "label": "Subtotale" },
+        "hu": { "label": "Részösszeg" },
+        "nl": { "label": "Subtotaal" },
+        "pl": { "label": "Suma częściowa" }
+      }
+    },
+    {
+      "name": "vat_total",
+      "type": "decimal",
+      "label": "Total VAT",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total TVA" },
+        "de": { "label": "MwSt. gesamt" },
+        "fr": { "label": "TVA totale" },
+        "es": { "label": "IVA total" },
+        "it": { "label": "IVA totale" },
+        "hu": { "label": "Áfa összesen" },
+        "nl": { "label": "Totaal btw" },
+        "pl": { "label": "VAT razem" }
+      }
+    },
+    {
+      "name": "total",
+      "type": "decimal",
+      "label": "Total",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "priority",
+      "type": "enum",
+      "label": "Priority",
+      "required": true,
+      "defaultValue": "normal",
+      "options": { "values": ["low", "normal", "high", "urgent"] },
+      "translations": {
+        "en": { "values": { "low": "Low", "normal": "Normal", "high": "High", "urgent": "Urgent" } },
+        "ro": { "label": "Prioritate", "values": { "low": "Scăzută", "normal": "Normală", "high": "Ridicată", "urgent": "Urgentă" } },
+        "de": { "label": "Priorität", "values": { "low": "Niedrig", "normal": "Normal", "high": "Hoch", "urgent": "Dringend" } },
+        "fr": { "label": "Priorité", "values": { "low": "Basse", "normal": "Normale", "high": "Haute", "urgent": "Urgente" } },
+        "es": { "label": "Prioridad", "values": { "low": "Baja", "normal": "Normal", "high": "Alta", "urgent": "Urgente" } },
+        "it": { "label": "Priorità", "values": { "low": "Bassa", "normal": "Normale", "high": "Alta", "urgent": "Urgente" } },
+        "hu": { "label": "Prioritás", "values": { "low": "Alacsony", "normal": "Normál", "high": "Magas", "urgent": "Sürgős" } },
+        "nl": { "label": "Prioriteit", "values": { "low": "Laag", "normal": "Normaal", "high": "Hoog", "urgent": "Dringend" } },
+        "pl": { "label": "Priorytet", "values": { "low": "Niski", "normal": "Normalny", "high": "Wysoki", "urgent": "Pilny" } }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "draft",
+      "indexed": true,
+      "options": { "values": ["draft", "approved", "received", "cancelled"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "approved": "Approved", "received": "Received", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "approved": "Aprobat", "received": "Recepționată", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "approved": "Genehmigt", "received": "Erhalten", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "approved": "Approuvé", "received": "Reçu", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "approved": "Aprobado", "received": "Recibido", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "approved": "Approvato", "received": "Ricevuto", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "approved": "Jóváhagyva", "received": "Beérkezett", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "approved": "Goedgekeurd", "received": "Ontvangen", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "approved": "Zatwierdzony", "received": "Otrzymane", "cancelled": "Anulowany" } }
+      }
+    },
+    {
+      "name": "approved_at",
+      "type": "datetime",
+      "label": "Approved on",
+      "translations": {
+        "ro": { "label": "Aprobat la" },
+        "de": { "label": "Genehmigt am" },
+        "fr": { "label": "Approuvé le" },
+        "es": { "label": "Aprobado el" },
+        "it": { "label": "Approvato il" },
+        "hu": { "label": "Jóváhagyva ekkor" },
+        "nl": { "label": "Goedgekeurd op" },
+        "pl": { "label": "Zatwierdzono dnia" }
+      }
+    },
+    {
+      "name": "received_at",
+      "type": "datetime",
+      "label": "Date",
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
+    },
+    {
+      "name": "cancelled_at",
+      "type": "datetime",
+      "label": "Cancelled on",
+      "translations": {
+        "ro": { "label": "Anulat la" },
+        "de": { "label": "Storniert am" },
+        "fr": { "label": "Annulé le" },
+        "es": { "label": "Cancelado el" },
+        "it": { "label": "Annullato il" },
+        "hu": { "label": "Törölve ekkor" },
+        "nl": { "label": "Geannuleerd op" },
+        "pl": { "label": "Anulowano" }
+      }
+    },
+    {
+      "name": "cancellation_reason",
+      "type": "textarea",
+      "label": "Reason for cancelling",
+      "translations": {
+        "ro": { "label": "Motivul anulării" },
+        "de": { "label": "Stornogrund" },
+        "fr": { "label": "Motif d'annulation" },
+        "es": { "label": "Motivo de cancelación" },
+        "it": { "label": "Motivo dell'annullamento" },
+        "hu": { "label": "Törlés oka" },
+        "nl": { "label": "Reden van annulering" },
+        "pl": { "label": "Powód anulowania" }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
+    }
   ],
   "relations": [
-    { "name": "procurement_orders_supplier_id", "type": "m2o", "field": "supplier_id", "target": "procurement_suppliers", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {} },
-    { "name": "procurement_orders_contract_id", "type": "m2o", "field": "contract_id", "target": "procurement_contracts", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {} },
-    { "name": "procurement_orders_budget_line_id", "type": "m2o", "field": "budget_line_id", "target": "procurement_budget_lines", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {} }
+    {
+      "name": "procurement_orders_supplier_id",
+      "type": "m2o",
+      "field": "supplier_id",
+      "target": "procurement_suppliers",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "procurement_orders_contract_id",
+      "type": "m2o",
+      "field": "contract_id",
+      "target": "procurement_contracts",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "procurement_orders_budget_line_id",
+      "type": "m2o",
+      "field": "budget_line_id",
+      "target": "procurement_budget_lines",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
     {
       "field": "status",
       "rule": "transition",
-      "config": { "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'approved', 'cancelled'] : previous == 'approved' ? value in ['approved', 'received', 'cancelled'] : value == previous" },
+      "config": {
+        "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'approved', 'cancelled'] : previous == 'approved' ? value in ['approved', 'received', 'cancelled'] : value == previous"
+      },
       "message": "An order goes draft, approved, then received; a draft or approved order is cancelled; received and cancelled are final."
     }
   ]

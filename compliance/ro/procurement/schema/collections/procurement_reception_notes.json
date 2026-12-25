@@ -1,28 +1,231 @@
 {
   "name": "procurement_reception_notes",
+  "displayName": "Goods receipt notes",
+  "translations": {
+    "ro": { "displayName": "Procese de recepție" },
+    "de": { "displayName": "Wareneingangsprotokolle" },
+    "fr": { "displayName": "Bons de réception" },
+    "es": { "displayName": "Notas de recepción" },
+    "it": { "displayName": "Verbali di ricevimento" },
+    "hu": { "displayName": "Átvételi jegyzőkönyvek" },
+    "nl": { "displayName": "Ontvangstbewijzen" },
+    "pl": { "displayName": "Protokoły odbioru" }
+  },
   "writtenBy": "actions",
   "fields": [
-    { "name": "number", "type": "text", "required": true, "unique": true },
-    { "name": "order_id", "type": "m2o", "indexed": true, "options": { "related_collection": "procurement_orders" } },
-    { "name": "supplier_id", "type": "m2o", "options": { "related_collection": "procurement_suppliers" } },
-    { "name": "supplier_name", "type": "text", "required": true },
-    { "name": "date", "type": "date", "required": true, "indexed": true },
-    { "name": "items", "type": "json", "required": true },
-    { "name": "total_value", "type": "decimal", "required": true, "defaultValue": 0 },
-    { "name": "currency", "type": "text", "required": true, "defaultValue": "RON" },
-    { "name": "status", "type": "enum", "required": true, "defaultValue": "draft", "indexed": true, "options": { "values": ["draft", "confirmed"] } },
-    { "name": "discrepancies", "type": "textarea" },
-    { "name": "confirmed_at", "type": "datetime" }
+    {
+      "name": "number",
+      "type": "text",
+      "label": "Number",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
+    },
+    {
+      "name": "order_id",
+      "type": "m2o",
+      "label": "Order",
+      "indexed": true,
+      "options": { "related_collection": "procurement_orders" },
+      "translations": {
+        "ro": { "label": "Comandă" },
+        "de": { "label": "Bestellung" },
+        "fr": { "label": "Commande" },
+        "es": { "label": "Pedido" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Rendelés" },
+        "nl": { "label": "Bestelling" },
+        "pl": { "label": "Zamówienie" }
+      }
+    },
+    {
+      "name": "supplier_id",
+      "type": "m2o",
+      "label": "Supplier",
+      "options": { "related_collection": "procurement_suppliers" },
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
+      }
+    },
+    {
+      "name": "supplier_name",
+      "type": "text",
+      "label": "Supplier",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Beszállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
+      }
+    },
+    {
+      "name": "date",
+      "type": "date",
+      "label": "Date",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
+    },
+    {
+      "name": "items",
+      "type": "json",
+      "label": "Items",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Articole" },
+        "de": { "label": "Artikel" },
+        "fr": { "label": "Articles" },
+        "es": { "label": "Artículos" },
+        "it": { "label": "Articoli" },
+        "hu": { "label": "Tételek" },
+        "nl": { "label": "Artikelen" },
+        "pl": { "label": "Pozycje" }
+      }
+    },
+    {
+      "name": "total_value",
+      "type": "decimal",
+      "label": "Total",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "draft",
+      "indexed": true,
+      "options": { "values": ["draft", "confirmed"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "confirmed": "Confirmed" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "confirmed": "Confirmat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "confirmed": "Bestätigt" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "confirmed": "Confirmé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "confirmed": "Confirmado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "confirmed": "Confermato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "confirmed": "Megerősítve" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "confirmed": "Bevestigd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "confirmed": "Potwierdzony" } }
+      }
+    },
+    {
+      "name": "discrepancies",
+      "type": "textarea",
+      "label": "Discrepancies",
+      "translations": {
+        "ro": { "label": "Neconformități" },
+        "de": { "label": "Abweichungen" },
+        "fr": { "label": "Écarts" },
+        "es": { "label": "Discrepancias" },
+        "it": { "label": "Discrepanze" },
+        "hu": { "label": "Eltérések" },
+        "nl": { "label": "Afwijkingen" },
+        "pl": { "label": "Rozbieżności" }
+      }
+    },
+    {
+      "name": "confirmed_at",
+      "type": "datetime",
+      "label": "Confirmed on",
+      "translations": {
+        "ro": { "label": "Confirmat la" },
+        "de": { "label": "Bestätigt am" },
+        "fr": { "label": "Confirmé le" },
+        "es": { "label": "Confirmado el" },
+        "it": { "label": "Confermato il" },
+        "hu": { "label": "Megerősítve ekkor" },
+        "nl": { "label": "Bevestigd op" },
+        "pl": { "label": "Potwierdzono" }
+      }
+    }
   ],
   "relations": [
-    { "name": "procurement_reception_notes_order_id", "type": "m2o", "field": "order_id", "target": "procurement_orders", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {} },
-    { "name": "procurement_reception_notes_supplier_id", "type": "m2o", "field": "supplier_id", "target": "procurement_suppliers", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {} }
+    {
+      "name": "procurement_reception_notes_order_id",
+      "type": "m2o",
+      "field": "order_id",
+      "target": "procurement_orders",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "procurement_reception_notes_supplier_id",
+      "type": "m2o",
+      "field": "supplier_id",
+      "target": "procurement_suppliers",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
     {
       "field": "status",
       "rule": "transition",
-      "config": { "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'confirmed'] : value == previous" },
+      "config": {
+        "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'confirmed'] : value == previous"
+      },
       "message": "A reception note is confirmed once; a confirmed note is final."
     }
   ]

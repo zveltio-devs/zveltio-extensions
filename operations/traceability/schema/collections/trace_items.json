@@ -1,86 +1,201 @@
 {
   "name": "trace_items",
+  "displayName": "Traced items",
+  "translations": {
+    "ro": { "displayName": "Articole urmărite" },
+    "de": { "displayName": "Verfolgte Artikel" },
+    "fr": { "displayName": "Articles tracés" },
+    "es": { "displayName": "Artículos trazados" },
+    "it": { "displayName": "Articoli tracciati" },
+    "hu": { "displayName": "Nyomon követett cikkek" },
+    "nl": { "displayName": "Gevolgde artikelen" },
+    "pl": { "displayName": "Śledzone artykuły" }
+  },
   "fields": [
     {
       "name": "code",
       "type": "text",
+      "label": "Code",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Code" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "raw",
-          "semi",
-          "finished"
-        ]
+      "options": { "values": ["raw", "semi", "finished"] },
+      "translations": {
+        "en": { "values": { "raw": "Raw material", "semi": "Semi-finished", "finished": "Finished product" } },
+        "ro": { "label": "Tip", "values": { "raw": "Materie primă", "semi": "Semifabricat", "finished": "Produs finit" } },
+        "de": { "label": "Typ", "values": { "raw": "Rohstoff", "semi": "Halbfertig", "finished": "Fertigprodukt" } },
+        "fr": { "label": "Type", "values": { "raw": "Matière première", "semi": "Semi-fini", "finished": "Produit fini" } },
+        "es": { "label": "Tipo", "values": { "raw": "Materia prima", "semi": "Semielaborado", "finished": "Producto terminado" } },
+        "it": { "label": "Tipo", "values": { "raw": "Materia prima", "semi": "Semilavorato", "finished": "Prodotto finito" } },
+        "hu": { "label": "Típus", "values": { "raw": "Alapanyag", "semi": "Félkész termék", "finished": "Késztermék" } },
+        "nl": { "label": "Type", "values": { "raw": "Grondstof", "semi": "Halffabricaat", "finished": "Eindproduct" } },
+        "pl": { "label": "Typ", "values": { "raw": "Surowiec", "semi": "Półprodukt", "finished": "Produkt gotowy" } }
       }
     },
     {
       "name": "category",
-      "type": "text"
+      "type": "text",
+      "label": "Category",
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
     },
     {
       "name": "default_unit",
       "type": "enum",
+      "label": "Usual unit",
       "required": true,
-      "options": {
-        "values": [
-          "kg",
-          "g",
-          "l",
-          "ml",
-          "buc",
-          "cutie",
-          "sac",
-          "palet"
-        ]
+      "options": { "values": ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"] },
+      "translations": {
+        "en": { "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Piece", "cutie": "Box", "sac": "Bag", "palet": "Pallet" } },
+        "ro": { "label": "Unitate uzuală", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Bucată", "cutie": "Cutie", "sac": "Sac", "palet": "Palet" } },
+        "de": { "label": "Übliche Einheit", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stück", "cutie": "Karton", "sac": "Sack", "palet": "Palette" } },
+        "fr": { "label": "Unité habituelle", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pièce", "cutie": "Boîte", "sac": "Sac", "palet": "Palette" } },
+        "es": { "label": "Unidad habitual", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Unidad", "cutie": "Caja", "sac": "Saco", "palet": "Palé" } },
+        "it": { "label": "Unità abituale", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pezzo", "cutie": "Scatola", "sac": "Sacco", "palet": "Pallet" } },
+        "hu": { "label": "Szokásos egység", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Darab", "cutie": "Doboz", "sac": "Zsák", "palet": "Raklap" } },
+        "nl": { "label": "Gebruikelijke eenheid", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stuk", "cutie": "Doos", "sac": "Zak", "palet": "Pallet" } },
+        "pl": { "label": "Domyślna jednostka", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Sztuka", "cutie": "Pudełko", "sac": "Worek", "palet": "Paleta" } }
       }
     },
     {
       "name": "allergens",
       "type": "json",
-      "defaultValue": []
+      "label": "Allergens",
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Alergeni" },
+        "de": { "label": "Allergene" },
+        "fr": { "label": "Allergènes" },
+        "es": { "label": "Alérgenos" },
+        "it": { "label": "Allergeni" },
+        "hu": { "label": "Allergének" },
+        "nl": { "label": "Allergenen" },
+        "pl": { "label": "Alergeny" }
+      }
     },
     {
       "name": "shelf_life_days",
-      "type": "integer"
+      "type": "integer",
+      "label": "Shelf life (days)",
+      "translations": {
+        "ro": { "label": "Valabilitate (zile)" },
+        "de": { "label": "Haltbarkeit (Tage)" },
+        "fr": { "label": "Durée de conservation (jours)" },
+        "es": { "label": "Vida útil (días)" },
+        "it": { "label": "Durata (giorni)" },
+        "hu": { "label": "Eltarthatóság (nap)" },
+        "nl": { "label": "Houdbaarheid (dagen)" },
+        "pl": { "label": "Trwałość (dni)" }
+      }
     },
     {
       "name": "storage_conditions",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Storage conditions",
+      "translations": {
+        "ro": { "label": "Condiții de păstrare" },
+        "de": { "label": "Lagerbedingungen" },
+        "fr": { "label": "Conditions de conservation" },
+        "es": { "label": "Condiciones de conservación" },
+        "it": { "label": "Condizioni di conservazione" },
+        "hu": { "label": "Tárolási feltételek" },
+        "nl": { "label": "Bewaarcondities" },
+        "pl": { "label": "Warunki przechowywania" }
+      }
     },
     {
       "name": "gtin",
       "type": "text",
-      "indexed": true
+      "label": "GTIN",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "GTIN" },
+        "de": { "label": "GTIN" },
+        "fr": { "label": "GTIN" },
+        "es": { "label": "GTIN" },
+        "it": { "label": "GTIN" },
+        "hu": { "label": "GTIN" },
+        "nl": { "label": "GTIN" },
+        "pl": { "label": "GTIN" }
+      }
     },
     {
       "name": "min_stock_alert",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Warn below",
+      "translations": {
+        "ro": { "label": "Avertizează sub" },
+        "de": { "label": "Warnen unter" },
+        "fr": { "label": "Alerter en dessous de" },
+        "es": { "label": "Avisar por debajo de" },
+        "it": { "label": "Avvisa sotto" },
+        "hu": { "label": "Figyelmeztetés ez alatt" },
+        "nl": { "label": "Waarschuwen onder" },
+        "pl": { "label": "Ostrzegaj poniżej" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
-      "defaultValue": true
+      "label": "Active",
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "validation": [
     {
       "field": "min_stock_alert",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A stock alert is not negative."
     }
   ]

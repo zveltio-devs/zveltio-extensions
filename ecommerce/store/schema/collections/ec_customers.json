@@ -1,41 +1,140 @@
 {
   "name": "ec_customers",
+  "displayName": "Store customers",
+  "translations": {
+    "ro": { "displayName": "Clienții magazinului" },
+    "de": { "displayName": "Shop-Kunden" },
+    "fr": { "displayName": "Clients de la boutique" },
+    "es": { "displayName": "Clientes de la tienda" },
+    "it": { "displayName": "Clienti del negozio" },
+    "hu": { "displayName": "Bolti vásárlók" },
+    "nl": { "displayName": "Winkelklanten" },
+    "pl": { "displayName": "Klienci sklepu" }
+  },
   "fields": [
     {
       "name": "email",
       "type": "email",
+      "label": "Email",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "first_name",
       "type": "text",
-      "required": true
+      "label": "First name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Prenume" },
+        "de": { "label": "Vorname" },
+        "fr": { "label": "Prénom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Keresztnév" },
+        "nl": { "label": "Voornaam" },
+        "pl": { "label": "Imię" }
+      }
     },
     {
       "name": "last_name",
       "type": "text",
-      "required": true
+      "label": "Last name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Nachname" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Apellido" },
+        "it": { "label": "Cognome" },
+        "hu": { "label": "Vezetéknév" },
+        "nl": { "label": "Achternaam" },
+        "pl": { "label": "Nazwisko" }
+      }
     },
     {
       "name": "phone",
-      "type": "phone"
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
     },
     {
       "name": "billing_address",
-      "type": "json"
+      "type": "json",
+      "label": "Billing address",
+      "translations": {
+        "ro": { "label": "Adresă de facturare" },
+        "de": { "label": "Rechnungsadresse" },
+        "fr": { "label": "Adresse de facturation" },
+        "es": { "label": "Dirección de facturación" },
+        "it": { "label": "Indirizzo di fatturazione" },
+        "hu": { "label": "Számlázási cím" },
+        "nl": { "label": "Factuuradres" },
+        "pl": { "label": "Adres rozliczeniowy" }
+      }
     },
     {
       "name": "shipping_address",
-      "type": "json"
+      "type": "json",
+      "label": "Delivery address",
+      "translations": {
+        "ro": { "label": "Adresă de livrare" },
+        "de": { "label": "Lieferadresse" },
+        "fr": { "label": "Adresse de livraison" },
+        "es": { "label": "Dirección de entrega" },
+        "it": { "label": "Indirizzo di consegna" },
+        "hu": { "label": "Szállítási cím" },
+        "nl": { "label": "Afleveradres" },
+        "pl": { "label": "Adres dostawy" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "tags",
-      "type": "tags"
+      "type": "tags",
+      "label": "Tags",
+      "translations": {
+        "ro": { "label": "Etichete" },
+        "de": { "label": "Schlagwörter" },
+        "fr": { "label": "Étiquettes" },
+        "es": { "label": "Etiquetas" },
+        "it": { "label": "Etichette" },
+        "hu": { "label": "Címkék" },
+        "nl": { "label": "Labels" },
+        "pl": { "label": "Tagi" }
+      }
     }
   ]
 }

@@ -3,7 +3,7 @@
   "displayName": "Cloud Storage",
   "category": "storage",
   "description": "Version history, favorites and retention policies over the engine's stored files",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-cloud",
@@ -119,6 +119,6 @@
   "integrity": {
     "engineSha256": "813f1809b6399a3d9f078cab9f4716bb3555ce02c6021db4ac0dfbd23ee600ba",
     "sourceSha256": "6cf4b1939432cc5fc127c24231bd4908107e32b9f39856275f545f94acf4afa4",
-    "schemaSha256": "86cdfc2ba774fd5bfd52d3769b63734c4d8b5cbb9abf320d966815e43ce011f9"
+    "schemaSha256": "d645709218d0e8ebd5531140a968b7f6a7abcfff1d3a3ae589707cb1806eb6c4"
   }
 }

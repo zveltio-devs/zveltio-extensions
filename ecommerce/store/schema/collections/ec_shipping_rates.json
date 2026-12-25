@@ -1,64 +1,178 @@
 {
   "name": "ec_shipping_rates",
+  "displayName": "Delivery rates",
+  "translations": {
+    "ro": { "displayName": "Tarife de livrare" },
+    "de": { "displayName": "Versandtarife" },
+    "fr": { "displayName": "Tarifs de livraison" },
+    "es": { "displayName": "Tarifas de envío" },
+    "it": { "displayName": "Tariffe di spedizione" },
+    "hu": { "displayName": "Szállítási díjak" },
+    "nl": { "displayName": "Verzendtarieven" },
+    "pl": { "displayName": "Stawki dostawy" }
+  },
   "fields": [
     {
       "name": "zone_id",
       "type": "m2o",
+      "label": "Delivery zone",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "ec_shipping_zones"
+      "options": { "related_collection": "ec_shipping_zones" },
+      "translations": {
+        "ro": { "label": "Zonă de livrare" },
+        "de": { "label": "Lieferzone" },
+        "fr": { "label": "Zone de livraison" },
+        "es": { "label": "Zona de envío" },
+        "it": { "label": "Zona di spedizione" },
+        "hu": { "label": "Szállítási zóna" },
+        "nl": { "label": "Verzendzone" },
+        "pl": { "label": "Strefa dostawy" }
       }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "defaultValue": "flat",
-      "options": {
-        "values": [
-          "flat",
-          "weight",
-          "free_above"
-        ]
+      "options": { "values": ["flat", "weight", "free_above"] },
+      "translations": {
+        "en": { "values": { "flat": "Flat rate", "weight": "By weight", "free_above": "Free above an amount" } },
+        "ro": { "label": "Tip", "values": { "flat": "Tarif fix", "weight": "După greutate", "free_above": "Gratuit peste o sumă" } },
+        "de": { "label": "Typ", "values": { "flat": "Pauschale", "weight": "Nach Gewicht", "free_above": "Kostenlos ab Betrag" } },
+        "fr": { "label": "Type", "values": { "flat": "Forfait", "weight": "Au poids", "free_above": "Gratuit au-delà d'un montant" } },
+        "es": { "label": "Tipo", "values": { "flat": "Tarifa plana", "weight": "Por peso", "free_above": "Gratis a partir de un importe" } },
+        "it": { "label": "Tipo", "values": { "flat": "Tariffa fissa", "weight": "A peso", "free_above": "Gratis oltre un importo" } },
+        "hu": { "label": "Típus", "values": { "flat": "Átalánydíj", "weight": "Súly szerint", "free_above": "Ingyenes egy összeg felett" } },
+        "nl": { "label": "Type", "values": { "flat": "Vast tarief", "weight": "Op gewicht", "free_above": "Gratis boven bedrag" } },
+        "pl": { "label": "Typ", "values": { "flat": "Stawka stała", "weight": "Według wagi", "free_above": "Bezpłatnie od kwoty" } }
       }
     },
     {
       "name": "price",
       "type": "decimal",
+      "label": "Price",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț" },
+        "de": { "label": "Preis" },
+        "fr": { "label": "Prix" },
+        "es": { "label": "Precio" },
+        "it": { "label": "Prezzo" },
+        "hu": { "label": "Ár" },
+        "nl": { "label": "Prijs" },
+        "pl": { "label": "Cena" }
+      }
     },
     {
       "name": "min_weight",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "From weight",
+      "translations": {
+        "ro": { "label": "De la greutatea" },
+        "de": { "label": "Ab Gewicht" },
+        "fr": { "label": "À partir du poids" },
+        "es": { "label": "Desde el peso" },
+        "it": { "label": "Dal peso" },
+        "hu": { "label": "Ettől a súlytól" },
+        "nl": { "label": "Vanaf gewicht" },
+        "pl": { "label": "Od wagi" }
+      }
     },
     {
       "name": "max_weight",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Up to weight",
+      "translations": {
+        "ro": { "label": "Până la greutatea" },
+        "de": { "label": "Bis Gewicht" },
+        "fr": { "label": "Jusqu'au poids" },
+        "es": { "label": "Hasta el peso" },
+        "it": { "label": "Fino al peso" },
+        "hu": { "label": "Eddig a súlyig" },
+        "nl": { "label": "Tot gewicht" },
+        "pl": { "label": "Do wagi" }
+      }
     },
     {
       "name": "free_above_amount",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Free above",
+      "translations": {
+        "ro": { "label": "Gratuit peste" },
+        "de": { "label": "Kostenlos ab" },
+        "fr": { "label": "Gratuit au-delà de" },
+        "es": { "label": "Gratis a partir de" },
+        "it": { "label": "Gratis oltre" },
+        "hu": { "label": "Ingyenes e felett" },
+        "nl": { "label": "Gratis boven" },
+        "pl": { "label": "Bezpłatnie od" }
+      }
     },
     {
       "name": "estimated_days_min",
-      "type": "integer"
+      "type": "integer",
+      "label": "Delivery days, at least",
+      "translations": {
+        "ro": { "label": "Zile de livrare, minim" },
+        "de": { "label": "Lieferzeit in Tagen, mindestens" },
+        "fr": { "label": "Jours de livraison, au moins" },
+        "es": { "label": "Días de entrega, mínimo" },
+        "it": { "label": "Giorni di consegna, minimo" },
+        "hu": { "label": "Szállítási napok, legalább" },
+        "nl": { "label": "Levertijd in dagen, minimaal" },
+        "pl": { "label": "Dni dostawy, co najmniej" }
+      }
     },
     {
       "name": "estimated_days_max",
-      "type": "integer"
+      "type": "integer",
+      "label": "Delivery days, at most",
+      "translations": {
+        "ro": { "label": "Zile de livrare, maxim" },
+        "de": { "label": "Lieferzeit in Tagen, höchstens" },
+        "fr": { "label": "Jours de livraison, au plus" },
+        "es": { "label": "Días de entrega, máximo" },
+        "it": { "label": "Giorni di consegna, massimo" },
+        "hu": { "label": "Szállítási napok, legfeljebb" },
+        "nl": { "label": "Levertijd in dagen, maximaal" },
+        "pl": { "label": "Dni dostawy, najwyżej" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "relations": [
@@ -77,9 +191,7 @@
     {
       "field": "price",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A shipping price is never negative."
     }
   ]

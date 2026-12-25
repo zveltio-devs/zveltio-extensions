@@ -1,62 +1,149 @@
 {
   "name": "trace_recalls",
+  "displayName": "Recalls",
+  "translations": {
+    "ro": { "displayName": "Rechemări" },
+    "de": { "displayName": "Rückrufe" },
+    "fr": { "displayName": "Rappels" },
+    "es": { "displayName": "Retiradas" },
+    "it": { "displayName": "Richiami" },
+    "hu": { "displayName": "Visszahívások" },
+    "nl": { "displayName": "Terugroepacties" },
+    "pl": { "displayName": "Wycofania" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "lot_id",
       "type": "m2o",
+      "label": "Lot",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_lots"
+      "options": { "related_collection": "trace_lots" },
+      "translations": {
+        "ro": { "label": "Lot" },
+        "de": { "label": "Charge" },
+        "fr": { "label": "Lot" },
+        "es": { "label": "Lote" },
+        "it": { "label": "Lotto" },
+        "hu": { "label": "Tétel" },
+        "nl": { "label": "Partij" },
+        "pl": { "label": "Partia" }
       }
     },
     {
       "name": "scope",
       "type": "enum",
+      "label": "Applies to",
       "required": true,
-      "options": {
-        "values": [
-          "internal",
-          "market_withdrawal",
-          "consumer_recall"
-        ]
+      "options": { "values": ["internal", "market_withdrawal", "consumer_recall"] },
+      "translations": {
+        "en": { "values": { "internal": "Internal", "market_withdrawal": "Withdrawal from the market", "consumer_recall": "Recall from consumers" } },
+        "ro": { "label": "Se aplică la", "values": { "internal": "Intern", "market_withdrawal": "Retragere de pe piață", "consumer_recall": "Rechemare de la consumatori" } },
+        "de": { "label": "Gilt für", "values": { "internal": "Intern", "market_withdrawal": "Rücknahme vom Markt", "consumer_recall": "Rückruf beim Verbraucher" } },
+        "fr": { "label": "Portée", "values": { "internal": "Interne", "market_withdrawal": "Retrait du marché", "consumer_recall": "Rappel auprès des consommateurs" } },
+        "es": { "label": "Ámbito", "values": { "internal": "Interno", "market_withdrawal": "Retirada del mercado", "consumer_recall": "Retirada a consumidores" } },
+        "it": { "label": "Ambito", "values": { "internal": "Interno", "market_withdrawal": "Ritiro dal mercato", "consumer_recall": "Richiamo presso i consumatori" } },
+        "hu": { "label": "Hatókör", "values": { "internal": "Belső", "market_withdrawal": "Kivonás a forgalomból", "consumer_recall": "Visszahívás a fogyasztóktól" } },
+        "nl": { "label": "Bereik", "values": { "internal": "Intern", "market_withdrawal": "Uit de handel nemen", "consumer_recall": "Terugroepactie bij consumenten" } },
+        "pl": { "label": "Zakres", "values": { "internal": "Wewnętrzna", "market_withdrawal": "Wycofanie z rynku", "consumer_recall": "Wycofanie od konsumentów" } }
       }
     },
     {
       "name": "reason",
       "type": "textarea",
-      "required": true
+      "label": "Reason",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "active",
-          "resolved",
-          "cancelled"
-        ]
+      "options": { "values": ["active", "resolved", "cancelled"] },
+      "translations": {
+        "en": { "values": { "active": "Active", "resolved": "Resolved", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "active": "Activ", "resolved": "Rezolvat", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "active": "Aktiv", "resolved": "Gelöst", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "active": "Actif", "resolved": "Résolu", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "active": "Activo", "resolved": "Resuelto", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "active": "Attivo", "resolved": "Risolto", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "active": "Aktív", "resolved": "Megoldva", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "active": "Actief", "resolved": "Opgelost", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "active": "Aktywny", "resolved": "Rozwiązany", "cancelled": "Anulowany" } }
       }
     },
     {
       "name": "resolved_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Resolved on",
+      "translations": {
+        "ro": { "label": "Rezolvat la" },
+        "de": { "label": "Gelöst am" },
+        "fr": { "label": "Résolu le" },
+        "es": { "label": "Resuelto el" },
+        "it": { "label": "Risolto il" },
+        "hu": { "label": "Megoldva ekkor" },
+        "nl": { "label": "Opgelost op" },
+        "pl": { "label": "Rozwiązano" }
+      }
     },
     {
       "name": "resolution_notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Resolution notes",
+      "translations": {
+        "ro": { "label": "Note de rezolvare" },
+        "de": { "label": "Notizen zur Lösung" },
+        "fr": { "label": "Notes de résolution" },
+        "es": { "label": "Notas de resolución" },
+        "it": { "label": "Note di risoluzione" },
+        "hu": { "label": "Megoldás megjegyzése" },
+        "nl": { "label": "Notities bij oplossing" },
+        "pl": { "label": "Uwagi o rozwiązaniu" }
+      }
     },
     {
       "name": "affected_downstream_lots",
       "type": "json",
-      "defaultValue": []
+      "label": "Affected lots",
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Loturi afectate" },
+        "de": { "label": "Betroffene Chargen" },
+        "fr": { "label": "Lots concernés" },
+        "es": { "label": "Lotes afectados" },
+        "it": { "label": "Lotti interessati" },
+        "hu": { "label": "Érintett tételek" },
+        "nl": { "label": "Getroffen partijen" },
+        "pl": { "label": "Objęte partie" }
+      }
     },
     {
       "name": "notification_sent_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Notice sent on",
+      "translations": {
+        "ro": { "label": "Notificare trimisă la" },
+        "de": { "label": "Mitteilung gesendet am" },
+        "fr": { "label": "Avis envoyé le" },
+        "es": { "label": "Aviso enviado el" },
+        "it": { "label": "Avviso inviato il" },
+        "hu": { "label": "Értesítés elküldve" },
+        "nl": { "label": "Melding verzonden op" },
+        "pl": { "label": "Powiadomienie wysłano" }
+      }
     }
   ],
   "relations": [

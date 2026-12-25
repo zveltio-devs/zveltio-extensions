@@ -1,32 +1,93 @@
 {
   "name": "trace_locations",
+  "displayName": "Storage locations",
+  "translations": {
+    "ro": { "displayName": "Locații de depozitare" },
+    "de": { "displayName": "Lagerorte" },
+    "fr": { "displayName": "Emplacements de stockage" },
+    "es": { "displayName": "Ubicaciones de almacén" },
+    "it": { "displayName": "Posizioni di magazzino" },
+    "hu": { "displayName": "Tárolóhelyek" },
+    "nl": { "displayName": "Opslaglocaties" },
+    "pl": { "displayName": "Miejsca składowania" }
+  },
   "fields": [
     {
       "name": "warehouse",
       "type": "text",
-      "required": true
+      "label": "Warehouse",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Depozit" },
+        "de": { "label": "Lager" },
+        "fr": { "label": "Entrepôt" },
+        "es": { "label": "Almacén" },
+        "it": { "label": "Magazzino" },
+        "hu": { "label": "Raktár" },
+        "nl": { "label": "Magazijn" },
+        "pl": { "label": "Magazyn" }
+      }
     },
     {
       "name": "row",
-      "type": "text"
+      "type": "text",
+      "label": "Row",
+      "translations": {
+        "ro": { "label": "Rând" },
+        "de": { "label": "Reihe" },
+        "fr": { "label": "Rangée" },
+        "es": { "label": "Fila" },
+        "it": { "label": "Fila" },
+        "hu": { "label": "Sor" },
+        "nl": { "label": "Rij" },
+        "pl": { "label": "Rząd" }
+      }
     },
     {
       "name": "shelf",
-      "type": "text"
+      "type": "text",
+      "label": "Shelf",
+      "translations": {
+        "ro": { "label": "Raft" },
+        "de": { "label": "Regal" },
+        "fr": { "label": "Étagère" },
+        "es": { "label": "Estante" },
+        "it": { "label": "Scaffale" },
+        "hu": { "label": "Polc" },
+        "nl": { "label": "Plank" },
+        "pl": { "label": "Półka" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "temperature_zone",
       "type": "enum",
-      "options": {
-        "values": [
-          "ambient",
-          "chilled",
-          "frozen"
-        ]
+      "label": "Temperature zone",
+      "options": { "values": ["ambient", "chilled", "frozen"] },
+      "translations": {
+        "en": { "values": { "ambient": "Room temperature", "chilled": "Chilled", "frozen": "Frozen" } },
+        "ro": { "label": "Zonă de temperatură", "values": { "ambient": "Temperatura camerei", "chilled": "Refrigerat", "frozen": "Congelat" } },
+        "de": { "label": "Temperaturzone", "values": { "ambient": "Raumtemperatur", "chilled": "Gekühlt", "frozen": "Tiefgekühlt" } },
+        "fr": { "label": "Zone de température", "values": { "ambient": "Température ambiante", "chilled": "Réfrigéré", "frozen": "Surgelé" } },
+        "es": { "label": "Zona de temperatura", "values": { "ambient": "Temperatura ambiente", "chilled": "Refrigerado", "frozen": "Congelado" } },
+        "it": { "label": "Zona di temperatura", "values": { "ambient": "Temperatura ambiente", "chilled": "Refrigerato", "frozen": "Surgelato" } },
+        "hu": { "label": "Hőmérsékleti zóna", "values": { "ambient": "Szobahőmérséklet", "chilled": "Hűtött", "frozen": "Fagyasztott" } },
+        "nl": { "label": "Temperatuurzone", "values": { "ambient": "Kamertemperatuur", "chilled": "Gekoeld", "frozen": "Diepvries" } },
+        "pl": { "label": "Strefa temperatury", "values": { "ambient": "Temperatura pokojowa", "chilled": "Chłodnia", "frozen": "Mroźnia" } }
       }
     }
   ]

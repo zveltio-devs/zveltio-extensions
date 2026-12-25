@@ -1,51 +1,146 @@
 {
   "name": "checklist_scores",
+  "displayName": "Checklist scores",
+  "translations": {
+    "ro": { "displayName": "Punctaje liste" },
+    "de": { "displayName": "Checklistenpunkte" },
+    "fr": { "displayName": "Scores des listes" },
+    "es": { "displayName": "Puntuaciones" },
+    "it": { "displayName": "Punteggi" },
+    "hu": { "displayName": "Listák pontszáma" },
+    "nl": { "displayName": "Checklistscores" },
+    "pl": { "displayName": "Wyniki list" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "checklist_id",
       "type": "m2o",
+      "label": "Checklist",
       "indexed": true,
-      "options": {
-        "related_collection": "checklists"
-      },
-      "required": true
+      "options": { "related_collection": "checklists" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Listă de verificare" },
+        "de": { "label": "Checkliste" },
+        "fr": { "label": "Liste de contrôle" },
+        "es": { "label": "Lista de verificación" },
+        "it": { "label": "Lista di controllo" },
+        "hu": { "label": "Ellenőrzőlista" },
+        "nl": { "label": "Checklist" },
+        "pl": { "label": "Lista kontrolna" }
+      }
     },
     {
       "name": "scheme_id",
       "type": "m2o",
+      "label": "Scoring scheme",
       "indexed": true,
-      "options": {
-        "related_collection": "checklist_scoring_schemes"
+      "options": { "related_collection": "checklist_scoring_schemes" },
+      "translations": {
+        "ro": { "label": "Schemă de punctaj" },
+        "de": { "label": "Bewertungsschema" },
+        "fr": { "label": "Barème" },
+        "es": { "label": "Esquema de puntuación" },
+        "it": { "label": "Schema di punteggio" },
+        "hu": { "label": "Pontozási séma" },
+        "nl": { "label": "Scoreschema" },
+        "pl": { "label": "Schemat punktacji" }
       }
     },
     {
       "name": "scheme_name",
       "type": "text",
-      "required": true
+      "label": "Scoring scheme",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Schemă de punctaj" },
+        "de": { "label": "Bewertungsschema" },
+        "fr": { "label": "Barème" },
+        "es": { "label": "Esquema de puntuación" },
+        "it": { "label": "Schema di punteggio" },
+        "hu": { "label": "Pontozási séma" },
+        "nl": { "label": "Scoreschema" },
+        "pl": { "label": "Schemat punktacji" }
+      }
     },
     {
       "name": "method",
       "type": "text",
-      "required": true
+      "label": "Method",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Metodă" },
+        "de": { "label": "Methode" },
+        "fr": { "label": "Méthode" },
+        "es": { "label": "Método" },
+        "it": { "label": "Metodo" },
+        "hu": { "label": "Metódus" },
+        "nl": { "label": "Methode" },
+        "pl": { "label": "Metoda" }
+      }
     },
     {
       "name": "score",
       "type": "decimal",
-      "required": true
+      "label": "Score",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Punctaj" },
+        "de": { "label": "Punktzahl" },
+        "fr": { "label": "Score" },
+        "es": { "label": "Puntuación" },
+        "it": { "label": "Punteggio" },
+        "hu": { "label": "Pontszám" },
+        "nl": { "label": "Score" },
+        "pl": { "label": "Wynik" }
+      }
     },
     {
       "name": "passed",
-      "type": "boolean"
+      "type": "boolean",
+      "label": "Passed",
+      "translations": {
+        "ro": { "label": "Trecut" },
+        "de": { "label": "Bestanden" },
+        "fr": { "label": "Réussi" },
+        "es": { "label": "Aprobado" },
+        "it": { "label": "Superato" },
+        "hu": { "label": "Megfelelt" },
+        "nl": { "label": "Geslaagd" },
+        "pl": { "label": "Zaliczone" }
+      }
     },
     {
       "name": "snapshot",
-      "type": "json"
+      "type": "json",
+      "label": "Copy at that time",
+      "translations": {
+        "ro": { "label": "Copie de la acel moment" },
+        "de": { "label": "Kopie zu dem Zeitpunkt" },
+        "fr": { "label": "Copie à cette date" },
+        "es": { "label": "Copia de ese momento" },
+        "it": { "label": "Copia di quel momento" },
+        "hu": { "label": "Akkori másolat" },
+        "nl": { "label": "Kopie van dat moment" },
+        "pl": { "label": "Kopia z tamtej chwili" }
+      }
     },
     {
       "name": "computed_at",
       "type": "datetime",
-      "required": true
+      "label": "Computed on",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Calculat la" },
+        "de": { "label": "Berechnet am" },
+        "fr": { "label": "Calculé le" },
+        "es": { "label": "Calculado el" },
+        "it": { "label": "Calcolato il" },
+        "hu": { "label": "Kiszámítva ekkor" },
+        "nl": { "label": "Berekend op" },
+        "pl": { "label": "Obliczono" }
+      }
     }
   ],
   "relations": [
@@ -70,13 +165,5 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "checklist_id",
-        "scheme_id"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["checklist_id", "scheme_id"], "unique": true }]
 }

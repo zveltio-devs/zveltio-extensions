@@ -1,60 +1,164 @@
 {
   "name": "ec_order_items",
+  "displayName": "Order lines",
+  "translations": {
+    "ro": { "displayName": "Linii de comandă" },
+    "de": { "displayName": "Bestellpositionen" },
+    "fr": { "displayName": "Lignes de commande" },
+    "es": { "displayName": "Líneas de pedido" },
+    "it": { "displayName": "Righe d'ordine" },
+    "hu": { "displayName": "Rendelési tételek" },
+    "nl": { "displayName": "Bestelregels" },
+    "pl": { "displayName": "Pozycje zamówień" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "order_id",
       "type": "m2o",
+      "label": "Order",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "ec_orders"
+      "options": { "related_collection": "ec_orders" },
+      "translations": {
+        "ro": { "label": "Comandă" },
+        "de": { "label": "Bestellung" },
+        "fr": { "label": "Commande" },
+        "es": { "label": "Pedido" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Rendelés" },
+        "nl": { "label": "Bestelling" },
+        "pl": { "label": "Zamówienie" }
       }
     },
     {
       "name": "product_id",
       "type": "m2o",
+      "label": "Product",
       "indexed": true,
-      "options": {
-        "related_collection": "ec_products"
+      "options": { "related_collection": "ec_products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
       }
     },
     {
       "name": "variant_id",
       "type": "m2o",
+      "label": "Variant",
       "indexed": true,
-      "options": {
-        "related_collection": "ec_product_variants"
+      "options": { "related_collection": "ec_product_variants" },
+      "translations": {
+        "ro": { "label": "Variantă" },
+        "de": { "label": "Variante" },
+        "fr": { "label": "Variante" },
+        "es": { "label": "Variante" },
+        "it": { "label": "Variante" },
+        "hu": { "label": "Változat" },
+        "nl": { "label": "Variant" },
+        "pl": { "label": "Wariant" }
       }
     },
     {
       "name": "product_name",
       "type": "text",
-      "required": true
+      "label": "Product",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
+      }
     },
     {
       "name": "sku",
-      "type": "text"
+      "type": "text",
+      "label": "SKU",
+      "translations": {
+        "ro": { "label": "SKU" },
+        "de": { "label": "SKU" },
+        "fr": { "label": "SKU" },
+        "es": { "label": "SKU" },
+        "it": { "label": "SKU" },
+        "hu": { "label": "SKU" },
+        "nl": { "label": "SKU" },
+        "pl": { "label": "SKU" }
+      }
     },
     {
       "name": "quantity",
       "type": "integer",
-      "required": true
+      "label": "Quantity",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Aantal" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "unit_price",
       "type": "decimal",
-      "required": true
+      "label": "Unit price",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Preț unitar" },
+        "de": { "label": "Einzelpreis" },
+        "fr": { "label": "Prix unitaire" },
+        "es": { "label": "Precio unitario" },
+        "it": { "label": "Prezzo unitario" },
+        "hu": { "label": "Egységár" },
+        "nl": { "label": "Prijs per eenheid" },
+        "pl": { "label": "Cena jednostkowa" }
+      }
     },
     {
       "name": "tax_rate",
       "type": "decimal",
-      "required": true
+      "label": "VAT %",
+      "required": true,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "VAT %" },
+        "fr": { "label": "VAT %" },
+        "es": { "label": "VAT %" },
+        "it": { "label": "VAT %" },
+        "hu": { "label": "VAT %" },
+        "nl": { "label": "VAT %" },
+        "pl": { "label": "VAT %" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
-      "required": true
+      "label": "Total",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     }
   ],
   "relations": [

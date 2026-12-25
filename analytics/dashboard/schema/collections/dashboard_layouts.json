@@ -1,42 +1,67 @@
 {
   "name": "dashboard_layouts",
-  "rowRules": [
-    {
-      "role": "*",
-      "field": "created_by",
-      "op": "eq",
-      "value": "user_id"
-    }
-  ],
+  "displayName": "Dashboards",
+  "translations": {
+    "ro": { "displayName": "Tablouri de bord" },
+    "de": { "displayName": "Dashboards" },
+    "fr": { "displayName": "Tableaux de bord" },
+    "es": { "displayName": "Paneles" },
+    "it": { "displayName": "Cruscotti" },
+    "hu": { "displayName": "Irányítópultok" },
+    "nl": { "displayName": "Dashboards" },
+    "pl": { "displayName": "Pulpity" }
+  },
+  "rowRules": [{ "role": "*", "field": "created_by", "op": "eq", "value": "user_id" }],
   "fields": [
     {
       "name": "scope",
       "type": "enum",
-      "options": {
-        "values": [
-          "role",
-          "user"
-        ]
-      },
-      "required": true
+      "label": "Applies to",
+      "options": { "values": ["role", "user"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "role": "Role", "user": "User" } },
+        "ro": { "label": "Se aplică la", "values": { "role": "Rol", "user": "Utilizator" } },
+        "de": { "label": "Gilt für", "values": { "role": "Rolle", "user": "Benutzer" } },
+        "fr": { "label": "Portée", "values": { "role": "Rôle", "user": "Utilisateur" } },
+        "es": { "label": "Ámbito", "values": { "role": "Rol", "user": "Usuario" } },
+        "it": { "label": "Ambito", "values": { "role": "Ruolo", "user": "Utente" } },
+        "hu": { "label": "Hatókör", "values": { "role": "Szerep", "user": "Felhasználó" } },
+        "nl": { "label": "Bereik", "values": { "role": "Rol", "user": "Gebruiker" } },
+        "pl": { "label": "Zakres", "values": { "role": "Rola", "user": "Użytkownik" } }
+      }
     },
     {
       "name": "owner",
       "type": "text",
-      "required": true
+      "label": "Owner",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Proprietar" },
+        "de": { "label": "Eigentümer" },
+        "fr": { "label": "Propriétaire" },
+        "es": { "label": "Propietario" },
+        "it": { "label": "Proprietario" },
+        "hu": { "label": "Tulajdonos" },
+        "nl": { "label": "Eigenaar" },
+        "pl": { "label": "Właściciel" }
+      }
     },
     {
       "name": "widgets",
-      "type": "json"
+      "type": "json",
+      "label": "Widgets",
+      "translations": {
+        "ro": { "label": "Widgeturi" },
+        "de": { "label": "Widgets" },
+        "fr": { "label": "Widgets" },
+        "es": { "label": "Widgets" },
+        "it": { "label": "Widget" },
+        "hu": { "label": "Modulok" },
+        "nl": { "label": "Widgets" },
+        "pl": { "label": "Widżety" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "scope",
-        "owner"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["scope", "owner"], "unique": true }]
 }

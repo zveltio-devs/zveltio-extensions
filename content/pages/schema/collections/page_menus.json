@@ -1,18 +1,51 @@
 {
   "name": "page_menus",
+  "displayName": "Menus",
+  "translations": {
+    "ro": { "displayName": "Meniuri" },
+    "de": { "displayName": "Menüs" },
+    "fr": { "displayName": "Menus" },
+    "es": { "displayName": "Menús" },
+    "it": { "displayName": "Menu" },
+    "hu": { "displayName": "Menük" },
+    "nl": { "displayName": "Menu's" },
+    "pl": { "displayName": "Menu" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "menu_key",
       "type": "text",
+      "label": "Menu key",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cheia meniului" },
+        "de": { "label": "Menüschlüssel" },
+        "fr": { "label": "Clé du menu" },
+        "es": { "label": "Clave del menú" },
+        "it": { "label": "Chiave del menu" },
+        "hu": { "label": "Menükulcs" },
+        "nl": { "label": "Menusleutel" },
+        "pl": { "label": "Klucz menu" }
+      }
     },
     {
       "name": "items",
       "type": "json",
+      "label": "Items",
       "required": true,
-      "defaultValue": []
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Articole" },
+        "de": { "label": "Artikel" },
+        "fr": { "label": "Articles" },
+        "es": { "label": "Artículos" },
+        "it": { "label": "Articoli" },
+        "hu": { "label": "Tételek" },
+        "nl": { "label": "Artikelen" },
+        "pl": { "label": "Pozycje" }
+      }
     }
   ]
 }

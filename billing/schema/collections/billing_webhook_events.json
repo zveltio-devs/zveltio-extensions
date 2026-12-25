@@ -1,21 +1,65 @@
 {
   "name": "billing_webhook_events",
+  "displayName": "Stripe events",
+  "translations": {
+    "ro": { "displayName": "Evenimente Stripe" },
+    "de": { "displayName": "Stripe-Ereignisse" },
+    "fr": { "displayName": "Événements Stripe" },
+    "es": { "displayName": "Eventos de Stripe" },
+    "it": { "displayName": "Eventi Stripe" },
+    "hu": { "displayName": "Stripe-események" },
+    "nl": { "displayName": "Stripe-gebeurtenissen" },
+    "pl": { "displayName": "Zdarzenia Stripe" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "event_id",
       "type": "text",
+      "label": "Event ID",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "ID eveniment" },
+        "de": { "label": "Ereignis-ID" },
+        "fr": { "label": "ID de l'événement" },
+        "es": { "label": "ID del evento" },
+        "it": { "label": "ID evento" },
+        "hu": { "label": "Eseményazonosító" },
+        "nl": { "label": "Gebeurtenis-ID" },
+        "pl": { "label": "ID zdarzenia" }
+      }
     },
     {
       "name": "event_type",
       "type": "text",
-      "required": true
+      "label": "Event",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Eveniment" },
+        "de": { "label": "Ereignis" },
+        "fr": { "label": "Événement" },
+        "es": { "label": "Evento" },
+        "it": { "label": "Evento" },
+        "hu": { "label": "Esemény" },
+        "nl": { "label": "Gebeurtenis" },
+        "pl": { "label": "Zdarzenie" }
+      }
     },
     {
       "name": "payload",
-      "type": "json"
+      "type": "json",
+      "label": "Event data",
+      "translations": {
+        "ro": { "label": "Datele evenimentului" },
+        "de": { "label": "Ereignisdaten" },
+        "fr": { "label": "Données de l'événement" },
+        "es": { "label": "Datos del evento" },
+        "it": { "label": "Dati dell'evento" },
+        "hu": { "label": "Esemény adatai" },
+        "nl": { "label": "Gebeurtenisgegevens" },
+        "pl": { "label": "Dane zdarzenia" }
+      }
     }
   ]
 }

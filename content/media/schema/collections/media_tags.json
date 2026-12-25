@@ -1,15 +1,48 @@
 {
   "name": "media_tags",
+  "displayName": "Media tags",
+  "translations": {
+    "ro": { "displayName": "Etichete media" },
+    "de": { "displayName": "Medienschlagwörter" },
+    "fr": { "displayName": "Étiquettes de médias" },
+    "es": { "displayName": "Etiquetas de medios" },
+    "it": { "displayName": "Etichette multimediali" },
+    "hu": { "displayName": "Médiacímkék" },
+    "nl": { "displayName": "Medialabels" },
+    "pl": { "displayName": "Tagi mediów" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
+      "label": "Tag",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Etichetă" },
+        "de": { "label": "Schlagwort" },
+        "fr": { "label": "Étiquette" },
+        "es": { "label": "Etiqueta" },
+        "it": { "label": "Etichetta" },
+        "hu": { "label": "Címke" },
+        "nl": { "label": "Label" },
+        "pl": { "label": "Tag" }
+      }
     },
     {
       "name": "color",
-      "type": "color"
+      "type": "color",
+      "label": "Color",
+      "translations": {
+        "ro": { "label": "Culoare" },
+        "de": { "label": "Farbe" },
+        "fr": { "label": "Couleur" },
+        "es": { "label": "Color" },
+        "it": { "label": "Colore" },
+        "hu": { "label": "Szín" },
+        "nl": { "label": "Kleur" },
+        "pl": { "label": "Kolor" }
+      }
     }
   ]
 }

@@ -1,12 +1,34 @@
 {
   "name": "cloud_favorites",
+  "displayName": "Favourite files",
+  "translations": {
+    "ro": { "displayName": "Fișiere favorite" },
+    "de": { "displayName": "Favorisierte Dateien" },
+    "fr": { "displayName": "Fichiers favoris" },
+    "es": { "displayName": "Archivos favoritos" },
+    "it": { "displayName": "File preferiti" },
+    "hu": { "displayName": "Kedvenc fájlok" },
+    "nl": { "displayName": "Favoriete bestanden" },
+    "pl": { "displayName": "Ulubione pliki" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "file_id",
       "type": "uuid",
+      "label": "File",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     }
   ]
 }

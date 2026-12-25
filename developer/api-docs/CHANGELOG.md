@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 3.0.1 (2026-12-23)
 
 - Fixed: `publish` and `unpublish` failed with a 500 on a running engine. They write `apidoc_changelogs` through `host.collections`, which needs the `data:write` capability, and the manifest did not declare it. It does now, so installing or updating asks the administrator to approve it. The unit tests did not catch it: their host does not check capabilities

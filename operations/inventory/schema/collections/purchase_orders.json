@@ -1,83 +1,204 @@
 {
   "name": "purchase_orders",
+  "displayName": "Purchase orders",
+  "translations": {
+    "ro": { "displayName": "Comenzi de aprovizionare" },
+    "de": { "displayName": "Bestellungen" },
+    "fr": { "displayName": "Bons de commande" },
+    "es": { "displayName": "Órdenes de compra" },
+    "it": { "displayName": "Ordini d'acquisto" },
+    "hu": { "displayName": "Beszerzési rendelések" },
+    "nl": { "displayName": "Inkooporders" },
+    "pl": { "displayName": "Zamówienia zakupu" }
+  },
   "fields": [
     {
       "name": "number",
       "type": "text",
+      "label": "Number",
       "required": true,
       "unique": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
     },
     {
       "name": "supplier_id",
       "type": "m2o",
+      "label": "Supplier",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "suppliers"
+      "options": { "related_collection": "suppliers" },
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
       }
     },
     {
       "name": "warehouse_id",
       "type": "m2o",
+      "label": "Warehouse",
       "indexed": true,
-      "options": {
-        "related_collection": "warehouses"
+      "options": { "related_collection": "warehouses" },
+      "translations": {
+        "ro": { "label": "Depozit" },
+        "de": { "label": "Lager" },
+        "fr": { "label": "Entrepôt" },
+        "es": { "label": "Almacén" },
+        "it": { "label": "Magazzino" },
+        "hu": { "label": "Raktár" },
+        "nl": { "label": "Magazijn" },
+        "pl": { "label": "Magazyn" }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "sent",
-          "partial",
-          "received",
-          "cancelled"
-        ]
-      },
-      "writtenBy": "actions"
+      "options": { "values": ["draft", "sent", "partial", "received", "cancelled"] },
+      "writtenBy": "actions",
+      "translations": {
+        "en": { "values": { "draft": "Draft", "sent": "Sent", "partial": "Partly paid", "received": "Received", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "sent": "Trimis", "partial": "Plătit parțial", "received": "Recepționată", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "sent": "Gesendet", "partial": "Teilweise bezahlt", "received": "Erhalten", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "sent": "Envoyé", "partial": "Partiellement payé", "received": "Reçu", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "sent": "Enviado", "partial": "Pagado en parte", "received": "Recibido", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "sent": "Inviato", "partial": "Pagato in parte", "received": "Ricevuto", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "sent": "Elküldve", "partial": "Részben kifizetve", "received": "Beérkezett", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "sent": "Verzonden", "partial": "Deels betaald", "received": "Ontvangen", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "sent": "Wysłane", "partial": "Częściowo opłacony", "received": "Otrzymane", "cancelled": "Anulowany" } }
+      }
     },
     {
       "name": "expected_date",
-      "type": "date"
+      "type": "date",
+      "label": "Expected",
+      "translations": {
+        "ro": { "label": "Estimat" },
+        "de": { "label": "Erwartet" },
+        "fr": { "label": "Prévue" },
+        "es": { "label": "Prevista" },
+        "it": { "label": "Prevista" },
+        "hu": { "label": "Várható" },
+        "nl": { "label": "Verwacht" },
+        "pl": { "label": "Oczekiwana" }
+      }
     },
     {
       "name": "received_date",
       "type": "date",
-      "writtenBy": "actions"
+      "label": "Received on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Recepționată la" },
+        "de": { "label": "Erhalten am" },
+        "fr": { "label": "Reçu le" },
+        "es": { "label": "Recibido el" },
+        "it": { "label": "Ricevuto il" },
+        "hu": { "label": "Beérkezett ekkor" },
+        "nl": { "label": "Ontvangen op" },
+        "pl": { "label": "Otrzymano" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "subtotal",
       "type": "decimal",
+      "label": "Subtotal",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Subtotal" },
+        "de": { "label": "Zwischensumme" },
+        "fr": { "label": "Sous-total" },
+        "es": { "label": "Subtotal" },
+        "it": { "label": "Subtotale" },
+        "hu": { "label": "Részösszeg" },
+        "nl": { "label": "Subtotaal" },
+        "pl": { "label": "Suma częściowa" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
+      "label": "VAT",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "Áfa" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
+      "label": "Total",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

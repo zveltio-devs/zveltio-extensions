@@ -1,15 +1,66 @@
 {
   "name": "sms_templates",
+  "displayName": "SMS templates",
+  "translations": {
+    "ro": { "displayName": "Șabloane SMS" },
+    "de": { "displayName": "SMS-Vorlagen" },
+    "fr": { "displayName": "Modèles de SMS" },
+    "es": { "displayName": "Plantillas de SMS" },
+    "it": { "displayName": "Modelli SMS" },
+    "hu": { "displayName": "SMS-sablonok" },
+    "nl": { "displayName": "Sms-sjablonen" },
+    "pl": { "displayName": "Szablony SMS" }
+  },
   "fields": [
-    { "name": "name", "type": "text", "required": true },
-    { "name": "body", "type": "textarea", "required": true },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "body",
+      "type": "textarea",
+      "label": "Body",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Inhalt" },
+        "fr": { "label": "Corps" },
+        "es": { "label": "Cuerpo" },
+        "it": { "label": "Corpo" },
+        "hu": { "label": "Törzs" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Treść" }
+      }
+    },
     {
       "name": "provider",
       "type": "enum",
+      "label": "Provider",
       "required": true,
       "defaultValue": "twilio",
-      "options": {
-        "values": ["twilio", "vonage"]
+      "options": { "values": ["twilio", "vonage"] },
+      "translations": {
+        "en": { "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "ro": { "label": "Furnizor", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "de": { "label": "Anbieter", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "fr": { "label": "Fournisseur", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "es": { "label": "Proveedor", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "it": { "label": "Provider", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "hu": { "label": "Szolgáltató", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "nl": { "label": "Provider", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "pl": { "label": "Dostawca", "values": { "twilio": "Twilio", "vonage": "Vonage" } }
       }
     }
   ]

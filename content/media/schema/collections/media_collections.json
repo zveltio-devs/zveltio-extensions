@@ -1,25 +1,80 @@
 {
   "name": "media_collections",
+  "displayName": "Media collections",
+  "translations": {
+    "ro": { "displayName": "Colecții media" },
+    "de": { "displayName": "Mediensammlungen" },
+    "fr": { "displayName": "Collections de médias" },
+    "es": { "displayName": "Colecciones de medios" },
+    "it": { "displayName": "Raccolte multimediali" },
+    "hu": { "displayName": "Médiagyűjtemények" },
+    "nl": { "displayName": "Mediaverzamelingen" },
+    "pl": { "displayName": "Kolekcje mediów" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "cover_file_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Cover picture",
+      "translations": {
+        "ro": { "label": "Imagine de copertă" },
+        "de": { "label": "Titelbild" },
+        "fr": { "label": "Image de couverture" },
+        "es": { "label": "Imagen de portada" },
+        "it": { "label": "Immagine di copertina" },
+        "hu": { "label": "Borítókép" },
+        "nl": { "label": "Omslagafbeelding" },
+        "pl": { "label": "Okładka" }
+      }
     },
     {
       "name": "is_public",
       "type": "boolean",
+      "label": "Public",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Public" },
+        "de": { "label": "Öffentlich" },
+        "fr": { "label": "Public" },
+        "es": { "label": "Público" },
+        "it": { "label": "Pubblico" },
+        "hu": { "label": "Nyilvános" },
+        "nl": { "label": "Openbaar" },
+        "pl": { "label": "Publiczny" }
+      }
     }
   ]
 }

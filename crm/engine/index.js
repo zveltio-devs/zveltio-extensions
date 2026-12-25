@@ -26,6 +26,9 @@ function todayIn(timeZone, now = new Date) {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",

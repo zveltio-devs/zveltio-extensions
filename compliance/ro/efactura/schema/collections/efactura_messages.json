@@ -1,43 +1,142 @@
 {
   "name": "efactura_messages",
+  "displayName": "e-Factura messages",
+  "translations": {
+    "ro": { "displayName": "Mesaje e-Factura" },
+    "de": { "displayName": "e-Factura-Nachrichten" },
+    "fr": { "displayName": "Messages e-Factura" },
+    "es": { "displayName": "Mensajes e-Factura" },
+    "it": { "displayName": "Messaggi e-Factura" },
+    "hu": { "displayName": "e-Factura üzenetek" },
+    "nl": { "displayName": "e-Factura-berichten" },
+    "pl": { "displayName": "Wiadomości e-Factura" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "anaf_id",
       "type": "text",
+      "label": "ANAF message ID",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "ID mesaj ANAF" },
+        "de": { "label": "ANAF-Nachrichten-ID" },
+        "fr": { "label": "ID du message ANAF" },
+        "es": { "label": "ID del mensaje ANAF" },
+        "it": { "label": "ID messaggio ANAF" },
+        "hu": { "label": "ANAF-üzenetazonosító" },
+        "nl": { "label": "ANAF-bericht-ID" },
+        "pl": { "label": "ID wiadomości ANAF" }
+      }
     },
     {
       "name": "tip",
       "type": "text",
-      "indexed": true
+      "label": "Type",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Tip" },
+        "de": { "label": "Typ" },
+        "fr": { "label": "Type" },
+        "es": { "label": "Tipo" },
+        "it": { "label": "Tipo" },
+        "hu": { "label": "Típus" },
+        "nl": { "label": "Type" },
+        "pl": { "label": "Typ" }
+      }
     },
     {
       "name": "cif",
-      "type": "text"
+      "type": "text",
+      "label": "Tax ID",
+      "translations": {
+        "ro": { "label": "CIF" },
+        "de": { "label": "Steuernummer" },
+        "fr": { "label": "Identifiant fiscal" },
+        "es": { "label": "NIF" },
+        "it": { "label": "Codice fiscale" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
     },
     {
       "name": "data_creare",
       "type": "text",
-      "indexed": true
+      "label": "Date",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "id_solicitare",
       "type": "text",
-      "indexed": true
+      "label": "ANAF Index",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Index ANAF" },
+        "de": { "label": "ANAF-Index" },
+        "fr": { "label": "Indice ANAF" },
+        "es": { "label": "Índice ANAF" },
+        "it": { "label": "Indice ANAF" },
+        "hu": { "label": "ANAF-index" },
+        "nl": { "label": "ANAF-index" },
+        "pl": { "label": "Indeks ANAF" }
+      }
     },
     {
       "name": "detalii",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Details",
+      "translations": {
+        "ro": { "label": "Detalii" },
+        "de": { "label": "Details" },
+        "fr": { "label": "Détails" },
+        "es": { "label": "Detalles" },
+        "it": { "label": "Dettagli" },
+        "hu": { "label": "Részletek" },
+        "nl": { "label": "Details" },
+        "pl": { "label": "Szczegóły" }
+      }
     },
     {
       "name": "archive",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Signed archive",
+      "translations": {
+        "ro": { "label": "Arhivă semnată" },
+        "de": { "label": "Signiertes Archiv" },
+        "fr": { "label": "Archive signée" },
+        "es": { "label": "Archivo firmado" },
+        "it": { "label": "Archivio firmato" },
+        "hu": { "label": "Aláírt archívum" },
+        "nl": { "label": "Ondertekend archief" },
+        "pl": { "label": "Podpisane archiwum" }
+      }
     },
     {
       "name": "downloaded_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Downloaded",
+      "translations": {
+        "ro": { "label": "Descărcat" },
+        "de": { "label": "Heruntergeladen" },
+        "fr": { "label": "Téléchargé" },
+        "es": { "label": "Descargado" },
+        "it": { "label": "Scaricato" },
+        "hu": { "label": "Letöltve" },
+        "nl": { "label": "Gedownload" },
+        "pl": { "label": "Pobrano" }
+      }
     }
   ]
 }

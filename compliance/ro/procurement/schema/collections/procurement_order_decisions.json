@@ -1,14 +1,95 @@
 {
   "name": "procurement_order_decisions",
+  "displayName": "Order approvals",
+  "translations": {
+    "ro": { "displayName": "Aprobări de comenzi" },
+    "de": { "displayName": "Auftragsgenehmigungen" },
+    "fr": { "displayName": "Approbations de commandes" },
+    "es": { "displayName": "Aprobaciones de órdenes" },
+    "it": { "displayName": "Approvazioni degli ordini" },
+    "hu": { "displayName": "Megrendelések jóváhagyásai" },
+    "nl": { "displayName": "Goedkeuringen van orders" },
+    "pl": { "displayName": "Zatwierdzenia zleceń" }
+  },
   "writtenBy": "actions",
   "fields": [
-    { "name": "order_id", "type": "m2o", "required": true, "options": { "related_collection": "procurement_orders" } },
-    { "name": "decision", "type": "enum", "required": true, "options": { "values": ["approved", "cancelled"] } },
-    { "name": "reason", "type": "textarea" },
-    { "name": "order_author", "type": "text" }
+    {
+      "name": "order_id",
+      "type": "m2o",
+      "label": "Order",
+      "required": true,
+      "options": { "related_collection": "procurement_orders" },
+      "translations": {
+        "ro": { "label": "Comandă" },
+        "de": { "label": "Bestellung" },
+        "fr": { "label": "Commande" },
+        "es": { "label": "Pedido" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Rendelés" },
+        "nl": { "label": "Bestelling" },
+        "pl": { "label": "Zamówienie" }
+      }
+    },
+    {
+      "name": "decision",
+      "type": "enum",
+      "label": "Decision",
+      "required": true,
+      "options": { "values": ["approved", "cancelled"] },
+      "translations": {
+        "en": { "values": { "approved": "Approved", "cancelled": "Cancelled" } },
+        "ro": { "label": "Decizie", "values": { "approved": "Aprobat", "cancelled": "Anulat" } },
+        "de": { "label": "Entscheidung", "values": { "approved": "Genehmigt", "cancelled": "Storniert" } },
+        "fr": { "label": "Décision", "values": { "approved": "Approuvé", "cancelled": "Annulé" } },
+        "es": { "label": "Decisión", "values": { "approved": "Aprobado", "cancelled": "Cancelado" } },
+        "it": { "label": "Decisione", "values": { "approved": "Approvato", "cancelled": "Annullato" } },
+        "hu": { "label": "Döntés", "values": { "approved": "Jóváhagyva", "cancelled": "Törölve" } },
+        "nl": { "label": "Besluit", "values": { "approved": "Goedgekeurd", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Decyzja", "values": { "approved": "Zatwierdzony", "cancelled": "Anulowany" } }
+      }
+    },
+    {
+      "name": "reason",
+      "type": "textarea",
+      "label": "Reason",
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
+    },
+    {
+      "name": "order_author",
+      "type": "text",
+      "label": "Order author",
+      "translations": {
+        "ro": { "label": "Autorul comenzii" },
+        "de": { "label": "Autor des Auftrags" },
+        "fr": { "label": "Auteur de la commande" },
+        "es": { "label": "Autor de la orden" },
+        "it": { "label": "Autore dell'ordine" },
+        "hu": { "label": "Megrendelés szerzője" },
+        "nl": { "label": "Auteur van order" },
+        "pl": { "label": "Autor zlecenia" }
+      }
+    }
   ],
   "indexes": [{ "fields": ["order_id", "decision"], "unique": true }],
   "relations": [
-    { "name": "procurement_order_decisions_order_id", "type": "m2o", "field": "order_id", "target": "procurement_orders", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {} }
+    {
+      "name": "procurement_order_decisions_order_id",
+      "type": "m2o",
+      "field": "order_id",
+      "target": "procurement_orders",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

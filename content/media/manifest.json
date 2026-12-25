@@ -3,7 +3,7 @@
   "displayName": "Media Library",
   "category": "content",
   "description": "Tags, favorites, curated collections and AI metadata for the engine’s media files",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-media",
@@ -44,6 +44,6 @@
   "integrity": {
     "engineSha256": "767c12f44ad271beccc0b06a68f62afdf9c6c91ad16660a28c8d3fd95d8bdc68",
     "sourceSha256": "3d17dfc79a3888bfd4ebfa8337b38c832801b69f977519397f59397e7702ecaa",
-    "schemaSha256": "53bdd6491e8105c43510bf2e44163d6504e6545a1d2a5b32bff16f4f77507185"
+    "schemaSha256": "6ebf1d247f96974c14fc2e94c6ed4769cf76851dea935d20f6a196f26d84f693"
   }
 }

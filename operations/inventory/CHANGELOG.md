@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.2 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.4.1 (2026-12-24)
 
 - fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name

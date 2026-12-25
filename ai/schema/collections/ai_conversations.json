@@ -1,31 +1,93 @@
 {
   "name": "ai_conversations",
+  "displayName": "AI conversations",
+  "translations": {
+    "ro": { "displayName": "Conversații AI" },
+    "de": { "displayName": "KI-Unterhaltungen" },
+    "fr": { "displayName": "Conversations IA" },
+    "es": { "displayName": "Conversaciones de IA" },
+    "it": { "displayName": "Conversazioni IA" },
+    "hu": { "displayName": "AI-beszélgetések" },
+    "nl": { "displayName": "AI-gesprekken" },
+    "pl": { "displayName": "Rozmowy z AI" }
+  },
   "fields": [
     {
       "name": "title",
-      "type": "text"
+      "type": "text",
+      "label": "Title",
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "provider_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "ai_providers"
+      "label": "Provider",
+      "options": { "related_collection": "ai_providers" },
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Anbieter" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szolgáltató" },
+        "nl": { "label": "Aanbieder" },
+        "pl": { "label": "Dostawca" }
       }
     },
     {
       "name": "template_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "ai_prompt_templates"
+      "label": "Template",
+      "options": { "related_collection": "ai_prompt_templates" },
+      "translations": {
+        "ro": { "label": "Șablon" },
+        "de": { "label": "Vorlage" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Plantilla" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Sablon" },
+        "nl": { "label": "Sjabloon" },
+        "pl": { "label": "Szablon" }
       }
     },
     {
       "name": "model",
-      "type": "text"
+      "type": "text",
+      "label": "Model",
+      "translations": {
+        "ro": { "label": "Model" },
+        "de": { "label": "Modell" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Modelo" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Modell" },
+        "nl": { "label": "Model" },
+        "pl": { "label": "Model" }
+      }
     },
     {
       "name": "system_prompt",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Instructions for the assistant",
+      "translations": {
+        "ro": { "label": "Instrucțiuni pentru asistent" },
+        "de": { "label": "Anweisungen für den Assistenten" },
+        "fr": { "label": "Consignes pour l'assistant" },
+        "es": { "label": "Instrucciones para el asistente" },
+        "it": { "label": "Istruzioni per l'assistente" },
+        "hu": { "label": "Utasítások az asszisztensnek" },
+        "nl": { "label": "Instructies voor de assistent" },
+        "pl": { "label": "Instrukcje dla asystenta" }
+      }
     }
   ],
   "relations": [

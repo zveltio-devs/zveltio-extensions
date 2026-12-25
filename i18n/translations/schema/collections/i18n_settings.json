@@ -1,24 +1,52 @@
 {
   "name": "i18n_settings",
+  "displayName": "Translation settings",
+  "translations": {
+    "ro": { "displayName": "Setări traduceri" },
+    "de": { "displayName": "Übersetzungseinstellungen" },
+    "fr": { "displayName": "Réglages de traduction" },
+    "es": { "displayName": "Ajustes de traducción" },
+    "it": { "displayName": "Impostazioni di traduzione" },
+    "hu": { "displayName": "Fordítási beállítások" },
+    "nl": { "displayName": "Vertaalinstellingen" },
+    "pl": { "displayName": "Ustawienia tłumaczeń" }
+  },
   "fields": [
     {
       "name": "scope",
       "type": "enum",
+      "label": "Applies to",
       "required": true,
       "unique": true,
       "defaultValue": "instance",
-      "options": {
-        "values": [
-          "instance"
-        ]
+      "options": { "values": ["instance"] },
+      "translations": {
+        "en": { "values": { "instance": "Whole instance" } },
+        "ro": { "label": "Se aplică la", "values": { "instance": "Toată instanța" } },
+        "de": { "label": "Gilt für", "values": { "instance": "Gesamte Instanz" } },
+        "fr": { "label": "Portée", "values": { "instance": "Toute l'instance" } },
+        "es": { "label": "Ámbito", "values": { "instance": "Toda la instancia" } },
+        "it": { "label": "Ambito", "values": { "instance": "Tutta l'istanza" } },
+        "hu": { "label": "Hatókör", "values": { "instance": "Teljes példány" } },
+        "nl": { "label": "Bereik", "values": { "instance": "Hele instantie" } },
+        "pl": { "label": "Zakres", "values": { "instance": "Cała instancja" } }
       }
     },
     {
       "name": "default_locale",
       "type": "m2o",
+      "label": "Default locale",
       "required": true,
-      "options": {
-        "related_collection": "i18n_locales"
+      "options": { "related_collection": "i18n_locales" },
+      "translations": {
+        "ro": { "label": "Limba implicită" },
+        "de": { "label": "Standardsprache" },
+        "fr": { "label": "Langue par défaut" },
+        "es": { "label": "Idioma predeterminado" },
+        "it": { "label": "Lingua predefinita" },
+        "hu": { "label": "Alapértelmezett nyelv" },
+        "nl": { "label": "Standaardtaal" },
+        "pl": { "label": "Język domyślny" }
       }
     }
   ],

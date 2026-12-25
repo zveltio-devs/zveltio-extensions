@@ -1,79 +1,175 @@
 {
   "name": "catalogue_items",
+  "displayName": "Invoicing catalogue",
+  "translations": {
+    "ro": { "displayName": "Catalog de facturare" },
+    "de": { "displayName": "Rechnungskatalog" },
+    "fr": { "displayName": "Catalogue de facturation" },
+    "es": { "displayName": "Catálogo de facturación" },
+    "it": { "displayName": "Catalogo di fatturazione" },
+    "hu": { "displayName": "Számlázási katalógus" },
+    "nl": { "displayName": "Factuurcatalogus" },
+    "pl": { "displayName": "Katalog do faktur" }
+  },
   "fields": [
     {
       "name": "code",
       "type": "text",
-      "unique": true
+      "label": "Code",
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Code" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "kind",
       "type": "enum",
+      "label": "Kind",
       "required": true,
       "defaultValue": "service",
-      "options": {
-        "values": [
-          "product",
-          "service"
-        ]
+      "options": { "values": ["product", "service"] },
+      "translations": {
+        "en": { "values": { "product": "Product", "service": "Service" } },
+        "ro": { "label": "Tip", "values": { "product": "Produs", "service": "Serviciu" } },
+        "de": { "label": "Art", "values": { "product": "Produkt", "service": "Dienstleistung" } },
+        "fr": { "label": "Type", "values": { "product": "Produit", "service": "Service" } },
+        "es": { "label": "Tipo", "values": { "product": "Producto", "service": "Servicio" } },
+        "it": { "label": "Tipo", "values": { "product": "Prodotto", "service": "Servizio" } },
+        "hu": { "label": "Fajta", "values": { "product": "Termék", "service": "Szolgáltatás" } },
+        "nl": { "label": "Soort", "values": { "product": "Product", "service": "Dienst" } },
+        "pl": { "label": "Rodzaj", "values": { "product": "Produkt", "service": "Usługa" } }
       }
     },
     {
       "name": "unit",
       "type": "text",
+      "label": "Unit",
       "required": true,
-      "defaultValue": "buc"
+      "defaultValue": "buc",
+      "translations": {
+        "ro": { "label": "Unitate" },
+        "de": { "label": "Einheit" },
+        "fr": { "label": "Unité" },
+        "es": { "label": "Unidad" },
+        "it": { "label": "Unità" },
+        "hu": { "label": "Egység" },
+        "nl": { "label": "Eenheid" },
+        "pl": { "label": "Jednostka" }
+      }
     },
     {
       "name": "unit_price",
       "type": "decimal",
+      "label": "Unit price",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț unitar" },
+        "de": { "label": "Einzelpreis" },
+        "fr": { "label": "Prix unitaire" },
+        "es": { "label": "Precio unitario" },
+        "it": { "label": "Prezzo unitario" },
+        "hu": { "label": "Egységár" },
+        "nl": { "label": "Prijs per eenheid" },
+        "pl": { "label": "Cena jednostkowa" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "tax_rate",
       "type": "decimal",
+      "label": "VAT %",
       "required": true,
-      "defaultValue": 21
+      "defaultValue": 21,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "VAT %" },
+        "fr": { "label": "VAT %" },
+        "es": { "label": "VAT %" },
+        "it": { "label": "VAT %" },
+        "hu": { "label": "VAT %" },
+        "nl": { "label": "VAT %" },
+        "pl": { "label": "VAT %" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "validation": [
-    {
-      "field": "unit_price",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A price is not negative."
-    },
+    { "field": "unit_price", "rule": "min", "config": { "value": 0 }, "message": "A price is not negative." },
     {
       "field": "tax_rate",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A VAT rate is 0 to 100."
     }
   ]

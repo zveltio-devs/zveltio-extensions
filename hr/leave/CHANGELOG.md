@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.4.0
 
 - feat: leave types, public holidays and balances are kept in Studio, with buttons that open a year's balances and carry over the days left. Without a type and a balance every request was refused, and both could be written only through the API

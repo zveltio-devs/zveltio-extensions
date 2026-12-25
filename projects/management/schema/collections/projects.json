@@ -83,7 +83,7 @@
       "options": { "values": ["planning", "active", "on_hold", "completed", "cancelled"] },
       "translations": {
         "en": { "values": { "planning": "Planning", "active": "Active", "on_hold": "On hold", "completed": "Completed", "cancelled": "Cancelled" } },
-        "ro": { "label": "Stare", "values": { "planning": "Planificare", "active": "Activ", "on_hold": "În așteptare", "completed": "Finalizat", "cancelled": "Anulat" } },
+        "ro": { "label": "Status", "values": { "planning": "Planificare", "active": "Activ", "on_hold": "În așteptare", "completed": "Finalizat", "cancelled": "Anulat" } },
         "de": { "label": "Status", "values": { "planning": "In Planung", "active": "Aktiv", "on_hold": "Pausiert", "completed": "Abgeschlossen", "cancelled": "Storniert" } },
         "fr": { "label": "Statut", "values": { "planning": "En préparation", "active": "Actif", "on_hold": "En pause", "completed": "Terminé", "cancelled": "Annulé" } },
         "es": { "label": "Estado", "values": { "planning": "En planificación", "active": "Activo", "on_hold": "En pausa", "completed": "Completado", "cancelled": "Cancelado" } },

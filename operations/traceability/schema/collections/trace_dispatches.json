@@ -1,87 +1,224 @@
 {
   "name": "trace_dispatches",
+  "displayName": "Dispatches",
+  "translations": {
+    "ro": { "displayName": "Expedieri" },
+    "de": { "displayName": "Auslieferungen" },
+    "fr": { "displayName": "Expéditions" },
+    "es": { "displayName": "Expediciones" },
+    "it": { "displayName": "Spedizioni" },
+    "hu": { "displayName": "Kiszállítások" },
+    "nl": { "displayName": "Verzendingen" },
+    "pl": { "displayName": "Wysyłki" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "invoice_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Invoice",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
+      }
     },
     {
       "name": "invoice_number",
-      "type": "text"
+      "type": "text",
+      "label": "Number",
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
     },
     {
       "name": "invoice_line_id",
       "type": "uuid",
-      "unique": true
+      "label": "Invoice line",
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Linie de factură" },
+        "de": { "label": "Rechnungszeile" },
+        "fr": { "label": "Ligne de facture" },
+        "es": { "label": "Línea de factura" },
+        "it": { "label": "Riga di fattura" },
+        "hu": { "label": "Számlasor" },
+        "nl": { "label": "Factuurregel" },
+        "pl": { "label": "Pozycja faktury" }
+      }
     },
     {
       "name": "customer_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Client",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "customer_name",
-      "type": "text"
+      "type": "text",
+      "label": "Customer",
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "lot_id",
       "type": "m2o",
+      "label": "Lot",
       "indexed": true,
-      "options": {
-        "related_collection": "trace_lots"
+      "options": { "related_collection": "trace_lots" },
+      "translations": {
+        "ro": { "label": "Lot" },
+        "de": { "label": "Charge" },
+        "fr": { "label": "Lot" },
+        "es": { "label": "Lote" },
+        "it": { "label": "Lotto" },
+        "hu": { "label": "Tétel" },
+        "nl": { "label": "Partij" },
+        "pl": { "label": "Partia" }
       }
     },
     {
       "name": "item_name_from_invoice",
-      "type": "text"
+      "type": "text",
+      "label": "Name on the invoice",
+      "translations": {
+        "ro": { "label": "Denumirea de pe factură" },
+        "de": { "label": "Name auf der Rechnung" },
+        "fr": { "label": "Nom sur la facture" },
+        "es": { "label": "Nombre en la factura" },
+        "it": { "label": "Nome in fattura" },
+        "hu": { "label": "Név a számlán" },
+        "nl": { "label": "Naam op factuur" },
+        "pl": { "label": "Nazwa z faktury" }
+      }
     },
     {
       "name": "quantity_invoiced",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Invoiced quantity",
+      "translations": {
+        "ro": { "label": "Cantitate facturată" },
+        "de": { "label": "Berechnete Menge" },
+        "fr": { "label": "Quantité facturée" },
+        "es": { "label": "Cantidad facturada" },
+        "it": { "label": "Quantità fatturata" },
+        "hu": { "label": "Számlázott mennyiség" },
+        "nl": { "label": "Gefactureerde hoeveelheid" },
+        "pl": { "label": "Ilość zafakturowana" }
+      }
     },
     {
       "name": "quantity_dispatched",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Quantity",
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Aantal" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "unit",
       "type": "enum",
+      "label": "Unit",
       "required": true,
-      "options": {
-        "values": [
-          "kg",
-          "g",
-          "l",
-          "ml",
-          "buc",
-          "cutie",
-          "sac",
-          "palet"
-        ]
+      "options": { "values": ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"] },
+      "translations": {
+        "en": { "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Piece", "cutie": "Box", "sac": "Bag", "palet": "Pallet" } },
+        "ro": { "label": "Unitate", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Bucată", "cutie": "Cutie", "sac": "Sac", "palet": "Palet" } },
+        "de": { "label": "Einheit", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stück", "cutie": "Karton", "sac": "Sack", "palet": "Palette" } },
+        "fr": { "label": "Unité", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pièce", "cutie": "Boîte", "sac": "Sac", "palet": "Palette" } },
+        "es": { "label": "Unidad", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Unidad", "cutie": "Caja", "sac": "Saco", "palet": "Palé" } },
+        "it": { "label": "Unità", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pezzo", "cutie": "Scatola", "sac": "Sacco", "palet": "Pallet" } },
+        "hu": { "label": "Egység", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Darab", "cutie": "Doboz", "sac": "Zsák", "palet": "Raklap" } },
+        "nl": { "label": "Eenheid", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stuk", "cutie": "Doos", "sac": "Zak", "palet": "Pallet" } },
+        "pl": { "label": "Jednostka", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Sztuka", "cutie": "Pudełko", "sac": "Worek", "palet": "Paleta" } }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "pending",
-          "confirmed",
-          "cancelled"
-        ]
+      "options": { "values": ["pending", "confirmed", "cancelled"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "confirmed": "Confirmed", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "confirmed": "Confirmat", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "confirmed": "Bestätigt", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "confirmed": "Confirmé", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "confirmed": "Confirmado", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "confirmed": "Confermato", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "confirmed": "Megerősítve", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "confirmed": "Bevestigd", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "confirmed": "Potwierdzony", "cancelled": "Anulowany" } }
       }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "confirmed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Confirmed on",
+      "translations": {
+        "ro": { "label": "Confirmat la" },
+        "de": { "label": "Bestätigt am" },
+        "fr": { "label": "Confirmé le" },
+        "es": { "label": "Confirmado el" },
+        "it": { "label": "Confermato il" },
+        "hu": { "label": "Megerősítve ekkor" },
+        "nl": { "label": "Bevestigd op" },
+        "pl": { "label": "Potwierdzono" }
+      }
     }
   ],
   "relations": [

@@ -1,7 +1,49 @@
 {
   "name": "public_holidays",
+  "displayName": "Public holidays",
+  "translations": {
+    "ro": { "displayName": "Sărbători legale" },
+    "de": { "displayName": "Feiertage" },
+    "fr": { "displayName": "Jours fériés" },
+    "es": { "displayName": "Festivos" },
+    "it": { "displayName": "Festività" },
+    "hu": { "displayName": "Munkaszüneti napok" },
+    "nl": { "displayName": "Feestdagen" },
+    "pl": { "displayName": "Dni wolne" }
+  },
   "fields": [
-    {"name": "date", "type": "date", "required": true, "unique": true},
-    {"name": "name", "type": "text", "required": true}
+    {
+      "name": "date",
+      "type": "date",
+      "label": "Date",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    }
   ]
 }

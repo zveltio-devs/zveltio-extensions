@@ -1,35 +1,112 @@
 {
   "name": "byod_profiles",
+  "displayName": "External databases",
+  "translations": {
+    "ro": { "displayName": "Baze de date externe" },
+    "de": { "displayName": "Externe Datenbanken" },
+    "fr": { "displayName": "Bases externes" },
+    "es": { "displayName": "Bases de datos externas" },
+    "it": { "displayName": "Database esterni" },
+    "hu": { "displayName": "Külső adatbázisok" },
+    "nl": { "displayName": "Externe databases" },
+    "pl": { "displayName": "Zewnętrzne bazy danych" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "db_schema",
       "type": "text",
+      "label": "Database schema",
       "required": true,
-      "defaultValue": "public"
+      "defaultValue": "public",
+      "translations": {
+        "ro": { "label": "Schemă bază de date" },
+        "de": { "label": "Datenbankschema" },
+        "fr": { "label": "Schéma de base de données" },
+        "es": { "label": "Esquema de base de datos" },
+        "it": { "label": "Schema del database" },
+        "hu": { "label": "Adatbázisséma" },
+        "nl": { "label": "Databaseschema" },
+        "pl": { "label": "Schemat bazy danych" }
+      }
     },
     {
       "name": "exclude_patterns",
-      "type": "json"
+      "type": "json",
+      "label": "Tables left out",
+      "translations": {
+        "ro": { "label": "Tabele omise" },
+        "de": { "label": "Ausgelassene Tabellen" },
+        "fr": { "label": "Tables exclues" },
+        "es": { "label": "Tablas excluidas" },
+        "it": { "label": "Tabelle escluse" },
+        "hu": { "label": "Kihagyott táblák" },
+        "nl": { "label": "Uitgesloten tabellen" },
+        "pl": { "label": "Pominięte tabele" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "last_sync_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Last sync",
+      "translations": {
+        "ro": { "label": "Ultima sincronizare" },
+        "de": { "label": "Letzte Synchronisierung" },
+        "fr": { "label": "Dernière synchronisation" },
+        "es": { "label": "Última sincronización" },
+        "it": { "label": "Ultima sincronizzazione" },
+        "hu": { "label": "Utolsó szinkronizálás" },
+        "nl": { "label": "Laatste synchronisatie" },
+        "pl": { "label": "Ostatnia synchronizacja" }
+      }
     }
   ]
 }

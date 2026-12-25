@@ -1,37 +1,125 @@
 {
   "name": "document_templates",
+  "displayName": "Document templates",
+  "translations": {
+    "ro": { "displayName": "Șabloane de documente" },
+    "de": { "displayName": "Dokumentvorlagen" },
+    "fr": { "displayName": "Modèles de documents" },
+    "es": { "displayName": "Plantillas de documentos" },
+    "it": { "displayName": "Modelli di documento" },
+    "hu": { "displayName": "Dokumentumsablonok" },
+    "nl": { "displayName": "Documentsjablonen" },
+    "pl": { "displayName": "Szablony dokumentów" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "html_body",
       "type": "textarea",
-      "required": true
+      "label": "Content (HTML)",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Conținut (HTML)" },
+        "de": { "label": "Inhalt (HTML)" },
+        "fr": { "label": "Contenu (HTML)" },
+        "es": { "label": "Contenido (HTML)" },
+        "it": { "label": "Contenuto (HTML)" },
+        "hu": { "label": "Tartalom (HTML)" },
+        "nl": { "label": "Inhoud (HTML)" },
+        "pl": { "label": "Treść (HTML)" }
+      }
     },
     {
       "name": "variables",
-      "type": "json"
+      "type": "json",
+      "label": "Variables",
+      "translations": {
+        "ro": { "label": "Variabile" },
+        "de": { "label": "Variablen" },
+        "fr": { "label": "Variables" },
+        "es": { "label": "Variables" },
+        "it": { "label": "Variabili" },
+        "hu": { "label": "Változók" },
+        "nl": { "label": "Variabelen" },
+        "pl": { "label": "Zmienne" }
+      }
     },
     {
       "name": "pdf_options",
-      "type": "json"
+      "type": "json",
+      "label": "PDF settings",
+      "translations": {
+        "ro": { "label": "Setări PDF" },
+        "de": { "label": "PDF-Einstellungen" },
+        "fr": { "label": "Réglages PDF" },
+        "es": { "label": "Ajustes de PDF" },
+        "it": { "label": "Impostazioni PDF" },
+        "hu": { "label": "PDF-beállítások" },
+        "nl": { "label": "PDF-instellingen" },
+        "pl": { "label": "Ustawienia PDF" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "tags",
-      "type": "tags"
+      "type": "tags",
+      "label": "Tags",
+      "translations": {
+        "ro": { "label": "Etichete" },
+        "de": { "label": "Schlagwörter" },
+        "fr": { "label": "Étiquettes" },
+        "es": { "label": "Etiquetas" },
+        "it": { "label": "Etichette" },
+        "hu": { "label": "Címkék" },
+        "nl": { "label": "Labels" },
+        "pl": { "label": "Tagi" }
+      }
     }
   ]
 }

@@ -1,65 +1,167 @@
 {
   "name": "cash_flow_entries",
+  "displayName": "Cash flow forecast",
+  "translations": {
+    "ro": { "displayName": "Previziune de numerar" },
+    "de": { "displayName": "Liquiditätsplanung" },
+    "fr": { "displayName": "Prévisions de trésorerie" },
+    "es": { "displayName": "Previsión de tesorería" },
+    "it": { "displayName": "Previsione di cassa" },
+    "hu": { "displayName": "Pénzforgalmi terv" },
+    "nl": { "displayName": "Kasstroomprognose" },
+    "pl": { "displayName": "Prognoza przepływów" }
+  },
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "indexed": true,
-      "options": {
-        "related_collection": "bank_accounts"
+      "options": { "related_collection": "bank_accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "expected_date",
       "type": "date",
+      "label": "Date",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
-      "options": {
-        "values": [
-          "inflow",
-          "outflow"
-        ]
-      },
-      "required": true
+      "label": "Type",
+      "options": { "values": ["inflow", "outflow"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "inflow": "Money in", "outflow": "Money out" } },
+        "ro": { "label": "Tip", "values": { "inflow": "Încasare", "outflow": "Plată" } },
+        "de": { "label": "Typ", "values": { "inflow": "Einnahme", "outflow": "Ausgabe" } },
+        "fr": { "label": "Type", "values": { "inflow": "Encaissement", "outflow": "Décaissement" } },
+        "es": { "label": "Tipo", "values": { "inflow": "Cobro", "outflow": "Pago" } },
+        "it": { "label": "Tipo", "values": { "inflow": "Entrata", "outflow": "Uscita" } },
+        "hu": { "label": "Típus", "values": { "inflow": "Bevétel", "outflow": "Kiadás" } },
+        "nl": { "label": "Type", "values": { "inflow": "Ontvangst", "outflow": "Uitgave" } },
+        "pl": { "label": "Typ", "values": { "inflow": "Wpływ", "outflow": "Wydatek" } }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "description",
       "type": "text",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "category",
-      "type": "text"
+      "type": "text",
+      "label": "Category",
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
     },
     {
       "name": "probability",
       "type": "integer",
+      "label": "Probability (%)",
       "required": true,
-      "defaultValue": 100
+      "defaultValue": 100,
+      "translations": {
+        "ro": { "label": "Probabilitate (%)" },
+        "de": { "label": "Wahrscheinlichkeit (%)" },
+        "fr": { "label": "Probabilité (%)" },
+        "es": { "label": "Probabilidad (%)" },
+        "it": { "label": "Probabilità (%)" },
+        "hu": { "label": "Valószínűség (%)" },
+        "nl": { "label": "Kans (%)" },
+        "pl": { "label": "Prawdopodobieństwo (%)" }
+      }
     },
     {
       "name": "actual_transaction_id",
       "type": "m2o",
+      "label": "Transaction",
       "indexed": true,
-      "options": {
-        "related_collection": "bank_transactions"
+      "options": { "related_collection": "bank_transactions" },
+      "translations": {
+        "ro": { "label": "Tranzacție" },
+        "de": { "label": "Transaktion" },
+        "fr": { "label": "Transaction" },
+        "es": { "label": "Transacción" },
+        "it": { "label": "Transazione" },
+        "hu": { "label": "Tranzakció" },
+        "nl": { "label": "Transactie" },
+        "pl": { "label": "Transakcja" }
       }
     },
     {
       "name": "is_realized",
       "type": "boolean",
+      "label": "Realised",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Realizat" },
+        "de": { "label": "Realisiert" },
+        "fr": { "label": "Réalisé" },
+        "es": { "label": "Realizado" },
+        "it": { "label": "Realizzato" },
+        "hu": { "label": "Megvalósult" },
+        "nl": { "label": "Gerealiseerd" },
+        "pl": { "label": "Zrealizowano" }
+      }
     }
   ],
   "relations": [
@@ -88,18 +190,13 @@
     {
       "field": "amount",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "An amount is not negative; the type says which way it goes."
     },
     {
       "field": "probability",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A probability is 0 to 100 percent."
     }
   ]

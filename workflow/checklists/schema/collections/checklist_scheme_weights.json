@@ -1,30 +1,70 @@
 {
   "name": "checklist_scheme_weights",
+  "displayName": "Item weights",
+  "translations": {
+    "ro": { "displayName": "Ponderi pe puncte" },
+    "de": { "displayName": "Gewichtungen" },
+    "fr": { "displayName": "Pondérations" },
+    "es": { "displayName": "Pesos" },
+    "it": { "displayName": "Pesi delle voci" },
+    "hu": { "displayName": "Tételek súlya" },
+    "nl": { "displayName": "Gewichten" },
+    "pl": { "displayName": "Wagi punktów" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "scheme_id",
       "type": "m2o",
+      "label": "Scoring scheme",
       "indexed": true,
-      "options": {
-        "related_collection": "checklist_scoring_schemes"
-      },
-      "required": true
+      "options": { "related_collection": "checklist_scoring_schemes" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Schemă de punctaj" },
+        "de": { "label": "Bewertungsschema" },
+        "fr": { "label": "Barème" },
+        "es": { "label": "Esquema de puntuación" },
+        "it": { "label": "Schema di punteggio" },
+        "hu": { "label": "Pontozási séma" },
+        "nl": { "label": "Scoreschema" },
+        "pl": { "label": "Schemat punktacji" }
+      }
     },
     {
       "name": "template_item_id",
       "type": "m2o",
+      "label": "Template item",
       "indexed": true,
-      "options": {
-        "related_collection": "checklist_template_items"
-      },
-      "required": true
+      "options": { "related_collection": "checklist_template_items" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Punct din șablon" },
+        "de": { "label": "Vorlagenpunkt" },
+        "fr": { "label": "Élément du modèle" },
+        "es": { "label": "Elemento de la plantilla" },
+        "it": { "label": "Voce del modello" },
+        "hu": { "label": "Sablon tétele" },
+        "nl": { "label": "Sjabloononderdeel" },
+        "pl": { "label": "Pozycja szablonu" }
+      }
     },
     {
       "name": "weight",
       "type": "decimal",
+      "label": "Weight",
       "required": true,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Pondere" },
+        "de": { "label": "Gewichtung" },
+        "fr": { "label": "Poids" },
+        "es": { "label": "Peso" },
+        "it": { "label": "Peso" },
+        "hu": { "label": "Súly" },
+        "nl": { "label": "Gewicht" },
+        "pl": { "label": "Waga" }
+      }
     }
   ],
   "relations": [
@@ -49,23 +89,6 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "scheme_id",
-        "template_item_id"
-      ],
-      "unique": true
-    }
-  ],
-  "validation": [
-    {
-      "field": "weight",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A weight is zero or more."
-    }
-  ]
+  "indexes": [{ "fields": ["scheme_id", "template_item_id"], "unique": true }],
+  "validation": [{ "field": "weight", "rule": "min", "config": { "value": 0 }, "message": "A weight is zero or more." }]
 }

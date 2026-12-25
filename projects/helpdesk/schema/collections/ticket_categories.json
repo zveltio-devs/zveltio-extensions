@@ -1,15 +1,131 @@
 {
   "name": "ticket_categories",
+  "displayName": "Ticket categories",
+  "translations": {
+    "ro": { "displayName": "Categorii de tichete" },
+    "de": { "displayName": "Ticketkategorien" },
+    "fr": { "displayName": "Catégories de tickets" },
+    "es": { "displayName": "Categorías de tickets" },
+    "it": { "displayName": "Categorie di ticket" },
+    "hu": { "displayName": "Jegykategóriák" },
+    "nl": { "displayName": "Ticketcategorieën" },
+    "pl": { "displayName": "Kategorie zgłoszeń" }
+  },
   "fields": [
-    { "name": "name", "type": "text", "required": true },
-    { "name": "description", "type": "textarea" },
-    { "name": "color", "type": "color", "required": true, "defaultValue": "#6366f1" },
-    { "name": "default_priority", "type": "enum", "required": true, "defaultValue": "medium", "options": { "values": ["low", "medium", "high", "critical"] } },
-    { "name": "sla_hours", "type": "integer", "required": true, "defaultValue": 24 },
-    { "name": "sla_response_hours", "type": "integer", "required": true, "defaultValue": 4 }
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
+    },
+    {
+      "name": "color",
+      "type": "color",
+      "label": "Colour",
+      "required": true,
+      "defaultValue": "#6366f1",
+      "translations": {
+        "ro": { "label": "Culoare" },
+        "de": { "label": "Farbe" },
+        "fr": { "label": "Couleur" },
+        "es": { "label": "Color" },
+        "it": { "label": "Colore" },
+        "hu": { "label": "Szín" },
+        "nl": { "label": "Kleur" },
+        "pl": { "label": "Kolor" }
+      }
+    },
+    {
+      "name": "default_priority",
+      "type": "enum",
+      "label": "Priority",
+      "required": true,
+      "defaultValue": "medium",
+      "options": { "values": ["low", "medium", "high", "critical"] },
+      "translations": {
+        "en": { "values": { "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" } },
+        "ro": { "label": "Prioritate", "values": { "low": "Scăzută", "medium": "Medie", "high": "Ridicată", "critical": "Critică" } },
+        "de": { "label": "Priorität", "values": { "low": "Niedrig", "medium": "Mittel", "high": "Hoch", "critical": "Kritisch" } },
+        "fr": { "label": "Priorité", "values": { "low": "Basse", "medium": "Moyenne", "high": "Haute", "critical": "Critique" } },
+        "es": { "label": "Prioridad", "values": { "low": "Baja", "medium": "Media", "high": "Alta", "critical": "Crítica" } },
+        "it": { "label": "Priorità", "values": { "low": "Bassa", "medium": "Media", "high": "Alta", "critical": "Critica" } },
+        "hu": { "label": "Prioritás", "values": { "low": "Alacsony", "medium": "Közepes", "high": "Magas", "critical": "Kritikus" } },
+        "nl": { "label": "Prioriteit", "values": { "low": "Laag", "medium": "Gemiddeld", "high": "Hoog", "critical": "Kritiek" } },
+        "pl": { "label": "Priorytet", "values": { "low": "Niski", "medium": "Średni", "high": "Wysoki", "critical": "Krytyczny" } }
+      }
+    },
+    {
+      "name": "sla_hours",
+      "type": "integer",
+      "label": "Hours to solve",
+      "required": true,
+      "defaultValue": 24,
+      "translations": {
+        "ro": { "label": "Ore până la rezolvare" },
+        "de": { "label": "Stunden bis zur Lösung" },
+        "fr": { "label": "Heures pour résoudre" },
+        "es": { "label": "Horas para resolver" },
+        "it": { "label": "Ore per risolvere" },
+        "hu": { "label": "Megoldási idő (óra)" },
+        "nl": { "label": "Uren tot oplossing" },
+        "pl": { "label": "Godziny na rozwiązanie" }
+      }
+    },
+    {
+      "name": "sla_response_hours",
+      "type": "integer",
+      "label": "Hours to answer",
+      "required": true,
+      "defaultValue": 4,
+      "translations": {
+        "ro": { "label": "Ore până la răspuns" },
+        "de": { "label": "Stunden bis zur Antwort" },
+        "fr": { "label": "Heures pour répondre" },
+        "es": { "label": "Horas para responder" },
+        "it": { "label": "Ore per rispondere" },
+        "hu": { "label": "Válaszidő (óra)" },
+        "nl": { "label": "Uren tot antwoord" },
+        "pl": { "label": "Godziny na odpowiedź" }
+      }
+    }
   ],
   "validation": [
-    { "field": "sla_hours", "rule": "min", "config": { "value": 1 }, "message": "The resolution SLA is at least one hour." },
-    { "field": "sla_response_hours", "rule": "min", "config": { "value": 1 }, "message": "The response SLA is at least one hour." }
+    {
+      "field": "sla_hours",
+      "rule": "min",
+      "config": { "value": 1 },
+      "message": "The resolution SLA is at least one hour."
+    },
+    {
+      "field": "sla_response_hours",
+      "rule": "min",
+      "config": { "value": 1 },
+      "message": "The response SLA is at least one hour."
+    }
   ]
 }

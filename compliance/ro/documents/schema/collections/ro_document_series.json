@@ -1,15 +1,69 @@
 {
   "name": "ro_document_series",
+  "displayName": "Document series",
+  "translations": {
+    "ro": { "displayName": "Serii de documente" },
+    "de": { "displayName": "Belegserien" },
+    "fr": { "displayName": "Séries de documents" },
+    "es": { "displayName": "Series de documentos" },
+    "it": { "displayName": "Serie di documenti" },
+    "hu": { "displayName": "Bizonylatsorozatok" },
+    "nl": { "displayName": "Documentreeksen" },
+    "pl": { "displayName": "Serie dokumentów" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
-      "options": { "values": ["contract", "pv", "nir", "dispozitie_plata", "proces_verbal", "notificare", "other"] }
+      "options": { "values": ["contract", "pv", "nir", "dispozitie_plata", "proces_verbal", "notificare", "other"] },
+      "translations": {
+        "en": { "values": { "contract": "Contract", "pv": "Minutes", "nir": "Goods receipt note", "dispozitie_plata": "Payment order", "proces_verbal": "Minutes", "notificare": "Notice", "other": "Other" } },
+        "ro": { "label": "Tip", "values": { "contract": "Contract", "pv": "Proces-verbal", "nir": "Notă de recepție (NIR)", "dispozitie_plata": "Dispoziție de plată", "proces_verbal": "Proces-verbal", "notificare": "Notificare", "other": "Altele" } },
+        "de": { "label": "Typ", "values": { "contract": "Vertrag", "pv": "Protokoll", "nir": "Wareneingangsschein", "dispozitie_plata": "Zahlungsanweisung", "proces_verbal": "Protokoll", "notificare": "Mitteilung", "other": "Sonstiges" } },
+        "fr": { "label": "Type", "values": { "contract": "Contrat", "pv": "Procès-verbal", "nir": "Bon de réception", "dispozitie_plata": "Ordre de paiement", "proces_verbal": "Procès-verbal", "notificare": "Notification", "other": "Autre" } },
+        "es": { "label": "Tipo", "values": { "contract": "Contrato", "pv": "Acta", "nir": "Nota de recepción", "dispozitie_plata": "Orden de pago", "proces_verbal": "Acta", "notificare": "Notificación", "other": "Otro" } },
+        "it": { "label": "Tipo", "values": { "contract": "Contratto", "pv": "Verbale", "nir": "Bolla di ricevimento", "dispozitie_plata": "Disposizione di pagamento", "proces_verbal": "Verbale", "notificare": "Notifica", "other": "Altro" } },
+        "hu": { "label": "Típus", "values": { "contract": "Szerződés", "pv": "Jegyzőkönyv", "nir": "Áruátvételi jegy", "dispozitie_plata": "Fizetési utasítás", "proces_verbal": "Jegyzőkönyv", "notificare": "Értesítés", "other": "Egyéb" } },
+        "nl": { "label": "Type", "values": { "contract": "Contract", "pv": "Proces-verbaal", "nir": "Ontvangstbon", "dispozitie_plata": "Betalingsopdracht", "proces_verbal": "Proces-verbaal", "notificare": "Kennisgeving", "other": "Overig" } },
+        "pl": { "label": "Typ", "values": { "contract": "Umowa", "pv": "Protokół", "nir": "Dowód przyjęcia", "dispozitie_plata": "Dyspozycja wypłaty", "proces_verbal": "Protokół", "notificare": "Zawiadomienie", "other": "Inne" } }
+      }
     },
-    { "name": "year", "type": "integer", "required": true },
-    { "name": "next_number", "type": "integer", "required": true, "defaultValue": 1 }
+    {
+      "name": "year",
+      "type": "integer",
+      "label": "Year",
+      "required": true,
+      "translations": {
+        "ro": { "label": "An" },
+        "de": { "label": "Jahr" },
+        "fr": { "label": "Année" },
+        "es": { "label": "Año" },
+        "it": { "label": "Anno" },
+        "hu": { "label": "Év" },
+        "nl": { "label": "Jaar" },
+        "pl": { "label": "Rok" }
+      }
+    },
+    {
+      "name": "next_number",
+      "type": "integer",
+      "label": "Next number",
+      "required": true,
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Următorul număr" },
+        "de": { "label": "Nächste Nummer" },
+        "fr": { "label": "Prochain numéro" },
+        "es": { "label": "Siguiente número" },
+        "it": { "label": "Prossimo numero" },
+        "hu": { "label": "Következő szám" },
+        "nl": { "label": "Volgend nummer" },
+        "pl": { "label": "Następny numer" }
+      }
+    }
   ],
   "indexes": [{ "fields": ["type", "year"], "unique": true }]
 }

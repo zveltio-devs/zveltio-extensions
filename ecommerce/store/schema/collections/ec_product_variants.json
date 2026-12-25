@@ -1,67 +1,208 @@
 {
   "name": "ec_product_variants",
+  "displayName": "Product variants",
+  "translations": {
+    "ro": { "displayName": "Variante de produs" },
+    "de": { "displayName": "Produktvarianten" },
+    "fr": { "displayName": "Variantes de produit" },
+    "es": { "displayName": "Variantes de producto" },
+    "it": { "displayName": "Varianti di prodotto" },
+    "hu": { "displayName": "Termékváltozatok" },
+    "nl": { "displayName": "Productvarianten" },
+    "pl": { "displayName": "Warianty produktów" }
+  },
   "fields": [
     {
       "name": "product_id",
       "type": "m2o",
+      "label": "Product",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "ec_products"
+      "options": { "related_collection": "ec_products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
       }
     },
     {
       "name": "sku",
       "type": "text",
+      "label": "SKU",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "SKU" },
+        "de": { "label": "SKU" },
+        "fr": { "label": "SKU" },
+        "es": { "label": "SKU" },
+        "it": { "label": "SKU" },
+        "hu": { "label": "SKU" },
+        "nl": { "label": "SKU" },
+        "pl": { "label": "SKU" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "attributes",
-      "type": "json"
+      "type": "json",
+      "label": "Attributes",
+      "translations": {
+        "ro": { "label": "Atribute" },
+        "de": { "label": "Eigenschaften" },
+        "fr": { "label": "Attributs" },
+        "es": { "label": "Atributos" },
+        "it": { "label": "Attributi" },
+        "hu": { "label": "Jellemzők" },
+        "nl": { "label": "Kenmerken" },
+        "pl": { "label": "Cechy" }
+      }
     },
     {
       "name": "price",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Price",
+      "translations": {
+        "ro": { "label": "Preț" },
+        "de": { "label": "Preis" },
+        "fr": { "label": "Prix" },
+        "es": { "label": "Precio" },
+        "it": { "label": "Prezzo" },
+        "hu": { "label": "Ár" },
+        "nl": { "label": "Prijs" },
+        "pl": { "label": "Cena" }
+      }
     },
     {
       "name": "compare_price",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Price before discount",
+      "translations": {
+        "ro": { "label": "Preț înainte de reducere" },
+        "de": { "label": "Preis vor Rabatt" },
+        "fr": { "label": "Prix avant remise" },
+        "es": { "label": "Precio antes del descuento" },
+        "it": { "label": "Prezzo prima dello sconto" },
+        "hu": { "label": "Kedvezmény előtti ár" },
+        "nl": { "label": "Prijs voor korting" },
+        "pl": { "label": "Cena przed rabatem" }
+      }
     },
     {
       "name": "cost",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Cost",
+      "translations": {
+        "ro": { "label": "Cost" },
+        "de": { "label": "Kosten" },
+        "fr": { "label": "Coût" },
+        "es": { "label": "Coste" },
+        "it": { "label": "Costo" },
+        "hu": { "label": "Költség" },
+        "nl": { "label": "Kosten" },
+        "pl": { "label": "Koszt" }
+      }
     },
     {
       "name": "stock_qty",
       "type": "integer",
+      "label": "Stock",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Stoc" },
+        "de": { "label": "Bestand" },
+        "fr": { "label": "Stock" },
+        "es": { "label": "Stock" },
+        "it": { "label": "Scorte" },
+        "hu": { "label": "Készlet" },
+        "nl": { "label": "Voorraad" },
+        "pl": { "label": "Zapas" }
+      }
     },
     {
       "name": "weight",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Weight",
+      "translations": {
+        "ro": { "label": "Pondere" },
+        "de": { "label": "Gewichtung" },
+        "fr": { "label": "Poids" },
+        "es": { "label": "Peso" },
+        "it": { "label": "Peso" },
+        "hu": { "label": "Súly" },
+        "nl": { "label": "Gewicht" },
+        "pl": { "label": "Waga" }
+      }
     },
     {
       "name": "image_url",
-      "type": "url"
+      "type": "url",
+      "label": "Picture",
+      "translations": {
+        "ro": { "label": "Imagine" },
+        "de": { "label": "Bild" },
+        "fr": { "label": "Image" },
+        "es": { "label": "Imagen" },
+        "it": { "label": "Immagine" },
+        "hu": { "label": "Kép" },
+        "nl": { "label": "Afbeelding" },
+        "pl": { "label": "Obraz" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
+      "label": "Order",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     }
   ],
   "relations": [

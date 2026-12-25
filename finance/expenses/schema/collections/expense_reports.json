@@ -1,89 +1,247 @@
 {
   "name": "expense_reports",
+  "displayName": "Expense reports",
+  "translations": {
+    "ro": { "displayName": "Deconturi" },
+    "de": { "displayName": "Spesenabrechnungen" },
+    "fr": { "displayName": "Notes de frais" },
+    "es": { "displayName": "Informes de gastos" },
+    "it": { "displayName": "Note spese" },
+    "hu": { "displayName": "Költségelszámolások" },
+    "nl": { "displayName": "Declaraties" },
+    "pl": { "displayName": "Rozliczenia wydatków" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Report",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Decont" },
+        "de": { "label": "Abrechnung" },
+        "fr": { "label": "Note de frais" },
+        "es": { "label": "Informe" },
+        "it": { "label": "Nota spese" },
+        "hu": { "label": "Elszámolás" },
+        "nl": { "label": "Declaratie" },
+        "pl": { "label": "Raport" }
+      }
     },
     {
       "name": "claimant",
       "type": "text",
-      "description": "The person the money is paid back to."
+      "label": "Paid back to",
+      "description": "The person the money is paid back to.",
+      "translations": {
+        "ro": { "label": "Titular" },
+        "de": { "label": "Erstattung an" },
+        "fr": { "label": "Remboursé à" },
+        "es": { "label": "Se reembolsa a" },
+        "it": { "label": "Rimborsato a" },
+        "hu": { "label": "Jogosult" },
+        "nl": { "label": "Terugbetaald aan" },
+        "pl": { "label": "Zwrot dla" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "submitted",
-          "approved",
-          "rejected",
-          "reimbursed"
-        ]
+      "options": { "values": ["draft", "submitted", "approved", "rejected", "reimbursed"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "submitted": "Submitted", "approved": "Approved", "rejected": "Rejected", "reimbursed": "Reimbursed" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "submitted": "Trimis", "approved": "Aprobat", "rejected": "Respins", "reimbursed": "Decontat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "submitted": "Eingereicht", "approved": "Genehmigt", "rejected": "Abgelehnt", "reimbursed": "Erstattet" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "submitted": "Soumis", "approved": "Approuvé", "rejected": "Refusé", "reimbursed": "Remboursé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "submitted": "Presentado", "approved": "Aprobado", "rejected": "Rechazado", "reimbursed": "Reembolsado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "submitted": "Inviato", "approved": "Approvato", "rejected": "Respinto", "reimbursed": "Rimborsato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "submitted": "Benyújtva", "approved": "Jóváhagyva", "rejected": "Elutasítva", "reimbursed": "Megtérítve" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "submitted": "Ingediend", "approved": "Goedgekeurd", "rejected": "Afgewezen", "reimbursed": "Vergoed" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "submitted": "Złożony", "approved": "Zatwierdzony", "rejected": "Odrzucony", "reimbursed": "Zwrócony" } }
       }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "submitted_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Submitted on",
+      "translations": {
+        "ro": { "label": "Trimis la" },
+        "de": { "label": "Eingereicht am" },
+        "fr": { "label": "Soumis le" },
+        "es": { "label": "Presentado el" },
+        "it": { "label": "Inviato il" },
+        "hu": { "label": "Benyújtva ekkor" },
+        "nl": { "label": "Ingediend op" },
+        "pl": { "label": "Złożono" }
+      }
     },
     {
       "name": "approved_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Approved on",
+      "translations": {
+        "ro": { "label": "Aprobat la" },
+        "de": { "label": "Genehmigt am" },
+        "fr": { "label": "Approuvé le" },
+        "es": { "label": "Aprobado el" },
+        "it": { "label": "Approvato il" },
+        "hu": { "label": "Jóváhagyva ekkor" },
+        "nl": { "label": "Goedgekeurd op" },
+        "pl": { "label": "Zatwierdzono dnia" }
+      }
     },
     {
       "name": "rejection_reason",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Reason for rejection",
+      "translations": {
+        "ro": { "label": "Motivul respingerii" },
+        "de": { "label": "Ablehnungsgrund" },
+        "fr": { "label": "Motif du refus" },
+        "es": { "label": "Motivo del rechazo" },
+        "it": { "label": "Motivo del rifiuto" },
+        "hu": { "label": "Elutasítás oka" },
+        "nl": { "label": "Reden van afwijzing" },
+        "pl": { "label": "Powód odrzucenia" }
+      }
     },
     {
       "name": "total_amount",
       "type": "decimal",
+      "label": "Total",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "mileage_total",
       "type": "decimal",
+      "label": "Car",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Mașină" },
+        "de": { "label": "Auto" },
+        "fr": { "label": "Voiture" },
+        "es": { "label": "Coche" },
+        "it": { "label": "Auto" },
+        "hu": { "label": "Autó" },
+        "nl": { "label": "Auto" },
+        "pl": { "label": "Samochód" }
+      }
     },
     {
       "name": "per_diem_total",
       "type": "decimal",
+      "label": "Per diem",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Diurnă" },
+        "de": { "label": "Tagegeld" },
+        "fr": { "label": "Indemnités" },
+        "es": { "label": "Dietas" },
+        "it": { "label": "Diaria" },
+        "hu": { "label": "Napidíj" },
+        "nl": { "label": "Dagvergoeding" },
+        "pl": { "label": "Diety" }
+      }
     },
     {
       "name": "grand_total",
       "type": "decimal",
+      "label": "To pay back",
       "required": true,
       "defaultValue": 0,
-      "description": "What is owed back: expenses the company paid itself are not in it."
+      "description": "What is owed back: expenses the company paid itself are not in it.",
+      "translations": {
+        "ro": { "label": "De rambursat" },
+        "de": { "label": "Zu erstatten" },
+        "fr": { "label": "À rembourser" },
+        "es": { "label": "A reembolsar" },
+        "it": { "label": "Da rimborsare" },
+        "hu": { "label": "Visszatérítendő" },
+        "nl": { "label": "Terug te betalen" },
+        "pl": { "label": "Do zwrotu" }
+      }
     },
     {
       "name": "reimbursed_amount",
       "type": "decimal",
+      "label": "Reimbursed",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Rambursat" },
+        "de": { "label": "Erstattet" },
+        "fr": { "label": "Remboursé" },
+        "es": { "label": "Reembolsado" },
+        "it": { "label": "Rimborsato" },
+        "hu": { "label": "Visszatérítve" },
+        "nl": { "label": "Vergoed" },
+        "pl": { "label": "Zwrócono" }
+      }
     },
     {
       "name": "reimbursed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Reimbursed on",
+      "translations": {
+        "ro": { "label": "Decontat la" },
+        "de": { "label": "Erstattet am" },
+        "fr": { "label": "Remboursé le" },
+        "es": { "label": "Reembolsado el" },
+        "it": { "label": "Rimborsato il" },
+        "hu": { "label": "Megtérítve ekkor" },
+        "nl": { "label": "Vergoed op" },
+        "pl": { "label": "Zwrócono dnia" }
+      }
     }
   ],
   "validation": [
@@ -98,9 +256,7 @@
     {
       "field": "reimbursed_amount",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A reimbursed amount is not negative."
     }
   ]

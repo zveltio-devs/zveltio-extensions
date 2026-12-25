@@ -1,83 +1,160 @@
 {
   "name": "page_layouts",
+  "displayName": "Page layouts",
+  "translations": {
+    "ro": { "displayName": "Aspecte de pagină" },
+    "de": { "displayName": "Seitenlayouts" },
+    "fr": { "displayName": "Mises en page" },
+    "es": { "displayName": "Diseños de página" },
+    "it": { "displayName": "Layout di pagina" },
+    "hu": { "displayName": "Oldalelrendezések" },
+    "nl": { "displayName": "Paginalay-outs" },
+    "pl": { "displayName": "Układy stron" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "site_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "page_sites"
-      },
+      "label": "Site",
+      "options": { "related_collection": "page_sites" },
       "indexed": true,
-      "required": true
+      "required": true,
+      "translations": {
+        "ro": { "label": "Site" },
+        "de": { "label": "Website" },
+        "fr": { "label": "Site" },
+        "es": { "label": "Sitio" },
+        "it": { "label": "Sito" },
+        "hu": { "label": "Webhely" },
+        "nl": { "label": "Site" },
+        "pl": { "label": "Witryna" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "is_default",
       "type": "boolean",
+      "label": "Default",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Implicit" },
+        "de": { "label": "Standard" },
+        "fr": { "label": "Par défaut" },
+        "es": { "label": "Predeterminado" },
+        "it": { "label": "Predefinito" },
+        "hu": { "label": "Alapértelmezett" },
+        "nl": { "label": "Standaard" },
+        "pl": { "label": "Domyślny" }
+      }
     },
     {
       "name": "show_header",
       "type": "boolean",
+      "label": "Show the header",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Arată antetul" },
+        "de": { "label": "Kopfzeile anzeigen" },
+        "fr": { "label": "Afficher l'en-tête" },
+        "es": { "label": "Mostrar el encabezado" },
+        "it": { "label": "Mostra l'intestazione" },
+        "hu": { "label": "Fejléc látszik" },
+        "nl": { "label": "Koptekst tonen" },
+        "pl": { "label": "Pokaż nagłówek" }
+      }
     },
     {
       "name": "width",
       "type": "enum",
-      "options": {
-        "values": [
-          "inherit",
-          "narrow",
-          "normal",
-          "wide",
-          "full"
-        ]
-      },
+      "label": "Width",
+      "options": { "values": ["inherit", "narrow", "normal", "wide", "full"] },
       "required": true,
-      "defaultValue": "inherit"
+      "defaultValue": "inherit",
+      "translations": {
+        "en": { "values": { "inherit": "As the site", "narrow": "Narrow", "normal": "Normal", "wide": "Wide", "full": "Full width" } },
+        "ro": { "label": "Lățime", "values": { "inherit": "Ca site-ul", "narrow": "Îngust", "normal": "Normală", "wide": "Lat", "full": "Toată lățimea" } },
+        "de": { "label": "Breite", "values": { "inherit": "Wie die Website", "narrow": "Schmal", "normal": "Normal", "wide": "Breit", "full": "Volle Breite" } },
+        "fr": { "label": "Largeur", "values": { "inherit": "Comme le site", "narrow": "Étroit", "normal": "Normale", "wide": "Large", "full": "Pleine largeur" } },
+        "es": { "label": "Ancho", "values": { "inherit": "Como el sitio", "narrow": "Estrecho", "normal": "Normal", "wide": "Ancho", "full": "Ancho completo" } },
+        "it": { "label": "Larghezza", "values": { "inherit": "Come il sito", "narrow": "Stretto", "normal": "Normale", "wide": "Largo", "full": "Larghezza piena" } },
+        "hu": { "label": "Szélesség", "values": { "inherit": "Mint a webhely", "narrow": "Keskeny", "normal": "Normál", "wide": "Széles", "full": "Teljes szélesség" } },
+        "nl": { "label": "Breedte", "values": { "inherit": "Zoals de site", "narrow": "Smal", "normal": "Normaal", "wide": "Breed", "full": "Volle breedte" } },
+        "pl": { "label": "Szerokość", "values": { "inherit": "Jak witryna", "narrow": "Wąska", "normal": "Normalny", "wide": "Szeroka", "full": "Pełna szerokość" } }
+      }
     },
     {
       "name": "sidebar",
       "type": "enum",
-      "options": {
-        "values": [
-          "none",
-          "left",
-          "right"
-        ]
-      },
+      "label": "Sidebar",
+      "options": { "values": ["none", "left", "right"] },
       "required": true,
-      "defaultValue": "none"
+      "defaultValue": "none",
+      "translations": {
+        "en": { "values": { "none": "None", "left": "Left", "right": "Right" } },
+        "ro": { "label": "Bară laterală", "values": { "none": "Fără", "left": "Stânga", "right": "Dreapta" } },
+        "de": { "label": "Seitenleiste", "values": { "none": "Keine", "left": "Links", "right": "Rechts" } },
+        "fr": { "label": "Barre latérale", "values": { "none": "Aucun", "left": "Gauche", "right": "Droite" } },
+        "es": { "label": "Barra lateral", "values": { "none": "Ninguno", "left": "Izquierda", "right": "Derecha" } },
+        "it": { "label": "Barra laterale", "values": { "none": "Nessuno", "left": "Sinistra", "right": "Destra" } },
+        "hu": { "label": "Oldalsáv", "values": { "none": "Nincs", "left": "Bal", "right": "Jobb" } },
+        "nl": { "label": "Zijbalk", "values": { "none": "Geen", "left": "Links", "right": "Rechts" } },
+        "pl": { "label": "Pasek boczny", "values": { "none": "Brak", "left": "Lewo", "right": "Prawo" } }
+      }
     },
     {
       "name": "sections_before",
       "type": "json",
+      "label": "Sections before the page",
       "required": true,
-      "defaultValue": []
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Secțiuni înainte de pagină" },
+        "de": { "label": "Abschnitte vor der Seite" },
+        "fr": { "label": "Sections avant la page" },
+        "es": { "label": "Secciones antes de la página" },
+        "it": { "label": "Sezioni prima della pagina" },
+        "hu": { "label": "Szakaszok az oldal előtt" },
+        "nl": { "label": "Secties voor de pagina" },
+        "pl": { "label": "Sekcje przed stroną" }
+      }
     },
     {
       "name": "sections_after",
       "type": "json",
+      "label": "Sections after the page",
       "required": true,
-      "defaultValue": []
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Secțiuni după pagină" },
+        "de": { "label": "Abschnitte nach der Seite" },
+        "fr": { "label": "Sections après la page" },
+        "es": { "label": "Secciones después de la página" },
+        "it": { "label": "Sezioni dopo la pagina" },
+        "hu": { "label": "Szakaszok az oldal után" },
+        "nl": { "label": "Secties na de pagina" },
+        "pl": { "label": "Sekcje po stronie" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "site_id",
-        "name"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["site_id", "name"], "unique": true }],
   "relations": [
     {
       "name": "page_layouts_site_id",

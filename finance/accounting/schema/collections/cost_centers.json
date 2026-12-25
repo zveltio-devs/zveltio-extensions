@@ -1,30 +1,83 @@
 {
   "name": "cost_centers",
+  "displayName": "Cost centres",
+  "translations": {
+    "ro": { "displayName": "Centre de cost" },
+    "de": { "displayName": "Kostenstellen" },
+    "fr": { "displayName": "Centres de coûts" },
+    "es": { "displayName": "Centros de coste" },
+    "it": { "displayName": "Centri di costo" },
+    "hu": { "displayName": "Költséghelyek" },
+    "nl": { "displayName": "Kostenplaatsen" },
+    "pl": { "displayName": "Centra kosztów" }
+  },
   "fields": [
     {
       "name": "code",
       "type": "text",
+      "label": "Code",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "parent_id",
       "type": "m2o",
+      "label": "Parent",
       "indexed": true,
-      "options": {
-        "related_collection": "cost_centers"
+      "options": { "related_collection": "cost_centers" },
+      "translations": {
+        "ro": { "label": "Părinte" },
+        "de": { "label": "Übergeordnet" },
+        "fr": { "label": "Parent" },
+        "es": { "label": "Padre" },
+        "it": { "label": "Genitore" },
+        "hu": { "label": "Szülő" },
+        "nl": { "label": "Bovenliggend" },
+        "pl": { "label": "Nadrzędny" }
       }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "relations": [

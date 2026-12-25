@@ -3,7 +3,7 @@
   "displayName": "CRM",
   "category": "business",
   "description": "Contacts, Organizations, and Transactions — owned by this extension, not the engine core",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-crm",
@@ -46,9 +46,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "a87e52f9f1cad712dd8bbbfe7982c6e1d2ce6147be2f3db557fb0e43d910d01d",
+    "engineSha256": "61754bfec97579a9e87a67a60767e151f772f2aa54c8d169273f4ad6623c48b6",
     "sourceSha256": "5fe9ebed9d625bd8ec8a035fe6781046ac6208bd500347188081a613a774698e",
-    "schemaSha256": "2595cc30d01e44be558b1115b63c119bfce69c4cb5bc6fa3d302c27a02f9ef2e"
+    "schemaSha256": "ae604da95f261db63bfe61c8953cf8018d50509d943f4dba4c630bc40c7d0054"
   },
   "actions": [
     {

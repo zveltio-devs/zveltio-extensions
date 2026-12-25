@@ -1,42 +1,141 @@
 {
   "name": "media_ai_metadata",
+  "displayName": "AI picture analysis",
+  "translations": {
+    "ro": { "displayName": "Analiza AI a imaginilor" },
+    "de": { "displayName": "KI-Bildanalyse" },
+    "fr": { "displayName": "Analyse IA des images" },
+    "es": { "displayName": "Análisis de imágenes por IA" },
+    "it": { "displayName": "Analisi IA delle immagini" },
+    "hu": { "displayName": "AI-képelemzés" },
+    "nl": { "displayName": "AI-beeldanalyse" },
+    "pl": { "displayName": "Analiza obrazów AI" }
+  },
   "fields": [
     {
       "name": "file_id",
       "type": "uuid",
+      "label": "File",
       "required": true,
       "indexed": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     },
     {
       "name": "ai_labels",
-      "type": "tags"
+      "type": "tags",
+      "label": "AI labels",
+      "translations": {
+        "ro": { "label": "Etichete AI" },
+        "de": { "label": "KI-Etiketten" },
+        "fr": { "label": "Étiquettes par IA" },
+        "es": { "label": "Etiquetas por IA" },
+        "it": { "label": "Etichette IA" },
+        "hu": { "label": "AI-címkék" },
+        "nl": { "label": "AI-labels" },
+        "pl": { "label": "Etykiety AI" }
+      }
     },
     {
       "name": "ai_description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "AI description",
+      "translations": {
+        "ro": { "label": "Descriere AI" },
+        "de": { "label": "KI-Beschreibung" },
+        "fr": { "label": "Description par IA" },
+        "es": { "label": "Descripción por IA" },
+        "it": { "label": "Descrizione IA" },
+        "hu": { "label": "AI-leírás" },
+        "nl": { "label": "AI-omschrijving" },
+        "pl": { "label": "Opis AI" }
+      }
     },
     {
       "name": "dominant_color",
-      "type": "color"
+      "type": "color",
+      "label": "Main colour",
+      "translations": {
+        "ro": { "label": "Culoare dominantă" },
+        "de": { "label": "Hauptfarbe" },
+        "fr": { "label": "Couleur dominante" },
+        "es": { "label": "Color dominante" },
+        "it": { "label": "Colore dominante" },
+        "hu": { "label": "Fő szín" },
+        "nl": { "label": "Hoofdkleur" },
+        "pl": { "label": "Kolor dominujący" }
+      }
     },
     {
       "name": "ocr_text",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Text in the picture",
+      "translations": {
+        "ro": { "label": "Text din imagine" },
+        "de": { "label": "Text im Bild" },
+        "fr": { "label": "Texte de l'image" },
+        "es": { "label": "Texto en la imagen" },
+        "it": { "label": "Testo nell'immagine" },
+        "hu": { "label": "Szöveg a képen" },
+        "nl": { "label": "Tekst in afbeelding" },
+        "pl": { "label": "Tekst na obrazie" }
+      }
     },
     {
       "name": "nsfw_score",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Unsafe picture score",
+      "translations": {
+        "ro": { "label": "Scor imagine nepotrivită" },
+        "de": { "label": "Wert für anstößiges Bild" },
+        "fr": { "label": "Score d'image sensible" },
+        "es": { "label": "Puntuación de imagen no apta" },
+        "it": { "label": "Punteggio immagine inadatta" },
+        "hu": { "label": "Nem megfelelő kép pontszáma" },
+        "nl": { "label": "Score ongepaste afbeelding" },
+        "pl": { "label": "Wynik nieodpowiedniego obrazu" }
+      }
     },
     {
       "name": "is_nsfw",
       "type": "boolean",
+      "label": "Unsafe picture",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Imagine nepotrivită" },
+        "de": { "label": "Anstößiges Bild" },
+        "fr": { "label": "Image sensible" },
+        "es": { "label": "Imagen no apta" },
+        "it": { "label": "Immagine inadatta" },
+        "hu": { "label": "Nem megfelelő kép" },
+        "nl": { "label": "Ongepaste afbeelding" },
+        "pl": { "label": "Nieodpowiedni obraz" }
+      }
     },
     {
       "name": "analyzed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Analysed on",
+      "translations": {
+        "ro": { "label": "Analizat la" },
+        "de": { "label": "Analysiert am" },
+        "fr": { "label": "Analysé le" },
+        "es": { "label": "Analizado el" },
+        "it": { "label": "Analizzato il" },
+        "hu": { "label": "Elemezve" },
+        "nl": { "label": "Geanalyseerd op" },
+        "pl": { "label": "Przeanalizowano" }
+      }
     }
   ]
 }

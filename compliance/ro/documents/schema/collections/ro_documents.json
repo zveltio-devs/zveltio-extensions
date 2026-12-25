@@ -1,34 +1,244 @@
 {
   "name": "ro_documents",
+  "displayName": "Romanian documents",
+  "translations": {
+    "ro": { "displayName": "Documente românești" },
+    "de": { "displayName": "Rumänische Dokumente" },
+    "fr": { "displayName": "Documents roumains" },
+    "es": { "displayName": "Documentos rumanos" },
+    "it": { "displayName": "Documenti rumeni" },
+    "hu": { "displayName": "Román dokumentumok" },
+    "nl": { "displayName": "Roemeense documenten" },
+    "pl": { "displayName": "Dokumenty rumuńskie" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "indexed": true,
-      "options": { "values": ["contract", "pv", "nir", "dispozitie_plata", "proces_verbal", "notificare", "other"] }
+      "options": { "values": ["contract", "pv", "nir", "dispozitie_plata", "proces_verbal", "notificare", "other"] },
+      "translations": {
+        "en": { "values": { "contract": "Contract", "pv": "Minutes", "nir": "Goods receipt note", "dispozitie_plata": "Payment order", "proces_verbal": "Minutes", "notificare": "Notice", "other": "Other" } },
+        "ro": { "label": "Tip", "values": { "contract": "Contract", "pv": "Proces-verbal", "nir": "Notă de recepție (NIR)", "dispozitie_plata": "Dispoziție de plată", "proces_verbal": "Proces-verbal", "notificare": "Notificare", "other": "Altele" } },
+        "de": { "label": "Typ", "values": { "contract": "Vertrag", "pv": "Protokoll", "nir": "Wareneingangsschein", "dispozitie_plata": "Zahlungsanweisung", "proces_verbal": "Protokoll", "notificare": "Mitteilung", "other": "Sonstiges" } },
+        "fr": { "label": "Type", "values": { "contract": "Contrat", "pv": "Procès-verbal", "nir": "Bon de réception", "dispozitie_plata": "Ordre de paiement", "proces_verbal": "Procès-verbal", "notificare": "Notification", "other": "Autre" } },
+        "es": { "label": "Tipo", "values": { "contract": "Contrato", "pv": "Acta", "nir": "Nota de recepción", "dispozitie_plata": "Orden de pago", "proces_verbal": "Acta", "notificare": "Notificación", "other": "Otro" } },
+        "it": { "label": "Tipo", "values": { "contract": "Contratto", "pv": "Verbale", "nir": "Bolla di ricevimento", "dispozitie_plata": "Disposizione di pagamento", "proces_verbal": "Verbale", "notificare": "Notifica", "other": "Altro" } },
+        "hu": { "label": "Típus", "values": { "contract": "Szerződés", "pv": "Jegyzőkönyv", "nir": "Áruátvételi jegy", "dispozitie_plata": "Fizetési utasítás", "proces_verbal": "Jegyzőkönyv", "notificare": "Értesítés", "other": "Egyéb" } },
+        "nl": { "label": "Type", "values": { "contract": "Contract", "pv": "Proces-verbaal", "nir": "Ontvangstbon", "dispozitie_plata": "Betalingsopdracht", "proces_verbal": "Proces-verbaal", "notificare": "Kennisgeving", "other": "Overig" } },
+        "pl": { "label": "Typ", "values": { "contract": "Umowa", "pv": "Protokół", "nir": "Dowód przyjęcia", "dispozitie_plata": "Dyspozycja wypłaty", "proces_verbal": "Protokół", "notificare": "Zawiadomienie", "other": "Inne" } }
+      }
     },
-    { "name": "number", "type": "text", "required": true },
-    { "name": "date", "type": "date", "required": true, "indexed": true },
-    { "name": "title", "type": "text", "required": true },
-    { "name": "category", "type": "text", "indexed": true },
-    { "name": "parties", "type": "json" },
-    { "name": "content", "type": "textarea" },
-    { "name": "metadata", "type": "json" },
-    { "name": "internal_notes", "type": "textarea" },
-    { "name": "file_url", "type": "text" },
+    {
+      "name": "number",
+      "type": "text",
+      "label": "Number",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
+    },
+    {
+      "name": "date",
+      "type": "date",
+      "label": "Date",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
+    },
+    {
+      "name": "category",
+      "type": "text",
+      "label": "Category",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
+    },
+    {
+      "name": "parties",
+      "type": "json",
+      "label": "Parties",
+      "translations": {
+        "ro": { "label": "Părți" },
+        "de": { "label": "Parteien" },
+        "fr": { "label": "Parties" },
+        "es": { "label": "Partes" },
+        "it": { "label": "Parti" },
+        "hu": { "label": "Felek" },
+        "nl": { "label": "Partijen" },
+        "pl": { "label": "Strony" }
+      }
+    },
+    {
+      "name": "content",
+      "type": "textarea",
+      "label": "Text",
+      "translations": {
+        "ro": { "label": "Text" },
+        "de": { "label": "Text" },
+        "fr": { "label": "Texte" },
+        "es": { "label": "Texto" },
+        "it": { "label": "Testo" },
+        "hu": { "label": "Szöveg" },
+        "nl": { "label": "Tekst" },
+        "pl": { "label": "Treść" }
+      }
+    },
+    {
+      "name": "metadata",
+      "type": "json",
+      "label": "Extra data",
+      "translations": {
+        "ro": { "label": "Date suplimentare" },
+        "de": { "label": "Zusatzdaten" },
+        "fr": { "label": "Données supplémentaires" },
+        "es": { "label": "Datos adicionales" },
+        "it": { "label": "Dati aggiuntivi" },
+        "hu": { "label": "További adatok" },
+        "nl": { "label": "Extra gegevens" },
+        "pl": { "label": "Dane dodatkowe" }
+      }
+    },
+    {
+      "name": "internal_notes",
+      "type": "textarea",
+      "label": "Internal notes",
+      "translations": {
+        "ro": { "label": "Note interne" },
+        "de": { "label": "Interne Notizen" },
+        "fr": { "label": "Notes internes" },
+        "es": { "label": "Notas internas" },
+        "it": { "label": "Note interne" },
+        "hu": { "label": "Belső megjegyzések" },
+        "nl": { "label": "Interne notities" },
+        "pl": { "label": "Notatki wewnętrzne" }
+      }
+    },
+    {
+      "name": "file_url",
+      "type": "text",
+      "label": "File link",
+      "translations": {
+        "ro": { "label": "Link către fișier" },
+        "de": { "label": "Dateilink" },
+        "fr": { "label": "Lien du fichier" },
+        "es": { "label": "Enlace del archivo" },
+        "it": { "label": "Link al file" },
+        "hu": { "label": "Fájl hivatkozása" },
+        "nl": { "label": "Bestandslink" },
+        "pl": { "label": "Link do pliku" }
+      }
+    },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": { "values": ["draft", "signed", "archived"] }
+      "options": { "values": ["draft", "signed", "archived"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "signed": "Signed", "archived": "Archived" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "signed": "Semnat", "archived": "Arhivat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "signed": "Unterzeichnet", "archived": "Archiviert" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "signed": "Signé", "archived": "Archivé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "signed": "Firmado", "archived": "Archivado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "signed": "Firmato", "archived": "Archiviato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "signed": "Aláírva", "archived": "Archiválva" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "signed": "Ondertekend", "archived": "Gearchiveerd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "signed": "Podpisany", "archived": "Zarchiwizowany" } }
+      }
     },
-    { "name": "version_number", "type": "integer", "required": true, "defaultValue": 1 },
-    { "name": "signed_at", "type": "datetime" },
-    { "name": "archived_at", "type": "datetime" }
+    {
+      "name": "version_number",
+      "type": "integer",
+      "label": "Version",
+      "required": true,
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Versiune" },
+        "de": { "label": "Version" },
+        "fr": { "label": "Version" },
+        "es": { "label": "Versión" },
+        "it": { "label": "Versione" },
+        "hu": { "label": "Verzió" },
+        "nl": { "label": "Versie" },
+        "pl": { "label": "Wersja" }
+      }
+    },
+    {
+      "name": "signed_at",
+      "type": "datetime",
+      "label": "Signed on",
+      "translations": {
+        "ro": { "label": "Semnat la" },
+        "de": { "label": "Unterschrieben am" },
+        "fr": { "label": "Signé le" },
+        "es": { "label": "Firmado el" },
+        "it": { "label": "Firmato il" },
+        "hu": { "label": "Aláírva" },
+        "nl": { "label": "Ondertekend op" },
+        "pl": { "label": "Podpisano" }
+      }
+    },
+    {
+      "name": "archived_at",
+      "type": "datetime",
+      "label": "Archived on",
+      "translations": {
+        "ro": { "label": "Arhivat la" },
+        "de": { "label": "Archiviert am" },
+        "fr": { "label": "Archivé le" },
+        "es": { "label": "Archivado el" },
+        "it": { "label": "Archiviato il" },
+        "hu": { "label": "Archiválva ekkor" },
+        "nl": { "label": "Gearchiveerd op" },
+        "pl": { "label": "Zarchiwizowano" }
+      }
+    }
   ],
   "indexes": [{ "fields": ["type", "number"], "unique": true }]
 }

@@ -1,85 +1,266 @@
 {
   "name": "organizations",
+  "displayName": "Organisations",
+  "translations": {
+    "ro": { "displayName": "Organizații" },
+    "de": { "displayName": "Organisationen" },
+    "fr": { "displayName": "Organisations" },
+    "es": { "displayName": "Organizaciones" },
+    "it": { "displayName": "Organizzazioni" },
+    "hu": { "displayName": "Szervezetek" },
+    "nl": { "displayName": "Organisaties" },
+    "pl": { "displayName": "Organizacje" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "legal_name",
-      "type": "text"
+      "type": "text",
+      "label": "Legal name",
+      "translations": {
+        "ro": { "label": "Denumire legală" },
+        "de": { "label": "Firmenname" },
+        "fr": { "label": "Raison sociale" },
+        "es": { "label": "Razón social" },
+        "it": { "label": "Ragione sociale" },
+        "hu": { "label": "Cégnév" },
+        "nl": { "label": "Statutaire naam" },
+        "pl": { "label": "Nazwa prawna" }
+      }
     },
     {
       "name": "tax_id",
       "type": "text",
-      "indexed": true
+      "label": "Tax ID",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "USt-IdNr." },
+        "fr": { "label": "N° TVA" },
+        "es": { "label": "NIF" },
+        "it": { "label": "P. IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
     },
     {
       "name": "vat_payer",
       "type": "boolean",
+      "label": "VAT registered",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Plătitor de TVA" },
+        "de": { "label": "USt-pflichtig" },
+        "fr": { "label": "Assujetti à la TVA" },
+        "es": { "label": "Sujeto a IVA" },
+        "it": { "label": "Soggetto IVA" },
+        "hu": { "label": "ÁFA-alany" },
+        "nl": { "label": "Btw-plichtig" },
+        "pl": { "label": "Płatnik VAT" }
+      }
     },
     {
       "name": "registration_no",
-      "type": "text"
+      "type": "text",
+      "label": "Registration no.",
+      "translations": {
+        "ro": { "label": "Nr. registrul comerțului" },
+        "de": { "label": "Handelsregisternr." },
+        "fr": { "label": "N° de registre" },
+        "es": { "label": "N.º de registro" },
+        "it": { "label": "N. registro imprese" },
+        "hu": { "label": "Cégjegyzékszám" },
+        "nl": { "label": "Handelsregisternr." },
+        "pl": { "label": "Nr KRS" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "defaultValue": "company",
-      "options": {
-        "values": [
-          "company",
-          "nonprofit",
-          "government",
-          "individual"
-        ]
+      "options": { "values": ["company", "nonprofit", "government", "individual"] },
+      "translations": {
+        "en": { "values": { "company": "Company", "nonprofit": "Non-profit", "government": "Public institution", "individual": "Individual" } },
+        "ro": { "label": "Tip", "values": { "company": "Firmă", "nonprofit": "Organizație nonprofit", "government": "Instituție publică", "individual": "Persoană fizică" } },
+        "de": { "label": "Typ", "values": { "company": "Firma", "nonprofit": "Gemeinnützig", "government": "Öffentliche Einrichtung", "individual": "Privatperson" } },
+        "fr": { "label": "Type", "values": { "company": "Entreprise", "nonprofit": "Association", "government": "Institution publique", "individual": "Particulier" } },
+        "es": { "label": "Tipo", "values": { "company": "Empresa", "nonprofit": "Sin ánimo de lucro", "government": "Institución pública", "individual": "Particular" } },
+        "it": { "label": "Tipo", "values": { "company": "Azienda", "nonprofit": "Non profit", "government": "Ente pubblico", "individual": "Privato" } },
+        "hu": { "label": "Típus", "values": { "company": "Cég", "nonprofit": "Nonprofit", "government": "Közintézmény", "individual": "Magánszemély" } },
+        "nl": { "label": "Type", "values": { "company": "Bedrijf", "nonprofit": "Non-profit", "government": "Overheid", "individual": "Particulier" } },
+        "pl": { "label": "Typ", "values": { "company": "Firma", "nonprofit": "Organizacja non-profit", "government": "Instytucja publiczna", "individual": "Osoba prywatna" } }
       }
     },
     {
       "name": "industry",
-      "type": "text"
+      "type": "text",
+      "label": "Industry",
+      "translations": {
+        "ro": { "label": "Industrie" },
+        "de": { "label": "Branche" },
+        "fr": { "label": "Secteur" },
+        "es": { "label": "Sector" },
+        "it": { "label": "Settore" },
+        "hu": { "label": "Iparág" },
+        "nl": { "label": "Branche" },
+        "pl": { "label": "Branża" }
+      }
     },
     {
       "name": "website",
-      "type": "url"
+      "type": "url",
+      "label": "Website",
+      "translations": {
+        "ro": { "label": "Site web" },
+        "de": { "label": "Website" },
+        "fr": { "label": "Site web" },
+        "es": { "label": "Sitio web" },
+        "it": { "label": "Sito web" },
+        "hu": { "label": "Weboldal" },
+        "nl": { "label": "Website" },
+        "pl": { "label": "Strona" }
+      }
     },
     {
       "name": "email",
-      "type": "email"
+      "type": "email",
+      "label": "Email",
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "phone",
-      "type": "phone"
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
     },
     {
       "name": "address",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Address",
+      "translations": {
+        "ro": { "label": "Adresă" },
+        "de": { "label": "Adresse" },
+        "fr": { "label": "Adresse" },
+        "es": { "label": "Dirección" },
+        "it": { "label": "Indirizzo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Adres" },
+        "pl": { "label": "Adres" }
+      }
     },
     {
       "name": "logo_url",
-      "type": "url"
+      "type": "url",
+      "label": "Logo URL",
+      "translations": {
+        "ro": { "label": "Adresă logo" },
+        "de": { "label": "Logo-URL" },
+        "fr": { "label": "URL du logo" },
+        "es": { "label": "URL del logotipo" },
+        "it": { "label": "URL logo" },
+        "hu": { "label": "Logó URL" },
+        "nl": { "label": "Logo-URL" },
+        "pl": { "label": "URL logo" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "tags",
-      "type": "tags"
+      "type": "tags",
+      "label": "Tags",
+      "translations": {
+        "ro": { "label": "Etichete" },
+        "de": { "label": "Schlagwörter" },
+        "fr": { "label": "Étiquettes" },
+        "es": { "label": "Etiquetas" },
+        "it": { "label": "Etichette" },
+        "hu": { "label": "Címkék" },
+        "nl": { "label": "Labels" },
+        "pl": { "label": "Tagi" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "metadata",
-      "type": "json"
+      "type": "json",
+      "label": "Extra data",
+      "translations": {
+        "ro": { "label": "Date suplimentare" },
+        "de": { "label": "Zusatzdaten" },
+        "fr": { "label": "Données supplémentaires" },
+        "es": { "label": "Datos adicionales" },
+        "it": { "label": "Dati aggiuntivi" },
+        "hu": { "label": "További adatok" },
+        "nl": { "label": "Extra gegevens" },
+        "pl": { "label": "Dane dodatkowe" }
+      }
     }
   ],
   "validation": [

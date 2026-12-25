@@ -1,83 +1,199 @@
 {
   "name": "stock_movements",
+  "displayName": "Stock movements",
+  "translations": {
+    "ro": { "displayName": "Mișcări de stoc" },
+    "de": { "displayName": "Lagerbewegungen" },
+    "fr": { "displayName": "Mouvements de stock" },
+    "es": { "displayName": "Movimientos de existencias" },
+    "it": { "displayName": "Movimenti di magazzino" },
+    "hu": { "displayName": "Készletmozgások" },
+    "nl": { "displayName": "Voorraadmutaties" },
+    "pl": { "displayName": "Ruchy magazynowe" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "product_id",
       "type": "m2o",
+      "label": "Product",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "products"
+      "options": { "related_collection": "products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
       }
     },
     {
       "name": "warehouse_id",
       "type": "m2o",
+      "label": "Warehouse",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "warehouses"
+      "options": { "related_collection": "warehouses" },
+      "translations": {
+        "ro": { "label": "Depozit" },
+        "de": { "label": "Lager" },
+        "fr": { "label": "Entrepôt" },
+        "es": { "label": "Almacén" },
+        "it": { "label": "Magazzino" },
+        "hu": { "label": "Raktár" },
+        "nl": { "label": "Magazijn" },
+        "pl": { "label": "Magazyn" }
       }
     },
     {
       "name": "destination_warehouse_id",
       "type": "m2o",
+      "label": "Destination warehouse",
       "indexed": true,
-      "options": {
-        "related_collection": "warehouses"
+      "options": { "related_collection": "warehouses" },
+      "translations": {
+        "ro": { "label": "Depozit destinație" },
+        "de": { "label": "Ziellager" },
+        "fr": { "label": "Entrepôt de destination" },
+        "es": { "label": "Almacén de destino" },
+        "it": { "label": "Magazzino di destinazione" },
+        "hu": { "label": "Célraktár" },
+        "nl": { "label": "Bestemmingsmagazijn" },
+        "pl": { "label": "Magazyn docelowy" }
       }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "in",
-          "out",
-          "transfer",
-          "adjustment"
-        ]
+      "options": { "values": ["in", "out", "transfer", "adjustment"] },
+      "translations": {
+        "en": { "values": { "in": "In", "out": "Out", "transfer": "Bank transfer", "adjustment": "Adjustment" } },
+        "ro": { "label": "Tip", "values": { "in": "Intrare", "out": "Ieșire", "transfer": "Transfer bancar", "adjustment": "Ajustare" } },
+        "de": { "label": "Typ", "values": { "in": "Eingang", "out": "Ausgang", "transfer": "Überweisung", "adjustment": "Korrektur" } },
+        "fr": { "label": "Type", "values": { "in": "Entrée", "out": "Sortie", "transfer": "Virement", "adjustment": "Ajustement" } },
+        "es": { "label": "Tipo", "values": { "in": "Entrada", "out": "Salida", "transfer": "Transferencia", "adjustment": "Ajuste" } },
+        "it": { "label": "Tipo", "values": { "in": "Entrata", "out": "Uscita", "transfer": "Bonifico", "adjustment": "Rettifica" } },
+        "hu": { "label": "Típus", "values": { "in": "Be", "out": "Ki", "transfer": "Átutalás", "adjustment": "Helyesbítés" } },
+        "nl": { "label": "Type", "values": { "in": "In", "out": "Uit", "transfer": "Overschrijving", "adjustment": "Correctie" } },
+        "pl": { "label": "Typ", "values": { "in": "Przyjęcie", "out": "Wydanie", "transfer": "Przelew", "adjustment": "Korekta" } }
       }
     },
     {
       "name": "quantity",
       "type": "decimal",
-      "required": true
+      "label": "Quantity",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Aantal" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "unit_cost",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Unit cost",
+      "translations": {
+        "ro": { "label": "Cost unitar" },
+        "de": { "label": "Stückkosten" },
+        "fr": { "label": "Coût unitaire" },
+        "es": { "label": "Coste unitario" },
+        "it": { "label": "Costo unitario" },
+        "hu": { "label": "Egységköltség" },
+        "nl": { "label": "Kosten per eenheid" },
+        "pl": { "label": "Koszt jednostkowy" }
+      }
     },
     {
       "name": "avg_cost_after",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Average cost after",
+      "translations": {
+        "ro": { "label": "Cost mediu după" },
+        "de": { "label": "Durchschnittskosten danach" },
+        "fr": { "label": "Coût moyen après" },
+        "es": { "label": "Coste medio posterior" },
+        "it": { "label": "Costo medio dopo" },
+        "hu": { "label": "Átlagköltség utána" },
+        "nl": { "label": "Gemiddelde kostprijs erna" },
+        "pl": { "label": "Średni koszt po" }
+      }
     },
     {
       "name": "reference",
       "type": "text",
-      "indexed": true
+      "label": "Doc #",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Nr. doc" },
+        "de": { "label": "Dok.-Nr." },
+        "fr": { "label": "Doc n°" },
+        "es": { "label": "Nº doc." },
+        "it": { "label": "N. doc." },
+        "hu": { "label": "Bizonylatszám" },
+        "nl": { "label": "Doc.nr." },
+        "pl": { "label": "Nr dok." }
+      }
     },
     {
       "name": "note",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "batch_id",
       "type": "m2o",
+      "label": "Batch",
       "indexed": true,
-      "options": {
-        "related_collection": "product_batches"
+      "options": { "related_collection": "product_batches" },
+      "translations": {
+        "ro": { "label": "Lot" },
+        "de": { "label": "Charge" },
+        "fr": { "label": "Lot" },
+        "es": { "label": "Lote" },
+        "it": { "label": "Lotto" },
+        "hu": { "label": "Tétel" },
+        "nl": { "label": "Partij" },
+        "pl": { "label": "Partia" }
       }
     },
     {
       "name": "po_line_id",
       "type": "m2o",
+      "label": "Purchase order line",
       "indexed": true,
-      "options": {
-        "related_collection": "purchase_order_lines"
+      "options": { "related_collection": "purchase_order_lines" },
+      "translations": {
+        "ro": { "label": "Linie de aprovizionare" },
+        "de": { "label": "Bestellzeile" },
+        "fr": { "label": "Ligne de commande" },
+        "es": { "label": "Línea de orden" },
+        "it": { "label": "Riga d'ordine" },
+        "hu": { "label": "Rendelési sor" },
+        "nl": { "label": "Inkooporderregel" },
+        "pl": { "label": "Pozycja zamówienia" }
       }
     }
   ],
@@ -137,9 +253,7 @@
     {
       "field": "quantity",
       "rule": "min",
-      "config": {
-        "value": 1e-06
-      },
+      "config": { "value": 1e-06 },
       "message": "A movement moves a positive quantity."
     }
   ]

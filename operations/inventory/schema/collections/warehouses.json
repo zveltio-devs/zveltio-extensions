@@ -1,24 +1,79 @@
 {
   "name": "warehouses",
+  "displayName": "Warehouses",
+  "translations": {
+    "ro": { "displayName": "Depozite" },
+    "de": { "displayName": "Lager" },
+    "fr": { "displayName": "Entrepôts" },
+    "es": { "displayName": "Almacenes" },
+    "it": { "displayName": "Magazzini" },
+    "hu": { "displayName": "Raktárak" },
+    "nl": { "displayName": "Magazijnen" },
+    "pl": { "displayName": "Magazyny" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "location",
-      "type": "text"
+      "type": "text",
+      "label": "Location",
+      "translations": {
+        "ro": { "label": "Locație" },
+        "de": { "label": "Standort" },
+        "fr": { "label": "Emplacement" },
+        "es": { "label": "Ubicación" },
+        "it": { "label": "Ubicazione" },
+        "hu": { "label": "Hely" },
+        "nl": { "label": "Locatie" },
+        "pl": { "label": "Lokalizacja" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ]
 }

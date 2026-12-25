@@ -1,57 +1,149 @@
 {
   "name": "mileage_entries",
+  "displayName": "Mileage",
+  "translations": {
+    "ro": { "displayName": "Kilometri parcurși" },
+    "de": { "displayName": "Fahrtkosten" },
+    "fr": { "displayName": "Frais kilométriques" },
+    "es": { "displayName": "Kilometraje" },
+    "it": { "displayName": "Chilometri" },
+    "hu": { "displayName": "Kilométerek" },
+    "nl": { "displayName": "Kilometers" },
+    "pl": { "displayName": "Przejazdy" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "report_id",
       "type": "m2o",
+      "label": "Report",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "expense_reports"
+      "options": { "related_collection": "expense_reports" },
+      "translations": {
+        "ro": { "label": "Decont" },
+        "de": { "label": "Abrechnung" },
+        "fr": { "label": "Note de frais" },
+        "es": { "label": "Informe" },
+        "it": { "label": "Nota spese" },
+        "hu": { "label": "Elszámolás" },
+        "nl": { "label": "Declaratie" },
+        "pl": { "label": "Rozliczenie" }
       }
     },
     {
       "name": "date",
       "type": "date",
-      "required": true
+      "label": "Date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "from_location",
       "type": "text",
-      "required": true
+      "label": "From",
+      "required": true,
+      "translations": {
+        "ro": { "label": "De la" },
+        "de": { "label": "Von" },
+        "fr": { "label": "De" },
+        "es": { "label": "De" },
+        "it": { "label": "Da" },
+        "hu": { "label": "Feladó" },
+        "nl": { "label": "Van" },
+        "pl": { "label": "Od" }
+      }
     },
     {
       "name": "to_location",
       "type": "text",
-      "required": true
+      "label": "To",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Către" },
+        "de": { "label": "Nach" },
+        "fr": { "label": "À" },
+        "es": { "label": "Hasta" },
+        "it": { "label": "A" },
+        "hu": { "label": "Ide" },
+        "nl": { "label": "Naar" },
+        "pl": { "label": "Do" }
+      }
     },
     {
       "name": "distance_km",
       "type": "decimal",
-      "required": true
+      "label": "Distance (km)",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Distanță (km)" },
+        "de": { "label": "Strecke (km)" },
+        "fr": { "label": "Distance (km)" },
+        "es": { "label": "Distancia (km)" },
+        "it": { "label": "Distanza (km)" },
+        "hu": { "label": "Távolság (km)" },
+        "nl": { "label": "Afstand (km)" },
+        "pl": { "label": "Odległość (km)" }
+      }
     },
     {
       "name": "rate_per_km",
       "type": "decimal",
+      "label": "Rate per km",
       "required": true,
-      "defaultValue": 0.25
+      "defaultValue": 0.25,
+      "translations": {
+        "ro": { "label": "Tarif pe km" },
+        "de": { "label": "Satz pro km" },
+        "fr": { "label": "Tarif au km" },
+        "es": { "label": "Tarifa por km" },
+        "it": { "label": "Tariffa al km" },
+        "hu": { "label": "Díj km-enként" },
+        "nl": { "label": "Tarief per km" },
+        "pl": { "label": "Stawka za km" }
+      }
     },
     {
       "name": "purpose",
-      "type": "text"
+      "type": "text",
+      "label": "Purpose",
+      "translations": {
+        "ro": { "label": "Scop" },
+        "de": { "label": "Zweck" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Scopo" },
+        "hu": { "label": "Cél" },
+        "nl": { "label": "Doel" },
+        "pl": { "label": "Cel" }
+      }
     },
     {
       "name": "vehicle_type",
       "type": "enum",
+      "label": "Vehicle",
       "required": true,
       "defaultValue": "personal",
-      "options": {
-        "values": [
-          "personal",
-          "company",
-          "rental"
-        ]
+      "options": { "values": ["personal", "company", "rental"] },
+      "translations": {
+        "en": { "values": { "personal": "Own car", "company": "Company car", "rental": "Rental car" } },
+        "ro": { "label": "Vehicul", "values": { "personal": "Mașina personală", "company": "Mașina firmei", "rental": "Mașină închiriată" } },
+        "de": { "label": "Fahrzeug", "values": { "personal": "Eigener Wagen", "company": "Firmenwagen", "rental": "Mietwagen" } },
+        "fr": { "label": "Véhicule", "values": { "personal": "Véhicule personnel", "company": "Véhicule de société", "rental": "Voiture de location" } },
+        "es": { "label": "Vehículo", "values": { "personal": "Coche propio", "company": "Coche de empresa", "rental": "Coche de alquiler" } },
+        "it": { "label": "Veicolo", "values": { "personal": "Auto propria", "company": "Auto aziendale", "rental": "Auto a noleggio" } },
+        "hu": { "label": "Jármű", "values": { "personal": "Saját autó", "company": "Céges autó", "rental": "Bérelt autó" } },
+        "nl": { "label": "Voertuig", "values": { "personal": "Eigen auto", "company": "Bedrijfsauto", "rental": "Huurauto" } },
+        "pl": { "label": "Pojazd", "values": { "personal": "Samochód prywatny", "company": "Samochód służbowy", "rental": "Samochód wynajęty" } }
       }
     }
   ],
@@ -71,18 +163,9 @@
     {
       "field": "distance_km",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "A distance is positive."
     },
-    {
-      "field": "rate_per_km",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A rate is not negative."
-    }
+    { "field": "rate_per_km", "rule": "min", "config": { "value": 0 }, "message": "A rate is not negative." }
   ]
 }

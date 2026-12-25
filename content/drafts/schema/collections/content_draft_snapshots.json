@@ -1,40 +1,85 @@
 {
   "name": "content_draft_snapshots",
+  "displayName": "Draft versions",
+  "translations": {
+    "ro": { "displayName": "Versiuni de ciorne" },
+    "de": { "displayName": "Entwurfsversionen" },
+    "fr": { "displayName": "Versions de brouillons" },
+    "es": { "displayName": "Versiones de borradores" },
+    "it": { "displayName": "Versioni delle bozze" },
+    "hu": { "displayName": "Piszkozatverziók" },
+    "nl": { "displayName": "Conceptversies" },
+    "pl": { "displayName": "Wersje szkiców" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "draft_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "content_drafts"
-      },
+      "label": "Draft",
+      "options": { "related_collection": "content_drafts" },
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Ciornă" },
+        "de": { "label": "Entwurf" },
+        "fr": { "label": "Brouillon" },
+        "es": { "label": "Borrador" },
+        "it": { "label": "Bozza" },
+        "hu": { "label": "Piszkozat" },
+        "nl": { "label": "Concept" },
+        "pl": { "label": "Szkic" }
+      }
     },
     {
       "name": "version",
       "type": "integer",
-      "required": true
+      "label": "Version",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Versiune" },
+        "de": { "label": "Version" },
+        "fr": { "label": "Version" },
+        "es": { "label": "Versión" },
+        "it": { "label": "Versione" },
+        "hu": { "label": "Verzió" },
+        "nl": { "label": "Versie" },
+        "pl": { "label": "Wersja" }
+      }
     },
     {
       "name": "snapshot_data",
       "type": "json",
-      "required": true
+      "label": "Content",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Inhalt" },
+        "fr": { "label": "Contenu" },
+        "es": { "label": "Contenido" },
+        "it": { "label": "Contenuto" },
+        "hu": { "label": "Tartalom" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Treść" }
+      }
     },
     {
       "name": "description",
-      "type": "text"
+      "type": "text",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "draft_id",
-        "version"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["draft_id", "version"], "unique": true }],
   "relations": [
     {
       "name": "content_draft_snapshots_draft_id",

@@ -1,83 +1,200 @@
 {
   "name": "gdpr_breaches",
+  "displayName": "Data breaches",
+  "translations": {
+    "ro": { "displayName": "Încălcări de securitate" },
+    "de": { "displayName": "Datenschutzverletzungen" },
+    "fr": { "displayName": "Violations de données" },
+    "es": { "displayName": "Violaciones de datos" },
+    "it": { "displayName": "Violazioni dei dati" },
+    "hu": { "displayName": "Adatvédelmi incidensek" },
+    "nl": { "displayName": "Datalekken" },
+    "pl": { "displayName": "Naruszenia danych" }
+  },
   "fields": [
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "description",
       "type": "textarea",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "discovered_at",
       "type": "datetime",
-      "required": true
+      "label": "Date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "affected_records_estimate",
-      "type": "integer"
+      "type": "integer",
+      "label": "Affected",
+      "translations": {
+        "ro": { "label": "Afectat" },
+        "de": { "label": "Betroffen" },
+        "fr": { "label": "Affecté" },
+        "es": { "label": "Afectado" },
+        "it": { "label": "Interessato" },
+        "hu": { "label": "Érintett" },
+        "nl": { "label": "Getroffen" },
+        "pl": { "label": "Dotknięte" }
+      }
     },
     {
       "name": "data_categories",
-      "type": "tags"
+      "type": "tags",
+      "label": "Categories",
+      "translations": {
+        "ro": { "label": "Categorii" },
+        "de": { "label": "Kategorien" },
+        "fr": { "label": "Catégories" },
+        "es": { "label": "Categorías" },
+        "it": { "label": "Categorie" },
+        "hu": { "label": "Kategóriák" },
+        "nl": { "label": "Categorieën" },
+        "pl": { "label": "Kategorie" }
+      }
     },
     {
       "name": "severity",
       "type": "enum",
-      "options": {
-        "values": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ]
-      },
+      "label": "Severity",
+      "options": { "values": ["low", "medium", "high", "critical"] },
       "required": true,
-      "defaultValue": "low"
+      "defaultValue": "low",
+      "translations": {
+        "en": { "values": { "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" } },
+        "ro": { "label": "Severitate", "values": { "low": "Scăzută", "medium": "Medie", "high": "Ridicată", "critical": "Critică" } },
+        "de": { "label": "Schweregrad", "values": { "low": "Niedrig", "medium": "Mittel", "high": "Hoch", "critical": "Kritisch" } },
+        "fr": { "label": "Gravité", "values": { "low": "Basse", "medium": "Moyenne", "high": "Haute", "critical": "Critique" } },
+        "es": { "label": "Gravedad", "values": { "low": "Baja", "medium": "Media", "high": "Alta", "critical": "Crítica" } },
+        "it": { "label": "Gravità", "values": { "low": "Bassa", "medium": "Media", "high": "Alta", "critical": "Critica" } },
+        "hu": { "label": "Súlyosság", "values": { "low": "Alacsony", "medium": "Közepes", "high": "Magas", "critical": "Kritikus" } },
+        "nl": { "label": "Ernst", "values": { "low": "Laag", "medium": "Gemiddeld", "high": "Hoog", "critical": "Kritiek" } },
+        "pl": { "label": "Ważność", "values": { "low": "Niski", "medium": "Średni", "high": "Wysoki", "critical": "Krytyczny" } }
+      }
     },
     {
       "name": "status",
       "type": "enum",
-      "options": {
-        "values": [
-          "open",
-          "investigating",
-          "contained",
-          "reported",
-          "closed"
-        ]
-      },
+      "label": "Status",
+      "options": { "values": ["open", "investigating", "contained", "reported", "closed"] },
       "required": true,
       "defaultValue": "open",
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "en": { "values": { "open": "Open", "investigating": "Under investigation", "contained": "Contained", "reported": "Reported", "closed": "Closed" } },
+        "ro": { "label": "Status", "values": { "open": "Deschis", "investigating": "În investigare", "contained": "Limitat", "reported": "Raportat", "closed": "Închis" } },
+        "de": { "label": "Status", "values": { "open": "Offen", "investigating": "In Untersuchung", "contained": "Eingedämmt", "reported": "Gemeldet", "closed": "Geschlossen" } },
+        "fr": { "label": "Statut", "values": { "open": "Ouvert", "investigating": "En cours d'analyse", "contained": "Contenu", "reported": "Signalé", "closed": "Fermé" } },
+        "es": { "label": "Estado", "values": { "open": "Abierto", "investigating": "En investigación", "contained": "Contenido", "reported": "Notificado", "closed": "Cerrado" } },
+        "it": { "label": "Stato", "values": { "open": "Aperto", "investigating": "In esame", "contained": "Contenuto", "reported": "Segnalato", "closed": "Chiuso" } },
+        "hu": { "label": "Állapot", "values": { "open": "Nyitott", "investigating": "Kivizsgálás alatt", "contained": "Megfékezve", "reported": "Bejelentve", "closed": "Lezárva" } },
+        "nl": { "label": "Status", "values": { "open": "Open", "investigating": "In onderzoek", "contained": "Ingeperkt", "reported": "Gemeld", "closed": "Gesloten" } },
+        "pl": { "label": "Status", "values": { "open": "Otwarty", "investigating": "W trakcie badania", "contained": "Opanowane", "reported": "Zgłoszone", "closed": "Zamknięty" } }
+      }
     },
     {
       "name": "dpa_reported_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Notified DPA",
+      "translations": {
+        "ro": { "label": "APD notificat" },
+        "de": { "label": "Datenschutzbehörde benachrichtigt" },
+        "fr": { "label": "APD notifiée" },
+        "es": { "label": "APD notificada" },
+        "it": { "label": "Garante notificato" },
+        "hu": { "label": "Adatvédelmi hatóság értesítve" },
+        "nl": { "label": "AP geïnformeerd" },
+        "pl": { "label": "Powiadomiono UODO" }
+      }
     },
     {
       "name": "affected_users_notified_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "People informed on",
+      "translations": {
+        "ro": { "label": "Persoane informate la" },
+        "de": { "label": "Betroffene informiert am" },
+        "fr": { "label": "Personnes informées le" },
+        "es": { "label": "Afectados informados el" },
+        "it": { "label": "Interessati informati il" },
+        "hu": { "label": "Érintettek értesítve" },
+        "nl": { "label": "Betrokkenen geïnformeerd op" },
+        "pl": { "label": "Osoby powiadomione dnia" }
+      }
     },
     {
       "name": "root_cause",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Root cause",
+      "translations": {
+        "ro": { "label": "Cauză" },
+        "de": { "label": "Ursache" },
+        "fr": { "label": "Cause première" },
+        "es": { "label": "Causa raíz" },
+        "it": { "label": "Causa principale" },
+        "hu": { "label": "Kiváltó ok" },
+        "nl": { "label": "Oorzaak" },
+        "pl": { "label": "Przyczyna" }
+      }
     },
     {
       "name": "remediation_steps",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Steps taken",
+      "translations": {
+        "ro": { "label": "Măsuri luate" },
+        "de": { "label": "Ergriffene Maßnahmen" },
+        "fr": { "label": "Mesures prises" },
+        "es": { "label": "Medidas tomadas" },
+        "it": { "label": "Misure adottate" },
+        "hu": { "label": "Megtett intézkedések" },
+        "nl": { "label": "Genomen maatregelen" },
+        "pl": { "label": "Podjęte działania" }
+      }
     }
   ],
   "validation": [
     {
       "field": "affected_records_estimate",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "An estimate of affected records is never negative."
     }
   ]

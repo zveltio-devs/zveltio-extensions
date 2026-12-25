@@ -3,7 +3,7 @@
   "displayName": "Dashboards",
   "category": "analytics",
   "description": "Per-user home dashboard layouts: one personal row per user, owner-only; the client home reads them through the data API",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.136",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-dashboard",
@@ -16,6 +16,6 @@
     "dashboard_layouts"
   ],
   "integrity": {
-    "schemaSha256": "d4892b0acf0ca14d391d04d82f22ceb581f0ce6ef9bdea64494e2c2e27c7fa65"
+    "schemaSha256": "97f0307b474164b207cd1d3e7d6b04651ea441ab084f730041c9668825116834"
   }
 }

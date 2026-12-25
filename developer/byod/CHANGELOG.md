@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 3.0.1 (2026-12-24)
 
 - fix: the details of a run name their fields in the user's language; they drew the raw field names

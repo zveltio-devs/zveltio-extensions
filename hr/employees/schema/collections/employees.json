@@ -1,44 +1,529 @@
 {
   "name": "employees",
+  "displayName": "Employees",
+  "translations": {
+    "ro": { "displayName": "Angajați" },
+    "de": { "displayName": "Mitarbeiter" },
+    "fr": { "displayName": "Salariés" },
+    "es": { "displayName": "Empleados" },
+    "it": { "displayName": "Dipendenti" },
+    "hu": { "displayName": "Munkavállalók" },
+    "nl": { "displayName": "Medewerkers" },
+    "pl": { "displayName": "Pracownicy" }
+  },
   "fields": [
-    {"name": "employee_number", "type": "text", "unique": true, "required": true},
-    {"name": "user_id", "type": "text", "indexed": true},
-    {"name": "first_name", "type": "text", "required": true},
-    {"name": "last_name", "type": "text", "required": true},
-    {"name": "email", "type": "email", "required": true},
-    {"name": "work_email", "type": "email"},
-    {"name": "phone", "type": "phone"},
-    {"name": "birth_date", "type": "date"},
-    {"name": "gender", "type": "enum", "options": {"values": ["m", "f", "other"]}},
-    {"name": "national_id", "type": "text"},
-    {"name": "tax_id", "type": "text"},
-    {"name": "address", "type": "textarea"},
-    {"name": "department_id", "type": "m2o", "indexed": true, "options": {"related_collection": "departments"}},
-    {"name": "position_id", "type": "m2o", "options": {"related_collection": "job_positions"}},
-    {"name": "manager_id", "type": "m2o", "indexed": true, "options": {"related_collection": "employees"}},
-    {"name": "hire_date", "type": "date", "required": true},
-    {"name": "end_date", "type": "date"},
-    {"name": "probation_end_date", "type": "date"},
-    {"name": "employment_type", "type": "enum", "required": true, "defaultValue": "full_time", "options": {"values": ["full_time", "part_time", "contractor", "intern"]}},
-    {"name": "status", "type": "enum", "required": true, "indexed": true, "defaultValue": "active", "options": {"values": ["active", "inactive", "on_leave", "terminated"]}},
-    {"name": "salary", "type": "decimal"},
-    {"name": "currency", "type": "text", "required": true, "defaultValue": "RON"},
-    {"name": "main_workplace", "type": "boolean", "required": true, "defaultValue": true},
-    {"name": "dependents", "type": "integer", "required": true, "defaultValue": 0},
-    {"name": "school_children", "type": "integer", "required": true, "defaultValue": 0},
-    {"name": "iban", "type": "text"},
-    {"name": "bank_name", "type": "text"},
-    {"name": "avatar_url", "type": "url"},
-    {"name": "notes", "type": "textarea"}
+    {
+      "name": "employee_number",
+      "type": "text",
+      "label": "Employee number",
+      "unique": true,
+      "required": true,
+      "translations": {
+        "ro": { "label": "Marcă" },
+        "de": { "label": "Personalnummer" },
+        "fr": { "label": "Matricule" },
+        "es": { "label": "Número de empleado" },
+        "it": { "label": "Matricola" },
+        "hu": { "label": "Törzsszám" },
+        "nl": { "label": "Personeelsnummer" },
+        "pl": { "label": "Numer pracownika" }
+      }
+    },
+    {
+      "name": "user_id",
+      "type": "text",
+      "label": "User",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Utilizator" },
+        "de": { "label": "Benutzer" },
+        "fr": { "label": "Utilisateur" },
+        "es": { "label": "Usuario" },
+        "it": { "label": "Utente" },
+        "hu": { "label": "Felhasználó" },
+        "nl": { "label": "Gebruiker" },
+        "pl": { "label": "Użytkownik" }
+      }
+    },
+    {
+      "name": "first_name",
+      "type": "text",
+      "label": "First name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Prenume" },
+        "de": { "label": "Vorname" },
+        "fr": { "label": "Prénom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Keresztnév" },
+        "nl": { "label": "Voornaam" },
+        "pl": { "label": "Imię" }
+      }
+    },
+    {
+      "name": "last_name",
+      "type": "text",
+      "label": "Last name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Nachname" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Apellido" },
+        "it": { "label": "Cognome" },
+        "hu": { "label": "Vezetéknév" },
+        "nl": { "label": "Achternaam" },
+        "pl": { "label": "Nazwisko" }
+      }
+    },
+    {
+      "name": "email",
+      "type": "email",
+      "label": "Email",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
+    },
+    {
+      "name": "work_email",
+      "type": "email",
+      "label": "Work email",
+      "translations": {
+        "ro": { "label": "Email de serviciu" },
+        "de": { "label": "Geschäftliche E-Mail" },
+        "fr": { "label": "E-mail professionnel" },
+        "es": { "label": "Correo del trabajo" },
+        "it": { "label": "E-mail di lavoro" },
+        "hu": { "label": "Munkahelyi e-mail" },
+        "nl": { "label": "Werk-e-mail" },
+        "pl": { "label": "E-mail służbowy" }
+      }
+    },
+    {
+      "name": "phone",
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
+    },
+    {
+      "name": "birth_date",
+      "type": "date",
+      "label": "Date of birth",
+      "translations": {
+        "ro": { "label": "Data nașterii" },
+        "de": { "label": "Geburtsdatum" },
+        "fr": { "label": "Date de naissance" },
+        "es": { "label": "Fecha de nacimiento" },
+        "it": { "label": "Data di nascita" },
+        "hu": { "label": "Születési dátum" },
+        "nl": { "label": "Geboortedatum" },
+        "pl": { "label": "Data urodzenia" }
+      }
+    },
+    {
+      "name": "gender",
+      "type": "enum",
+      "label": "Gender",
+      "options": { "values": ["m", "f", "other"] },
+      "translations": {
+        "en": { "values": { "m": "Male", "f": "Female", "other": "Other" } },
+        "ro": { "label": "Sex", "values": { "m": "Masculin", "f": "Feminin", "other": "Altele" } },
+        "de": { "label": "Geschlecht", "values": { "m": "Männlich", "f": "Weiblich", "other": "Sonstiges" } },
+        "fr": { "label": "Sexe", "values": { "m": "Homme", "f": "Femme", "other": "Autre" } },
+        "es": { "label": "Sexo", "values": { "m": "Hombre", "f": "Mujer", "other": "Otro" } },
+        "it": { "label": "Sesso", "values": { "m": "Maschio", "f": "Femmina", "other": "Altro" } },
+        "hu": { "label": "Nem", "values": { "m": "Férfi", "f": "Nő", "other": "Egyéb" } },
+        "nl": { "label": "Geslacht", "values": { "m": "Man", "f": "Vrouw", "other": "Overig" } },
+        "pl": { "label": "Płeć", "values": { "m": "Mężczyzna", "f": "Kobieta", "other": "Inne" } }
+      }
+    },
+    {
+      "name": "national_id",
+      "type": "text",
+      "label": "Personal number",
+      "translations": {
+        "ro": { "label": "CNP" },
+        "de": { "label": "Personenkennziffer" },
+        "fr": { "label": "Numéro d'identité" },
+        "es": { "label": "Número de identidad" },
+        "it": { "label": "Codice fiscale" },
+        "hu": { "label": "Személyi szám" },
+        "nl": { "label": "Persoonsnummer" },
+        "pl": { "label": "PESEL" }
+      }
+    },
+    {
+      "name": "tax_id",
+      "type": "text",
+      "label": "Tax ID",
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "USt-IdNr." },
+        "fr": { "label": "N° TVA" },
+        "es": { "label": "NIF" },
+        "it": { "label": "P. IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
+    },
+    {
+      "name": "address",
+      "type": "textarea",
+      "label": "Address",
+      "translations": {
+        "ro": { "label": "Adresă" },
+        "de": { "label": "Adresse" },
+        "fr": { "label": "Adresse" },
+        "es": { "label": "Dirección" },
+        "it": { "label": "Indirizzo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Adres" },
+        "pl": { "label": "Adres" }
+      }
+    },
+    {
+      "name": "department_id",
+      "type": "m2o",
+      "label": "Department",
+      "indexed": true,
+      "options": { "related_collection": "departments" },
+      "translations": {
+        "ro": { "label": "Departament" },
+        "de": { "label": "Abteilung" },
+        "fr": { "label": "Département" },
+        "es": { "label": "Departamento" },
+        "it": { "label": "Reparto" },
+        "hu": { "label": "Osztály" },
+        "nl": { "label": "Afdeling" },
+        "pl": { "label": "Dział" }
+      }
+    },
+    {
+      "name": "position_id",
+      "type": "m2o",
+      "label": "Position",
+      "options": { "related_collection": "job_positions" },
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Poste" },
+        "es": { "label": "Puesto" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Beosztás" },
+        "nl": { "label": "Functie" },
+        "pl": { "label": "Stanowisko" }
+      }
+    },
+    {
+      "name": "manager_id",
+      "type": "m2o",
+      "label": "Manager",
+      "indexed": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Manager" },
+        "de": { "label": "Vorgesetzter" },
+        "fr": { "label": "Responsable" },
+        "es": { "label": "Responsable" },
+        "it": { "label": "Responsabile" },
+        "hu": { "label": "Vezető" },
+        "nl": { "label": "Manager" },
+        "pl": { "label": "Kierownik" }
+      }
+    },
+    {
+      "name": "hire_date",
+      "type": "date",
+      "label": "Hire date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data angajării" },
+        "de": { "label": "Einstellungsdatum" },
+        "fr": { "label": "Date d'embauche" },
+        "es": { "label": "Fecha de contratación" },
+        "it": { "label": "Data di assunzione" },
+        "hu": { "label": "Felvétel dátuma" },
+        "nl": { "label": "Datum in dienst" },
+        "pl": { "label": "Data zatrudnienia" }
+      }
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "label": "End date",
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
+    },
+    {
+      "name": "probation_end_date",
+      "type": "date",
+      "label": "Probation ends on",
+      "translations": {
+        "ro": { "label": "Sfârșitul perioadei de probă" },
+        "de": { "label": "Probezeit endet am" },
+        "fr": { "label": "Fin de la période d'essai" },
+        "es": { "label": "Fin del periodo de prueba" },
+        "it": { "label": "Fine del periodo di prova" },
+        "hu": { "label": "Próbaidő vége" },
+        "nl": { "label": "Einde proeftijd" },
+        "pl": { "label": "Koniec okresu próbnego" }
+      }
+    },
+    {
+      "name": "employment_type",
+      "type": "enum",
+      "label": "Employment type",
+      "required": true,
+      "defaultValue": "full_time",
+      "options": { "values": ["full_time", "part_time", "contractor", "intern"] },
+      "translations": {
+        "en": { "values": { "full_time": "Full time", "part_time": "Part time", "contractor": "Contractor", "intern": "Intern" } },
+        "ro": { "label": "Tip de angajare", "values": { "full_time": "Normă întreagă", "part_time": "Timp parțial", "contractor": "Colaborator", "intern": "Stagiar" } },
+        "de": { "label": "Beschäftigungsart", "values": { "full_time": "Vollzeit", "part_time": "Teilzeit", "contractor": "Freier Mitarbeiter", "intern": "Praktikant" } },
+        "fr": { "label": "Type de contrat", "values": { "full_time": "Temps plein", "part_time": "Temps partiel", "contractor": "Prestataire", "intern": "Stagiaire" } },
+        "es": { "label": "Tipo de empleo", "values": { "full_time": "Tiempo completo", "part_time": "Tiempo parcial", "contractor": "Autónomo", "intern": "Becario" } },
+        "it": { "label": "Tipo di impiego", "values": { "full_time": "Tempo pieno", "part_time": "Tempo parziale", "contractor": "Collaboratore", "intern": "Tirocinante" } },
+        "hu": { "label": "Foglalkoztatás típusa", "values": { "full_time": "Teljes munkaidő", "part_time": "Részmunkaidő", "contractor": "Megbízott", "intern": "Gyakornok" } },
+        "nl": { "label": "Dienstverband", "values": { "full_time": "Voltijd", "part_time": "Deeltijd", "contractor": "Freelancer", "intern": "Stagiair" } },
+        "pl": { "label": "Rodzaj zatrudnienia", "values": { "full_time": "Pełny etat", "part_time": "Niepełny etat", "contractor": "Współpracownik", "intern": "Stażysta" } }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "indexed": true,
+      "defaultValue": "active",
+      "options": { "values": ["active", "inactive", "on_leave", "terminated"] },
+      "translations": {
+        "en": { "values": { "active": "Active", "inactive": "Inactive", "on_leave": "On leave", "terminated": "Left" } },
+        "ro": { "label": "Status", "values": { "active": "Activ", "inactive": "Inactiv", "on_leave": "În concediu", "terminated": "Plecat" } },
+        "de": { "label": "Status", "values": { "active": "Aktiv", "inactive": "Inaktiv", "on_leave": "Im Urlaub", "terminated": "Ausgeschieden" } },
+        "fr": { "label": "Statut", "values": { "active": "Actif", "inactive": "Inactif", "on_leave": "En congé", "terminated": "Parti" } },
+        "es": { "label": "Estado", "values": { "active": "Activo", "inactive": "Inactivo", "on_leave": "De permiso", "terminated": "Baja" } },
+        "it": { "label": "Stato", "values": { "active": "Attivo", "inactive": "Inattivo", "on_leave": "In congedo", "terminated": "Cessato" } },
+        "hu": { "label": "Állapot", "values": { "active": "Aktív", "inactive": "Inaktív", "on_leave": "Szabadságon", "terminated": "Kilépett" } },
+        "nl": { "label": "Status", "values": { "active": "Actief", "inactive": "Inactief", "on_leave": "Met verlof", "terminated": "Uit dienst" } },
+        "pl": { "label": "Status", "values": { "active": "Aktywny", "inactive": "Nieaktywny", "on_leave": "Na urlopie", "terminated": "Zwolniony" } }
+      }
+    },
+    {
+      "name": "salary",
+      "type": "decimal",
+      "label": "Salary",
+      "translations": {
+        "ro": { "label": "Salariu" },
+        "de": { "label": "Gehalt" },
+        "fr": { "label": "Salaire" },
+        "es": { "label": "Salario" },
+        "it": { "label": "Stipendio" },
+        "hu": { "label": "Fizetés" },
+        "nl": { "label": "Salaris" },
+        "pl": { "label": "Wynagrodzenie" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "main_workplace",
+      "type": "boolean",
+      "label": "Main workplace",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Loc de muncă principal" },
+        "de": { "label": "Hauptarbeitsplatz" },
+        "fr": { "label": "Lieu de travail principal" },
+        "es": { "label": "Lugar de trabajo principal" },
+        "it": { "label": "Luogo di lavoro principale" },
+        "hu": { "label": "Fő munkahely" },
+        "nl": { "label": "Hoofdwerkplek" },
+        "pl": { "label": "Główne miejsce pracy" }
+      }
+    },
+    {
+      "name": "dependents",
+      "type": "integer",
+      "label": "Persons in care",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Persoane în întreținere" },
+        "de": { "label": "Unterhaltsberechtigte Personen" },
+        "fr": { "label": "Personnes à charge" },
+        "es": { "label": "Personas a cargo" },
+        "it": { "label": "Persone a carico" },
+        "hu": { "label": "Eltartottak" },
+        "nl": { "label": "Personen ten laste" },
+        "pl": { "label": "Osoby na utrzymaniu" }
+      }
+    },
+    {
+      "name": "school_children",
+      "type": "integer",
+      "label": "Children in school, claimed here",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Copii la școală, cu deducerea cerută aici" },
+        "de": { "label": "Schulkinder, hier geltend gemacht" },
+        "fr": { "label": "Enfants scolarisés, déclarés ici" },
+        "es": { "label": "Hijos escolarizados, solicitados aquí" },
+        "it": { "label": "Figli a scuola, richiesti qui" },
+        "hu": { "label": "Iskolás gyermekek, itt érvényesítve" },
+        "nl": { "label": "Schoolgaande kinderen, hier opgegeven" },
+        "pl": { "label": "Dzieci w szkole, zgłoszone tutaj" }
+      }
+    },
+    {
+      "name": "iban",
+      "type": "text",
+      "label": "IBAN",
+      "translations": {
+        "ro": { "label": "IBAN" },
+        "de": { "label": "IBAN" },
+        "fr": { "label": "IBAN" },
+        "es": { "label": "IBAN" },
+        "it": { "label": "IBAN" },
+        "hu": { "label": "IBAN" },
+        "nl": { "label": "IBAN" },
+        "pl": { "label": "IBAN" }
+      }
+    },
+    {
+      "name": "bank_name",
+      "type": "text",
+      "label": "Bank",
+      "translations": {
+        "ro": { "label": "Bancă" },
+        "de": { "label": "Bank" },
+        "fr": { "label": "Banque" },
+        "es": { "label": "Banco" },
+        "it": { "label": "Banca" },
+        "hu": { "label": "Bank" },
+        "nl": { "label": "Bank" },
+        "pl": { "label": "Bank" }
+      }
+    },
+    {
+      "name": "avatar_url",
+      "type": "url",
+      "label": "Picture",
+      "translations": {
+        "ro": { "label": "Fotografie" },
+        "de": { "label": "Bild" },
+        "fr": { "label": "Photo" },
+        "es": { "label": "Foto" },
+        "it": { "label": "Foto" },
+        "hu": { "label": "Kép" },
+        "nl": { "label": "Foto" },
+        "pl": { "label": "Zdjęcie" }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
+    }
   ],
   "relations": [
-    {"name": "employees_department_id", "type": "m2o", "field": "department_id", "target": "departments", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {}},
-    {"name": "employees_position_id", "type": "m2o", "field": "position_id", "target": "job_positions", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {}},
-    {"name": "employees_manager_id", "type": "m2o", "field": "manager_id", "target": "employees", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "employees_department_id",
+      "type": "m2o",
+      "field": "department_id",
+      "target": "departments",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "employees_position_id",
+      "type": "m2o",
+      "field": "position_id",
+      "target": "job_positions",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "employees_manager_id",
+      "type": "m2o",
+      "field": "manager_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
-    {"field": "dependents", "rule": "range", "config": {"min": 0, "max": 30}, "message": "A number of persons, from 0 to 30."},
-    {"field": "school_children", "rule": "range", "config": {"min": 0, "max": 30}, "message": "A number of persons, from 0 to 30."},
-    {"field": "salary", "rule": "min", "config": {"value": 0}, "message": "A salary is not negative."}
+    {
+      "field": "dependents",
+      "rule": "range",
+      "config": { "min": 0, "max": 30 },
+      "message": "A number of persons, from 0 to 30."
+    },
+    {
+      "field": "school_children",
+      "rule": "range",
+      "config": { "min": 0, "max": 30 },
+      "message": "A number of persons, from 0 to 30."
+    },
+    { "field": "salary", "rule": "min", "config": { "value": 0 }, "message": "A salary is not negative." }
   ]
 }

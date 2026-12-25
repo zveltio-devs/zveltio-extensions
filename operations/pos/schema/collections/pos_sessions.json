@@ -1,55 +1,137 @@
 {
   "name": "pos_sessions",
+  "displayName": "Till sessions",
+  "translations": {
+    "ro": { "displayName": "Sesiuni de casă" },
+    "de": { "displayName": "Kassensitzungen" },
+    "fr": { "displayName": "Sessions de caisse" },
+    "es": { "displayName": "Sesiones de caja" },
+    "it": { "displayName": "Sessioni di cassa" },
+    "hu": { "displayName": "Pénztári műszakok" },
+    "nl": { "displayName": "Kassasessies" },
+    "pl": { "displayName": "Zmiany kasowe" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "warehouse_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Warehouse",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Depozit" },
+        "de": { "label": "Lager" },
+        "fr": { "label": "Entrepôt" },
+        "es": { "label": "Almacén" },
+        "it": { "label": "Magazzino" },
+        "hu": { "label": "Raktár" },
+        "nl": { "label": "Magazijn" },
+        "pl": { "label": "Magazyn" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "open",
-      "options": {
-        "values": [
-          "open",
-          "closed"
-        ]
+      "options": { "values": ["open", "closed"] },
+      "translations": {
+        "en": { "values": { "open": "Open", "closed": "Closed" } },
+        "ro": { "label": "Status", "values": { "open": "Deschis", "closed": "Închis" } },
+        "de": { "label": "Status", "values": { "open": "Offen", "closed": "Geschlossen" } },
+        "fr": { "label": "Statut", "values": { "open": "Ouvert", "closed": "Fermé" } },
+        "es": { "label": "Estado", "values": { "open": "Abierto", "closed": "Cerrado" } },
+        "it": { "label": "Stato", "values": { "open": "Aperto", "closed": "Chiuso" } },
+        "hu": { "label": "Állapot", "values": { "open": "Nyitott", "closed": "Lezárva" } },
+        "nl": { "label": "Status", "values": { "open": "Open", "closed": "Gesloten" } },
+        "pl": { "label": "Status", "values": { "open": "Otwarty", "closed": "Zamknięty" } }
       }
     },
     {
       "name": "opening_float",
       "type": "decimal",
+      "label": "Opening cash",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Fond inițial de casă" },
+        "de": { "label": "Anfangsbestand der Kasse" },
+        "fr": { "label": "Fonds de caisse initial" },
+        "es": { "label": "Fondo de caja inicial" },
+        "it": { "label": "Fondo cassa iniziale" },
+        "hu": { "label": "Nyitó készpénz" },
+        "nl": { "label": "Beginkas" },
+        "pl": { "label": "Gotówka na otwarcie" }
+      }
     },
     {
       "name": "closing_float",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Closing cash",
+      "translations": {
+        "ro": { "label": "Sold final de casă" },
+        "de": { "label": "Endbestand der Kasse" },
+        "fr": { "label": "Fonds de caisse final" },
+        "es": { "label": "Fondo de caja final" },
+        "it": { "label": "Fondo cassa finale" },
+        "hu": { "label": "Záró készpénz" },
+        "nl": { "label": "Eindkas" },
+        "pl": { "label": "Gotówka na zamknięcie" }
+      }
     },
     {
       "name": "expected_float",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Expected cash",
+      "translations": {
+        "ro": { "label": "Numerar așteptat" },
+        "de": { "label": "Erwarteter Kassenbestand" },
+        "fr": { "label": "Espèces attendues" },
+        "es": { "label": "Efectivo esperado" },
+        "it": { "label": "Contante atteso" },
+        "hu": { "label": "Várt készpénz" },
+        "nl": { "label": "Verwacht kasgeld" },
+        "pl": { "label": "Oczekiwana gotówka" }
+      }
     },
     {
       "name": "closed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Closed on",
+      "translations": {
+        "ro": { "label": "Închis la" },
+        "de": { "label": "Geschlossen am" },
+        "fr": { "label": "Fermé le" },
+        "es": { "label": "Cerrado el" },
+        "it": { "label": "Chiuso il" },
+        "hu": { "label": "Lezárva ekkor" },
+        "nl": { "label": "Gesloten op" },
+        "pl": { "label": "Zamknięto" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "validation": [
     {
       "field": "opening_float",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "An opening float is not negative."
     }
   ]

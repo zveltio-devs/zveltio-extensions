@@ -1,43 +1,99 @@
 {
   "name": "i18n_glossary",
+  "displayName": "Glossary",
+  "translations": {
+    "ro": { "displayName": "Glosar" },
+    "de": { "displayName": "Glossar" },
+    "fr": { "displayName": "Glossaire" },
+    "es": { "displayName": "Glosario" },
+    "it": { "displayName": "Glossario" },
+    "hu": { "displayName": "Szójegyzék" },
+    "nl": { "displayName": "Woordenlijst" },
+    "pl": { "displayName": "Słownik pojęć" }
+  },
   "fields": [
     {
       "name": "term",
       "type": "text",
-      "required": true
+      "label": "Term",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Termen" },
+        "de": { "label": "Begriff" },
+        "fr": { "label": "Terme" },
+        "es": { "label": "Término" },
+        "it": { "label": "Termine" },
+        "hu": { "label": "Kifejezés" },
+        "nl": { "label": "Term" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "locale_id",
       "type": "m2o",
+      "label": "Locale",
       "required": true,
-      "options": {
-        "related_collection": "i18n_locales"
+      "options": { "related_collection": "i18n_locales" },
+      "translations": {
+        "ro": { "label": "Limbă" },
+        "de": { "label": "Sprache" },
+        "fr": { "label": "Langue" },
+        "es": { "label": "Idioma" },
+        "it": { "label": "Lingua" },
+        "hu": { "label": "Nyelv" },
+        "nl": { "label": "Taal" },
+        "pl": { "label": "Język" }
       }
     },
     {
       "name": "translation",
       "type": "text",
-      "required": true
+      "label": "Translation",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Traducere" },
+        "de": { "label": "Übersetzung" },
+        "fr": { "label": "Traduction" },
+        "es": { "label": "Traducción" },
+        "it": { "label": "Traduzione" },
+        "hu": { "label": "Fordítás" },
+        "nl": { "label": "Vertaling" },
+        "pl": { "label": "Tłumaczenie" }
+      }
     },
     {
       "name": "definition",
-      "type": "text"
+      "type": "text",
+      "label": "Definition",
+      "translations": {
+        "ro": { "label": "Definiție" },
+        "de": { "label": "Definition" },
+        "fr": { "label": "Définition" },
+        "es": { "label": "Definición" },
+        "it": { "label": "Definizione" },
+        "hu": { "label": "Meghatározás" },
+        "nl": { "label": "Definitie" },
+        "pl": { "label": "Definicja" }
+      }
     },
     {
       "name": "forbidden",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Forbidden",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Interzis" },
+        "de": { "label": "Verboten" },
+        "fr": { "label": "Interdit" },
+        "es": { "label": "Prohibido" },
+        "it": { "label": "Vietato" },
+        "hu": { "label": "Tiltott" },
+        "nl": { "label": "Verboden" },
+        "pl": { "label": "Zakazane" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "term",
-        "locale_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["term", "locale_id"], "unique": true }],
   "relations": [
     {
       "name": "i18n_glossary_locale_id",

@@ -1,144 +1,382 @@
 {
   "name": "quotes",
+  "displayName": "Quotes",
+  "translations": {
+    "ro": { "displayName": "Oferte" },
+    "de": { "displayName": "Angebote" },
+    "fr": { "displayName": "Devis" },
+    "es": { "displayName": "Presupuestos" },
+    "it": { "displayName": "Preventivi" },
+    "hu": { "displayName": "Ajánlatok" },
+    "nl": { "displayName": "Offertes" },
+    "pl": { "displayName": "Oferty" }
+  },
   "fields": [
     {
       "name": "number",
       "type": "text",
+      "label": "Number",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
     },
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "contact_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Contact",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Contact" },
+        "de": { "label": "Kontakt" },
+        "fr": { "label": "Contact" },
+        "es": { "label": "Contacto" },
+        "it": { "label": "Contatto" },
+        "hu": { "label": "Kapcsolattartó" },
+        "nl": { "label": "Contact" },
+        "pl": { "label": "Kontakt" }
+      }
     },
     {
       "name": "organization_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Organization",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Organizație" },
+        "de": { "label": "Organisation" },
+        "fr": { "label": "Organisation" },
+        "es": { "label": "Organización" },
+        "it": { "label": "Organizzazione" },
+        "hu": { "label": "Szervezet" },
+        "nl": { "label": "Organisatie" },
+        "pl": { "label": "Organizacja" }
+      }
     },
     {
       "name": "client_name",
       "type": "text",
-      "required": true
+      "label": "Client",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "client_email",
-      "type": "email"
+      "type": "email",
+      "label": "Customer's email",
+      "translations": {
+        "ro": { "label": "E-mail client" },
+        "de": { "label": "E-Mail des Kunden" },
+        "fr": { "label": "E-mail du client" },
+        "es": { "label": "Correo del cliente" },
+        "it": { "label": "E-mail del cliente" },
+        "hu": { "label": "Ügyfél e-mail-címe" },
+        "nl": { "label": "E-mail klant" },
+        "pl": { "label": "E-mail klienta" }
+      }
     },
     {
       "name": "issue_date",
       "type": "date",
-      "required": true
+      "label": "Issue date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data emiterii" },
+        "de": { "label": "Ausstellungsdatum" },
+        "fr": { "label": "Date d'émission" },
+        "es": { "label": "Fecha de emisión" },
+        "it": { "label": "Data di emissione" },
+        "hu": { "label": "Kiállítás dátuma" },
+        "nl": { "label": "Factuurdatum" },
+        "pl": { "label": "Data wystawienia" }
+      }
     },
     {
       "name": "valid_until",
       "type": "date",
-      "required": true
+      "label": "Valid until",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valabil până la" },
+        "de": { "label": "Gültig bis" },
+        "fr": { "label": "Valable jusqu'au" },
+        "es": { "label": "Válido hasta" },
+        "it": { "label": "Valido fino al" },
+        "hu": { "label": "Érvényes eddig" },
+        "nl": { "label": "Geldig tot" },
+        "pl": { "label": "Ważne do" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "subtotal",
       "type": "decimal",
+      "label": "Subtotal",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Subtotal" },
+        "de": { "label": "Zwischensumme" },
+        "fr": { "label": "Sous-total" },
+        "es": { "label": "Subtotal" },
+        "it": { "label": "Subtotale" },
+        "hu": { "label": "Részösszeg" },
+        "nl": { "label": "Subtotaal" },
+        "pl": { "label": "Suma częściowa" }
+      }
     },
     {
       "name": "tax_rate",
       "type": "decimal",
+      "label": "VAT %",
       "required": true,
-      "defaultValue": 21
+      "defaultValue": 21,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "VAT %" },
+        "fr": { "label": "VAT %" },
+        "es": { "label": "VAT %" },
+        "it": { "label": "VAT %" },
+        "hu": { "label": "VAT %" },
+        "nl": { "label": "VAT %" },
+        "pl": { "label": "VAT %" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
+      "label": "VAT",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "Áfa" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
     },
     {
       "name": "discount_percent",
       "type": "decimal",
+      "label": "Discount (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reducere (%)" },
+        "de": { "label": "Rabatt (%)" },
+        "fr": { "label": "Remise (%)" },
+        "es": { "label": "Descuento (%)" },
+        "it": { "label": "Sconto (%)" },
+        "hu": { "label": "Kedvezmény (%)" },
+        "nl": { "label": "Korting (%)" },
+        "pl": { "label": "Rabat (%)" }
+      }
     },
     {
       "name": "discount_amount",
       "type": "decimal",
+      "label": "Discount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reducere" },
+        "de": { "label": "Rabatt" },
+        "fr": { "label": "Remise" },
+        "es": { "label": "Descuento" },
+        "it": { "label": "Sconto" },
+        "hu": { "label": "Kedvezmény" },
+        "nl": { "label": "Korting" },
+        "pl": { "label": "Rabat" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
+      "label": "Total",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "sent",
-          "accepted",
-          "rejected",
-          "expired"
-        ]
+      "options": { "values": ["draft", "sent", "accepted", "rejected", "expired"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "sent": "Sent", "accepted": "Accepted", "rejected": "Rejected", "expired": "Expired" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "sent": "Trimis", "accepted": "Acceptată", "rejected": "Respins", "expired": "Expirat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "sent": "Gesendet", "accepted": "Angenommen", "rejected": "Abgelehnt", "expired": "Abgelaufen" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "sent": "Envoyé", "accepted": "Accepté", "rejected": "Refusé", "expired": "Expiré" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "sent": "Enviado", "accepted": "Aceptado", "rejected": "Rechazado", "expired": "Caducado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "sent": "Inviato", "accepted": "Accettato", "rejected": "Respinto", "expired": "Scaduto" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "sent": "Elküldve", "accepted": "Elfogadva", "rejected": "Elutasítva", "expired": "Lejárt" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "sent": "Verzonden", "accepted": "Geaccepteerd", "rejected": "Afgewezen", "expired": "Verlopen" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "sent": "Wysłane", "accepted": "Zaakceptowana", "rejected": "Odrzucony", "expired": "Wygasły" } }
       }
     },
     {
       "name": "approval_status",
       "type": "enum",
-      "options": {
-        "values": [
-          "pending",
-          "approved",
-          "rejected"
-        ]
+      "label": "Approval",
+      "options": { "values": ["pending", "approved", "rejected"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "approved": "Approved", "rejected": "Rejected" } },
+        "ro": { "label": "Aprobare", "values": { "pending": "În așteptare", "approved": "Aprobat", "rejected": "Respins" } },
+        "de": { "label": "Genehmigung", "values": { "pending": "Ausstehend", "approved": "Genehmigt", "rejected": "Abgelehnt" } },
+        "fr": { "label": "Approbation", "values": { "pending": "En attente", "approved": "Approuvé", "rejected": "Refusé" } },
+        "es": { "label": "Aprobación", "values": { "pending": "Pendiente", "approved": "Aprobado", "rejected": "Rechazado" } },
+        "it": { "label": "Approvazione", "values": { "pending": "In attesa", "approved": "Approvato", "rejected": "Respinto" } },
+        "hu": { "label": "Jóváhagyás", "values": { "pending": "Függőben", "approved": "Jóváhagyva", "rejected": "Elutasítva" } },
+        "nl": { "label": "Goedkeuring", "values": { "pending": "In afwachting", "approved": "Goedgekeurd", "rejected": "Afgewezen" } },
+        "pl": { "label": "Zatwierdzenie", "values": { "pending": "Oczekujący", "approved": "Zatwierdzony", "rejected": "Odrzucony" } }
       }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "terms",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Terms",
+      "translations": {
+        "ro": { "label": "Condiții" },
+        "de": { "label": "Bedingungen" },
+        "fr": { "label": "Conditions" },
+        "es": { "label": "Condiciones" },
+        "it": { "label": "Condizioni" },
+        "hu": { "label": "Feltételek" },
+        "nl": { "label": "Voorwaarden" },
+        "pl": { "label": "Warunki" }
+      }
     },
     {
       "name": "footer_notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes under the document",
+      "translations": {
+        "ro": { "label": "Note de subsol" },
+        "de": { "label": "Hinweise unter dem Dokument" },
+        "fr": { "label": "Notes en bas du document" },
+        "es": { "label": "Notas al pie del documento" },
+        "it": { "label": "Note in calce" },
+        "hu": { "label": "Megjegyzések a dokumentum alján" },
+        "nl": { "label": "Notities onderaan" },
+        "pl": { "label": "Uwagi pod dokumentem" }
+      }
     },
     {
       "name": "po_number",
-      "type": "text"
+      "type": "text",
+      "label": "Order number",
+      "translations": {
+        "ro": { "label": "Nr. comandă" },
+        "de": { "label": "Bestellnummer" },
+        "fr": { "label": "N° de commande" },
+        "es": { "label": "N.º de pedido" },
+        "it": { "label": "N. ordine" },
+        "hu": { "label": "Rendelésszám" },
+        "nl": { "label": "Ordernummer" },
+        "pl": { "label": "Nr zamówienia" }
+      }
     },
     {
       "name": "converted_to_invoice_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Invoice",
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
+      }
     }
   ],
   "validation": [
     {
       "field": "discount_percent",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A discount is 0 to 100 percent."
     },
     {

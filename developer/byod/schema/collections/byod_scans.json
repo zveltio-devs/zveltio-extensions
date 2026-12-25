@@ -1,56 +1,151 @@
 {
   "name": "byod_scans",
+  "displayName": "Database scans",
+  "translations": {
+    "ro": { "displayName": "Scanări de baze de date" },
+    "de": { "displayName": "Datenbankscans" },
+    "fr": { "displayName": "Analyses de bases" },
+    "es": { "displayName": "Análisis de bases de datos" },
+    "it": { "displayName": "Scansioni di database" },
+    "hu": { "displayName": "Adatbázis-vizsgálatok" },
+    "nl": { "displayName": "Databasescans" },
+    "pl": { "displayName": "Skany baz danych" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "profile_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "byod_profiles"
-      },
-      "indexed": true
+      "label": "Profile",
+      "options": { "related_collection": "byod_profiles" },
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Profil" },
+        "de": { "label": "Profil" },
+        "fr": { "label": "Profil" },
+        "es": { "label": "Perfil" },
+        "it": { "label": "Profilo" },
+        "hu": { "label": "Profil" },
+        "nl": { "label": "Profiel" },
+        "pl": { "label": "Profil" }
+      }
     },
     {
       "name": "schema_name",
       "type": "text",
-      "required": true
+      "label": "Schema",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Schemă" },
+        "de": { "label": "Schema" },
+        "fr": { "label": "Schéma" },
+        "es": { "label": "Esquema" },
+        "it": { "label": "Schema" },
+        "hu": { "label": "Séma" },
+        "nl": { "label": "Schema" },
+        "pl": { "label": "Schemat" }
+      }
     },
     {
       "name": "tables_found",
       "type": "integer",
+      "label": "Tables found",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Tabele găsite" },
+        "de": { "label": "Gefundene Tabellen" },
+        "fr": { "label": "Tables trouvées" },
+        "es": { "label": "Tablas encontradas" },
+        "it": { "label": "Tabelle trovate" },
+        "hu": { "label": "Talált táblák" },
+        "nl": { "label": "Gevonden tabellen" },
+        "pl": { "label": "Znalezione tabele" }
+      }
     },
     {
       "name": "tables_imported",
       "type": "integer",
+      "label": "Tables imported",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Tabele importate" },
+        "de": { "label": "Importierte Tabellen" },
+        "fr": { "label": "Tables importées" },
+        "es": { "label": "Tablas importadas" },
+        "it": { "label": "Tabelle importate" },
+        "hu": { "label": "Importált táblák" },
+        "nl": { "label": "Geïmporteerde tabellen" },
+        "pl": { "label": "Zaimportowane tabele" }
+      }
     },
     {
       "name": "tables_updated",
       "type": "integer",
+      "label": "Tables updated",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Tabele actualizate" },
+        "de": { "label": "Aktualisierte Tabellen" },
+        "fr": { "label": "Tables mises à jour" },
+        "es": { "label": "Tablas actualizadas" },
+        "it": { "label": "Tabelle aggiornate" },
+        "hu": { "label": "Frissített táblák" },
+        "nl": { "label": "Bijgewerkte tabellen" },
+        "pl": { "label": "Zaktualizowane tabele" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
-      "options": {
-        "values": ["completed", "failed"]
+      "options": { "values": ["completed", "failed"] },
+      "translations": {
+        "en": { "values": { "completed": "Completed", "failed": "Failed" } },
+        "ro": { "label": "Status", "values": { "completed": "Finalizat", "failed": "Eșuat" } },
+        "de": { "label": "Status", "values": { "completed": "Abgeschlossen", "failed": "Fehlgeschlagen" } },
+        "fr": { "label": "Statut", "values": { "completed": "Terminé", "failed": "Échoué" } },
+        "es": { "label": "Estado", "values": { "completed": "Completado", "failed": "Fallido" } },
+        "it": { "label": "Stato", "values": { "completed": "Completato", "failed": "Non riuscito" } },
+        "hu": { "label": "Állapot", "values": { "completed": "Befejezett", "failed": "Sikertelen" } },
+        "nl": { "label": "Status", "values": { "completed": "Voltooid", "failed": "Mislukt" } },
+        "pl": { "label": "Status", "values": { "completed": "Zakończony", "failed": "Nieudany" } }
       }
     },
     {
       "name": "error",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Error",
+      "translations": {
+        "ro": { "label": "Eroare" },
+        "de": { "label": "Fehler" },
+        "fr": { "label": "Erreur" },
+        "es": { "label": "Error" },
+        "it": { "label": "Errore" },
+        "hu": { "label": "Hiba" },
+        "nl": { "label": "Fout" },
+        "pl": { "label": "Błąd" }
+      }
     },
     {
       "name": "triggered_by",
       "type": "enum",
+      "label": "Started by",
       "required": true,
-      "options": {
-        "values": ["manual", "profile"]
+      "options": { "values": ["manual", "profile"] },
+      "translations": {
+        "en": { "values": { "manual": "Manual", "profile": "Profile" } },
+        "ro": { "label": "Pornită de", "values": { "manual": "Manual", "profile": "Profil" } },
+        "de": { "label": "Gestartet durch", "values": { "manual": "Manuell", "profile": "Profil" } },
+        "fr": { "label": "Lancé par", "values": { "manual": "Manuel", "profile": "Profil" } },
+        "es": { "label": "Iniciado por", "values": { "manual": "Manual", "profile": "Perfil" } },
+        "it": { "label": "Avviato da", "values": { "manual": "Manuale", "profile": "Profilo" } },
+        "hu": { "label": "Indította", "values": { "manual": "Kézi", "profile": "Profil" } },
+        "nl": { "label": "Gestart door", "values": { "manual": "Handmatig", "profile": "Profiel" } },
+        "pl": { "label": "Uruchomione przez", "values": { "manual": "Ręcznie", "profile": "Profil" } }
       }
     }
   ],

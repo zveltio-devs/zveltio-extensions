@@ -1,64 +1,168 @@
 {
   "name": "journal_lines",
+  "displayName": "Journal lines",
+  "translations": {
+    "ro": { "displayName": "Linii contabile" },
+    "de": { "displayName": "Buchungszeilen" },
+    "fr": { "displayName": "Lignes d'écriture" },
+    "es": { "displayName": "Líneas de asiento" },
+    "it": { "displayName": "Righe contabili" },
+    "hu": { "displayName": "Könyvelési sorok" },
+    "nl": { "displayName": "Journaalregels" },
+    "pl": { "displayName": "Pozycje zapisów" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "entry_id",
       "type": "m2o",
+      "label": "Journal entry",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "journal_entries"
+      "options": { "related_collection": "journal_entries" },
+      "translations": {
+        "ro": { "label": "Notă contabilă" },
+        "de": { "label": "Buchung" },
+        "fr": { "label": "Écriture" },
+        "es": { "label": "Asiento" },
+        "it": { "label": "Registrazione" },
+        "hu": { "label": "Könyvelési tétel" },
+        "nl": { "label": "Boeking" },
+        "pl": { "label": "Zapis księgowy" }
       }
     },
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "accounts"
+      "options": { "related_collection": "accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "debit",
       "type": "decimal",
+      "label": "Debit",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Debit" },
+        "de": { "label": "Soll" },
+        "fr": { "label": "Débit" },
+        "es": { "label": "Débito" },
+        "it": { "label": "Dare" },
+        "hu": { "label": "Terhelés" },
+        "nl": { "label": "Debet" },
+        "pl": { "label": "Debet" }
+      }
     },
     {
       "name": "credit",
       "type": "decimal",
+      "label": "Credit",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Credit" },
+        "de": { "label": "Haben" },
+        "fr": { "label": "Crédit" },
+        "es": { "label": "Crédito" },
+        "it": { "label": "Avere" },
+        "hu": { "label": "Követelés" },
+        "nl": { "label": "Credit" },
+        "pl": { "label": "Kredyt" }
+      }
     },
     {
       "name": "description",
-      "type": "text"
+      "type": "text",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "cost_center_id",
       "type": "m2o",
+      "label": "Cost centre",
       "indexed": true,
-      "options": {
-        "related_collection": "cost_centers"
+      "options": { "related_collection": "cost_centers" },
+      "translations": {
+        "ro": { "label": "Centru de cost" },
+        "de": { "label": "Kostenstelle" },
+        "fr": { "label": "Centre de coûts" },
+        "es": { "label": "Centro de coste" },
+        "it": { "label": "Centro di costo" },
+        "hu": { "label": "Költséghely" },
+        "nl": { "label": "Kostenplaats" },
+        "pl": { "label": "Centrum kosztów" }
       }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "exchange_rate",
       "type": "decimal",
+      "label": "Exchange rate",
       "required": true,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Curs valutar" },
+        "de": { "label": "Wechselkurs" },
+        "fr": { "label": "Taux de change" },
+        "es": { "label": "Tipo de cambio" },
+        "it": { "label": "Tasso di cambio" },
+        "hu": { "label": "Árfolyam" },
+        "nl": { "label": "Wisselkoers" },
+        "pl": { "label": "Kurs wymiany" }
+      }
     },
     {
       "name": "amount_foreign",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Amount in currency",
+      "translations": {
+        "ro": { "label": "Sumă în valută" },
+        "de": { "label": "Betrag in Fremdwährung" },
+        "fr": { "label": "Montant en devise" },
+        "es": { "label": "Importe en divisa" },
+        "it": { "label": "Importo in valuta" },
+        "hu": { "label": "Összeg devizában" },
+        "nl": { "label": "Bedrag in valuta" },
+        "pl": { "label": "Kwota w walucie" }
+      }
     }
   ],
   "relations": [
@@ -94,28 +198,12 @@
     }
   ],
   "validation": [
-    {
-      "field": "debit",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A debit is not negative."
-    },
-    {
-      "field": "credit",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A credit is not negative."
-    },
+    { "field": "debit", "rule": "min", "config": { "value": 0 }, "message": "A debit is not negative." },
+    { "field": "credit", "rule": "min", "config": { "value": 0 }, "message": "A credit is not negative." },
     {
       "field": "exchange_rate",
       "rule": "min",
-      "config": {
-        "value": 1e-06
-      },
+      "config": { "value": 1e-06 },
       "message": "An exchange rate is positive."
     }
   ]

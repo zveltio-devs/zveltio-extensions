@@ -3,7 +3,7 @@
   "displayName": "Inventory",
   "category": "operations",
   "description": "Warehouses, SKUs, stock movements, reorder alerts and barcode support",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-inventory",
@@ -452,6 +452,6 @@
   "integrity": {
     "engineSha256": "99f3225aea72e8f0678fdeffc154d4994bfd3122ad43217b0efe1cb214cc7156",
     "sourceSha256": "828daf85aebbc06fa5035f739aff847615a97d25df191c4346a865e2574dfc80",
-    "schemaSha256": "ccb09dbcd8b585045050beefc0192a4779e2eb18fdfed19d741ddbea62df1e80"
+    "schemaSha256": "eb0b9bd1268ac7d973e47721291f60b94deafe6d14ea450ce153f31dfc36743e"
   }
 }

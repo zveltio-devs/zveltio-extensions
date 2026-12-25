@@ -3,7 +3,7 @@
   "displayName": "Translations",
   "category": "i18n",
   "description": "Internationalization: locales, translation keys, per-locale values, a glossary and approvals",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-translations",
@@ -72,8 +72,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "0051d93140759377d31c32c85547c5bf69cbff2dcab1c66bdab9fbb94eff8f23",
+    "engineSha256": "39eb7f7c02fdf67254f110cfd1fb1d603a43bf4ebbb692412a4ae7e6dbe18720",
     "sourceSha256": "96f7b83e55f8f835cb72e225cdfa3f2cd6a6086902f50f4c12c1c4713bc191d0",
-    "schemaSha256": "dc6fe02ee45186e3e1d5c33353bbbded74666cefc00927b6cad2424f2dbe4349"
+    "schemaSha256": "eeb908d0164fde4ea680c067304b72cc962d57c9680f95e1091c028b8e5941f8"
   }
 }

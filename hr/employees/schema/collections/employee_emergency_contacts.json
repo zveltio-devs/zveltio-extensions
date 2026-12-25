@@ -1,14 +1,125 @@
 {
   "name": "employee_emergency_contacts",
+  "displayName": "Emergency contacts",
+  "translations": {
+    "ro": { "displayName": "Contacte de urgență" },
+    "de": { "displayName": "Notfallkontakte" },
+    "fr": { "displayName": "Contacts d'urgence" },
+    "es": { "displayName": "Contactos de emergencia" },
+    "it": { "displayName": "Contatti di emergenza" },
+    "hu": { "displayName": "Vészhelyzeti kapcsolatok" },
+    "nl": { "displayName": "Noodcontacten" },
+    "pl": { "displayName": "Kontakty alarmowe" }
+  },
   "fields": [
-    {"name": "employee_id", "type": "m2o", "required": true, "options": {"related_collection": "employees"}},
-    {"name": "name", "type": "text", "required": true},
-    {"name": "relationship", "type": "text", "required": true},
-    {"name": "phone", "type": "phone", "required": true},
-    {"name": "email", "type": "email"},
-    {"name": "is_primary", "type": "boolean", "required": true, "defaultValue": false}
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "relationship",
+      "type": "text",
+      "label": "Relationship",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Relație" },
+        "de": { "label": "Beziehung" },
+        "fr": { "label": "Lien" },
+        "es": { "label": "Relación" },
+        "it": { "label": "Relazione" },
+        "hu": { "label": "Kapcsolat" },
+        "nl": { "label": "Relatie" },
+        "pl": { "label": "Relacja" }
+      }
+    },
+    {
+      "name": "phone",
+      "type": "phone",
+      "label": "Phone",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
+    },
+    {
+      "name": "email",
+      "type": "email",
+      "label": "Email",
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
+    },
+    {
+      "name": "is_primary",
+      "type": "boolean",
+      "label": "Primary",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Principal" },
+        "de": { "label": "Hauptkontakt" },
+        "fr": { "label": "Principal" },
+        "es": { "label": "Principal" },
+        "it": { "label": "Principale" },
+        "hu": { "label": "Elsődleges" },
+        "nl": { "label": "Primair" },
+        "pl": { "label": "Główny" }
+      }
+    }
   ],
   "relations": [
-    {"name": "employee_emergency_contacts_employee_id", "type": "m2o", "field": "employee_id", "target": "employees", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "employee_emergency_contacts_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

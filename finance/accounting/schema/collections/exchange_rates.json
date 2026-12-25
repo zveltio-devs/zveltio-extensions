@@ -1,52 +1,100 @@
 {
   "name": "exchange_rates",
+  "displayName": "Exchange rates",
+  "translations": {
+    "ro": { "displayName": "Cursuri valutare" },
+    "de": { "displayName": "Wechselkurse" },
+    "fr": { "displayName": "Taux de change" },
+    "es": { "displayName": "Tipos de cambio" },
+    "it": { "displayName": "Tassi di cambio" },
+    "hu": { "displayName": "Árfolyamok" },
+    "nl": { "displayName": "Wisselkoersen" },
+    "pl": { "displayName": "Kursy walut" }
+  },
   "fields": [
     {
       "name": "from_currency",
       "type": "text",
-      "required": true
+      "label": "From",
+      "required": true,
+      "translations": {
+        "ro": { "label": "De la" },
+        "de": { "label": "Von" },
+        "fr": { "label": "De" },
+        "es": { "label": "De" },
+        "it": { "label": "Da" },
+        "hu": { "label": "Feladó" },
+        "nl": { "label": "Van" },
+        "pl": { "label": "Od" }
+      }
     },
     {
       "name": "to_currency",
       "type": "text",
-      "required": true
+      "label": "To",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Către" },
+        "de": { "label": "An" },
+        "fr": { "label": "À" },
+        "es": { "label": "Para" },
+        "it": { "label": "A" },
+        "hu": { "label": "Címzett" },
+        "nl": { "label": "Aan" },
+        "pl": { "label": "Do" }
+      }
     },
     {
       "name": "rate",
       "type": "decimal",
-      "required": true
+      "label": "Rate",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Curs" },
+        "de": { "label": "Kurs" },
+        "fr": { "label": "Taux" },
+        "es": { "label": "Tipo" },
+        "it": { "label": "Tasso" },
+        "hu": { "label": "Árfolyam" },
+        "nl": { "label": "Koers" },
+        "pl": { "label": "Kurs" }
+      }
     },
     {
       "name": "date",
       "type": "date",
+      "label": "Date",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "source",
       "type": "text",
+      "label": "Source",
       "required": true,
-      "defaultValue": "manual"
+      "defaultValue": "manual",
+      "translations": {
+        "ro": { "label": "Sursă" },
+        "de": { "label": "Quelle" },
+        "fr": { "label": "Source" },
+        "es": { "label": "Fuente" },
+        "it": { "label": "Fonte" },
+        "hu": { "label": "Forrás" },
+        "nl": { "label": "Bron" },
+        "pl": { "label": "Źródło" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "from_currency",
-        "to_currency",
-        "date"
-      ],
-      "unique": true
-    }
-  ],
-  "validation": [
-    {
-      "field": "rate",
-      "rule": "min",
-      "config": {
-        "value": 1e-06
-      },
-      "message": "A rate is positive."
-    }
-  ]
+  "indexes": [{ "fields": ["from_currency", "to_currency", "date"], "unique": true }],
+  "validation": [{ "field": "rate", "rule": "min", "config": { "value": 1e-06 }, "message": "A rate is positive." }]
 }

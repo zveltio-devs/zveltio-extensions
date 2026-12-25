@@ -1,29 +1,247 @@
 {
   "name": "performance_reviews",
+  "displayName": "Performance reviews",
+  "translations": {
+    "ro": { "displayName": "Evaluări" },
+    "de": { "displayName": "Mitarbeiterbeurteilungen" },
+    "fr": { "displayName": "Évaluations" },
+    "es": { "displayName": "Evaluaciones" },
+    "it": { "displayName": "Valutazioni" },
+    "hu": { "displayName": "Teljesítményértékelések" },
+    "nl": { "displayName": "Beoordelingen" },
+    "pl": { "displayName": "Oceny pracowników" }
+  },
   "fields": [
-    {"name": "cycle_id", "type": "m2o", "required": true, "options": {"related_collection": "performance_cycles"}},
-    {"name": "employee_id", "type": "m2o", "required": true, "options": {"related_collection": "employees"}},
-    {"name": "reviewer_id", "type": "text"},
-    {"name": "overall_rating", "type": "decimal"},
-    {"name": "goals_rating", "type": "decimal"},
-    {"name": "competency_rating", "type": "decimal"},
-    {"name": "strengths", "type": "textarea"},
-    {"name": "improvements", "type": "textarea"},
-    {"name": "comments", "type": "textarea"},
-    {"name": "status", "type": "enum", "required": true, "defaultValue": "pending", "options": {"values": ["pending", "submitted", "acknowledged"]}},
-    {"name": "submitted_at", "type": "datetime"},
-    {"name": "acknowledged_at", "type": "datetime"}
+    {
+      "name": "cycle_id",
+      "type": "m2o",
+      "label": "Cycle",
+      "required": true,
+      "options": { "related_collection": "performance_cycles" },
+      "translations": {
+        "ro": { "label": "Ciclu" },
+        "de": { "label": "Zyklus" },
+        "fr": { "label": "Cycle" },
+        "es": { "label": "Ciclo" },
+        "it": { "label": "Ciclo" },
+        "hu": { "label": "Ciklus" },
+        "nl": { "label": "Cyclus" },
+        "pl": { "label": "Cykl" }
+      }
+    },
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "reviewer_id",
+      "type": "text",
+      "label": "Reviewer",
+      "translations": {
+        "ro": { "label": "Evaluator" },
+        "de": { "label": "Beurteiler" },
+        "fr": { "label": "Évaluateur" },
+        "es": { "label": "Evaluador" },
+        "it": { "label": "Valutatore" },
+        "hu": { "label": "Értékelő" },
+        "nl": { "label": "Beoordelaar" },
+        "pl": { "label": "Oceniający" }
+      }
+    },
+    {
+      "name": "overall_rating",
+      "type": "decimal",
+      "label": "Rating",
+      "translations": {
+        "ro": { "label": "Calificativ" },
+        "de": { "label": "Bewertung" },
+        "fr": { "label": "Note" },
+        "es": { "label": "Calificación" },
+        "it": { "label": "Valutazione" },
+        "hu": { "label": "Értékelés" },
+        "nl": { "label": "Beoordeling" },
+        "pl": { "label": "Ocena" }
+      }
+    },
+    {
+      "name": "goals_rating",
+      "type": "decimal",
+      "label": "Goals rating",
+      "translations": {
+        "ro": { "label": "Nota pentru obiective" },
+        "de": { "label": "Bewertung der Ziele" },
+        "fr": { "label": "Note des objectifs" },
+        "es": { "label": "Nota de objetivos" },
+        "it": { "label": "Valutazione degli obiettivi" },
+        "hu": { "label": "Célok értékelése" },
+        "nl": { "label": "Beoordeling doelen" },
+        "pl": { "label": "Ocena celów" }
+      }
+    },
+    {
+      "name": "competency_rating",
+      "type": "decimal",
+      "label": "Skills rating",
+      "translations": {
+        "ro": { "label": "Nota pentru competențe" },
+        "de": { "label": "Bewertung der Fähigkeiten" },
+        "fr": { "label": "Note des compétences" },
+        "es": { "label": "Nota de competencias" },
+        "it": { "label": "Valutazione delle competenze" },
+        "hu": { "label": "Készségek értékelése" },
+        "nl": { "label": "Beoordeling vaardigheden" },
+        "pl": { "label": "Ocena kompetencji" }
+      }
+    },
+    {
+      "name": "strengths",
+      "type": "textarea",
+      "label": "Strengths",
+      "translations": {
+        "ro": { "label": "Puncte forte" },
+        "de": { "label": "Stärken" },
+        "fr": { "label": "Points forts" },
+        "es": { "label": "Puntos fuertes" },
+        "it": { "label": "Punti di forza" },
+        "hu": { "label": "Erősségek" },
+        "nl": { "label": "Sterke punten" },
+        "pl": { "label": "Mocne strony" }
+      }
+    },
+    {
+      "name": "improvements",
+      "type": "textarea",
+      "label": "To improve",
+      "translations": {
+        "ro": { "label": "De îmbunătățit" },
+        "de": { "label": "Verbesserungspotenzial" },
+        "fr": { "label": "À améliorer" },
+        "es": { "label": "A mejorar" },
+        "it": { "label": "Da migliorare" },
+        "hu": { "label": "Fejlesztendő" },
+        "nl": { "label": "Te verbeteren" },
+        "pl": { "label": "Do poprawy" }
+      }
+    },
+    {
+      "name": "comments",
+      "type": "textarea",
+      "label": "Comments",
+      "translations": {
+        "ro": { "label": "Comentarii" },
+        "de": { "label": "Kommentare" },
+        "fr": { "label": "Commentaires" },
+        "es": { "label": "Comentarios" },
+        "it": { "label": "Commenti" },
+        "hu": { "label": "Megjegyzések" },
+        "nl": { "label": "Opmerkingen" },
+        "pl": { "label": "Komentarze" }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "pending",
+      "options": { "values": ["pending", "submitted", "acknowledged"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "submitted": "Submitted", "acknowledged": "Acknowledged" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "submitted": "Trimis", "acknowledged": "Luată la cunoștință" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "submitted": "Eingereicht", "acknowledged": "Zur Kenntnis genommen" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "submitted": "Soumis", "acknowledged": "Pris en compte" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "submitted": "Presentado", "acknowledged": "Leída" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "submitted": "Inviato", "acknowledged": "Presa visione" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "submitted": "Benyújtva", "acknowledged": "Tudomásul véve" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "submitted": "Ingediend", "acknowledged": "Voor gezien getekend" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "submitted": "Złożony", "acknowledged": "Przyjęta do wiadomości" } }
+      }
+    },
+    {
+      "name": "submitted_at",
+      "type": "datetime",
+      "label": "Submitted on",
+      "translations": {
+        "ro": { "label": "Trimis la" },
+        "de": { "label": "Eingereicht am" },
+        "fr": { "label": "Soumis le" },
+        "es": { "label": "Presentado el" },
+        "it": { "label": "Inviato il" },
+        "hu": { "label": "Benyújtva ekkor" },
+        "nl": { "label": "Ingediend op" },
+        "pl": { "label": "Złożono" }
+      }
+    },
+    {
+      "name": "acknowledged_at",
+      "type": "datetime",
+      "label": "Acknowledged on",
+      "translations": {
+        "ro": { "label": "Luată la cunoștință la" },
+        "de": { "label": "Zur Kenntnis genommen am" },
+        "fr": { "label": "Pris en compte le" },
+        "es": { "label": "Leída el" },
+        "it": { "label": "Presa visione il" },
+        "hu": { "label": "Tudomásul véve ekkor" },
+        "nl": { "label": "Voor gezien getekend op" },
+        "pl": { "label": "Przyjęto do wiadomości" }
+      }
+    }
   ],
-  "indexes": [
-    {"fields": ["cycle_id", "employee_id"], "unique": true}
-  ],
+  "indexes": [{ "fields": ["cycle_id", "employee_id"], "unique": true }],
   "relations": [
-    {"name": "performance_reviews_cycle_id", "type": "m2o", "field": "cycle_id", "target": "performance_cycles", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}},
-    {"name": "performance_reviews_employee_id", "type": "m2o", "field": "employee_id", "target": "employees", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "performance_reviews_cycle_id",
+      "type": "m2o",
+      "field": "cycle_id",
+      "target": "performance_cycles",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "performance_reviews_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
-    {"field": "overall_rating", "rule": "range", "config": {"min": 1, "max": 5}, "message": "A rating is from 1 to 5."},
-    {"field": "goals_rating", "rule": "range", "config": {"min": 1, "max": 5}, "message": "A rating is from 1 to 5."},
-    {"field": "competency_rating", "rule": "range", "config": {"min": 1, "max": 5}, "message": "A rating is from 1 to 5."}
+    {
+      "field": "overall_rating",
+      "rule": "range",
+      "config": { "min": 1, "max": 5 },
+      "message": "A rating is from 1 to 5."
+    },
+    {
+      "field": "goals_rating",
+      "rule": "range",
+      "config": { "min": 1, "max": 5 },
+      "message": "A rating is from 1 to 5."
+    },
+    {
+      "field": "competency_rating",
+      "rule": "range",
+      "config": { "min": 1, "max": 5 },
+      "message": "A rating is from 1 to 5."
+    }
   ]
 }

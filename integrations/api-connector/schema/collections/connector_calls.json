@@ -1,73 +1,219 @@
 {
   "name": "connector_calls",
+  "displayName": "API calls",
+  "translations": {
+    "ro": { "displayName": "Apeluri API" },
+    "de": { "displayName": "API-Aufrufe" },
+    "fr": { "displayName": "Appels API" },
+    "es": { "displayName": "Llamadas a API" },
+    "it": { "displayName": "Chiamate API" },
+    "hu": { "displayName": "API-hívások" },
+    "nl": { "displayName": "API-aanroepen" },
+    "pl": { "displayName": "Wywołania API" }
+  },
   "defaultGrants": false,
   "writtenBy": "actions",
   "fields": [
     {
       "name": "endpoint_id",
       "type": "m2o",
+      "label": "Endpoint",
       "required": true,
-      "options": {
-        "related_collection": "connector_endpoints"
+      "options": { "related_collection": "connector_endpoints" },
+      "translations": {
+        "ro": { "label": "Punct de acces" },
+        "de": { "label": "Endpunkt" },
+        "fr": { "label": "Point d'accès" },
+        "es": { "label": "Punto de acceso" },
+        "it": { "label": "Endpoint" },
+        "hu": { "label": "Végpont" },
+        "nl": { "label": "Eindpunt" },
+        "pl": { "label": "Punkt końcowy" }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "pending",
-      "options": {
-        "values": [
-          "pending",
-          "running",
-          "succeeded",
-          "failed"
-        ]
+      "options": { "values": ["pending", "running", "succeeded", "failed"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "running": "Running", "succeeded": "Succeeded", "failed": "Failed" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "running": "Rulează", "succeeded": "Reușit", "failed": "Eșuat" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "running": "Läuft", "succeeded": "Erfolgreich", "failed": "Fehlgeschlagen" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "running": "En cours", "succeeded": "Réussi", "failed": "Échoué" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "running": "En ejecución", "succeeded": "Correcto", "failed": "Fallido" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "running": "In esecuzione", "succeeded": "Riuscito", "failed": "Non riuscito" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "running": "Fut", "succeeded": "Sikeres", "failed": "Sikertelen" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "running": "Bezig", "succeeded": "Geslaagd", "failed": "Mislukt" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "running": "W trakcie", "succeeded": "Udany", "failed": "Nieudany" } }
       }
     },
     {
       "name": "path_params",
-      "type": "json"
+      "type": "json",
+      "label": "Path values",
+      "translations": {
+        "ro": { "label": "Valorile căii" },
+        "de": { "label": "Pfadwerte" },
+        "fr": { "label": "Valeurs du chemin" },
+        "es": { "label": "Valores de la ruta" },
+        "it": { "label": "Valori del percorso" },
+        "hu": { "label": "Útvonal értékei" },
+        "nl": { "label": "Padwaarden" },
+        "pl": { "label": "Wartości ścieżki" }
+      }
     },
     {
       "name": "query_params",
-      "type": "json"
+      "type": "json",
+      "label": "Query values",
+      "translations": {
+        "ro": { "label": "Valorile interogării" },
+        "de": { "label": "Abfragewerte" },
+        "fr": { "label": "Valeurs de la requête" },
+        "es": { "label": "Valores de la consulta" },
+        "it": { "label": "Valori della query" },
+        "hu": { "label": "Lekérdezés értékei" },
+        "nl": { "label": "Querywaarden" },
+        "pl": { "label": "Wartości zapytania" }
+      }
     },
     {
       "name": "request_headers",
-      "type": "json"
+      "type": "json",
+      "label": "Request headers",
+      "translations": {
+        "ro": { "label": "Antetele cererii" },
+        "de": { "label": "Anfrage-Header" },
+        "fr": { "label": "En-têtes de la requête" },
+        "es": { "label": "Cabeceras de la petición" },
+        "it": { "label": "Header della richiesta" },
+        "hu": { "label": "Kérés fejlécei" },
+        "nl": { "label": "Headers verzoek" },
+        "pl": { "label": "Nagłówki żądania" }
+      }
     },
     {
       "name": "request_body",
-      "type": "json"
+      "type": "json",
+      "label": "Request body",
+      "translations": {
+        "ro": { "label": "Corpul cererii" },
+        "de": { "label": "Anfrageinhalt" },
+        "fr": { "label": "Corps de la requête" },
+        "es": { "label": "Cuerpo de la petición" },
+        "it": { "label": "Corpo della richiesta" },
+        "hu": { "label": "Kérés törzse" },
+        "nl": { "label": "Inhoud verzoek" },
+        "pl": { "label": "Treść żądania" }
+      }
     },
     {
       "name": "url",
-      "type": "text"
+      "type": "text",
+      "label": "URL",
+      "translations": {
+        "ro": { "label": "URL" },
+        "de": { "label": "URL" },
+        "fr": { "label": "URL" },
+        "es": { "label": "URL" },
+        "it": { "label": "URL" },
+        "hu": { "label": "URL" },
+        "nl": { "label": "URL" },
+        "pl": { "label": "URL" }
+      }
     },
     {
       "name": "response_status",
-      "type": "integer"
+      "type": "integer",
+      "label": "HTTP status",
+      "translations": {
+        "ro": { "label": "Status HTTP" },
+        "de": { "label": "HTTP-Status" },
+        "fr": { "label": "Statut HTTP" },
+        "es": { "label": "Estado HTTP" },
+        "it": { "label": "Stato HTTP" },
+        "hu": { "label": "HTTP-állapot" },
+        "nl": { "label": "HTTP-status" },
+        "pl": { "label": "Status HTTP" }
+      }
     },
     {
       "name": "response_body",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Response body",
+      "translations": {
+        "ro": { "label": "Corpul răspunsului" },
+        "de": { "label": "Antwortinhalt" },
+        "fr": { "label": "Corps de la réponse" },
+        "es": { "label": "Cuerpo de la respuesta" },
+        "it": { "label": "Corpo della risposta" },
+        "hu": { "label": "Válasz törzse" },
+        "nl": { "label": "Inhoud antwoord" },
+        "pl": { "label": "Treść odpowiedzi" }
+      }
     },
     {
       "name": "duration_ms",
-      "type": "integer"
+      "type": "integer",
+      "label": "Duration (ms)",
+      "translations": {
+        "ro": { "label": "Durată (ms)" },
+        "de": { "label": "Dauer (ms)" },
+        "fr": { "label": "Durée (ms)" },
+        "es": { "label": "Duración (ms)" },
+        "it": { "label": "Durata (ms)" },
+        "hu": { "label": "Időtartam (ms)" },
+        "nl": { "label": "Duur (ms)" },
+        "pl": { "label": "Czas (ms)" }
+      }
     },
     {
       "name": "retries",
-      "type": "integer"
+      "type": "integer",
+      "label": "Retries",
+      "translations": {
+        "ro": { "label": "Reîncercări" },
+        "de": { "label": "Wiederholungen" },
+        "fr": { "label": "Nouvelles tentatives" },
+        "es": { "label": "Reintentos" },
+        "it": { "label": "Nuovi tentativi" },
+        "hu": { "label": "Újrapróbálások" },
+        "nl": { "label": "Nieuwe pogingen" },
+        "pl": { "label": "Ponowienia" }
+      }
     },
     {
       "name": "error",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Error",
+      "translations": {
+        "ro": { "label": "Eroare" },
+        "de": { "label": "Fehler" },
+        "fr": { "label": "Erreur" },
+        "es": { "label": "Error" },
+        "it": { "label": "Errore" },
+        "hu": { "label": "Hiba" },
+        "nl": { "label": "Fout" },
+        "pl": { "label": "Błąd" }
+      }
     },
     {
       "name": "finished_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Finished",
+      "translations": {
+        "ro": { "label": "Terminat" },
+        "de": { "label": "Beendet" },
+        "fr": { "label": "Terminé" },
+        "es": { "label": "Finalizado" },
+        "it": { "label": "Terminato" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid" },
+        "pl": { "label": "Zakończono" }
+      }
     }
   ],
   "relations": [

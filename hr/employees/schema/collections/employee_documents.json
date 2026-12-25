@@ -1,13 +1,112 @@
 {
   "name": "employee_documents",
+  "displayName": "Employee documents",
+  "translations": {
+    "ro": { "displayName": "Documentele angajaților" },
+    "de": { "displayName": "Mitarbeiterdokumente" },
+    "fr": { "displayName": "Documents des salariés" },
+    "es": { "displayName": "Documentos de empleados" },
+    "it": { "displayName": "Documenti dei dipendenti" },
+    "hu": { "displayName": "Munkavállalói dokumentumok" },
+    "nl": { "displayName": "Personeelsdocumenten" },
+    "pl": { "displayName": "Dokumenty pracowników" }
+  },
   "fields": [
-    {"name": "employee_id", "type": "m2o", "required": true, "options": {"related_collection": "employees"}},
-    {"name": "type", "type": "enum", "required": true, "defaultValue": "other", "options": {"values": ["contract", "id_card", "diploma", "certificate", "other"]}},
-    {"name": "name", "type": "text", "required": true},
-    {"name": "file_url", "type": "text", "required": true},
-    {"name": "expires_at", "type": "date", "indexed": true}
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "label": "Type",
+      "required": true,
+      "defaultValue": "other",
+      "options": { "values": ["contract", "id_card", "diploma", "certificate", "other"] },
+      "translations": {
+        "en": { "values": { "contract": "Contract", "id_card": "Identity card", "diploma": "Diploma", "certificate": "Certificate", "other": "Other" } },
+        "ro": { "label": "Tip", "values": { "contract": "Contract", "id_card": "Act de identitate", "diploma": "Diplomă", "certificate": "Certificat", "other": "Altele" } },
+        "de": { "label": "Typ", "values": { "contract": "Vertrag", "id_card": "Personalausweis", "diploma": "Diplom", "certificate": "Zertifikat", "other": "Sonstiges" } },
+        "fr": { "label": "Type", "values": { "contract": "Contrat", "id_card": "Carte d'identité", "diploma": "Diplôme", "certificate": "Certificat", "other": "Autre" } },
+        "es": { "label": "Tipo", "values": { "contract": "Contrato", "id_card": "Documento de identidad", "diploma": "Título", "certificate": "Certificado", "other": "Otro" } },
+        "it": { "label": "Tipo", "values": { "contract": "Contratto", "id_card": "Carta d'identità", "diploma": "Diploma", "certificate": "Certificato", "other": "Altro" } },
+        "hu": { "label": "Típus", "values": { "contract": "Szerződés", "id_card": "Személyi igazolvány", "diploma": "Diploma", "certificate": "Tanúsítvány", "other": "Egyéb" } },
+        "nl": { "label": "Type", "values": { "contract": "Contract", "id_card": "Identiteitskaart", "diploma": "Diploma", "certificate": "Certificaat", "other": "Overig" } },
+        "pl": { "label": "Typ", "values": { "contract": "Umowa", "id_card": "Dowód osobisty", "diploma": "Dyplom", "certificate": "Certyfikat", "other": "Inne" } }
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "file_url",
+      "type": "text",
+      "label": "File link",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Link către fișier" },
+        "de": { "label": "Dateilink" },
+        "fr": { "label": "Lien du fichier" },
+        "es": { "label": "Enlace del archivo" },
+        "it": { "label": "Link al file" },
+        "hu": { "label": "Fájl hivatkozása" },
+        "nl": { "label": "Bestandslink" },
+        "pl": { "label": "Link do pliku" }
+      }
+    },
+    {
+      "name": "expires_at",
+      "type": "date",
+      "label": "Valid until",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Valabil până la" },
+        "de": { "label": "Gültig bis" },
+        "fr": { "label": "Valable jusqu'au" },
+        "es": { "label": "Válido hasta" },
+        "it": { "label": "Valido fino al" },
+        "hu": { "label": "Érvényes eddig" },
+        "nl": { "label": "Geldig tot" },
+        "pl": { "label": "Ważne do" }
+      }
+    }
   ],
   "relations": [
-    {"name": "employee_documents_employee_id", "type": "m2o", "field": "employee_id", "target": "employees", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "employee_documents_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

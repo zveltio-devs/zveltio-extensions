@@ -1,61 +1,149 @@
 {
   "name": "mail_folders",
+  "displayName": "Mail folders",
+  "translations": {
+    "ro": { "displayName": "Dosare e-mail" },
+    "de": { "displayName": "E-Mail-Ordner" },
+    "fr": { "displayName": "Dossiers de messagerie" },
+    "es": { "displayName": "Carpetas de correo" },
+    "it": { "displayName": "Cartelle e-mail" },
+    "hu": { "displayName": "E-mail-mappák" },
+    "nl": { "displayName": "E-mailmappen" },
+    "pl": { "displayName": "Foldery poczty" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "mail_accounts"
+      "options": { "related_collection": "mail_accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "path",
       "type": "text",
-      "required": true
+      "label": "Path",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cale" },
+        "de": { "label": "Pfad" },
+        "fr": { "label": "Chemin" },
+        "es": { "label": "Ruta" },
+        "it": { "label": "Percorso" },
+        "hu": { "label": "Útvonal" },
+        "nl": { "label": "Pad" },
+        "pl": { "label": "Ścieżka" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "defaultValue": "other",
-      "options": {
-        "values": [
-          "inbox",
-          "sent",
-          "drafts",
-          "trash",
-          "spam",
-          "archive",
-          "other"
-        ]
+      "options": { "values": ["inbox", "sent", "drafts", "trash", "spam", "archive", "other"] },
+      "translations": {
+        "en": { "values": { "inbox": "Inbox", "sent": "Sent", "drafts": "Drafts", "trash": "Trash", "spam": "Spam", "archive": "Archive", "other": "Other" } },
+        "ro": { "label": "Tip", "values": { "inbox": "Primite", "sent": "Trimis", "drafts": "Ciorne", "trash": "Coș", "spam": "Spam", "archive": "Arhivă", "other": "Altele" } },
+        "de": { "label": "Typ", "values": { "inbox": "Posteingang", "sent": "Gesendet", "drafts": "Entwürfe", "trash": "Papierkorb", "spam": "Spam", "archive": "Archiv", "other": "Sonstiges" } },
+        "fr": { "label": "Type", "values": { "inbox": "Boîte de réception", "sent": "Envoyé", "drafts": "Brouillons", "trash": "Corbeille", "spam": "Indésirables", "archive": "Archive", "other": "Autre" } },
+        "es": { "label": "Tipo", "values": { "inbox": "Entrada", "sent": "Enviado", "drafts": "Borradores", "trash": "Papelera", "spam": "Correo no deseado", "archive": "Archivo", "other": "Otro" } },
+        "it": { "label": "Tipo", "values": { "inbox": "Posta in arrivo", "sent": "Inviato", "drafts": "Bozze", "trash": "Cestino", "spam": "Posta indesiderata", "archive": "Archivio", "other": "Altro" } },
+        "hu": { "label": "Típus", "values": { "inbox": "Beérkezett", "sent": "Elküldve", "drafts": "Piszkozatok", "trash": "Kuka", "spam": "Levélszemét", "archive": "Archívum", "other": "Egyéb" } },
+        "nl": { "label": "Type", "values": { "inbox": "Postvak IN", "sent": "Verzonden", "drafts": "Concepten", "trash": "Prullenbak", "spam": "Ongewenst", "archive": "Archief", "other": "Overig" } },
+        "pl": { "label": "Typ", "values": { "inbox": "Odebrane", "sent": "Wysłane", "drafts": "Szkice", "trash": "Kosz", "spam": "Spam", "archive": "Archiwum", "other": "Inne" } }
       }
     },
     {
       "name": "unread_count",
       "type": "integer",
-      "defaultValue": 0
+      "label": "Unread",
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Necitite" },
+        "de": { "label": "Ungelesen" },
+        "fr": { "label": "Non lus" },
+        "es": { "label": "No leídos" },
+        "it": { "label": "Non letti" },
+        "hu": { "label": "Olvasatlan" },
+        "nl": { "label": "Ongelezen" },
+        "pl": { "label": "Nieprzeczytane" }
+      }
     },
     {
       "name": "total_count",
       "type": "integer",
-      "defaultValue": 0
+      "label": "Messages",
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Mesaje" },
+        "de": { "label": "Nachrichten" },
+        "fr": { "label": "Messages" },
+        "es": { "label": "Mensajes" },
+        "it": { "label": "Messaggi" },
+        "hu": { "label": "Üzenetek" },
+        "nl": { "label": "Berichten" },
+        "pl": { "label": "Wiadomości" }
+      }
     },
     {
       "name": "uid_validity",
-      "type": "text"
+      "type": "text",
+      "label": "Numbering of the folder",
+      "translations": {
+        "ro": { "label": "Numerotarea dosarului" },
+        "de": { "label": "Nummerierung des Ordners" },
+        "fr": { "label": "Numérotation du dossier" },
+        "es": { "label": "Numeración de la carpeta" },
+        "it": { "label": "Numerazione della cartella" },
+        "hu": { "label": "Mappa számozása" },
+        "nl": { "label": "Nummering van map" },
+        "pl": { "label": "Numeracja folderu" }
+      }
     },
     {
       "name": "last_uid",
       "type": "integer",
-      "defaultValue": 0
+      "label": "Last message read",
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ultimul mesaj preluat" },
+        "de": { "label": "Letzte abgerufene Nachricht" },
+        "fr": { "label": "Dernier message lu" },
+        "es": { "label": "Último mensaje obtenido" },
+        "it": { "label": "Ultimo messaggio scaricato" },
+        "hu": { "label": "Utolsó letöltött üzenet" },
+        "nl": { "label": "Laatst opgehaald bericht" },
+        "pl": { "label": "Ostatnia pobrana wiadomość" }
+      }
     }
   ],
   "relations": [
@@ -70,13 +158,5 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "account_id",
-        "path"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["account_id", "path"], "unique": true }]
 }

@@ -1,44 +1,87 @@
 {
   "name": "payment_reminders",
+  "displayName": "Payment reminders",
+  "translations": {
+    "ro": { "displayName": "Somații de plată" },
+    "de": { "displayName": "Zahlungserinnerungen" },
+    "fr": { "displayName": "Relances de paiement" },
+    "es": { "displayName": "Recordatorios de pago" },
+    "it": { "displayName": "Solleciti di pagamento" },
+    "hu": { "displayName": "Fizetési emlékeztetők" },
+    "nl": { "displayName": "Betalingsherinneringen" },
+    "pl": { "displayName": "Przypomnienia o płatności" }
+  },
   "fields": [
     {
       "name": "invoice_id",
       "type": "m2o",
+      "label": "Invoice",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "invoices"
+      "options": { "related_collection": "invoices" },
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
       }
     },
     {
       "name": "reminder_type",
       "type": "enum",
+      "label": "Tone",
       "required": true,
       "defaultValue": "gentle",
-      "options": {
-        "values": [
-          "gentle",
-          "firm",
-          "final"
-        ]
+      "options": { "values": ["gentle", "firm", "final"] },
+      "translations": {
+        "en": { "values": { "gentle": "Friendly", "firm": "Firm", "final": "Final notice" } },
+        "ro": { "label": "Ton", "values": { "gentle": "Prietenos", "firm": "Ferm", "final": "Ultimă somație" } },
+        "de": { "label": "Tonfall", "values": { "gentle": "Freundlich", "firm": "Bestimmt", "final": "Letzte Mahnung" } },
+        "fr": { "label": "Ton", "values": { "gentle": "Amical", "firm": "Ferme", "final": "Dernier rappel" } },
+        "es": { "label": "Tono", "values": { "gentle": "Amable", "firm": "Firme", "final": "Último aviso" } },
+        "it": { "label": "Tono", "values": { "gentle": "Cortese", "firm": "Deciso", "final": "Ultimo avviso" } },
+        "hu": { "label": "Hangnem", "values": { "gentle": "Barátságos", "firm": "Határozott", "final": "Utolsó felszólítás" } },
+        "nl": { "label": "Toon", "values": { "gentle": "Vriendelijk", "firm": "Dringend", "final": "Laatste aanmaning" } },
+        "pl": { "label": "Ton", "values": { "gentle": "Uprzejme", "firm": "Stanowcze", "final": "Ostateczne wezwanie" } }
       }
     },
     {
       "name": "channel",
       "type": "enum",
+      "label": "Channel",
       "required": true,
       "defaultValue": "email",
-      "options": {
-        "values": [
-          "email",
-          "sms",
-          "manual"
-        ]
+      "options": { "values": ["email", "sms", "manual"] },
+      "translations": {
+        "en": { "values": { "email": "Email", "sms": "SMS", "manual": "Manual" } },
+        "ro": { "label": "Canal", "values": { "email": "E-mail", "sms": "SMS", "manual": "Manual" } },
+        "de": { "label": "Kanal", "values": { "email": "E-Mail", "sms": "SMS", "manual": "Manuell" } },
+        "fr": { "label": "Canal", "values": { "email": "E-mail", "sms": "SMS", "manual": "Manuel" } },
+        "es": { "label": "Canal", "values": { "email": "Correo electrónico", "sms": "SMS", "manual": "Manual" } },
+        "it": { "label": "Canale", "values": { "email": "E-mail", "sms": "SMS", "manual": "Manuale" } },
+        "hu": { "label": "Csatorna", "values": { "email": "E-mail", "sms": "SMS", "manual": "Kézi" } },
+        "nl": { "label": "Kanaal", "values": { "email": "E-mail", "sms": "Sms", "manual": "Handmatig" } },
+        "pl": { "label": "Kanał", "values": { "email": "E-mail", "sms": "SMS", "manual": "Ręcznie" } }
       }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

@@ -1,50 +1,147 @@
 {
   "name": "payroll_overtime",
+  "displayName": "Overtime",
+  "translations": {
+    "ro": { "displayName": "Ore suplimentare" },
+    "de": { "displayName": "Überstunden" },
+    "fr": { "displayName": "Heures supplémentaires" },
+    "es": { "displayName": "Horas extra" },
+    "it": { "displayName": "Straordinari" },
+    "hu": { "displayName": "Túlórák" },
+    "nl": { "displayName": "Overwerk" },
+    "pl": { "displayName": "Nadgodziny" }
+  },
   "fields": [
     {
       "name": "period_id",
       "type": "m2o",
+      "label": "Period",
       "required": true,
-      "options": {
-        "related_collection": "payroll_periods"
+      "options": { "related_collection": "payroll_periods" },
+      "translations": {
+        "ro": { "label": "Perioadă" },
+        "de": { "label": "Zeitraum" },
+        "fr": { "label": "Période" },
+        "es": { "label": "Periodo" },
+        "it": { "label": "Periodo" },
+        "hu": { "label": "Időszak" },
+        "nl": { "label": "Periode" },
+        "pl": { "label": "Okres" }
       }
     },
     {
       "name": "employee_id",
       "type": "uuid",
+      "label": "Employee",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "employee_name",
-      "type": "text"
+      "type": "text",
+      "label": "Employee",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "hours",
       "type": "decimal",
-      "required": true
+      "label": "Hours",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Ore" },
+        "de": { "label": "Stunden" },
+        "fr": { "label": "Heures" },
+        "es": { "label": "Horas" },
+        "it": { "label": "Ore" },
+        "hu": { "label": "Óra" },
+        "nl": { "label": "Uren" },
+        "pl": { "label": "Godziny" }
+      }
     },
     {
       "name": "rate_multiplier",
       "type": "decimal",
+      "label": "Hourly rate multiplier",
       "required": true,
-      "defaultValue": 1.75
+      "defaultValue": 1.75,
+      "translations": {
+        "ro": { "label": "Coeficient la salariul orar" },
+        "de": { "label": "Faktor auf den Stundenlohn" },
+        "fr": { "label": "Coefficient du taux horaire" },
+        "es": { "label": "Multiplicador de la hora" },
+        "it": { "label": "Moltiplicatore della paga oraria" },
+        "hu": { "label": "Órabér szorzója" },
+        "nl": { "label": "Factor op het uurloon" },
+        "pl": { "label": "Mnożnik stawki godzinowej" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "is_night_shift",
       "type": "boolean",
+      "label": "Night work",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Muncă de noapte" },
+        "de": { "label": "Nachtarbeit" },
+        "fr": { "label": "Travail de nuit" },
+        "es": { "label": "Trabajo nocturno" },
+        "it": { "label": "Lavoro notturno" },
+        "hu": { "label": "Éjszakai munka" },
+        "nl": { "label": "Nachtwerk" },
+        "pl": { "label": "Praca nocna" }
+      }
     },
     {
       "name": "description",
-      "type": "text"
+      "type": "text",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     }
   ],
   "relations": [
@@ -63,26 +160,15 @@
     {
       "field": "hours",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "Overtime is a positive number of hours."
     },
     {
       "field": "rate_multiplier",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "A multiplier is positive."
     },
-    {
-      "field": "amount",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "This figure is not negative."
-    }
+    { "field": "amount", "rule": "min", "config": { "value": 0 }, "message": "This figure is not negative." }
   ]
 }

@@ -1,27 +1,190 @@
 {
   "name": "geo_location_history",
+  "displayName": "Location history",
+  "translations": {
+    "ro": { "displayName": "Istoric locații" },
+    "de": { "displayName": "Standortverlauf" },
+    "fr": { "displayName": "Historique des positions" },
+    "es": { "displayName": "Historial de ubicaciones" },
+    "it": { "displayName": "Cronologia posizioni" },
+    "hu": { "displayName": "Helyelőzmények" },
+    "nl": { "displayName": "Locatiegeschiedenis" },
+    "pl": { "displayName": "Historia lokalizacji" }
+  },
   "defaultGrants": false,
   "fields": [
-    { "name": "entity_type", "type": "text", "required": true },
-    { "name": "entity_id", "type": "text", "required": true, "indexed": true },
-    { "name": "location", "type": "location", "required": true },
-    { "name": "accuracy_m", "type": "decimal" },
-    { "name": "altitude_m", "type": "decimal" },
-    { "name": "speed_kmh", "type": "decimal" },
-    { "name": "heading_deg", "type": "decimal" },
+    {
+      "name": "entity_type",
+      "type": "text",
+      "label": "Entity type",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Tip entitate" },
+        "de": { "label": "Entitätstyp" },
+        "fr": { "label": "Type d'entité" },
+        "es": { "label": "Tipo de entidad" },
+        "it": { "label": "Tipo di entità" },
+        "hu": { "label": "Entitás típusa" },
+        "nl": { "label": "Entiteitstype" },
+        "pl": { "label": "Typ encji" }
+      }
+    },
+    {
+      "name": "entity_id",
+      "type": "text",
+      "label": "Entity",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Entitate" },
+        "de": { "label": "Entität" },
+        "fr": { "label": "Entité" },
+        "es": { "label": "Entidad" },
+        "it": { "label": "Entità" },
+        "hu": { "label": "Entitás" },
+        "nl": { "label": "Entiteit" },
+        "pl": { "label": "Encja" }
+      }
+    },
+    {
+      "name": "location",
+      "type": "location",
+      "label": "Location",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Locație" },
+        "de": { "label": "Standort" },
+        "fr": { "label": "Emplacement" },
+        "es": { "label": "Ubicación" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Helyszín" },
+        "nl": { "label": "Locatie" },
+        "pl": { "label": "Lokalizacja" }
+      }
+    },
+    {
+      "name": "accuracy_m",
+      "type": "decimal",
+      "label": "Accuracy (m)",
+      "translations": {
+        "ro": { "label": "Precizie (m)" },
+        "de": { "label": "Genauigkeit (m)" },
+        "fr": { "label": "Précision (m)" },
+        "es": { "label": "Precisión (m)" },
+        "it": { "label": "Precisione (m)" },
+        "hu": { "label": "Pontosság (m)" },
+        "nl": { "label": "Nauwkeurigheid (m)" },
+        "pl": { "label": "Dokładność (m)" }
+      }
+    },
+    {
+      "name": "altitude_m",
+      "type": "decimal",
+      "label": "Altitude (m)",
+      "translations": {
+        "ro": { "label": "Altitudine (m)" },
+        "de": { "label": "Höhe (m)" },
+        "fr": { "label": "Altitude (m)" },
+        "es": { "label": "Altitud (m)" },
+        "it": { "label": "Altitudine (m)" },
+        "hu": { "label": "Magasság (m)" },
+        "nl": { "label": "Hoogte (m)" },
+        "pl": { "label": "Wysokość (m)" }
+      }
+    },
+    {
+      "name": "speed_kmh",
+      "type": "decimal",
+      "label": "Speed (km/h)",
+      "translations": {
+        "ro": { "label": "Viteză (km/h)" },
+        "de": { "label": "Geschwindigkeit (km/h)" },
+        "fr": { "label": "Vitesse (km/h)" },
+        "es": { "label": "Velocidad (km/h)" },
+        "it": { "label": "Velocità (km/h)" },
+        "hu": { "label": "Sebesség (km/h)" },
+        "nl": { "label": "Snelheid (km/u)" },
+        "pl": { "label": "Prędkość (km/h)" }
+      }
+    },
+    {
+      "name": "heading_deg",
+      "type": "decimal",
+      "label": "Heading (°)",
+      "translations": {
+        "ro": { "label": "Direcție (°)" },
+        "de": { "label": "Richtung (°)" },
+        "fr": { "label": "Cap (°)" },
+        "es": { "label": "Rumbo (°)" },
+        "it": { "label": "Direzione (°)" },
+        "hu": { "label": "Irány (°)" },
+        "nl": { "label": "Koers (°)" },
+        "pl": { "label": "Kierunek (°)" }
+      }
+    },
     {
       "name": "source",
       "type": "enum",
+      "label": "Source",
       "required": true,
       "defaultValue": "api",
-      "options": { "values": ["api", "gps", "manual"] }
+      "options": { "values": ["api", "gps", "manual"] },
+      "translations": {
+        "en": { "values": { "api": "API", "gps": "GPS", "manual": "Manual" } },
+        "ro": { "label": "Sursă", "values": { "api": "API", "gps": "GPS", "manual": "Manual" } },
+        "de": { "label": "Quelle", "values": { "api": "API", "gps": "GPS", "manual": "Manuell" } },
+        "fr": { "label": "Source", "values": { "api": "API", "gps": "GPS", "manual": "Manuel" } },
+        "es": { "label": "Origen", "values": { "api": "API", "gps": "GPS", "manual": "Manual" } },
+        "it": { "label": "Origine", "values": { "api": "API", "gps": "GPS", "manual": "Manuale" } },
+        "hu": { "label": "Forrás", "values": { "api": "API", "gps": "GPS", "manual": "Kézi" } },
+        "nl": { "label": "Bron", "values": { "api": "API", "gps": "GPS", "manual": "Handmatig" } },
+        "pl": { "label": "Źródło", "values": { "api": "API", "gps": "GPS", "manual": "Ręcznie" } }
+      }
     },
-    { "name": "metadata", "type": "json" },
-    { "name": "recorded_at", "type": "datetime" }
+    {
+      "name": "metadata",
+      "type": "json",
+      "label": "Extra data",
+      "translations": {
+        "ro": { "label": "Date suplimentare" },
+        "de": { "label": "Zusatzdaten" },
+        "fr": { "label": "Données supplémentaires" },
+        "es": { "label": "Datos adicionales" },
+        "it": { "label": "Dati aggiuntivi" },
+        "hu": { "label": "További adatok" },
+        "nl": { "label": "Extra gegevens" },
+        "pl": { "label": "Dane dodatkowe" }
+      }
+    },
+    {
+      "name": "recorded_at",
+      "type": "datetime",
+      "label": "Recorded at",
+      "translations": {
+        "ro": { "label": "Înregistrat la" },
+        "de": { "label": "Erfasst am" },
+        "fr": { "label": "Enregistré le" },
+        "es": { "label": "Registrado el" },
+        "it": { "label": "Registrato il" },
+        "hu": { "label": "Rögzítve" },
+        "nl": { "label": "Vastgelegd op" },
+        "pl": { "label": "Zarejestrowano" }
+      }
+    }
   ],
   "validation": [
-    { "field": "accuracy_m", "rule": "min", "config": { "value": 0 }, "message": "An accuracy is not negative." },
+    {
+      "field": "accuracy_m",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "An accuracy is not negative."
+    },
     { "field": "speed_kmh", "rule": "min", "config": { "value": 0 }, "message": "A speed is not negative." },
-    { "field": "heading_deg", "rule": "range", "config": { "min": 0, "max": 360 }, "message": "A heading is from 0 to 360 degrees." }
+    {
+      "field": "heading_deg",
+      "rule": "range",
+      "config": { "min": 0, "max": 360 },
+      "message": "A heading is from 0 to 360 degrees."
+    }
   ]
 }

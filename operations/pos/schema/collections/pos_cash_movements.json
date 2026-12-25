@@ -1,37 +1,84 @@
 {
   "name": "pos_cash_movements",
+  "displayName": "Cash movements",
+  "translations": {
+    "ro": { "displayName": "Mișcări de numerar" },
+    "de": { "displayName": "Kassenbewegungen" },
+    "fr": { "displayName": "Mouvements de caisse" },
+    "es": { "displayName": "Movimientos de caja" },
+    "it": { "displayName": "Movimenti di cassa" },
+    "hu": { "displayName": "Pénztármozgások" },
+    "nl": { "displayName": "Kasmutaties" },
+    "pl": { "displayName": "Ruchy gotówki" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "session_id",
       "type": "m2o",
+      "label": "Session",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "pos_sessions"
+      "options": { "related_collection": "pos_sessions" },
+      "translations": {
+        "ro": { "label": "Sesiune" },
+        "de": { "label": "Sitzung" },
+        "fr": { "label": "Session" },
+        "es": { "label": "Sesión" },
+        "it": { "label": "Sessione" },
+        "hu": { "label": "Munkamenet" },
+        "nl": { "label": "Sessie" },
+        "pl": { "label": "Sesja" }
       }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
-      "options": {
-        "values": [
-          "float_in",
-          "float_out",
-          "drop",
-          "payout"
-        ]
+      "options": { "values": ["float_in", "float_out", "drop", "payout"] },
+      "translations": {
+        "en": { "values": { "float_in": "Float added", "float_out": "Float removed", "drop": "Cash taken out", "payout": "Payout" } },
+        "ro": { "label": "Tip", "values": { "float_in": "Fond de casă adăugat", "float_out": "Fond de casă scos", "drop": "Numerar scos", "payout": "Plată din casă" } },
+        "de": { "label": "Typ", "values": { "float_in": "Wechselgeld eingelegt", "float_out": "Wechselgeld entnommen", "drop": "Geld entnommen", "payout": "Auszahlung" } },
+        "fr": { "label": "Type", "values": { "float_in": "Fonds de caisse ajouté", "float_out": "Fonds de caisse retiré", "drop": "Espèces retirées", "payout": "Décaissement" } },
+        "es": { "label": "Tipo", "values": { "float_in": "Fondo de caja añadido", "float_out": "Fondo de caja retirado", "drop": "Efectivo retirado", "payout": "Pago de caja" } },
+        "it": { "label": "Tipo", "values": { "float_in": "Fondo cassa aggiunto", "float_out": "Fondo cassa tolto", "drop": "Contante prelevato", "payout": "Pagamento da cassa" } },
+        "hu": { "label": "Típus", "values": { "float_in": "Váltópénz betéve", "float_out": "Váltópénz kivéve", "drop": "Kivett készpénz", "payout": "Kifizetés" } },
+        "nl": { "label": "Type", "values": { "float_in": "Wisselgeld toegevoegd", "float_out": "Wisselgeld uitgenomen", "drop": "Contant afgedragen", "payout": "Uitbetaling" } },
+        "pl": { "label": "Typ", "values": { "float_in": "Dołożono do kasy", "float_out": "Wyjęto z kasy", "drop": "Gotówka wyjęta", "payout": "Wypłata" } }
       }
     },
     {
       "name": "amount",
       "type": "decimal",
-      "required": true
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "reason",
-      "type": "text"
+      "type": "text",
+      "label": "Reason",
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
     }
   ],
   "relations": [
@@ -50,9 +97,7 @@
     {
       "field": "amount",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "A cash movement moves a positive amount."
     }
   ]

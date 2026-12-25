@@ -1,38 +1,72 @@
 {
   "name": "media_collection_files",
+  "displayName": "Files in collections",
+  "translations": {
+    "ro": { "displayName": "Fișiere în colecții" },
+    "de": { "displayName": "Dateien in Sammlungen" },
+    "fr": { "displayName": "Fichiers des collections" },
+    "es": { "displayName": "Archivos en colecciones" },
+    "it": { "displayName": "File nelle raccolte" },
+    "hu": { "displayName": "Fájlok a gyűjteményekben" },
+    "nl": { "displayName": "Bestanden in verzamelingen" },
+    "pl": { "displayName": "Pliki w kolekcjach" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "collection_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "media_collections"
-      },
+      "label": "Collection",
+      "options": { "related_collection": "media_collections" },
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Verzameling" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "file_id",
       "type": "uuid",
+      "label": "File",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
+      "label": "Order",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "collection_id",
-        "file_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["collection_id", "file_id"], "unique": true }],
   "relations": [
     {
       "name": "media_collection_files_collection_id",

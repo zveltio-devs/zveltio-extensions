@@ -1,28 +1,66 @@
 {
   "name": "payroll_exports",
+  "displayName": "Payroll files",
+  "translations": {
+    "ro": { "displayName": "Fișiere de salarizare" },
+    "de": { "displayName": "Lohndateien" },
+    "fr": { "displayName": "Fichiers de paie" },
+    "es": { "displayName": "Archivos de nómina" },
+    "it": { "displayName": "File paghe" },
+    "hu": { "displayName": "Bérszámfejtési fájlok" },
+    "nl": { "displayName": "Loonbestanden" },
+    "pl": { "displayName": "Pliki płacowe" }
+  },
   "fields": [
     {
       "name": "period_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "payroll_periods"
+      "label": "Period",
+      "options": { "related_collection": "payroll_periods" },
+      "translations": {
+        "ro": { "label": "Perioadă" },
+        "de": { "label": "Zeitraum" },
+        "fr": { "label": "Période" },
+        "es": { "label": "Periodo" },
+        "it": { "label": "Periodo" },
+        "hu": { "label": "Időszak" },
+        "nl": { "label": "Periode" },
+        "pl": { "label": "Okres" }
       }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
-      "options": {
-        "values": [
-          "d112",
-          "revisal"
-        ]
+      "options": { "values": ["d112", "revisal"] },
+      "translations": {
+        "en": { "values": { "d112": "D112", "revisal": "Revisal" } },
+        "ro": { "label": "Tip", "values": { "d112": "D112", "revisal": "Revisal" } },
+        "de": { "label": "Typ", "values": { "d112": "D112", "revisal": "Revisal" } },
+        "fr": { "label": "Type", "values": { "d112": "D112", "revisal": "Revisal" } },
+        "es": { "label": "Tipo", "values": { "d112": "D112", "revisal": "Revisal" } },
+        "it": { "label": "Tipo", "values": { "d112": "D112", "revisal": "Revisal" } },
+        "hu": { "label": "Típus", "values": { "d112": "D112", "revisal": "Revisal" } },
+        "nl": { "label": "Type", "values": { "d112": "D112", "revisal": "Revisal" } },
+        "pl": { "label": "Typ", "values": { "d112": "D112", "revisal": "Revisal" } }
       }
     },
     {
       "name": "file_content",
       "type": "textarea",
-      "required": true
+      "label": "File content",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Conținutul fișierului" },
+        "de": { "label": "Dateiinhalt" },
+        "fr": { "label": "Contenu du fichier" },
+        "es": { "label": "Contenido del archivo" },
+        "it": { "label": "Contenuto del file" },
+        "hu": { "label": "Fájl tartalma" },
+        "nl": { "label": "Bestandsinhoud" },
+        "pl": { "label": "Zawartość pliku" }
+      }
     }
   ],
   "relations": [

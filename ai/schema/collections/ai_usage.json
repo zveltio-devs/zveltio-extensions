@@ -1,51 +1,135 @@
 {
   "name": "ai_usage",
+  "displayName": "AI usage",
+  "translations": {
+    "ro": { "displayName": "Consum AI" },
+    "de": { "displayName": "KI-Nutzung" },
+    "fr": { "displayName": "Consommation IA" },
+    "es": { "displayName": "Consumo de IA" },
+    "it": { "displayName": "Consumo IA" },
+    "hu": { "displayName": "AI-használat" },
+    "nl": { "displayName": "AI-verbruik" },
+    "pl": { "displayName": "Zużycie AI" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "provider_id",
       "type": "m2o",
+      "label": "Provider",
       "indexed": true,
-      "options": {
-        "related_collection": "ai_providers"
+      "options": { "related_collection": "ai_providers" },
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Anbieter" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szolgáltató" },
+        "nl": { "label": "Aanbieder" },
+        "pl": { "label": "Dostawca" }
       }
     },
     {
       "name": "conversation_id",
       "type": "m2o",
+      "label": "Conversation",
       "indexed": true,
-      "options": {
-        "related_collection": "ai_conversations"
+      "options": { "related_collection": "ai_conversations" },
+      "translations": {
+        "ro": { "label": "Conversație" },
+        "de": { "label": "Unterhaltung" },
+        "fr": { "label": "Conversation" },
+        "es": { "label": "Conversación" },
+        "it": { "label": "Conversazione" },
+        "hu": { "label": "Beszélgetés" },
+        "nl": { "label": "Gesprek" },
+        "pl": { "label": "Rozmowa" }
       }
     },
     {
       "name": "model",
       "type": "text",
-      "required": true
+      "label": "Model",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Model" },
+        "de": { "label": "Modell" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Modelo" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Modell" },
+        "nl": { "label": "Model" },
+        "pl": { "label": "Model" }
+      }
     },
     {
       "name": "operation",
       "type": "text",
+      "label": "Operation",
       "required": true,
-      "defaultValue": "chat"
+      "defaultValue": "chat",
+      "translations": {
+        "ro": { "label": "Operație" },
+        "de": { "label": "Vorgang" },
+        "fr": { "label": "Opération" },
+        "es": { "label": "Operación" },
+        "it": { "label": "Operazione" },
+        "hu": { "label": "Művelet" },
+        "nl": { "label": "Bewerking" },
+        "pl": { "label": "Operacja" }
+      }
     },
     {
       "name": "prompt_tokens",
       "type": "integer",
+      "label": "Prompt tokens",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Tokeni prompt" },
+        "de": { "label": "Prompt-Tokens" },
+        "fr": { "label": "Jetons du prompt" },
+        "es": { "label": "Tokens del prompt" },
+        "it": { "label": "Token del prompt" },
+        "hu": { "label": "Prompt tokenek" },
+        "nl": { "label": "Prompttokens" },
+        "pl": { "label": "Tokeny promptu" }
+      }
     },
     {
       "name": "response_tokens",
       "type": "integer",
+      "label": "Response tokens",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Tokeni răspuns" },
+        "de": { "label": "Antwort-Tokens" },
+        "fr": { "label": "Jetons de la réponse" },
+        "es": { "label": "Tokens de la respuesta" },
+        "it": { "label": "Token della risposta" },
+        "hu": { "label": "Válasz tokenek" },
+        "nl": { "label": "Antwoordtokens" },
+        "pl": { "label": "Tokeny odpowiedzi" }
+      }
     },
     {
       "name": "latency_ms",
       "type": "integer",
+      "label": "Latency (ms)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Latență (ms)" },
+        "de": { "label": "Latenz (ms)" },
+        "fr": { "label": "Latence (ms)" },
+        "es": { "label": "Latencia (ms)" },
+        "it": { "label": "Latenza (ms)" },
+        "hu": { "label": "Késleltetés (ms)" },
+        "nl": { "label": "Latentie (ms)" },
+        "pl": { "label": "Opóźnienie (ms)" }
+      }
     }
   ],
   "relations": [

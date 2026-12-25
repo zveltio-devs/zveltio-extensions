@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.1.0 (2026-11-19)
 
 - feat: the `download` action hands the caller the generated XML as a stored file of their own (ADR 0052): the request's `$files.write` names it, the result is `{ file }`; an export never generated is refused 404 `not_generated`

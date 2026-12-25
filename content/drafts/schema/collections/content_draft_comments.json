@@ -1,40 +1,99 @@
 {
   "name": "content_draft_comments",
+  "displayName": "Draft comments",
+  "translations": {
+    "ro": { "displayName": "Comentarii la ciorne" },
+    "de": { "displayName": "Entwurfskommentare" },
+    "fr": { "displayName": "Commentaires de brouillons" },
+    "es": { "displayName": "Comentarios de borradores" },
+    "it": { "displayName": "Commenti alle bozze" },
+    "hu": { "displayName": "Piszkozat-megjegyzések" },
+    "nl": { "displayName": "Opmerkingen bij concepten" },
+    "pl": { "displayName": "Komentarze do szkiców" }
+  },
   "fields": [
     {
       "name": "draft_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "content_drafts"
-      },
+      "label": "Draft",
+      "options": { "related_collection": "content_drafts" },
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Ciornă" },
+        "de": { "label": "Entwurf" },
+        "fr": { "label": "Brouillon" },
+        "es": { "label": "Borrador" },
+        "it": { "label": "Bozza" },
+        "hu": { "label": "Piszkozat" },
+        "nl": { "label": "Concept" },
+        "pl": { "label": "Szkic" }
+      }
     },
     {
       "name": "field_path",
-      "type": "text"
+      "type": "text",
+      "label": "Field",
+      "translations": {
+        "ro": { "label": "Câmp" },
+        "de": { "label": "Feld" },
+        "fr": { "label": "Champ" },
+        "es": { "label": "Campo" },
+        "it": { "label": "Campo" },
+        "hu": { "label": "Mező" },
+        "nl": { "label": "Veld" },
+        "pl": { "label": "Pole" }
+      }
     },
     {
       "name": "comment",
       "type": "textarea",
-      "required": true
+      "label": "Comment",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Comentariu" },
+        "de": { "label": "Kommentar" },
+        "fr": { "label": "Commentaire" },
+        "es": { "label": "Comentario" },
+        "it": { "label": "Commento" },
+        "hu": { "label": "Megjegyzés" },
+        "nl": { "label": "Opmerking" },
+        "pl": { "label": "Komentarz" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
-      "options": {
-        "values": [
-          "suggestion",
-          "required",
-          "info"
-        ]
-      },
+      "label": "Type",
+      "options": { "values": ["suggestion", "required", "info"] },
       "required": true,
-      "defaultValue": "suggestion"
+      "defaultValue": "suggestion",
+      "translations": {
+        "en": { "values": { "suggestion": "Suggestion", "required": "Must be changed", "info": "Note" } },
+        "ro": { "label": "Tip", "values": { "suggestion": "Sugestie", "required": "De corectat", "info": "Informare" } },
+        "de": { "label": "Typ", "values": { "suggestion": "Vorschlag", "required": "Muss geändert werden", "info": "Hinweis" } },
+        "fr": { "label": "Type", "values": { "suggestion": "Suggestion", "required": "À corriger", "info": "Information" } },
+        "es": { "label": "Tipo", "values": { "suggestion": "Sugerencia", "required": "Debe corregirse", "info": "Información" } },
+        "it": { "label": "Tipo", "values": { "suggestion": "Suggerimento", "required": "Da correggere", "info": "Informazione" } },
+        "hu": { "label": "Típus", "values": { "suggestion": "Javaslat", "required": "Javítandó", "info": "Tájékoztatás" } },
+        "nl": { "label": "Type", "values": { "suggestion": "Suggestie", "required": "Moet worden aangepast", "info": "Informatie" } },
+        "pl": { "label": "Typ", "values": { "suggestion": "Sugestia", "required": "Do poprawy", "info": "Informacja" } }
+      }
     },
     {
       "name": "resolved_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Resolved on",
+      "translations": {
+        "ro": { "label": "Rezolvat la" },
+        "de": { "label": "Gelöst am" },
+        "fr": { "label": "Résolu le" },
+        "es": { "label": "Resuelto el" },
+        "it": { "label": "Risolto il" },
+        "hu": { "label": "Megoldva ekkor" },
+        "nl": { "label": "Opgelost op" },
+        "pl": { "label": "Rozwiązano" }
+      }
     }
   ],
   "relations": [

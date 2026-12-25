@@ -1,31 +1,54 @@
 {
   "name": "media_file_tags",
+  "displayName": "File tags",
+  "translations": {
+    "ro": { "displayName": "Etichetele fișierelor" },
+    "de": { "displayName": "Dateischlagwörter" },
+    "fr": { "displayName": "Étiquettes de fichiers" },
+    "es": { "displayName": "Etiquetas de archivos" },
+    "it": { "displayName": "Etichette dei file" },
+    "hu": { "displayName": "Fájlcímkék" },
+    "nl": { "displayName": "Bestandslabels" },
+    "pl": { "displayName": "Tagi plików" }
+  },
   "fields": [
     {
       "name": "file_id",
       "type": "uuid",
+      "label": "File",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     },
     {
       "name": "tag_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "media_tags"
-      },
+      "label": "Tag",
+      "options": { "related_collection": "media_tags" },
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Etichetă" },
+        "de": { "label": "Schlagwort" },
+        "fr": { "label": "Étiquette" },
+        "es": { "label": "Etiqueta" },
+        "it": { "label": "Etichetta" },
+        "hu": { "label": "Címke" },
+        "nl": { "label": "Label" },
+        "pl": { "label": "Tag" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "file_id",
-        "tag_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["file_id", "tag_id"], "unique": true }],
   "relations": [
     {
       "name": "media_file_tags_tag_id",

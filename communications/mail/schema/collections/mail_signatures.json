@@ -1,23 +1,78 @@
 {
   "name": "mail_signatures",
+  "displayName": "Mail signatures",
+  "translations": {
+    "ro": { "displayName": "Semnături e-mail" },
+    "de": { "displayName": "E-Mail-Signaturen" },
+    "fr": { "displayName": "Signatures de messages" },
+    "es": { "displayName": "Firmas de correo" },
+    "it": { "displayName": "Firme e-mail" },
+    "hu": { "displayName": "E-mail-aláírások" },
+    "nl": { "displayName": "E-mailhandtekeningen" },
+    "pl": { "displayName": "Podpisy e-mail" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "body_html",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Body",
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Inhalt" },
+        "fr": { "label": "Corps" },
+        "es": { "label": "Cuerpo" },
+        "it": { "label": "Corpo" },
+        "hu": { "label": "Törzs" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Treść" }
+      }
     },
     {
       "name": "body_text",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Text",
+      "translations": {
+        "ro": { "label": "Text" },
+        "de": { "label": "Text" },
+        "fr": { "label": "Texte" },
+        "es": { "label": "Texto" },
+        "it": { "label": "Testo" },
+        "hu": { "label": "Szöveg" },
+        "nl": { "label": "Tekst" },
+        "pl": { "label": "Tekst" }
+      }
     },
     {
       "name": "is_default",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Default",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Implicit" },
+        "de": { "label": "Standard" },
+        "fr": { "label": "Par défaut" },
+        "es": { "label": "Predeterminado" },
+        "it": { "label": "Predefinito" },
+        "hu": { "label": "Alapértelmezett" },
+        "nl": { "label": "Standaard" },
+        "pl": { "label": "Domyślny" }
+      }
     }
   ]
 }

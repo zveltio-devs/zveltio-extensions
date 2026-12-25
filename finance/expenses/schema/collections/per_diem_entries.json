@@ -1,54 +1,151 @@
 {
   "name": "per_diem_entries",
+  "displayName": "Per diem",
+  "translations": {
+    "ro": { "displayName": "Diurnă" },
+    "de": { "displayName": "Tagegeld" },
+    "fr": { "displayName": "Indemnités journalières" },
+    "es": { "displayName": "Dietas" },
+    "it": { "displayName": "Diarie" },
+    "hu": { "displayName": "Napidíjak" },
+    "nl": { "displayName": "Dagvergoedingen" },
+    "pl": { "displayName": "Diety" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "report_id",
       "type": "m2o",
+      "label": "Report",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "expense_reports"
+      "options": { "related_collection": "expense_reports" },
+      "translations": {
+        "ro": { "label": "Decont" },
+        "de": { "label": "Abrechnung" },
+        "fr": { "label": "Note de frais" },
+        "es": { "label": "Informe" },
+        "it": { "label": "Nota spese" },
+        "hu": { "label": "Elszámolás" },
+        "nl": { "label": "Declaratie" },
+        "pl": { "label": "Rozliczenie" }
       }
     },
     {
       "name": "date",
       "type": "date",
-      "required": true
+      "label": "Date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "destination",
       "type": "text",
-      "required": true
+      "label": "Destination",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Destinație" },
+        "de": { "label": "Ziel" },
+        "fr": { "label": "Destination" },
+        "es": { "label": "Destino" },
+        "it": { "label": "Destinazione" },
+        "hu": { "label": "Úti cél" },
+        "nl": { "label": "Bestemming" },
+        "pl": { "label": "Cel podróży" }
+      }
     },
     {
       "name": "rate",
       "type": "decimal",
-      "required": true
+      "label": "Rate per day",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Diurnă pe zi" },
+        "de": { "label": "Tagessatz" },
+        "fr": { "label": "Taux journalier" },
+        "es": { "label": "Dieta diaria" },
+        "it": { "label": "Diaria giornaliera" },
+        "hu": { "label": "Napidíj" },
+        "nl": { "label": "Dagtarief" },
+        "pl": { "label": "Stawka dzienna" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "is_domestic",
       "type": "boolean",
+      "label": "Domestic",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "În țară" },
+        "de": { "label": "Inland" },
+        "fr": { "label": "National" },
+        "es": { "label": "Nacional" },
+        "it": { "label": "Nazionale" },
+        "hu": { "label": "Belföldi" },
+        "nl": { "label": "Binnenland" },
+        "pl": { "label": "Krajowa" }
+      }
     },
     {
       "name": "partial_day",
       "type": "boolean",
+      "label": "Part of a day",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Zi parțială" },
+        "de": { "label": "Angebrochener Tag" },
+        "fr": { "label": "Journée partielle" },
+        "es": { "label": "Día parcial" },
+        "it": { "label": "Giorno parziale" },
+        "hu": { "label": "Részleges nap" },
+        "nl": { "label": "Gedeeltelijke dag" },
+        "pl": { "label": "Niepełny dzień" }
+      }
     },
     {
       "name": "meals_deducted",
       "type": "decimal",
+      "label": "Meals deducted",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Mese scăzute" },
+        "de": { "label": "Abgezogene Mahlzeiten" },
+        "fr": { "label": "Repas déduits" },
+        "es": { "label": "Comidas descontadas" },
+        "it": { "label": "Pasti detratti" },
+        "hu": { "label": "Levont étkezés" },
+        "nl": { "label": "Maaltijden in mindering" },
+        "pl": { "label": "Potrącone posiłki" }
+      }
     }
   ],
   "relations": [
@@ -64,20 +161,11 @@
     }
   ],
   "validation": [
-    {
-      "field": "rate",
-      "rule": "min",
-      "config": {
-        "value": 0.01
-      },
-      "message": "A per diem rate is positive."
-    },
+    { "field": "rate", "rule": "min", "config": { "value": 0.01 }, "message": "A per diem rate is positive." },
     {
       "field": "meals_deducted",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A meal deduction is not negative."
     }
   ]

@@ -1,21 +1,130 @@
 {
   "name": "migrator_runs",
+  "displayName": "Migration runs",
+  "translations": {
+    "ro": { "displayName": "Rulări de migrare" },
+    "de": { "displayName": "Migrationsläufe" },
+    "fr": { "displayName": "Exécutions de migration" },
+    "es": { "displayName": "Ejecuciones de migración" },
+    "it": { "displayName": "Esecuzioni di migrazione" },
+    "hu": { "displayName": "Átállási futások" },
+    "nl": { "displayName": "Migratieruns" },
+    "pl": { "displayName": "Uruchomienia migracji" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "fetch_id",
       "type": "m2o",
+      "label": "Fetch",
       "indexed": true,
-      "options": {
-        "related_collection": "migrator_fetches"
+      "options": { "related_collection": "migrator_fetches" },
+      "translations": {
+        "ro": { "label": "Preluare" },
+        "de": { "label": "Abruf" },
+        "fr": { "label": "Récupération" },
+        "es": { "label": "Obtención" },
+        "it": { "label": "Recupero" },
+        "hu": { "label": "Lekérés" },
+        "nl": { "label": "Ophaling" },
+        "pl": { "label": "Pobranie" }
       }
     },
-    { "name": "source", "type": "text", "required": true },
-    { "name": "source_object", "type": "text", "required": true },
-    { "name": "target_collection", "type": "text", "required": true, "indexed": true },
-    { "name": "imported_rows", "type": "integer", "required": true },
-    { "name": "skipped_fields", "type": "json" },
-    { "name": "record_ids", "type": "json" }
+    {
+      "name": "source",
+      "type": "text",
+      "label": "Source",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sursă" },
+        "de": { "label": "Quelle" },
+        "fr": { "label": "Source" },
+        "es": { "label": "Origen" },
+        "it": { "label": "Origine" },
+        "hu": { "label": "Forrás" },
+        "nl": { "label": "Bron" },
+        "pl": { "label": "Źródło" }
+      }
+    },
+    {
+      "name": "source_object",
+      "type": "text",
+      "label": "Object",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Obiect" },
+        "de": { "label": "Objekt" },
+        "fr": { "label": "Objet" },
+        "es": { "label": "Objeto" },
+        "it": { "label": "Oggetto" },
+        "hu": { "label": "Objektum" },
+        "nl": { "label": "Object" },
+        "pl": { "label": "Obiekt" }
+      }
+    },
+    {
+      "name": "target_collection",
+      "type": "text",
+      "label": "Collection",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
+    },
+    {
+      "name": "imported_rows",
+      "type": "integer",
+      "label": "Rows",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Rânduri" },
+        "de": { "label": "Zeilen" },
+        "fr": { "label": "Lignes" },
+        "es": { "label": "Filas" },
+        "it": { "label": "Righe" },
+        "hu": { "label": "Sorok" },
+        "nl": { "label": "Rijen" },
+        "pl": { "label": "Wiersze" }
+      }
+    },
+    {
+      "name": "skipped_fields",
+      "type": "json",
+      "label": "Fields skipped",
+      "translations": {
+        "ro": { "label": "Câmpuri omise" },
+        "de": { "label": "Übersprungene Felder" },
+        "fr": { "label": "Champs ignorés" },
+        "es": { "label": "Campos omitidos" },
+        "it": { "label": "Campi saltati" },
+        "hu": { "label": "Kihagyott mezők" },
+        "nl": { "label": "Overgeslagen velden" },
+        "pl": { "label": "Pominięte pola" }
+      }
+    },
+    {
+      "name": "record_ids",
+      "type": "json",
+      "label": "Records created",
+      "translations": {
+        "ro": { "label": "Înregistrări create" },
+        "de": { "label": "Erstellte Datensätze" },
+        "fr": { "label": "Enregistrements créés" },
+        "es": { "label": "Registros creados" },
+        "it": { "label": "Record creati" },
+        "hu": { "label": "Létrehozott rekordok" },
+        "nl": { "label": "Aangemaakte records" },
+        "pl": { "label": "Utworzone rekordy" }
+      }
+    }
   ],
   "relations": [
     {

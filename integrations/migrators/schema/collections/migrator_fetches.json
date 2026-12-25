@@ -1,65 +1,178 @@
 {
   "name": "migrator_fetches",
+  "displayName": "Migration fetches",
+  "translations": {
+    "ro": { "displayName": "Preluări pentru migrare" },
+    "de": { "displayName": "Migrationsabrufe" },
+    "fr": { "displayName": "Récupérations de migration" },
+    "es": { "displayName": "Obtenciones de migración" },
+    "it": { "displayName": "Recuperi di migrazione" },
+    "hu": { "displayName": "Átállási lekérések" },
+    "nl": { "displayName": "Migratieophalingen" },
+    "pl": { "displayName": "Pobrania migracji" }
+  },
   "defaultGrants": false,
   "writtenBy": "actions",
   "fields": [
     {
       "name": "connection_id",
       "type": "m2o",
+      "label": "Connection",
       "indexed": true,
-      "options": {
-        "related_collection": "migrator_connections"
-      },
-      "required": true
+      "options": { "related_collection": "migrator_connections" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Conexiune" },
+        "de": { "label": "Verbindung" },
+        "fr": { "label": "Connexion" },
+        "es": { "label": "Conexión" },
+        "it": { "label": "Connessione" },
+        "hu": { "label": "Kapcsolat" },
+        "nl": { "label": "Verbinding" },
+        "pl": { "label": "Połączenie" }
+      }
     },
     {
       "name": "source",
       "type": "text",
-      "required": true
+      "label": "Source",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sursă" },
+        "de": { "label": "Quelle" },
+        "fr": { "label": "Source" },
+        "es": { "label": "Origen" },
+        "it": { "label": "Origine" },
+        "hu": { "label": "Forrás" },
+        "nl": { "label": "Bron" },
+        "pl": { "label": "Źródło" }
+      }
     },
     {
       "name": "object",
       "type": "text",
-      "required": true
+      "label": "Object",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Obiect" },
+        "de": { "label": "Objekt" },
+        "fr": { "label": "Objet" },
+        "es": { "label": "Objeto" },
+        "it": { "label": "Oggetto" },
+        "hu": { "label": "Objektum" },
+        "nl": { "label": "Object" },
+        "pl": { "label": "Obiekt" }
+      }
     },
     {
       "name": "row_limit",
       "type": "integer",
-      "required": true
+      "label": "Row limit",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Limită de rânduri" },
+        "de": { "label": "Zeilengrenze" },
+        "fr": { "label": "Limite de lignes" },
+        "es": { "label": "Límite de filas" },
+        "it": { "label": "Limite di righe" },
+        "hu": { "label": "Sorok korlátja" },
+        "nl": { "label": "Rijlimiet" },
+        "pl": { "label": "Limit wierszy" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "pending",
-      "options": {
-        "values": [
-          "pending",
-          "fetching",
-          "ready",
-          "failed"
-        ]
+      "options": { "values": ["pending", "fetching", "ready", "failed"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "fetching": "Fetching", "ready": "Ready", "failed": "Failed" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "fetching": "Se preia", "ready": "Pregătit", "failed": "Eșuat" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "fetching": "Wird abgerufen", "ready": "Bereit", "failed": "Fehlgeschlagen" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "fetching": "Récupération", "ready": "Prêt", "failed": "Échoué" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "fetching": "Obteniendo", "ready": "Listo", "failed": "Fallido" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "fetching": "Recupero in corso", "ready": "Pronto", "failed": "Non riuscito" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "fetching": "Lekérés", "ready": "Kész", "failed": "Sikertelen" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "fetching": "Ophalen", "ready": "Gereed", "failed": "Mislukt" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "fetching": "Pobieranie", "ready": "Gotowy", "failed": "Nieudany" } }
       }
     },
     {
       "name": "columns",
-      "type": "json"
+      "type": "json",
+      "label": "Columns",
+      "translations": {
+        "ro": { "label": "Coloane" },
+        "de": { "label": "Spalten" },
+        "fr": { "label": "Colonnes" },
+        "es": { "label": "Columnas" },
+        "it": { "label": "Colonne" },
+        "hu": { "label": "Oszlopok" },
+        "nl": { "label": "Kolommen" },
+        "pl": { "label": "Kolumny" }
+      }
     },
     {
       "name": "rows",
-      "type": "json"
+      "type": "json",
+      "label": "Rows",
+      "translations": {
+        "ro": { "label": "Rânduri" },
+        "de": { "label": "Zeilen" },
+        "fr": { "label": "Lignes" },
+        "es": { "label": "Filas" },
+        "it": { "label": "Righe" },
+        "hu": { "label": "Sorok" },
+        "nl": { "label": "Rijen" },
+        "pl": { "label": "Wiersze" }
+      }
     },
     {
       "name": "total_rows",
-      "type": "integer"
+      "type": "integer",
+      "label": "Rows",
+      "translations": {
+        "ro": { "label": "Rânduri" },
+        "de": { "label": "Zeilen" },
+        "fr": { "label": "Lignes" },
+        "es": { "label": "Filas" },
+        "it": { "label": "Righe" },
+        "hu": { "label": "Sorok" },
+        "nl": { "label": "Rijen" },
+        "pl": { "label": "Wiersze" }
+      }
     },
     {
       "name": "error",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Error",
+      "translations": {
+        "ro": { "label": "Eroare" },
+        "de": { "label": "Fehler" },
+        "fr": { "label": "Erreur" },
+        "es": { "label": "Error" },
+        "it": { "label": "Errore" },
+        "hu": { "label": "Hiba" },
+        "nl": { "label": "Fout" },
+        "pl": { "label": "Błąd" }
+      }
     },
     {
       "name": "fetched_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Fetched on",
+      "translations": {
+        "ro": { "label": "Preluat la" },
+        "de": { "label": "Abgerufen am" },
+        "fr": { "label": "Récupéré le" },
+        "es": { "label": "Obtenido el" },
+        "it": { "label": "Recuperato il" },
+        "hu": { "label": "Lekérve" },
+        "nl": { "label": "Opgehaald op" },
+        "pl": { "label": "Pobrano" }
+      }
     }
   ],
   "relations": [

@@ -1,60 +1,149 @@
 {
   "name": "invoice_payments",
+  "displayName": "Invoice payments",
+  "translations": {
+    "ro": { "displayName": "Plăți ale facturilor" },
+    "de": { "displayName": "Rechnungszahlungen" },
+    "fr": { "displayName": "Paiements de factures" },
+    "es": { "displayName": "Pagos de facturas" },
+    "it": { "displayName": "Pagamenti di fatture" },
+    "hu": { "displayName": "Számlabefizetések" },
+    "nl": { "displayName": "Factuurbetalingen" },
+    "pl": { "displayName": "Płatności faktur" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "invoice_id",
       "type": "m2o",
+      "label": "Invoice",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "invoices"
+      "options": { "related_collection": "invoices" },
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
       }
     },
     {
       "name": "amount",
       "type": "decimal",
-      "required": true
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "payment_date",
       "type": "date",
-      "required": true
+      "label": "Paid on",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Plătit la" },
+        "de": { "label": "Bezahlt am" },
+        "fr": { "label": "Payé le" },
+        "es": { "label": "Pagado el" },
+        "it": { "label": "Pagato il" },
+        "hu": { "label": "Kifizetve ekkor" },
+        "nl": { "label": "Betaald op" },
+        "pl": { "label": "Zapłacono" }
+      }
     },
     {
       "name": "payment_method",
       "type": "enum",
+      "label": "Payment method",
       "required": true,
       "defaultValue": "transfer",
-      "options": {
-        "values": [
-          "cash",
-          "card",
-          "transfer",
-          "check",
-          "other",
-          "credit_note"
-        ]
+      "options": { "values": ["cash", "card", "transfer", "check", "other", "credit_note"] },
+      "translations": {
+        "en": { "values": { "cash": "Cash", "card": "Card", "transfer": "Bank transfer", "check": "Cheque", "other": "Other", "credit_note": "Credit note" } },
+        "ro": { "label": "Metodă de plată", "values": { "cash": "Numerar", "card": "Card", "transfer": "Transfer bancar", "check": "Cec", "other": "Altele", "credit_note": "Notă de creditare" } },
+        "de": { "label": "Zahlungsart", "values": { "cash": "Bar", "card": "Karte", "transfer": "Überweisung", "check": "Scheck", "other": "Sonstiges", "credit_note": "Gutschrift" } },
+        "fr": { "label": "Mode de paiement", "values": { "cash": "Espèces", "card": "Carte", "transfer": "Virement", "check": "Chèque", "other": "Autre", "credit_note": "Avoir" } },
+        "es": { "label": "Forma de pago", "values": { "cash": "Efectivo", "card": "Tarjeta", "transfer": "Transferencia", "check": "Cheque", "other": "Otro", "credit_note": "Nota de crédito" } },
+        "it": { "label": "Metodo di pagamento", "values": { "cash": "Contanti", "card": "Carta", "transfer": "Bonifico", "check": "Assegno", "other": "Altro", "credit_note": "Nota di credito" } },
+        "hu": { "label": "Fizetési mód", "values": { "cash": "Készpénz", "card": "Kártya", "transfer": "Átutalás", "check": "Csekk", "other": "Egyéb", "credit_note": "Jóváíró számla" } },
+        "nl": { "label": "Betaalwijze", "values": { "cash": "Contant", "card": "Kaart", "transfer": "Overschrijving", "check": "Cheque", "other": "Overig", "credit_note": "Creditnota" } },
+        "pl": { "label": "Metoda płatności", "values": { "cash": "Gotówka", "card": "Karta", "transfer": "Przelew", "check": "Czek", "other": "Inne", "credit_note": "Nota kredytowa" } }
       }
     },
     {
       "name": "reference",
-      "type": "text"
+      "type": "text",
+      "label": "Reference",
+      "translations": {
+        "ro": { "label": "Referință" },
+        "de": { "label": "Referenz" },
+        "fr": { "label": "Référence" },
+        "es": { "label": "Referencia" },
+        "it": { "label": "Riferimento" },
+        "hu": { "label": "Hivatkozás" },
+        "nl": { "label": "Referentie" },
+        "pl": { "label": "Numer referencyjny" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "credit_note_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Credit note",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Notă de creditare" },
+        "de": { "label": "Gutschrift" },
+        "fr": { "label": "Avoir" },
+        "es": { "label": "Nota de crédito" },
+        "it": { "label": "Nota di credito" },
+        "hu": { "label": "Jóváíró számla" },
+        "nl": { "label": "Creditnota" },
+        "pl": { "label": "Nota kredytowa" }
+      }
     }
   ],
   "relations": [
@@ -73,9 +162,7 @@
     {
       "field": "amount",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "A payment is a positive amount."
     }
   ]

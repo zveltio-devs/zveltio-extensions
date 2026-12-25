@@ -1,17 +1,129 @@
 {
   "name": "salary_history",
+  "displayName": "Salary history",
+  "translations": {
+    "ro": { "displayName": "Istoric salarial" },
+    "de": { "displayName": "Gehaltsverlauf" },
+    "fr": { "displayName": "Historique des salaires" },
+    "es": { "displayName": "Historial salarial" },
+    "it": { "displayName": "Storico stipendi" },
+    "hu": { "displayName": "Bértörténet" },
+    "nl": { "displayName": "Salarisgeschiedenis" },
+    "pl": { "displayName": "Historia wynagrodzeń" }
+  },
   "fields": [
-    {"name": "employee_id", "type": "m2o", "required": true, "options": {"related_collection": "employees"}},
-    {"name": "effective_date", "type": "date", "required": true},
-    {"name": "salary", "type": "decimal", "required": true},
-    {"name": "salary_type", "type": "enum", "required": true, "defaultValue": "gross", "options": {"values": ["gross", "net"]}},
-    {"name": "currency", "type": "text", "required": true, "defaultValue": "RON"},
-    {"name": "reason", "type": "text"}
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "effective_date",
+      "type": "date",
+      "label": "Effective from",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valabil de la" },
+        "de": { "label": "Gültig ab" },
+        "fr": { "label": "En vigueur à partir du" },
+        "es": { "label": "Vigente desde" },
+        "it": { "label": "In vigore dal" },
+        "hu": { "label": "Hatályos ettől" },
+        "nl": { "label": "Geldig vanaf" },
+        "pl": { "label": "Obowiązuje od" }
+      }
+    },
+    {
+      "name": "salary",
+      "type": "decimal",
+      "label": "Salary",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Salariu" },
+        "de": { "label": "Gehalt" },
+        "fr": { "label": "Salaire" },
+        "es": { "label": "Salario" },
+        "it": { "label": "Stipendio" },
+        "hu": { "label": "Fizetés" },
+        "nl": { "label": "Salaris" },
+        "pl": { "label": "Wynagrodzenie" }
+      }
+    },
+    {
+      "name": "salary_type",
+      "type": "enum",
+      "label": "Gross or net",
+      "required": true,
+      "defaultValue": "gross",
+      "options": { "values": ["gross", "net"] },
+      "translations": {
+        "en": { "values": { "gross": "Gross", "net": "Net" } },
+        "ro": { "label": "Brut sau net", "values": { "gross": "Brut", "net": "Net" } },
+        "de": { "label": "Brutto oder netto", "values": { "gross": "Brutto", "net": "Netto" } },
+        "fr": { "label": "Brut ou net", "values": { "gross": "Brut", "net": "Net" } },
+        "es": { "label": "Bruto o neto", "values": { "gross": "Bruto", "net": "Neto" } },
+        "it": { "label": "Lordo o netto", "values": { "gross": "Lordo", "net": "Netto" } },
+        "hu": { "label": "Bruttó vagy nettó", "values": { "gross": "Bruttó", "net": "Nettó" } },
+        "nl": { "label": "Bruto of netto", "values": { "gross": "Bruto", "net": "Netto" } },
+        "pl": { "label": "Brutto czy netto", "values": { "gross": "Brutto", "net": "Netto" } }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "reason",
+      "type": "text",
+      "label": "Reason",
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
+    }
   ],
   "relations": [
-    {"name": "salary_history_employee_id", "type": "m2o", "field": "employee_id", "target": "employees", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "salary_history_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
-  "validation": [
-    {"field": "salary", "rule": "min", "config": {"value": 0}, "message": "A salary is not negative."}
-  ]
+  "validation": [{ "field": "salary", "rule": "min", "config": { "value": 0 }, "message": "A salary is not negative." }]
 }

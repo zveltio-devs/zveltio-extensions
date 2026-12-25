@@ -3733,7 +3733,7 @@ var require_document = __commonJS(function(exports, module) {
   Document.default = Document;
 });
 
-// /zveltio-extension/node_modules/postcss/node_modules/nanoid/non-secure/index.cjs
+// /zveltio-extension/node_modules/nanoid/non-secure/index.cjs
 var require_non_secure = __commonJS(function(exports, module) {
   var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
   var customAlphabet = (alphabet, defaultSize = 21) => {
@@ -4131,7 +4131,7 @@ var require_input = __commonJS(function(exports, module) {
   }
 });
 
-// /zveltio-extension/node_modules/postcss/lib/root.js
+// /zveltio-extension/node_modules/postcss/lib/zveltio-extension.js
 var require_root = __commonJS(function(exports, module) {
   var Container = require_container();
   var LazyResult;

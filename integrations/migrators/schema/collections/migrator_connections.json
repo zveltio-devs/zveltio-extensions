@@ -1,19 +1,112 @@
 {
   "name": "migrator_connections",
+  "displayName": "Migration sources",
+  "translations": {
+    "ro": { "displayName": "Surse de migrare" },
+    "de": { "displayName": "Migrationsquellen" },
+    "fr": { "displayName": "Sources de migration" },
+    "es": { "displayName": "Orígenes de migración" },
+    "it": { "displayName": "Origini di migrazione" },
+    "hu": { "displayName": "Átállási források" },
+    "nl": { "displayName": "Migratiebronnen" },
+    "pl": { "displayName": "Źródła migracji" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "source",
       "type": "enum",
+      "label": "Source",
       "required": true,
-      "options": {
-        "values": ["hubspot", "notion", "airtable"]
+      "options": { "values": ["hubspot", "notion", "airtable"] },
+      "translations": {
+        "en": { "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } },
+        "ro": { "label": "Sursă", "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } },
+        "de": { "label": "Quelle", "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } },
+        "fr": { "label": "Source", "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } },
+        "es": { "label": "Origen", "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } },
+        "it": { "label": "Origine", "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } },
+        "hu": { "label": "Forrás", "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } },
+        "nl": { "label": "Bron", "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } },
+        "pl": { "label": "Źródło", "values": { "hubspot": "HubSpot", "notion": "Notion", "airtable": "Airtable" } }
       }
     },
-    { "name": "name", "type": "text", "required": true },
-    { "name": "token", "type": "secret", "required": true },
-    { "name": "objects", "type": "json" },
-    { "name": "objects_error", "type": "textarea" },
-    { "name": "objects_at", "type": "datetime" }
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "token",
+      "type": "secret",
+      "label": "Token",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Token" },
+        "de": { "label": "Token" },
+        "fr": { "label": "Jeton" },
+        "es": { "label": "Token" },
+        "it": { "label": "Token" },
+        "hu": { "label": "Token" },
+        "nl": { "label": "Token" },
+        "pl": { "label": "Token" }
+      }
+    },
+    {
+      "name": "objects",
+      "type": "json",
+      "label": "Objects",
+      "translations": {
+        "ro": { "label": "Obiecte" },
+        "de": { "label": "Objekte" },
+        "fr": { "label": "Objets" },
+        "es": { "label": "Objetos" },
+        "it": { "label": "Oggetti" },
+        "hu": { "label": "Objektumok" },
+        "nl": { "label": "Objecten" },
+        "pl": { "label": "Obiekty" }
+      }
+    },
+    {
+      "name": "objects_error",
+      "type": "textarea",
+      "label": "Objects error",
+      "translations": {
+        "ro": { "label": "Eroare obiecte" },
+        "de": { "label": "Objektfehler" },
+        "fr": { "label": "Erreur des objets" },
+        "es": { "label": "Error de objetos" },
+        "it": { "label": "Errore oggetti" },
+        "hu": { "label": "Objektumhiba" },
+        "nl": { "label": "Objectfout" },
+        "pl": { "label": "Błąd obiektów" }
+      }
+    },
+    {
+      "name": "objects_at",
+      "type": "datetime",
+      "label": "Objects checked",
+      "translations": {
+        "ro": { "label": "Obiecte verificate" },
+        "de": { "label": "Objekte geprüft" },
+        "fr": { "label": "Objets vérifiés" },
+        "es": { "label": "Objetos comprobados" },
+        "it": { "label": "Oggetti verificati" },
+        "hu": { "label": "Objektumok ellenőrizve" },
+        "nl": { "label": "Objecten gecontroleerd" },
+        "pl": { "label": "Obiekty sprawdzone" }
+      }
+    }
   ]
 }

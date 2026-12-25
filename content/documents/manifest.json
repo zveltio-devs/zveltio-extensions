@@ -3,7 +3,7 @@
   "displayName": "Document Generator",
   "category": "content",
   "description": "Numbered documents generated from templates as the caller, with signatures by logged-in users",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-documents",
@@ -57,7 +57,7 @@
   "integrity": {
     "engineSha256": "29331b330890112bff9f6442c98fde5454201023419fc41960df4740592a5c23",
     "sourceSha256": "228a87316192dd4db34c317744d59048ccd6d8f0e1c9473a12f0bd41c60c7497",
-    "schemaSha256": "b6626dbc48aa2be4eb2e5dcb550845b4bd1edebb3068c5b0372039bf4b39ecc7"
+    "schemaSha256": "d9837b7d43e01cee22911dbf5c62f1049d89040544cdf58ed0dfc9855c02e6de"
   },
   "actions": [
     {

@@ -1,34 +1,83 @@
 {
   "name": "content_draft_decisions",
+  "displayName": "Draft reviews",
+  "translations": {
+    "ro": { "displayName": "Revizii de ciorne" },
+    "de": { "displayName": "Entwurfsprüfungen" },
+    "fr": { "displayName": "Relectures de brouillons" },
+    "es": { "displayName": "Revisiones de borradores" },
+    "it": { "displayName": "Revisioni delle bozze" },
+    "hu": { "displayName": "Piszkozatbírálatok" },
+    "nl": { "displayName": "Beoordelingen van concepten" },
+    "pl": { "displayName": "Recenzje szkiców" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "draft_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "content_drafts"
-      },
+      "label": "Draft",
+      "options": { "related_collection": "content_drafts" },
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Ciornă" },
+        "de": { "label": "Entwurf" },
+        "fr": { "label": "Brouillon" },
+        "es": { "label": "Borrador" },
+        "it": { "label": "Bozza" },
+        "hu": { "label": "Piszkozat" },
+        "nl": { "label": "Concept" },
+        "pl": { "label": "Szkic" }
+      }
     },
     {
       "name": "decision",
       "type": "enum",
-      "options": {
-        "values": [
-          "approved",
-          "rejected"
-        ]
-      },
-      "required": true
+      "label": "Decision",
+      "options": { "values": ["approved", "rejected"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "approved": "Approved", "rejected": "Rejected" } },
+        "ro": { "label": "Decizie", "values": { "approved": "Aprobat", "rejected": "Respins" } },
+        "de": { "label": "Entscheidung", "values": { "approved": "Genehmigt", "rejected": "Abgelehnt" } },
+        "fr": { "label": "Décision", "values": { "approved": "Approuvé", "rejected": "Refusé" } },
+        "es": { "label": "Decisión", "values": { "approved": "Aprobado", "rejected": "Rechazado" } },
+        "it": { "label": "Decisione", "values": { "approved": "Approvato", "rejected": "Respinto" } },
+        "hu": { "label": "Döntés", "values": { "approved": "Jóváhagyva", "rejected": "Elutasítva" } },
+        "nl": { "label": "Besluit", "values": { "approved": "Goedgekeurd", "rejected": "Afgewezen" } },
+        "pl": { "label": "Decyzja", "values": { "approved": "Zatwierdzony", "rejected": "Odrzucony" } }
+      }
     },
     {
       "name": "note",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "draft_author",
-      "type": "text"
+      "type": "text",
+      "label": "Draft author",
+      "translations": {
+        "ro": { "label": "Autorul ciornei" },
+        "de": { "label": "Autor des Entwurfs" },
+        "fr": { "label": "Auteur du brouillon" },
+        "es": { "label": "Autor del borrador" },
+        "it": { "label": "Autore della bozza" },
+        "hu": { "label": "Piszkozat szerzője" },
+        "nl": { "label": "Auteur van concept" },
+        "pl": { "label": "Autor szkicu" }
+      }
     }
   ],
   "relations": [

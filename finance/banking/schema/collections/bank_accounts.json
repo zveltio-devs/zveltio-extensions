@@ -1,66 +1,181 @@
 {
   "name": "bank_accounts",
+  "displayName": "Bank accounts",
+  "translations": {
+    "ro": { "displayName": "Conturi bancare" },
+    "de": { "displayName": "Bankkonten" },
+    "fr": { "displayName": "Comptes bancaires" },
+    "es": { "displayName": "Cuentas bancarias" },
+    "it": { "displayName": "Conti bancari" },
+    "hu": { "displayName": "Bankszámlák" },
+    "nl": { "displayName": "Bankrekeningen" },
+    "pl": { "displayName": "Rachunki bankowe" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "bank_name",
       "type": "text",
-      "required": true
+      "label": "Bank",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Bancă" },
+        "de": { "label": "Bank" },
+        "fr": { "label": "Banque" },
+        "es": { "label": "Banco" },
+        "it": { "label": "Banca" },
+        "hu": { "label": "Bank" },
+        "nl": { "label": "Bank" },
+        "pl": { "label": "Bank" }
+      }
     },
     {
       "name": "iban",
-      "type": "text"
+      "type": "text",
+      "label": "IBAN",
+      "translations": {
+        "ro": { "label": "IBAN" },
+        "de": { "label": "IBAN" },
+        "fr": { "label": "IBAN" },
+        "es": { "label": "IBAN" },
+        "it": { "label": "IBAN" },
+        "hu": { "label": "IBAN" },
+        "nl": { "label": "IBAN" },
+        "pl": { "label": "IBAN" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "account_type",
       "type": "enum",
-      "options": {
-        "values": [
-          "checking",
-          "savings",
-          "credit",
-          "cash"
-        ]
-      },
+      "label": "Account type",
+      "options": { "values": ["checking", "savings", "credit", "cash"] },
       "required": true,
-      "defaultValue": "checking"
+      "defaultValue": "checking",
+      "translations": {
+        "en": { "values": { "checking": "Current account", "savings": "Savings account", "credit": "Credit account", "cash": "Cash" } },
+        "ro": { "label": "Tip de cont", "values": { "checking": "Cont curent", "savings": "Cont de economii", "credit": "Cont de credit", "cash": "Casă" } },
+        "de": { "label": "Kontotyp", "values": { "checking": "Girokonto", "savings": "Sparkonto", "credit": "Kreditkonto", "cash": "Kasse" } },
+        "fr": { "label": "Type de compte", "values": { "checking": "Compte courant", "savings": "Compte d'épargne", "credit": "Compte de crédit", "cash": "Caisse" } },
+        "es": { "label": "Tipo de cuenta", "values": { "checking": "Cuenta corriente", "savings": "Cuenta de ahorro", "credit": "Cuenta de crédito", "cash": "Caja" } },
+        "it": { "label": "Tipo di conto", "values": { "checking": "Conto corrente", "savings": "Conto di risparmio", "credit": "Conto di credito", "cash": "Cassa" } },
+        "hu": { "label": "Számla típusa", "values": { "checking": "Folyószámla", "savings": "Megtakarítási számla", "credit": "Hitelszámla", "cash": "Pénztár" } },
+        "nl": { "label": "Rekeningtype", "values": { "checking": "Betaalrekening", "savings": "Spaarrekening", "credit": "Kredietrekening", "cash": "Kas" } },
+        "pl": { "label": "Typ rachunku", "values": { "checking": "Rachunek bieżący", "savings": "Rachunek oszczędnościowy", "credit": "Rachunek kredytowy", "cash": "Kasa" } }
+      }
     },
     {
       "name": "opening_balance",
       "type": "decimal",
+      "label": "Opening balance",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sold inițial" },
+        "de": { "label": "Anfangssaldo" },
+        "fr": { "label": "Solde d'ouverture" },
+        "es": { "label": "Saldo inicial" },
+        "it": { "label": "Saldo iniziale" },
+        "hu": { "label": "Nyitó egyenleg" },
+        "nl": { "label": "Beginsaldo" },
+        "pl": { "label": "Saldo początkowe" }
+      }
     },
     {
       "name": "balance",
       "type": "decimal",
+      "label": "Balance",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sold" },
+        "de": { "label": "Saldo" },
+        "fr": { "label": "Solde" },
+        "es": { "label": "Saldo" },
+        "it": { "label": "Saldo" },
+        "hu": { "label": "Egyenleg" },
+        "nl": { "label": "Saldo" },
+        "pl": { "label": "Saldo" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "color",
       "type": "text",
-      "defaultValue": "#069494"
+      "label": "Colour",
+      "defaultValue": "#069494",
+      "translations": {
+        "ro": { "label": "Culoare" },
+        "de": { "label": "Farbe" },
+        "fr": { "label": "Couleur" },
+        "es": { "label": "Color" },
+        "it": { "label": "Colore" },
+        "hu": { "label": "Szín" },
+        "nl": { "label": "Kleur" },
+        "pl": { "label": "Kolor" }
+      }
     }
   ]
 }

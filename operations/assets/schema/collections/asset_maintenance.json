@@ -1,63 +1,150 @@
 {
   "name": "asset_maintenance",
+  "displayName": "Asset maintenance",
+  "translations": {
+    "ro": { "displayName": "Mentenanță mijloace fixe" },
+    "de": { "displayName": "Anlagenwartung" },
+    "fr": { "displayName": "Entretien des immobilisations" },
+    "es": { "displayName": "Mantenimiento de activos" },
+    "it": { "displayName": "Manutenzione dei beni" },
+    "hu": { "displayName": "Eszközkarbantartás" },
+    "nl": { "displayName": "Onderhoud van activa" },
+    "pl": { "displayName": "Przeglądy środków trwałych" }
+  },
   "fields": [
     {
       "name": "asset_id",
       "type": "m2o",
+      "label": "Asset",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "assets"
+      "options": { "related_collection": "assets" },
+      "translations": {
+        "ro": { "label": "Mijloc fix" },
+        "de": { "label": "Anlage" },
+        "fr": { "label": "Immobilisation" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Bene" },
+        "hu": { "label": "Eszköz" },
+        "nl": { "label": "Activum" },
+        "pl": { "label": "Środek trwały" }
       }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "defaultValue": "scheduled",
-      "options": {
-        "values": [
-          "scheduled",
-          "repair",
-          "inspection"
-        ]
+      "options": { "values": ["scheduled", "repair", "inspection"] },
+      "translations": {
+        "en": { "values": { "scheduled": "Scheduled", "repair": "Repair", "inspection": "Inspection" } },
+        "ro": { "label": "Tip", "values": { "scheduled": "Programată", "repair": "Reparație", "inspection": "Inspecție" } },
+        "de": { "label": "Typ", "values": { "scheduled": "Geplant", "repair": "Reparatur", "inspection": "Inspektion" } },
+        "fr": { "label": "Type", "values": { "scheduled": "Planifié", "repair": "Réparation", "inspection": "Inspection" } },
+        "es": { "label": "Tipo", "values": { "scheduled": "Programado", "repair": "Reparación", "inspection": "Inspección" } },
+        "it": { "label": "Tipo", "values": { "scheduled": "Programmata", "repair": "Riparazione", "inspection": "Ispezione" } },
+        "hu": { "label": "Típus", "values": { "scheduled": "Ütemezett", "repair": "Javítás", "inspection": "Felülvizsgálat" } },
+        "nl": { "label": "Type", "values": { "scheduled": "Gepland", "repair": "Reparatie", "inspection": "Inspectie" } },
+        "pl": { "label": "Typ", "values": { "scheduled": "Zaplanowany", "repair": "Naprawa", "inspection": "Przegląd" } }
       }
     },
     {
       "name": "scheduled_date",
       "type": "date",
+      "label": "Planned for",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Programată la" },
+        "de": { "label": "Geplant für" },
+        "fr": { "label": "Prévu le" },
+        "es": { "label": "Previsto el" },
+        "it": { "label": "Prevista il" },
+        "hu": { "label": "Ütemezve" },
+        "nl": { "label": "Gepland op" },
+        "pl": { "label": "Zaplanowano na" }
+      }
     },
     {
       "name": "completed_date",
-      "type": "date"
+      "type": "date",
+      "label": "Completed on",
+      "translations": {
+        "ro": { "label": "Finalizat la" },
+        "de": { "label": "Abgeschlossen am" },
+        "fr": { "label": "Terminé le" },
+        "es": { "label": "Completado el" },
+        "it": { "label": "Completato il" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid op" },
+        "pl": { "label": "Zakończono" }
+      }
     },
     {
       "name": "cost",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Cost",
+      "translations": {
+        "ro": { "label": "Cost" },
+        "de": { "label": "Kosten" },
+        "fr": { "label": "Coût" },
+        "es": { "label": "Coste" },
+        "it": { "label": "Costo" },
+        "hu": { "label": "Költség" },
+        "nl": { "label": "Kosten" },
+        "pl": { "label": "Koszt" }
+      }
     },
     {
       "name": "description",
       "type": "textarea",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "performed_by",
-      "type": "text"
+      "type": "text",
+      "label": "Done by",
+      "translations": {
+        "ro": { "label": "Efectuată de" },
+        "de": { "label": "Durchgeführt von" },
+        "fr": { "label": "Effectué par" },
+        "es": { "label": "Realizado por" },
+        "it": { "label": "Eseguito da" },
+        "hu": { "label": "Végezte" },
+        "nl": { "label": "Uitgevoerd door" },
+        "pl": { "label": "Wykonał" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "scheduled",
-      "options": {
-        "values": [
-          "scheduled",
-          "completed",
-          "overdue"
-        ]
+      "options": { "values": ["scheduled", "completed", "overdue"] },
+      "translations": {
+        "en": { "values": { "scheduled": "Scheduled", "completed": "Completed", "overdue": "Overdue" } },
+        "ro": { "label": "Status", "values": { "scheduled": "Programată", "completed": "Finalizat", "overdue": "Depășită" } },
+        "de": { "label": "Status", "values": { "scheduled": "Geplant", "completed": "Abgeschlossen", "overdue": "Überfällig" } },
+        "fr": { "label": "Statut", "values": { "scheduled": "Planifié", "completed": "Terminé", "overdue": "En retard" } },
+        "es": { "label": "Estado", "values": { "scheduled": "Programado", "completed": "Completado", "overdue": "Atrasado" } },
+        "it": { "label": "Stato", "values": { "scheduled": "Programmata", "completed": "Completato", "overdue": "In ritardo" } },
+        "hu": { "label": "Állapot", "values": { "scheduled": "Ütemezett", "completed": "Befejezett", "overdue": "Lejárt" } },
+        "nl": { "label": "Status", "values": { "scheduled": "Gepland", "completed": "Voltooid", "overdue": "Te laat" } },
+        "pl": { "label": "Status", "values": { "scheduled": "Zaplanowany", "completed": "Zakończony", "overdue": "Zaległy" } }
       }
     }
   ],
@@ -77,9 +164,7 @@
     {
       "field": "cost",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "Maintenance does not cost a negative amount."
     }
   ]

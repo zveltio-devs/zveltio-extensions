@@ -1,52 +1,117 @@
 {
   "name": "trace_recipes",
+  "displayName": "Recipes",
+  "translations": {
+    "ro": { "displayName": "Rețete" },
+    "de": { "displayName": "Rezepturen" },
+    "fr": { "displayName": "Recettes" },
+    "es": { "displayName": "Recetas" },
+    "it": { "displayName": "Ricette" },
+    "hu": { "displayName": "Receptúrák" },
+    "nl": { "displayName": "Recepten" },
+    "pl": { "displayName": "Receptury" }
+  },
   "fields": [
     {
       "name": "output_item_id",
       "type": "m2o",
+      "label": "Product made",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_items"
+      "options": { "related_collection": "trace_items" },
+      "translations": {
+        "ro": { "label": "Produs rezultat" },
+        "de": { "label": "Hergestelltes Produkt" },
+        "fr": { "label": "Produit obtenu" },
+        "es": { "label": "Producto obtenido" },
+        "it": { "label": "Prodotto ottenuto" },
+        "hu": { "label": "Készült termék" },
+        "nl": { "label": "Gemaakt product" },
+        "pl": { "label": "Produkt wytworzony" }
       }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "version",
       "type": "integer",
+      "label": "Version",
       "required": true,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Versiune" },
+        "de": { "label": "Version" },
+        "fr": { "label": "Version" },
+        "es": { "label": "Versión" },
+        "it": { "label": "Versione" },
+        "hu": { "label": "Verzió" },
+        "nl": { "label": "Versie" },
+        "pl": { "label": "Wersja" }
+      }
     },
     {
       "name": "output_quantity",
       "type": "decimal",
-      "required": true
+      "label": "Quantity made",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate rezultată" },
+        "de": { "label": "Hergestellte Menge" },
+        "fr": { "label": "Quantité obtenue" },
+        "es": { "label": "Cantidad obtenida" },
+        "it": { "label": "Quantità ottenuta" },
+        "hu": { "label": "Készült mennyiség" },
+        "nl": { "label": "Gemaakte hoeveelheid" },
+        "pl": { "label": "Ilość wytworzona" }
+      }
     },
     {
       "name": "output_unit",
       "type": "enum",
+      "label": "Unit of the product",
       "required": true,
-      "options": {
-        "values": [
-          "kg",
-          "g",
-          "l",
-          "ml",
-          "buc",
-          "cutie",
-          "sac",
-          "palet"
-        ]
+      "options": { "values": ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"] },
+      "translations": {
+        "en": { "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Piece", "cutie": "Box", "sac": "Bag", "palet": "Pallet" } },
+        "ro": { "label": "Unitatea produsului", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Bucată", "cutie": "Cutie", "sac": "Sac", "palet": "Palet" } },
+        "de": { "label": "Einheit des Produkts", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stück", "cutie": "Karton", "sac": "Sack", "palet": "Palette" } },
+        "fr": { "label": "Unité du produit", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pièce", "cutie": "Boîte", "sac": "Sac", "palet": "Palette" } },
+        "es": { "label": "Unidad del producto", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Unidad", "cutie": "Caja", "sac": "Saco", "palet": "Palé" } },
+        "it": { "label": "Unità del prodotto", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pezzo", "cutie": "Scatola", "sac": "Sacco", "palet": "Pallet" } },
+        "hu": { "label": "Termék egysége", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Darab", "cutie": "Doboz", "sac": "Zsák", "palet": "Raklap" } },
+        "nl": { "label": "Eenheid van product", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stuk", "cutie": "Doos", "sac": "Zak", "palet": "Pallet" } },
+        "pl": { "label": "Jednostka produktu", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Sztuka", "cutie": "Pudełko", "sac": "Worek", "palet": "Paleta" } }
       }
     },
     {
       "name": "is_active",
       "type": "boolean",
-      "defaultValue": true
+      "label": "Active",
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "relations": [
@@ -65,9 +130,7 @@
     {
       "field": "output_quantity",
       "rule": "min",
-      "config": {
-        "value": 1e-06
-      },
+      "config": { "value": 1e-06 },
       "message": "A recipe yields a positive quantity."
     }
   ]

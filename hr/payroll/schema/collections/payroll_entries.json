@@ -1,223 +1,594 @@
 {
   "name": "payroll_entries",
+  "displayName": "Payslips",
+  "translations": {
+    "ro": { "displayName": "Fluturași de salariu" },
+    "de": { "displayName": "Gehaltsabrechnungen" },
+    "fr": { "displayName": "Bulletins de paie" },
+    "es": { "displayName": "Nóminas" },
+    "it": { "displayName": "Buste paga" },
+    "hu": { "displayName": "Bérjegyzékek" },
+    "nl": { "displayName": "Loonstroken" },
+    "pl": { "displayName": "Paski wynagrodzeń" }
+  },
   "fields": [
     {
       "name": "period_id",
       "type": "m2o",
+      "label": "Period",
       "required": true,
-      "options": {
-        "related_collection": "payroll_periods"
+      "options": { "related_collection": "payroll_periods" },
+      "translations": {
+        "ro": { "label": "Perioadă" },
+        "de": { "label": "Zeitraum" },
+        "fr": { "label": "Période" },
+        "es": { "label": "Periodo" },
+        "it": { "label": "Periodo" },
+        "hu": { "label": "Időszak" },
+        "nl": { "label": "Periode" },
+        "pl": { "label": "Okres" }
       }
     },
     {
       "name": "employee_id",
       "type": "uuid",
+      "label": "Employee",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "employee_name",
       "type": "text",
-      "required": true
+      "label": "Employee",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "cas_employee_rate",
       "type": "decimal",
+      "label": "Pension rate (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cotă CAS (%)" },
+        "de": { "label": "Rentensatz (%)" },
+        "fr": { "label": "Taux retraite (%)" },
+        "es": { "label": "Tipo de pensión (%)" },
+        "it": { "label": "Aliquota pensione (%)" },
+        "hu": { "label": "Nyugdíjjárulék (%)" },
+        "nl": { "label": "Pensioentarief (%)" },
+        "pl": { "label": "Stawka emerytalna (%)" }
+      }
     },
     {
       "name": "cass_employee_rate",
       "type": "decimal",
+      "label": "Health rate (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cotă CASS (%)" },
+        "de": { "label": "Krankenversicherungssatz (%)" },
+        "fr": { "label": "Taux santé (%)" },
+        "es": { "label": "Tipo de salud (%)" },
+        "it": { "label": "Aliquota sanitaria (%)" },
+        "hu": { "label": "Egészségbiztosítási járulék (%)" },
+        "nl": { "label": "Zorgtarief (%)" },
+        "pl": { "label": "Stawka zdrowotna (%)" }
+      }
     },
     {
       "name": "income_tax_rate",
       "type": "decimal",
+      "label": "Income tax rate (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cotă impozit (%)" },
+        "de": { "label": "Lohnsteuersatz (%)" },
+        "fr": { "label": "Taux d'impôt (%)" },
+        "es": { "label": "Tipo de IRPF (%)" },
+        "it": { "label": "Aliquota imposta (%)" },
+        "hu": { "label": "Jövedelemadó-kulcs (%)" },
+        "nl": { "label": "Tarief loonbelasting (%)" },
+        "pl": { "label": "Stawka podatku (%)" }
+      }
     },
     {
       "name": "cas_employer_rate",
       "type": "decimal",
+      "label": "Employer pension rate (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cotă CAS angajator (%)" },
+        "de": { "label": "Rentensatz Arbeitgeber (%)" },
+        "fr": { "label": "Taux retraite employeur (%)" },
+        "es": { "label": "Tipo de pensión empresa (%)" },
+        "it": { "label": "Aliquota pensione datore (%)" },
+        "hu": { "label": "Munkáltatói nyugdíjjárulék (%)" },
+        "nl": { "label": "Pensioentarief werkgever (%)" },
+        "pl": { "label": "Stawka emerytalna pracodawcy (%)" }
+      }
     },
     {
       "name": "cam_rate",
       "type": "decimal",
+      "label": "CAM rate (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cotă CAM (%)" },
+        "de": { "label": "CAM-Satz (%)" },
+        "fr": { "label": "Taux CAM (%)" },
+        "es": { "label": "Tipo CAM (%)" },
+        "it": { "label": "Aliquota CAM (%)" },
+        "hu": { "label": "CAM-kulcs (%)" },
+        "nl": { "label": "CAM-tarief (%)" },
+        "pl": { "label": "Stawka CAM (%)" }
+      }
     },
     {
       "name": "meal_vouchers_cass",
       "type": "boolean",
+      "label": "Meal vouchers count for CASS",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Tichetele de masă intră la CASS" },
+        "de": { "label": "Essensgutscheine zählen für CASS" },
+        "fr": { "label": "Titres-restaurant soumis à la CASS" },
+        "es": { "label": "Los vales de comida cuentan para CASS" },
+        "it": { "label": "I buoni pasto contano per la CASS" },
+        "hu": { "label": "Az étkezési jegy CASS-köteles" },
+        "nl": { "label": "Maaltijdcheques tellen mee voor CASS" },
+        "pl": { "label": "Bony żywieniowe wliczane do CASS" }
+      }
     },
     {
       "name": "meal_vouchers_income_tax",
       "type": "boolean",
+      "label": "Meal vouchers are taxed",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Tichetele de masă se impozitează" },
+        "de": { "label": "Essensgutscheine werden besteuert" },
+        "fr": { "label": "Titres-restaurant imposés" },
+        "es": { "label": "Los vales de comida tributan" },
+        "it": { "label": "I buoni pasto sono tassati" },
+        "hu": { "label": "Az étkezési jegy adóköteles" },
+        "nl": { "label": "Maaltijdcheques worden belast" },
+        "pl": { "label": "Bony żywieniowe opodatkowane" }
+      }
     },
     {
       "name": "gross_salary",
       "type": "decimal",
+      "label": "Gross",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Brut" },
+        "de": { "label": "Brutto" },
+        "fr": { "label": "Brut" },
+        "es": { "label": "Bruto" },
+        "it": { "label": "Lordo" },
+        "hu": { "label": "Bruttó" },
+        "nl": { "label": "Bruto" },
+        "pl": { "label": "Brutto" }
+      }
     },
     {
       "name": "cas_employee",
       "type": "decimal",
+      "label": "CAS",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "CAS" },
+        "de": { "label": "CAS" },
+        "fr": { "label": "CAS" },
+        "es": { "label": "CAS" },
+        "it": { "label": "CAS" },
+        "hu": { "label": "CAS" },
+        "nl": { "label": "CAS" },
+        "pl": { "label": "CAS" }
+      }
     },
     {
       "name": "cass_employee",
       "type": "decimal",
+      "label": "CASS",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "CASS" },
+        "de": { "label": "CASS" },
+        "fr": { "label": "CASS" },
+        "es": { "label": "CASS" },
+        "it": { "label": "CASS" },
+        "hu": { "label": "CASS" },
+        "nl": { "label": "CASS" },
+        "pl": { "label": "CASS" }
+      }
     },
     {
       "name": "dependents",
       "type": "integer",
+      "label": "Persons in care",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Persoane în întreținere" },
+        "de": { "label": "Unterhaltsberechtigte Personen" },
+        "fr": { "label": "Personnes à charge" },
+        "es": { "label": "Personas a cargo" },
+        "it": { "label": "Persone a carico" },
+        "hu": { "label": "Eltartottak" },
+        "nl": { "label": "Personen ten laste" },
+        "pl": { "label": "Osoby na utrzymaniu" }
+      }
     },
     {
       "name": "basic_deduction",
       "type": "decimal",
+      "label": "Basic deduction",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Deducere de bază" },
+        "de": { "label": "Grundabzug" },
+        "fr": { "label": "Déduction de base" },
+        "es": { "label": "Deducción básica" },
+        "it": { "label": "Detrazione di base" },
+        "hu": { "label": "Alapkedvezmény" },
+        "nl": { "label": "Basisaftrek" },
+        "pl": { "label": "Ulga podstawowa" }
+      }
     },
     {
       "name": "extra_deduction",
       "type": "decimal",
+      "label": "Extra deduction",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Deducere suplimentară" },
+        "de": { "label": "Zusätzlicher Abzug" },
+        "fr": { "label": "Déduction supplémentaire" },
+        "es": { "label": "Deducción adicional" },
+        "it": { "label": "Detrazione aggiuntiva" },
+        "hu": { "label": "További kedvezmény" },
+        "nl": { "label": "Extra aftrek" },
+        "pl": { "label": "Ulga dodatkowa" }
+      }
     },
     {
       "name": "personal_deduction",
       "type": "decimal",
+      "label": "Personal deduction",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Deducere personală" },
+        "de": { "label": "Persönlicher Abzug" },
+        "fr": { "label": "Déduction personnelle" },
+        "es": { "label": "Deducción personal" },
+        "it": { "label": "Detrazione personale" },
+        "hu": { "label": "Személyi kedvezmény" },
+        "nl": { "label": "Persoonlijke aftrek" },
+        "pl": { "label": "Ulga osobista" }
+      }
     },
     {
       "name": "taxable_income",
       "type": "decimal",
+      "label": "Taxable income",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Venit impozabil" },
+        "de": { "label": "Zu versteuerndes Einkommen" },
+        "fr": { "label": "Revenu imposable" },
+        "es": { "label": "Base imponible" },
+        "it": { "label": "Reddito imponibile" },
+        "hu": { "label": "Adóköteles jövedelem" },
+        "nl": { "label": "Belastbaar inkomen" },
+        "pl": { "label": "Dochód do opodatkowania" }
+      }
     },
     {
       "name": "income_tax",
       "type": "decimal",
+      "label": "Income tax",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Impozit pe venit" },
+        "de": { "label": "Einkommensteuer" },
+        "fr": { "label": "Impôt sur le revenu" },
+        "es": { "label": "Impuesto sobre la renta" },
+        "it": { "label": "Imposta sul reddito" },
+        "hu": { "label": "Jövedelemadó" },
+        "nl": { "label": "Inkomstenbelasting" },
+        "pl": { "label": "Podatek dochodowy" }
+      }
     },
     {
       "name": "net_salary",
       "type": "decimal",
+      "label": "Net",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Net" },
+        "de": { "label": "Netto" },
+        "fr": { "label": "Net" },
+        "es": { "label": "Neto" },
+        "it": { "label": "Netto" },
+        "hu": { "label": "Nettó" },
+        "nl": { "label": "Netto" },
+        "pl": { "label": "Netto" }
+      }
     },
     {
       "name": "cas_employer",
       "type": "decimal",
+      "label": "CAS, employer (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "CAS angajator (%)" },
+        "de": { "label": "CAS, Arbeitgeber (%)" },
+        "fr": { "label": "CAS, employeur (%)" },
+        "es": { "label": "CAS, empleador (%)" },
+        "it": { "label": "CAS, datore di lavoro (%)" },
+        "hu": { "label": "CAS, munkáltató (%)" },
+        "nl": { "label": "CAS, werkgever (%)" },
+        "pl": { "label": "CAS, pracodawca (%)" }
+      }
     },
     {
       "name": "cam",
       "type": "decimal",
+      "label": "Work insurance contribution",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Contribuție asiguratorie pentru muncă" },
+        "de": { "label": "Arbeitsversicherungsbeitrag" },
+        "fr": { "label": "Contribution d'assurance pour le travail" },
+        "es": { "label": "Contribución de seguro laboral" },
+        "it": { "label": "Contributo assicurativo sul lavoro" },
+        "hu": { "label": "Munkabiztosítási járulék" },
+        "nl": { "label": "Arbeidsverzekeringsbijdrage" },
+        "pl": { "label": "Składka ubezpieczenia pracy" }
+      }
     },
     {
       "name": "total_employer_cost",
       "type": "decimal",
+      "label": "Employer's total cost",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cost total angajator" },
+        "de": { "label": "Gesamtkosten Arbeitgeber" },
+        "fr": { "label": "Coût total employeur" },
+        "es": { "label": "Coste total de la empresa" },
+        "it": { "label": "Costo totale datore" },
+        "hu": { "label": "Munkáltató teljes költsége" },
+        "nl": { "label": "Totale werkgeverskosten" },
+        "pl": { "label": "Łączny koszt pracodawcy" }
+      }
     },
     {
       "name": "sick_leave_amount",
       "type": "decimal",
+      "label": "Sick leave pay",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Indemnizație medicală" },
+        "de": { "label": "Krankengeld" },
+        "fr": { "label": "Indemnité maladie" },
+        "es": { "label": "Prestación por baja" },
+        "it": { "label": "Indennità di malattia" },
+        "hu": { "label": "Táppénz" },
+        "nl": { "label": "Ziekengeld" },
+        "pl": { "label": "Zasiłek chorobowy" }
+      }
     },
     {
       "name": "meal_vouchers_amount",
       "type": "decimal",
+      "label": "Meal vouchers",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Tichete de masă" },
+        "de": { "label": "Essensgutscheine" },
+        "fr": { "label": "Titres-restaurant" },
+        "es": { "label": "Vales de comida" },
+        "it": { "label": "Buoni pasto" },
+        "hu": { "label": "Étkezési utalvány" },
+        "nl": { "label": "Maaltijdbonnen" },
+        "pl": { "label": "Bony żywieniowe" }
+      }
     },
     {
       "name": "overtime_amount",
       "type": "decimal",
+      "label": "Overtime",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ore suplimentare" },
+        "de": { "label": "Überstunden" },
+        "fr": { "label": "Heures supplémentaires" },
+        "es": { "label": "Horas extra" },
+        "it": { "label": "Straordinari" },
+        "hu": { "label": "Túlóra" },
+        "nl": { "label": "Overwerk" },
+        "pl": { "label": "Nadgodziny" }
+      }
     },
     {
       "name": "night_shift_bonus",
       "type": "decimal",
+      "label": "Night shift bonus",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Spor de noapte" },
+        "de": { "label": "Nachtzuschlag" },
+        "fr": { "label": "Prime de nuit" },
+        "es": { "label": "Plus de nocturnidad" },
+        "it": { "label": "Indennità notturna" },
+        "hu": { "label": "Éjszakai pótlék" },
+        "nl": { "label": "Nachttoeslag" },
+        "pl": { "label": "Dodatek nocny" }
+      }
     },
     {
       "name": "taxable_bonuses",
       "type": "decimal",
+      "label": "Taxable bonuses",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Prime impozabile" },
+        "de": { "label": "Steuerpflichtige Prämien" },
+        "fr": { "label": "Primes imposables" },
+        "es": { "label": "Bonos sujetos a impuestos" },
+        "it": { "label": "Premi tassabili" },
+        "hu": { "label": "Adóköteles bónuszok" },
+        "nl": { "label": "Belaste bonussen" },
+        "pl": { "label": "Premie opodatkowane" }
+      }
     },
     {
       "name": "untaxed_bonuses",
       "type": "decimal",
+      "label": "Untaxed bonuses",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Prime neimpozabile" },
+        "de": { "label": "Steuerfreie Prämien" },
+        "fr": { "label": "Primes non imposables" },
+        "es": { "label": "Bonos exentos" },
+        "it": { "label": "Premi non tassati" },
+        "hu": { "label": "Adómentes bónuszok" },
+        "nl": { "label": "Onbelaste bonussen" },
+        "pl": { "label": "Premie nieopodatkowane" }
+      }
     },
     {
       "name": "deductions",
       "type": "decimal",
+      "label": "Deductions",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Rețineri" },
+        "de": { "label": "Abzüge" },
+        "fr": { "label": "Retenues" },
+        "es": { "label": "Descuentos" },
+        "it": { "label": "Trattenute" },
+        "hu": { "label": "Levonások" },
+        "nl": { "label": "Inhoudingen" },
+        "pl": { "label": "Potrącenia" }
+      }
     },
     {
       "name": "sick_leave_days",
       "type": "integer",
+      "label": "Sick days",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Zile de concediu medical" },
+        "de": { "label": "Krankheitstage" },
+        "fr": { "label": "Jours de maladie" },
+        "es": { "label": "Días de baja" },
+        "it": { "label": "Giorni di malattia" },
+        "hu": { "label": "Betegnapok" },
+        "nl": { "label": "Ziektedagen" },
+        "pl": { "label": "Dni choroby" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "approved"
-        ]
+      "options": { "values": ["draft", "approved"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "approved": "Approved" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "approved": "Aprobat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "approved": "Genehmigt" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "approved": "Approuvé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "approved": "Aprobado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "approved": "Approvato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "approved": "Jóváhagyva" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "approved": "Goedgekeurd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "approved": "Zatwierdzony" } }
       }
     },
     {
       "name": "paid_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Paid on",
+      "translations": {
+        "ro": { "label": "Plătită la" },
+        "de": { "label": "Bezahlt am" },
+        "fr": { "label": "Payé le" },
+        "es": { "label": "Pagado el" },
+        "it": { "label": "Pagato il" },
+        "hu": { "label": "Kifizetve ekkor" },
+        "nl": { "label": "Betaald op" },
+        "pl": { "label": "Zapłacono" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "period_id",
-        "employee_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["period_id", "employee_id"], "unique": true }],
   "relations": [
     {
       "name": "payroll_entries_period_id",
