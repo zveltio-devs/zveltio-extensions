@@ -1,19 +1,100 @@
 {
   "name": "inv_locations",
   "displayName": "Locations",
+  "translations": {
+    "ro": {
+      "displayName": "Locații"
+    },
+    "de": {
+      "displayName": "Standorte"
+    },
+    "fr": {
+      "displayName": "Emplacements"
+    },
+    "es": {
+      "displayName": "Ubicaciones"
+    },
+    "it": {
+      "displayName": "Ubicazioni"
+    },
+    "hu": {
+      "displayName": "Helyszínek"
+    },
+    "nl": {
+      "displayName": "Locaties"
+    },
+    "pl": {
+      "displayName": "Lokalizacje"
+    }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
     },
     {
       "name": "address",
-      "type": "text"
+      "type": "text",
+      "label": "Address",
+      "translations": {
+        "ro": {
+          "label": "Adresă"
+        },
+        "de": {
+          "label": "Adresse"
+        },
+        "fr": {
+          "label": "Adresse"
+        },
+        "es": {
+          "label": "Dirección"
+        },
+        "it": {
+          "label": "Indirizzo"
+        },
+        "hu": {
+          "label": "Cím"
+        },
+        "nl": {
+          "label": "Adres"
+        },
+        "pl": {
+          "label": "Adres"
+        }
+      }
     },
     {
       "name": "kind",
       "type": "enum",
+      "label": "Type",
       "options": {
         "values": [
           "warehouse",
@@ -21,6 +102,88 @@
           "office",
           "transit"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "warehouse": "Warehouse",
+            "shop": "Shop",
+            "office": "Office",
+            "transit": "In transit"
+          }
+        },
+        "ro": {
+          "label": "Tip",
+          "values": {
+            "warehouse": "Depozit",
+            "shop": "Magazin",
+            "office": "Birou",
+            "transit": "În tranzit"
+          }
+        },
+        "de": {
+          "label": "Art",
+          "values": {
+            "warehouse": "Lager",
+            "shop": "Geschäft",
+            "office": "Büro",
+            "transit": "Unterwegs"
+          }
+        },
+        "fr": {
+          "label": "Type",
+          "values": {
+            "warehouse": "Entrepôt",
+            "shop": "Magasin",
+            "office": "Bureau",
+            "transit": "En transit"
+          }
+        },
+        "es": {
+          "label": "Tipo",
+          "values": {
+            "warehouse": "Almacén",
+            "shop": "Tienda",
+            "office": "Oficina",
+            "transit": "En tránsito"
+          }
+        },
+        "it": {
+          "label": "Tipo",
+          "values": {
+            "warehouse": "Magazzino",
+            "shop": "Negozio",
+            "office": "Ufficio",
+            "transit": "In transito"
+          }
+        },
+        "hu": {
+          "label": "Típus",
+          "values": {
+            "warehouse": "Raktár",
+            "shop": "Üzlet",
+            "office": "Iroda",
+            "transit": "Úton"
+          }
+        },
+        "nl": {
+          "label": "Soort",
+          "values": {
+            "warehouse": "Magazijn",
+            "shop": "Winkel",
+            "office": "Kantoor",
+            "transit": "Onderweg"
+          }
+        },
+        "pl": {
+          "label": "Rodzaj",
+          "values": {
+            "warehouse": "Magazyn",
+            "shop": "Sklep",
+            "office": "Biuro",
+            "transit": "W drodze"
+          }
+        }
       }
     }
   ]
