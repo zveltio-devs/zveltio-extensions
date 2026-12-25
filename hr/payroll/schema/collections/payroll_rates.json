@@ -44,9 +44,76 @@
       "defaultValue": 75
     },
     {
-      "name": "personal_deduction_base",
+      "name": "minimum_wage",
       "type": "decimal",
-      "required": true
+      "required": true,
+      "defaultValue": 4325
+    },
+    {
+      "name": "deduction_income_limit",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 2000
+    },
+    {
+      "name": "deduction_step",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 50
+    },
+    {
+      "name": "deduction_step_percent",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 0.5
+    },
+    {
+      "name": "deduction_percent_0",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 20
+    },
+    {
+      "name": "deduction_percent_1",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 25
+    },
+    {
+      "name": "deduction_percent_2",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 30
+    },
+    {
+      "name": "deduction_percent_3",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 35
+    },
+    {
+      "name": "deduction_percent_4",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 45
+    },
+    {
+      "name": "deduction_young_percent",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 15
+    },
+    {
+      "name": "deduction_young_age",
+      "type": "integer",
+      "required": true,
+      "defaultValue": 26
+    },
+    {
+      "name": "deduction_child_amount",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 100
     },
     {
       "name": "meal_vouchers_cass",
@@ -117,12 +184,107 @@
       "message": "A rate is a percentage from 0 to 100."
     },
     {
-      "field": "personal_deduction_base",
+      "field": "deduction_step_percent",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "deduction_percent_0",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "deduction_percent_1",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "deduction_percent_2",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "deduction_percent_3",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "deduction_percent_4",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "deduction_young_percent",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "deduction_income_limit",
       "rule": "min",
       "config": {
         "value": 0
       },
       "message": "This figure is not negative."
+    },
+    {
+      "field": "deduction_young_age",
+      "rule": "min",
+      "config": {
+        "value": 0
+      },
+      "message": "This figure is not negative."
+    },
+    {
+      "field": "deduction_child_amount",
+      "rule": "min",
+      "config": {
+        "value": 0
+      },
+      "message": "This figure is not negative."
+    },
+    {
+      "field": "minimum_wage",
+      "rule": "min",
+      "config": {
+        "value": 0.01
+      },
+      "message": "This figure is above zero."
+    },
+    {
+      "field": "deduction_step",
+      "rule": "min",
+      "config": {
+        "value": 0.01
+      },
+      "message": "This figure is above zero."
     }
   ]
 }

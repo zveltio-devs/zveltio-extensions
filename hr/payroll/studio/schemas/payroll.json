@@ -161,6 +161,10 @@
           "label": "hr.payroll.rates.validFrom"
         },
         {
+          "field": "minimum_wage",
+          "label": "hr.payroll.rates.minimumWage"
+        },
+        {
           "field": "cas_employee",
           "label": "hr.payroll.rates.casEmployee"
         },
@@ -171,22 +175,6 @@
         {
           "field": "income_tax",
           "label": "hr.payroll.rates.incomeTax"
-        },
-        {
-          "field": "personal_deduction_base",
-          "label": "hr.payroll.rates.personalDeduction"
-        },
-        {
-          "field": "cas_employer",
-          "label": "hr.payroll.rates.casEmployer"
-        },
-        {
-          "field": "cam_employer",
-          "label": "hr.payroll.rates.camEmployer"
-        },
-        {
-          "field": "sick_leave_rate",
-          "label": "hr.payroll.rates.sickLeave"
         },
         {
           "field": "meal_vouchers_cass",
@@ -200,9 +188,24 @@
         }
       ],
       "sort": "-valid_from",
-      "create": true,
-      "edit": true,
-      "delete": true
+      "delete": true,
+      "actions": [
+        {
+          "navigate": "payroll.newRates",
+          "label": "hr.payroll.rates.new"
+        }
+      ],
+      "rowActions": [
+        {
+          "navigate": "payroll.editRates",
+          "params": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "label": "common.edit"
+        }
+      ]
     }
   ]
 }

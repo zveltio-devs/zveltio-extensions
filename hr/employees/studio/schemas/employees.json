@@ -83,6 +83,15 @@
           ]
         },
         {
+          "navigate": "employees.deduction",
+          "params": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "label": "hr.employees.deduction.title"
+        },
+        {
           "action": "addEmergencyContact",
           "label": "hr.employees.btn.addContact",
           "input": {

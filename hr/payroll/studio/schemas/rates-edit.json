@@ -1,0 +1,115 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "payroll.editRates",
+  "title": "hr.payroll.rates.title",
+  "type": "form",
+  "collection": "payroll_rates",
+  "record": {
+    "$param": "id"
+  },
+  "sections": [
+    {
+      "fields": [
+        {
+          "field": "valid_from",
+          "label": "hr.payroll.rates.validFrom"
+        },
+        {
+          "field": "minimum_wage",
+          "label": "hr.payroll.rates.minimumWage"
+        }
+      ]
+    },
+    {
+      "title": "hr.payroll.rates.contributions",
+      "fields": [
+        {
+          "field": "cas_employee",
+          "label": "hr.payroll.rates.casEmployee"
+        },
+        {
+          "field": "cass_employee",
+          "label": "hr.payroll.rates.cassEmployee"
+        },
+        {
+          "field": "income_tax",
+          "label": "hr.payroll.rates.incomeTax"
+        },
+        {
+          "field": "cas_employer",
+          "label": "hr.payroll.rates.casEmployer"
+        },
+        {
+          "field": "cam_employer",
+          "label": "hr.payroll.rates.camEmployer"
+        },
+        {
+          "field": "sick_leave_rate",
+          "label": "hr.payroll.rates.sickLeave"
+        },
+        {
+          "field": "meal_vouchers_cass",
+          "label": "hr.payroll.rates.vouchersCass"
+        },
+        {
+          "field": "meal_vouchers_income_tax",
+          "label": "hr.payroll.rates.vouchersTax"
+        }
+      ]
+    },
+    {
+      "title": "hr.payroll.rates.deduction",
+      "fields": [
+        {
+          "field": "deduction_percent_0",
+          "label": "hr.payroll.rates.deduction0"
+        },
+        {
+          "field": "deduction_percent_1",
+          "label": "hr.payroll.rates.deduction1"
+        },
+        {
+          "field": "deduction_percent_2",
+          "label": "hr.payroll.rates.deduction2"
+        },
+        {
+          "field": "deduction_percent_3",
+          "label": "hr.payroll.rates.deduction3"
+        },
+        {
+          "field": "deduction_percent_4",
+          "label": "hr.payroll.rates.deduction4"
+        },
+        {
+          "field": "deduction_income_limit",
+          "label": "hr.payroll.rates.incomeLimit"
+        },
+        {
+          "field": "deduction_step",
+          "label": "hr.payroll.rates.step"
+        },
+        {
+          "field": "deduction_step_percent",
+          "label": "hr.payroll.rates.stepPercent"
+        }
+      ]
+    },
+    {
+      "title": "hr.payroll.rates.extraDeduction",
+      "fields": [
+        {
+          "field": "deduction_young_age",
+          "label": "hr.payroll.rates.youngAge"
+        },
+        {
+          "field": "deduction_young_percent",
+          "label": "hr.payroll.rates.youngPercent"
+        },
+        {
+          "field": "deduction_child_amount",
+          "label": "hr.payroll.rates.childAmount"
+        }
+      ]
+    }
+  ]
+}

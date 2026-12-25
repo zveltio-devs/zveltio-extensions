@@ -15,26 +15,44 @@ const PER = 'payroll_periods';
 const ENT = 'payroll_entries';
 const PAGE = 500;
 
-/** What the law sets, as a `payroll_rates` row holds it: rates in percent, the deduction in lei. */
-export interface Rates {
-  cas_employee: number;
-  cass_employee: number;
-  income_tax: number;
-  cas_employer: number;
-  cam_employer: number;
-  sick_leave_rate: number;
-  personal_deduction_base: number;
+/** The figures of a `payroll_rates` row: rates and percentages in percent, amounts in lei. */
+const FIGURES = [
+  'minimum_wage',
+  'cas_employee',
+  'cass_employee',
+  'income_tax',
+  'cas_employer',
+  'cam_employer',
+  'sick_leave_rate',
+  'deduction_percent_0',
+  'deduction_percent_1',
+  'deduction_percent_2',
+  'deduction_percent_3',
+  'deduction_percent_4',
+  'deduction_income_limit',
+  'deduction_step',
+  'deduction_step_percent',
+  'deduction_young_age',
+  'deduction_young_percent',
+  'deduction_child_amount',
+] as const;
+
+/** What the law sets, as a `payroll_rates` row holds it. */
+export type Rates = Record<(typeof FIGURES)[number], number> & {
   /** Meal vouchers count towards the health contribution. */
   meal_vouchers_cass: boolean;
   /** Meal vouchers are taxed as income. */
   meal_vouchers_income_tax: boolean;
-}
+};
 
 /** The average working days in a month, which turn a monthly salary into a daily one. */
 const WORKING_DAYS = 21.75;
 
 const n = (v: unknown) => Number(v ?? 0);
 const cents = (v: number) => Math.round(v * 100) / 100;
+
+/** A date as the data API answers it (an ISO timestamp), cut to its day. */
+const day = (v: unknown) => String(v ?? '').slice(0, 10);
 
 async function load(host: Host, collection: string, id: string, what: string) {
   const row = await host.collections.read(collection, id);
@@ -64,23 +82,56 @@ async function ratesOn(host: Host, on: string): Promise<Rates> {
   const r = ((res.records as Row[]) ?? [])[0];
   if (!r) throw new ActionRefusal(409, 'no_rates', `No payroll rates are in force on ${on}. Add them under Payroll rates.`);
   return {
-    cas_employee: n(r.cas_employee),
-    cass_employee: n(r.cass_employee),
-    income_tax: n(r.income_tax),
-    cas_employer: n(r.cas_employer),
-    cam_employer: n(r.cam_employer),
-    sick_leave_rate: n(r.sick_leave_rate),
-    personal_deduction_base: n(r.personal_deduction_base),
+    ...(Object.fromEntries(FIGURES.map((k) => [k, n(r[k])])) as Record<(typeof FIGURES)[number], number>),
     meal_vouchers_cass: r.meal_vouchers_cass === true,
     meal_vouchers_income_tax: r.meal_vouchers_income_tax === true,
   };
 }
 
-/** A period is paid at the rates in force on its first day. */
-const periodRates = (host: Host, p: Row) => ratesOn(host, `${p.year}-${String(p.month).padStart(2, '0')}-01`);
+const firstDay = (p: Row) => `${p.year}-${String(p.month).padStart(2, '0')}-01`;
 
-interface CalcInput {
+/** A period is paid at the rates in force on its first day. */
+const periodRates = (host: Host, p: Row) => ratesOn(host, firstDay(p));
+
+/** What the personal deduction depends on, of the employee. */
+interface Person {
+  /** The deduction is granted at the main workplace only. */
+  main_workplace?: boolean;
+  dependents?: number;
+  /** Children in school for whom this employee, not the other parent, claims the deduction. */
+  school_children?: number;
+  /** In whole years; `null` when the date of birth is not known. */
+  age?: number | null;
+}
+
+/**
+ * The personal deduction of art. 77 of the Fiscal Code, in whole lei. The basic
+ * one is a percentage of the minimum wage by the number of dependents; it falls
+ * by a step for each 50 lei the month's gross income is above the minimum wage,
+ * and past the limit there is none. The additional ones are for the young, up to
+ * the same limit, and for each child in school, at any income.
+ */
+export function personalDeduction(income: number, person: Person, rates: Rates) {
+  if (person.main_workplace === false) return { basic_deduction: 0, extra_deduction: 0 };
+  const above = Math.max(0, cents(income - rates.minimum_wage));
+  const within = above <= rates.deduction_income_limit;
+  const scale = [0, 1, 2, 3, 4].map((i) => rates[`deduction_percent_${i}` as 'deduction_percent_0']);
+  const percent = scale[Math.min(person.dependents ?? 0, 4)] - Math.ceil(above / rates.deduction_step) * rates.deduction_step_percent;
+  const young = within && person.age != null && person.age < rates.deduction_young_age ? rates.deduction_young_percent : 0;
+  const ofWage = (p: number) => Math.round(cents((rates.minimum_wage * p) / 100));
+  return {
+    basic_deduction: within ? ofWage(Math.max(0, percent)) : 0,
+    extra_deduction: ofWage(young) + (person.school_children ?? 0) * rates.deduction_child_amount,
+  };
+}
+
+/** Whole years between two dates (`YYYY-MM-DD`). */
+const yearsBetween = (from: string, to: string) =>
+  Number(to.slice(0, 4)) - Number(from.slice(0, 4)) - (to.slice(5) < from.slice(5) ? 1 : 0);
+
+interface CalcInput extends Person {
   gross: number;
+  /** Instead of the one the law's scale gives. */
   personal_deduction?: number;
   sick_leave_amount?: number;
   meal_vouchers?: number;
@@ -94,7 +145,6 @@ interface CalcInput {
 export function computeRO(input: CalcInput, rates: Rates) {
   const {
     gross,
-    personal_deduction = rates.personal_deduction_base,
     sick_leave_amount = 0,
     meal_vouchers = 0,
     overtime_amount = 0,
@@ -103,6 +153,10 @@ export function computeRO(input: CalcInput, rates: Rates) {
     deductions = 0,
   } = input;
   const total_gross = gross + overtime_amount + night_shift_bonus + taxable_bonuses;
+  // Vouchers are income of the month where they are taxed as such.
+  const income = total_gross + (rates.meal_vouchers_income_tax ? meal_vouchers : 0);
+  const deduction = personalDeduction(income, input, rates);
+  const personal_deduction = input.personal_deduction ?? deduction.basic_deduction + deduction.extra_deduction;
   const pct = (base: number, rate: number) => (base * rate) / 100;
   const cas_employee = pct(total_gross, rates.cas_employee);
   const cass_salary = pct(total_gross, rates.cass_employee);
@@ -119,6 +173,7 @@ export function computeRO(input: CalcInput, rates: Rates) {
     gross_salary: gross,
     cas_employee: cents(cas_employee),
     cass_employee: cents(cass_employee),
+    ...deduction,
     personal_deduction,
     taxable_income: cents(taxable_income),
     income_tax: cents(income_tax),
@@ -143,6 +198,10 @@ async function terms(host: Host, emp: Row) {
     end_date: c?.end_date ?? emp.end_date ?? '',
     contract_type: c?.contract_type ?? '',
     position_id: c?.position_id ?? emp.position_id ?? '',
+    main_workplace: emp.main_workplace !== false,
+    dependents: n(emp.dependents),
+    school_children: n(emp.school_children),
+    birth_date: day(emp.birth_date),
   };
 }
 
@@ -210,12 +269,19 @@ const generatePayroll: ExtensionAction = async (input, host) => {
     };
     // The days on sick leave are paid by the indemnity, not by the salary as well.
     const gross = cents(Math.max(0, emp.salary - (emp.salary / WORKING_DAYS) * figures.sick_leave_days));
-    const calc = computeRO({ gross, ...figures, meal_vouchers: figures.meal_vouchers_amount }, rates);
+    const person = {
+      main_workplace: emp.main_workplace,
+      dependents: emp.dependents,
+      school_children: emp.school_children,
+      age: emp.birth_date ? yearsBetween(emp.birth_date, firstDay(p)) : null,
+    };
+    const calc = computeRO({ gross, ...figures, ...person, meal_vouchers: figures.meal_vouchers_amount }, rates);
     // The rates this payslip was computed with: a closed period keeps its own figures when the rates change.
     const row = {
       ...figures,
       ...calc,
       employee_name: emp.employee_name,
+      dependents: emp.dependents,
       cas_employee_rate: rates.cas_employee,
       cass_employee_rate: rates.cass_employee,
       income_tax_rate: rates.income_tax,
@@ -271,9 +337,6 @@ const recordOvertime: ExtensionAction = async (input, host) => {
   const hourly = t.salary / ((t.weekly_hours * 52) / 12);
   return host.collections.insert('payroll_overtime', { ...d, rate_multiplier: mult, amount: cents(hourly * d.hours * mult) });
 };
-
-/** A date as the data API answers it (an ISO timestamp), cut to its day. */
-const day = (v: unknown) => String(v ?? '').slice(0, 10);
 
 const xml = (v: unknown) =>
   String(v ?? '').replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);

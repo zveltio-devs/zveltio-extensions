@@ -3,7 +3,7 @@
 // and its checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
-import { computeRO, payrollActions as a } from './actions';
+import { computeRO, payrollActions as a, personalDeduction } from './actions';
 
 type Row = Record<string, unknown>;
 
@@ -77,7 +77,18 @@ const RATES = {
   cas_employer: 4,
   cam_employer: 2.25,
   sick_leave_rate: 75,
-  personal_deduction_base: 500,
+  minimum_wage: 4325,
+  deduction_percent_0: 20,
+  deduction_percent_1: 25,
+  deduction_percent_2: 30,
+  deduction_percent_3: 35,
+  deduction_percent_4: 45,
+  deduction_income_limit: 2000,
+  deduction_step: 50,
+  deduction_step_percent: 0.5,
+  deduction_young_age: 26,
+  deduction_young_percent: 15,
+  deduction_child_amount: 100,
   meal_vouchers_cass: false,
   meal_vouchers_income_tax: false,
 };
@@ -108,9 +119,10 @@ describe('hr/payroll actions', () => {
     expect(computeRO({ gross: 6000 }, RATES)).toMatchObject({
       cas_employee: 1500,
       cass_employee: 600,
-      taxable_income: 3400,
-      income_tax: 340,
-      net_salary: 3560,
+      personal_deduction: 130, // 3 percent of 4325: 1675 above the minimum wage
+      taxable_income: 3770,
+      income_tax: 377,
+      net_salary: 3523,
       cas_employer: 240,
       cam: 135,
       total_employer_cost: 6375,
@@ -123,7 +135,7 @@ describe('hr/payroll actions', () => {
     const res = await a.generatePayroll({ period_id: period.id }, host);
     expect(res).toEqual({ generated: 1, skipped: [{ employee: 'Eva Hourly', reason: 'salary_period=hour' }] });
     const [e] = rows('payroll_entries');
-    expect(e).toMatchObject({ employee_id: EMP, gross_salary: 6000, meal_vouchers_amount: 800, net_salary: 4360, cas_employee_rate: 25 });
+    expect(e).toMatchObject({ employee_id: EMP, gross_salary: 6000, meal_vouchers_amount: 800, net_salary: 4323, cas_employee_rate: 25 });
     expect(period.status).toBe('calculated');
 
     await host.collections.insert('payroll_adjustments', { entry_id: e.id, type: 'bonus', amount: 1000 });
@@ -133,17 +145,51 @@ describe('hr/payroll actions', () => {
     expect(rows('payroll_entries')[0]).toMatchObject({ taxable_bonuses: 1000, deductions: 500, cas_employee: 1750 });
   });
 
+  it('the personal deduction follows the scale of art. 77 of the Fiscal Code', () => {
+    const at = (income: number, person = {}) => personalDeduction(income, person, RATES);
+    // Up to the minimum wage: 20, 25, 30, 35 and 45 percent of it.
+    expect([0, 1, 2, 3, 4, 7].map((dependents) => at(4325, { dependents }).basic_deduction)).toEqual([865, 1081, 1298, 1514, 1946, 1946]);
+    expect(at(1000).basic_deduction).toBe(865);
+    // Rows of the table: +1 to +50 is 19.5, +51 to +100 is 19, +851 to +900 is 11, +1951 to +2000 is 0 and 5.
+    expect(at(4326).basic_deduction).toBe(843);
+    expect(at(4375).basic_deduction).toBe(843);
+    expect(at(4376).basic_deduction).toBe(822);
+    expect(at(5225).basic_deduction).toBe(476);
+    expect(at(6325).basic_deduction).toBe(0);
+    expect(at(6325, { dependents: 1 }).basic_deduction).toBe(216);
+    expect(at(6326, { dependents: 4 }).basic_deduction).toBe(0);
+    // The young, up to the same limit; children in school at any income; nothing at a second workplace.
+    expect(at(4325, { age: 25 }).extra_deduction).toBe(649);
+    expect(at(4325, { age: 26 }).extra_deduction).toBe(0);
+    expect(at(9000, { age: 25, school_children: 2 })).toEqual({ basic_deduction: 0, extra_deduction: 200 });
+    expect(at(4325, { main_workplace: false, dependents: 2, school_children: 1 })).toEqual({ basic_deduction: 0, extra_deduction: 0 });
+  });
+
+  it('the net of the minimum wage is the published one', () => {
+    // 4325 - 1081.25 - 432.50 - 10% of (2811.25 - 865).
+    expect(computeRO({ gross: 4325 }, RATES).net_salary).toBe(2616.63);
+  });
+
+  it('a payslip counts the dependents, the children in school and the age on the first day', async () => {
+    const { host, rows, period } = await setup();
+    rows('employment_contracts')[0].salary = 4325;
+    Object.assign(rows('employees')[0], { dependents: 2, school_children: 1, birth_date: '2000-08-02T00:00:00.000Z' });
+    await a.generatePayroll({ period_id: period.id }, host);
+    expect(rows('payroll_entries')[0]).toMatchObject({ dependents: 2, basic_deduction: 1298, extra_deduction: 749, personal_deduction: 2047 });
+  });
+
   it('meal vouchers owe CASS and income tax where the rates say so', () => {
     const v = { gross: 6000, meal_vouchers: 800 };
-    // CASS 600 + 80; tax on 6000 - 1500 - 600 - 500 + (800 - 80) = 4120.
+    // CASS 600 + 80; 6800 is past the deduction's limit; tax on 6000 - 1500 - 600 + (800 - 80) = 4620.
     expect(computeRO(v, { ...RATES, meal_vouchers_cass: true, meal_vouchers_income_tax: true })).toMatchObject({
       cass_employee: 680,
-      taxable_income: 4120,
-      income_tax: 412,
-      net_salary: 4208,
+      personal_deduction: 0,
+      taxable_income: 4620,
+      income_tax: 462,
+      net_salary: 4158,
     });
     // CASS on the vouchers alone does not lower the tax on the salary.
-    expect(computeRO(v, { ...RATES, meal_vouchers_cass: true })).toMatchObject({ cass_employee: 680, taxable_income: 3400, income_tax: 340 });
+    expect(computeRO(v, { ...RATES, meal_vouchers_cass: true })).toMatchObject({ cass_employee: 680, taxable_income: 3770, income_tax: 377 });
   });
 
   it('a period is paid at the rates in force on its first day', async () => {
@@ -195,7 +241,7 @@ describe('hr/payroll actions', () => {
     await a.recordSickLeave({ period_id: period.id, employee_id: EMP, days: 2 }, host);
     await a.generatePayroll({ period_id: period.id }, host);
     // 6000 - 6000 / 21.75 × 2 = 5448.28, taxed; the indemnity of 413.79 is added to the net.
-    expect(rows('payroll_entries')[0]).toMatchObject({ gross_salary: 5448.28, sick_leave_days: 2, sick_leave_amount: 413.79, net_salary: 3651.03 });
+    expect(rows('payroll_entries')[0]).toMatchObject({ gross_salary: 5448.28, sick_leave_days: 2, sick_leave_amount: 413.79, personal_deduction: 368, net_salary: 3637.83 });
   });
 
   it('D112 escapes what it embeds; Revisal neutralises formulas', async () => {

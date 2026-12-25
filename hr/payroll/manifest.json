@@ -17,7 +17,7 @@
   "dependencies": [
     {
       "name": "hr/employees",
-      "minVersion": "2.0.0"
+      "minVersion": "2.4.0"
     }
   ],
   "contributes": {
@@ -39,6 +39,18 @@
         "label": "hr.payroll.ui.new_payroll_period",
         "icon": "FilePlus",
         "schema": "schemas/period-new.json"
+      },
+      {
+        "path": "/admin/hr/payroll/rates/new",
+        "label": "hr.payroll.rates.new",
+        "icon": "FilePlus",
+        "schema": "schemas/rates-new.json"
+      },
+      {
+        "path": "/admin/hr/payroll/rates/edit",
+        "label": "hr.payroll.rates.title",
+        "icon": "Percent",
+        "schema": "schemas/rates-edit.json"
       }
     ]
   },
@@ -50,9 +62,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "137d8f4b620da05f9bea75dd442d2a73ebdb6901b10615719b0fef199c752f1a",
-    "sourceSha256": "8c7cd4678ea1200153ff613f0d59d76f7845f2759adadae9874e013564564834",
-    "schemaSha256": "3c369426e4f9895d9bc4a5e1ca9ef5cab808991975780a708d05977346a35067"
+    "engineSha256": "51daff622431f318c0998f7a4340e04f54d742b6c51a96e5aa1875bf9b060aaa",
+    "sourceSha256": "af24093158b30cb965dfa8c1e659a3e5a3485172a6dd8e1b8d70473bbec66747",
+    "schemaSha256": "cbd8bc32db07e7c43de15dafc296eb359d42cc6546237b1741a538fa3c6ab918"
   },
   "collections": [
     "payroll_rates",
@@ -347,6 +359,18 @@
           "date": {
             "type": "string",
             "format": "date"
+          },
+          "dependents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "school_children": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 15
           }
         }
       },

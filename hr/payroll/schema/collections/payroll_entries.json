@@ -81,6 +81,24 @@
       "defaultValue": 0
     },
     {
+      "name": "dependents",
+      "type": "integer",
+      "required": true,
+      "defaultValue": 0
+    },
+    {
+      "name": "basic_deduction",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 0
+    },
+    {
+      "name": "extra_deduction",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 0
+    },
+    {
       "name": "personal_deduction",
       "type": "decimal",
       "required": true,
