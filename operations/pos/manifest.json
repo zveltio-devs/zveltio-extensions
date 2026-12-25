@@ -3,7 +3,7 @@
   "displayName": "Point of Sale",
   "category": "operations",
   "description": "Till sessions, sales, receipts numbering, loyalty, cash movements and Z-reports, with stock moved through inventory",
-  "version": "2.2.3",
+  "version": "2.2.2",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pos",
@@ -124,8 +124,7 @@
         "pos_sessions"
       ],
       "writes": [
-        "pos_cash_movements",
-        "pos_sessions"
+        "pos_cash_movements"
       ]
     },
     {
@@ -222,8 +221,7 @@
         "pos_order_lines",
         "pos_order_series",
         "pos_customers",
-        "pos_loyalty_log",
-        "pos_sessions"
+        "pos_loyalty_log"
       ],
       "calls": [
         "operations/inventory.moveStock"
@@ -250,14 +248,12 @@
       },
       "reads": [
         "pos_orders",
-        "pos_customers",
-        "pos_sessions"
+        "pos_customers"
       ],
       "writes": [
         "pos_orders",
         "pos_customers",
-        "pos_loyalty_log",
-        "pos_sessions"
+        "pos_loyalty_log"
       ]
     },
     {
