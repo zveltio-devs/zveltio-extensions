@@ -1,137 +1,205 @@
 {
-  "sduiSchema": 1,
+  "spec": "zveltio.view/2",
+  "id": "payroll",
   "title": "hr.payroll.title",
-  "subtitle": "hr.payroll.subtitle",
-  "newLabel": "hr.payroll.btn.newPeriod",
-  "resources": [
+  "type": "tabs",
+  "items": [
     {
-      "id": "periods",
-      "dataSource": "/api/data/payroll_entries?period_id[eq]={masterId}&sort=employee_name&order=asc&limit=500",
-      "dataPath": "records",
-      "master": {
-        "dataSource": "/api/data/payroll_periods?sort=year&order=desc&limit=500",
-        "dataPath": "records",
-        "idKey": "id",
-        "titleKey": "year",
-        "subtitle": {
-          "keys": [
-            "month"
+      "type": "split",
+      "title": "hr.payroll.tab.periods",
+      "panes": [
+        {
+          "id": "period",
+          "type": "list",
+          "collection": "payroll_periods",
+          "fields": [
+            {
+              "field": "year",
+              "label": "payroll.form.year"
+            },
+            {
+              "field": "month",
+              "label": "payroll.form.month"
+            },
+            {
+              "field": "status",
+              "label": "common.col.status",
+              "display": "badge",
+              "tones": {
+                "open": "muted",
+                "calculated": "info",
+                "approved": "success",
+                "closed": "success"
+              }
+            },
+            {
+              "field": "notes",
+              "label": "payroll.form.notes"
+            }
           ],
-          "sep": " "
+          "sort": [
+            "-year",
+            "-month"
+          ],
+          "create": true,
+          "actions": [
+            {
+              "action": "exportRevisal",
+              "label": "hr.payroll.btn.revisal"
+            }
+          ],
+          "rowActions": [
+            {
+              "action": "generatePayroll",
+              "label": "hr.payroll.btn.generate",
+              "input": {
+                "period_id": {
+                  "$record": "id"
+                }
+              },
+              "when": [
+                {
+                  "field": "status",
+                  "op": "in",
+                  "value": [
+                    "open",
+                    "calculated"
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "approvePeriod",
+              "label": "hr.payroll.btn.approve",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "when": [
+                {
+                  "field": "status",
+                  "op": "eq",
+                  "value": "calculated"
+                }
+              ],
+              "tone": "success"
+            },
+            {
+              "action": "payPeriod",
+              "label": "hr.payroll.btn.pay",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "when": [
+                {
+                  "field": "status",
+                  "op": "eq",
+                  "value": "approved"
+                }
+              ],
+              "tone": "success"
+            }
+          ]
         },
-        "badgeKey": "status"
-      },
-      "detailActions": [
         {
-          "id": "generate",
-          "icon": "Calculator",
-          "label": "hr.payroll.btn.generate",
-          "method": "POST",
-          "endpoint": "/ext/hr/payroll/actions/generatePayroll",
-          "body": {
-            "period_id": "{id}"
-          }
+          "id": "entries",
+          "type": "list",
+          "collection": "payroll_entries",
+          "title": "hr.payroll.ui.entries",
+          "filter": [
+            {
+              "field": "period_id",
+              "op": "eq",
+              "value": {
+                "$selected": "period"
+              }
+            }
+          ],
+          "sort": "employee_name",
+          "fields": [
+            {
+              "field": "employee_name",
+              "label": "common.col.employee"
+            },
+            {
+              "field": "gross_salary",
+              "label": "hr.payroll.col.gross"
+            },
+            {
+              "field": "cas_employee",
+              "label": "hr.payroll.col.cas"
+            },
+            {
+              "field": "cass_employee",
+              "label": "hr.payroll.col.cass"
+            },
+            {
+              "field": "income_tax",
+              "label": "hr.payroll.col.incomeTax"
+            },
+            {
+              "field": "net_salary",
+              "label": "hr.payroll.col.net"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "hr.payroll.rates.title",
+      "type": "list",
+      "collection": "payroll_rates",
+      "fields": [
+        {
+          "field": "valid_from",
+          "label": "hr.payroll.rates.validFrom"
         },
         {
-          "id": "approve",
-          "icon": "CheckCircle",
-          "label": "hr.payroll.btn.approve",
-          "method": "POST",
-          "endpoint": "/ext/hr/payroll/actions/approvePeriod",
-          "body": {
-            "id": "{id}"
-          }
+          "field": "cas_employee",
+          "label": "hr.payroll.rates.casEmployee"
         },
         {
-          "id": "pay",
-          "icon": "Banknote",
-          "label": "hr.payroll.btn.pay",
-          "method": "POST",
-          "endpoint": "/ext/hr/payroll/actions/payPeriod",
-          "body": {
-            "id": "{id}"
-          }
+          "field": "cass_employee",
+          "label": "hr.payroll.rates.cassEmployee"
         },
         {
-          "id": "revisal",
-          "icon": "FileText",
-          "label": "hr.payroll.btn.revisal",
-          "method": "POST",
-          "endpoint": "/ext/hr/payroll/actions/exportRevisal",
-          "body": {}
+          "field": "income_tax",
+          "label": "hr.payroll.rates.incomeTax"
+        },
+        {
+          "field": "personal_deduction_base",
+          "label": "hr.payroll.rates.personalDeduction"
+        },
+        {
+          "field": "cas_employer",
+          "label": "hr.payroll.rates.casEmployer"
+        },
+        {
+          "field": "cam_employer",
+          "label": "hr.payroll.rates.camEmployer"
+        },
+        {
+          "field": "sick_leave_rate",
+          "label": "hr.payroll.rates.sickLeave"
+        },
+        {
+          "field": "meal_vouchers_cass",
+          "label": "hr.payroll.rates.vouchersCass",
+          "display": "flag"
+        },
+        {
+          "field": "meal_vouchers_income_tax",
+          "label": "hr.payroll.rates.vouchersTax",
+          "display": "flag"
         }
       ],
-      "columns": [
-        {
-          "key": "employee_name",
-          "label": "common.col.employee"
-        },
-        {
-          "key": "gross_salary",
-          "label": "hr.payroll.col.gross",
-          "type": "currency",
-          "currency": {
-            "code": "RON"
-          }
-        },
-        {
-          "key": "cas_employee",
-          "label": "CAS",
-          "type": "currency",
-          "currency": {
-            "code": "RON"
-          }
-        },
-        {
-          "key": "cass_employee",
-          "label": "CASS",
-          "type": "currency",
-          "currency": {
-            "code": "RON"
-          }
-        },
-        {
-          "key": "income_tax",
-          "label": "hr.payroll.col.incomeTax",
-          "type": "currency",
-          "currency": {
-            "code": "RON"
-          }
-        },
-        {
-          "key": "net_salary",
-          "label": "hr.payroll.col.net",
-          "type": "currency",
-          "currency": {
-            "code": "RON"
-          }
-        }
-      ],
-      "form": {
-        "endpoint": "/api/data/payroll_periods",
-        "fields": [
-          {
-            "name": "year",
-            "label": "payroll.form.year",
-            "type": "number",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "month",
-            "label": "payroll.form.month",
-            "type": "number",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "notes",
-            "label": "payroll.form.notes",
-            "type": "textarea",
-            "colSpan": 2
-          }
-        ]
-      }
+      "sort": "-valid_from",
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }

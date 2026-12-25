@@ -33,12 +33,6 @@
         "label": "Payroll RO",
         "icon": "Wallet",
         "schema": "schemas/payroll.json"
-      },
-      {
-        "path": "/admin/hr/payroll/rates",
-        "label": "hr.payroll.rates.title",
-        "icon": "Percent",
-        "schema": "schemas/rates.json"
       }
     ]
   },
