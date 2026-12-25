@@ -31,7 +31,7 @@
       "name": "tax_rate",
       "type": "decimal",
       "required": true,
-      "defaultValue": 19
+      "defaultValue": 21
     },
     {
       "name": "total",

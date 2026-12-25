@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2 (2026-12-24)
+
+- fix: the VAT rate of a new product or tax rule defaults to 21%, Romania's standard rate since 1 August 2025, not 19%. Rows already saved keep theirs
+
 ## 2.1.1 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.2 (2026-12-24)
+
+- fix: a sold line with no VAT rate takes 21%, Romania's standard rate since 1 August 2025, not 19%
+
 ## 2.2.1 (2026-12-24)
 
 - fix: the session list names its columns in the user's language; it drew the raw field names (`created at`)

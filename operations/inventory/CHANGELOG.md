@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 (2026-12-24)
+
+- fix: a new product's VAT rate defaults to 21%, Romania's standard rate since 1 August 2025, not 19%. Products already saved keep theirs
+
 ## 2.2.0 (2026-11-12)
 
 - feat: the Studio page is a `zveltio.view/2` view (ADR 0042): it names its collections and actions instead of URLs, and Studio draws it from the specification

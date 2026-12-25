@@ -23,6 +23,8 @@ const I = 'invoices';
 const L = 'invoice_lines';
 const CN = 'credit_notes';
 const PAGE = 500;
+// Romania's standard VAT rate since 1 August 2025 (Legea 141/2025), for a line that states none.
+const STANDARD_VAT = 21;
 const PAYABLE = ['sent', 'overdue', 'partially_paid'];
 
 const n = (v: unknown) => Number(v ?? 0);
@@ -256,7 +258,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
   const lines = d.lines.map((l, i) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? 19;
+    const tax_rate = l.tax_rate ?? d.tax_rate ?? STANDARD_VAT;
     const base = quantity * unit_price * (1 - disc / 100);
     const vat = chargesVat ? round2((base * tax_rate) / 100) : 0;
     return { l, quantity, unit_price, tax_rate, base, vat, sort_order: l.sort_order ?? i };
@@ -286,7 +288,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
     currency,
     vat_regime: regime,
     exchange_rate: d.exchange_rate ?? null,
-    tax_rate: d.tax_rate ?? 19,
+    tax_rate: d.tax_rate ?? STANDARD_VAT,
     discount_percent: disc,
     discount_amount: round2(gross - subtotal),
     subtotal: round2(subtotal),
@@ -470,10 +472,13 @@ const createCreditNote: ExtensionAction = async (input, host) => {
     lines: { description: string; quantity?: number; unit_price?: number; tax_rate?: number }[];
   };
   const original = d.original_invoice_id ? await load(host, I, d.original_invoice_id, 'invoice') : null;
+  // A note gives back the VAT its invoice charged, whatever the standard rate is by now.
+  const charged = original?.vat_breakdown as { rate: number }[] | undefined;
+  const rate = charged?.length === 1 ? n(charged[0].rate) : n(original?.tax_rate ?? STANDARD_VAT);
   const lines = d.lines.map((l) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? 19;
+    const tax_rate = l.tax_rate ?? rate;
     return { description: l.description, quantity, unit_price, tax_rate, base: quantity * unit_price };
   });
   const subtotal = lines.reduce((s, l) => s + l.base, 0);

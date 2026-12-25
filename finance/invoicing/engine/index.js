@@ -26,6 +26,9 @@ function todayIn(timeZone, now = new Date) {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -40,6 +43,7 @@ var I = "invoices";
 var L = "invoice_lines";
 var CN = "credit_notes";
 var PAGE = 500;
+var STANDARD_VAT = 21;
 var PAYABLE = ["sent", "overdue", "partially_paid"];
 var n = (v) => Number(v ?? 0);
 var round2 = (x) => Math.round(x * 100) / 100;
@@ -244,7 +248,7 @@ var createInvoice = async (input, host) => {
   const lines = d.lines.map((l, i) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? 19;
+    const tax_rate = l.tax_rate ?? d.tax_rate ?? STANDARD_VAT;
     const base = quantity * unit_price * (1 - disc / 100);
     const vat = chargesVat ? round2(base * tax_rate / 100) : 0;
     return { l, quantity, unit_price, tax_rate, base, vat, sort_order: l.sort_order ?? i };
@@ -271,7 +275,7 @@ var createInvoice = async (input, host) => {
     currency,
     vat_regime: regime,
     exchange_rate: d.exchange_rate ?? null,
-    tax_rate: d.tax_rate ?? 19,
+    tax_rate: d.tax_rate ?? STANDARD_VAT,
     discount_percent: disc,
     discount_amount: round2(gross - subtotal),
     subtotal: round2(subtotal),
@@ -395,10 +399,12 @@ var claimQuoteNumber = async (input, host) => {
 var createCreditNote = async (input, host) => {
   const d = blankless(input);
   const original = d.original_invoice_id ? await load(host, I, d.original_invoice_id, "invoice") : null;
+  const charged = original?.vat_breakdown;
+  const rate = charged?.length === 1 ? n(charged[0].rate) : n(original?.tax_rate ?? STANDARD_VAT);
   const lines = d.lines.map((l) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? 19;
+    const tax_rate = l.tax_rate ?? rate;
     return { description: l.description, quantity, unit_price, tax_rate, base: quantity * unit_price };
   });
   const subtotal = lines.reduce((s, l) => s + l.base, 0);
