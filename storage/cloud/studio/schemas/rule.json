@@ -1,0 +1,17 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "cloud.rule",
+  "title": "storage.cloud.rule",
+  "type": "form",
+  "collection": "cloud_retention_policies",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "folder_path",
+    "file_extension",
+    "delete_after_days",
+    "is_active"
+  ]
+}

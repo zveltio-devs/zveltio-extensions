@@ -8,26 +8,55 @@
       "collection": "cloud_file_versions",
       "title": "storage.cloud.tab.versions",
       "fields": [
-        { "field": "file_id", "label": "storage.cloud.col.fileId", "display": "mono" },
-        { "field": "version", "label": "storage.cloud.col.version" },
-        { "field": "version_file_id", "label": "storage.cloud.col.versionFileId", "display": "mono" },
-        { "field": "note", "label": "storage.cloud.col.note" },
-        { "field": "created_at", "label": "common.col.created" }
+        {
+          "field": "file_id",
+          "label": "storage.cloud.col.fileId",
+          "display": "mono"
+        },
+        {
+          "field": "version",
+          "label": "storage.cloud.col.version"
+        },
+        {
+          "field": "version_file_id",
+          "label": "storage.cloud.col.versionFileId",
+          "display": "mono"
+        },
+        {
+          "field": "note",
+          "label": "storage.cloud.col.note"
+        },
+        {
+          "field": "created_at",
+          "label": "common.col.created"
+        }
       ],
       "sort": "-created_at",
       "actions": [
         {
           "action": "addFileVersion",
           "label": "storage.cloud.newVersion",
-          "prompt": ["file_id", "note"],
-          "files": { "prompt": { "input": "file", "label": "storage.cloud.col.file" } }
+          "prompt": [
+            "file_id",
+            "note"
+          ],
+          "files": {
+            "prompt": {
+              "input": "file",
+              "label": "storage.cloud.col.file"
+            }
+          }
         }
       ],
       "rowActions": [
         {
           "action": "restoreVersion",
           "label": "storage.cloud.restore",
-          "input": { "version_id": { "$record": "id" } },
+          "input": {
+            "version_id": {
+              "$record": "id"
+            }
+          },
           "confirm": "storage.cloud.confirmRestore"
         }
       ]
@@ -37,8 +66,15 @@
       "collection": "cloud_favorites",
       "title": "storage.cloud.tab.favorites",
       "fields": [
-        { "field": "file_id", "label": "storage.cloud.col.fileId", "display": "mono" },
-        { "field": "created_at", "label": "common.col.created" }
+        {
+          "field": "file_id",
+          "label": "storage.cloud.col.fileId",
+          "display": "mono"
+        },
+        {
+          "field": "created_at",
+          "label": "common.col.created"
+        }
       ],
       "sort": "-created_at",
       "create": true,
@@ -49,16 +85,45 @@
       "collection": "cloud_retention_policies",
       "title": "storage.cloud.tab.retention",
       "fields": [
-        { "field": "name", "label": "common.col.name" },
-        { "field": "folder_path", "label": "storage.cloud.col.folderPath", "display": "mono" },
-        { "field": "max_versions", "label": "storage.cloud.col.maxVersions" },
-        { "field": "delete_after_days", "label": "storage.cloud.col.deleteAfterDays" },
-        { "field": "is_active", "label": "storage.cloud.col.active" }
+        "name",
+        {
+          "field": "folder_path",
+          "display": "mono"
+        },
+        "file_extension",
+        "delete_after_days",
+        "is_active"
       ],
       "sort": "name",
-      "create": true,
-      "edit": true,
-      "delete": true
+      "delete": true,
+      "actions": [
+        {
+          "navigate": "cloud.ruleNew",
+          "label": "storage.cloud.newRule"
+        },
+        {
+          "action": "applyRetention",
+          "label": "storage.cloud.applyRetention",
+          "tone": "danger",
+          "confirm": "storage.cloud.confirmApplyRetention"
+        }
+      ],
+      "open": "cloud.rule"
+    },
+    {
+      "type": "list",
+      "collection": "cloud_retention_runs",
+      "title": "storage.cloud.tab.retentionRuns",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "rule_id",
+        "deleted_files",
+        "problem"
+      ],
+      "sort": "-created_at"
     }
   ]
 }

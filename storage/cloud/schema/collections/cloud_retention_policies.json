@@ -2,14 +2,30 @@
   "name": "cloud_retention_policies",
   "displayName": "Retention rules",
   "translations": {
-    "ro": { "displayName": "Reguli de păstrare" },
-    "de": { "displayName": "Aufbewahrungsregeln" },
-    "fr": { "displayName": "Règles de conservation" },
-    "es": { "displayName": "Reglas de conservación" },
-    "it": { "displayName": "Regole di conservazione" },
-    "hu": { "displayName": "Megőrzési szabályok" },
-    "nl": { "displayName": "Bewaarregels" },
-    "pl": { "displayName": "Reguły przechowywania" }
+    "ro": {
+      "displayName": "Reguli de păstrare"
+    },
+    "de": {
+      "displayName": "Aufbewahrungsregeln"
+    },
+    "fr": {
+      "displayName": "Règles de conservation"
+    },
+    "es": {
+      "displayName": "Reglas de conservación"
+    },
+    "it": {
+      "displayName": "Regole di conservazione"
+    },
+    "hu": {
+      "displayName": "Megőrzési szabályok"
+    },
+    "nl": {
+      "displayName": "Bewaarregels"
+    },
+    "pl": {
+      "displayName": "Reguły przechowywania"
+    }
   },
   "defaultGrants": false,
   "fields": [
@@ -19,14 +35,30 @@
       "label": "Name",
       "required": true,
       "translations": {
-        "ro": { "label": "Nume" },
-        "de": { "label": "Name" },
-        "fr": { "label": "Nom" },
-        "es": { "label": "Nombre" },
-        "it": { "label": "Nome" },
-        "hu": { "label": "Név" },
-        "nl": { "label": "Naam" },
-        "pl": { "label": "Nazwa" }
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
       }
     },
     {
@@ -34,30 +66,80 @@
       "type": "text",
       "label": "Folder path",
       "translations": {
-        "ro": { "label": "Calea dosarului" },
-        "de": { "label": "Ordnerpfad" },
-        "fr": { "label": "Chemin du dossier" },
-        "es": { "label": "Ruta de la carpeta" },
-        "it": { "label": "Percorso cartella" },
-        "hu": { "label": "Mappa útvonala" },
-        "nl": { "label": "Mappad" },
-        "pl": { "label": "Ścieżka folderu" }
-      }
+        "ro": {
+          "label": "Calea dosarului",
+          "description": "Numele dosarelor de sus în jos, unite prin /, de exemplu Scanări/2025. Fișierele din subdosare se păstrează."
+        },
+        "de": {
+          "label": "Ordnerpfad",
+          "description": "Ordnernamen von oben, verbunden durch /, zum Beispiel Scans/2025. Dateien in Unterordnern bleiben erhalten."
+        },
+        "fr": {
+          "label": "Chemin du dossier",
+          "description": "Noms des dossiers depuis la racine, séparés par /, par exemple Scans/2025. Les fichiers des sous-dossiers sont conservés."
+        },
+        "es": {
+          "label": "Ruta de la carpeta",
+          "description": "Nombres de las carpetas desde la raíz, unidos por /, por ejemplo Escaneos/2025. Los archivos de las subcarpetas se conservan."
+        },
+        "it": {
+          "label": "Percorso cartella",
+          "description": "Nomi delle cartelle dalla radice, uniti da /, per esempio Scansioni/2025. I file nelle sottocartelle restano."
+        },
+        "hu": {
+          "label": "Mappa útvonala",
+          "description": "A mappák nevei felülről, / jellel elválasztva, például Szkennelések/2025. Az almappák fájljai megmaradnak."
+        },
+        "nl": {
+          "label": "Mappad",
+          "description": "Mapnamen vanaf de hoofdmap, verbonden met /, bijvoorbeeld Scans/2025. Bestanden in submappen blijven bewaard."
+        },
+        "pl": {
+          "label": "Ścieżka folderu",
+          "description": "Nazwy folderów od góry, połączone znakiem /, na przykład Skany/2025. Pliki w podfolderach są zachowywane."
+        }
+      },
+      "description": "Folder names from the top, joined by /, for example Scans/2025. Files in its subfolders are kept."
     },
     {
       "name": "file_extension",
       "type": "text",
       "label": "File extension",
       "translations": {
-        "ro": { "label": "Extensie fișier" },
-        "de": { "label": "Dateiendung" },
-        "fr": { "label": "Extension du fichier" },
-        "es": { "label": "Extensión del archivo" },
-        "it": { "label": "Estensione del file" },
-        "hu": { "label": "Fájlkiterjesztés" },
-        "nl": { "label": "Bestandsextensie" },
-        "pl": { "label": "Rozszerzenie pliku" }
-      }
+        "ro": {
+          "label": "Extensie fișier",
+          "description": "Fără punct, de exemplu pdf. Gol înseamnă toate fișierele."
+        },
+        "de": {
+          "label": "Dateiendung",
+          "description": "Ohne Punkt, zum Beispiel pdf. Leer bedeutet alle Dateien."
+        },
+        "fr": {
+          "label": "Extension du fichier",
+          "description": "Sans le point, par exemple pdf. Vide : tous les fichiers."
+        },
+        "es": {
+          "label": "Extensión del archivo",
+          "description": "Sin el punto, por ejemplo pdf. Vacío: todos los archivos."
+        },
+        "it": {
+          "label": "Estensione del file",
+          "description": "Senza il punto, per esempio pdf. Vuoto: tutti i file."
+        },
+        "hu": {
+          "label": "Fájlkiterjesztés",
+          "description": "Pont nélkül, például pdf. Üresen minden fájl."
+        },
+        "nl": {
+          "label": "Bestandsextensie",
+          "description": "Zonder punt, bijvoorbeeld pdf. Leeg betekent alle bestanden."
+        },
+        "pl": {
+          "label": "Rozszerzenie pliku",
+          "description": "Bez kropki, na przykład pdf. Puste oznacza wszystkie pliki."
+        }
+      },
+      "description": "Without the dot, for example pdf. Empty means every file."
     },
     {
       "name": "max_versions",
@@ -66,14 +148,30 @@
       "required": true,
       "defaultValue": 10,
       "translations": {
-        "ro": { "label": "Versiuni maxime" },
-        "de": { "label": "Max. Versionen" },
-        "fr": { "label": "Versions max." },
-        "es": { "label": "Versiones máx." },
-        "it": { "label": "Versioni max" },
-        "hu": { "label": "Verziók max. száma" },
-        "nl": { "label": "Max. versies" },
-        "pl": { "label": "Maks. liczba wersji" }
+        "ro": {
+          "label": "Versiuni maxime"
+        },
+        "de": {
+          "label": "Max. Versionen"
+        },
+        "fr": {
+          "label": "Versions max."
+        },
+        "es": {
+          "label": "Versiones máx."
+        },
+        "it": {
+          "label": "Versioni max"
+        },
+        "hu": {
+          "label": "Verziók max. száma"
+        },
+        "nl": {
+          "label": "Max. versies"
+        },
+        "pl": {
+          "label": "Maks. liczba wersji"
+        }
       }
     },
     {
@@ -81,29 +179,70 @@
       "type": "integer",
       "label": "Delete after (days)",
       "translations": {
-        "ro": { "label": "Șterge după (zile)" },
-        "de": { "label": "Löschen nach (Tagen)" },
-        "fr": { "label": "Supprimer après (jours)" },
-        "es": { "label": "Eliminar después de (días)" },
-        "it": { "label": "Elimina dopo (giorni)" },
-        "hu": { "label": "Törlés ennyi nap után" },
-        "nl": { "label": "Verwijderen na (dagen)" },
-        "pl": { "label": "Usuń po (dniach)" }
-      }
+        "ro": {
+          "label": "Șterge după (zile)",
+          "description": "Se numără de la încărcare. Fișierul se șterge definitiv."
+        },
+        "de": {
+          "label": "Löschen nach (Tagen)",
+          "description": "Gezählt ab dem Hochladen. Die Datei wird endgültig gelöscht."
+        },
+        "fr": {
+          "label": "Supprimer après (jours)",
+          "description": "Compté depuis le téléversement. Le fichier est supprimé définitivement."
+        },
+        "es": {
+          "label": "Eliminar después de (días)",
+          "description": "Contados desde la subida. El archivo se elimina definitivamente."
+        },
+        "it": {
+          "label": "Elimina dopo (giorni)",
+          "description": "Contati dal caricamento. Il file viene eliminato definitivamente."
+        },
+        "hu": {
+          "label": "Törlés ennyi nap után",
+          "description": "A feltöltéstől számítva. A fájl véglegesen törlődik."
+        },
+        "nl": {
+          "label": "Verwijderen na (dagen)",
+          "description": "Geteld vanaf het uploaden. Het bestand wordt definitief verwijderd."
+        },
+        "pl": {
+          "label": "Usuń po (dniach)",
+          "description": "Liczone od przesłania. Plik jest usuwany trwale."
+        }
+      },
+      "description": "Counted from the upload. The file is deleted for good."
     },
     {
       "name": "archive_after_days",
       "type": "integer",
       "label": "Archive after (days)",
       "translations": {
-        "ro": { "label": "Arhivează după (zile)" },
-        "de": { "label": "Archivieren nach (Tagen)" },
-        "fr": { "label": "Archiver après (jours)" },
-        "es": { "label": "Archivar tras (días)" },
-        "it": { "label": "Archivia dopo (giorni)" },
-        "hu": { "label": "Archiválás ennyi nap után" },
-        "nl": { "label": "Archiveren na (dagen)" },
-        "pl": { "label": "Archiwizuj po (dniach)" }
+        "ro": {
+          "label": "Arhivează după (zile)"
+        },
+        "de": {
+          "label": "Archivieren nach (Tagen)"
+        },
+        "fr": {
+          "label": "Archiver après (jours)"
+        },
+        "es": {
+          "label": "Archivar tras (días)"
+        },
+        "it": {
+          "label": "Archivia dopo (giorni)"
+        },
+        "hu": {
+          "label": "Archiválás ennyi nap után"
+        },
+        "nl": {
+          "label": "Archiveren na (dagen)"
+        },
+        "pl": {
+          "label": "Archiwizuj po (dniach)"
+        }
       }
     },
     {
@@ -111,17 +250,42 @@
       "type": "boolean",
       "label": "Active",
       "required": true,
-      "defaultValue": true,
+      "defaultValue": false,
       "translations": {
-        "ro": { "label": "Activă" },
-        "de": { "label": "Aktiv" },
-        "fr": { "label": "Actif" },
-        "es": { "label": "Activa" },
-        "it": { "label": "Attiva" },
-        "hu": { "label": "Aktív" },
-        "nl": { "label": "Actief" },
-        "pl": { "label": "Aktywna" }
-      }
+        "ro": {
+          "label": "Activă",
+          "description": "Oprită până o pornești."
+        },
+        "de": {
+          "label": "Aktiv",
+          "description": "Aus, bis Sie sie einschalten."
+        },
+        "fr": {
+          "label": "Actif",
+          "description": "Désactivée tant que vous ne l’activez pas."
+        },
+        "es": {
+          "label": "Activa",
+          "description": "Desactivada hasta que la active."
+        },
+        "it": {
+          "label": "Attiva",
+          "description": "Disattivata finché non la attivi."
+        },
+        "hu": {
+          "label": "Aktív",
+          "description": "Kikapcsolva, amíg be nem kapcsolja."
+        },
+        "nl": {
+          "label": "Actief",
+          "description": "Uit totdat u hem inschakelt."
+        },
+        "pl": {
+          "label": "Aktywna",
+          "description": "Wyłączona, dopóki jej nie włączysz."
+        }
+      },
+      "description": "Off until you turn it on."
     }
   ]
 }
