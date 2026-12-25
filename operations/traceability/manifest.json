@@ -3,7 +3,7 @@
   "displayName": "Trasabilitate Alimentară",
   "category": "operations",
   "description": "Trasabilitate alimentară conformă Reg. CE 178/2002 (Art. 18) și cerințelor ANSVSA România — recepție loturi, scanare QR, arbore bidirecțional, simulator recall.",
-  "version": "3.0.6",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.96",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-traceability",
@@ -44,6 +44,12 @@
         "label": "Production",
         "icon": "factory",
         "schema": "schemas/production-detail.json"
+      },
+      {
+        "path": "/admin/traceability/recipes/:id",
+        "label": "operations.traceability.form.recipe",
+        "icon": "book-open",
+        "schema": "schemas/recipe-detail.json"
       },
       {
         "path": "/admin/traceability/scan",
@@ -117,7 +123,8 @@
         "properties": {
           "item_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.product"
           },
           "lot_type": {
             "type": "string",
@@ -125,11 +132,13 @@
               "inbound",
               "internal",
               "outbound"
-            ]
+            ],
+            "title": "common.col.type"
           },
           "quantity_initial": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "operations.traceability.col.qty"
           },
           "unit": {
             "type": "string",
@@ -142,51 +151,63 @@
               "cutie",
               "sac",
               "palet"
-            ]
+            ],
+            "title": "operations.traceability.col.unit"
           },
           "supplier_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.supplier"
           },
           "supplier_lot_ref": {
-            "type": "string"
+            "type": "string",
+            "title": "operations.traceability.col.supplierLot"
           },
           "best_before_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.traceability.col.bbd"
           },
           "production_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.traceability.col.productionDate"
           },
           "reception_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.traceability.col.reception"
           },
           "invoice_ref": {
-            "type": "string"
+            "type": "string",
+            "title": "operations.traceability.col.invoice"
           },
           "location_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.location"
           },
           "location_notes": {
             "type": "string"
           },
           "sscc": {
             "type": "string",
-            "maxLength": 18
+            "maxLength": 18,
+            "title": "operations.traceability.col.sscc"
           },
           "gtin_scanned": {
             "type": "string",
-            "maxLength": 14
+            "maxLength": 14,
+            "title": "operations.traceability.col.gtin"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           },
           "gs1_scan": {
             "type": "string",
-            "maxLength": 512
+            "maxLength": 512,
+            "title": "operations.traceability.form.gs1Scan"
           }
         }
       },
@@ -214,7 +235,8 @@
             "format": "uuid"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
@@ -255,7 +277,8 @@
             ]
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
@@ -311,6 +334,32 @@
       "writes": []
     },
     {
+      "name": "stockAlerts",
+      "permission": {
+        "resource": "trace_lots",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650,
+            "title": "operations.traceability.input.days"
+          }
+        }
+      },
+      "reads": [
+        "trace_lots",
+        "trace_items",
+        "trace_locations"
+      ],
+      "writes": []
+    },
+    {
       "name": "createProductionOrder",
       "permission": {
         "resource": "trace_production_orders",
@@ -319,19 +368,19 @@
       "input": {
         "type": "object",
         "required": [
-          "output_item_id",
-          "planned_quantity",
-          "unit"
+          "planned_quantity"
         ],
         "additionalProperties": false,
         "properties": {
           "output_item_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.product"
           },
           "planned_quantity": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "operations.traceability.col.planned"
           },
           "unit": {
             "type": "string",
@@ -344,18 +393,23 @@
               "cutie",
               "sac",
               "palet"
-            ]
+            ],
+            "title": "operations.traceability.col.unit"
           },
           "recipe_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.form.recipe"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
-      "reads": [],
+      "reads": [
+        "trace_recipes"
+      ],
       "writes": [
         "trace_lots",
         "trace_production_orders"
@@ -452,23 +506,29 @@
           },
           "ccp": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "operations.traceability.col.ccp"
           },
           "value": {
-            "type": "number"
+            "type": "number",
+            "title": "operations.traceability.col.value"
           },
           "unit": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "operations.traceability.col.unit"
           },
           "limit_min": {
-            "type": "number"
+            "type": "number",
+            "title": "operations.traceability.col.limitMin"
           },
           "limit_max": {
-            "type": "number"
+            "type": "number",
+            "title": "operations.traceability.col.limitMax"
           },
           "ok": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "operations.traceability.input.ok"
           },
           "checked_at": {
             "type": "string",
@@ -503,7 +563,8 @@
           },
           "actual_quantity": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "operations.traceability.col.actual"
           },
           "haccp_checks": {
             "type": "array",
@@ -557,6 +618,39 @@
         "trace_lots",
         "trace_movements",
         "trace_haccp_checks"
+      ]
+    },
+    {
+      "name": "cancelProduction",
+      "permission": {
+        "resource": "trace_production_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notes": {
+            "type": "string",
+            "title": "common.col.notes"
+          }
+        }
+      },
+      "reads": [
+        "trace_production_orders",
+        "trace_lots"
+      ],
+      "writes": [
+        "trace_production_orders",
+        "trace_lots",
+        "trace_lot_decisions"
       ]
     },
     {
@@ -616,6 +710,35 @@
       "writes": []
     },
     {
+      "name": "traceLot",
+      "permission": {
+        "resource": "trace_lots",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "lot_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "lot_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "trace_dispatches",
+        "trace_items",
+        "trace_lot_consumptions",
+        "trace_lots",
+        "trace_production_orders",
+        "trace_suppliers"
+      ],
+      "writes": []
+    },
+    {
       "name": "initiateRecall",
       "permission": {
         "resource": "trace_recalls",
@@ -632,11 +755,13 @@
         "properties": {
           "lot_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.lot"
           },
           "reason": {
             "type": "string",
-            "minLength": 10
+            "minLength": 10,
+            "title": "common.col.reason"
           },
           "scope": {
             "type": "string",
@@ -644,7 +769,8 @@
               "internal",
               "market_withdrawal",
               "consumer_recall"
-            ]
+            ],
+            "title": "operations.traceability.col.scope"
           }
         }
       },
@@ -680,7 +806,8 @@
           },
           "resolution_notes": {
             "type": "string",
-            "minLength": 5
+            "minLength": 5,
+            "title": "common.col.notes"
           }
         }
       },
@@ -751,7 +878,8 @@
           },
           "lot_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.lot"
           }
         }
       },
@@ -781,7 +909,8 @@
             "format": "uuid"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
@@ -861,7 +990,8 @@
         "properties": {
           "invoice_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.invoice"
           }
         }
       },
@@ -1008,8 +1138,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "e3e8312844262af606f1e53febacc98eb275ad322371ae5c1ce35a3f0d567065",
-    "sourceSha256": "73198b87ae7b7bc07ba523307f786208a7b80b25e3b7112c3ae11afaacfc832e",
+    "engineSha256": "1aa9d935ba12621e06c13fca8401a87643db5723afad7f6b12c93c4cae9f01e9",
+    "sourceSha256": "69d4bcb584bcefe09ce47a79b193db30b0ef9e45fabcc1bdcdc4f26f482bec62",
     "schemaSha256": "6b218d5520137873fa1fab63191eefdcbd3af433cc80b3242e88caf58c0224f9"
   }
 }

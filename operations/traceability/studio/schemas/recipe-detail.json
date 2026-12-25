@@ -1,0 +1,113 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "traceability.recipe",
+  "title": "operations.traceability.form.recipe",
+  "type": "detail",
+  "collection": "trace_recipes",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "version",
+    "output_item_id",
+    "output_quantity",
+    "output_unit",
+    {
+      "field": "is_active",
+      "display": "flag"
+    }
+  ],
+  "actions": [
+    {
+      "action": "createProductionOrder",
+      "label": "operations.traceability.production.newOrder",
+      "tone": "info",
+      "input": {
+        "recipe_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "planned_quantity",
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "is_active",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "title": "operations.traceability.recipe.items",
+      "collection": "trace_recipe_items",
+      "fields": [
+        "item_id",
+        "quantity_per_unit",
+        "unit",
+        {
+          "field": "is_critical_allergen",
+          "display": "flag"
+        },
+        "notes"
+      ],
+      "sort": "created_at",
+      "filter": [
+        {
+          "field": "recipe_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.tab.production",
+      "collection": "trace_production_orders",
+      "fields": [
+        {
+          "field": "order_number",
+          "display": "mono"
+        },
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "muted",
+            "in_progress": "warning",
+            "completed": "success",
+            "cancelled": "danger"
+          }
+        },
+        "planned_quantity",
+        "actual_quantity",
+        "unit",
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        }
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "recipe_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "open": "traceability.production"
+    }
+  ]
+}

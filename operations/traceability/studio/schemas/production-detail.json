@@ -1,119 +1,204 @@
 {
-  "sduiSchema": 1,
-  "title": "operations.traceability.tab.production",
-  "resources": [
+  "spec": "zveltio.view/2",
+  "id": "traceability.production",
+  "title": "operations.traceability.production.order",
+  "type": "detail",
+  "collection": "trace_production_orders",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
     {
-      "id": "productionDetail",
-      "layout": "detail",
-      "detail": {
-        "loadEndpoint": "/api/data/trace_production_orders?id[eq]={id}&expand=recipe_id,output_lot_id&limit=1",
-        "loadPath": "records.0",
-        "titleKey": "order_number",
-        "subtitleKey": "recipe_id_expanded.name",
-        "badgeKey": "status",
-        "badge": {
-          "colors": {
-            "draft": "badge-ghost",
-            "in_progress": "badge-warning",
-            "completed": "badge-success"
-          }
-        },
-        "backHref": "/traceability",
-        "backLabel": "operations.traceability.btn.back",
-        "panels": [
-          {
-            "id": "info",
-            "label": "operations.traceability.lot.tab.info",
-            "kind": "fields",
-            "fields": [
-              {
-                "key": "planned_quantity",
-                "label": "operations.traceability.col.planned"
-              },
-              {
-                "key": "actual_quantity",
-                "label": "operations.traceability.col.actual"
-              },
-              {
-                "key": "unit",
-                "label": "operations.traceability.form.unit"
-              },
-              {
-                "key": "output_lot_id_expanded.lot_number",
-                "label": "operations.traceability.col.lot",
-                "type": "mono"
-              },
-              {
-                "key": "started_at",
-                "label": "operations.traceability.col.started",
-                "type": "date"
-              },
-              {
-                "key": "notes",
-                "label": "common.col.notes"
-              }
-            ]
-          },
-          {
-            "id": "consumptions",
-            "label": "operations.traceability.tab.consumptions",
-            "kind": "table",
-            "dataSource": "/api/data/trace_lot_consumptions?production_order_id[eq]={id}&expand=lot_id&sort=created_at&order=asc&limit=500",
-            "dataPath": "records",
-            "columns": [
-              {
-                "key": "lot_id_expanded.lot_number",
-                "label": "operations.traceability.col.lot",
-                "type": "mono"
-              },
-              {
-                "key": "quantity_used",
-                "label": "operations.traceability.col.qty"
-              },
-              {
-                "key": "unit",
-                "label": "operations.traceability.form.unit"
-              },
-              {
-                "key": "created_at",
-                "label": "common.col.created",
-                "type": "date"
-              }
-            ]
-          },
-          {
-            "id": "haccp",
-            "label": "operations.traceability.action.haccp",
-            "kind": "table",
-            "dataSource": "/api/data/trace_haccp_checks?production_order_id[eq]={id}&sort=checked_at&order=asc&limit=500",
-            "dataPath": "records",
-            "columns": [
-              {
-                "key": "checked_at",
-                "label": "operations.traceability.col.checkedAt",
-                "type": "date"
-              },
-              {
-                "key": "ccp",
-                "label": "operations.traceability.col.ccp"
-              },
-              {
-                "key": "value",
-                "label": "operations.traceability.col.value"
-              },
-              {
-                "key": "unit",
-                "label": "operations.traceability.col.unit"
-              },
-              {
-                "key": "ok",
-                "label": "operations.traceability.col.ok",
-                "type": "boolean"
-              }
-            ]
-          }
-        ]
+      "field": "order_number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "in_progress": "warning",
+        "completed": "success",
+        "cancelled": "danger"
       }
+    },
+    "recipe_id",
+    "output_lot_id",
+    "planned_quantity",
+    "actual_quantity",
+    "unit",
+    "started_at",
+    "completed_at",
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "startProduction",
+      "label": "operations.traceability.action.start",
+      "tone": "info",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "draft"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "consumeLot",
+      "label": "operations.traceability.action.consume",
+      "input": {
+        "production_order_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "lot_id",
+        "quantity_used"
+      ],
+      "pick": {
+        "lot_id": "trace_lots"
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "in_progress"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "recordHaccp",
+      "label": "operations.traceability.action.haccp",
+      "input": {
+        "production_order_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "ccp",
+        "value",
+        "unit",
+        "limit_min",
+        "limit_max",
+        "ok"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "in_progress"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "completeProduction",
+      "label": "operations.traceability.action.complete",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "actual_quantity"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "in_progress"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "cancelProduction",
+      "label": "operations.traceability.action.cancelOrder",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "draft",
+            "in_progress"
+          ]
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "title": "operations.traceability.tab.consumptions",
+      "collection": "trace_lot_consumptions",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "lot_id",
+        "quantity_used",
+        "unit"
+      ],
+      "sort": "created_at",
+      "filter": [
+        {
+          "field": "production_order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.action.haccp",
+      "collection": "trace_haccp_checks",
+      "fields": [
+        "checked_at",
+        "ccp",
+        "value",
+        "unit",
+        "limit_min",
+        "limit_max",
+        {
+          "field": "ok",
+          "display": "flag"
+        }
+      ],
+      "sort": "checked_at",
+      "filter": [
+        {
+          "field": "production_order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
     }
   ]
 }

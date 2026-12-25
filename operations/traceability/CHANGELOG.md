@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0 (2026-12-25)
+
+- feat: recipes and their ingredients have screens, and an order made from a recipe takes the recipe's item and unit
+- feat: a lot shows both ways of its trace on one screen: what it was made from, what was made from it, and the customers who received any of it (`traceLot`). It is what a recall would reach, before it is started
+- feat: `stockAlerts` lists the lots that expire within a number of days (7 unless asked otherwise) and the items at or under their alert level
+- feat: `cancelProduction` closes an order that will not finish; its waiting lot is closed with it. What it consumed stays consumed
+- feat: dispatches are taken from an issued invoice in Studio, and a lot can be recalled from its own page
+- feat: the main page, a lot and a production order are `zveltio.view/2` views (ADR 0042), so their choices are in the user's language. The barcode of a reception is read when the reception is saved, not by a button beside it
+
 ## 3.0.6 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

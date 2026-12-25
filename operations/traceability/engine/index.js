@@ -56632,14 +56632,19 @@ var lowStock = async (_input, host) => {
 var createProductionOrder = async (input, host) => {
   const d = input;
   const q = positive(d.planned_quantity);
+  const recipe = d.recipe_id ? await load(host, "trace_recipes", d.recipe_id, "recipe") : null;
+  const item = d.output_item_id ?? recipe?.output_item_id;
+  const unit = d.unit ?? recipe?.output_unit;
+  if (!item || !unit)
+    throw new ActionRefusal(400, "no_output", "Pick a recipe, or the item and its unit.");
   const lot = await host.collections.insert(LOTS, {
-    item_id: d.output_item_id,
+    item_id: item,
     lot_type: "internal",
     lot_number: stamp(host, "INT"),
     status: "quarantine",
     quantity_initial: q,
     quantity_remaining: q,
-    unit: d.unit
+    unit
   });
   return host.collections.insert(ORDERS, {
     order_number: stamp(host, "PO"),
@@ -56647,7 +56652,7 @@ var createProductionOrder = async (input, host) => {
     output_lot_id: lot.id,
     status: "draft",
     planned_quantity: q,
-    unit: d.unit,
+    unit,
     notes: d.notes ?? null
   });
 };
@@ -56689,6 +56694,20 @@ var consumeLot = async (input, host) => {
     reference_number: order.order_number
   });
   return consumption;
+};
+var cancelProduction = async (input, host) => {
+  const d = input;
+  const order = await load(host, ORDERS, d.id, "order");
+  if (order.status !== "draft" && order.status !== "in_progress") {
+    throw new ActionRefusal(409, "order_closed", `The order is ${order.status}.`);
+  }
+  const done = await move(host, ORDERS, d.id, "status", order.status, { status: "cancelled", notes: d.notes ?? order.notes ?? null }, "order_busy");
+  const lot = await load(host, LOTS, String(order.output_lot_id), "lot");
+  if (lot.status === "quarantine") {
+    await move(host, LOTS, String(lot.id), "status", "quarantine", { status: "exhausted", quantity_remaining: 0 }, "lot_busy");
+    await host.collections.insert(DECISIONS, { lot_id: lot.id, from_status: "quarantine", to_status: "exhausted", notes: `${order.order_number}: cancelled` });
+  }
+  return done;
 };
 var checkRow = (orderId, c) => ({
   production_order_id: orderId,
@@ -56836,6 +56855,69 @@ var traceUpstream = async (input, host) => {
     };
   };
   return node(lot_id);
+};
+var SHOWN = 300;
+var LABEL = "operations.traceability.";
+var named = (ids) => {
+  if (ids.length > SHOWN)
+    throw new ActionRefusal(409, "too_many_to_show", `${ids.length} records are more than the ${SHOWN} one screen can list; use the reports or the API.`);
+  return [{ field: "id", op: "in", value: ids.map(String) }];
+};
+var sources = (node) => (node.inputs ?? []).flatMap((x) => [String(x.lot_id), ...sources(x)]);
+var traceLot = async (input, host) => {
+  const { lot_id } = input;
+  const up = [...new Set(sources(await traceUpstream({ lot_id }, host)))];
+  const down = await downstream(host, lot_id);
+  const lots = (title, ids) => ({
+    type: "list",
+    title: LABEL + title,
+    collection: LOTS,
+    filter: named(ids),
+    fields: ["lot_number", "item_id", "lot_type", "status", "quantity_remaining", "unit", "best_before_date", "supplier_id", "supplier_lot_ref"]
+  });
+  return {
+    view: {
+      type: "tabs",
+      items: [
+        lots("trace.sources", up),
+        lots("trace.made", [...new Set(down.affected_lots.map((l) => l.output_lot_id))]),
+        {
+          type: "list",
+          title: `${LABEL}trace.customers`,
+          collection: DISPATCHES,
+          filter: named(down.affected_customers.map((c) => c.id)),
+          fields: ["customer_name", "lot_id", "quantity_dispatched", "unit", "invoice_number", "confirmed_at"]
+        }
+      ]
+    }
+  };
+};
+var stockAlerts = async (input, host) => {
+  const lots = await expiringLots(input, host);
+  const items = await lowStock({}, host);
+  return {
+    view: {
+      type: "tabs",
+      items: [
+        {
+          type: "list",
+          title: `${LABEL}alerts.expiring`,
+          collection: LOTS,
+          filter: named(lots.map((l) => l.id)),
+          sort: "best_before_date",
+          fields: ["lot_number", "item_id", "best_before_date", "quantity_remaining", "unit", "location_id"]
+        },
+        {
+          type: "list",
+          title: `${LABEL}alerts.low`,
+          collection: "trace_items",
+          filter: named(items.map((i) => i.id)),
+          sort: "name",
+          fields: ["code", "name", "min_stock_alert", "default_unit"]
+        }
+      ]
+    }
+  };
 };
 var initiateRecall = async (input, host) => {
   const d = input;
@@ -57209,8 +57291,11 @@ var traceabilityActions = {
   consumeLot,
   recordHaccp,
   completeProduction,
+  cancelProduction,
   simulateRecall,
   traceUpstream,
+  traceLot,
+  stockAlerts,
   initiateRecall,
   resolveRecall,
   confirmDispatch,
