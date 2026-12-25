@@ -1,89 +1,258 @@
 {
   "spec": "zveltio.view/2",
+  "id": "accounting",
   "title": "finance.accounting.title",
   "type": "tabs",
   "items": [
     {
-      "type": "list",
-      "collection": "journal_entries",
+      "type": "split",
       "title": "finance.accounting.tab.entries",
-      "fields": [
+      "panes": [
         {
-          "field": "date",
-          "label": "common.col.date"
+          "id": "entry",
+          "type": "list",
+          "collection": "journal_entries",
+          "fields": [
+            {
+              "field": "date",
+              "label": "common.col.date"
+            },
+            {
+              "field": "reference",
+              "label": "common.col.docNumber",
+              "display": "mono"
+            },
+            {
+              "field": "description",
+              "label": "common.col.description"
+            },
+            {
+              "field": "status",
+              "label": "common.col.status",
+              "display": "badge",
+              "tones": {
+                "posted": "success",
+                "draft": "muted",
+                "voided": "danger"
+              }
+            }
+          ],
+          "sort": "-date",
+          "rowActions": [
+            {
+              "action": "postEntry",
+              "label": "finance.accounting.postEntry",
+              "tone": "success",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "when": [
+                {
+                  "field": "status",
+                  "op": "eq",
+                  "value": "draft"
+                }
+              ]
+            },
+            {
+              "action": "updateDraft",
+              "label": "common.edit",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "prompt": [
+                "date",
+                "description",
+                "reference"
+              ],
+              "when": [
+                {
+                  "field": "status",
+                  "op": "eq",
+                  "value": "draft"
+                }
+              ]
+            },
+            {
+              "action": "voidEntry",
+              "label": "finance.accounting.voidEntry",
+              "tone": "warning",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "confirm": "finance.accounting.voidConfirm",
+              "when": [
+                {
+                  "field": "status",
+                  "op": "eq",
+                  "value": "posted"
+                }
+              ]
+            },
+            {
+              "action": "deleteEntry",
+              "label": "common.delete",
+              "tone": "danger",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "confirm": "finance.accounting.deleteConfirm",
+              "when": [
+                {
+                  "field": "status",
+                  "op": "eq",
+                  "value": "draft"
+                }
+              ]
+            }
+          ],
+          "facets": [
+            "status"
+          ],
+          "search": true,
+          "actions": [
+            {
+              "navigate": "accounting.newEntry",
+              "label": "finance.accounting.newEntry"
+            }
+          ]
         },
         {
-          "field": "reference",
-          "label": "common.col.docNumber",
-          "display": "mono"
-        },
-        {
-          "field": "description",
-          "label": "common.col.description"
-        },
-        {
-          "field": "status",
-          "label": "common.col.status",
-          "display": "badge",
-          "tones": {
-            "posted": "success",
-            "draft": "muted",
-            "voided": "danger"
-          }
+          "id": "lines",
+          "type": "list",
+          "collection": "journal_lines",
+          "title": "finance.accounting.ui.lines",
+          "filter": [
+            {
+              "field": "entry_id",
+              "op": "eq",
+              "value": {
+                "$selected": "entry"
+              }
+            }
+          ],
+          "fields": [
+            {
+              "field": "account_id",
+              "label": "common.col.account"
+            },
+            {
+              "field": "debit",
+              "label": "common.col.debit"
+            },
+            {
+              "field": "credit",
+              "label": "common.col.credit"
+            },
+            {
+              "field": "description",
+              "label": "common.col.description"
+            },
+            {
+              "field": "cost_center_id",
+              "label": "finance.accounting.col.costCenter"
+            }
+          ]
         }
-      ],
-      "sort": "-date",
-      "rowActions": [
+      ]
+    },
+    {
+      "type": "split",
+      "title": "finance.accounting.tab.recurring",
+      "panes": [
         {
-          "action": "postEntry",
-          "label": "finance.accounting.postEntry",
-          "tone": "success",
-          "input": {
-            "id": {
-              "$record": "id"
-            }
-          },
-          "when": [
+          "id": "template",
+          "type": "list",
+          "collection": "recurring_journals",
+          "fields": [
             {
-              "field": "status",
-              "op": "eq",
-              "value": "draft"
+              "field": "description",
+              "label": "common.col.description"
+            },
+            {
+              "field": "frequency",
+              "label": "finance.accounting.col.frequency"
+            },
+            {
+              "field": "next_run_date",
+              "label": "finance.accounting.col.nextRun"
+            },
+            {
+              "field": "last_run_date",
+              "label": "finance.accounting.col.lastRun"
+            },
+            {
+              "field": "is_active",
+              "label": "common.col.active"
             }
-          ]
+          ],
+          "sort": "next_run_date",
+          "rowActions": [
+            {
+              "action": "runRecurring",
+              "label": "finance.accounting.btn.runRecurring",
+              "tone": "info",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "confirm": "finance.accounting.runConfirm",
+              "when": [
+                {
+                  "field": "is_active",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "navigate": "accounting.newRecurring",
+              "label": "finance.accounting.newRecurring"
+            }
+          ],
+          "delete": true
         },
         {
-          "action": "voidEntry",
-          "label": "finance.accounting.voidEntry",
-          "tone": "warning",
-          "input": {
-            "id": {
-              "$record": "id"
-            }
-          },
-          "confirm": "finance.accounting.voidConfirm",
-          "when": [
+          "id": "templateLines",
+          "type": "list",
+          "collection": "recurring_journal_lines",
+          "title": "finance.accounting.ui.lines",
+          "filter": [
             {
-              "field": "status",
+              "field": "recurring_id",
               "op": "eq",
-              "value": "posted"
+              "value": {
+                "$selected": "template"
+              }
             }
-          ]
-        },
-        {
-          "action": "deleteEntry",
-          "label": "common.delete",
-          "tone": "danger",
-          "input": {
-            "id": {
-              "$record": "id"
-            }
-          },
-          "confirm": "finance.accounting.deleteConfirm",
-          "when": [
+          ],
+          "fields": [
             {
-              "field": "status",
-              "op": "eq",
-              "value": "draft"
+              "field": "account_id",
+              "label": "common.col.account"
+            },
+            {
+              "field": "debit",
+              "label": "common.col.debit"
+            },
+            {
+              "field": "credit",
+              "label": "common.col.credit"
+            },
+            {
+              "field": "description",
+              "label": "common.col.description"
             }
           ]
         }
@@ -126,7 +295,36 @@
         }
       ],
       "sort": "code",
-      "create": true
+      "create": true,
+      "edit": true,
+      "search": true
+    },
+    {
+      "type": "list",
+      "collection": "cost_centers",
+      "title": "accounting.tab.costCenters",
+      "fields": [
+        {
+          "field": "code",
+          "label": "accounting.col.code"
+        },
+        {
+          "field": "name",
+          "label": "accounting.col.name"
+        },
+        {
+          "field": "is_active",
+          "label": "accounting.col.active",
+          "display": "badge",
+          "tones": {
+            "true": "success",
+            "false": "muted"
+          }
+        }
+      ],
+      "sort": "code",
+      "create": true,
+      "edit": true
     },
     {
       "type": "list",
@@ -180,29 +378,106 @@
     },
     {
       "type": "list",
-      "collection": "cost_centers",
-      "title": "accounting.tab.costCenters",
+      "collection": "budgets",
+      "title": "finance.accounting.tab.budgets",
       "fields": [
         {
-          "field": "code",
-          "label": "accounting.col.code"
+          "field": "fiscal_year_id",
+          "label": "finance.accounting.col.fiscalYear"
         },
         {
-          "field": "name",
-          "label": "accounting.col.name"
+          "field": "account_id",
+          "label": "common.col.account"
         },
         {
-          "field": "is_active",
-          "label": "accounting.col.active",
+          "field": "month",
+          "label": "finance.accounting.col.month"
+        },
+        {
+          "field": "amount",
+          "label": "common.col.amount"
+        },
+        {
+          "field": "notes",
+          "label": "common.col.notes"
+        }
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "exchange_rates",
+      "title": "finance.accounting.tab.rates",
+      "fields": [
+        {
+          "field": "date",
+          "label": "common.col.date"
+        },
+        {
+          "field": "from_currency",
+          "label": "common.col.from"
+        },
+        {
+          "field": "to_currency",
+          "label": "common.col.to"
+        },
+        {
+          "field": "rate",
+          "label": "finance.accounting.col.rate"
+        },
+        {
+          "field": "source",
+          "label": "finance.accounting.col.source"
+        }
+      ],
+      "sort": "-date",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "tax_reports",
+      "title": "finance.accounting.tab.tax",
+      "fields": [
+        {
+          "field": "type",
+          "label": "common.col.type"
+        },
+        {
+          "field": "period_from",
+          "label": "common.col.from"
+        },
+        {
+          "field": "period_to",
+          "label": "common.col.to"
+        },
+        {
+          "field": "status",
+          "label": "common.col.status",
           "display": "badge",
           "tones": {
-            "true": "success",
-            "false": "muted"
+            "draft": "muted",
+            "submitted": "info",
+            "accepted": "success",
+            "rejected": "danger"
           }
         }
       ],
-      "sort": "code",
-      "create": true
+      "sort": "-period_from",
+      "edit": true,
+      "actions": [
+        {
+          "action": "generateD300",
+          "label": "finance.accounting.btn.d300",
+          "prompt": [
+            "period_from",
+            "period_to"
+          ]
+        }
+      ]
     }
   ]
 }

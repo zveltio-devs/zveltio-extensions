@@ -3,8 +3,8 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet",
-  "version": "2.2.0",
-  "zveltioMinVersion": "3.0.0-beta.111",
+  "version": "2.3.0",
+  "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
   "permissions": [
@@ -27,6 +27,18 @@
         "label": "Accounting",
         "icon": "Calculator",
         "schema": "schemas/accounting.json"
+      },
+      {
+        "path": "/admin/finance/accounting/entry",
+        "label": "finance.accounting.ui.new_journal_entry",
+        "icon": "FilePlus",
+        "schema": "schemas/entry-new.json"
+      },
+      {
+        "path": "/admin/finance/accounting/recurring",
+        "label": "finance.accounting.newRecurring",
+        "icon": "FilePlus",
+        "schema": "schemas/recurring-new.json"
       }
     ]
   },
@@ -88,7 +100,10 @@
               "properties": {
                 "account_id": {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "title": "Account code",
+                  "description": "The account's code (\"4111\"), or its id."
                 },
                 "debit": {
                   "type": "number",
@@ -115,7 +130,10 @@
                 },
                 "cost_center_id": {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "title": "Cost centre code",
+                  "description": "The cost centre's code, or its id."
                 }
               }
             }
@@ -123,7 +141,9 @@
         }
       },
       "reads": [
-        "fiscal_years"
+        "fiscal_years",
+        "accounts",
+        "cost_centers"
       ],
       "writes": [
         "journal_entries",
@@ -254,7 +274,10 @@
               "properties": {
                 "account_id": {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "title": "Account code",
+                  "description": "The account's code (\"4111\"), or its id."
                 },
                 "debit": {
                   "type": "number",
@@ -281,7 +304,10 @@
                 },
                 "cost_center_id": {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "title": "Cost centre code",
+                  "description": "The cost centre's code, or its id."
                 }
               }
             }
@@ -291,7 +317,9 @@
       "reads": [
         "journal_entries",
         "journal_lines",
-        "fiscal_years"
+        "fiscal_years",
+        "accounts",
+        "cost_centers"
       ],
       "writes": [
         "journal_entries",
@@ -377,7 +405,10 @@
               "properties": {
                 "account_id": {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "title": "Account code",
+                  "description": "The account's code (\"4111\"), or its id."
                 },
                 "debit": {
                   "type": "number",
@@ -395,7 +426,9 @@
           }
         }
       },
-      "reads": [],
+      "reads": [
+        "accounts"
+      ],
       "writes": [
         "recurring_journals",
         "recurring_journal_lines"
@@ -577,8 +610,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "7e0559b0313ec6e5dbd205bc16eb21d0c98610864354aa415e7cb018bd493e1a",
-    "sourceSha256": "2292f60e195521ae860246aec1d6956be1d406d5db5205de77f9034c8eceb0ea",
+    "engineSha256": "b6c7ec39c41f02a7ab5f516bb0c8ff1c9c950db9ac8b928cbd49f8290d101515",
+    "sourceSha256": "bdade0e571d24ff76fc25889419d0af2feb3b821d999f2c92d8e751e862dff6c",
     "schemaSha256": "bb0f46651919916b6327eab31c8898311ee188abfbb5474dd0617490df7bf699"
   }
 }

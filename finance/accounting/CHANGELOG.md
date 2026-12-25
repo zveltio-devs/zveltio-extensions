@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0 (2026-12-24)
+
+- feat: a journal entry with its lines is written in Studio (New entry), and a draft's date, description and reference are edited there; the entries tab shows the lines of the chosen entry
+- feat: recurring entries, budgets, exchange rates and tax reports have tabs of their own: a template with its lines is created there and its next entry run, and a D300 draft is made for a period
+- feat: a line of `createEntry`, `updateDraft` and `createRecurring` names its account and its cost centre by code ("4111") or by id. A code nobody has is refused (400 `account_not_found`, `cost_center_not_found`)
+- fix: `runRecurring` always answered 409 `precondition_failed` on a running engine, so no recurring entry was ever created: it expected the next run date as `2026-03-01` where the engine compares the timestamp it answers
+- requires engine 3.0.0-beta.133
+
 ## 2.2.0 (2026-11-12)
 
 - feat: the Studio page is a `zveltio.view/2` view (ADR 0042): it names its collections and actions instead of URLs, and Studio draws it from the specification
