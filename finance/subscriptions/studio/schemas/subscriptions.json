@@ -131,7 +131,8 @@
             "plan_id": "subscription_plans"
           }
         }
-      ]
+      ],
+      "open": "subscriptions.subscriber"
     },
     {
       "type": "list",
@@ -168,6 +169,7 @@
       "collection": "subscription_invoices",
       "title": "finance.subscriptions.tab.invoices",
       "fields": [
+        "subscriber_id",
         {
           "field": "period_start",
           "label": "finance.subscriptions.col.periodStart"

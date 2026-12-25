@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 (2026-12-25)
+
+- feat: a subscriber has a page in Studio: invoices, usage, plan changes, failed payments and settlements. The last four had no screen
+- feat: an invoice in the list names its subscriber
+
 ## 2.4.3 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

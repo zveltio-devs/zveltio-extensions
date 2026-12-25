@@ -21,6 +21,9 @@
   "finance.subscriptions.col.reason": "Grund",
   "finance.subscriptions.col.started": "Gestartet",
   "finance.subscriptions.col.subscriber": "Abonnent",
+  "finance.subscriptions.dunning": "Fehlgeschlagene Zahlungen",
+  "finance.subscriptions.planChanges": "Tarifwechsel",
+  "finance.subscriptions.settlements": "Zahlungen und Kündigungen",
   "finance.subscriptions.subtitle": "Abonnenten, Tarife und Mahnwesen verwalten",
   "finance.subscriptions.tab.invoices": "Rechnungen",
   "finance.subscriptions.tab.plans": "Tarife",
@@ -32,5 +35,6 @@
   "finance.subscriptions.ui.trial_days": "Testtage",
   "finance.subscriptions.ui.usage_billing": "Verbrauchsabrechnung",
   "finance.subscriptions.ui.usage_unit_price": "Verbrauchs-Stückpreis",
-  "finance.subscriptions.ui.yearly": "Jährlich"
+  "finance.subscriptions.ui.yearly": "Jährlich",
+  "finance.subscriptions.usage": "Verbrauch"
 }

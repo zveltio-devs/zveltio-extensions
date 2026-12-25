@@ -48,7 +48,8 @@
           }
         }
       ],
-      "create": true
+      "create": true,
+      "open": "banking.account"
     },
     {
       "type": "split",
@@ -209,7 +210,8 @@
                 }
               }
             }
-          ]
+          ],
+          "open": "banking.transaction"
         }
       ],
       "title": "finance.banking.tab.transactions"

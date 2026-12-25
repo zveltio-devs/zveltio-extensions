@@ -31,5 +31,7 @@
   "quotes.form.terms": "Condiciones",
   "quotes.form.title": "Título",
   "quotes.form.validUntil": "Válido hasta",
-  "quotes.new": "Nuevo presupuesto"
+  "quotes.lines": "Líneas",
+  "quotes.new": "Nuevo presupuesto",
+  "quotes.one": "Presupuesto"
 }

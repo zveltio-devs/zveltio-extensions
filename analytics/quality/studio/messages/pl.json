@@ -13,6 +13,8 @@
   "analytics.quality.subtitle": "Skanuj kolekcje pod kątem problemów z jakością danych",
   "analytics.quality.tab.history": "Historia skanowania",
   "analytics.quality.tab.issues": "Problemy",
+  "analytics.quality.tab.scans": "Kontrole",
+  "analytics.quality.tab.targets": "Cele",
   "analytics.quality.title": "Jakość danych",
   "analytics.quality.ui.collection": "Kolekcja",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "Brak problemów do wyświetlenia. Uruchom skanowanie.",

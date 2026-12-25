@@ -124,8 +124,40 @@
           "pick": {
             "workflow_id": "approval_workflows"
           }
+        },
+        {
+          "action": "markOverdue",
+          "label": "workflow.approvals.markOverdue"
         }
-      ]
+      ],
+      "selectable": true,
+      "bulkActions": [
+        {
+          "action": "decideMany",
+          "label": "workflow.approvals.approveSelected",
+          "tone": "success",
+          "input": {
+            "ids": {
+              "$selection": "id"
+            },
+            "decision": "approved"
+          },
+          "confirm": "workflow.approvals.approveSelected"
+        },
+        {
+          "action": "decideMany",
+          "label": "workflow.approvals.rejectSelected",
+          "tone": "danger",
+          "input": {
+            "ids": {
+              "$selection": "id"
+            },
+            "decision": "rejected"
+          },
+          "confirm": "workflow.approvals.rejectSelected"
+        }
+      ],
+      "open": "approvals.request"
     },
     {
       "type": "list",
@@ -148,7 +180,8 @@
       ],
       "sort": "name",
       "edit": true,
-      "create": true
+      "create": true,
+      "open": "approvals.workflow"
     },
     {
       "type": "list",

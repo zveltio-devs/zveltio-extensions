@@ -12,6 +12,8 @@
   "workflow.checklists.col.template": "Plantilla",
   "workflow.checklists.confirmDelete": "¿Eliminar esta lista de verificación?",
   "workflow.checklists.pageSubtitle": "Templates and recent activity",
+  "workflow.checklists.schemes": "Esquemas de puntuación",
+  "workflow.checklists.scores": "Puntuaciones",
   "workflow.checklists.tab.instances": "Actividad",
   "workflow.checklists.tab.items": "Artículos",
   "workflow.checklists.tab.recurrences": "Repeticiones",

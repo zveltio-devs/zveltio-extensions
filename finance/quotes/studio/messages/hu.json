@@ -31,5 +31,7 @@
   "quotes.form.terms": "Feltételek",
   "quotes.form.title": "Cím",
   "quotes.form.validUntil": "Érvényes eddig",
-  "quotes.new": "Új árajánlat"
+  "quotes.lines": "Tételek",
+  "quotes.new": "Új árajánlat",
+  "quotes.one": "Ajánlat"
 }

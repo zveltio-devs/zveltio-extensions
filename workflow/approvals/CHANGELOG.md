@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 (2026-12-25)
+
+- feat: a request has a page in Studio with every decision taken on it and its comment; they had no screen
+- feat: a workflow has a page with its steps, added from there
+- feat: several requests are approved or rejected at once, and overdue ones are marked from the list
+
 ## 2.2.4 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

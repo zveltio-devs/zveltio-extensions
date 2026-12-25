@@ -1,8 +1,8 @@
 {
-  "analytics.quality.col.issuesFound": "Issues found",
   "analytics.quality.btn.dismiss": "Dismiss",
   "analytics.quality.btn.dismissAll": "Dismiss all",
   "analytics.quality.btn.runScan": "Run scan",
+  "analytics.quality.col.issuesFound": "Issues found",
   "analytics.quality.col.severity": "Severity",
   "analytics.quality.empty": "No data yet.",
   "analytics.quality.scan.anomalies": "Anomalies",
@@ -13,6 +13,8 @@
   "analytics.quality.subtitle": "Scan collections for data quality issues",
   "analytics.quality.tab.history": "Scan history",
   "analytics.quality.tab.issues": "Issues",
+  "analytics.quality.tab.scans": "Scans",
+  "analytics.quality.tab.targets": "Targets",
   "analytics.quality.title": "Data Quality",
   "analytics.quality.ui.collection": "Collection",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "No issues to show. Run a scan.",

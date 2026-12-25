@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 (2026-12-25)
+
+- feat: an account has a page in Studio: transactions, balance history and imports. The balance history had no screen, nor a button to record it
+- feat: a transaction has a page that shows what it was matched to
+
 ## 2.4.2 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

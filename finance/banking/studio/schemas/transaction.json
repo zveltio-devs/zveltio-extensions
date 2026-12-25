@@ -1,0 +1,101 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "banking.transaction",
+  "title": "finance.banking.transaction",
+  "type": "detail",
+  "collection": "bank_transactions",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "date",
+    "value_date",
+    "account_id",
+    {
+      "field": "type",
+      "display": "badge",
+      "tones": {
+        "credit": "success",
+        "debit": "warning"
+      }
+    },
+    "amount",
+    "description",
+    "counterparty_name",
+    {
+      "field": "reference",
+      "display": "mono"
+    },
+    "category",
+    "is_reconciled",
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "reconcile",
+      "label": "finance.banking.action.reconcile",
+      "input": {
+        "transaction_id": {
+          "$record": "id"
+        },
+        "linked_type": "manual"
+      },
+      "when": [
+        {
+          "field": "is_reconciled",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "action": "reconcile",
+      "label": "finance.banking.action.payInvoice",
+      "input": {
+        "transaction_id": {
+          "$record": "id"
+        },
+        "linked_type": "invoice"
+      },
+      "prompt": [
+        "linked_id"
+      ],
+      "pick": {
+        "linked_id": "invoices"
+      },
+      "when": [
+        {
+          "field": "type",
+          "op": "eq",
+          "value": "credit"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "finance.banking.matches",
+      "type": "list",
+      "collection": "bank_reconciliations",
+      "filter": [
+        {
+          "field": "transaction_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "linked_type",
+        "matched_amount",
+        "notes"
+      ],
+      "sort": "-created_at"
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "banking.account",
+  "title": "finance.banking.account",
+  "type": "detail",
+  "collection": "bank_accounts",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "bank_name",
+    {
+      "field": "iban",
+      "display": "mono"
+    },
+    "account_type",
+    "currency",
+    "opening_balance",
+    "balance",
+    "is_active",
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "addTransaction",
+      "label": "finance.banking.btn.addTransaction",
+      "tone": "info",
+      "input": {
+        "account_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "date",
+        "type",
+        "amount",
+        "description",
+        "reference",
+        "counterparty_name",
+        "category"
+      ]
+    },
+    {
+      "action": "importMT940",
+      "label": "finance.banking.btn.importMT940",
+      "input": {
+        "account_id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "prompt": {
+          "input": "file",
+          "label": "finance.banking.ui.statement"
+        }
+      }
+    },
+    {
+      "action": "recategorize",
+      "label": "finance.banking.btn.recategorize",
+      "input": {
+        "account_id": {
+          "$record": "id"
+        }
+      }
+    },
+    {
+      "action": "refreshBalance",
+      "label": "finance.banking.action.refresh",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    },
+    {
+      "action": "snapshotBalance",
+      "label": "finance.banking.snapshot",
+      "input": {
+        "account_id": {
+          "$record": "id"
+        }
+      }
+    }
+  ],
+  "panels": [
+    {
+      "title": "finance.banking.tab.transactions",
+      "type": "list",
+      "collection": "bank_transactions",
+      "filter": [
+        {
+          "field": "account_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "date",
+        "description",
+        "counterparty_name",
+        {
+          "field": "type",
+          "display": "badge",
+          "tones": {
+            "credit": "success",
+            "debit": "warning"
+          }
+        },
+        "amount",
+        "category",
+        "is_reconciled"
+      ],
+      "sort": "-date",
+      "search": true,
+      "open": "banking.transaction",
+      "rowActions": [
+        {
+          "action": "reconcile",
+          "label": "finance.banking.action.reconcile",
+          "input": {
+            "transaction_id": {
+              "$record": "id"
+            },
+            "linked_type": "manual"
+          },
+          "when": [
+            {
+              "field": "is_reconciled",
+              "op": "eq",
+              "value": false
+            }
+          ]
+        },
+        {
+          "action": "reconcile",
+          "label": "finance.banking.action.payInvoice",
+          "input": {
+            "transaction_id": {
+              "$record": "id"
+            },
+            "linked_type": "invoice"
+          },
+          "prompt": [
+            "linked_id"
+          ],
+          "pick": {
+            "linked_id": "invoices"
+          },
+          "when": [
+            {
+              "field": "type",
+              "op": "eq",
+              "value": "credit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "finance.banking.history",
+      "type": "list",
+      "collection": "bank_balance_history",
+      "filter": [
+        {
+          "field": "account_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "snapshot_date",
+        "balance"
+      ],
+      "sort": "-snapshot_date"
+    },
+    {
+      "title": "finance.banking.tab.imports",
+      "type": "list",
+      "collection": "bank_imports",
+      "filter": [
+        {
+          "field": "account_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "source",
+        "filename",
+        "rows_imported",
+        "rows_skipped"
+      ],
+      "sort": "-created_at"
+    }
+  ]
+}

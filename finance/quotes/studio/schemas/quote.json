@@ -1,0 +1,89 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "quotes.one",
+  "title": "quotes.one",
+  "type": "detail",
+  "collection": "quotes",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "sent": "info",
+        "accepted": "success",
+        "rejected": "danger",
+        "expired": "warning"
+      }
+    },
+    "approval_status",
+    "title",
+    "client_name",
+    "client_email",
+    "issue_date",
+    "valid_until",
+    "subtotal",
+    "discount_percent",
+    "discount_amount",
+    "tax_amount",
+    "total",
+    "currency",
+    "po_number",
+    "notes",
+    "terms",
+    "footer_notes"
+  ],
+  "actions": [
+    {
+      "action": "convertToInvoice",
+      "label": "finance.quotes.btn.convert",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "client_tax_id"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "accepted"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "quotes.lines",
+      "type": "list",
+      "collection": "quote_lines",
+      "filter": [
+        {
+          "field": "quote_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "description",
+        "quantity",
+        "unit_price",
+        "discount",
+        "tax_rate",
+        "total"
+      ],
+      "sort": "sort_order"
+    }
+  ]
+}

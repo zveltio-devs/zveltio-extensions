@@ -1,0 +1,99 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "inventory.warehouse",
+  "title": "inventory.col.warehouse",
+  "type": "detail",
+  "collection": "warehouses",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "location",
+    "notes",
+    "is_active"
+  ],
+  "panels": [
+    {
+      "title": "inventory.tab.stock",
+      "type": "list",
+      "collection": "stock_levels",
+      "filter": [
+        {
+          "field": "warehouse_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "product_id",
+        "quantity",
+        "reserved_qty"
+      ],
+      "sort": "-quantity"
+    },
+    {
+      "title": "inventory.tab.batches",
+      "type": "list",
+      "collection": "product_batches",
+      "filter": [
+        {
+          "field": "warehouse_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "product_id",
+        {
+          "field": "batch_number",
+          "display": "mono"
+        },
+        "quantity",
+        "expiry_date"
+      ],
+      "sort": "expiry_date"
+    },
+    {
+      "title": "inventory.tab.movements",
+      "type": "list",
+      "collection": "stock_movements",
+      "filter": [
+        {
+          "field": "warehouse_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "product_id",
+        {
+          "field": "type",
+          "display": "badge",
+          "tones": {
+            "in": "success",
+            "out": "warning",
+            "transfer": "info",
+            "adjustment": "muted"
+          }
+        },
+        "quantity",
+        {
+          "field": "reference",
+          "display": "mono"
+        }
+      ],
+      "sort": "-created_at"
+    }
+  ]
+}

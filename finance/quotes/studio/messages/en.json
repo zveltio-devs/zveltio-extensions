@@ -31,5 +31,7 @@
   "quotes.form.terms": "Terms",
   "quotes.form.title": "Title",
   "quotes.form.validUntil": "Valid until",
-  "quotes.new": "New quote"
+  "quotes.lines": "Lines",
+  "quotes.new": "New quote",
+  "quotes.one": "Quote"
 }

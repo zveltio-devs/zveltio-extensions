@@ -28,7 +28,8 @@
       ],
       "sort": "name",
       "edit": true,
-      "create": true
+      "create": true,
+      "open": "checklists.template"
     },
     {
       "type": "list",
@@ -114,7 +115,8 @@
             "template_id": "checklist_templates"
           }
         }
-      ]
+      ],
+      "open": "checklists.checklist"
     },
     {
       "type": "list",

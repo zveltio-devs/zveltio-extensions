@@ -1,0 +1,104 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "checklists.template",
+  "title": "workflow.checklists.col.template",
+  "type": "detail",
+  "collection": "checklist_templates",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "description",
+    {
+      "field": "collection",
+      "display": "mono"
+    },
+    "is_active"
+  ],
+  "panels": [
+    {
+      "title": "workflow.checklists.tab.templateItems",
+      "type": "list",
+      "collection": "checklist_template_items",
+      "filter": [
+        {
+          "field": "template_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "order_idx",
+        "label",
+        "description",
+        "required",
+        "time_estimate_minutes",
+        "assignee_role"
+      ],
+      "sort": "order_idx",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "workflow.checklists.schemes",
+      "type": "list",
+      "collection": "checklist_scoring_schemes",
+      "filter": [
+        {
+          "field": "template_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "name",
+        "description",
+        "method",
+        "pass_threshold",
+        "is_active"
+      ],
+      "sort": "name",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "workflow.checklists.tab.recurrences",
+      "type": "list",
+      "collection": "checklist_recurrences",
+      "filter": [
+        {
+          "field": "template_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "collection",
+          "display": "mono"
+        },
+        {
+          "field": "record_id",
+          "display": "mono"
+        },
+        "frequency",
+        "next_run_at",
+        "last_run_at",
+        "is_active"
+      ],
+      "sort": "next_run_at",
+      "create": true,
+      "edit": true,
+      "delete": true
+    }
+  ]
+}

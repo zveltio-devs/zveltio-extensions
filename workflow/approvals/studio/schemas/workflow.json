@@ -1,0 +1,87 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "approvals.workflow",
+  "title": "workflow.approvals.col.workflow",
+  "type": "detail",
+  "collection": "approval_workflows",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "description",
+    {
+      "field": "collection",
+      "display": "mono"
+    },
+    "is_active"
+  ],
+  "panels": [
+    {
+      "title": "workflow.approvals.tab.steps",
+      "type": "list",
+      "collection": "approval_steps",
+      "filter": [
+        {
+          "field": "workflow_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "step_order",
+        "name",
+        "approver_role",
+        "approver_user_id",
+        "deadline_hours"
+      ],
+      "sort": "step_order",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "workflow.approvals.tab.requests",
+      "type": "list",
+      "collection": "approval_requests",
+      "filter": [
+        {
+          "field": "workflow_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        {
+          "field": "collection",
+          "display": "mono"
+        },
+        {
+          "field": "record_id",
+          "display": "mono"
+        },
+        "current_step_id",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "approved": "success",
+            "rejected": "danger",
+            "cancelled": "muted"
+          }
+        }
+      ],
+      "sort": "-created_at",
+      "open": "approvals.request"
+    }
+  ]
+}

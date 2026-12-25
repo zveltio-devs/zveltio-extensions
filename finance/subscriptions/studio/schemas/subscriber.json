@@ -1,0 +1,279 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "subscriptions.subscriber",
+  "title": "finance.subscriptions.col.subscriber",
+  "type": "detail",
+  "collection": "subscribers",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "email",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "active": "success",
+        "trialing": "info",
+        "past_due": "warning",
+        "cancelled": "danger",
+        "open": "warning",
+        "paid": "success"
+      }
+    },
+    "plan_id",
+    "interval",
+    "current_period_start",
+    "current_period_end",
+    "trial_end",
+    "cancel_at_period_end",
+    "cancelled_at",
+    "dunning_count",
+    "payment_failure_at"
+  ],
+  "actions": [
+    {
+      "action": "issueInvoice",
+      "label": "finance.subscriptions.action.invoice",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    },
+    {
+      "action": "changePlan",
+      "label": "finance.subscriptions.action.changePlan",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "plan_id",
+        "reason"
+      ],
+      "pick": {
+        "plan_id": "subscription_plans"
+      }
+    },
+    {
+      "action": "recordUsage",
+      "label": "finance.subscriptions.action.usage",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "metric_name",
+        "quantity"
+      ]
+    },
+    {
+      "action": "cancel",
+      "label": "finance.subscriptions.action.cancelAtPeriodEnd",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "at_period_end": true
+      },
+      "when": [
+        {
+          "field": "cancel_at_period_end",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "action": "cancel",
+      "label": "finance.subscriptions.action.cancel",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "finance.subscriptions.cancelConfirm"
+    },
+    {
+      "action": "reactivate",
+      "label": "finance.subscriptions.action.reactivate",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    }
+  ],
+  "panels": [
+    {
+      "title": "finance.subscriptions.tab.invoices",
+      "type": "list",
+      "collection": "subscription_invoices",
+      "filter": [
+        {
+          "field": "subscriber_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "period_start",
+        "period_end",
+        "amount",
+        "usage_amount",
+        "proration_amount",
+        "total_amount",
+        "currency",
+        "due_date",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "active": "success",
+            "trialing": "info",
+            "past_due": "warning",
+            "cancelled": "danger",
+            "open": "warning",
+            "paid": "success"
+          }
+        }
+      ],
+      "sort": "-period_start",
+      "rowActions": [
+        {
+          "action": "markInvoicePaid",
+          "label": "finance.subscriptions.action.pay",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "open"
+            }
+          ]
+        },
+        {
+          "action": "recordPaymentFailure",
+          "label": "finance.subscriptions.action.fail",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "finance.subscriptions.usage",
+      "type": "list",
+      "collection": "subscription_usage",
+      "filter": [
+        {
+          "field": "subscriber_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "metric_name",
+        "quantity",
+        "unit_price",
+        "invoice_id"
+      ],
+      "sort": "-created_at"
+    },
+    {
+      "title": "finance.subscriptions.planChanges",
+      "type": "list",
+      "collection": "plan_changes",
+      "filter": [
+        {
+          "field": "subscriber_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "effective_date",
+        "from_plan_id",
+        "to_plan_id",
+        "proration_amount",
+        "reason"
+      ],
+      "sort": "-effective_date"
+    },
+    {
+      "title": "finance.subscriptions.dunning",
+      "type": "list",
+      "collection": "dunning_attempts",
+      "filter": [
+        {
+          "field": "subscriber_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "invoice_id",
+        "attempt_number",
+        "next_attempt_at",
+        "notes"
+      ],
+      "sort": "-created_at"
+    },
+    {
+      "title": "finance.subscriptions.settlements",
+      "type": "list",
+      "collection": "subscription_settlements",
+      "filter": [
+        {
+          "field": "subscriber_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "kind",
+        "invoice_id"
+      ],
+      "sort": "-created_at"
+    }
+  ]
+}

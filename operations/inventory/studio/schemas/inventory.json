@@ -38,7 +38,8 @@
       "sort": "name",
       "search": true,
       "create": true,
-      "edit": true
+      "edit": true,
+      "open": "inventory.product"
     },
     {
       "type": "list",
@@ -60,7 +61,8 @@
       ],
       "sort": "name",
       "create": true,
-      "edit": true
+      "edit": true,
+      "open": "inventory.warehouse"
     },
     {
       "type": "list",

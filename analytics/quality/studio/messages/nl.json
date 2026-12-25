@@ -13,6 +13,8 @@
   "analytics.quality.subtitle": "Collecties scannen op gegevenskwaliteitsproblemen",
   "analytics.quality.tab.history": "Scangeschiedenis",
   "analytics.quality.tab.issues": "Problemen",
+  "analytics.quality.tab.scans": "Controles",
+  "analytics.quality.tab.targets": "Streefwaarden",
   "analytics.quality.title": "Gegevenskwaliteit",
   "analytics.quality.ui.collection": "Collectie",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "Geen problemen om weer te geven. Voer een scan uit.",

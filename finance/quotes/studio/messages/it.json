@@ -31,5 +31,7 @@
   "quotes.form.terms": "Condizioni",
   "quotes.form.title": "Titolo",
   "quotes.form.validUntil": "Valido fino al",
-  "quotes.new": "Nuovo preventivo"
+  "quotes.lines": "Righe",
+  "quotes.new": "Nuovo preventivo",
+  "quotes.one": "Preventivo"
 }

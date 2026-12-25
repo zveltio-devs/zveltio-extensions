@@ -1,0 +1,165 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "drafts.draft",
+  "title": "content.drafts.one",
+  "type": "detail",
+  "collection": "content_drafts",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "target_collection",
+    {
+      "field": "record_id",
+      "display": "mono"
+    },
+    {
+      "field": "review_status",
+      "display": "badge",
+      "tones": {
+        "draft": "neutral",
+        "approved": "success",
+        "rejected": "danger"
+      }
+    },
+    "scheduled_at",
+    "published_at",
+    "notes",
+    "draft_data"
+  ],
+  "actions": [
+    {
+      "action": "publishDraft",
+      "label": "content.drafts.btn.publish",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "content.drafts.confirmPublish"
+    },
+    {
+      "action": "reviewDraft",
+      "label": "content.drafts.btn.approve",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "decision": "approved"
+      },
+      "prompt": [
+        "note"
+      ]
+    },
+    {
+      "action": "reviewDraft",
+      "label": "content.drafts.btn.reject",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "decision": "rejected"
+      },
+      "prompt": [
+        "note"
+      ]
+    },
+    {
+      "action": "snapshotDraft",
+      "label": "content.drafts.btn.snapshot",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "description"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "content.drafts.comments",
+      "type": "list",
+      "collection": "content_draft_comments",
+      "filter": [
+        {
+          "field": "draft_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "type",
+        "field_path",
+        "comment",
+        "resolved_at"
+      ],
+      "sort": "created_at",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "content.drafts.decisions",
+      "type": "list",
+      "collection": "content_draft_decisions",
+      "filter": [
+        {
+          "field": "draft_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        {
+          "field": "decision",
+          "display": "badge",
+          "tones": {
+            "approved": "success",
+            "rejected": "danger"
+          }
+        },
+        "note"
+      ],
+      "sort": "-created_at"
+    },
+    {
+      "title": "content.drafts.snapshots",
+      "type": "list",
+      "collection": "content_draft_snapshots",
+      "filter": [
+        {
+          "field": "draft_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "version",
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "description"
+      ],
+      "sort": "-version"
+    }
+  ]
+}

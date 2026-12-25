@@ -1,0 +1,197 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "inventory.product",
+  "title": "inventory.col.product",
+  "type": "detail",
+  "collection": "products",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "sku",
+      "display": "mono"
+    },
+    {
+      "field": "barcode",
+      "display": "mono"
+    },
+    "category",
+    "unit",
+    "sale_price",
+    "cost_price",
+    "avg_cost",
+    "currency",
+    "tax_rate",
+    "reorder_point",
+    "reorder_qty",
+    "is_active",
+    "description"
+  ],
+  "actions": [
+    {
+      "action": "moveStock",
+      "tone": "info",
+      "label": "inventory.moveStock",
+      "prompt": [
+        "warehouse_id",
+        "type",
+        "quantity",
+        "destination_warehouse_id",
+        "unit_cost",
+        "reference",
+        "note"
+      ],
+      "pick": {
+        "warehouse_id": "warehouses",
+        "destination_warehouse_id": "warehouses"
+      },
+      "input": {
+        "product_id": {
+          "$record": "id"
+        }
+      }
+    }
+  ],
+  "panels": [
+    {
+      "title": "inventory.tab.stock",
+      "type": "list",
+      "collection": "stock_levels",
+      "filter": [
+        {
+          "field": "product_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "warehouse_id",
+        "quantity",
+        "reserved_qty"
+      ],
+      "sort": "-quantity"
+    },
+    {
+      "title": "inventory.tab.batches",
+      "type": "list",
+      "collection": "product_batches",
+      "filter": [
+        {
+          "field": "product_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "warehouse_id",
+        {
+          "field": "batch_number",
+          "display": "mono"
+        },
+        "quantity",
+        "expiry_date",
+        "unit_cost"
+      ],
+      "sort": "expiry_date"
+    },
+    {
+      "title": "inventory.tab.movements",
+      "type": "list",
+      "collection": "stock_movements",
+      "filter": [
+        {
+          "field": "product_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "warehouse_id",
+        {
+          "field": "type",
+          "display": "badge",
+          "tones": {
+            "in": "success",
+            "out": "warning",
+            "transfer": "info",
+            "adjustment": "muted"
+          }
+        },
+        "quantity",
+        "destination_warehouse_id",
+        "unit_cost",
+        {
+          "field": "reference",
+          "display": "mono"
+        },
+        "note"
+      ],
+      "sort": "-created_at"
+    },
+    {
+      "title": "inventory.variants",
+      "type": "list",
+      "collection": "product_variants",
+      "filter": [
+        {
+          "field": "product_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "name",
+        {
+          "field": "sku",
+          "display": "mono"
+        },
+        {
+          "field": "barcode",
+          "display": "mono"
+        },
+        "attributes",
+        "unit_price",
+        "is_active"
+      ],
+      "sort": "name",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "inventory.tab.purchaseOrders",
+      "type": "list",
+      "collection": "purchase_order_lines",
+      "filter": [
+        {
+          "field": "product_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "po_id",
+        "quantity_ordered",
+        "quantity_received",
+        "unit_cost"
+      ],
+      "sort": "-created_at"
+    }
+  ]
+}

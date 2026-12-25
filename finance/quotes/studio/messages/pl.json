@@ -31,5 +31,7 @@
   "quotes.form.terms": "Warunki",
   "quotes.form.title": "Tytuł",
   "quotes.form.validUntil": "Ważne do",
-  "quotes.new": "Nowa oferta"
+  "quotes.lines": "Pozycje",
+  "quotes.new": "Nowa oferta",
+  "quotes.one": "Oferta"
 }

@@ -3,7 +3,7 @@
   "displayName": "Approval Workflows",
   "category": "workflow",
   "description": "Multi-step approval workflows for any collection",
-  "version": "2.2.4",
+  "version": "2.3.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-approvals",
@@ -29,6 +29,18 @@
         "label": "Approvals",
         "icon": "CheckSquare",
         "schema": "schemas/approvals.json"
+      },
+      {
+        "path": "/admin/workflow/approvals/requests/:id",
+        "label": "workflow.approvals.request",
+        "icon": "ClipboardCheck",
+        "schema": "schemas/request.json"
+      },
+      {
+        "path": "/admin/workflow/approvals/workflows/:id",
+        "label": "workflow.approvals.col.workflow",
+        "icon": "GitBranch",
+        "schema": "schemas/workflow.json"
       }
     ]
   },

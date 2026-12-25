@@ -21,6 +21,9 @@
   "finance.subscriptions.col.reason": "Motivo",
   "finance.subscriptions.col.started": "Iniciado",
   "finance.subscriptions.col.subscriber": "Suscriptor",
+  "finance.subscriptions.dunning": "Pagos fallidos",
+  "finance.subscriptions.planChanges": "Cambios de plan",
+  "finance.subscriptions.settlements": "Pagos y cancelaciones",
   "finance.subscriptions.subtitle": "Gestiona suscriptores, planes y reclamación de pagos",
   "finance.subscriptions.tab.invoices": "Facturas",
   "finance.subscriptions.tab.plans": "Planes",
@@ -32,5 +35,6 @@
   "finance.subscriptions.ui.trial_days": "Días de prueba",
   "finance.subscriptions.ui.usage_billing": "Facturación por consumo",
   "finance.subscriptions.ui.usage_unit_price": "Precio unitario de consumo",
-  "finance.subscriptions.ui.yearly": "Anual"
+  "finance.subscriptions.ui.yearly": "Anual",
+  "finance.subscriptions.usage": "Consumo"
 }

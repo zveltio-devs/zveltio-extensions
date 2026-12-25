@@ -13,6 +13,8 @@
   "analytics.quality.subtitle": "Scanează colecțiile pentru probleme de calitate a datelor",
   "analytics.quality.tab.history": "Istoric scanări",
   "analytics.quality.tab.issues": "Probleme",
+  "analytics.quality.tab.scans": "Verificări",
+  "analytics.quality.tab.targets": "Ținte",
   "analytics.quality.title": "Calitatea datelor",
   "analytics.quality.ui.collection": "Colecție",
   "analytics.quality.ui.no_issues_to_show_run_a_scan": "Nicio problemă de afișat. Rulează o scanare.",

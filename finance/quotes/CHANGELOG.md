@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 (2026-12-25)
+
+- feat: a quote has a page in Studio with its lines; they could not be seen once the quote was saved
+
 ## 2.3.3 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

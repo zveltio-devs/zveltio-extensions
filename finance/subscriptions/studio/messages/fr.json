@@ -21,6 +21,9 @@
   "finance.subscriptions.col.reason": "Motif",
   "finance.subscriptions.col.started": "Démarré",
   "finance.subscriptions.col.subscriber": "Abonné",
+  "finance.subscriptions.dunning": "Paiements échoués",
+  "finance.subscriptions.planChanges": "Changements de formule",
+  "finance.subscriptions.settlements": "Paiements et résiliations",
   "finance.subscriptions.subtitle": "Gérer les abonnés, les forfaits et les relances",
   "finance.subscriptions.tab.invoices": "Factures",
   "finance.subscriptions.tab.plans": "Forfaits",
@@ -32,5 +35,6 @@
   "finance.subscriptions.ui.trial_days": "Jours d'essai",
   "finance.subscriptions.ui.usage_billing": "Facturation à l'usage",
   "finance.subscriptions.ui.usage_unit_price": "Prix unitaire d'usage",
-  "finance.subscriptions.ui.yearly": "Annuel"
+  "finance.subscriptions.ui.yearly": "Annuel",
+  "finance.subscriptions.usage": "Consommation"
 }

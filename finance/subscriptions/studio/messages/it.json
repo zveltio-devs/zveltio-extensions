@@ -21,6 +21,9 @@
   "finance.subscriptions.col.reason": "Motivo",
   "finance.subscriptions.col.started": "Avviato",
   "finance.subscriptions.col.subscriber": "Abbonato",
+  "finance.subscriptions.dunning": "Pagamenti non riusciti",
+  "finance.subscriptions.planChanges": "Cambi di piano",
+  "finance.subscriptions.settlements": "Pagamenti e disdette",
   "finance.subscriptions.subtitle": "Gestisci abbonati, piani e solleciti",
   "finance.subscriptions.tab.invoices": "Fatture",
   "finance.subscriptions.tab.plans": "Piani",
@@ -32,5 +35,6 @@
   "finance.subscriptions.ui.trial_days": "Giorni di prova",
   "finance.subscriptions.ui.usage_billing": "Fatturazione a consumo",
   "finance.subscriptions.ui.usage_unit_price": "Prezzo unitario a consumo",
-  "finance.subscriptions.ui.yearly": "Annuale"
+  "finance.subscriptions.ui.yearly": "Annuale",
+  "finance.subscriptions.usage": "Consumo"
 }
