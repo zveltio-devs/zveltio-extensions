@@ -41,8 +41,11 @@
             "-year",
             "-month"
           ],
-          "create": true,
           "actions": [
+            {
+              "navigate": "payroll.newPeriod",
+              "label": "hr.payroll.btn.newPeriod"
+            },
             {
               "action": "exportRevisal",
               "label": "hr.payroll.btn.revisal"

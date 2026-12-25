@@ -33,6 +33,12 @@
         "label": "Payroll RO",
         "icon": "Wallet",
         "schema": "schemas/payroll.json"
+      },
+      {
+        "path": "/admin/hr/payroll/period",
+        "label": "hr.payroll.ui.new_payroll_period",
+        "icon": "FilePlus",
+        "schema": "schemas/period-new.json"
       }
     ]
   },
