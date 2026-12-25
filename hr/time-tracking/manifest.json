@@ -3,7 +3,7 @@
   "displayName": "Time Tracking",
   "category": "hr",
   "description": "Timesheets, project-based time logging and billable hours",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-time-tracking",
@@ -44,9 +44,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "6a715fbfc972a54c1c85c6bf6fa41f6fb6510b73e7aa6f853122533d4b8d1c81",
-    "sourceSha256": "0f584464a8e78d8c18e0a9edb0d4c5de94459e33d935e9f8da745fdb01c03d6b",
-    "schemaSha256": "9939f71ca744e78fb13d7f3c9faac95dad41a9d1164d57a9c8fbbafc0b59d2e3"
+    "engineSha256": "5b7823ce59707781fd79037cefa4b27a60f3e41ec21a82ccf82bc26992a71650",
+    "sourceSha256": "9bb0954d50baee3755d60d228ef25ab21e72ccfced772e915ab19549348ede6a",
+    "schemaSha256": "80c122c9400766838544796c6228a0f6be221c9b2dfb266bda246353cdd665c1"
   },
   "collections": [
     "time_projects",
@@ -97,9 +97,9 @@
             "maxLength": 2000,
             "title": "hr.time-tracking.input.task_description"
           },
-          "is_billable": {
+          "not_billable": {
             "type": "boolean",
-            "title": "hr.time-tracking.col.billable"
+            "title": "hr.time-tracking.in.notBillable"
           },
           "notes": {
             "type": "string",
@@ -116,6 +116,7 @@
         }
       },
       "reads": [
+        "employees",
         "time_projects",
         "time_entries"
       ],
@@ -151,8 +152,9 @@
             "maxLength": 2000,
             "title": "hr.time-tracking.input.task_description"
           },
-          "is_billable": {
-            "type": "boolean"
+          "not_billable": {
+            "type": "boolean",
+            "title": "hr.time-tracking.in.notBillable"
           },
           "notes": {
             "type": "string",
@@ -161,6 +163,7 @@
         }
       },
       "reads": [
+        "employees",
         "time_projects",
         "active_timers"
       ],
@@ -214,16 +217,133 @@
         "properties": {
           "employee_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.employee"
           },
           "week_start": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "hr.time-tracking.in.week"
+          }
+        }
+      },
+      "reads": [
+        "employees",
+        "time_entries",
+        "timesheets"
+      ],
+      "writes": [
+        "timesheets"
+      ]
+    },
+    {
+      "name": "recomputeTimesheet",
+      "permission": {
+        "resource": "timesheets",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
       "reads": [
         "time_entries",
+        "timesheets"
+      ],
+      "writes": [
+        "timesheets"
+      ]
+    },
+    {
+      "name": "submitTimesheet",
+      "permission": {
+        "resource": "timesheets",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "time_entries",
+        "timesheets"
+      ],
+      "writes": [
+        "timesheets"
+      ]
+    },
+    {
+      "name": "approveTimesheet",
+      "permission": {
+        "resource": "timesheets",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "time_entries",
+        "timesheets"
+      ],
+      "writes": [
+        "timesheets"
+      ]
+    },
+    {
+      "name": "rejectTimesheet",
+      "permission": {
+        "resource": "timesheets",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "title": "common.col.reason"
+          }
+        }
+      },
+      "reads": [
         "timesheets"
       ],
       "writes": [
@@ -239,8 +359,7 @@
       "input": {
         "type": "object",
         "required": [
-          "project_id",
-          "entry_ids"
+          "project_id"
         ],
         "additionalProperties": false,
         "properties": {
@@ -257,13 +376,19 @@
               "format": "uuid"
             }
           },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "title": "hr.time-tracking.in.until"
+          },
           "invoice_date": {
             "type": "string",
             "format": "date"
           },
           "due_days": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "title": "hr.time-tracking.in.dueDays"
           },
           "client_name": {
             "type": "string"
@@ -279,7 +404,8 @@
           },
           "exchange_rate": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "hr.time-tracking.in.exchangeRate"
           }
         }
       },
