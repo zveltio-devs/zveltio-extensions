@@ -3,8 +3,8 @@
   "displayName": "Asset Inventory Starter",
   "category": "templates",
   "description": "Starter app: suppliers, locations, products and stock movements as four collections. Was the built-in Asset Inventory template.",
-  "version": "1.0.0",
-  "zveltioMinVersion": "3.0.0-beta.112",
+  "version": "1.1.0",
+  "zveltioMinVersion": "3.0.0-beta.141",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-template-inventory",
   "i18nPrefixes": [
@@ -42,6 +42,6 @@
   "integrity": {
     "engineSha256": "8ceb1b1852c15c655474bb3322dbb3976a0d69de41e8542eaf259bc41ef4d546",
     "sourceSha256": "dc568cafbc48d447e3773c2cfb45e75b766457c48604c09507e69c4d5a7788fc",
-    "schemaSha256": "09dfda58adfe9925b30a6cce5e86f304bebc5abf4f22a427f90b96ee272780ec"
+    "schemaSha256": "5afecd0a0fdfd6f26be4d89f55dbf1cae8d09cadae60b301ba7f8758c3814c46"
   }
 }
