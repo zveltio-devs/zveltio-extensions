@@ -14,6 +14,21 @@
   "writtenBy": "actions",
   "fields": [
     {
+      "name": "name",
+      "type": "text",
+      "label": "Till",
+      "translations": {
+        "ro": { "label": "Casa" },
+        "de": { "label": "Kasse" },
+        "fr": { "label": "Caisse" },
+        "es": { "label": "Caja" },
+        "it": { "label": "Cassa" },
+        "hu": { "label": "Pénztár" },
+        "nl": { "label": "Kassa" },
+        "pl": { "label": "Kasa" }
+      }
+    },
+    {
       "name": "warehouse_id",
       "type": "uuid",
       "label": "Warehouse",

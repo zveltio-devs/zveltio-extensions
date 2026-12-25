@@ -22,8 +22,7 @@ const CUSTOMERS = 'pos_customers';
 const SERIES = 'pos_order_series';
 const PAGE = 500;
 const TRIES = 5;
-// Romania's standard VAT rate since 1 August 2025 (Legea 141/2025), for a line that states none.
-const STANDARD_VAT = 21;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** 1 point per currency unit spent; 1 point is worth 0.01. */
 const POINT_VALUE = 0.01;
 
@@ -117,8 +116,9 @@ async function credit(host: Host, id: string, d: { points: number; spent: number
 }
 
 const openSession: ExtensionAction = async (input, host) => {
-  const d = input as { warehouse_id?: string; opening_float?: number; notes?: string };
+  const d = input as { name?: string; warehouse_id?: string; opening_float?: number; notes?: string };
   return host.collections.insert(SESSIONS, {
+    name: d.name ?? null,
     warehouse_id: d.warehouse_id ?? null,
     opening_float: round2(d.opening_float ?? 0),
     notes: d.notes ?? null,
@@ -136,18 +136,49 @@ const recordCashMovement: ExtensionAction = async (input, host) => {
   });
 };
 
-type Line = { product_id?: string; product_name: string; sku?: string; quantity: number; unit_price: number; tax_rate?: number; discount?: number };
+type LineIn = { product?: string; product_name?: string; quantity: number; unit_price?: number; tax_rate?: number; discount?: number };
+
+/**
+ * What a line sells. One that names a product of the inventory, by barcode, SKU
+ * or id, takes from it what the line leaves out; one without says its name, its
+ * price and its VAT rate, since no rate holds for every sale.
+ */
+async function sold(host: Host, l: LineIn) {
+  let p: Row | null = null;
+  if (l.product) {
+    p = UUID.test(l.product)
+      ? await host.collections.read('products', l.product)
+      : ((await first(host, 'products', { barcode: l.product })) ?? (await first(host, 'products', { sku: l.product })));
+    if (!p || !p.is_active) throw new ActionRefusal(404, 'product_not_found', `No product on sale has the barcode or SKU "${l.product}".`);
+  }
+  const product_name = l.product_name || (p?.name as string | undefined);
+  const unit_price = l.unit_price ?? (p ? n(p.sale_price) : undefined);
+  if (!product_name || unit_price === undefined) throw new ActionRefusal(400, 'line_empty', 'A line names a product, or states its own name and price.');
+  const tax_rate = l.tax_rate ?? (p ? n(p.tax_rate) : undefined);
+  if (tax_rate === undefined) throw new ActionRefusal(400, 'tax_rate_missing', `"${product_name}" is not a product of the inventory: state its VAT rate.`);
+  // Each line rounds to cents, and the order is the sum of its lines, so the receipt adds up.
+  const net = round2(l.quantity * unit_price * (1 - (l.discount ?? 0) / 100));
+  const tax = round2((net * tax_rate) / 100);
+  return { product_id: (p?.id as string) ?? null, sku: (p?.sku as string) ?? null, product_name, quantity: l.quantity, unit_price, tax_rate, discount: l.discount ?? 0, net, tax, total: round2(net + tax) };
+}
+
+/** The till a sale names, or the only one open. */
+async function tillOf(host: Host, id?: string): Promise<string> {
+  if (id) return id;
+  const res = await host.collections.list(SESSIONS, { filter: { status: 'open' }, limit: 2, count: 'none' });
+  const open = (res.records as Row[]) ?? [];
+  if (open.length === 0) throw new ActionRefusal(409, 'no_open_session', 'No till is open: open one first.');
+  if (open.length > 1) throw new ActionRefusal(409, 'which_session', 'More than one till is open: choose which one sells.');
+  return String(open[0].id);
+}
 
 const checkout: ExtensionAction = async (input, host) => {
-  const d = input as { session_id: string; payment_method?: string; customer_id?: string; redeem_points?: number; notes?: string; lines: Line[] };
+  const d = input as { session_id?: string; payment_method?: string; customer_id?: string; redeem_points?: number; notes?: string; lines: LineIn[] };
   if (d.redeem_points && !d.customer_id) throw new ActionRefusal(400, 'no_customer', 'Points are redeemed by a customer.');
-  const session = await holdOpen(host, d.session_id);
-  // Each line rounds to cents, and the order is the sum of its lines, so the receipt adds up.
-  const lines = d.lines.map((l) => {
-    const net = round2(l.quantity * l.unit_price * (1 - (l.discount ?? 0) / 100));
-    const tax = round2((net * (l.tax_rate ?? STANDARD_VAT)) / 100);
-    return { ...l, net, tax, total: round2(net + tax) };
-  });
+  const session_id = await tillOf(host, d.session_id);
+  const session = await holdOpen(host, session_id);
+  const lines: Awaited<ReturnType<typeof sold>>[] = [];
+  for (const l of d.lines) lines.push(await sold(host, l));
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
   const tax_amount = round2(lines.reduce((s, l) => s + l.tax, 0));
   const customer = d.customer_id ? await load(host, CUSTOMERS, d.customer_id, 'customer') : null;
@@ -161,7 +192,7 @@ const checkout: ExtensionAction = async (input, host) => {
   const earned = customer ? Math.floor(total) : 0;
 
   const order = await host.collections.insert(ORDERS, {
-    session_id: d.session_id,
+    session_id,
     number: await nextNumber(host),
     payment_method: d.payment_method ?? 'cash',
     customer_id: customer?.id ?? null,
@@ -175,18 +206,8 @@ const checkout: ExtensionAction = async (input, host) => {
     loyalty_points_redeemed: redeemed,
     notes: d.notes ?? null,
   });
-  for (const l of lines) {
-    await host.collections.insert('pos_order_lines', {
-      order_id: order.id,
-      product_id: l.product_id ?? null,
-      product_name: l.product_name,
-      sku: l.sku ?? null,
-      quantity: l.quantity,
-      unit_price: l.unit_price,
-      tax_rate: l.tax_rate ?? STANDARD_VAT,
-      discount: l.discount ?? 0,
-      total: l.total,
-    });
+  for (const { net: _net, tax: _tax, ...l } of lines) {
+    await host.collections.insert('pos_order_lines', { order_id: order.id, ...l });
     // A till without a warehouse sells without moving stock; with one, a line
     // the warehouse cannot cover refuses the sale (inventory's `insufficient_stock`).
     if (l.product_id && session.warehouse_id) {

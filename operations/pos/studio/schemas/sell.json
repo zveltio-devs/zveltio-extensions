@@ -1,0 +1,19 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "pos.sell",
+  "title": "operations.pos.sell",
+  "type": "form",
+  "action": "checkout",
+  "pick": {
+    "session_id": "pos_sessions",
+    "customer_id": "pos_customers"
+  },
+  "fields": [
+    "lines",
+    "payment_method",
+    "customer_id",
+    "redeem_points",
+    "session_id",
+    "notes"
+  ]
+}
