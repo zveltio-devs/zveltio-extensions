@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.4 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 2.2.3 (2026-12-24)
 
 - fix: no sale, cash movement or refund went through on a running engine (500). Each locks its till session by writing it, and the manifest did not list `pos_sessions` in their `writes`. The unit tests did not catch it: their host does not read the manifest

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 3.0.1 (2026-12-24)
 
 - fix: a document generated in Studio is saved as `document.pdf`. It had no extension, so the computer did not know how to open it

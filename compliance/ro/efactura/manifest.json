@@ -3,7 +3,7 @@
   "displayName": "e-Factura RO",
   "category": "compliance/ro",
   "description": "Romanian e-Invoice (e-Factura): build the UBL XML (CIUS-RO), submit it to ANAF, follow its state and keep ANAF's signed answer",
-  "version": "4.0.7",
+  "version": "4.0.8",
   "zveltioMinVersion": "3.0.0-beta.130",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-efactura",
@@ -181,23 +181,28 @@
               "properties": {
                 "description": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "common.col.description"
                 },
                 "quantity": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "title": "common.col.quantity"
                 },
                 "unit": {
                   "type": "string",
-                  "maxLength": 10
+                  "maxLength": 10,
+                  "title": "common.col.unit"
                 },
                 "unit_price": {
-                  "type": "number"
+                  "type": "number",
+                  "title": "common.col.price"
                 },
                 "vat_rate": {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 100,
+                  "title": "common.col.vat"
                 }
               }
             }
@@ -371,7 +376,8 @@
           "reason": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1000
+            "maxLength": 1000,
+            "title": "common.col.reason"
           }
         }
       },

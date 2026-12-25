@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 2.3.0 (2026-12-24)
 
 - fix: a new asset picks its four ledger accounts from the chart of accounts instead of asking for their ids

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-25)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 2.4.0 (2026-12-25)
 
 - feat: an employee's row opens what the personal deduction depends on: whether this is their main workplace, the date of birth, the persons in their care (`dependents`) and the children in school for whom they claim the deduction (`school_children`). `hr/payroll` 2.1.0 reads them

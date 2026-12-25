@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.3 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 3.0.2 (2026-12-10)
 
 - fix: `publishDue` skips a refused draft only while the call's transaction still answers. A refusal the database raised (a CHECK on the target table, a foreign key, the engine's column guard) carries a 403 or 422 like a data API refusal, but it has aborted the transaction: `publishDue` skipped it and then failed on the next statement with a 500 `internal_error`. It now asks the transaction (one read of the draft) before it skips, and fails the call with the database's own status and code (e.g. 422 `23514`), publishing nothing; a refusal the data API answered before writing is still reported in `skipped`

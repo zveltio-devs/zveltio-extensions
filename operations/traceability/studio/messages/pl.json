@@ -238,6 +238,7 @@
   "operations.traceability.col.reference": "Numer referencyjny",
   "operations.traceability.col.unit": "Jednostka",
   "operations.traceability.col.warehouse": "Magazyn",
+  "operations.traceability.input.id": "Wysyłka",
   "operations.traceability.status.returned": "Zwrócono",
   "operations.traceability.scanner.title": "Skaner produkcyjny",
   "operations.traceability.scanner.tab.scan": "Wyszukaj partię",

@@ -3,7 +3,7 @@
   "displayName": "Cloud Storage",
   "category": "storage",
   "description": "Version history, favorites and retention policies over the engine's stored files",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-cloud",
@@ -94,7 +94,8 @@
         "properties": {
           "file_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.file"
           },
           "file": {
             "type": "string",
@@ -102,7 +103,8 @@
           },
           "note": {
             "type": "string",
-            "maxLength": 1000
+            "maxLength": 1000,
+            "title": "common.col.notes"
           }
         }
       },

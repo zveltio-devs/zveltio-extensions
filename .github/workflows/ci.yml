@@ -160,6 +160,11 @@ jobs:
         # the collection to pick from; nine extensions asked people for UUIDs.
         run: bun scripts/check-view-picks.ts
 
+      - name: What a view asks for is named in the user's language
+        # An input without a `title` is drawn with its English name in words, and
+        # `extension validate` cannot tell a misspelt message key from text.
+        run: bun scripts/check-input-names.ts
+
       - name: An extension whose archive changes gets a new version
         # The registry refuses other contents under a stored version (409
         # VERSION_EXISTS), and the archive carries tests and docs too: a test

@@ -3,7 +3,7 @@
   "displayName": "Banking Sync",
   "category": "finance",
   "description": "Import bank statements, auto-reconcile transactions with invoices and track cash flow",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-banking",
@@ -72,34 +72,41 @@
         "properties": {
           "date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "common.col.date"
           },
           "type": {
             "enum": [
               "credit",
               "debit"
-            ]
+            ],
+            "title": "common.col.type"
           },
           "amount": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "common.col.amount"
           },
           "description": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.description"
           },
           "reference": {
-            "type": "string"
+            "type": "string",
+            "title": "finance.banking.input.reference"
           },
           "counterparty_name": {
-            "type": "string"
+            "type": "string",
+            "title": "finance.banking.input.counterparty_name"
           },
           "account_id": {
             "type": "string",
             "format": "uuid"
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.category"
           }
         }
       },
@@ -288,7 +295,8 @@
           },
           "linked_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "finance.banking.input.linked_id"
           },
           "notes": {
             "type": "string"

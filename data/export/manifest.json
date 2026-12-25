@@ -3,7 +3,7 @@
   "displayName": "Data Export",
   "category": "data",
   "description": "Export collection data as JSON, CSV or NDJSON through the data API, as the exporting user",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-export",
@@ -60,7 +60,8 @@
           "collection": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 128
+            "maxLength": 128,
+            "title": "common.col.collection"
           },
           "format": {
             "type": "string",
@@ -73,20 +74,23 @@
           },
           "filter": {
             "type": "string",
-            "maxLength": 10000
+            "maxLength": 10000,
+            "title": "data.export.filterHint"
           },
           "fields": {
             "type": [
               "string",
               "null"
             ],
-            "maxLength": 10000
+            "maxLength": 10000,
+            "title": "data.export.col.fields"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
             "maximum": 50000,
-            "default": 1000
+            "default": 1000,
+            "title": "data.export.rowLimit"
           },
           "sort": {
             "type": "string",

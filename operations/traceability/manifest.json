@@ -3,7 +3,7 @@
   "displayName": "Trasabilitate Alimentară",
   "category": "operations",
   "description": "Trasabilitate alimentară conformă Reg. CE 178/2002 (Art. 18) și cerințelor ANSVSA România — recepție loturi, scanare QR, arbore bidirecțional, simulator recall.",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "zveltioMinVersion": "3.0.0-beta.96",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-traceability",
@@ -404,15 +404,18 @@
         "properties": {
           "production_order_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.order"
           },
           "lot_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.lot"
           },
           "quantity_used": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "common.col.quantity"
           }
         }
       },
@@ -704,14 +707,17 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.input.id"
           },
           "quantity_dispatched": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "common.col.quantity"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
@@ -803,25 +809,31 @@
         "properties": {
           "lot_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.lot"
           },
           "quantity_dispatched": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "common.col.quantity"
           },
           "customer_name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.client"
           },
           "customer_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.client"
           },
           "invoice_number": {
-            "type": "string"
+            "type": "string",
+            "title": "operations.traceability.col.invoice"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
@@ -910,7 +922,8 @@
         "properties": {
           "lot_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.traceability.col.lot"
           }
         }
       },
@@ -966,15 +979,18 @@
               "consumptions",
               "stock",
               "haccp"
-            ]
+            ],
+            "title": "operations.traceability.reports.report"
           },
           "from": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "common.col.from"
           },
           "to": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "common.col.to"
           }
         }
       },

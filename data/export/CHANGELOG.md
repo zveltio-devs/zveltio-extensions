@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 3.0.1 (2026-12-24)
 
 - fix: a CSV export starts with a byte order mark, so a spreadsheet shows ă, ș and ț instead of broken letters

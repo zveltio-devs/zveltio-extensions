@@ -14,6 +14,7 @@
   "hr.time-tracking.empty.projects": "Aucun projet pour l'instant",
   "hr.time-tracking.form.billableProject": "Projet facturable",
   "hr.time-tracking.form.currency": "Devise",
+  "hr.time-tracking.input.task_description": "Tâche en cours",
   "hr.time-tracking.subtitle": "Suivre le temps par projet et par client",
   "hr.time-tracking.tab.entries": "Entrées",
   "hr.time-tracking.tab.projects": "Projets",

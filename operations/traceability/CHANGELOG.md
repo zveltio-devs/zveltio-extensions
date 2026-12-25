@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.5 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 3.0.4 (2026-12-24)
 
 - fix: the HACCP report writes each check as text (`Temperatură: 90 C (min 80) conform`). It wrote the stored records as JSON, with their ids

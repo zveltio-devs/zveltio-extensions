@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 2.4.0 (2026-11-28)
 
 - feat: the list filter by status again: quick filters above the rows (`facets`, DR-45), one button per status

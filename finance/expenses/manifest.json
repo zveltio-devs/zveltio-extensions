@@ -3,7 +3,7 @@
   "displayName": "Expenses",
   "category": "finance",
   "description": "Employee expense reports with receipt management, categorization and approval flow",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-expenses",
@@ -60,15 +60,18 @@
         "properties": {
           "title": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.title"
           },
           "currency": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 3
+            "maxLength": 3,
+            "title": "common.col.currency"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
@@ -329,7 +332,8 @@
           },
           "reason": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.reason"
           }
         }
       },
@@ -359,11 +363,13 @@
           },
           "amount": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "common.col.amount"
           },
           "payment_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "finance.expenses.col.date"
           },
           "payment_method": {
             "enum": [
@@ -375,7 +381,8 @@
             ]
           },
           "reference": {
-            "type": "string"
+            "type": "string",
+            "title": "finance.expenses.form.reference"
           },
           "notes": {
             "type": "string"

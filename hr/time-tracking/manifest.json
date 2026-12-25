@@ -3,7 +3,7 @@
   "displayName": "Time Tracking",
   "category": "hr",
   "description": "Timesheets, project-based time logging and billable hours",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-time-tracking",
@@ -73,27 +73,33 @@
         "properties": {
           "employee_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.employee"
           },
           "project_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.project"
           },
           "date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "common.col.date"
           },
           "duration_minutes": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 1440
+            "maximum": 1440,
+            "title": "hr.time-tracking.col.minutes"
           },
           "task_description": {
             "type": "string",
-            "maxLength": 2000
+            "maxLength": 2000,
+            "title": "hr.time-tracking.input.task_description"
           },
           "is_billable": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "hr.time-tracking.col.billable"
           },
           "notes": {
             "type": "string",
@@ -133,7 +139,8 @@
         "properties": {
           "employee_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.employee"
           },
           "project_id": {
             "type": "string",
@@ -141,7 +148,8 @@
           },
           "task_description": {
             "type": "string",
-            "maxLength": 2000
+            "maxLength": 2000,
+            "title": "hr.time-tracking.input.task_description"
           },
           "is_billable": {
             "type": "boolean"
@@ -175,7 +183,8 @@
         "properties": {
           "employee_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.employee"
           }
         }
       },

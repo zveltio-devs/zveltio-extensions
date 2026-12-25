@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.5 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 2.3.4 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

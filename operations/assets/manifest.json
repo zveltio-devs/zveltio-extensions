@@ -3,7 +3,7 @@
   "displayName": "Fixed Assets",
   "category": "operations",
   "description": "Fixed asset register, straight-line and declining balance depreciation posted to the ledger, maintenance, insurance, revaluations and transfers",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-assets",
@@ -71,11 +71,13 @@
         "properties": {
           "code": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.code"
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.name"
           },
           "category": {
             "type": "string",
@@ -87,36 +89,43 @@
               "software",
               "land",
               "other"
-            ]
+            ],
+            "title": "common.col.category"
           },
           "description": {
             "type": "string"
           },
           "serial_number": {
-            "type": "string"
+            "type": "string",
+            "title": "assets.form.serialNumber"
           },
           "supplier": {
             "type": "string"
           },
           "location": {
-            "type": "string"
+            "type": "string",
+            "title": "assets.form.location"
           },
           "purchase_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "assets.form.purchaseDate"
           },
           "purchase_cost": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "assets.form.purchaseCost"
           },
           "useful_life_years": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 100,
+            "title": "assets.form.usefulLife"
           },
           "residual_value": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "title": "assets.form.residualValue"
           },
           "depreciation_method": {
             "type": "string",
@@ -135,19 +144,23 @@
           },
           "depreciation_account_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.assets.input.depreciation_account_id"
           },
           "accumulated_dep_account_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.assets.input.accumulated_dep_account_id"
           },
           "asset_account_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.assets.input.asset_account_id"
           },
           "disposal_loss_account_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.assets.input.disposal_loss_account_id"
           }
         }
       },
@@ -218,14 +231,17 @@
           },
           "disposal_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.assets.form.date"
           },
           "disposal_value": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "title": "operations.assets.form.disposalValue"
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.reason"
           }
         }
       },
@@ -261,14 +277,17 @@
           },
           "to_location": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "operations.assets.form.toLocation"
           },
           "transfer_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.assets.form.date"
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.reason"
           }
         }
       },
@@ -301,11 +320,13 @@
           },
           "revaluation_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.assets.form.date"
           },
           "new_value": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "operations.assets.form.newValue"
           },
           "method": {
             "type": "string",
@@ -316,7 +337,8 @@
             ]
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
