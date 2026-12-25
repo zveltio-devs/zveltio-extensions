@@ -43,6 +43,13 @@ async function records(host, collection, filter, limit = 500) {
   const page = await host.collections.list(collection, { filter, limit, sort: "id", count: "none" });
   return page.records ?? [];
 }
+function sameTerm(name, asked, held) {
+  if ((asked ?? null) === null || (held ?? null) === null)
+    return (asked ?? null) === (held ?? null);
+  if (typeof asked === "number")
+    return asked === Number(held);
+  return name === "end_date" ? String(asked) === String(held).slice(0, 10) : asked === held;
+}
 async function project(host, contract) {
   if (contract.status !== "active")
     return;
@@ -134,12 +141,13 @@ var signContract = async (input, host) => {
   return contract;
 };
 var amendContract = async (input, host) => {
-  const { id, amendment_number, effective_date, reason, signed_at, ...changes } = input;
-  if (!Object.keys(changes).length)
-    throw new ActionRefusal(400, "nothing_changed", "An amendment changes at least one term of the contract.");
+  const { id, amendment_number, effective_date, reason, signed_at, ...terms } = input;
   const contract = await load(host, K, id, "contract");
   if (contract.status === "ended")
     throw new ActionRefusal(409, "contract_ended", "An ended contract cannot be amended.");
+  const changes = Object.fromEntries(Object.entries(terms).filter(([k, v]) => !sameTerm(k, v, contract[k])));
+  if (!Object.keys(changes).length)
+    throw new ActionRefusal(400, "nothing_changed", "An amendment changes at least one term of the contract.");
   await host.collections.insert("contract_amendments", {
     contract_id: id,
     amendment_number,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 (2026-12-25)
+
+- feat: a new salary and a contract's amendment open with what is stored. An amendment records only the terms that differ from the contract's, and an emptied end date makes the contract open-ended
+
 ## 2.5.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `setSalary.reason`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

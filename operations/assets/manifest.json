@@ -3,7 +3,7 @@
   "displayName": "Fixed Assets",
   "category": "operations",
   "description": "Fixed asset register, straight-line and declining balance depreciation posted to the ledger, maintenance, insurance, revaluations and transfers",
-  "version": "3.0.2",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-assets",
@@ -282,22 +282,34 @@
             "format": "uuid"
           },
           "depreciation_account_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid",
             "title": "operations.assets.input.depreciation_account_id"
           },
           "accumulated_dep_account_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid",
             "title": "operations.assets.input.accumulated_dep_account_id"
           },
           "asset_account_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid",
             "title": "operations.assets.input.asset_account_id"
           },
           "disposal_loss_account_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid",
             "title": "operations.assets.input.disposal_loss_account_id"
           }

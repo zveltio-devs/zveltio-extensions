@@ -142,6 +142,13 @@ describe('hr/employees actions', () => {
     expect(rows('contract_amendments')[0]).toMatchObject({ amendment_number: 'A-1', changes: { salary: 8000 } });
     expect(rows('salary_history').at(-1)).toMatchObject({ salary: 8000, reason: 'Amendment A-1' });
 
+    // The form sends the terms it opened with; only the one that differs is recorded.
+    Object.assign(rows('employment_contracts')[0], { salary: '8000.00', end_date: '2026-12-31' });
+    await a.amendContract({ id: contract.id, amendment_number: 'A-1b', effective_date: '2026-06-01', salary: 8000, end_date: null }, host);
+    expect(rows('contract_amendments')[1].changes).toEqual({ end_date: null });
+    expect(rows('salary_history').at(-1)).toMatchObject({ reason: 'Amendment A-1' });
+    expect(rows('employees')[0].end_date).toBeNull();
+
     await a.endContract({ id: contract.id, ended_at: '2026-09-30' }, host);
     expect(rows('employment_contracts')[0]).toMatchObject({ status: 'ended', end_date: '2026-09-30' });
     expect(rows('employees')[0]).toMatchObject({ status: 'terminated', end_date: '2026-09-30' });

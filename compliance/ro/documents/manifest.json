@@ -3,7 +3,7 @@
   "displayName": "RO Documents",
   "category": "compliance/ro",
   "description": "Romanian compliance document management — contracts, PVs, NIRs, dispozitii de plata",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.118",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-documents",
@@ -188,7 +188,10 @@
             "title": "compliance.ro.documents.col.title"
           },
           "category": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "title": "compliance.ro.documents.field.category"
           },
           "parties": {
@@ -219,7 +222,10 @@
             }
           },
           "content": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "title": "compliance.ro.documents.field.content",
             "maxLength": 200000
           },
@@ -227,7 +233,10 @@
             "type": "object"
           },
           "internal_notes": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "title": "compliance.ro.documents.field.internalNotes",
             "maxLength": 5000
           },

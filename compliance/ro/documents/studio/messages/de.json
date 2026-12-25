@@ -33,7 +33,7 @@
   "compliance.ro.documents.document": "Dokument",
   "compliance.ro.documents.btn.sign": "Unterschreiben",
   "compliance.ro.documents.btn.editDetails": "Angaben ändern",
-  "compliance.ro.documents.btn.editText": "Text ersetzen",
+  "compliance.ro.documents.btn.editText": "Text ändern",
   "compliance.ro.documents.btn.restore": "Diese Version wiederherstellen",
   "compliance.ro.documents.confirmRestore": "Den Text auf diese Version zurücksetzen? Der aktuelle Text bleibt als Version erhalten.",
   "compliance.ro.documents.versions": "Frühere Versionen",

@@ -80,7 +80,15 @@
                 "on_leave"
               ]
             }
-          ]
+          ],
+          "prefill": {
+            "salary": {
+              "$record": "salary"
+            },
+            "currency": {
+              "$record": "currency"
+            }
+          }
         },
         {
           "navigate": "employees.deduction",
@@ -240,7 +248,27 @@
               "op": "neq",
               "value": "ended"
             }
-          ]
+          ],
+          "prefill": {
+            "salary": {
+              "$record": "salary"
+            },
+            "currency": {
+              "$record": "currency"
+            },
+            "weekly_hours": {
+              "$record": "weekly_hours"
+            },
+            "position_id": {
+              "$record": "position_id"
+            },
+            "department_id": {
+              "$record": "department_id"
+            },
+            "end_date": {
+              "$record": "end_date"
+            }
+          }
         },
         {
           "action": "suspendContract",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-25)
+
+- feat: editing a draft's details or its text opens with what is stored; category, notes and text may be emptied
+
 ## 3.0.0 (2026-12-25)
 
 - feat: a document has a page with its text, parties, attachments, signatures and earlier versions, one of which can be put back; Studio showed none of them

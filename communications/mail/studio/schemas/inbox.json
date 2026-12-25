@@ -101,7 +101,12 @@
               "op": "neq",
               "value": "inbox"
             }
-          ]
+          ],
+          "prefill": {
+            "name": {
+              "$record": "name"
+            }
+          }
         },
         {
           "action": "deleteFolder",

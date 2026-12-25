@@ -26,6 +26,13 @@ async function records(host: Host, collection: string, filter: Row, limit = 500)
   return (page.records as Row[]) ?? [];
 }
 
+/** Whether a term is the contract's own: a decimal is stored as text, a day may carry a time. */
+function sameTerm(name: string, asked: unknown, held: unknown): boolean {
+  if ((asked ?? null) === null || (held ?? null) === null) return (asked ?? null) === (held ?? null);
+  if (typeof asked === 'number') return asked === Number(held);
+  return name === 'end_date' ? String(asked) === String(held).slice(0, 10) : asked === held;
+}
+
 /**
  * Keep the employee's flat fields in step with their active contract. The
  * contract is the source of truth; `salary`, `status` and the dates on the
@@ -159,10 +166,12 @@ const signContract: ExtensionAction = async (input, host) => {
 
 /** An amendment changes the contract from its date; a new salary is also a history row. */
 const amendContract: ExtensionAction = async (input, host) => {
-  const { id, amendment_number, effective_date, reason, signed_at, ...changes } = input as Row & { id: string; amendment_number: string; effective_date: string; reason?: string };
-  if (!Object.keys(changes).length) throw new ActionRefusal(400, 'nothing_changed', 'An amendment changes at least one term of the contract.');
+  const { id, amendment_number, effective_date, reason, signed_at, ...terms } = input as Row & { id: string; amendment_number: string; effective_date: string; reason?: string };
   const contract = await load(host, K, id, 'contract');
   if (contract.status === 'ended') throw new ActionRefusal(409, 'contract_ended', 'An ended contract cannot be amended.');
+  // A form that opens with the contract's terms sends them all: the amendment records those that differ.
+  const changes: Row = Object.fromEntries(Object.entries(terms).filter(([k, v]) => !sameTerm(k, v, contract[k])));
+  if (!Object.keys(changes).length) throw new ActionRefusal(400, 'nothing_changed', 'An amendment changes at least one term of the contract.');
   await host.collections.insert('contract_amendments', {
     contract_id: id,
     amendment_number,

@@ -75,7 +75,18 @@
                   "op": "eq",
                   "value": "draft"
                 }
-              ]
+              ],
+              "prefill": {
+                "date": {
+                  "$record": "date"
+                },
+                "description": {
+                  "$record": "description"
+                },
+                "reference": {
+                  "$record": "reference"
+                }
+              }
             },
             {
               "action": "voidEntry",
