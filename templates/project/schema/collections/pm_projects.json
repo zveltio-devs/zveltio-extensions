@@ -1,19 +1,100 @@
 {
   "name": "pm_projects",
   "displayName": "Projects",
+  "translations": {
+    "ro": {
+      "displayName": "Proiecte"
+    },
+    "de": {
+      "displayName": "Projekte"
+    },
+    "fr": {
+      "displayName": "Projets"
+    },
+    "es": {
+      "displayName": "Proyectos"
+    },
+    "it": {
+      "displayName": "Progetti"
+    },
+    "hu": {
+      "displayName": "Projektek"
+    },
+    "nl": {
+      "displayName": "Projecten"
+    },
+    "pl": {
+      "displayName": "Projekty"
+    }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
     },
     {
       "name": "description",
-      "type": "richtext"
+      "type": "richtext",
+      "label": "Description",
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Omschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
     },
     {
       "name": "project_status",
       "type": "enum",
+      "label": "Status",
       "options": {
         "values": [
           "planning",
@@ -22,19 +103,191 @@
           "completed",
           "archived"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "planning": "Planning",
+            "active": "Active",
+            "on_hold": "On hold",
+            "completed": "Completed",
+            "archived": "Archived"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "planning": "În planificare",
+            "active": "Activ",
+            "on_hold": "Suspendat",
+            "completed": "Finalizat",
+            "archived": "Arhivat"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "planning": "In Planung",
+            "active": "Aktiv",
+            "on_hold": "Pausiert",
+            "completed": "Abgeschlossen",
+            "archived": "Archiviert"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "planning": "En préparation",
+            "active": "Actif",
+            "on_hold": "En pause",
+            "completed": "Terminé",
+            "archived": "Archivé"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "planning": "En planificación",
+            "active": "Activo",
+            "on_hold": "En pausa",
+            "completed": "Completado",
+            "archived": "Archivado"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "planning": "In pianificazione",
+            "active": "Attivo",
+            "on_hold": "In pausa",
+            "completed": "Completato",
+            "archived": "Archiviato"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "planning": "Tervezés",
+            "active": "Aktív",
+            "on_hold": "Felfüggesztve",
+            "completed": "Befejezett",
+            "archived": "Archivált"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "planning": "In planning",
+            "active": "Actief",
+            "on_hold": "On hold",
+            "completed": "Voltooid",
+            "archived": "Gearchiveerd"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "planning": "Planowanie",
+            "active": "Aktywny",
+            "on_hold": "Wstrzymany",
+            "completed": "Zakończony",
+            "archived": "Zarchiwizowany"
+          }
+        }
       }
     },
     {
       "name": "owner",
-      "type": "text"
+      "type": "text",
+      "label": "Owner",
+      "translations": {
+        "ro": {
+          "label": "Responsabil"
+        },
+        "de": {
+          "label": "Verantwortlich"
+        },
+        "fr": {
+          "label": "Responsable"
+        },
+        "es": {
+          "label": "Responsable"
+        },
+        "it": {
+          "label": "Responsabile"
+        },
+        "hu": {
+          "label": "Felelős"
+        },
+        "nl": {
+          "label": "Eigenaar"
+        },
+        "pl": {
+          "label": "Właściciel"
+        }
+      }
     },
     {
       "name": "start_date",
-      "type": "date"
+      "type": "date",
+      "label": "Start date",
+      "translations": {
+        "ro": {
+          "label": "Data de început"
+        },
+        "de": {
+          "label": "Startdatum"
+        },
+        "fr": {
+          "label": "Date de début"
+        },
+        "es": {
+          "label": "Fecha de inicio"
+        },
+        "it": {
+          "label": "Data di inizio"
+        },
+        "hu": {
+          "label": "Kezdés"
+        },
+        "nl": {
+          "label": "Startdatum"
+        },
+        "pl": {
+          "label": "Data rozpoczęcia"
+        }
+      }
     },
     {
       "name": "end_date",
-      "type": "date"
+      "type": "date",
+      "label": "End date",
+      "translations": {
+        "ro": {
+          "label": "Data de sfârșit"
+        },
+        "de": {
+          "label": "Enddatum"
+        },
+        "fr": {
+          "label": "Date de fin"
+        },
+        "es": {
+          "label": "Fecha de fin"
+        },
+        "it": {
+          "label": "Data di fine"
+        },
+        "hu": {
+          "label": "Befejezés"
+        },
+        "nl": {
+          "label": "Einddatum"
+        },
+        "pl": {
+          "label": "Data zakończenia"
+        }
+      }
     }
   ]
 }

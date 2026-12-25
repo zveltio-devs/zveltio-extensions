@@ -1,28 +1,162 @@
 {
   "name": "hd_replies",
   "displayName": "Replies",
+  "translations": {
+    "ro": {
+      "displayName": "Răspunsuri"
+    },
+    "de": {
+      "displayName": "Antworten"
+    },
+    "fr": {
+      "displayName": "Réponses"
+    },
+    "es": {
+      "displayName": "Respuestas"
+    },
+    "it": {
+      "displayName": "Risposte"
+    },
+    "hu": {
+      "displayName": "Válaszok"
+    },
+    "nl": {
+      "displayName": "Reacties"
+    },
+    "pl": {
+      "displayName": "Odpowiedzi"
+    }
+  },
   "fields": [
     {
       "name": "ticket",
       "type": "m2o",
+      "label": "Ticket",
       "required": true,
       "options": {
         "related_collection": "hd_tickets"
+      },
+      "translations": {
+        "ro": {
+          "label": "Tichet"
+        },
+        "de": {
+          "label": "Ticket"
+        },
+        "fr": {
+          "label": "Ticket"
+        },
+        "es": {
+          "label": "Ticket"
+        },
+        "it": {
+          "label": "Ticket"
+        },
+        "hu": {
+          "label": "Jegy"
+        },
+        "nl": {
+          "label": "Ticket"
+        },
+        "pl": {
+          "label": "Zgłoszenie"
+        }
       }
     },
     {
       "name": "author",
       "type": "text",
-      "required": true
+      "label": "Author",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Autor"
+        },
+        "de": {
+          "label": "Autor"
+        },
+        "fr": {
+          "label": "Auteur"
+        },
+        "es": {
+          "label": "Autor"
+        },
+        "it": {
+          "label": "Autore"
+        },
+        "hu": {
+          "label": "Szerző"
+        },
+        "nl": {
+          "label": "Auteur"
+        },
+        "pl": {
+          "label": "Autor"
+        }
+      }
     },
     {
       "name": "body",
       "type": "richtext",
-      "required": true
+      "label": "Text",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Text"
+        },
+        "de": {
+          "label": "Text"
+        },
+        "fr": {
+          "label": "Texte"
+        },
+        "es": {
+          "label": "Texto"
+        },
+        "it": {
+          "label": "Testo"
+        },
+        "hu": {
+          "label": "Szöveg"
+        },
+        "nl": {
+          "label": "Tekst"
+        },
+        "pl": {
+          "label": "Treść"
+        }
+      }
     },
     {
       "name": "is_internal",
-      "type": "boolean"
+      "type": "boolean",
+      "label": "Internal note",
+      "translations": {
+        "ro": {
+          "label": "Notă internă"
+        },
+        "de": {
+          "label": "Interne Notiz"
+        },
+        "fr": {
+          "label": "Note interne"
+        },
+        "es": {
+          "label": "Nota interna"
+        },
+        "it": {
+          "label": "Nota interna"
+        },
+        "hu": {
+          "label": "Belső megjegyzés"
+        },
+        "nl": {
+          "label": "Interne notitie"
+        },
+        "pl": {
+          "label": "Notatka wewnętrzna"
+        }
+      }
     }
   ],
   "relations": [

@@ -1,19 +1,126 @@
 {
   "name": "hd_categories",
   "displayName": "Categories",
+  "translations": {
+    "ro": {
+      "displayName": "Categorii"
+    },
+    "de": {
+      "displayName": "Kategorien"
+    },
+    "fr": {
+      "displayName": "Catégories"
+    },
+    "es": {
+      "displayName": "Categorías"
+    },
+    "it": {
+      "displayName": "Categorie"
+    },
+    "hu": {
+      "displayName": "Kategóriák"
+    },
+    "nl": {
+      "displayName": "Categorieën"
+    },
+    "pl": {
+      "displayName": "Kategorie"
+    }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
     },
     {
       "name": "description",
-      "type": "text"
+      "type": "text",
+      "label": "Description",
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Omschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
     },
     {
       "name": "color",
-      "type": "text"
+      "type": "text",
+      "label": "Colour",
+      "translations": {
+        "ro": {
+          "label": "Culoare"
+        },
+        "de": {
+          "label": "Farbe"
+        },
+        "fr": {
+          "label": "Couleur"
+        },
+        "es": {
+          "label": "Color"
+        },
+        "it": {
+          "label": "Colore"
+        },
+        "hu": {
+          "label": "Szín"
+        },
+        "nl": {
+          "label": "Kleur"
+        },
+        "pl": {
+          "label": "Kolor"
+        }
+      }
     }
   ]
 }
