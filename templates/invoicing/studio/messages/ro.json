@@ -1,0 +1,7 @@
+{
+  "templates.invoicing.tab.inv_customers": "Clienți",
+  "templates.invoicing.tab.inv_invoices": "Facturi",
+  "templates.invoicing.tab.inv_line_items": "Linii de factură",
+  "templates.invoicing.tab.inv_payments": "Plăți",
+  "templates.invoicing.title": "Starter facturare"
+}

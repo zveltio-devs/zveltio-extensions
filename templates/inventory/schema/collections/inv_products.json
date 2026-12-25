@@ -1,39 +1,254 @@
 {
   "name": "inv_products",
   "displayName": "Products",
+  "translations": {
+    "ro": {
+      "displayName": "Produse"
+    },
+    "de": {
+      "displayName": "Produkte"
+    },
+    "fr": {
+      "displayName": "Produits"
+    },
+    "es": {
+      "displayName": "Productos"
+    },
+    "it": {
+      "displayName": "Prodotti"
+    },
+    "hu": {
+      "displayName": "Termékek"
+    },
+    "nl": {
+      "displayName": "Producten"
+    },
+    "pl": {
+      "displayName": "Produkty"
+    }
+  },
   "fields": [
     {
       "name": "sku",
       "type": "text",
-      "required": true
+      "label": "SKU",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Cod produs"
+        },
+        "de": {
+          "label": "Artikelnummer"
+        },
+        "fr": {
+          "label": "Référence article"
+        },
+        "es": {
+          "label": "SKU"
+        },
+        "it": {
+          "label": "Codice articolo"
+        },
+        "hu": {
+          "label": "Cikkszám"
+        },
+        "nl": {
+          "label": "Artikelnummer"
+        },
+        "pl": {
+          "label": "SKU"
+        }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
     },
     {
       "name": "description",
-      "type": "text"
+      "type": "text",
+      "label": "Description",
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Omschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
     },
     {
       "name": "supplier",
       "type": "m2o",
+      "label": "Supplier",
       "options": {
         "related_collection": "inv_suppliers"
+      },
+      "translations": {
+        "ro": {
+          "label": "Furnizor"
+        },
+        "de": {
+          "label": "Lieferant"
+        },
+        "fr": {
+          "label": "Fournisseur"
+        },
+        "es": {
+          "label": "Proveedor"
+        },
+        "it": {
+          "label": "Fornitore"
+        },
+        "hu": {
+          "label": "Beszállító"
+        },
+        "nl": {
+          "label": "Leverancier"
+        },
+        "pl": {
+          "label": "Dostawca"
+        }
       }
     },
     {
       "name": "unit_cost",
-      "type": "number"
+      "type": "number",
+      "label": "Unit cost",
+      "translations": {
+        "ro": {
+          "label": "Cost unitar"
+        },
+        "de": {
+          "label": "Stückkosten"
+        },
+        "fr": {
+          "label": "Coût unitaire"
+        },
+        "es": {
+          "label": "Coste unitario"
+        },
+        "it": {
+          "label": "Costo unitario"
+        },
+        "hu": {
+          "label": "Egységköltség"
+        },
+        "nl": {
+          "label": "Kostprijs per stuk"
+        },
+        "pl": {
+          "label": "Koszt jednostkowy"
+        }
+      }
     },
     {
       "name": "unit_price",
-      "type": "number"
+      "type": "number",
+      "label": "Unit price",
+      "translations": {
+        "ro": {
+          "label": "Preț unitar"
+        },
+        "de": {
+          "label": "Stückpreis"
+        },
+        "fr": {
+          "label": "Prix unitaire"
+        },
+        "es": {
+          "label": "Precio unitario"
+        },
+        "it": {
+          "label": "Prezzo unitario"
+        },
+        "hu": {
+          "label": "Egységár"
+        },
+        "nl": {
+          "label": "Stukprijs"
+        },
+        "pl": {
+          "label": "Cena jednostkowa"
+        }
+      }
     },
     {
       "name": "reorder_level",
-      "type": "integer"
+      "type": "integer",
+      "label": "Reorder level",
+      "translations": {
+        "ro": {
+          "label": "Prag de reaprovizionare"
+        },
+        "de": {
+          "label": "Meldebestand"
+        },
+        "fr": {
+          "label": "Seuil de réapprovisionnement"
+        },
+        "es": {
+          "label": "Nivel de reposición"
+        },
+        "it": {
+          "label": "Livello di riordino"
+        },
+        "hu": {
+          "label": "Újrarendelési szint"
+        },
+        "nl": {
+          "label": "Bestelniveau"
+        },
+        "pl": {
+          "label": "Poziom ponownego zamówienia"
+        }
+      }
     }
   ],
   "relations": [

@@ -1,28 +1,136 @@
 {
   "name": "inv_payments",
   "displayName": "Payments",
+  "translations": {
+    "ro": {
+      "displayName": "Plăți"
+    },
+    "de": {
+      "displayName": "Zahlungen"
+    },
+    "fr": {
+      "displayName": "Paiements"
+    },
+    "es": {
+      "displayName": "Pagos"
+    },
+    "it": {
+      "displayName": "Pagamenti"
+    },
+    "hu": {
+      "displayName": "Kifizetések"
+    },
+    "nl": {
+      "displayName": "Betalingen"
+    },
+    "pl": {
+      "displayName": "Płatności"
+    }
+  },
   "fields": [
     {
       "name": "invoice",
       "type": "m2o",
+      "label": "Invoice",
       "required": true,
       "options": {
         "related_collection": "inv_invoices"
+      },
+      "translations": {
+        "ro": {
+          "label": "Factură"
+        },
+        "de": {
+          "label": "Rechnung"
+        },
+        "fr": {
+          "label": "Facture"
+        },
+        "es": {
+          "label": "Factura"
+        },
+        "it": {
+          "label": "Fattura"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Factuur"
+        },
+        "pl": {
+          "label": "Faktura"
+        }
       }
     },
     {
       "name": "received_at",
       "type": "datetime",
-      "required": true
+      "label": "Received at",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Primită la"
+        },
+        "de": {
+          "label": "Eingegangen am"
+        },
+        "fr": {
+          "label": "Reçu le"
+        },
+        "es": {
+          "label": "Recibido el"
+        },
+        "it": {
+          "label": "Ricevuto il"
+        },
+        "hu": {
+          "label": "Beérkezett"
+        },
+        "nl": {
+          "label": "Ontvangen op"
+        },
+        "pl": {
+          "label": "Otrzymano"
+        }
+      }
     },
     {
       "name": "amount",
       "type": "number",
-      "required": true
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Sumă"
+        },
+        "de": {
+          "label": "Betrag"
+        },
+        "fr": {
+          "label": "Montant"
+        },
+        "es": {
+          "label": "Importe"
+        },
+        "it": {
+          "label": "Importo"
+        },
+        "hu": {
+          "label": "Összeg"
+        },
+        "nl": {
+          "label": "Bedrag"
+        },
+        "pl": {
+          "label": "Kwota"
+        }
+      }
     },
     {
       "name": "method",
       "type": "enum",
+      "label": "Method",
       "options": {
         "values": [
           "bank",
@@ -30,11 +138,120 @@
           "cash",
           "other"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "bank": "Bank transfer",
+            "card": "Card",
+            "cash": "Cash",
+            "other": "Other"
+          }
+        },
+        "ro": {
+          "label": "Metodă",
+          "values": {
+            "bank": "Transfer bancar",
+            "card": "Card",
+            "cash": "Numerar",
+            "other": "Altă metodă"
+          }
+        },
+        "de": {
+          "label": "Zahlungsart",
+          "values": {
+            "bank": "Überweisung",
+            "card": "Karte",
+            "cash": "Bar",
+            "other": "Andere"
+          }
+        },
+        "fr": {
+          "label": "Mode de paiement",
+          "values": {
+            "bank": "Virement",
+            "card": "Carte",
+            "cash": "Espèces",
+            "other": "Autre"
+          }
+        },
+        "es": {
+          "label": "Método",
+          "values": {
+            "bank": "Transferencia",
+            "card": "Tarjeta",
+            "cash": "Efectivo",
+            "other": "Otro"
+          }
+        },
+        "it": {
+          "label": "Metodo",
+          "values": {
+            "bank": "Bonifico",
+            "card": "Carta",
+            "cash": "Contanti",
+            "other": "Altro"
+          }
+        },
+        "hu": {
+          "label": "Fizetési mód",
+          "values": {
+            "bank": "Banki átutalás",
+            "card": "Kártya",
+            "cash": "Készpénz",
+            "other": "Egyéb"
+          }
+        },
+        "nl": {
+          "label": "Betaalwijze",
+          "values": {
+            "bank": "Bankoverschrijving",
+            "card": "Kaart",
+            "cash": "Contant",
+            "other": "Anders"
+          }
+        },
+        "pl": {
+          "label": "Metoda",
+          "values": {
+            "bank": "Przelew",
+            "card": "Karta",
+            "cash": "Gotówka",
+            "other": "Inna"
+          }
+        }
       }
     },
     {
       "name": "reference",
-      "type": "text"
+      "type": "text",
+      "label": "Reference",
+      "translations": {
+        "ro": {
+          "label": "Referință"
+        },
+        "de": {
+          "label": "Referenz"
+        },
+        "fr": {
+          "label": "Référence"
+        },
+        "es": {
+          "label": "Referencia"
+        },
+        "it": {
+          "label": "Riferimento"
+        },
+        "hu": {
+          "label": "Hivatkozás"
+        },
+        "nl": {
+          "label": "Referentie"
+        },
+        "pl": {
+          "label": "Numer referencyjny"
+        }
+      }
     }
   ],
   "relations": [
