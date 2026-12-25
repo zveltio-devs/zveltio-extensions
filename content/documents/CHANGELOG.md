@@ -1,13 +1,5 @@
 # Changelog
 
-## 3.0.2 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
-## 3.0.1 (2026-12-24)
-
-- fix: a document generated in Studio is saved as `document.pdf`. It had no extension, so the computer did not know how to open it
-
 ## 3.0.0 (2026-12-15)
 
 - feat!: `POST /ext/content/documents/generate/:templateId` is gone with every route: the extension loads as a worker and declares the action `generate` (`template_id`, `variables_data`, `source_collection`, `source_record_id`, `output_format`, `expires_hours`). It renders through the engine's `host.pdf.render` (ADR 0062 step 5), stores the PDF as a file of the caller's own and answers `{ document, file }`; `output_format: "html"` answers `{ document, html }` with no file. The `X-Document-Id` / `X-Document-Number` headers are gone: both are in `document`

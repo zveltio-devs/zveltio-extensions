@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.4.2 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 2.4.1 (2026-12-24)
 
 - fix: an invoice bills the period's metered usage and the proration of plan changes. On a running engine both were always left out: what was not yet invoiced was looked up with `{ "invoice_id": null }`, which matches nothing in the data API

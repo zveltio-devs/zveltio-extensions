@@ -3,7 +3,7 @@
   "displayName": "e-Transport RO",
   "category": "compliance/ro",
   "description": "Romanian e-Transport monitoring system — declare and track road transport of goods via ANAF",
-  "version": "2.1.1",
+  "version": "2.1.0",
   "zveltioMinVersion": "3.0.0-beta.118",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-etransport",
@@ -130,27 +130,22 @@
               "additionalProperties": false,
               "properties": {
                 "tariff_code": {
-                  "type": "string",
-                  "title": "compliance.ro.etransport.col.tariffCode"
+                  "type": "string"
                 },
                 "description": {
                   "type": "string",
-                  "minLength": 1,
-                  "title": "common.col.description"
+                  "minLength": 1
                 },
                 "quantity": {
                   "type": "number",
-                  "exclusiveMinimum": 0,
-                  "title": "common.col.quantity"
+                  "exclusiveMinimum": 0
                 },
                 "unit": {
-                  "type": "string",
-                  "title": "common.col.unit"
+                  "type": "string"
                 },
                 "weight_kg": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "compliance.ro.etransport.col.weightKg"
+                  "minimum": 0
                 }
               }
             }
@@ -186,13 +181,11 @@
             "type": "string",
             "minLength": 4,
             "maxLength": 64,
-            "pattern": "\\S",
-            "title": "compliance.ro.etransport.col.uit"
+            "pattern": "\\S"
           },
           "note": {
             "type": "string",
-            "maxLength": 1000,
-            "title": "common.col.notes"
+            "maxLength": 1000
           }
         }
       },

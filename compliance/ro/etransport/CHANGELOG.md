@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.1.1 (2026-12-25)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 2.1.0 (2026-11-13)
 
 - feat: the `create` action opens a draft declaration with its goods as a list input; the total weight is the sum of the goods' weights, written by the action

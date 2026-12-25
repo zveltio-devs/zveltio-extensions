@@ -238,7 +238,6 @@
   "operations.traceability.col.reference": "Reference",
   "operations.traceability.col.unit": "Unit",
   "operations.traceability.col.warehouse": "Warehouse",
-  "operations.traceability.input.id": "Dispatch",
   "operations.traceability.status.returned": "Returned",
   "operations.traceability.scanner.title": "Floor scanner",
   "operations.traceability.scanner.tab.scan": "Look up a lot",

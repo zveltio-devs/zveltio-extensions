@@ -3,7 +3,7 @@
   "displayName": "Leave Management",
   "category": "hr",
   "description": "Vacation and leave requests with balance tracking and an approval workflow",
-  "version": "2.3.2",
+  "version": "2.3.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-leave",
@@ -72,23 +72,19 @@
         "properties": {
           "employee_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "common.col.employee"
+            "format": "uuid"
           },
           "leave_type_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "common.col.leaveType"
+            "format": "uuid"
           },
           "start_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.start"
+            "format": "date"
           },
           "end_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.end"
+            "format": "date"
           },
           "is_half_day": {
             "type": "boolean"
@@ -106,8 +102,7 @@
           },
           "reason": {
             "type": "string",
-            "maxLength": 2000,
-            "title": "common.col.reason"
+            "maxLength": 2000
           }
         }
       },
@@ -171,8 +166,7 @@
           "reason": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 2000,
-            "title": "common.col.reason"
+            "maxLength": 2000
           }
         }
       },

@@ -1,16 +1,5 @@
 # Changelog
 
-## 2.4.1 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
-## 2.4.0 (2026-12-24)
-
-- feat: purchase orders are run from Studio: New purchase order (a form with lines), mark as sent, receive one line or everything outstanding, cancel. The tab shows the lines of the chosen order
-- feat: action `receiveLine` takes goods in against one line; `receivePurchaseOrder` without `lines` receives everything still outstanding
-- feat: a line of `createPurchaseOrder` names its product by SKU or by id; an unknown SKU is refused (400 `product_not_found`)
-- feat: a Batches tab, the soonest to expire first; products, warehouses, suppliers and orders are edited from their lists
-
 ## 2.3.0 (2026-12-24)
 
 - fix: a stock movement picks the product and the warehouses from the list instead of asking for their ids

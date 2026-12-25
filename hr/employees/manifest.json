@@ -3,7 +3,7 @@
   "displayName": "HR",
   "category": "hr",
   "description": "Employee records, departments, job positions, contracts and onboarding checklists",
-  "version": "2.3.1",
+  "version": "2.3.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-hr",
@@ -82,29 +82,24 @@
           "first_name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200,
-            "title": "hr.employees.form.firstName"
+            "maxLength": 200
           },
           "last_name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200,
-            "title": "hr.employees.form.lastName"
+            "maxLength": 200
           },
           "email": {
             "type": "string",
-            "format": "email",
-            "title": "common.col.email"
+            "format": "email"
           },
           "work_email": {
             "type": "string",
-            "format": "email",
-            "title": "hr.employees.form.workEmail"
+            "format": "email"
           },
           "phone": {
             "type": "string",
-            "maxLength": 50,
-            "title": "common.col.phone"
+            "maxLength": 50
           },
           "birth_date": {
             "type": "string",
@@ -128,23 +123,19 @@
           },
           "address": {
             "type": "string",
-            "maxLength": 1000,
-            "title": "common.col.address"
+            "maxLength": 1000
           },
           "hire_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.hireDate"
+            "format": "date"
           },
           "department_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "common.col.department"
+            "format": "uuid"
           },
           "position_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "common.col.position"
+            "format": "uuid"
           },
           "manager_id": {
             "type": "string",
@@ -157,8 +148,7 @@
               "part_time",
               "contractor",
               "intern"
-            ],
-            "title": "hr.employees.form.employmentType"
+            ]
           },
           "probation_end_date": {
             "type": "string",
@@ -166,8 +156,7 @@
           },
           "salary": {
             "type": "number",
-            "minimum": 0,
-            "title": "hr.employees.form.salary"
+            "minimum": 0
           },
           "salary_type": {
             "type": "string",
@@ -179,8 +168,7 @@
           "currency": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 3,
-            "title": "common.col.currency"
+            "maxLength": 3
           },
           "iban": {
             "type": "string",
@@ -224,8 +212,7 @@
           },
           "end_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.end"
+            "format": "date"
           },
           "reason": {
             "type": "string",
@@ -261,32 +248,27 @@
           },
           "effective_date": {
             "type": "string",
-            "format": "date",
-            "title": "hr.employees.input.effective_date"
+            "format": "date"
           },
           "salary": {
             "type": "number",
-            "minimum": 0,
-            "title": "hr.employees.form.salary"
+            "minimum": 0
           },
           "salary_type": {
             "type": "string",
             "enum": [
               "gross",
               "net"
-            ],
-            "title": "hr.employees.input.salary_type"
+            ]
           },
           "currency": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 3,
-            "title": "common.col.currency"
+            "maxLength": 3
           },
           "reason": {
             "type": "string",
-            "maxLength": 500,
-            "title": "common.col.reason"
+            "maxLength": 500
           }
         }
       },
@@ -322,29 +304,24 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200,
-            "title": "common.col.name"
+            "maxLength": 200
           },
           "relationship": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100,
-            "title": "hr.employees.col.relationship"
+            "maxLength": 100
           },
           "phone": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 50,
-            "title": "common.col.phone"
+            "maxLength": 50
           },
           "email": {
             "type": "string",
-            "format": "email",
-            "title": "common.col.email"
+            "format": "email"
           },
           "is_primary": {
-            "type": "boolean",
-            "title": "hr.employees.col.primary"
+            "type": "boolean"
           }
         }
       },
@@ -376,35 +353,29 @@
           "overall_rating": {
             "type": "number",
             "minimum": 1,
-            "maximum": 5,
-            "title": "hr.employees.col.rating"
+            "maximum": 5
           },
           "goals_rating": {
             "type": "number",
             "minimum": 1,
-            "maximum": 5,
-            "title": "hr.employees.input.goals_rating"
+            "maximum": 5
           },
           "competency_rating": {
             "type": "number",
             "minimum": 1,
-            "maximum": 5,
-            "title": "hr.employees.input.competency_rating"
+            "maximum": 5
           },
           "strengths": {
             "type": "string",
-            "maxLength": 5000,
-            "title": "hr.employees.input.strengths"
+            "maxLength": 5000
           },
           "improvements": {
             "type": "string",
-            "maxLength": 5000,
-            "title": "hr.employees.input.improvements"
+            "maxLength": 5000
           },
           "comments": {
             "type": "string",
-            "maxLength": 5000,
-            "title": "hr.employees.input.comments"
+            "maxLength": 5000
           }
         }
       },
@@ -552,50 +523,41 @@
           "amendment_number": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100,
-            "title": "hr.employees.input.amendment_number"
+            "maxLength": 100
           },
           "effective_date": {
             "type": "string",
-            "format": "date",
-            "title": "hr.employees.input.effective_date"
+            "format": "date"
           },
           "salary": {
             "type": "number",
-            "minimum": 0,
-            "title": "hr.employees.form.salary"
+            "minimum": 0
           },
           "currency": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 3,
-            "title": "common.col.currency"
+            "maxLength": 3
           },
           "weekly_hours": {
             "type": "number",
             "minimum": 0.5,
-            "maximum": 168,
-            "title": "hr.employees.contract.weeklyHours"
+            "maximum": 168
           },
           "position_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "common.col.position"
+            "format": "uuid"
           },
           "department_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "common.col.department"
+            "format": "uuid"
           },
           "end_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.end"
+            "format": "date"
           },
           "reason": {
             "type": "string",
-            "maxLength": 1000,
-            "title": "common.col.reason"
+            "maxLength": 1000
           },
           "signed_at": {
             "type": "string",
@@ -634,23 +596,19 @@
           },
           "start_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.start"
+            "format": "date"
           },
           "end_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.end"
+            "format": "date"
           },
           "reason_code": {
             "type": "string",
-            "maxLength": 100,
-            "title": "hr.employees.input.reason_code"
+            "maxLength": 100
           },
           "notes": {
             "type": "string",
-            "maxLength": 2000,
-            "title": "common.col.notes"
+            "maxLength": 2000
           }
         }
       },
@@ -682,8 +640,7 @@
           },
           "end_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.end"
+            "format": "date"
           }
         }
       },
@@ -716,18 +673,15 @@
           },
           "ended_at": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.date"
+            "format": "date"
           },
           "end_reason_code": {
             "type": "string",
-            "maxLength": 100,
-            "title": "hr.employees.input.end_reason_code"
+            "maxLength": 100
           },
           "notes": {
             "type": "string",
-            "maxLength": 2000,
-            "title": "common.col.notes"
+            "maxLength": 2000
           }
         }
       },

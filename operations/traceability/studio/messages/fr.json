@@ -238,7 +238,6 @@
   "operations.traceability.col.reference": "Référence",
   "operations.traceability.col.unit": "Unité",
   "operations.traceability.col.warehouse": "Entrepôt",
-  "operations.traceability.input.id": "Expédition",
   "operations.traceability.status.returned": "Retourné",
   "operations.traceability.scanner.title": "Scanner d’atelier",
   "operations.traceability.scanner.tab.scan": "Rechercher un lot",

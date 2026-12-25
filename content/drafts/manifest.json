@@ -3,7 +3,7 @@
   "displayName": "Content Drafts",
   "category": "content",
   "description": "Draft, review and publish workflow for content collections, through the data API as the publishing user",
-  "version": "3.0.3",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.121",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-drafts",
@@ -74,8 +74,7 @@
           },
           "note": {
             "type": "string",
-            "maxLength": 5000,
-            "title": "common.col.notes"
+            "maxLength": 5000
           }
         }
       },
@@ -106,8 +105,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 500,
-            "title": "common.col.description"
+            "maxLength": 500
           }
         }
       },

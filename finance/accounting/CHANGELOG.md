@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.3.2 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 2.3.1 (2026-12-24)
 
 - chore: `createRecurring` lists `cost_centers` in its `reads`: the helper it shares with `createEntry` can look one up. A recurring line carries no cost centre, so nothing changes for the caller

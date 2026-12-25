@@ -1,15 +1,5 @@
 # Changelog
 
-## 3.0.5 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
-## 3.0.4 (2026-12-24)
-
-- fix: the HACCP report writes each check as text (`Temperatură: 90 C (min 80) conform`). It wrote the stored records as JSON, with their ids
-- fix: the reports show date and time in the tenant's time zone and take their `from`/`to` in it. They used UTC, so what happened in the first hours of a month fell into the month before
-- fix: the receptions report lists deliveries only. A lot made by production was listed too, with no supplier
-
 ## 3.0.3 (2026-12-24)
 
 - fix: a recall, or its simulation, names the customers a lot went to and counts them. Most customers are known by name only, and they were counted as 0 and listed without a name, with a negative quantity

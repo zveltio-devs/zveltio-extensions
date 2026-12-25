@@ -1,9 +1,5 @@
 # Changelog
 
-## 3.0.1 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 3.0.0 (2026-11-19)
 
 - feat!: the routes are actions (ADR 0039, ADR 0047): `POST /:collection` is `POST /ext/data/import/actions/importRows` and `POST /jobs/:id/rollback` is `rollbackImport` (`{ id }`). Both need `execute` on `data_import_jobs`, granted to `tenant_member` at install, and answer `{ result }` with 200 (the import answered 201): `importRows` `{ job, imported_rows }`, `rollbackImport` `{ deleted_records }` (no `success` key any more). Both list `"*"` in `writes`, because the target is the collection the caller names: they reach it only as the caller, under their grants, row rules and column rules, as the routes did through `ctx.internals`; install consent shows it as `collections:any:write`, and an engine from 3.0.0-beta.129 is required

@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.2.3 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 2.2.2 (2026-12-24)
 
 - fix: a ticket opened in a category takes the category's default priority when none is given; it was always medium

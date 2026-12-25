@@ -3,7 +3,7 @@
   "displayName": "Subscriptions",
   "category": "finance",
   "description": "Recurring billing plans, subscribers, metered usage, invoices and dunning",
-  "version": "2.4.2",
+  "version": "2.4.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-subscriptions",
@@ -63,18 +63,15 @@
         "properties": {
           "plan_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "finance.subscriptions.col.plan"
+            "format": "uuid"
           },
           "name": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.name"
+            "minLength": 1
           },
           "email": {
             "type": "string",
-            "format": "email",
-            "title": "common.col.email"
+            "format": "email"
           },
           "contact_id": {
             "type": "string"
@@ -84,8 +81,7 @@
           },
           "start_date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.start"
+            "format": "date"
           },
           "metadata": {
             "type": "object"
@@ -119,12 +115,10 @@
           },
           "plan_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "finance.subscriptions.col.plan"
+            "format": "uuid"
           },
           "reason": {
-            "type": "string",
-            "title": "common.col.reason"
+            "type": "string"
           }
         }
       },
@@ -215,13 +209,11 @@
           },
           "metric_name": {
             "type": "string",
-            "minLength": 1,
-            "title": "finance.subscriptions.col.metric"
+            "minLength": 1
           },
           "quantity": {
             "type": "number",
-            "exclusiveMinimum": 0,
-            "title": "common.col.quantity"
+            "exclusiveMinimum": 0
           },
           "billing_period_start": {
             "type": "string",

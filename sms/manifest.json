@@ -3,7 +3,7 @@
   "displayName": "SMS / Push Notifications",
   "category": "sms",
   "description": "Send SMS through Twilio or Vonage, with templates and delivery reports",
-  "version": "2.4.3",
+  "version": "2.4.2",
   "zveltioMinVersion": "3.0.0-beta.134",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-sms",
@@ -69,31 +69,26 @@
             "enum": [
               "twilio",
               "vonage"
-            ],
-            "title": "common.col.provider"
+            ]
           },
           "to": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32,
-            "title": "common.col.to"
+            "maxLength": 32
           },
           "body": {
             "type": "string",
-            "maxLength": 1600,
-            "title": "sms.col.body"
+            "maxLength": 1600
           },
           "template_id": {
             "type": "string",
-            "maxLength": 36,
-            "title": "common.col.template"
+            "maxLength": 36
           },
           "variables": {
             "type": "object",
             "additionalProperties": {
               "type": "string"
-            },
-            "title": "sms.ui.variables_json"
+            }
           }
         }
       },

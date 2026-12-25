@@ -114,18 +114,5 @@
   "invoicing.doc.creditNote": "Gutschrift",
   "invoicing.action.cancel": "Stornieren",
   "invoicing.action.convert": "In Rechnung umwandeln",
-  "invoicing.action.generateNext": "Nächste erstellen",
-  "invoicing.cancelConfirm": "Diese Rechnung stornieren? Sie behält ihre Nummer; erstellen Sie eine Gutschrift, um den Betrag zu erstatten.",
-  "invoicing.creditNote.applied": "Verrechnet",
-  "invoicing.creditNote.apply": "Mit einer Rechnung verrechnen",
-  "invoicing.creditNote.issue": "Ausstellen",
-  "invoicing.creditNote.new": "Neue Gutschrift",
-  "invoicing.creditNote.original": "Ursprüngliche Rechnung",
-  "invoicing.creditNote.reason": "Grund",
-  "invoicing.creditNote.title": "Gutschriften",
-  "invoicing.form.clientCity": "Ort",
-  "invoicing.form.clientCountry": "Land (zwei Buchstaben)",
-  "invoicing.form.clientCounty": "Kreis",
-  "invoicing.form.issueDate": "Ausstellungsdatum",
-  "invoicing.form.recurring": "Wiederholt sich"
+  "invoicing.cancelConfirm": "Diese Rechnung stornieren? Sie behält ihre Nummer; erstellen Sie eine Gutschrift, um den Betrag zu erstatten."
 }

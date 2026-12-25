@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.3.1 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 2.3.0 (2026-12-24)
 
 - feat: contracts, reviews, review cycles, emergency contacts, departments and positions have their own tabs in Studio. Contracts can be signed, amended, suspended, resumed and ended there, and reviews submitted and acknowledged; until now those actions existed only in the API

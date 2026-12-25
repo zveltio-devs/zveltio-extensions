@@ -238,7 +238,6 @@
   "operations.traceability.col.reference": "Referentie",
   "operations.traceability.col.unit": "Eenheid",
   "operations.traceability.col.warehouse": "Magazijn",
-  "operations.traceability.input.id": "Verzending",
   "operations.traceability.status.returned": "Geretourneerd",
   "operations.traceability.scanner.title": "Werkvloerscanner",
   "operations.traceability.scanner.tab.scan": "Partij opzoeken",

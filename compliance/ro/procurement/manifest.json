@@ -3,7 +3,7 @@
   "displayName": "Achizitii Publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier registry, budget tracking",
-  "version": "2.4.2",
+  "version": "2.4.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-procurement",
@@ -69,13 +69,11 @@
         "properties": {
           "number": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.number"
+            "minLength": 1
           },
           "date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.date"
+            "format": "date"
           },
           "supplier_id": {
             "type": "string",
@@ -83,13 +81,11 @@
           },
           "supplier_name": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.vendor"
+            "minLength": 1
           },
           "supplier_cui": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.taxId"
+            "minLength": 1
           },
           "contract_id": {
             "type": "string",
@@ -101,8 +97,7 @@
           },
           "description": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.description"
+            "minLength": 1
           },
           "category": {
             "type": "string"
@@ -110,8 +105,7 @@
           "currency": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 3,
-            "title": "common.col.currency"
+            "maxLength": 3
           },
           "priority": {
             "type": "string",
@@ -140,32 +134,26 @@
               "properties": {
                 "description": {
                   "type": "string",
-                  "minLength": 1,
-                  "title": "common.col.description"
+                  "minLength": 1
                 },
                 "quantity": {
                   "type": "number",
-                  "exclusiveMinimum": 0,
-                  "title": "common.col.quantity"
+                  "exclusiveMinimum": 0
                 },
                 "unit": {
-                  "type": "string",
-                  "title": "common.col.unit"
+                  "type": "string"
                 },
                 "unit_price": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "common.col.price"
+                  "minimum": 0
                 },
                 "vat_rate": {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 100,
-                  "title": "common.col.vat"
+                  "maximum": 100
                 }
               }
-            },
-            "title": "compliance.ro.procurement.input.items"
+            }
           }
         }
       },
@@ -275,8 +263,7 @@
           },
           "reason": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.reason"
+            "minLength": 1
           }
         }
       },
@@ -305,13 +292,11 @@
         "properties": {
           "number": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.number"
+            "minLength": 1
           },
           "date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.date"
+            "format": "date"
           },
           "order_id": {
             "type": "string",
@@ -323,8 +308,7 @@
           },
           "supplier_name": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.vendor"
+            "minLength": 1
           },
           "currency": {
             "type": "string",
@@ -332,8 +316,7 @@
             "maxLength": 3
           },
           "discrepancies": {
-            "type": "string",
-            "title": "compliance.ro.procurement.field.discrepancies"
+            "type": "string"
           },
           "items": {
             "type": "array",
@@ -350,31 +333,25 @@
               "properties": {
                 "description": {
                   "type": "string",
-                  "minLength": 1,
-                  "title": "common.col.description"
+                  "minLength": 1
                 },
                 "ordered_qty": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "compliance.ro.procurement.input.ordered_qty"
+                  "minimum": 0
                 },
                 "received_qty": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "compliance.ro.procurement.input.received_qty"
+                  "minimum": 0
                 },
                 "unit": {
-                  "type": "string",
-                  "title": "common.col.unit"
+                  "type": "string"
                 },
                 "unit_price": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "common.col.price"
+                  "minimum": 0
                 }
               }
-            },
-            "title": "compliance.ro.procurement.input.items"
+            }
           }
         }
       },

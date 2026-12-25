@@ -53,15 +53,6 @@
       "when": [{ "field": "doc_type", "op": "eq", "value": "proforma" }]
     },
     {
-      "action": "generateNext",
-      "label": "invoicing.action.generateNext",
-      "input": { "id": { "$record": "id" } },
-      "when": [
-        { "field": "recurring_interval", "op": "in", "value": ["monthly", "quarterly", "yearly"] },
-        { "field": "status", "op": "in", "value": ["sent", "partially_paid", "paid", "overdue"] }
-      ]
-    },
-    {
       "action": "cancelInvoice",
       "label": "invoicing.action.cancel",
       "tone": "warning",

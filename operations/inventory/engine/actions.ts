@@ -170,18 +170,6 @@ async function nextNumber(host: Host): Promise<string> {
   throw seriesBusy();
 }
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-/** The products lines name by SKU (what a person types) or by id (what a program holds), as ids. */
-async function productIds(host: Host, refs: string[]): Promise<(ref: string) => string> {
-  const skus = [...new Set(refs.filter((x) => !UUID.test(x)).map((x) => x.trim()))];
-  const found = skus.length ? await all(host, 'products', { sku: { in: skus } }) : [];
-  const bySku = new Map(found.map((p) => [String(p.sku), String(p.id)]));
-  const missing = skus.filter((s) => !bySku.has(s));
-  if (missing.length) throw new ActionRefusal(400, 'product_not_found', `No product with the SKU ${missing.join(', ')}.`);
-  return (ref) => bySku.get(ref.trim()) ?? ref;
-}
-
 const createPurchaseOrder: ExtensionAction = async (input, host) => {
   const d = input as {
     supplier_id: string;
@@ -191,7 +179,6 @@ const createPurchaseOrder: ExtensionAction = async (input, host) => {
     notes?: string;
     lines: { product_id: string; quantity_ordered: number; unit_cost: number; tax_rate?: number }[];
   };
-  const productId = await productIds(host, d.lines.map((l) => l.product_id));
   const lines = d.lines.map((l) => {
     const net = l.quantity_ordered * l.unit_cost;
     const tax = (net * (l.tax_rate ?? 0)) / 100;
@@ -214,7 +201,7 @@ const createPurchaseOrder: ExtensionAction = async (input, host) => {
   for (const l of lines) {
     await host.collections.insert('purchase_order_lines', {
       po_id: po.id,
-      product_id: productId(l.product_id),
+      product_id: l.product_id,
       quantity_ordered: l.quantity_ordered,
       unit_cost: l.unit_cost,
       tax_rate: l.tax_rate ?? 0,
@@ -243,19 +230,17 @@ const cancelPurchaseOrder: ExtensionAction = async (input, host) => {
   return host.collections.update('purchase_orders', id, { status: 'cancelled' }, { expect: { status: [String(po.status)] } });
 };
 
-type Receipt = { line_id: string; quantity_received: number; batch_number?: string; expiry_date?: string };
-
 /**
  * Take goods in against an order: each line's received quantity, its batch,
  * the warehouse's level, a movement and the product's average cost, then the
  * order's status from all its lines. One receipt, so an interrupted one leaves
- * nothing behind. With no lines named, everything still outstanding came in.
+ * nothing behind.
  */
 const receivePurchaseOrder: ExtensionAction = async (input, host) => {
   const d = input as {
     id: string;
     received_date?: string;
-    lines?: Receipt[];
+    lines: { line_id: string; quantity_received: number; batch_number?: string; expiry_date?: string }[];
   };
   const po = await load(host, 'purchase_orders', d.id, 'purchase_order');
   if (!['draft', 'sent', 'partial'].includes(String(po.status))) {
@@ -266,13 +251,8 @@ const receivePurchaseOrder: ExtensionAction = async (input, host) => {
   // Hold the order first, so a concurrent receipt waits and then sees these lines
   // when it sets the status.
   await host.collections.update('purchase_orders', d.id, { status: po.status }, { expect: { status: [String(po.status)] } });
-  const receiving =
-    d.lines ??
-    (await all(host, 'purchase_order_lines', { po_id: po.id }))
-      .map((l) => ({ line_id: String(l.id), quantity_received: qty(Number(l.quantity_ordered) - Number(l.quantity_received)) }) as Receipt)
-      .filter((l) => l.quantity_received > 0);
   // Lines in one order: two receipts take the same rows in the same order and never deadlock.
-  const receipts = [...receiving].sort((x, y) => x.line_id.localeCompare(y.line_id));
+  const receipts = [...d.lines].sort((x, y) => x.line_id.localeCompare(y.line_id));
   for (const recv of receipts) {
     const line = await host.collections.read('purchase_order_lines', recv.line_id);
     if (!line || line.po_id !== po.id) throw new ActionRefusal(404, 'line_not_found', 'A line is not on this order.');
@@ -321,13 +301,6 @@ const receivePurchaseOrder: ExtensionAction = async (input, host) => {
   );
 };
 
-/** Goods in against one line, from the line itself: the order is the line's. */
-const receiveLine: ExtensionAction = async (input, host) => {
-  const { received_date, ...line } = input as Receipt & { received_date?: string };
-  const row = await load(host, 'purchase_order_lines', line.line_id, 'order_line');
-  return receivePurchaseOrder({ id: row.po_id, received_date, lines: [line] }, host);
-};
-
 /** What each active product holds across all warehouses. */
 async function holdings(host: Host) {
   const held = new Map<string, number>();
@@ -371,7 +344,6 @@ export const inventoryActions: Record<string, ExtensionAction> = {
   sendPurchaseOrder,
   cancelPurchaseOrder,
   receivePurchaseOrder,
-  receiveLine,
   lowStock,
   valuation,
   expiringBatches,

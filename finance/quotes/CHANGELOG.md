@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.3.2 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 2.3.1 (2026-12-24)
 
 - fix: a line with no VAT rate takes 21%, Romania's standard rate since 1 August 2025, not 19%; the collection defaults too. Rows already written keep their rate

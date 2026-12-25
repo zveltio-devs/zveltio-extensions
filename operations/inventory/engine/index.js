@@ -161,19 +161,8 @@ async function nextNumber(host) {
   }
   throw seriesBusy();
 }
-var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-async function productIds(host, refs) {
-  const skus = [...new Set(refs.filter((x) => !UUID.test(x)).map((x) => x.trim()))];
-  const found = skus.length ? await all(host, "products", { sku: { in: skus } }) : [];
-  const bySku = new Map(found.map((p) => [String(p.sku), String(p.id)]));
-  const missing = skus.filter((s) => !bySku.has(s));
-  if (missing.length)
-    throw new ActionRefusal(400, "product_not_found", `No product with the SKU ${missing.join(", ")}.`);
-  return (ref) => bySku.get(ref.trim()) ?? ref;
-}
 var createPurchaseOrder = async (input, host) => {
   const d = input;
-  const productId = await productIds(host, d.lines.map((l) => l.product_id));
   const lines = d.lines.map((l) => {
     const net = l.quantity_ordered * l.unit_cost;
     const tax = net * (l.tax_rate ?? 0) / 100;
@@ -196,7 +185,7 @@ var createPurchaseOrder = async (input, host) => {
   for (const l of lines) {
     await host.collections.insert("purchase_order_lines", {
       po_id: po.id,
-      product_id: productId(l.product_id),
+      product_id: l.product_id,
       quantity_ordered: l.quantity_ordered,
       unit_cost: l.unit_cost,
       tax_rate: l.tax_rate ?? 0,
@@ -231,8 +220,7 @@ var receivePurchaseOrder = async (input, host) => {
     throw new ActionRefusal(409, "no_warehouse", "Name the warehouse the order is received into first.");
   const warehouseId = String(po.warehouse_id);
   await host.collections.update("purchase_orders", d.id, { status: po.status }, { expect: { status: [String(po.status)] } });
-  const receiving = d.lines ?? (await all(host, "purchase_order_lines", { po_id: po.id })).map((l) => ({ line_id: String(l.id), quantity_received: qty(Number(l.quantity_ordered) - Number(l.quantity_received)) })).filter((l) => l.quantity_received > 0);
-  const receipts = [...receiving].sort((x, y) => x.line_id.localeCompare(y.line_id));
+  const receipts = [...d.lines].sort((x, y) => x.line_id.localeCompare(y.line_id));
   for (const recv of receipts) {
     const line = await host.collections.read("purchase_order_lines", recv.line_id);
     if (!line || line.po_id !== po.id)
@@ -264,11 +252,6 @@ var receivePurchaseOrder = async (input, host) => {
   const status = lines.every((l) => Number(l.quantity_received) >= Number(l.quantity_ordered)) ? "received" : lines.some((l) => Number(l.quantity_received) > 0) ? "partial" : String(po.status);
   return host.collections.update("purchase_orders", d.id, { status, received_date: d.received_date ?? todayIn(host.timezone) }, { expect: { status: [String(po.status)] } });
 };
-var receiveLine = async (input, host) => {
-  const { received_date, ...line } = input;
-  const row = await load(host, "purchase_order_lines", line.line_id, "order_line");
-  return receivePurchaseOrder({ id: row.po_id, received_date, lines: [line] }, host);
-};
 async function holdings(host) {
   const held = new Map;
   for (const l of await all(host, LEVELS))
@@ -296,7 +279,6 @@ var inventoryActions = {
   sendPurchaseOrder,
   cancelPurchaseOrder,
   receivePurchaseOrder,
-  receiveLine,
   lowStock,
   valuation,
   expiringBatches

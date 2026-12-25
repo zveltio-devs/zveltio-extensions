@@ -3,7 +3,7 @@
   "displayName": "Document Generator",
   "category": "content",
   "description": "Numbered documents generated from templates as the caller, with signatures by logged-in users",
-  "version": "3.0.2",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-documents",
@@ -75,8 +75,7 @@
         "properties": {
           "template_id": {
             "type": "string",
-            "format": "uuid",
-            "title": "common.col.template"
+            "format": "uuid"
           },
           "variables_data": {
             "type": "object"

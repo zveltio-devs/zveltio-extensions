@@ -3,7 +3,7 @@
   "displayName": "Data Import",
   "category": "data",
   "description": "Import collection data from CSV, JSON or NDJSON files through the data API, as the importing user",
-  "version": "3.0.1",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-import",
@@ -62,8 +62,7 @@
           "collection": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 128,
-            "title": "common.col.collection"
+            "maxLength": 128
           },
           "rows": {
             "type": "array",
@@ -86,8 +85,7 @@
               "csv",
               "json",
               "ndjson"
-            ],
-            "title": "data.import.col.format"
+            ]
           },
           "delimiter": {
             "type": "string",

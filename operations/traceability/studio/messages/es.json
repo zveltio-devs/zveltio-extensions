@@ -238,7 +238,6 @@
   "operations.traceability.col.reference": "Referencia",
   "operations.traceability.col.unit": "Unidad",
   "operations.traceability.col.warehouse": "Almacén",
-  "operations.traceability.input.id": "Expedición",
   "operations.traceability.status.returned": "Devuelto",
   "operations.traceability.scanner.title": "Escáner de planta",
   "operations.traceability.scanner.tab.scan": "Buscar un lote",

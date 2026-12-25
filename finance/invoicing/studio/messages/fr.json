@@ -114,18 +114,5 @@
   "invoicing.doc.creditNote": "Avoir",
   "invoicing.action.cancel": "Annuler",
   "invoicing.action.convert": "Convertir en facture",
-  "invoicing.action.generateNext": "Créer la suivante",
-  "invoicing.cancelConfirm": "Annuler cette facture ? Elle garde son numéro ; émettez un avoir pour annuler le montant facturé.",
-  "invoicing.creditNote.applied": "Imputé",
-  "invoicing.creditNote.apply": "Imputer sur une facture",
-  "invoicing.creditNote.issue": "Émettre",
-  "invoicing.creditNote.new": "Nouvel avoir",
-  "invoicing.creditNote.original": "Facture d'origine",
-  "invoicing.creditNote.reason": "Motif",
-  "invoicing.creditNote.title": "Avoirs",
-  "invoicing.form.clientCity": "Localité",
-  "invoicing.form.clientCountry": "Pays (deux lettres)",
-  "invoicing.form.clientCounty": "Département",
-  "invoicing.form.issueDate": "Date d'émission",
-  "invoicing.form.recurring": "Se répète"
+  "invoicing.cancelConfirm": "Annuler cette facture ? Elle garde son numéro ; émettez un avoir pour annuler le montant facturé."
 }

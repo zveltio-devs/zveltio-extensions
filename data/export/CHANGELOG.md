@@ -1,14 +1,5 @@
 # Changelog
 
-## 3.0.2 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
-## 3.0.1 (2026-12-24)
-
-- fix: a CSV export starts with a byte order mark, so a spreadsheet shows ă, ș and ț instead of broken letters
-- fix: a name in `fields` that is no column the caller may read is refused with 400 `unknown_field`. The export was a file of empty cells
-
 ## 3.0.0 (2026-11-28)
 
 - breaking: `GET /ext/data/export/:collection` is gone. It was a Hono route built on the engine's `ctx.internals.listRecords`, `recordsToCsv` and `audit`, so the extension could not load isolated (ADR 0062). The export is now the declared action `export` (`POST /ext/data/export/actions/export`, gated on `execute` on `data_export_templates`): same parameters (`collection`, `format`, `filter`, `fields`, `limit` 1..50000, `sort`, `order`), rows read through `host.collections.list` with `"*"` in `reads`, so the caller's grants, row policies and column permissions decide what is exported (ADR 0047). The result is `{ file }`, the one file the request's `$files.write` names (ADR 0052), in place of a streamed download

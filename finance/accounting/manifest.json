@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet",
-  "version": "2.3.2",
+  "version": "2.3.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -102,43 +102,37 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 100,
-                  "title": "finance.accounting.input.account_id",
+                  "title": "Account code",
                   "description": "The account's code (\"4111\"), or its id."
                 },
                 "debit": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "common.col.debit"
+                  "minimum": 0
                 },
                 "credit": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "common.col.credit"
+                  "minimum": 0
                 },
                 "description": {
-                  "type": "string",
-                  "title": "common.col.description"
+                  "type": "string"
                 },
                 "currency": {
                   "type": "string",
                   "minLength": 3,
-                  "maxLength": 3,
-                  "title": "common.col.currency"
+                  "maxLength": 3
                 },
                 "exchange_rate": {
                   "type": "number",
-                  "exclusiveMinimum": 0,
-                  "title": "finance.accounting.col.rate"
+                  "exclusiveMinimum": 0
                 },
                 "amount_foreign": {
-                  "type": "number",
-                  "title": "finance.accounting.input.amount_foreign"
+                  "type": "number"
                 },
                 "cost_center_id": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 100,
-                  "title": "finance.accounting.input.cost_center_id",
+                  "title": "Cost centre code",
                   "description": "The cost centre's code, or its id."
                 }
               }
@@ -259,17 +253,14 @@
           },
           "date": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.date"
+            "format": "date"
           },
           "description": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.description"
+            "minLength": 1
           },
           "reference": {
-            "type": "string",
-            "title": "finance.accounting.input.reference"
+            "type": "string"
           },
           "lines": {
             "type": "array",
@@ -285,7 +276,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 100,
-                  "title": "finance.accounting.input.account_id",
+                  "title": "Account code",
                   "description": "The account's code (\"4111\"), or its id."
                 },
                 "debit": {
@@ -315,7 +306,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 100,
-                  "title": "finance.accounting.input.cost_center_id",
+                  "title": "Cost centre code",
                   "description": "The cost centre's code, or its id."
                 }
               }
@@ -416,22 +407,19 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 100,
-                  "title": "finance.accounting.input.account_id",
+                  "title": "Account code",
                   "description": "The account's code (\"4111\"), or its id."
                 },
                 "debit": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "common.col.debit"
+                  "minimum": 0
                 },
                 "credit": {
                   "type": "number",
-                  "minimum": 0,
-                  "title": "common.col.credit"
+                  "minimum": 0
                 },
                 "description": {
-                  "type": "string",
-                  "title": "common.col.description"
+                  "type": "string"
                 }
               }
             }
@@ -604,13 +592,11 @@
         "properties": {
           "period_from": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.from"
+            "format": "date"
           },
           "period_to": {
             "type": "string",
-            "format": "date",
-            "title": "common.col.to"
+            "format": "date"
           }
         }
       },

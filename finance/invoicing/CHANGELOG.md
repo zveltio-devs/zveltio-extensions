@@ -1,12 +1,5 @@
 # Changelog
 
-## 2.7.0 (2026-12-24)
-
-- feat: Studio has a Credit notes page: a new note from a form, Issue, and Apply to an invoice. Cancelling an invoice told the user to issue a credit note, and Studio had no way to do it
-- feat: `createCreditNote` takes the client's name and e-mail from the invoice it corrects; with no invoice and no name it answers 422 `client_required`
-- feat: the new invoice form asks for the client's city, county and country, the issue date and whether the invoice repeats. Without the city and county, ANAF refuses the e-Factura made from the invoice. An issued invoice that repeats has a button for the next one
-- fix: the columns of an invoice's lines, the payment dialog and the new series dialog show their names in the user's language, not `unit_price` or `Payment Method`
-
 ## 2.6.2 (2026-12-24)
 
 - fix: the next invoice of a recurring one is issued one interval after it, due in as many days. It was issued the day after the due date, so a monthly invoice with 10 days to pay came back after 11 days, and one of 31 October skipped November

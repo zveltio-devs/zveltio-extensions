@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.3.2 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 2.3.1 (2026-12-24)
 
 - fix: a balance that `carryOver` opens for the next year has the leave type's yearly days. It had 0, and `initBalances`, which skips a balance that exists, never filled them, so an employee whose days were carried over could not request leave

@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.4.3 (2026-12-24)
-
-- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
-
 ## 2.4.2 (2026-12-23)
 
 - Fixed: `send` failed with a 500 on a running engine. It writes `sms_messages` through `host.collections`, which needs the `data:write` capability, and the manifest did not declare it. It does now, so installing or updating asks the administrator to approve it. The unit tests did not catch it: their host does not check capabilities
