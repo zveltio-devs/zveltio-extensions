@@ -149,6 +149,12 @@ jobs:
         # notices (six extensions shipped that way, found 2026-12-22).
         run: bun scripts/check-action-write-capability.ts
 
+      - name: An action lists every collection it reaches
+        # The engine refuses a collection the manifest entry does not list, and
+        # the action answers 500; the unit tests' fake host never notices. The
+        # till could not sell anything that way (found 2026-12-24).
+        run: bun scripts/check-action-reach.ts
+
       - name: A view never asks for a record's id
         # An action input that holds an id is a text box unless the view names
         # the collection to pick from; nine extensions asked people for UUIDs.
