@@ -121,19 +121,13 @@ export function categorize(rules: Row[], tx: Row): string | null {
 async function rulesFor(host: Host, accountId: string): Promise<Row[]> {
 	const [own, global] = await Promise.all([
 		all(host, "bank_rules", { account_id: accountId }),
-		// `{ account_id: null }` is `= NULL` in the data API: it matches nothing.
-		all(host, "bank_rules", { account_id: { null: true } }),
+		all(host, "bank_rules", { account_id: null }),
 	]);
 	return [...own, ...global];
 }
 
-/**
- * The same statement line imported twice is one transaction: its fingerprint is
- * unique. `nth` counts the identical lines before it in the same statement (two
- * equal card fees on one day are two transactions), so importing the statement
- * again finds each of them.
- */
-export function fingerprint(accountId: string, t: TxIn, nth = 0): string {
+/** The same statement line imported twice is one transaction: its fingerprint is unique. */
+export function fingerprint(accountId: string, t: TxIn): string {
 	return createHash("sha256")
 		.update(
 			[
@@ -143,7 +137,6 @@ export function fingerprint(accountId: string, t: TxIn, nth = 0): string {
 				String(t.amount),
 				t.description ?? "",
 				t.reference ?? "",
-				...(nth ? [String(nth)] : []),
 			].join("\u0000"),
 		)
 		.digest("hex");
@@ -182,12 +175,8 @@ async function importRows(
 		rows_imported: 0,
 	});
 	let imported = 0;
-	const repeats = new Map<string, number>();
 	for (const t of txs) {
-		const line = fingerprint(accountId, t);
-		const nth = repeats.get(line) ?? 0;
-		repeats.set(line, nth + 1);
-		const hash = fingerprint(accountId, t, nth);
+		const hash = fingerprint(accountId, t);
 		const seen = await host.collections.list(T, {
 			filter: { import_hash: hash },
 			limit: 1,
@@ -259,38 +248,10 @@ const importTransactions: ExtensionAction = async (input, host) => {
 	);
 };
 
-/** Bytes as text: UTF-8, or Latin-1 when they are not valid UTF-8. */
-function text(bytes: Uint8Array): string {
-	try {
-		return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-	} catch {
-		return new TextDecoder("latin1").decode(bytes);
-	}
-}
-
 /** An MT940 statement, all of it or nothing: a line left unread would leave the balance wrong with no trace. */
 const importMT940: ExtensionAction = async (input, host) => {
-	const d = input as {
-		account_id: string;
-		content?: string;
-		file?: string;
-		filename?: string;
-	};
-	if ((d.content === undefined) === (d.file === undefined))
-		throw new ActionRefusal(
-			400,
-			"statement_required",
-			"Name the statement once: its text, or its file.",
-		);
-	let { content, filename } = d;
-	if (d.file) {
-		if (!host.files) throw new Error("This engine gives actions no host.files.");
-		const file = await host.files.read(d.file);
-		// Some banks write MT940 in Latin-1; its bytes are not always UTF-8.
-		content = text(file.bytes);
-		filename ??= file.name;
-	}
-	const parsed = parseMT940(content as string);
+	const d = input as { account_id: string; content: string; filename?: string };
+	const parsed = parseMT940(d.content);
 	if (parsed.unparsed.length) {
 		throw new ActionRefusal(
 			400,
@@ -308,7 +269,7 @@ const importMT940: ExtensionAction = async (input, host) => {
 		host,
 		d.account_id,
 		"mt940",
-		filename,
+		d.filename,
 		parsed.transactions,
 	);
 };

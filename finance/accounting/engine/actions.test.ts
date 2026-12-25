@@ -50,15 +50,14 @@ function fakeHost() {
         return { records: hit.slice(from, from + lim).map(out) };
       },
       insert: async (c: string, data: Row) => {
-        const row = { id: `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`, ...DEFAULTS[c], ...data };
+        const row = { id: `id-${++seq}`, ...DEFAULTS[c], ...data };
         rows(c).push(row);
         return out(row);
       },
       update: async (c: string, id: string, data: Row, opts?: { expect?: Record<string, unknown[]> }) => {
         const row = rows(c).find((r) => r.id === id)!;
         for (const [k, vs] of Object.entries(opts?.expect ?? {})) {
-          // The engine compares the record as a GET answers it: a date is a timestamp.
-          if (!vs.map(String).includes(String(out(row)[k]))) throw new ActionRefusal(409, 'precondition_failed', k);
+          if (!vs.map(String).includes(String(row[k]))) throw new ActionRefusal(409, 'precondition_failed', k);
         }
         return out(Object.assign(row, data));
       },
@@ -112,20 +111,6 @@ describe('journal entries', () => {
     const e = (await a.createEntry({ date: '2026-02-01', description: 'x', lines: [L(0.1, 0), L(0.2, 0), L(0, 0.3, ids.sales)] }, host)) as Row;
     expect(e).toMatchObject({ status: 'draft', fiscal_year_id: fy });
     expect(rows('journal_lines')).toHaveLength(3);
-  });
-
-  it('a line names its account and cost centre by code; an unknown code is refused and writes nothing', async () => {
-    const { host, ids, rows } = await books();
-    const cc = (await host.collections.insert('cost_centers', { code: 'BUC', name: 'x' })) as Row;
-    const code = (id: string) => String(rows('accounts').find((r) => r.id === id)!.code);
-    const lines = [{ account_id: ` ${code(ids.bank)}`, debit: 5, cost_center_id: 'BUC' }, { account_id: ids.sales, credit: 5 }];
-    await a.createEntry({ date: '2026-02-01', description: 'x', lines }, host);
-    expect(rows('journal_lines').map((l) => [l.account_id, l.cost_center_id])).toEqual([[ids.bank, cc.id], [ids.sales, null]]);
-    await a.createRecurring({ description: 'x', frequency: 'monthly', next_run_date: '2026-02-01', lines }, host);
-    expect(rows('recurring_journal_lines')[0].account_id).toBe(ids.bank);
-    await refusal(a.createEntry({ date: '2026-02-01', description: 'x', lines: [{ account_id: '9999', debit: 5 }, lines[1]] }, host), 'account_not_found');
-    await refusal(a.createEntry({ date: '2026-02-01', description: 'x', lines: [{ ...lines[0], cost_center_id: 'NO' }, lines[1]] }, host), 'cost_center_not_found');
-    expect(rows('journal_entries')).toHaveLength(1);
   });
 
   it('posting reads the stored lines again', async () => {

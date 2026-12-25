@@ -79,26 +79,6 @@ async function openYear(host: Host, date: string): Promise<string | null> {
   return (years[0]?.id as string) ?? null;
 }
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-/**
- * Lines naming their accounts and cost centres by id. A person types a code
- * ("4111"); another extension passes the id it stores.
- */
-async function named(host: Host, lines: Line[]): Promise<Line[]> {
-  const ids = async (collection: string, what: string, refs: (string | undefined)[]) => {
-    const codes = [...new Set(refs.filter((r): r is string => !!r && !UUID.test(r)).map((r) => r.trim()))];
-    const found = codes.length ? await all(host, collection, { code: { in: codes } }) : [];
-    const byCode = new Map(found.map((r) => [String(r.code), String(r.id)]));
-    const missing = codes.filter((c) => !byCode.has(c));
-    if (missing.length) throw new ActionRefusal(400, `${what}_not_found`, `No ${what.replace('_', ' ')} with the code ${missing.join(', ')}.`);
-    return (ref: string) => byCode.get(ref.trim()) ?? ref;
-  };
-  const account = await ids('accounts', 'account', lines.map((l) => l.account_id));
-  const centre = await ids('cost_centers', 'cost_center', lines.map((l) => l.cost_center_id));
-  return lines.map((l) => ({ ...l, account_id: account(l.account_id), ...(l.cost_center_id && { cost_center_id: centre(l.cost_center_id) }) }));
-}
-
 async function writeLines(host: Host, entryId: string, lines: Line[]) {
   for (const l of lines) {
     await host.collections.insert(L, {
@@ -119,7 +99,6 @@ async function writeLines(host: Host, entryId: string, lines: Line[]) {
 const createEntry: ExtensionAction = async (input, host) => {
   const d = input as { date: string; description: string; reference?: string; lines: Line[] };
   balanced(d.lines);
-  const lines = await named(host, d.lines);
   const fy = await openYear(host, d.date);
   const entry = await host.collections.insert(E, {
     date: d.date,
@@ -127,7 +106,7 @@ const createEntry: ExtensionAction = async (input, host) => {
     reference: d.reference ?? null,
     fiscal_year_id: fy,
   });
-  await writeLines(host, entry.id as string, lines);
+  await writeLines(host, entry.id as string, d.lines);
   return entry;
 };
 
@@ -186,7 +165,6 @@ const updateDraft: ExtensionAction = async (input, host) => {
   const e = await load(host, E, d.id, 'entry');
   if (e.status !== 'draft') throw new ActionRefusal(409, 'entry_not_draft', 'Only a draft is edited; void a posted entry.');
   if (d.lines) balanced(d.lines);
-  const lines = d.lines && (await named(host, d.lines));
   const date = d.date ?? day(e.date);
   const entry = await host.collections.update(
     E,
@@ -200,9 +178,9 @@ const updateDraft: ExtensionAction = async (input, host) => {
     },
     { expect: { status: ['draft'] } },
   );
-  if (lines) {
+  if (d.lines) {
     for (const l of await all(host, L, { entry_id: d.id })) await host.collections.delete(L, String(l.id));
-    await writeLines(host, d.id, lines);
+    await writeLines(host, d.id, d.lines);
   }
   return entry;
 };
@@ -225,7 +203,6 @@ const createRecurring: ExtensionAction = async (input, host) => {
   const d = input as { description: string; reference?: string; frequency: string; next_run_date: string; end_date?: string; lines: Line[] };
   balanced(d.lines);
   if (d.end_date && d.end_date < d.next_run_date) throw new ActionRefusal(400, 'bad_schedule', 'A template ends on or after its first run.');
-  const lines = await named(host, d.lines);
   const rec = await host.collections.insert('recurring_journals', {
     description: d.description,
     reference: d.reference ?? null,
@@ -233,7 +210,7 @@ const createRecurring: ExtensionAction = async (input, host) => {
     next_run_date: d.next_run_date,
     end_date: d.end_date ?? null,
   });
-  for (const l of lines) {
+  for (const l of d.lines) {
     await host.collections.insert('recurring_journal_lines', {
       recurring_id: rec.id,
       account_id: l.account_id,
@@ -262,8 +239,7 @@ export function advance(date: string, frequency: string): string {
 /**
  * A template's due entry, as a draft, and the schedule moved on. The schedule
  * is the only record that the period was booked, so it moves only from the
- * date this run read (`expect`, the value as the data API answered it: a
- * `YYYY-MM-DD` never equals its timestamp): two runs at once book it once.
+ * date this run read (`expect`): two runs at once book it once.
  */
 const runRecurring: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
@@ -278,7 +254,7 @@ const runRecurring: ExtensionAction = async (input, host) => {
     'recurring_journals',
     id,
     { next_run_date: next, last_run_date: date, is_active: !(r.end_date && next > day(r.end_date)) },
-    { expect: { next_run_date: [r.next_run_date as string] } },
+    { expect: { next_run_date: [date] } },
   );
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
   await writeLines(host, entry.id as string, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description })));
