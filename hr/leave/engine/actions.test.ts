@@ -71,7 +71,7 @@ const EMP = '10000000-0000-0000-0000-000000000001';
 /** One active employee, one leave type and its 2026 balance. */
 async function setup(requires_approval = true) {
   const f = fakeHost();
-  f.rows('employees').push({ id: EMP, status: 'active' }, { id: 'gone', status: 'terminated' });
+  f.rows('employees').push({ id: EMP, status: 'active', first_name: 'Ana', last_name: 'Pop' }, { id: 'gone', status: 'terminated' });
   const type = await f.host.collections.insert('leave_types', {
     name: 'Annual',
     code: 'CO',
@@ -163,5 +163,34 @@ describe('hr/leave actions', () => {
     const next = rows('leave_balances').filter((b) => b.year === 2027);
     expect(next).toHaveLength(1);
     expect(next[0]).toMatchObject({ allocated_days: 21, carried_over_days: 5, carryover_expires_at: '2027-04-01' });
+  });
+
+  it('carried days expire: only those taken before count from then on', async () => {
+    const { host, rows, type, balance } = await setup(false);
+    Object.assign(balance(), { allocated_days: 3, carried_over_days: 5, carryover_expires_at: '2026-04-01' });
+    const on = (start_date: string, end_date = start_date) => a.requestLeave(week(type, { start_date, end_date }), host);
+    await on('2026-03-30', '2026-03-31'); // 2 of the 5 carried
+    await on('2026-04-06', '2026-04-08'); // the year's own 3
+    await refusal(on('2026-04-09'), 'insufficient_balance');
+    // Still before the expiry: the other carried days are there.
+    await on('2026-03-23', '2026-03-25');
+    await refusal(on('2026-04-09'), 'insufficient_balance');
+    // Nothing expired is carried into the next year.
+    balance().allocated_days = 4;
+    await a.carryOver({ from_year: 2026 }, host);
+    expect(rows('leave_balances').find((b) => b.year === 2027)).toMatchObject({ carried_over_days: 1 });
+  });
+
+  it('says whose the request and the balance are, unless employees may not be read', async () => {
+    const { host, rows, type } = await setup();
+    expect(rows('leave_balances')[0]).toMatchObject({ employee_name: 'Ana Pop' });
+    expect(await a.requestLeave(week(type), host)).toMatchObject({ employee_name: 'Ana Pop' });
+    const read = host.collections.read;
+    host.collections.read = async (c: string, id: string) => {
+      if (c === 'employees') throw Object.assign(new Error('no'), { status: 403 });
+      return read(c, id);
+    };
+    const r = await a.requestLeave(week(type, { start_date: '2026-08-24', end_date: '2026-08-24' }), host);
+    expect('employee_name' in (r as Row)).toBe(false);
   });
 });

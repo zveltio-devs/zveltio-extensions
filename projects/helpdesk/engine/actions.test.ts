@@ -150,4 +150,62 @@ describe('helpdesk actions', () => {
     expect([answered.assignee_id, fresh.assignee_id]).toEqual([undefined, undefined]);
     expect(await a.escalate({}, host)).toEqual({ escalated: 0 });
   });
+
+  it('a rule for a category or a priority fires only there, whatever its condition', async () => {
+    const { host, rows } = fakeHost();
+    const old = new Date(Date.now() - 5 * 3_600_000).toISOString();
+    const cat = await host.collections.insert('ticket_categories', { name: 'HW', sla_hours: 2 });
+    const hw = (await a.open({ ...ticket, category_id: cat.id, priority: 'high' }, host)) as Row;
+    const hwLow = (await a.open({ ...ticket, category_id: cat.id, priority: 'low' }, host)) as Row;
+    const other = (await a.open({ ...ticket, priority: 'high' }, host)) as Row;
+    for (const t of [hw, hwLow, other]) Object.assign(t, { created_at: old, sla_due_at: old });
+    for (const condition_type of ['no_resolution', 'sla_breach']) {
+      await host.collections.insert('escalation_rules', {
+        name: condition_type, is_active: true, condition_hours: 1, condition_type, category_id: cat.id, priority: 'high', action_notify_email: 'boss@x.ro',
+      });
+    }
+    expect(await a.escalate({}, host)).toEqual({ escalated: 2 });
+    expect(rows('ticket_escalations').map((e) => [e.ticket_id, e.notify_email])).toEqual([[hw.id, 'boss@x.ro'], [hw.id, 'boss@x.ro']]);
+  });
+
+  it('the requester\'s answer is no response, and brings a waiting or resolved ticket back', async () => {
+    const { host, rows } = fakeHost();
+    const t = (await a.open({ ...ticket, requester_name: 'Ana' }, host)) as Row;
+    await a.reply({ id: t.id, content: 'still broken', from_requester: true }, host);
+    expect([t.status, t.first_response_at]).toEqual(['open', undefined]);
+    expect(rows('ticket_messages').at(-1)).toMatchObject({ author_name: 'Ana', author_email: 'a@b.ro' });
+    await a.awaitCustomer({ id: t.id }, host);
+    expect(t.status).toBe('pending_customer');
+    await a.reply({ id: t.id, content: 'here', from_requester: true }, host);
+    expect(t.status).toBe('in_progress');
+    await a.resolve({ id: t.id }, host);
+    await a.reply({ id: t.id, content: 'no', from_requester: true }, host);
+    expect(t).toMatchObject({ status: 'in_progress', resolved_at: null });
+    await expect(a.reply({ id: t.id, content: 'x', from_requester: true, is_internal: true }, host)).rejects.toMatchObject({ code: 'internal_from_requester' });
+  });
+
+  it('a canned response is the message, with what is typed after it; an empty one is refused', async () => {
+    const { host, rows } = fakeHost();
+    const t = (await a.open(ticket, host)) as Row;
+    const c = await host.collections.insert('canned_responses', { name: 'hello', content: 'Hello.' });
+    await a.reply({ id: t.id, canned_response_id: c.id, content: 'Try now.' }, host);
+    expect(rows('ticket_messages').at(-1)?.content).toBe('Hello.\n\nTry now.');
+    await expect(a.reply({ id: t.id, content: '  ' }, host)).rejects.toMatchObject({ code: 'message_empty' });
+  });
+
+  it('a closed ticket is reopened, unless merged, and rated once it is resolved', async () => {
+    const { host, rows } = fakeHost();
+    const t = (await a.open(ticket, host)) as Row;
+    await expect(a.rate({ id: t.id, rating: 5 }, host)).rejects.toMatchObject({ code: 'ticket_open' });
+    await expect(a.reopen({ id: t.id }, host)).rejects.toMatchObject({ code: 'ticket_open' });
+    await a.close({ id: t.id }, host);
+    await a.rate({ id: t.id, rating: 2 }, host);
+    await a.rate({ id: t.id, rating: 5, comment: 'better' }, host);
+    expect(rows('ticket_csat')).toHaveLength(1);
+    expect(rows('ticket_csat')[0]).toMatchObject({ rating: 5, comment: 'better' });
+    expect(await a.reopen({ id: t.id }, host)).toMatchObject({ status: 'in_progress', closed_at: null });
+    const other = (await a.open(ticket, host)) as Row;
+    await a.merge({ id: t.id, into_ticket_id: other.id }, host);
+    await expect(a.reopen({ id: t.id }, host)).rejects.toMatchObject({ code: 'ticket_merged' });
+  });
 });

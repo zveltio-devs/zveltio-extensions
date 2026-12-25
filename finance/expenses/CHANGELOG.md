@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0
+
+- feat: a report opens on its own page, where expenses, trips by car and per diem are added and removed, and its reimbursements show. Studio could create a report and put nothing on it, so none could ever be submitted
+- feat!: `addExpense`, `addMileage` and `addPerDiem` take the entry's own fields and replace `addEntry`; each keeps the report's totals up to date, and so does `removeEntry`
+- feat: a rejected report is corrected and submitted again (`reopen`); rejected was final
+- feat: a report names whom the money is paid back to (`claimant`)
+- fix: an expense marked as not reimbursable was paid back; it is in `total_amount` and not in `grand_total`
+- fix: an expense in another currency without an exchange rate counted one for one; it is refused, 400 `exchange_rate_required`. A report with entries keeps its currency (409 `report_has_entries`), and a per diem is in the report's
+- fix: a per diem with more meals deducted than its rate lowered the total; it is refused, 400 `meals_exceed_rate`
+
 ## 2.4.1 (2026-12-24)
 
 - fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name

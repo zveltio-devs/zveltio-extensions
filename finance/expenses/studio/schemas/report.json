@@ -1,0 +1,495 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "expenses.report",
+  "title": "finance.expenses.report.title",
+  "type": "detail",
+  "collection": "expense_reports",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "title",
+      "label": "finance.expenses.col.title"
+    },
+    {
+      "field": "claimant",
+      "label": "finance.expenses.col.claimant"
+    },
+    {
+      "field": "status",
+      "label": "finance.expenses.col.status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "submitted": "warning",
+        "approved": "success",
+        "reimbursed": "info",
+        "rejected": "danger"
+      }
+    },
+    {
+      "field": "currency",
+      "label": "common.col.currency"
+    },
+    {
+      "field": "total_amount",
+      "label": "finance.expenses.col.expenses"
+    },
+    {
+      "field": "mileage_total",
+      "label": "finance.expenses.col.mileage"
+    },
+    {
+      "field": "per_diem_total",
+      "label": "finance.expenses.col.perDiem"
+    },
+    {
+      "field": "grand_total",
+      "label": "finance.expenses.col.owed"
+    },
+    {
+      "field": "reimbursed_amount",
+      "label": "finance.expenses.col.reimbursed"
+    },
+    {
+      "field": "rejection_reason",
+      "label": "finance.expenses.form.reason"
+    },
+    {
+      "field": "notes",
+      "label": "common.col.notes"
+    }
+  ],
+  "actions": [
+    {
+      "action": "submit",
+      "label": "finance.expenses.action.submit",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "approve",
+      "label": "finance.expenses.action.approve",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "submitted"
+        }
+      ]
+    },
+    {
+      "action": "reject",
+      "label": "finance.expenses.action.reject",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "submitted"
+        }
+      ]
+    },
+    {
+      "action": "reimburse",
+      "label": "finance.expenses.action.reimburse",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "amount",
+        "payment_date",
+        "payment_method",
+        "reference"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "approved"
+        }
+      ]
+    },
+    {
+      "action": "reopen",
+      "label": "finance.expenses.action.reopen",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "rejected"
+        }
+      ]
+    },
+    {
+      "action": "updateDraft",
+      "label": "finance.expenses.action.edit",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "title",
+        "claimant",
+        "currency",
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "deleteDraft",
+      "label": "finance.expenses.action.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "finance.expenses.confirm.delete",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "finance.expenses.report.expenses",
+      "type": "list",
+      "collection": "expenses",
+      "filter": [
+        {
+          "field": "report_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "date",
+      "fields": [
+        {
+          "field": "date",
+          "label": "finance.expenses.col.date"
+        },
+        {
+          "field": "category",
+          "label": "finance.expenses.col.category",
+          "display": "badge"
+        },
+        {
+          "field": "description",
+          "label": "finance.expenses.col.description"
+        },
+        {
+          "field": "amount",
+          "label": "finance.expenses.col.amount"
+        },
+        {
+          "field": "currency",
+          "label": "common.col.currency"
+        },
+        {
+          "field": "exchange_rate",
+          "label": "finance.expenses.in.exchangeRate"
+        },
+        {
+          "field": "tax_amount",
+          "label": "finance.expenses.in.vat"
+        },
+        {
+          "field": "is_reimbursable",
+          "label": "finance.expenses.col.reimbursable",
+          "display": "flag"
+        },
+        {
+          "field": "receipt_url",
+          "label": "finance.expenses.col.receipt"
+        }
+      ],
+      "actions": [
+        {
+          "action": "addExpense",
+          "label": "finance.expenses.action.addExpense",
+          "input": {
+            "report_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "date",
+            "category",
+            "description",
+            "amount",
+            "tax_amount",
+            "currency",
+            "exchange_rate",
+            "receipt_url",
+            "not_reimbursable"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "draft"
+            }
+          ]
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "removeEntry",
+          "label": "finance.expenses.action.remove",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "collection": "expenses"
+          },
+          "confirm": "finance.expenses.confirm.remove"
+        }
+      ]
+    },
+    {
+      "title": "finance.expenses.report.mileage",
+      "type": "list",
+      "collection": "mileage_entries",
+      "filter": [
+        {
+          "field": "report_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "date",
+      "fields": [
+        {
+          "field": "date",
+          "label": "finance.expenses.col.date"
+        },
+        {
+          "field": "from_location",
+          "label": "common.col.from"
+        },
+        {
+          "field": "to_location",
+          "label": "common.col.to"
+        },
+        {
+          "field": "distance_km",
+          "label": "finance.expenses.col.km"
+        },
+        {
+          "field": "rate_per_km",
+          "label": "finance.expenses.col.ratePerKm"
+        },
+        {
+          "field": "purpose",
+          "label": "finance.expenses.col.purpose"
+        }
+      ],
+      "actions": [
+        {
+          "action": "addMileage",
+          "label": "finance.expenses.action.addMileage",
+          "input": {
+            "report_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "date",
+            "from_location",
+            "to_location",
+            "distance_km",
+            "rate_per_km",
+            "vehicle_type",
+            "purpose"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "draft"
+            }
+          ]
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "removeEntry",
+          "label": "finance.expenses.action.remove",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "collection": "mileage_entries"
+          },
+          "confirm": "finance.expenses.confirm.remove"
+        }
+      ]
+    },
+    {
+      "title": "finance.expenses.report.perDiem",
+      "type": "list",
+      "collection": "per_diem_entries",
+      "filter": [
+        {
+          "field": "report_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "date",
+      "fields": [
+        {
+          "field": "date",
+          "label": "finance.expenses.col.date"
+        },
+        {
+          "field": "destination",
+          "label": "finance.expenses.col.destination"
+        },
+        {
+          "field": "rate",
+          "label": "finance.expenses.col.perDiemRate"
+        },
+        {
+          "field": "meals_deducted",
+          "label": "finance.expenses.col.meals"
+        },
+        {
+          "field": "is_domestic",
+          "label": "finance.expenses.col.domestic",
+          "display": "flag"
+        }
+      ],
+      "actions": [
+        {
+          "action": "addPerDiem",
+          "label": "finance.expenses.action.addPerDiem",
+          "input": {
+            "report_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "date",
+            "destination",
+            "rate",
+            "meals_deducted",
+            "is_abroad",
+            "partial_day"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "draft"
+            }
+          ]
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "removeEntry",
+          "label": "finance.expenses.action.remove",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "collection": "per_diem_entries"
+          },
+          "confirm": "finance.expenses.confirm.remove"
+        }
+      ]
+    },
+    {
+      "title": "finance.expenses.report.payments",
+      "type": "list",
+      "collection": "expense_reimbursements",
+      "filter": [
+        {
+          "field": "report_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "payment_date",
+      "fields": [
+        {
+          "field": "payment_date",
+          "label": "finance.expenses.col.date"
+        },
+        {
+          "field": "amount",
+          "label": "finance.expenses.col.amount"
+        },
+        {
+          "field": "currency",
+          "label": "common.col.currency"
+        },
+        {
+          "field": "payment_method",
+          "label": "finance.expenses.col.paymentMethod",
+          "display": "badge"
+        },
+        {
+          "field": "reference",
+          "label": "finance.expenses.form.reference"
+        }
+      ]
+    }
+  ]
+}

@@ -120,18 +120,45 @@ describe('a draft is edited only while it is a draft', () => {
 
   it('adds and removes entries on a draft only', async () => {
     const { host, id, rows } = await report();
-    const e = (await a.addEntry({ report_id: id, collection: 'expenses', entry: { amount: 5, exchange_rate: 1, report_id: 'other' } }, host)) as Row;
-    expect(e.report_id).toBe(id);
+    const e = (await a.addExpense({ report_id: id, amount: 5 }, host)) as Row;
+    expect(e).toMatchObject({ report_id: id, currency: 'RON', exchange_rate: 1, is_reimbursable: true });
+    expect(rows('expense_reports')[0].grand_total).toBe(219.88);
     await a.removeEntry({ id: e.id, collection: 'expenses' }, host);
     expect(rows('expenses')).toHaveLength(2);
+    expect(rows('expense_reports')[0].grand_total).toBe(214.88);
     await refusal(a.removeEntry({ id: 'nope', collection: 'expenses' }, host), 'entry_not_found');
 
     await a.submit({ id }, host);
     const kept = String(rows('mileage_entries')[0].id);
-    await refusal(a.addEntry({ report_id: id, collection: 'expenses', entry: { amount: 1 } }, host), 'report_not_draft');
+    await refusal(a.addExpense({ report_id: id, amount: 1 }, host), 'report_not_draft');
     await refusal(a.removeEntry({ id: kept, collection: 'mileage_entries' }, host), 'report_not_draft');
     await refusal(a.updateDraft({ id, title: 'x' }, host), 'report_not_draft');
     await refusal(a.deleteDraft({ id }, host), 'report_not_draft');
     expect(rows('mileage_entries')).toHaveLength(1);
+  });
+
+  it('counts what is owed in the report\'s currency, without what the company paid', async () => {
+    const { host, rows } = fakeHost();
+    const { id: report_id } = (await a.createReport({ title: 'Wien', claimant: 'Ana Pop' }, host)) as Row;
+    await a.addExpense({ report_id, amount: 100 }, host);
+    await refusal(a.addExpense({ report_id, amount: 10, currency: 'EUR' }, host), 'exchange_rate_required');
+    await a.addExpense({ report_id, amount: 10, currency: 'EUR', exchange_rate: 5 }, host);
+    await a.addExpense({ report_id, amount: 400, not_reimbursable: true }, host);
+    await a.addMileage({ report_id, distance_km: 100, rate_per_km: 0.8 }, host);
+    await refusal(a.addPerDiem({ report_id, rate: 50, meals_deducted: 60 }, host), 'meals_exceed_rate');
+    await a.addPerDiem({ report_id, rate: 50, meals_deducted: 10, is_abroad: true }, host);
+    expect(rows('expense_reports')[0]).toMatchObject({ claimant: 'Ana Pop', total_amount: 550, mileage_total: 80, per_diem_total: 40, grand_total: 270 });
+    expect(rows('per_diem_entries')[0]).toMatchObject({ currency: 'RON', is_domestic: false });
+    await refusal(a.updateDraft({ id: report_id, currency: 'EUR' }, host), 'report_has_entries');
+    expect(await a.updateDraft({ id: report_id, currency: 'RON', title: 'Viena' }, host)).toMatchObject({ title: 'Viena' });
+  });
+
+  it('a rejected report is corrected and handed in again', async () => {
+    const { host, id } = await report();
+    await refusal(a.reopen({ id }, host), 'report_not_rejected');
+    await a.submit({ id }, host);
+    await a.reject({ id, reason: 'No receipt' }, host);
+    expect(await a.reopen({ id }, host)).toMatchObject({ status: 'draft', rejection_reason: 'No receipt' });
+    expect(await a.submit({ id }, host)).toMatchObject({ status: 'submitted', rejection_reason: null });
   });
 });
