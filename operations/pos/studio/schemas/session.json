@@ -1,0 +1,197 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "pos.session",
+  "title": "operations.pos.session.one",
+  "type": "detail",
+  "collection": "pos_sessions",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "open": "success",
+        "closed": "muted"
+      }
+    },
+    {
+      "field": "created_at",
+      "label": "operations.pos.col.time"
+    },
+    "opening_float",
+    "expected_float",
+    "closing_float",
+    "closed_at",
+    "notes"
+  ],
+  "actions": [
+    {
+      "navigate": "pos.sell",
+      "label": "operations.pos.sell",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "open"
+        }
+      ]
+    },
+    {
+      "action": "recordCashMovement",
+      "label": "operations.pos.cash",
+      "input": {
+        "session_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "type",
+        "amount",
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "open"
+        }
+      ]
+    },
+    {
+      "action": "closeSession",
+      "label": "operations.pos.closeSession",
+      "tone": "warning",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "closing_float",
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "open"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "operations.pos.tab.orders",
+      "type": "list",
+      "collection": "pos_orders",
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        {
+          "field": "created_at",
+          "label": "operations.pos.col.time"
+        },
+        "customer_name",
+        "payment_method",
+        "total",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "paid": "success",
+            "refunded": "danger"
+          }
+        }
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "session_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "open": "pos.order",
+      "rowActions": [
+        {
+          "action": "refundOrder",
+          "label": "operations.pos.refund",
+          "tone": "danger",
+          "confirm": "operations.pos.refund.confirm",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "paid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "operations.pos.cash.all",
+      "type": "list",
+      "collection": "pos_cash_movements",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "operations.pos.col.time"
+        },
+        "type",
+        "amount",
+        "reason"
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "session_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    },
+    {
+      "title": "operations.pos.zReport",
+      "type": "list",
+      "collection": "pos_z_reports",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "operations.pos.col.time"
+        },
+        "total_sales",
+        "total_refunds",
+        "net_sales",
+        "cash_sales",
+        "card_sales",
+        "cash_movements",
+        "order_count",
+        "tax_amount"
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "session_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    }
+  ]
+}

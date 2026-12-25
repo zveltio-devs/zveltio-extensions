@@ -20,7 +20,7 @@ const DEFAULTS: Record<string, Row> = {
 const out = (r: Row) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'number' ? String(v) : v]));
 
 function fakeHost() {
-  const tables: Record<string, Row[]> = {};
+  const tables: Record<string, Row[]> = { products: [{ ...COFFEE }, { id: 'p2', sku: 'OLD', name: 'Old', sale_price: 1, tax_rate: 0, is_active: false }] };
   const runs: { extension: string; action: string; input: Row }[] = [];
   let seq = 0;
   const rows = (c: string) => (tables[c] ??= []);
@@ -72,7 +72,8 @@ const refusal = async (p: Promise<unknown>, code: string) => {
   expect((err as { code: string }).code).toBe(code);
 };
 
-const line = { product_id: 'p1', product_name: 'Coffee', quantity: 2, unit_price: 10, tax_rate: 10 };
+const COFFEE = { id: 'p1', sku: 'CAF', barcode: '594', name: 'Coffee', sale_price: 10, tax_rate: 10, is_active: true };
+const line = { product: 'CAF', quantity: 2 };
 
 describe('checkout', () => {
   it('numbers the sale, totals its lines, moves stock and credits the customer', async () => {
@@ -80,7 +81,7 @@ describe('checkout', () => {
     const s = (await a.openSession({ warehouse_id: 'w1' }, host)) as Row;
     const cust = (await host.collections.insert('pos_customers', { name: 'Ana', loyalty_points: 100 })) as Row;
     const o1 = (await a.checkout({ session_id: s.id, customer_id: cust.id, redeem_points: 50, lines: [line] }, host)) as Row;
-    const o2 = (await a.checkout({ session_id: s.id, lines: [{ product_name: 'Bag', quantity: 1, unit_price: 1 }] }, host)) as Row;
+    const o2 = (await a.checkout({ session_id: s.id, lines: [{ product_name: 'Bag', quantity: 1, unit_price: 1, tax_rate: 21 }] }, host)) as Row;
     expect([o1.number, o2.number]).toEqual(['POS-000001', 'POS-000002']);
     expect([o1.subtotal, o1.tax_amount, o1.loyalty_discount, o1.total, o1.loyalty_points_earned]).toEqual(['20', '2', '0.5', '21.5', '21']);
     expect(rows('pos_order_lines').map((l) => l.total)).toEqual([22, 1.21]);
@@ -134,6 +135,24 @@ describe('refundOrder', () => {
 });
 
 describe('closeSession', () => {
+  it('takes a product by barcode or SKU, and refuses a line that says too little', async () => {
+    const { host, rows } = fakeHost();
+    await refusal(a.checkout({ lines: [line] }, host), 'no_open_session');
+    await a.openSession({ name: 'Till 1' }, host);
+    // The only open till sells, unnamed; the line's own price wins over the product's.
+    await a.checkout({ lines: [{ product: '594', quantity: 1 }, { product: 'CAF', quantity: 1, unit_price: 8 }] }, host);
+    expect(rows('pos_order_lines').map((l) => [l.product_id, l.sku, l.product_name, l.unit_price, l.tax_rate])).toEqual([
+      ['p1', 'CAF', 'Coffee', 10, 10],
+      ['p1', 'CAF', 'Coffee', 8, 10],
+    ]);
+    await refusal(a.checkout({ lines: [{ product: 'NOPE', quantity: 1 }] }, host), 'product_not_found');
+    await refusal(a.checkout({ lines: [{ product: 'OLD', quantity: 1 }] }, host), 'product_not_found');
+    await refusal(a.checkout({ lines: [{ product_name: 'Bag', quantity: 1 }] }, host), 'line_empty');
+    await refusal(a.checkout({ lines: [{ product_name: 'Bag', quantity: 1, unit_price: 1 }] }, host), 'tax_rate_missing');
+    await a.openSession({}, host);
+    await refusal(a.checkout({ lines: [line] }, host), 'which_session');
+  });
+
   it('closes once and writes a Z-report counting refunds and cash movements', async () => {
     const { host, rows } = fakeHost();
     const s = (await a.openSession({ opening_float: 100 }, host)) as Row;

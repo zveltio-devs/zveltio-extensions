@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- feat: the till is used from Studio: a sale by barcode or SKU, cash in and out, refunds, customers with their points, and Z-reports. Studio could only open and close a session
+- feat: a session, a sale and a customer have their own pages
+- feat: `checkout` sells on the only open till when it names none; a session has a `name`
+- BREAKING: a line of `checkout` names its product in `product` (barcode, SKU or id) in place of `product_id` and `sku`, and takes the name, price and VAT rate from it
+- BREAKING: a line that is not a product of the inventory states its VAT rate (`tax_rate_missing`). It used to take 21% from the code
+
 ## 2.2.5 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

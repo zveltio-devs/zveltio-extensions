@@ -3,7 +3,7 @@
   "displayName": "Point of Sale",
   "category": "operations",
   "description": "Till sessions, sales, receipts numbering, loyalty, cash movements and Z-reports, with stock moved through inventory",
-  "version": "2.2.5",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pos",
@@ -31,6 +31,30 @@
         "label": "POS",
         "icon": "ScanLine",
         "schema": "schemas/pos.json"
+      },
+      {
+        "path": "/admin/pos/sell",
+        "label": "operations.pos.sell",
+        "icon": "ShoppingCart",
+        "schema": "schemas/sell.json"
+      },
+      {
+        "path": "/admin/pos/sessions/:id",
+        "label": "operations.pos.session.one",
+        "icon": "Store",
+        "schema": "schemas/session.json"
+      },
+      {
+        "path": "/admin/pos/orders/:id",
+        "label": "operations.pos.order",
+        "icon": "Receipt",
+        "schema": "schemas/order.json"
+      },
+      {
+        "path": "/admin/pos/customers/:id",
+        "label": "operations.pos.customer",
+        "icon": "User",
+        "schema": "schemas/customer.json"
       }
     ],
     "navGroup": "operations"
@@ -65,9 +89,15 @@
         "required": [],
         "additionalProperties": false,
         "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "operations.pos.till"
+          },
           "warehouse_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.pos.warehouse"
           },
           "opening_float": {
             "type": "number",
@@ -111,14 +141,17 @@
               "float_out",
               "drop",
               "payout"
-            ]
+            ],
+            "title": "common.col.type"
           },
           "amount": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "common.col.amount"
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.reason"
           }
         }
       },
@@ -139,14 +172,15 @@
       "input": {
         "type": "object",
         "required": [
-          "session_id",
           "lines"
         ],
         "additionalProperties": false,
         "properties": {
           "session_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.pos.till",
+            "description": "The till that sells; left out, the only one open."
           },
           "payment_method": {
             "type": "string",
@@ -155,18 +189,22 @@
               "card",
               "transfer",
               "voucher"
-            ]
+            ],
+            "title": "operations.pos.payment"
           },
           "customer_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "operations.pos.customer"
           },
           "redeem_points": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "title": "operations.pos.redeem"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           },
           "lines": {
             "type": "array",
@@ -174,50 +212,54 @@
             "items": {
               "type": "object",
               "required": [
-                "product_name",
-                "quantity",
-                "unit_price"
+                "quantity"
               ],
               "additionalProperties": false,
               "properties": {
-                "product_id": {
+                "product": {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "title": "operations.pos.line.product",
+                  "description": "The barcode or SKU of a product of the inventory, or its id: the line takes its name, price and VAT rate where it states none."
                 },
                 "product_name": {
                   "type": "string",
-                  "minLength": 1
-                },
-                "sku": {
-                  "type": "string"
+                  "minLength": 1,
+                  "title": "operations.pos.line.name"
                 },
                 "quantity": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "title": "common.col.quantity"
                 },
                 "unit_price": {
                   "type": "number",
-                  "minimum": 0
+                  "minimum": 0,
+                  "title": "operations.pos.line.price"
                 },
                 "tax_rate": {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 100,
+                  "title": "operations.pos.line.tax"
                 },
                 "discount": {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 100,
+                  "title": "operations.pos.line.discount"
                 }
               }
-            }
+            },
+            "title": "operations.pos.lines"
           }
         }
       },
       "reads": [
         "pos_sessions",
         "pos_customers",
-        "pos_order_series"
+        "pos_order_series",
+        "products"
       ],
       "writes": [
         "pos_orders",
@@ -286,7 +328,8 @@
             "title": "operations.pos.ui.closing_float"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
@@ -302,8 +345,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "3e2400338478dec54b40433d500e611b410e00206c29eb17d471acfc7f0dcace",
-    "sourceSha256": "e935a73b8e44fb313fa7c7d53159981b2800bb88209b9326cf77cf25989c6405",
-    "schemaSha256": "cb017173e8b94a1fe39eb880cbdb20a00ba787e2b68872fe81660ee4935826e9"
+    "engineSha256": "0ae971d76f388888b8bf183c855c755ce5ac19f39e96a2f496f9ce16d45c3129",
+    "sourceSha256": "9a053e805d58635be25685e11e4df992507fc9862d55719d82dcec41fd287ce5",
+    "schemaSha256": "60606587b6cdd0390202379ab2f4920da1d423d658b648b16c8af523c1819df2"
   }
 }

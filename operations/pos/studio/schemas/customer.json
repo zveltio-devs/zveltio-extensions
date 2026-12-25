@@ -1,0 +1,82 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "pos.customer",
+  "title": "operations.pos.customer",
+  "type": "detail",
+  "collection": "pos_customers",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "phone",
+    "email",
+    "loyalty_points",
+    "total_spent",
+    "visit_count",
+    "notes"
+  ],
+  "panels": [
+    {
+      "title": "operations.pos.tab.orders",
+      "type": "list",
+      "collection": "pos_orders",
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        {
+          "field": "created_at",
+          "label": "operations.pos.col.time"
+        },
+        "customer_name",
+        "payment_method",
+        "total",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "paid": "success",
+            "refunded": "danger"
+          }
+        }
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "customer_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "open": "pos.order"
+    },
+    {
+      "title": "operations.pos.loyalty",
+      "type": "list",
+      "collection": "pos_loyalty_log",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "operations.pos.col.time"
+        },
+        "delta",
+        "reason",
+        "order_id"
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "customer_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    }
+  ]
+}

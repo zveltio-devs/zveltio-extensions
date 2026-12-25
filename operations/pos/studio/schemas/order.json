@@ -1,0 +1,88 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "pos.order",
+  "title": "operations.pos.order",
+  "type": "detail",
+  "collection": "pos_orders",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "paid": "success",
+        "refunded": "danger"
+      }
+    },
+    {
+      "field": "created_at",
+      "label": "operations.pos.col.time"
+    },
+    "session_id",
+    "customer_id",
+    "payment_method",
+    "subtotal",
+    "tax_amount",
+    "loyalty_discount",
+    "total",
+    "loyalty_points_earned",
+    "loyalty_points_redeemed",
+    "refunded_at",
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "refundOrder",
+      "label": "operations.pos.refund",
+      "tone": "danger",
+      "confirm": "operations.pos.refund.confirm",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "paid"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "operations.pos.lines",
+      "type": "list",
+      "collection": "pos_order_lines",
+      "fields": [
+        "product_name",
+        {
+          "field": "sku",
+          "display": "mono"
+        },
+        "quantity",
+        "unit_price",
+        "discount",
+        "tax_rate",
+        "total"
+      ],
+      "sort": "created_at",
+      "filter": [
+        {
+          "field": "order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    }
+  ]
+}
