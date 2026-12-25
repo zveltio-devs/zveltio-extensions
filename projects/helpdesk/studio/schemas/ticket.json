@@ -1,0 +1,340 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "helpdesk.ticket",
+  "title": "projects.helpdesk.ticket.title",
+  "type": "detail",
+  "collection": "tickets",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "label": "common.col.number",
+      "display": "mono"
+    },
+    {
+      "field": "title",
+      "label": "common.col.title"
+    },
+    {
+      "field": "status",
+      "label": "common.col.status",
+      "display": "badge",
+      "tones": {
+        "open": "info",
+        "in_progress": "warning",
+        "pending_customer": "muted",
+        "resolved": "success",
+        "closed": "muted"
+      }
+    },
+    {
+      "field": "priority",
+      "label": "projects.helpdesk.ui.priority",
+      "display": "badge",
+      "tones": {
+        "low": "muted",
+        "medium": "info",
+        "high": "warning",
+        "critical": "danger"
+      }
+    },
+    {
+      "field": "category_id",
+      "label": "common.col.category"
+    },
+    {
+      "field": "requester_name",
+      "label": "projects.helpdesk.col.requester"
+    },
+    {
+      "field": "requester_email",
+      "label": "common.col.email"
+    },
+    {
+      "field": "created_at",
+      "label": "common.col.created"
+    },
+    {
+      "field": "first_response_at",
+      "label": "projects.helpdesk.col.firstResponse"
+    },
+    {
+      "field": "sla_due_at",
+      "label": "projects.helpdesk.col.slaDue"
+    },
+    {
+      "field": "sla_breached",
+      "label": "projects.helpdesk.col.slaBreached",
+      "display": "flag"
+    },
+    {
+      "field": "merged_into_id",
+      "label": "projects.helpdesk.col.mergedInto"
+    }
+  ],
+  "actions": [
+    {
+      "action": "reply",
+      "label": "projects.helpdesk.btn.reply",
+      "tone": "info",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "canned_response_id",
+        "content",
+        "author_name",
+        "is_internal",
+        "from_requester"
+      ],
+      "pick": {
+        "canned_response_id": "canned_responses"
+      },
+      "when": [
+        {
+          "field": "is_merged",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "action": "awaitCustomer",
+      "label": "projects.helpdesk.btn.await",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "open",
+            "in_progress"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "resolve",
+      "label": "projects.helpdesk.btn.resolve",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "open",
+            "in_progress",
+            "pending_customer"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "reopen",
+      "label": "projects.helpdesk.btn.reopen",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "resolved",
+            "closed"
+          ]
+        },
+        {
+          "field": "is_merged",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "action": "close",
+      "label": "projects.helpdesk.btn.close",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "open",
+            "in_progress",
+            "pending_customer",
+            "resolved"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "rate",
+      "label": "projects.helpdesk.btn.rate",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "rating",
+        "comment"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "resolved",
+            "closed"
+          ]
+        },
+        {
+          "field": "is_merged",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "action": "merge",
+      "label": "projects.helpdesk.btn.merge",
+      "tone": "warning",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "into_ticket_id",
+        "reason"
+      ],
+      "pick": {
+        "into_ticket_id": "tickets"
+      },
+      "when": [
+        {
+          "field": "is_merged",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "projects.helpdesk.ticket.messages",
+      "type": "list",
+      "collection": "ticket_messages",
+      "filter": [
+        {
+          "field": "ticket_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "created_at",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        {
+          "field": "author_name",
+          "label": "projects.helpdesk.col.author"
+        },
+        {
+          "field": "author_email",
+          "label": "common.col.email"
+        },
+        {
+          "field": "content",
+          "label": "common.col.message"
+        },
+        {
+          "field": "is_internal",
+          "label": "projects.helpdesk.col.internal",
+          "display": "flag"
+        }
+      ]
+    },
+    {
+      "title": "projects.helpdesk.ticket.escalations",
+      "type": "list",
+      "collection": "ticket_escalations",
+      "filter": [
+        {
+          "field": "ticket_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "-created_at",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        {
+          "field": "rule_id",
+          "label": "projects.helpdesk.col.rule"
+        },
+        {
+          "field": "reason",
+          "label": "common.col.reason"
+        }
+      ]
+    },
+    {
+      "title": "projects.helpdesk.ticket.rating",
+      "type": "list",
+      "collection": "ticket_csat",
+      "filter": [
+        {
+          "field": "ticket_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        {
+          "field": "rating",
+          "label": "projects.helpdesk.col.rating"
+        },
+        {
+          "field": "comment",
+          "label": "projects.helpdesk.in.comment"
+        }
+      ]
+    }
+  ]
+}
