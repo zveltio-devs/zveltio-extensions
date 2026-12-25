@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.3.1 (2026-12-24)
-
-- chore: `createRecurring` lists `cost_centers` in its `reads`: the helper it shares with `createEntry` can look one up. A recurring line carries no cost centre, so nothing changes for the caller
-
 ## 2.3.0 (2026-12-24)
 
 - feat: a journal entry with its lines is written in Studio (New entry), and a draft's date, description and reference are edited there; the entries tab shows the lines of the chosen entry
