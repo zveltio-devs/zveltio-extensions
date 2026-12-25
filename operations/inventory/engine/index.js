@@ -269,6 +269,8 @@ var receiveLine = async (input, host) => {
   const row = await load(host, "purchase_order_lines", line.line_id, "order_line");
   return receivePurchaseOrder({ id: row.po_id, received_date, lines: [line] }, host);
 };
+var SHOWN = 200;
+var NONE = "00000000-0000-0000-0000-000000000000";
 async function holdings(host) {
   const held = new Map;
   for (const l of await all(host, LEVELS))
@@ -277,18 +279,66 @@ async function holdings(host) {
   return products.map((p) => ({ product: p, total_stock: qty(held.get(String(p.id)) ?? 0) }));
 }
 var lowStock = async (_input, host) => (await holdings(host)).filter(({ product, total_stock }) => Number(product.reorder_point) > 0 && total_stock <= Number(product.reorder_point)).sort((a, b) => a.total_stock - Number(a.product.reorder_point) - (b.total_stock - Number(b.product.reorder_point))).map(({ product, total_stock }) => ({ ...product, total_stock }));
+var showLowStock = async (input, host) => {
+  const low = await lowStock(input, host);
+  return {
+    view: {
+      type: "list",
+      collection: "products",
+      title: "inventory.lowStock",
+      filter: [{ field: "id", op: "in", value: low.length ? low.slice(0, SHOWN).map((p) => String(p.id)) : [NONE] }],
+      fields: [{ field: "sku", display: "mono" }, "name", "reorder_point", "reorder_qty"],
+      sort: "name",
+      open: "inventory.product"
+    }
+  };
+};
+var unitCost = (p) => Number(p.avg_cost == null ? p.cost_price : p.avg_cost);
 var valuation = async (_input, host) => {
-  const rows = (await holdings(host)).map(({ product: p, total_stock }) => {
-    const cost = p.avg_cost == null ? Number(p.cost_price) : Number(p.avg_cost);
-    return { id: p.id, name: p.name, sku: p.sku, avg_cost: cost, total_qty: total_stock, inventory_value: round2(total_stock * cost) };
-  }).sort((a, b) => b.inventory_value - a.inventory_value);
+  const rows = (await holdings(host)).map(({ product: p, total_stock }) => ({
+    id: p.id,
+    name: p.name,
+    sku: p.sku,
+    avg_cost: unitCost(p),
+    total_qty: total_stock,
+    inventory_value: round2(total_stock * unitCost(p))
+  })).sort((a, b) => b.inventory_value - a.inventory_value);
   return { data: rows, total_value: round2(rows.reduce((s, r) => s + r.inventory_value, 0)) };
 };
-var expiringBatches = async (input, host) => {
+var stockValue = async (input, host) => {
+  const { product_id } = input;
+  if (!product_id)
+    return (await valuation({}, host)).total_value;
+  const p = await load(host, "products", product_id, "product");
+  const held = (await all(host, LEVELS, { product_id })).reduce((s, l) => s + Number(l.quantity), 0);
+  return round2(qty(held) * unitCost(p));
+};
+function window(input, host) {
   const today = todayIn(host.timezone);
   const until = new Date(`${today}T00:00:00Z`);
   until.setUTCDate(until.getUTCDate() + (input.days ?? 30));
-  return (await all(host, "product_batches", { expiry_date: { lte: until.toISOString().slice(0, 10) } })).filter((b) => day(b.expiry_date) >= today && Number(b.quantity) > 0).sort((a, b) => day(a.expiry_date).localeCompare(day(b.expiry_date)));
+  return [today, until.toISOString().slice(0, 10)];
+}
+var expiringBatches = async (input, host) => {
+  const [today, until] = window(input, host);
+  return (await all(host, "product_batches", { expiry_date: { lte: until } })).filter((b) => day(b.expiry_date) >= today && Number(b.quantity) > 0).sort((a, b) => day(a.expiry_date).localeCompare(day(b.expiry_date)));
+};
+var showExpiring = async (input, host) => {
+  const [today, until] = window(input, host);
+  return {
+    view: {
+      type: "list",
+      collection: "product_batches",
+      title: "inventory.expiring",
+      filter: [
+        { field: "expiry_date", op: "lte", value: until },
+        { field: "quantity", op: "gt", value: 0 }
+      ],
+      fields: ["product_id", "warehouse_id", { field: "batch_number", display: "mono" }, "quantity", "expiry_date"],
+      sort: "expiry_date",
+      emphasisWhen: [{ field: "expiry_date", op: "lt", value: today }]
+    }
+  };
 };
 var inventoryActions = {
   moveStock,
@@ -298,8 +348,11 @@ var inventoryActions = {
   receivePurchaseOrder,
   receiveLine,
   lowStock,
+  showLowStock,
   valuation,
-  expiringBatches
+  stockValue,
+  expiringBatches,
+  showExpiring
 };
 
 // engine/index.ts

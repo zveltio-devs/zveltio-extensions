@@ -3,7 +3,7 @@
   "displayName": "Expenses",
   "category": "finance",
   "description": "Employee expense reports with receipt management, categorization and approval flow",
-  "version": "3.0.4",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-expenses",
@@ -381,9 +381,11 @@
             "type": "boolean",
             "title": "finance.expenses.in.abroad"
           },
-          "partial_day": {
-            "type": "boolean",
-            "title": "finance.expenses.in.partialDay"
+          "day_percent": {
+            "type": "integer",
+            "title": "finance.expenses.in.dayPercent",
+            "minimum": 1,
+            "maximum": 100
           }
         }
       },
@@ -638,8 +640,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "b6fc3561a6f0efc78cf6411df914adcc9a96ae0a487ddcc5ab17fe0fefb7453b",
-    "sourceSha256": "d6504eb479e8a1c41efdff7b6deef6ffded791839668226ce79a7ade28a633b9",
-    "schemaSha256": "cdce86239fb258b302c9d9028d8174e051b0e1d689854fe58ac15f4fc08cf8e8"
+    "engineSha256": "7ff7590af4ec5808a788d224e5db4ae29803de188ec5577fcae0f5abcd818a81",
+    "sourceSha256": "5a6068c39cf8df30d16cd3d7b134bb872ec0f2a2350cf41ff790d999a0461e0c",
+    "schemaSha256": "e2ee28eeb1410393e027678f498c0528a0ff9c618956f37dd5b451f27a317dc3"
   }
 }

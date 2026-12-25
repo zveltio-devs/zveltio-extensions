@@ -158,6 +158,39 @@ describe("import", () => {
 		expect(rows("bank_accounts")[0].balance).toBe(1129.5);
 	});
 
+	it("records the type a rule sets, on import and when categorised again", async () => {
+		const { host, rows, id } = await setup();
+		const rule = {
+			account_id: null,
+			name: "card",
+			match_field: "description",
+			match_operator: "contains",
+			match_value: "card",
+			category: "card",
+			type_override: "debit",
+			priority: 0,
+		};
+		const statement = {
+			account_id: id,
+			transactions: [
+				{ date: "2026-10-30", type: "credit", amount: 10, description: "Card" },
+			],
+		};
+		await host.collections.insert("bank_rules", rule);
+		await a.importTransactions(statement, host as never);
+		expect(rows("bank_transactions")[0]).toMatchObject({ type: "debit" });
+		expect(rows("bank_accounts")[0].balance).toBe(990);
+		// The line is still the statement's own: importing it again finds it.
+		expect(
+			await a.importTransactions(statement, host as never),
+		).toMatchObject({ imported: 0, skipped: 1 });
+		rows("bank_rules")[0].type_override = "credit";
+		expect(
+			await a.recategorize({ account_id: id }, host as never),
+		).toEqual({ updated: 1 });
+		expect(rows("bank_accounts")[0].balance).toBe(1010);
+	});
+
 	it("counts two identical lines of one statement as two, and none of them again", async () => {
 		const { host, rows, id } = await setup();
 		const fee = {
@@ -312,6 +345,6 @@ it("categorize: priority first, a bad regex matches nothing", () => {
 			],
 			{ description: "X" },
 		),
-	).toBe("c");
+	).toEqual({ category: "c" });
 	expect(categorize([r("a", "regex", "(")], { description: "(" })).toBeNull();
 });

@@ -75,6 +75,19 @@
       "sort": "-quantity"
     },
     {
+      "title": "inventory.tab.value",
+      "type": "stat",
+      "format": "money",
+      "source": {
+        "action": "stockValue",
+        "input": {
+          "product_id": {
+            "$record": "id"
+          }
+        }
+      }
+    },
+    {
       "title": "inventory.tab.batches",
       "type": "list",
       "collection": "product_batches",

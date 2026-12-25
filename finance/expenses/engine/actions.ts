@@ -19,6 +19,8 @@ const PAGE = 500;
 
 const n = (v: unknown) => Number(v ?? 0);
 const round2 = (x: number) => Math.round(x * 100) / 100;
+/** What a day pays before meals: the whole rate, or the share of it (`day_percent`) a partial day is paid. */
+const dayRate = (p: Row) => round2((n(p.rate) * n(p.day_percent ?? 100)) / 100);
 
 async function load(host: Host, id: string) {
   const row = await host.collections.read(R, id);
@@ -39,7 +41,8 @@ async function entries(host: Host, collection: string, reportId: string): Promis
 
 /**
  * The report's totals from its entries, in cents: expenses at their exchange
- * rate, mileage as distance × rate, per diem net of the meals deducted.
+ * rate, mileage as distance × rate, per diem as the
+ * share of the day that is paid, net of the meals deducted.
  * `grand_total` is what is owed back: an expense the company paid itself is in
  * `total_amount` and not in it.
  */
@@ -53,7 +56,7 @@ export async function totals(host: Host, reportId: string) {
     value,
   );
   const mileage_total = sum(await entries(host, 'mileage_entries', reportId), (m) => n(m.distance_km) * n(m.rate_per_km));
-  const per_diem_total = sum(await entries(host, 'per_diem_entries', reportId), (p) => n(p.rate) - n(p.meals_deducted));
+  const per_diem_total = sum(await entries(host, 'per_diem_entries', reportId), (p) => dayRate(p) - n(p.meals_deducted));
   return { total_amount, mileage_total, per_diem_total, grand_total: round2(owed + mileage_total + per_diem_total) };
 }
 
@@ -126,12 +129,13 @@ const addMileage: ExtensionAction = async (input, host) => {
   return add(host, 'mileage_entries', d);
 };
 
-/** A day's per diem added to a draft, in the report's currency. */
+/** A day's per diem added to a draft, in the report's currency. A partial day says what share of the rate it is paid. */
 const addPerDiem: ExtensionAction = async (input, host) => {
-  const { is_abroad, ...d } = input as Row & { report_id: string; rate: number; meals_deducted?: number; is_abroad?: boolean };
-  if (n(d.meals_deducted) > d.rate) throw new ActionRefusal(400, 'meals_exceed_rate', 'The meals deducted are at most the per diem.');
+  const { is_abroad, ...d } = input as Row & { report_id: string; rate: number; day_percent?: number; meals_deducted?: number; is_abroad?: boolean };
+  const day_percent = d.day_percent ?? 100;
+  if (n(d.meals_deducted) > dayRate({ ...d, day_percent })) throw new ActionRefusal(400, 'meals_exceed_rate', 'The meals deducted are at most the per diem.');
   const r = await holdDraft(host, d.report_id);
-  return add(host, 'per_diem_entries', { ...d, currency: r.currency, is_domestic: !is_abroad });
+  return add(host, 'per_diem_entries', { ...d, day_percent, partial_day: day_percent < 100, currency: r.currency, is_domestic: !is_abroad });
 };
 
 /** An entry taken out of a draft, and the draft's totals with it. */

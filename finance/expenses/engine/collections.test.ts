@@ -75,6 +75,8 @@ d(`${NAME}: declared collections`, () => {
       'expenses.exchange_rate:min',
       'mileage_entries.distance_km:min',
       'mileage_entries.rate_per_km:min',
+      'per_diem_entries.day_percent:max',
+      'per_diem_entries.day_percent:min',
       'per_diem_entries.meals_deducted:min',
       'per_diem_entries.rate:min',
     ]);
