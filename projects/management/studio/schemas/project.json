@@ -1,0 +1,196 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "projects.project",
+  "title": "projects.management.project",
+  "type": "detail",
+  "collection": "projects",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "planning": "muted",
+        "active": "info",
+        "on_hold": "warning",
+        "completed": "success",
+        "cancelled": "danger"
+      }
+    },
+    {
+      "field": "priority",
+      "display": "badge",
+      "tones": {
+        "low": "muted",
+        "medium": "info",
+        "high": "warning",
+        "critical": "danger"
+      }
+    },
+    "description",
+    "start_date",
+    "end_date",
+    "budget",
+    "currency",
+    "progress_percent"
+  ],
+  "panels": [
+    {
+      "title": "projects.management.tasks",
+      "type": "list",
+      "collection": "tasks",
+      "filter": [
+        {
+          "field": "project_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "title",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "todo": "muted",
+            "in_progress": "info",
+            "in_review": "warning",
+            "done": "success",
+            "blocked": "danger"
+          }
+        },
+        {
+          "field": "priority",
+          "display": "badge",
+          "tones": {
+            "low": "muted",
+            "medium": "info",
+            "high": "warning",
+            "critical": "danger"
+          }
+        },
+        "milestone_id",
+        "due_date",
+        "estimated_hours"
+      ],
+      "sort": "sort_order",
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "facets": [
+        "status"
+      ],
+      "search": true,
+      "open": "projects.task"
+    },
+    {
+      "title": "projects.management.milestones",
+      "type": "list",
+      "collection": "milestones",
+      "filter": [
+        {
+          "field": "project_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "name",
+        "description",
+        "due_date",
+        {
+          "field": "is_completed",
+          "display": "flag"
+        }
+      ],
+      "sort": "due_date",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "projects.management.members",
+      "type": "list",
+      "collection": "project_members",
+      "filter": [
+        {
+          "field": "project_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "user_id",
+        {
+          "field": "role",
+          "display": "badge",
+          "tones": {
+            "owner": "success",
+            "manager": "info"
+          }
+        }
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "projects.management.fields",
+      "type": "list",
+      "collection": "project_custom_fields",
+      "filter": [
+        {
+          "field": "project_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "name",
+        "field_type",
+        "options",
+        {
+          "field": "is_required",
+          "display": "flag"
+        }
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "projects.management.files",
+      "type": "list",
+      "collection": "task_attachments",
+      "filter": [
+        {
+          "field": "project_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "name",
+        "file_url",
+        "task_id"
+      ],
+      "sort": "-created_at",
+      "create": true,
+      "edit": true,
+      "delete": true
+    }
+  ]
+}

@@ -1,25 +1,65 @@
 {
   "name": "task_custom_values",
+  "displayName": "Project field values",
+  "translations": {
+    "ro": { "displayName": "Valori ale câmpurilor proiectului" },
+    "de": { "displayName": "Werte der Projektfelder" },
+    "fr": { "displayName": "Valeurs des champs du projet" },
+    "es": { "displayName": "Valores de los campos del proyecto" },
+    "it": { "displayName": "Valori dei campi del progetto" },
+    "hu": { "displayName": "Projektmezők értékei" },
+    "nl": { "displayName": "Waarden van projectvelden" },
+    "pl": { "displayName": "Wartości pól projektu" }
+  },
   "fields": [
     {
       "name": "task_id",
       "type": "m2o",
+      "label": "Task",
       "required": true,
-      "options": {
-        "related_collection": "tasks"
+      "options": { "related_collection": "tasks" },
+      "translations": {
+        "ro": { "label": "Sarcină" },
+        "de": { "label": "Aufgabe" },
+        "fr": { "label": "Tâche" },
+        "es": { "label": "Tarea" },
+        "it": { "label": "Attività" },
+        "hu": { "label": "Feladat" },
+        "nl": { "label": "Taak" },
+        "pl": { "label": "Zadanie" }
       }
     },
     {
       "name": "field_id",
       "type": "m2o",
+      "label": "Field",
       "required": true,
-      "options": {
-        "related_collection": "project_custom_fields"
+      "options": { "related_collection": "project_custom_fields" },
+      "translations": {
+        "ro": { "label": "Câmp" },
+        "de": { "label": "Feld" },
+        "fr": { "label": "Champ" },
+        "es": { "label": "Campo" },
+        "it": { "label": "Campo" },
+        "hu": { "label": "Mező" },
+        "nl": { "label": "Veld" },
+        "pl": { "label": "Pole" }
       }
     },
     {
       "name": "value",
-      "type": "text"
+      "type": "text",
+      "label": "Value",
+      "translations": {
+        "ro": { "label": "Valoare" },
+        "de": { "label": "Wert" },
+        "fr": { "label": "Valeur" },
+        "es": { "label": "Valor" },
+        "it": { "label": "Valore" },
+        "hu": { "label": "Érték" },
+        "nl": { "label": "Waarde" },
+        "pl": { "label": "Wartość" }
+      }
     }
   ],
   "relations": [
@@ -44,13 +84,5 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "task_id",
-        "field_id"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["task_id", "field_id"], "unique": true }]
 }

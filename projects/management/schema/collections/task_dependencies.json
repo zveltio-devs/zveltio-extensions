@@ -1,33 +1,68 @@
 {
   "name": "task_dependencies",
+  "displayName": "Task dependencies",
+  "translations": {
+    "ro": { "displayName": "Dependențe între sarcini" },
+    "de": { "displayName": "Aufgabenabhängigkeiten" },
+    "fr": { "displayName": "Dépendances des tâches" },
+    "es": { "displayName": "Dependencias de tareas" },
+    "it": { "displayName": "Dipendenze tra attività" },
+    "hu": { "displayName": "Feladatfüggőségek" },
+    "nl": { "displayName": "Taakafhankelijkheden" },
+    "pl": { "displayName": "Zależności zadań" }
+  },
   "fields": [
     {
       "name": "task_id",
       "type": "m2o",
+      "label": "Task",
       "required": true,
-      "options": {
-        "related_collection": "tasks"
+      "options": { "related_collection": "tasks" },
+      "translations": {
+        "ro": { "label": "Sarcină" },
+        "de": { "label": "Aufgabe" },
+        "fr": { "label": "Tâche" },
+        "es": { "label": "Tarea" },
+        "it": { "label": "Attività" },
+        "hu": { "label": "Feladat" },
+        "nl": { "label": "Taak" },
+        "pl": { "label": "Zadanie" }
       }
     },
     {
       "name": "depends_on_id",
       "type": "m2o",
+      "label": "Depends on",
       "required": true,
-      "options": {
-        "related_collection": "tasks"
+      "options": { "related_collection": "tasks" },
+      "translations": {
+        "ro": { "label": "Depinde de" },
+        "de": { "label": "Hängt ab von" },
+        "fr": { "label": "Dépend de" },
+        "es": { "label": "Depende de" },
+        "it": { "label": "Dipende da" },
+        "hu": { "label": "Ettől függ" },
+        "nl": { "label": "Hangt af van" },
+        "pl": { "label": "Zależy od" }
       }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "defaultValue": "finish_to_start",
-      "options": {
-        "values": [
-          "finish_to_start",
-          "start_to_start",
-          "finish_to_finish"
-        ]
+      "options": { "values": ["finish_to_start", "start_to_start", "finish_to_finish"] },
+      "translations": {
+        "en": { "values": { "finish_to_start": "Starts after the other ends", "start_to_start": "Starts together with the other", "finish_to_finish": "Ends together with the other" } },
+        "ro": { "label": "Tip", "values": { "finish_to_start": "Începe după ce se termină cealaltă", "start_to_start": "Începe odată cu cealaltă", "finish_to_finish": "Se termină odată cu cealaltă" } },
+        "de": { "label": "Typ", "values": { "finish_to_start": "Beginnt nach dem Ende der anderen", "start_to_start": "Beginnt mit der anderen", "finish_to_finish": "Endet mit der anderen" } },
+        "fr": { "label": "Type", "values": { "finish_to_start": "Commence après la fin de l'autre", "start_to_start": "Commence en même temps que l'autre", "finish_to_finish": "Se termine en même temps que l'autre" } },
+        "es": { "label": "Tipo", "values": { "finish_to_start": "Empieza cuando termina la otra", "start_to_start": "Empieza a la vez que la otra", "finish_to_finish": "Termina a la vez que la otra" } },
+        "it": { "label": "Tipo", "values": { "finish_to_start": "Inizia quando finisce l'altra", "start_to_start": "Inizia insieme all'altra", "finish_to_finish": "Finisce insieme all'altra" } },
+        "hu": { "label": "Típus", "values": { "finish_to_start": "A másik vége után kezdődik", "start_to_start": "A másikkal együtt kezdődik", "finish_to_finish": "A másikkal együtt ér véget" } },
+        "nl": { "label": "Type", "values": { "finish_to_start": "Begint na afloop van de andere", "start_to_start": "Begint samen met de andere", "finish_to_finish": "Eindigt samen met de andere" } },
+        "pl": { "label": "Typ", "values": { "finish_to_start": "Zaczyna się po zakończeniu drugiego", "start_to_start": "Zaczyna się razem z drugim", "finish_to_finish": "Kończy się razem z drugim" } }
       }
     }
   ],
@@ -53,13 +88,5 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "task_id",
-        "depends_on_id"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["task_id", "depends_on_id"], "unique": true }]
 }

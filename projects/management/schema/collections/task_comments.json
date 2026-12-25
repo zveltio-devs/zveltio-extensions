@@ -1,18 +1,49 @@
 {
   "name": "task_comments",
+  "displayName": "Task comments",
+  "translations": {
+    "ro": { "displayName": "Comentarii la sarcini" },
+    "de": { "displayName": "Aufgabenkommentare" },
+    "fr": { "displayName": "Commentaires des tâches" },
+    "es": { "displayName": "Comentarios de tareas" },
+    "it": { "displayName": "Commenti alle attività" },
+    "hu": { "displayName": "Feladat-megjegyzések" },
+    "nl": { "displayName": "Taakopmerkingen" },
+    "pl": { "displayName": "Komentarze do zadań" }
+  },
   "fields": [
     {
       "name": "task_id",
       "type": "m2o",
+      "label": "Task",
       "required": true,
-      "options": {
-        "related_collection": "tasks"
+      "options": { "related_collection": "tasks" },
+      "translations": {
+        "ro": { "label": "Sarcină" },
+        "de": { "label": "Aufgabe" },
+        "fr": { "label": "Tâche" },
+        "es": { "label": "Tarea" },
+        "it": { "label": "Attività" },
+        "hu": { "label": "Feladat" },
+        "nl": { "label": "Taak" },
+        "pl": { "label": "Zadanie" }
       }
     },
     {
       "name": "content",
       "type": "textarea",
-      "required": true
+      "label": "Text",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Text" },
+        "de": { "label": "Text" },
+        "fr": { "label": "Texte" },
+        "es": { "label": "Texto" },
+        "it": { "label": "Testo" },
+        "hu": { "label": "Szöveg" },
+        "nl": { "label": "Tekst" },
+        "pl": { "label": "Treść" }
+      }
     }
   ],
   "relations": [

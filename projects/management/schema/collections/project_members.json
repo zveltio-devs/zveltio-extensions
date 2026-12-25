@@ -1,32 +1,68 @@
 {
   "name": "project_members",
+  "displayName": "Project members",
+  "translations": {
+    "ro": { "displayName": "Membrii proiectului" },
+    "de": { "displayName": "Projektmitglieder" },
+    "fr": { "displayName": "Membres du projet" },
+    "es": { "displayName": "Miembros del proyecto" },
+    "it": { "displayName": "Membri del progetto" },
+    "hu": { "displayName": "Projekttagok" },
+    "nl": { "displayName": "Projectleden" },
+    "pl": { "displayName": "Członkowie projektu" }
+  },
   "fields": [
     {
       "name": "project_id",
       "type": "m2o",
+      "label": "Project",
       "required": true,
-      "options": {
-        "related_collection": "projects"
+      "options": { "related_collection": "projects" },
+      "translations": {
+        "ro": { "label": "Proiect" },
+        "de": { "label": "Projekt" },
+        "fr": { "label": "Projet" },
+        "es": { "label": "Proyecto" },
+        "it": { "label": "Progetto" },
+        "hu": { "label": "Projekt" },
+        "nl": { "label": "Project" },
+        "pl": { "label": "Projekt" }
       }
     },
     {
       "name": "user_id",
       "type": "text",
+      "label": "User ID",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "ID utilizator" },
+        "de": { "label": "Benutzer-ID" },
+        "fr": { "label": "ID de l'utilisateur" },
+        "es": { "label": "ID de usuario" },
+        "it": { "label": "ID utente" },
+        "hu": { "label": "Felhasználó-azonosító" },
+        "nl": { "label": "Gebruikers-ID" },
+        "pl": { "label": "ID użytkownika" }
+      }
     },
     {
       "name": "role",
       "type": "enum",
+      "label": "Role",
       "required": true,
       "defaultValue": "member",
-      "options": {
-        "values": [
-          "owner",
-          "manager",
-          "member",
-          "viewer"
-        ]
+      "options": { "values": ["owner", "manager", "member", "viewer"] },
+      "translations": {
+        "en": { "values": { "owner": "Owner", "manager": "Manager", "member": "Member", "viewer": "Viewer" } },
+        "ro": { "label": "Rol", "values": { "owner": "Titular", "manager": "Manager", "member": "Membru", "viewer": "Doar citire" } },
+        "de": { "label": "Rolle", "values": { "owner": "Inhaber", "manager": "Manager", "member": "Mitglied", "viewer": "Betrachter" } },
+        "fr": { "label": "Rôle", "values": { "owner": "Propriétaire", "manager": "Responsable", "member": "Membre", "viewer": "Lecteur" } },
+        "es": { "label": "Rol", "values": { "owner": "Propietario", "manager": "Gestor", "member": "Miembro", "viewer": "Lector" } },
+        "it": { "label": "Ruolo", "values": { "owner": "Proprietario", "manager": "Responsabile", "member": "Membro", "viewer": "Lettore" } },
+        "hu": { "label": "Szerep", "values": { "owner": "Tulajdonos", "manager": "Vezető", "member": "Tag", "viewer": "Megtekintő" } },
+        "nl": { "label": "Rol", "values": { "owner": "Eigenaar", "manager": "Manager", "member": "Lid", "viewer": "Lezer" } },
+        "pl": { "label": "Rola", "values": { "owner": "Właściciel", "manager": "Kierownik", "member": "Członek", "viewer": "Przeglądający" } }
       }
     }
   ],
@@ -42,13 +78,5 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "project_id",
-        "user_id"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["project_id", "user_id"], "unique": true }]
 }
