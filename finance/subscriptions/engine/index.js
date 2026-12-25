@@ -26,6 +26,9 @@ function todayIn(timeZone, now = new Date) {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -218,9 +221,10 @@ var issueInvoice = async (input, host) => {
     current_period_start: day(s.current_period_end),
     current_period_end: addInterval(day(s.current_period_end), s.interval)
   }, { expect: { current_period_start: [String(s.current_period_start)], status: [String(s.status)] } });
-  const usage = await all(host, U, { subscriber_id: d.id, invoice_id: null });
+  const unbilled = { subscriber_id: d.id, invoice_id: { null: true } };
+  const usage = await all(host, U, unbilled);
   const usageAmount = round2(usage.reduce((sum, u) => sum + n(u.quantity) * n(u.unit_price), 0));
-  const changes = await all(host, "plan_changes", { subscriber_id: d.id, invoice_id: null });
+  const changes = await all(host, "plan_changes", unbilled);
   const prorationAmount = round2(changes.reduce((sum, c) => sum + n(c.proration_amount), 0));
   const price = round2(n(plan.price));
   const invoice = await host.collections.insert(I, {

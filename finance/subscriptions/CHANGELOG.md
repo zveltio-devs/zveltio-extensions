@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-24)
+
+- fix: an invoice bills the period's metered usage and the proration of plan changes. On a running engine both were always left out: what was not yet invoiced was looked up with `{ "invoice_id": null }`, which matches nothing in the data API
+
 ## 2.4.0 (2026-12-24)
 
 - fix: a new subscriber and a plan change pick the plan from the list instead of asking for its id

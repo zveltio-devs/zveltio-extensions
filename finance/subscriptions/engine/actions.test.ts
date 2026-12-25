@@ -30,7 +30,8 @@ function fakeHost() {
 			) => {
 				const out = rows(c).filter((r) =>
 					Object.entries(q.filter ?? {}).every(([k, v]) =>
-						v === null ? r[k] == null : r[k] === v,
+						// The engine's: an empty field is `{ null: true }`; a plain null matches nothing.
+						(v as Row | null)?.null === true ? r[k] == null : v !== null && r[k] === v,
 					),
 				);
 				const lim = q.limit ?? 100;
