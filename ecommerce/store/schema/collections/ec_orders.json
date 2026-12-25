@@ -1,136 +1,329 @@
 {
   "name": "ec_orders",
+  "displayName": "Store orders",
+  "translations": {
+    "ro": { "displayName": "Comenzile magazinului" },
+    "de": { "displayName": "Shop-Bestellungen" },
+    "fr": { "displayName": "Commandes de la boutique" },
+    "es": { "displayName": "Pedidos de la tienda" },
+    "it": { "displayName": "Ordini del negozio" },
+    "hu": { "displayName": "Bolti rendelések" },
+    "nl": { "displayName": "Winkelbestellingen" },
+    "pl": { "displayName": "Zamówienia sklepu" }
+  },
   "fields": [
     {
       "name": "order_number",
       "type": "text",
+      "label": "Order number",
       "required": true,
       "unique": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Nr. comandă" },
+        "de": { "label": "Auftragsnummer" },
+        "fr": { "label": "N° de commande" },
+        "es": { "label": "N.º de pedido" },
+        "it": { "label": "N. ordine" },
+        "hu": { "label": "Rendelésszám" },
+        "nl": { "label": "Ordernummer" },
+        "pl": { "label": "Nr zamówienia" }
+      }
     },
     {
       "name": "customer_email",
       "type": "email",
+      "label": "Customer's email",
       "indexed": true,
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "E-mail client" },
+        "de": { "label": "E-Mail des Kunden" },
+        "fr": { "label": "E-mail du client" },
+        "es": { "label": "Correo del cliente" },
+        "it": { "label": "E-mail del cliente" },
+        "hu": { "label": "Vásárló e-mail-címe" },
+        "nl": { "label": "E-mail klant" },
+        "pl": { "label": "E-mail klienta" }
+      }
     },
     {
       "name": "customer_name",
       "type": "text",
+      "label": "Customer",
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "indexed": true,
       "required": true,
       "defaultValue": "pending",
-      "options": {
-        "values": [
-          "pending",
-          "processing",
-          "shipped",
-          "delivered",
-          "cancelled",
-          "refunded"
-        ]
+      "options": { "values": ["pending", "processing", "shipped", "delivered", "cancelled", "refunded"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "processing": "Processing", "shipped": "Shipped", "delivered": "Delivered", "cancelled": "Cancelled", "refunded": "Refunded" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "processing": "În pregătire", "shipped": "Expediat", "delivered": "Livrat", "cancelled": "Anulat", "refunded": "Rambursat" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "processing": "In Bearbeitung", "shipped": "Versendet", "delivered": "Geliefert", "cancelled": "Storniert", "refunded": "Erstattet" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "processing": "En préparation", "shipped": "Expédié", "delivered": "Livré", "cancelled": "Annulé", "refunded": "Remboursé" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "processing": "En preparación", "shipped": "Enviado", "delivered": "Entregado", "cancelled": "Cancelado", "refunded": "Reembolsado" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "processing": "In preparazione", "shipped": "Spedito", "delivered": "Consegnato", "cancelled": "Annullato", "refunded": "Rimborsato" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "processing": "Feldolgozás alatt", "shipped": "Feladva", "delivered": "Kézbesítve", "cancelled": "Törölve", "refunded": "Visszatérítve" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "processing": "In behandeling", "shipped": "Verzonden", "delivered": "Geleverd", "cancelled": "Geannuleerd", "refunded": "Terugbetaald" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "processing": "W realizacji", "shipped": "Wysłano", "delivered": "Dostarczono", "cancelled": "Anulowany", "refunded": "Zwrócono środki" } }
       }
     },
     {
       "name": "payment_status",
       "type": "enum",
+      "label": "Payment",
       "indexed": true,
       "required": true,
       "defaultValue": "unpaid",
-      "options": {
-        "values": [
-          "unpaid",
-          "paid",
-          "refunded",
-          "partial"
-        ]
+      "options": { "values": ["unpaid", "paid", "refunded", "partial"] },
+      "translations": {
+        "en": { "values": { "unpaid": "Unpaid", "paid": "Paid", "refunded": "Refunded", "partial": "Partly paid" } },
+        "ro": { "label": "Plată", "values": { "unpaid": "Neplătit", "paid": "Plătit", "refunded": "Rambursat", "partial": "Plătit parțial" } },
+        "de": { "label": "Zahlung", "values": { "unpaid": "Unbezahlt", "paid": "Bezahlt", "refunded": "Erstattet", "partial": "Teilweise bezahlt" } },
+        "fr": { "label": "Paiement", "values": { "unpaid": "Impayé", "paid": "Payé", "refunded": "Remboursé", "partial": "Partiellement payé" } },
+        "es": { "label": "Pago", "values": { "unpaid": "Impagado", "paid": "Pagado", "refunded": "Reembolsado", "partial": "Pagado en parte" } },
+        "it": { "label": "Pagamento", "values": { "unpaid": "Non pagato", "paid": "Pagato", "refunded": "Rimborsato", "partial": "Pagato in parte" } },
+        "hu": { "label": "Fizetés", "values": { "unpaid": "Kifizetetlen", "paid": "Kifizetve", "refunded": "Visszatérítve", "partial": "Részben kifizetve" } },
+        "nl": { "label": "Betaling", "values": { "unpaid": "Onbetaald", "paid": "Betaald", "refunded": "Terugbetaald", "partial": "Deels betaald" } },
+        "pl": { "label": "Płatność", "values": { "unpaid": "Nieopłacony", "paid": "Opłacony", "refunded": "Zwrócono środki", "partial": "Częściowo opłacony" } }
       }
     },
     {
       "name": "payment_method",
       "type": "text",
-      "writtenBy": "actions"
+      "label": "Payment method",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Metodă de plată" },
+        "de": { "label": "Zahlungsart" },
+        "fr": { "label": "Mode de paiement" },
+        "es": { "label": "Forma de pago" },
+        "it": { "label": "Metodo di pagamento" },
+        "hu": { "label": "Fizetési mód" },
+        "nl": { "label": "Betaalwijze" },
+        "pl": { "label": "Metoda płatności" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
       "defaultValue": "RON",
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "subtotal",
       "type": "decimal",
+      "label": "Subtotal",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Subtotal" },
+        "de": { "label": "Zwischensumme" },
+        "fr": { "label": "Sous-total" },
+        "es": { "label": "Subtotal" },
+        "it": { "label": "Subtotale" },
+        "hu": { "label": "Részösszeg" },
+        "nl": { "label": "Subtotaal" },
+        "pl": { "label": "Suma częściowa" }
+      }
     },
     {
       "name": "shipping_cost",
       "type": "decimal",
+      "label": "Delivery cost",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Cost de livrare" },
+        "de": { "label": "Versandkosten" },
+        "fr": { "label": "Frais de livraison" },
+        "es": { "label": "Gastos de envío" },
+        "it": { "label": "Costo di spedizione" },
+        "hu": { "label": "Szállítási költség" },
+        "nl": { "label": "Verzendkosten" },
+        "pl": { "label": "Koszt dostawy" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
+      "label": "VAT",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "Áfa" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
     },
     {
       "name": "discount",
       "type": "decimal",
+      "label": "Discount",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Reducere" },
+        "de": { "label": "Rabatt" },
+        "fr": { "label": "Remise" },
+        "es": { "label": "Descuento" },
+        "it": { "label": "Sconto" },
+        "hu": { "label": "Kedvezmény" },
+        "nl": { "label": "Korting" },
+        "pl": { "label": "Rabat" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
+      "label": "Total",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "billing_address",
       "type": "json",
-      "writtenBy": "actions"
+      "label": "Billing address",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Adresă de facturare" },
+        "de": { "label": "Rechnungsadresse" },
+        "fr": { "label": "Adresse de facturation" },
+        "es": { "label": "Dirección de facturación" },
+        "it": { "label": "Indirizzo di fatturazione" },
+        "hu": { "label": "Számlázási cím" },
+        "nl": { "label": "Factuuradres" },
+        "pl": { "label": "Adres rozliczeniowy" }
+      }
     },
     {
       "name": "shipping_address",
       "type": "json",
-      "writtenBy": "actions"
+      "label": "Delivery address",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Adresă de livrare" },
+        "de": { "label": "Lieferadresse" },
+        "fr": { "label": "Adresse de livraison" },
+        "es": { "label": "Dirección de entrega" },
+        "it": { "label": "Indirizzo di consegna" },
+        "hu": { "label": "Szállítási cím" },
+        "nl": { "label": "Afleveradres" },
+        "pl": { "label": "Adres dostawy" }
+      }
     },
     {
       "name": "coupon_code",
       "type": "text",
-      "writtenBy": "actions"
+      "label": "Coupon",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Cupon" },
+        "de": { "label": "Gutschein" },
+        "fr": { "label": "Coupon" },
+        "es": { "label": "Cupón" },
+        "it": { "label": "Coupon" },
+        "hu": { "label": "Kupon" },
+        "nl": { "label": "Couponcode" },
+        "pl": { "label": "Kupon" }
+      }
     },
     {
       "name": "shipping_zone_id",
       "type": "m2o",
+      "label": "Delivery zone",
       "indexed": true,
-      "options": {
-        "related_collection": "ec_shipping_zones"
-      },
-      "writtenBy": "actions"
+      "options": { "related_collection": "ec_shipping_zones" },
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Zonă de livrare" },
+        "de": { "label": "Lieferzone" },
+        "fr": { "label": "Zone de livraison" },
+        "es": { "label": "Zona de envío" },
+        "it": { "label": "Zona di spedizione" },
+        "hu": { "label": "Szállítási zóna" },
+        "nl": { "label": "Verzendzone" },
+        "pl": { "label": "Strefa dostawy" }
+      }
     },
     {
       "name": "tracking_number",
-      "type": "text"
+      "type": "text",
+      "label": "Tracking number",
+      "translations": {
+        "ro": { "label": "Număr AWB" },
+        "de": { "label": "Sendungsnummer" },
+        "fr": { "label": "N° de suivi" },
+        "es": { "label": "N.º de seguimiento" },
+        "it": { "label": "N. di tracciamento" },
+        "hu": { "label": "Csomagszám" },
+        "nl": { "label": "Trackingnummer" },
+        "pl": { "label": "Nr przesyłki" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

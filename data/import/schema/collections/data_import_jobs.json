@@ -1,40 +1,112 @@
 {
   "name": "data_import_jobs",
+  "displayName": "Data imports",
+  "translations": {
+    "ro": { "displayName": "Importuri de date" },
+    "de": { "displayName": "Datenimporte" },
+    "fr": { "displayName": "Imports de données" },
+    "es": { "displayName": "Importaciones de datos" },
+    "it": { "displayName": "Importazioni di dati" },
+    "hu": { "displayName": "Adatimportok" },
+    "nl": { "displayName": "Gegevensimporten" },
+    "pl": { "displayName": "Importy danych" }
+  },
   "fields": [
     {
       "name": "target_collection",
       "type": "text",
+      "label": "Collection",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "format",
       "type": "enum",
-      "options": {
-        "values": [
-          "csv",
-          "json",
-          "ndjson"
-        ]
-      },
-      "required": true
+      "label": "Format",
+      "options": { "values": ["csv", "json", "ndjson"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "ro": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "de": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "fr": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "es": { "label": "Formato", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "it": { "label": "Formato", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "hu": { "label": "Formátum", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "nl": { "label": "Formaat", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "pl": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } }
+      }
     },
     {
       "name": "filename",
-      "type": "text"
+      "type": "text",
+      "label": "File",
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     },
     {
       "name": "imported_rows",
       "type": "integer",
-      "required": true
+      "label": "Rows",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Rânduri" },
+        "de": { "label": "Zeilen" },
+        "fr": { "label": "Lignes" },
+        "es": { "label": "Filas" },
+        "it": { "label": "Righe" },
+        "hu": { "label": "Sorok" },
+        "nl": { "label": "Rijen" },
+        "pl": { "label": "Wiersze" }
+      }
     },
     {
       "name": "record_ids",
-      "type": "json"
+      "type": "json",
+      "label": "Records created",
+      "translations": {
+        "ro": { "label": "Înregistrări create" },
+        "de": { "label": "Erstellte Datensätze" },
+        "fr": { "label": "Enregistrements créés" },
+        "es": { "label": "Registros creados" },
+        "it": { "label": "Record creati" },
+        "hu": { "label": "Létrehozott rekordok" },
+        "nl": { "label": "Aangemaakte records" },
+        "pl": { "label": "Utworzone rekordy" }
+      }
     },
     {
       "name": "rolled_back_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Rolled back",
+      "translations": {
+        "ro": { "label": "Anulat" },
+        "de": { "label": "Zurückgesetzt" },
+        "fr": { "label": "Annulé" },
+        "es": { "label": "Revertido" },
+        "it": { "label": "Annullato" },
+        "hu": { "label": "Visszavonva" },
+        "nl": { "label": "Teruggedraaid" },
+        "pl": { "label": "Wycofano" }
+      }
     }
   ]
 }

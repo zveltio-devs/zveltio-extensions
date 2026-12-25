@@ -1,14 +1,122 @@
 {
   "name": "employee_benefits",
+  "displayName": "Benefits",
+  "translations": {
+    "ro": { "displayName": "Beneficii" },
+    "de": { "displayName": "Zusatzleistungen" },
+    "fr": { "displayName": "Avantages" },
+    "es": { "displayName": "Beneficios" },
+    "it": { "displayName": "Benefit" },
+    "hu": { "displayName": "Juttatások" },
+    "nl": { "displayName": "Voordelen" },
+    "pl": { "displayName": "Świadczenia" }
+  },
   "fields": [
-    {"name": "employee_id", "type": "m2o", "required": true, "options": {"related_collection": "employees"}},
-    {"name": "type", "type": "text", "required": true},
-    {"name": "description", "type": "textarea"},
-    {"name": "value", "type": "decimal"},
-    {"name": "start_date", "type": "date", "required": true},
-    {"name": "end_date", "type": "date"}
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "type",
+      "type": "text",
+      "label": "Type",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Tip" },
+        "de": { "label": "Typ" },
+        "fr": { "label": "Type" },
+        "es": { "label": "Tipo" },
+        "it": { "label": "Tipo" },
+        "hu": { "label": "Típus" },
+        "nl": { "label": "Type" },
+        "pl": { "label": "Typ" }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
+    },
+    {
+      "name": "value",
+      "type": "decimal",
+      "label": "Value",
+      "translations": {
+        "ro": { "label": "Valoare" },
+        "de": { "label": "Wert" },
+        "fr": { "label": "Valeur" },
+        "es": { "label": "Valor" },
+        "it": { "label": "Valore" },
+        "hu": { "label": "Érték" },
+        "nl": { "label": "Waarde" },
+        "pl": { "label": "Wartość" }
+      }
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "label": "Start date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "label": "End date",
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
+    }
   ],
   "relations": [
-    {"name": "employee_benefits_employee_id", "type": "m2o", "field": "employee_id", "target": "employees", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "employee_benefits_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

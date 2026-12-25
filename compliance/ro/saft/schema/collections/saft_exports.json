@@ -1,54 +1,149 @@
 {
   "name": "saft_exports",
+  "displayName": "SAF-T exports",
+  "translations": {
+    "ro": { "displayName": "Exporturi SAF-T" },
+    "de": { "displayName": "SAF-T-Exporte" },
+    "fr": { "displayName": "Exports SAF-T" },
+    "es": { "displayName": "Exportaciones SAF-T" },
+    "it": { "displayName": "Esportazioni SAF-T" },
+    "hu": { "displayName": "SAF-T exportok" },
+    "nl": { "displayName": "SAF-T-exports" },
+    "pl": { "displayName": "Eksporty SAF-T" }
+  },
   "fields": [
     {
       "name": "period_start",
       "type": "date",
+      "label": "Period start",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Început perioadă" },
+        "de": { "label": "Periodenbeginn" },
+        "fr": { "label": "Début de la période" },
+        "es": { "label": "Inicio del período" },
+        "it": { "label": "Inizio periodo" },
+        "hu": { "label": "Időszak kezdete" },
+        "nl": { "label": "Begin periode" },
+        "pl": { "label": "Początek okresu" }
+      }
     },
     {
       "name": "period_end",
       "type": "date",
-      "required": true
+      "label": "Period end",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sfârșit perioadă" },
+        "de": { "label": "Periodenende" },
+        "fr": { "label": "Fin de la période" },
+        "es": { "label": "Fin del período" },
+        "it": { "label": "Fine periodo" },
+        "hu": { "label": "Időszak vége" },
+        "nl": { "label": "Einde periode" },
+        "pl": { "label": "Koniec okresu" }
+      }
     },
     {
       "name": "company_name",
       "type": "text",
-      "required": true
+      "label": "Company",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Companie" },
+        "de": { "label": "Unternehmen" },
+        "fr": { "label": "Entreprise" },
+        "es": { "label": "Empresa" },
+        "it": { "label": "Azienda" },
+        "hu": { "label": "Cég" },
+        "nl": { "label": "Bedrijf" },
+        "pl": { "label": "Firma" }
+      }
     },
     {
       "name": "company_cui",
       "type": "text",
-      "required": true
+      "label": "CUI",
+      "required": true,
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "CUI" },
+        "fr": { "label": "CUI" },
+        "es": { "label": "CUI" },
+        "it": { "label": "CUI" },
+        "hu": { "label": "CUI" },
+        "nl": { "label": "CUI" },
+        "pl": { "label": "CUI" }
+      }
     },
     {
       "name": "company_address",
-      "type": "text"
+      "type": "text",
+      "label": "Company address",
+      "translations": {
+        "ro": { "label": "Adresa firmei" },
+        "de": { "label": "Firmenadresse" },
+        "fr": { "label": "Adresse de l'entreprise" },
+        "es": { "label": "Dirección de la empresa" },
+        "it": { "label": "Indirizzo dell'azienda" },
+        "hu": { "label": "Cég címe" },
+        "nl": { "label": "Bedrijfsadres" },
+        "pl": { "label": "Adres firmy" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
       "writtenBy": "actions",
-      "options": {
-        "values": [
-          "draft",
-          "generated"
-        ]
+      "options": { "values": ["draft", "generated"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "generated": "Generated" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "generated": "Generat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "generated": "Erstellt" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "generated": "Généré" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "generated": "Generado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "generated": "Generato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "generated": "Elkészült" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "generated": "Gemaakt" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "generated": "Wygenerowany" } }
       }
     },
     {
       "name": "entries_count",
       "type": "integer",
-      "writtenBy": "actions"
+      "label": "Lines",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Linii" },
+        "de": { "label": "Zeilen" },
+        "fr": { "label": "Lignes" },
+        "es": { "label": "Líneas" },
+        "it": { "label": "Righe" },
+        "hu": { "label": "Sorok" },
+        "nl": { "label": "Regels" },
+        "pl": { "label": "Wiersze" }
+      }
     },
     {
       "name": "file_name",
       "type": "text",
-      "writtenBy": "actions"
+      "label": "File",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     }
   ],
   "validation": [

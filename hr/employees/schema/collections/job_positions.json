@@ -1,19 +1,145 @@
 {
   "name": "job_positions",
+  "displayName": "Job positions",
+  "translations": {
+    "ro": { "displayName": "Posturi" },
+    "de": { "displayName": "Stellen" },
+    "fr": { "displayName": "Postes" },
+    "es": { "displayName": "Puestos" },
+    "it": { "displayName": "Posizioni lavorative" },
+    "hu": { "displayName": "Munkakörök" },
+    "nl": { "displayName": "Functies" },
+    "pl": { "displayName": "Stanowiska" }
+  },
   "fields": [
-    {"name": "title", "type": "text", "required": true},
-    {"name": "description", "type": "textarea"},
-    {"name": "department_id", "type": "m2o", "options": {"related_collection": "departments"}},
-    {"name": "level", "type": "enum", "required": true, "defaultValue": "mid", "options": {"values": ["junior", "mid", "senior", "lead", "manager", "director", "executive"]}},
-    {"name": "min_salary", "type": "decimal"},
-    {"name": "max_salary", "type": "decimal"},
-    {"name": "is_active", "type": "boolean", "required": true, "defaultValue": true}
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
+    },
+    {
+      "name": "department_id",
+      "type": "m2o",
+      "label": "Department",
+      "options": { "related_collection": "departments" },
+      "translations": {
+        "ro": { "label": "Departament" },
+        "de": { "label": "Abteilung" },
+        "fr": { "label": "Département" },
+        "es": { "label": "Departamento" },
+        "it": { "label": "Reparto" },
+        "hu": { "label": "Osztály" },
+        "nl": { "label": "Afdeling" },
+        "pl": { "label": "Dział" }
+      }
+    },
+    {
+      "name": "level",
+      "type": "enum",
+      "label": "Level",
+      "required": true,
+      "defaultValue": "mid",
+      "options": { "values": ["junior", "mid", "senior", "lead", "manager", "director", "executive"] },
+      "translations": {
+        "en": { "values": { "junior": "Junior", "mid": "Mid-level", "senior": "Senior", "lead": "Team lead", "manager": "Manager", "director": "Director", "executive": "Executive" } },
+        "ro": { "label": "Nivel", "values": { "junior": "Junior", "mid": "Mediu", "senior": "Senior", "lead": "Coordonator", "manager": "Manager", "director": "Director", "executive": "Conducere" } },
+        "de": { "label": "Stufe", "values": { "junior": "Junior", "mid": "Mittlere Ebene", "senior": "Senior", "lead": "Teamleitung", "manager": "Manager", "director": "Direktor", "executive": "Geschäftsleitung" } },
+        "fr": { "label": "Niveau", "values": { "junior": "Junior", "mid": "Confirmé", "senior": "Senior", "lead": "Chef d'équipe", "manager": "Responsable", "director": "Directeur", "executive": "Direction générale" } },
+        "es": { "label": "Nivel", "values": { "junior": "Júnior", "mid": "Intermedio", "senior": "Sénior", "lead": "Jefe de equipo", "manager": "Gestor", "director": "Director", "executive": "Alta dirección" } },
+        "it": { "label": "Livello", "values": { "junior": "Junior", "mid": "Intermedio", "senior": "Senior", "lead": "Capogruppo", "manager": "Responsabile", "director": "Direttore", "executive": "Dirigente" } },
+        "hu": { "label": "Szint", "values": { "junior": "Junior", "mid": "Középszintű", "senior": "Senior", "lead": "Csoportvezető", "manager": "Vezető", "director": "Igazgató", "executive": "Felsővezető" } },
+        "nl": { "label": "Niveau", "values": { "junior": "Junior", "mid": "Medior", "senior": "Senior", "lead": "Teamleider", "manager": "Manager", "director": "Directeur", "executive": "Directie" } },
+        "pl": { "label": "Poziom", "values": { "junior": "Junior", "mid": "Średni szczebel", "senior": "Senior", "lead": "Lider zespołu", "manager": "Kierownik", "director": "Dyrektor", "executive": "Zarząd" } }
+      }
+    },
+    {
+      "name": "min_salary",
+      "type": "decimal",
+      "label": "Lowest salary",
+      "translations": {
+        "ro": { "label": "Salariu minim" },
+        "de": { "label": "Mindestgehalt" },
+        "fr": { "label": "Salaire minimal" },
+        "es": { "label": "Salario mínimo" },
+        "it": { "label": "Stipendio minimo" },
+        "hu": { "label": "Legalacsonyabb fizetés" },
+        "nl": { "label": "Laagste salaris" },
+        "pl": { "label": "Najniższe wynagrodzenie" }
+      }
+    },
+    {
+      "name": "max_salary",
+      "type": "decimal",
+      "label": "Highest salary",
+      "translations": {
+        "ro": { "label": "Salariu maxim" },
+        "de": { "label": "Höchstgehalt" },
+        "fr": { "label": "Salaire maximal" },
+        "es": { "label": "Salario máximo" },
+        "it": { "label": "Stipendio massimo" },
+        "hu": { "label": "Legmagasabb fizetés" },
+        "nl": { "label": "Hoogste salaris" },
+        "pl": { "label": "Najwyższe wynagrodzenie" }
+      }
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "label": "Active",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
+    }
   ],
   "relations": [
-    {"name": "job_positions_department_id", "type": "m2o", "field": "department_id", "target": "departments", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "job_positions_department_id",
+      "type": "m2o",
+      "field": "department_id",
+      "target": "departments",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
-    {"field": "min_salary", "rule": "min", "config": {"value": 0}, "message": "A salary is not negative."},
-    {"field": "max_salary", "rule": "min", "config": {"value": 0}, "message": "A salary is not negative."}
+    { "field": "min_salary", "rule": "min", "config": { "value": 0 }, "message": "A salary is not negative." },
+    { "field": "max_salary", "rule": "min", "config": { "value": 0 }, "message": "A salary is not negative." }
   ]
 }

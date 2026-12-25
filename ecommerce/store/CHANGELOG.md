@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.4 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.1.3 (2026-12-24)
 
 - fix: a coupon lowers the VAT of the order. VAT was computed on the full price, before the discount, so the customer paid VAT on money they did not spend

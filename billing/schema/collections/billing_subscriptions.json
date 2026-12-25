@@ -1,51 +1,118 @@
 {
   "name": "billing_subscriptions",
+  "displayName": "Company subscriptions",
+  "translations": {
+    "ro": { "displayName": "Abonamentele firmelor" },
+    "de": { "displayName": "Firmenabos" },
+    "fr": { "displayName": "Abonnements des entreprises" },
+    "es": { "displayName": "Suscripciones de empresas" },
+    "it": { "displayName": "Abbonamenti delle aziende" },
+    "hu": { "displayName": "Céges előfizetések" },
+    "nl": { "displayName": "Bedrijfsabonnementen" },
+    "pl": { "displayName": "Abonamenty firm" }
+  },
   "writtenBy": "actions",
   "defaultGrants": false,
   "fields": [
     {
       "name": "stripe_subscription_id",
       "type": "text",
+      "label": "Stripe subscription ID",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "ID abonament Stripe" },
+        "de": { "label": "Stripe-Abonnement-ID" },
+        "fr": { "label": "ID d'abonnement Stripe" },
+        "es": { "label": "ID de suscripción de Stripe" },
+        "it": { "label": "ID abbonamento Stripe" },
+        "hu": { "label": "Stripe előfizetés-azonosító" },
+        "nl": { "label": "Stripe-abonnement-ID" },
+        "pl": { "label": "ID subskrypcji Stripe" }
+      }
     },
     {
       "name": "plan_id",
       "type": "m2o",
+      "label": "Plan",
       "indexed": true,
-      "options": {
-        "related_collection": "billing_plans"
+      "options": { "related_collection": "billing_plans" },
+      "translations": {
+        "ro": { "label": "Plan" },
+        "de": { "label": "Tarif" },
+        "fr": { "label": "Offre" },
+        "es": { "label": "Plan" },
+        "it": { "label": "Piano" },
+        "hu": { "label": "Csomag" },
+        "nl": { "label": "Abonnement" },
+        "pl": { "label": "Plan" }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "options": {
-        "values": [
-          "incomplete",
-          "incomplete_expired",
-          "trialing",
-          "active",
-          "past_due",
-          "canceled",
-          "unpaid",
-          "paused"
-        ]
+        "values": ["incomplete", "incomplete_expired", "trialing", "active", "past_due", "canceled", "unpaid", "paused"]
       },
       "required": true,
-      "defaultValue": "active"
+      "defaultValue": "active",
+      "translations": {
+        "en": { "values": { "incomplete": "Incomplete", "incomplete_expired": "Never completed", "trialing": "On trial", "active": "Active", "past_due": "Past due", "canceled": "Cancelled", "unpaid": "Unpaid", "paused": "Paused" } },
+        "ro": { "label": "Status", "values": { "incomplete": "Incomplet", "incomplete_expired": "Nefinalizat", "trialing": "În perioada de probă", "active": "Activ", "past_due": "Restant", "canceled": "Anulat", "unpaid": "Neplătit", "paused": "În pauză" } },
+        "de": { "label": "Status", "values": { "incomplete": "Unvollständig", "incomplete_expired": "Nie abgeschlossen", "trialing": "Im Testzeitraum", "active": "Aktiv", "past_due": "Überfällig", "canceled": "Storniert", "unpaid": "Unbezahlt", "paused": "Pausiert" } },
+        "fr": { "label": "Statut", "values": { "incomplete": "Incomplet", "incomplete_expired": "Jamais finalisé", "trialing": "En période d'essai", "active": "Actif", "past_due": "En retard", "canceled": "Annulé", "unpaid": "Impayé", "paused": "En pause" } },
+        "es": { "label": "Estado", "values": { "incomplete": "Incompleta", "incomplete_expired": "Nunca completada", "trialing": "En prueba", "active": "Activo", "past_due": "Vencida", "canceled": "Cancelado", "unpaid": "Impagado", "paused": "En pausa" } },
+        "it": { "label": "Stato", "values": { "incomplete": "Incompleto", "incomplete_expired": "Mai completato", "trialing": "In prova", "active": "Attivo", "past_due": "Scaduto", "canceled": "Annullato", "unpaid": "Non pagato", "paused": "In pausa" } },
+        "hu": { "label": "Állapot", "values": { "incomplete": "Hiányos", "incomplete_expired": "Nem fejeződött be", "trialing": "Próbaidőszakban", "active": "Aktív", "past_due": "Lejárt tartozás", "canceled": "Törölve", "unpaid": "Kifizetetlen", "paused": "Szünetel" } },
+        "nl": { "label": "Status", "values": { "incomplete": "Onvolledig", "incomplete_expired": "Nooit voltooid", "trialing": "Proefperiode", "active": "Actief", "past_due": "Achterstallig", "canceled": "Geannuleerd", "unpaid": "Onbetaald", "paused": "Gepauzeerd" } },
+        "pl": { "label": "Status", "values": { "incomplete": "Niepełna", "incomplete_expired": "Nigdy nieukończona", "trialing": "Okres próbny", "active": "Aktywny", "past_due": "Zaległa", "canceled": "Anulowany", "unpaid": "Nieopłacony", "paused": "Wstrzymana" } }
+      }
     },
     {
       "name": "current_period_start",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Period start",
+      "translations": {
+        "ro": { "label": "Începutul perioadei" },
+        "de": { "label": "Periodenbeginn" },
+        "fr": { "label": "Début de période" },
+        "es": { "label": "Inicio del periodo" },
+        "it": { "label": "Inizio periodo" },
+        "hu": { "label": "Időszak kezdete" },
+        "nl": { "label": "Begin periode" },
+        "pl": { "label": "Początek okresu" }
+      }
     },
     {
       "name": "current_period_end",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Period end",
+      "translations": {
+        "ro": { "label": "Sfârșitul perioadei" },
+        "de": { "label": "Periodenende" },
+        "fr": { "label": "Fin de période" },
+        "es": { "label": "Fin del periodo" },
+        "it": { "label": "Fine periodo" },
+        "hu": { "label": "Időszak vége" },
+        "nl": { "label": "Einde periode" },
+        "pl": { "label": "Koniec okresu" }
+      }
     },
     {
       "name": "last_event_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Last event",
+      "translations": {
+        "ro": { "label": "Ultimul eveniment" },
+        "de": { "label": "Letztes Ereignis" },
+        "fr": { "label": "Dernier événement" },
+        "es": { "label": "Último evento" },
+        "it": { "label": "Ultimo evento" },
+        "hu": { "label": "Utolsó esemény" },
+        "nl": { "label": "Laatste gebeurtenis" },
+        "pl": { "label": "Ostatnie zdarzenie" }
+      }
     }
   ],
   "relations": [

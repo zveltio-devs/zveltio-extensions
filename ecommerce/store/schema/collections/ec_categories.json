@@ -1,44 +1,130 @@
 {
   "name": "ec_categories",
+  "displayName": "Store categories",
+  "translations": {
+    "ro": { "displayName": "Categorii magazin" },
+    "de": { "displayName": "Shop-Kategorien" },
+    "fr": { "displayName": "Catégories de la boutique" },
+    "es": { "displayName": "Categorías de la tienda" },
+    "it": { "displayName": "Categorie del negozio" },
+    "hu": { "displayName": "Bolti kategóriák" },
+    "nl": { "displayName": "Winkelcategorieën" },
+    "pl": { "displayName": "Kategorie sklepu" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "slug",
       "type": "text",
+      "label": "Slug",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Slug" },
+        "de": { "label": "Slug" },
+        "fr": { "label": "Slug" },
+        "es": { "label": "Slug" },
+        "it": { "label": "Slug" },
+        "hu": { "label": "Slug" },
+        "nl": { "label": "Slug" },
+        "pl": { "label": "Slug" }
+      }
     },
     {
       "name": "parent_id",
       "type": "m2o",
+      "label": "Parent",
       "indexed": true,
-      "options": {
-        "related_collection": "ec_categories"
+      "options": { "related_collection": "ec_categories" },
+      "translations": {
+        "ro": { "label": "Părinte" },
+        "de": { "label": "Übergeordnet" },
+        "fr": { "label": "Parent" },
+        "es": { "label": "Padre" },
+        "it": { "label": "Genitore" },
+        "hu": { "label": "Szülő" },
+        "nl": { "label": "Bovenliggend" },
+        "pl": { "label": "Nadrzędny" }
       }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "image_url",
-      "type": "url"
+      "type": "url",
+      "label": "Picture",
+      "translations": {
+        "ro": { "label": "Imagine" },
+        "de": { "label": "Bild" },
+        "fr": { "label": "Image" },
+        "es": { "label": "Imagen" },
+        "it": { "label": "Immagine" },
+        "hu": { "label": "Kép" },
+        "nl": { "label": "Afbeelding" },
+        "pl": { "label": "Obraz" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
+      "label": "Order",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "relations": [

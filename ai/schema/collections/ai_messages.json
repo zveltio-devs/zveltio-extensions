@@ -1,62 +1,149 @@
 {
   "name": "ai_messages",
+  "displayName": "AI messages",
+  "translations": {
+    "ro": { "displayName": "Mesaje AI" },
+    "de": { "displayName": "KI-Nachrichten" },
+    "fr": { "displayName": "Messages IA" },
+    "es": { "displayName": "Mensajes de IA" },
+    "it": { "displayName": "Messaggi IA" },
+    "hu": { "displayName": "AI-üzenetek" },
+    "nl": { "displayName": "AI-berichten" },
+    "pl": { "displayName": "Wiadomości AI" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "conversation_id",
       "type": "m2o",
+      "label": "Conversation",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "ai_conversations"
+      "options": { "related_collection": "ai_conversations" },
+      "translations": {
+        "ro": { "label": "Conversație" },
+        "de": { "label": "Unterhaltung" },
+        "fr": { "label": "Conversation" },
+        "es": { "label": "Conversación" },
+        "it": { "label": "Conversazione" },
+        "hu": { "label": "Beszélgetés" },
+        "nl": { "label": "Gesprek" },
+        "pl": { "label": "Rozmowa" }
       }
     },
     {
       "name": "role",
       "type": "enum",
+      "label": "Role",
       "required": true,
-      "options": {
-        "values": [
-          "user",
-          "assistant"
-        ]
+      "options": { "values": ["user", "assistant"] },
+      "translations": {
+        "en": { "values": { "user": "User", "assistant": "Assistant" } },
+        "ro": { "label": "Rol", "values": { "user": "Utilizator", "assistant": "Asistent" } },
+        "de": { "label": "Rolle", "values": { "user": "Benutzer", "assistant": "Assistent" } },
+        "fr": { "label": "Rôle", "values": { "user": "Utilisateur", "assistant": "Assistant" } },
+        "es": { "label": "Rol", "values": { "user": "Usuario", "assistant": "Asistente" } },
+        "it": { "label": "Ruolo", "values": { "user": "Utente", "assistant": "Assistente" } },
+        "hu": { "label": "Szerep", "values": { "user": "Felhasználó", "assistant": "Asszisztens" } },
+        "nl": { "label": "Rol", "values": { "user": "Gebruiker", "assistant": "Assistent" } },
+        "pl": { "label": "Rola", "values": { "user": "Użytkownik", "assistant": "Asystent" } }
       }
     },
     {
       "name": "content",
       "type": "textarea",
+      "label": "Text",
       "required": true,
-      "defaultValue": ""
+      "defaultValue": "",
+      "translations": {
+        "ro": { "label": "Text" },
+        "de": { "label": "Text" },
+        "fr": { "label": "Texte" },
+        "es": { "label": "Texto" },
+        "it": { "label": "Testo" },
+        "hu": { "label": "Szöveg" },
+        "nl": { "label": "Tekst" },
+        "pl": { "label": "Treść" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "done",
-      "options": {
-        "values": [
-          "pending",
-          "running",
-          "done",
-          "failed"
-        ]
+      "options": { "values": ["pending", "running", "done", "failed"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "running": "Running", "done": "Done", "failed": "Failed" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "running": "Rulează", "done": "Gata", "failed": "Eșuat" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "running": "Läuft", "done": "Erledigt", "failed": "Fehlgeschlagen" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "running": "En cours", "done": "Terminé", "failed": "Échoué" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "running": "En ejecución", "done": "Hecho", "failed": "Fallido" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "running": "In esecuzione", "done": "Completato", "failed": "Non riuscito" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "running": "Fut", "done": "Kész", "failed": "Sikertelen" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "running": "Bezig", "done": "Klaar", "failed": "Mislukt" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "running": "W trakcie", "done": "Gotowe", "failed": "Nieudany" } }
       }
     },
     {
       "name": "error",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Error",
+      "translations": {
+        "ro": { "label": "Eroare" },
+        "de": { "label": "Fehler" },
+        "fr": { "label": "Erreur" },
+        "es": { "label": "Error" },
+        "it": { "label": "Errore" },
+        "hu": { "label": "Hiba" },
+        "nl": { "label": "Fout" },
+        "pl": { "label": "Błąd" }
+      }
     },
     {
       "name": "model",
-      "type": "text"
+      "type": "text",
+      "label": "Model",
+      "translations": {
+        "ro": { "label": "Model" },
+        "de": { "label": "Modell" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Modelo" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Modell" },
+        "nl": { "label": "Model" },
+        "pl": { "label": "Model" }
+      }
     },
     {
       "name": "prompt_tokens",
-      "type": "integer"
+      "type": "integer",
+      "label": "Prompt tokens",
+      "translations": {
+        "ro": { "label": "Tokeni prompt" },
+        "de": { "label": "Prompt-Tokens" },
+        "fr": { "label": "Jetons du prompt" },
+        "es": { "label": "Tokens del prompt" },
+        "it": { "label": "Token del prompt" },
+        "hu": { "label": "Prompt tokenek" },
+        "nl": { "label": "Prompttokens" },
+        "pl": { "label": "Tokeny promptu" }
+      }
     },
     {
       "name": "response_tokens",
-      "type": "integer"
+      "type": "integer",
+      "label": "Response tokens",
+      "translations": {
+        "ro": { "label": "Tokeni răspuns" },
+        "de": { "label": "Antwort-Tokens" },
+        "fr": { "label": "Jetons de la réponse" },
+        "es": { "label": "Tokens de la respuesta" },
+        "it": { "label": "Token della risposta" },
+        "hu": { "label": "Válasz tokenek" },
+        "nl": { "label": "Antwoordtokens" },
+        "pl": { "label": "Tokeny odpowiedzi" }
+      }
     }
   ],
   "relations": [

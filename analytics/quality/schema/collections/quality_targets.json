@@ -1,27 +1,82 @@
 {
   "name": "quality_targets",
+  "displayName": "Quality targets",
+  "translations": {
+    "ro": { "displayName": "Ținte de calitate" },
+    "de": { "displayName": "Qualitätsziele" },
+    "fr": { "displayName": "Objectifs de qualité" },
+    "es": { "displayName": "Objetivos de calidad" },
+    "it": { "displayName": "Obiettivi di qualità" },
+    "hu": { "displayName": "Minőségi célok" },
+    "nl": { "displayName": "Kwaliteitsdoelen" },
+    "pl": { "displayName": "Cele jakości" }
+  },
   "fields": [
     {
       "name": "target_collection",
       "type": "text",
+      "label": "Collection",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "max_error_issues",
       "type": "integer",
+      "label": "Errors allowed",
       "required": true,
-      "defaultValue": 5
+      "defaultValue": 5,
+      "translations": {
+        "ro": { "label": "Erori admise" },
+        "de": { "label": "Erlaubte Fehler" },
+        "fr": { "label": "Erreurs admises" },
+        "es": { "label": "Errores admitidos" },
+        "it": { "label": "Errori ammessi" },
+        "hu": { "label": "Megengedett hibák" },
+        "nl": { "label": "Toegestane fouten" },
+        "pl": { "label": "Dopuszczalne błędy" }
+      }
     },
     {
       "name": "max_warning_issues",
-      "type": "integer"
+      "type": "integer",
+      "label": "Warnings allowed",
+      "translations": {
+        "ro": { "label": "Avertismente admise" },
+        "de": { "label": "Erlaubte Warnungen" },
+        "fr": { "label": "Avertissements admis" },
+        "es": { "label": "Avisos admitidos" },
+        "it": { "label": "Avvisi ammessi" },
+        "hu": { "label": "Megengedett figyelmeztetések" },
+        "nl": { "label": "Toegestane waarschuwingen" },
+        "pl": { "label": "Dopuszczalne ostrzeżenia" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ]
 }

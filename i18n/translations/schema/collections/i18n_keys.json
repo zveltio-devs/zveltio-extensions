@@ -1,41 +1,140 @@
 {
   "name": "i18n_keys",
+  "displayName": "Translation keys",
+  "translations": {
+    "ro": { "displayName": "Chei de traducere" },
+    "de": { "displayName": "Übersetzungsschlüssel" },
+    "fr": { "displayName": "Clés de traduction" },
+    "es": { "displayName": "Claves de traducción" },
+    "it": { "displayName": "Chiavi di traduzione" },
+    "hu": { "displayName": "Fordítási kulcsok" },
+    "nl": { "displayName": "Vertaalsleutels" },
+    "pl": { "displayName": "Klucze tłumaczeń" }
+  },
   "fields": [
     {
       "name": "key",
       "type": "text",
+      "label": "Key",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cheie" },
+        "de": { "label": "Schlüssel" },
+        "fr": { "label": "Clé" },
+        "es": { "label": "Clave" },
+        "it": { "label": "Chiave" },
+        "hu": { "label": "Kulcs" },
+        "nl": { "label": "Sleutel" },
+        "pl": { "label": "Klucz" }
+      }
     },
     {
       "name": "context",
       "type": "text",
-      "indexed": true
+      "label": "Context",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Context" },
+        "de": { "label": "Kontext" },
+        "fr": { "label": "Contexte" },
+        "es": { "label": "Contexto" },
+        "it": { "label": "Contesto" },
+        "hu": { "label": "Kontextus" },
+        "nl": { "label": "Context" },
+        "pl": { "label": "Kontekst" }
+      }
     },
     {
       "name": "default_value",
-      "type": "text"
+      "type": "text",
+      "label": "Default",
+      "translations": {
+        "ro": { "label": "Implicit" },
+        "de": { "label": "Standard" },
+        "fr": { "label": "Par défaut" },
+        "es": { "label": "Predeterminado" },
+        "it": { "label": "Predefinito" },
+        "hu": { "label": "Alapértelmezett" },
+        "nl": { "label": "Standaard" },
+        "pl": { "label": "Domyślny" }
+      }
     },
     {
       "name": "description",
-      "type": "text"
+      "type": "text",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "tags",
-      "type": "json"
+      "type": "json",
+      "label": "Tags",
+      "translations": {
+        "ro": { "label": "Etichete" },
+        "de": { "label": "Schlagwörter" },
+        "fr": { "label": "Étiquettes" },
+        "es": { "label": "Etiquetas" },
+        "it": { "label": "Etichette" },
+        "hu": { "label": "Címkék" },
+        "nl": { "label": "Labels" },
+        "pl": { "label": "Tagi" }
+      }
     },
     {
       "name": "max_length",
-      "type": "integer"
+      "type": "integer",
+      "label": "Longest text",
+      "translations": {
+        "ro": { "label": "Lungime maximă" },
+        "de": { "label": "Höchstlänge" },
+        "fr": { "label": "Longueur maximale" },
+        "es": { "label": "Longitud máxima" },
+        "it": { "label": "Lunghezza massima" },
+        "hu": { "label": "Legnagyobb hossz" },
+        "nl": { "label": "Maximale lengte" },
+        "pl": { "label": "Maksymalna długość" }
+      }
     },
     {
       "name": "is_pluralized",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Has plural forms",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Are forme de plural" },
+        "de": { "label": "Hat Pluralformen" },
+        "fr": { "label": "A des formes plurielles" },
+        "es": { "label": "Tiene plural" },
+        "it": { "label": "Ha forme plurali" },
+        "hu": { "label": "Van többes száma" },
+        "nl": { "label": "Heeft meervoud" },
+        "pl": { "label": "Ma liczbę mnogą" }
+      }
     },
     {
       "name": "screenshot_url",
-      "type": "text"
+      "type": "text",
+      "label": "Screenshot",
+      "translations": {
+        "ro": { "label": "Captură de ecran" },
+        "de": { "label": "Bildschirmfoto" },
+        "fr": { "label": "Capture d'écran" },
+        "es": { "label": "Captura de pantalla" },
+        "it": { "label": "Schermata" },
+        "hu": { "label": "Képernyőkép" },
+        "nl": { "label": "Schermafbeelding" },
+        "pl": { "label": "Zrzut ekranu" }
+      }
     }
   ]
 }

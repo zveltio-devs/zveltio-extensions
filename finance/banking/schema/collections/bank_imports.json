@@ -1,34 +1,98 @@
 {
   "name": "bank_imports",
+  "displayName": "Statement imports",
+  "translations": {
+    "ro": { "displayName": "Importuri de extrase" },
+    "de": { "displayName": "Kontoauszugsimporte" },
+    "fr": { "displayName": "Imports de relevés" },
+    "es": { "displayName": "Importaciones de extractos" },
+    "it": { "displayName": "Importazioni di estratti" },
+    "hu": { "displayName": "Kivonatimportok" },
+    "nl": { "displayName": "Afschriftimporten" },
+    "pl": { "displayName": "Importy wyciągów" }
+  },
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "indexed": true,
-      "options": {
-        "related_collection": "bank_accounts"
-      },
-      "required": true
+      "options": { "related_collection": "bank_accounts" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
+      }
     },
     {
       "name": "source",
-      "type": "text"
+      "type": "text",
+      "label": "Source",
+      "translations": {
+        "ro": { "label": "Sursă" },
+        "de": { "label": "Quelle" },
+        "fr": { "label": "Source" },
+        "es": { "label": "Origen" },
+        "it": { "label": "Origine" },
+        "hu": { "label": "Forrás" },
+        "nl": { "label": "Bron" },
+        "pl": { "label": "Źródło" }
+      }
     },
     {
       "name": "filename",
-      "type": "text"
+      "type": "text",
+      "label": "File",
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     },
     {
       "name": "rows_imported",
       "type": "integer",
+      "label": "Imported",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Importate" },
+        "de": { "label": "Importiert" },
+        "fr": { "label": "Importées" },
+        "es": { "label": "Importadas" },
+        "it": { "label": "Importate" },
+        "hu": { "label": "Importálva" },
+        "nl": { "label": "Geïmporteerd" },
+        "pl": { "label": "Zaimportowano" }
+      }
     },
     {
       "name": "rows_skipped",
       "type": "integer",
+      "label": "Skipped",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sărite" },
+        "de": { "label": "Übersprungen" },
+        "fr": { "label": "Ignorées" },
+        "es": { "label": "Omitidas" },
+        "it": { "label": "Saltate" },
+        "hu": { "label": "Kihagyva" },
+        "nl": { "label": "Overgeslagen" },
+        "pl": { "label": "Pominięto" }
+      }
     }
   ],
   "relations": [

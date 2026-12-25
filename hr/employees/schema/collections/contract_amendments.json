@@ -1,17 +1,124 @@
 {
   "name": "contract_amendments",
+  "displayName": "Contract amendments",
+  "translations": {
+    "ro": { "displayName": "Acte adiționale" },
+    "de": { "displayName": "Vertragsänderungen" },
+    "fr": { "displayName": "Avenants" },
+    "es": { "displayName": "Modificaciones de contrato" },
+    "it": { "displayName": "Modifiche contrattuali" },
+    "hu": { "displayName": "Szerződésmódosítások" },
+    "nl": { "displayName": "Contractwijzigingen" },
+    "pl": { "displayName": "Aneksy do umów" }
+  },
   "fields": [
-    {"name": "contract_id", "type": "m2o", "required": true, "options": {"related_collection": "employment_contracts"}},
-    {"name": "amendment_number", "type": "text", "required": true},
-    {"name": "effective_date", "type": "date", "required": true},
-    {"name": "changes", "type": "json", "required": true},
-    {"name": "reason", "type": "text"},
-    {"name": "signed_at", "type": "datetime"}
+    {
+      "name": "contract_id",
+      "type": "m2o",
+      "label": "Contract",
+      "required": true,
+      "options": { "related_collection": "employment_contracts" },
+      "translations": {
+        "ro": { "label": "Contract" },
+        "de": { "label": "Vertrag" },
+        "fr": { "label": "Contrat" },
+        "es": { "label": "Contrato" },
+        "it": { "label": "Contratto" },
+        "hu": { "label": "Szerződés" },
+        "nl": { "label": "Contract" },
+        "pl": { "label": "Umowa" }
+      }
+    },
+    {
+      "name": "amendment_number",
+      "type": "text",
+      "label": "Amendment number",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Numărul actului adițional" },
+        "de": { "label": "Nummer des Nachtrags" },
+        "fr": { "label": "Numéro de l'avenant" },
+        "es": { "label": "Número de la adenda" },
+        "it": { "label": "Numero dell'addendum" },
+        "hu": { "label": "Módosítás száma" },
+        "nl": { "label": "Nummer van het addendum" },
+        "pl": { "label": "Numer aneksu" }
+      }
+    },
+    {
+      "name": "effective_date",
+      "type": "date",
+      "label": "Effective from",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valabil de la" },
+        "de": { "label": "Gültig ab" },
+        "fr": { "label": "En vigueur à partir du" },
+        "es": { "label": "Vigente desde" },
+        "it": { "label": "In vigore dal" },
+        "hu": { "label": "Hatályos ettől" },
+        "nl": { "label": "Geldig vanaf" },
+        "pl": { "label": "Obowiązuje od" }
+      }
+    },
+    {
+      "name": "changes",
+      "type": "json",
+      "label": "Changes",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Modificări" },
+        "de": { "label": "Änderungen" },
+        "fr": { "label": "Changements" },
+        "es": { "label": "Cambios" },
+        "it": { "label": "Modifiche" },
+        "hu": { "label": "Változások" },
+        "nl": { "label": "Wijzigingen" },
+        "pl": { "label": "Zmiany" }
+      }
+    },
+    {
+      "name": "reason",
+      "type": "text",
+      "label": "Reason",
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
+    },
+    {
+      "name": "signed_at",
+      "type": "datetime",
+      "label": "Signed on",
+      "translations": {
+        "ro": { "label": "Semnat la" },
+        "de": { "label": "Unterschrieben am" },
+        "fr": { "label": "Signé le" },
+        "es": { "label": "Firmado el" },
+        "it": { "label": "Firmato il" },
+        "hu": { "label": "Aláírva" },
+        "nl": { "label": "Ondertekend op" },
+        "pl": { "label": "Podpisano" }
+      }
+    }
   ],
-  "indexes": [
-    {"fields": ["contract_id", "amendment_number"], "unique": true}
-  ],
+  "indexes": [{ "fields": ["contract_id", "amendment_number"], "unique": true }],
   "relations": [
-    {"name": "contract_amendments_contract_id", "type": "m2o", "field": "contract_id", "target": "employment_contracts", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "contract_amendments_contract_id",
+      "type": "m2o",
+      "field": "contract_id",
+      "target": "employment_contracts",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

@@ -1,63 +1,118 @@
 {
   "name": "gdpr_subject_requests",
+  "displayName": "Data subject requests",
+  "translations": {
+    "ro": { "displayName": "Cereri ale persoanelor vizate" },
+    "de": { "displayName": "Betroffenenanfragen" },
+    "fr": { "displayName": "Demandes des personnes concernées" },
+    "es": { "displayName": "Solicitudes de interesados" },
+    "it": { "displayName": "Richieste degli interessati" },
+    "hu": { "displayName": "Érintetti kérelmek" },
+    "nl": { "displayName": "Verzoeken van betrokkenen" },
+    "pl": { "displayName": "Wnioski osób" }
+  },
   "writtenBy": "actions",
-  "rowRules": [
-    {
-      "role": "tenant_member",
-      "field": "created_by",
-      "op": "eq",
-      "value": "user_id"
-    }
-  ],
+  "rowRules": [{ "role": "tenant_member", "field": "created_by", "op": "eq", "value": "user_id" }],
   "fields": [
     {
       "name": "request_type",
       "type": "enum",
-      "options": {
-        "values": [
-          "access",
-          "erasure",
-          "portability",
-          "rectification",
-          "restriction",
-          "objection"
-        ]
-      },
-      "required": true
+      "label": "Type",
+      "options": { "values": ["access", "erasure", "portability", "rectification", "restriction", "objection"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "access": "Access", "erasure": "Erasure", "portability": "Portability", "rectification": "Rectification", "restriction": "Restriction", "objection": "Objection" } },
+        "ro": { "label": "Tip", "values": { "access": "Acces la date", "erasure": "Ștergere", "portability": "Portabilitate", "rectification": "Rectificare", "restriction": "Restricționare", "objection": "Opoziție" } },
+        "de": { "label": "Typ", "values": { "access": "Auskunft", "erasure": "Löschung", "portability": "Übertragbarkeit", "rectification": "Berichtigung", "restriction": "Einschränkung", "objection": "Widerspruch" } },
+        "fr": { "label": "Type", "values": { "access": "Accès", "erasure": "Effacement", "portability": "Portabilité", "rectification": "Rectification", "restriction": "Limitation", "objection": "Opposition" } },
+        "es": { "label": "Tipo", "values": { "access": "Acceso", "erasure": "Supresión", "portability": "Portabilidad", "rectification": "Rectificación", "restriction": "Limitación", "objection": "Oposición" } },
+        "it": { "label": "Tipo", "values": { "access": "Accesso", "erasure": "Cancellazione", "portability": "Portabilità", "rectification": "Rettifica", "restriction": "Limitazione", "objection": "Opposizione" } },
+        "hu": { "label": "Típus", "values": { "access": "Hozzáférés", "erasure": "Törlés", "portability": "Hordozhatóság", "rectification": "Helyesbítés", "restriction": "Korlátozás", "objection": "Tiltakozás" } },
+        "nl": { "label": "Type", "values": { "access": "Inzage", "erasure": "Wissing", "portability": "Overdraagbaarheid", "rectification": "Rectificatie", "restriction": "Beperking", "objection": "Bezwaar" } },
+        "pl": { "label": "Typ", "values": { "access": "Dostęp", "erasure": "Usunięcie", "portability": "Przenoszenie danych", "rectification": "Sprostowanie", "restriction": "Ograniczenie", "objection": "Sprzeciw" } }
+      }
     },
     {
       "name": "subject",
       "type": "text",
-      "description": "The person it is about, when it was recorded for them; empty when they did it themselves (created_by)."
+      "label": "Person concerned",
+      "description": "The person it is about, when it was recorded for them; empty when they did it themselves (created_by).",
+      "translations": {
+        "ro": { "label": "Persoana vizată" },
+        "de": { "label": "Betroffene Person" },
+        "fr": { "label": "Personne concernée" },
+        "es": { "label": "Persona interesada" },
+        "it": { "label": "Persona interessata" },
+        "hu": { "label": "Érintett" },
+        "nl": { "label": "Betrokkene" },
+        "pl": { "label": "Osoba, której dane dotyczą" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
-      "options": {
-        "values": [
-          "pending",
-          "in_progress",
-          "completed",
-          "rejected",
-          "withdrawn"
-        ]
-      },
+      "label": "Status",
+      "options": { "values": ["pending", "in_progress", "completed", "rejected", "withdrawn"] },
       "required": true,
       "defaultValue": "pending",
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "en": { "values": { "pending": "Pending", "in_progress": "In progress", "completed": "Completed", "rejected": "Rejected", "withdrawn": "Withdrawn" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "in_progress": "În lucru", "completed": "Finalizat", "rejected": "Respins", "withdrawn": "Retrasă" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "in_progress": "In Arbeit", "completed": "Abgeschlossen", "rejected": "Abgelehnt", "withdrawn": "Zurückgezogen" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "in_progress": "En cours", "completed": "Terminé", "rejected": "Refusé", "withdrawn": "Retiré" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "in_progress": "En curso", "completed": "Completado", "rejected": "Rechazado", "withdrawn": "Retirada" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "in_progress": "In corso", "completed": "Completato", "rejected": "Respinto", "withdrawn": "Ritirata" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "in_progress": "Folyamatban", "completed": "Befejezett", "rejected": "Elutasítva", "withdrawn": "Visszavonva" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "in_progress": "Bezig", "completed": "Voltooid", "rejected": "Afgewezen", "withdrawn": "Ingetrokken" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "in_progress": "W toku", "completed": "Zakończony", "rejected": "Odrzucony", "withdrawn": "Wycofany" } }
+      }
     },
     {
       "name": "due_date",
       "type": "date",
-      "required": true
+      "label": "Due date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Scadență" },
+        "de": { "label": "Fälligkeitsdatum" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Fecha de vencimiento" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Határidő" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "completed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Completed on",
+      "translations": {
+        "ro": { "label": "Finalizat la" },
+        "de": { "label": "Abgeschlossen am" },
+        "fr": { "label": "Terminé le" },
+        "es": { "label": "Completado el" },
+        "it": { "label": "Completato il" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid op" },
+        "pl": { "label": "Zakończono" }
+      }
     }
   ]
 }

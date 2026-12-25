@@ -1,54 +1,130 @@
 {
   "name": "tax_reports",
+  "displayName": "Tax reports",
+  "translations": {
+    "ro": { "displayName": "Declarații fiscale" },
+    "de": { "displayName": "Steuermeldungen" },
+    "fr": { "displayName": "Déclarations fiscales" },
+    "es": { "displayName": "Declaraciones fiscales" },
+    "it": { "displayName": "Dichiarazioni fiscali" },
+    "hu": { "displayName": "Adóbevallások" },
+    "nl": { "displayName": "Belastingaangiften" },
+    "pl": { "displayName": "Deklaracje podatkowe" }
+  },
   "fields": [
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
-      "options": {
-        "values": [
-          "D300",
-          "D394",
-          "D390"
-        ]
+      "options": { "values": ["D300", "D394", "D390"] },
+      "translations": {
+        "ro": { "label": "Tip" },
+        "de": { "label": "Typ" },
+        "fr": { "label": "Type" },
+        "es": { "label": "Tipo" },
+        "it": { "label": "Tipo" },
+        "hu": { "label": "Típus" },
+        "nl": { "label": "Type" },
+        "pl": { "label": "Typ" }
       }
     },
     {
       "name": "period_from",
       "type": "date",
-      "required": true
+      "label": "From",
+      "required": true,
+      "translations": {
+        "ro": { "label": "De la" },
+        "de": { "label": "Von" },
+        "fr": { "label": "De" },
+        "es": { "label": "De" },
+        "it": { "label": "Da" },
+        "hu": { "label": "Feladó" },
+        "nl": { "label": "Van" },
+        "pl": { "label": "Od" }
+      }
     },
     {
       "name": "period_to",
       "type": "date",
-      "required": true
+      "label": "To",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Către" },
+        "de": { "label": "An" },
+        "fr": { "label": "À" },
+        "es": { "label": "Para" },
+        "it": { "label": "A" },
+        "hu": { "label": "Címzett" },
+        "nl": { "label": "Aan" },
+        "pl": { "label": "Do" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "submitted",
-          "accepted",
-          "rejected"
-        ]
+      "options": { "values": ["draft", "submitted", "accepted", "rejected"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "submitted": "Submitted", "accepted": "Accepted", "rejected": "Rejected" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "submitted": "Trimis", "accepted": "Acceptată", "rejected": "Respins" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "submitted": "Eingereicht", "accepted": "Angenommen", "rejected": "Abgelehnt" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "submitted": "Soumis", "accepted": "Accepté", "rejected": "Refusé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "submitted": "Presentado", "accepted": "Aceptado", "rejected": "Rechazado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "submitted": "Inviato", "accepted": "Accettato", "rejected": "Respinto" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "submitted": "Benyújtva", "accepted": "Elfogadva", "rejected": "Elutasítva" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "submitted": "Ingediend", "accepted": "Geaccepteerd", "rejected": "Afgewezen" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "submitted": "Złożony", "accepted": "Zaakceptowana", "rejected": "Odrzucony" } }
       }
     },
     {
       "name": "xml_content",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "XML content",
+      "translations": {
+        "ro": { "label": "Conținut XML" },
+        "de": { "label": "XML-Inhalt" },
+        "fr": { "label": "Contenu XML" },
+        "es": { "label": "Contenido XML" },
+        "it": { "label": "Contenuto XML" },
+        "hu": { "label": "XML-tartalom" },
+        "nl": { "label": "XML-inhoud" },
+        "pl": { "label": "Treść XML" }
+      }
     },
     {
       "name": "submitted_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Submitted on",
+      "translations": {
+        "ro": { "label": "Trimis la" },
+        "de": { "label": "Eingereicht am" },
+        "fr": { "label": "Soumis le" },
+        "es": { "label": "Presentado el" },
+        "it": { "label": "Inviato il" },
+        "hu": { "label": "Benyújtva ekkor" },
+        "nl": { "label": "Ingediend op" },
+        "pl": { "label": "Złożono" }
+      }
     },
     {
       "name": "anaf_ref",
-      "type": "text"
+      "type": "text",
+      "label": "ANAF reference",
+      "translations": {
+        "ro": { "label": "Referință ANAF" },
+        "de": { "label": "ANAF-Referenz" },
+        "fr": { "label": "Référence ANAF" },
+        "es": { "label": "Referencia ANAF" },
+        "it": { "label": "Riferimento ANAF" },
+        "hu": { "label": "ANAF-hivatkozás" },
+        "nl": { "label": "ANAF-referentie" },
+        "pl": { "label": "Numer ANAF" }
+      }
     }
   ],
   "validation": [

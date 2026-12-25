@@ -1,55 +1,112 @@
 {
   "name": "data_export_templates",
+  "displayName": "Export templates",
+  "translations": {
+    "ro": { "displayName": "Șabloane de export" },
+    "de": { "displayName": "Exportvorlagen" },
+    "fr": { "displayName": "Modèles d'export" },
+    "es": { "displayName": "Plantillas de exportación" },
+    "it": { "displayName": "Modelli di esportazione" },
+    "hu": { "displayName": "Exportsablonok" },
+    "nl": { "displayName": "Exportsjablonen" },
+    "pl": { "displayName": "Szablony eksportu" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "target_collection",
       "type": "text",
-      "required": true
+      "label": "Collection",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "format",
       "type": "enum",
-      "options": {
-        "values": [
-          "csv",
-          "json",
-          "ndjson"
-        ]
-      },
+      "label": "Format",
+      "options": { "values": ["csv", "json", "ndjson"] },
       "required": true,
-      "defaultValue": "csv"
+      "defaultValue": "csv",
+      "translations": {
+        "en": { "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "ro": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "de": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "fr": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "es": { "label": "Formato", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "it": { "label": "Formato", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "hu": { "label": "Formátum", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "nl": { "label": "Formaat", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
+        "pl": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } }
+      }
     },
     {
       "name": "fields",
-      "type": "text"
+      "type": "text",
+      "label": "Fields",
+      "translations": {
+        "ro": { "label": "Câmpuri" },
+        "de": { "label": "Felder" },
+        "fr": { "label": "Champs" },
+        "es": { "label": "Campos" },
+        "it": { "label": "Campi" },
+        "hu": { "label": "Mezők" },
+        "nl": { "label": "Velden" },
+        "pl": { "label": "Pola" }
+      }
     },
     {
       "name": "row_limit",
       "type": "integer",
+      "label": "Row limit",
       "required": true,
-      "defaultValue": 1000
+      "defaultValue": 1000,
+      "translations": {
+        "ro": { "label": "Limită de rânduri" },
+        "de": { "label": "Zeilengrenze" },
+        "fr": { "label": "Limite de lignes" },
+        "es": { "label": "Límite de filas" },
+        "it": { "label": "Limite di righe" },
+        "hu": { "label": "Sorok korlátja" },
+        "nl": { "label": "Rijlimiet" },
+        "pl": { "label": "Limit wierszy" }
+      }
     }
   ],
   "validation": [
     {
       "field": "row_limit",
       "rule": "min",
-      "config": {
-        "value": 1
-      },
+      "config": { "value": 1 },
       "message": "An export has at least one row."
     },
     {
       "field": "row_limit",
       "rule": "max",
-      "config": {
-        "value": 50000
-      },
+      "config": { "value": 50000 },
       "message": "An export has at most 50000 rows."
     }
   ]

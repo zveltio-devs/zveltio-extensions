@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 3.0.0 (2026-11-29)
 
 - feat!: no engine code. The 2.x routes (`/ext/analytics/dashboard`) are gone; the client home reads layouts through the data API and tenant facts from the engine's `GET /api/tenants/current/overview` (ADR 0065). Needs 3.0.0-beta.136

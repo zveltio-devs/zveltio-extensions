@@ -1,46 +1,116 @@
 {
   "name": "quality_scans",
+  "displayName": "Data checks",
+  "translations": {
+    "ro": { "displayName": "Verificări de date" },
+    "de": { "displayName": "Datenprüfungen" },
+    "fr": { "displayName": "Vérifications de données" },
+    "es": { "displayName": "Revisiones de datos" },
+    "it": { "displayName": "Controlli dei dati" },
+    "hu": { "displayName": "Adatellenőrzések" },
+    "nl": { "displayName": "Gegevenscontroles" },
+    "pl": { "displayName": "Kontrole danych" }
+  },
   "fields": [
     {
       "name": "target_collection",
       "type": "text",
+      "label": "Collection",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "scan_type",
       "type": "enum",
-      "options": {
-        "values": [
-          "full",
-          "duplicates",
-          "anomalies",
-          "missing_data",
-          "normalization"
-        ]
-      },
+      "label": "Scan type",
+      "options": { "values": ["full", "duplicates", "anomalies", "missing_data", "normalization"] },
       "required": true,
-      "defaultValue": "full"
+      "defaultValue": "full",
+      "translations": {
+        "en": { "values": { "full": "Full width", "duplicates": "Duplicates", "anomalies": "Unusual values", "missing_data": "Missing data", "normalization": "Consistent spelling" } },
+        "ro": { "label": "Tip scanare", "values": { "full": "Toată lățimea", "duplicates": "Duplicate", "anomalies": "Valori neobișnuite", "missing_data": "Date lipsă", "normalization": "Scriere unitară" } },
+        "de": { "label": "Scan-Typ", "values": { "full": "Volle Breite", "duplicates": "Duplikate", "anomalies": "Auffällige Werte", "missing_data": "Fehlende Daten", "normalization": "Einheitliche Schreibweise" } },
+        "fr": { "label": "Type d’analyse", "values": { "full": "Pleine largeur", "duplicates": "Doublons", "anomalies": "Valeurs inhabituelles", "missing_data": "Données manquantes", "normalization": "Écriture uniforme" } },
+        "es": { "label": "Tipo de análisis", "values": { "full": "Ancho completo", "duplicates": "Duplicados", "anomalies": "Valores inusuales", "missing_data": "Datos ausentes", "normalization": "Escritura uniforme" } },
+        "it": { "label": "Tipo di scansione", "values": { "full": "Larghezza piena", "duplicates": "Duplicati", "anomalies": "Valori insoliti", "missing_data": "Dati mancanti", "normalization": "Scrittura uniforme" } },
+        "hu": { "label": "Vizsgálat típusa", "values": { "full": "Teljes szélesség", "duplicates": "Ismétlődések", "anomalies": "Szokatlan értékek", "missing_data": "Hiányzó adat", "normalization": "Egységes írásmód" } },
+        "nl": { "label": "Scantype", "values": { "full": "Volle breedte", "duplicates": "Duplicaten", "anomalies": "Ongewone waarden", "missing_data": "Ontbrekende gegevens", "normalization": "Eenduidige schrijfwijze" } },
+        "pl": { "label": "Typ skanowania", "values": { "full": "Pełna szerokość", "duplicates": "Duplikaty", "anomalies": "Nietypowe wartości", "missing_data": "Brakujące dane", "normalization": "Jednolity zapis" } }
+      }
     },
     {
       "name": "records_scanned",
       "type": "integer",
-      "required": true
+      "label": "Records checked",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Înregistrări verificate" },
+        "de": { "label": "Geprüfte Datensätze" },
+        "fr": { "label": "Enregistrements vérifiés" },
+        "es": { "label": "Registros revisados" },
+        "it": { "label": "Record controllati" },
+        "hu": { "label": "Ellenőrzött rekordok" },
+        "nl": { "label": "Gecontroleerde records" },
+        "pl": { "label": "Sprawdzone rekordy" }
+      }
     },
     {
       "name": "issues_found",
       "type": "integer",
-      "required": true
+      "label": "Issues found",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Probleme găsite" },
+        "de": { "label": "Gefundene Probleme" },
+        "fr": { "label": "Problèmes trouvés" },
+        "es": { "label": "Problemas encontrados" },
+        "it": { "label": "Problemi trovati" },
+        "hu": { "label": "Talált problémák" },
+        "nl": { "label": "Gevonden problemen" },
+        "pl": { "label": "Znalezione problemy" }
+      }
     },
     {
       "name": "truncated",
       "type": "boolean",
+      "label": "Not all rows checked",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Nu toate rândurile au fost verificate" },
+        "de": { "label": "Nicht alle Zeilen geprüft" },
+        "fr": { "label": "Lignes non toutes vérifiées" },
+        "es": { "label": "No se revisaron todas las filas" },
+        "it": { "label": "Non tutte le righe controllate" },
+        "hu": { "label": "Nem minden sor ellenőrizve" },
+        "nl": { "label": "Niet alle rijen gecontroleerd" },
+        "pl": { "label": "Nie wszystkie wiersze sprawdzone" }
+      }
     },
     {
       "name": "skipped_checks",
-      "type": "json"
+      "type": "json",
+      "label": "Checks skipped",
+      "translations": {
+        "ro": { "label": "Verificări omise" },
+        "de": { "label": "Übersprungene Prüfungen" },
+        "fr": { "label": "Vérifications ignorées" },
+        "es": { "label": "Revisiones omitidas" },
+        "it": { "label": "Controlli saltati" },
+        "hu": { "label": "Kihagyott ellenőrzések" },
+        "nl": { "label": "Overgeslagen controles" },
+        "pl": { "label": "Pominięte kontrole" }
+      }
     }
   ]
 }

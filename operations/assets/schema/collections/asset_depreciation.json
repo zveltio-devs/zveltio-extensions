@@ -1,52 +1,119 @@
 {
   "name": "asset_depreciation",
+  "displayName": "Depreciation schedule",
+  "translations": {
+    "ro": { "displayName": "Plan de amortizare" },
+    "de": { "displayName": "Abschreibungsplan" },
+    "fr": { "displayName": "Plan d'amortissement" },
+    "es": { "displayName": "Plan de amortización" },
+    "it": { "displayName": "Piano di ammortamento" },
+    "hu": { "displayName": "Értékcsökkenési terv" },
+    "nl": { "displayName": "Afschrijvingsschema" },
+    "pl": { "displayName": "Plan amortyzacji" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "asset_id",
       "type": "m2o",
+      "label": "Asset",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "assets"
+      "options": { "related_collection": "assets" },
+      "translations": {
+        "ro": { "label": "Mijloc fix" },
+        "de": { "label": "Anlage" },
+        "fr": { "label": "Immobilisation" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Bene" },
+        "hu": { "label": "Eszköz" },
+        "nl": { "label": "Activum" },
+        "pl": { "label": "Środek trwały" }
       }
     },
     {
       "name": "period_date",
       "type": "date",
+      "label": "Period",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Perioadă" },
+        "de": { "label": "Zeitraum" },
+        "fr": { "label": "Période" },
+        "es": { "label": "Periodo" },
+        "it": { "label": "Periodo" },
+        "hu": { "label": "Időszak" },
+        "nl": { "label": "Periode" },
+        "pl": { "label": "Okres" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
-      "required": true
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "book_value_after",
       "type": "decimal",
-      "required": true
+      "label": "Book value after",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valoare contabilă după" },
+        "de": { "label": "Buchwert danach" },
+        "fr": { "label": "Valeur comptable après" },
+        "es": { "label": "Valor contable posterior" },
+        "it": { "label": "Valore contabile dopo" },
+        "hu": { "label": "Könyv szerinti érték utána" },
+        "nl": { "label": "Boekwaarde erna" },
+        "pl": { "label": "Wartość księgowa po" }
+      }
     },
     {
       "name": "is_posted",
       "type": "boolean",
+      "label": "Posted",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Înregistrată" },
+        "de": { "label": "Gebucht" },
+        "fr": { "label": "Comptabilisé" },
+        "es": { "label": "Contabilizado" },
+        "it": { "label": "Registrato" },
+        "hu": { "label": "Könyvelve" },
+        "nl": { "label": "Geboekt" },
+        "pl": { "label": "Zaksięgowane" }
+      }
     },
     {
       "name": "journal_entry_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Journal entry",
+      "translations": {
+        "ro": { "label": "Notă contabilă" },
+        "de": { "label": "Buchung" },
+        "fr": { "label": "Écriture" },
+        "es": { "label": "Asiento" },
+        "it": { "label": "Registrazione" },
+        "hu": { "label": "Könyvelési tétel" },
+        "nl": { "label": "Boeking" },
+        "pl": { "label": "Zapis księgowy" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "asset_id",
-        "period_date"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["asset_id", "period_date"], "unique": true }],
   "relations": [
     {
       "name": "asset_depreciation_asset_id",

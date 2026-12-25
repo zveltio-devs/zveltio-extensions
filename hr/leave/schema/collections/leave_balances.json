@@ -1,26 +1,204 @@
 {
   "name": "leave_balances",
+  "displayName": "Leave balances",
+  "translations": {
+    "ro": { "displayName": "Solduri de concediu" },
+    "de": { "displayName": "Urlaubskonten" },
+    "fr": { "displayName": "Soldes de congés" },
+    "es": { "displayName": "Saldos de permisos" },
+    "it": { "displayName": "Saldi ferie" },
+    "hu": { "displayName": "Szabadságegyenlegek" },
+    "nl": { "displayName": "Verlofsaldi" },
+    "pl": { "displayName": "Salda urlopowe" }
+  },
   "fields": [
-    {"name": "employee_id", "type": "uuid", "required": true, "indexed": true},
-    {"name": "employee_name", "type": "text", "description": "The employee's name, as it was when this was recorded."},
-    {"name": "leave_type_id", "type": "m2o", "required": true, "options": {"related_collection": "leave_types"}},
-    {"name": "year", "type": "integer", "required": true},
-    {"name": "allocated_days", "type": "decimal", "required": true, "defaultValue": 0},
-    {"name": "carried_over_days", "type": "decimal", "required": true, "defaultValue": 0},
-    {"name": "carryover_expires_at", "type": "date"},
-    {"name": "used_days", "type": "decimal", "required": true, "defaultValue": 0},
-    {"name": "pending_days", "type": "decimal", "required": true, "defaultValue": 0}
+    {
+      "name": "employee_id",
+      "type": "uuid",
+      "label": "Employee",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "employee_name",
+      "type": "text",
+      "label": "Employee",
+      "description": "The employee's name, as it was when this was recorded.",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "leave_type_id",
+      "type": "m2o",
+      "label": "Leave type",
+      "required": true,
+      "options": { "related_collection": "leave_types" },
+      "translations": {
+        "ro": { "label": "Tip de concediu" },
+        "de": { "label": "Urlaubsart" },
+        "fr": { "label": "Type de congé" },
+        "es": { "label": "Tipo de ausencia" },
+        "it": { "label": "Tipo di ferie" },
+        "hu": { "label": "Szabadság típusa" },
+        "nl": { "label": "Verloftype" },
+        "pl": { "label": "Rodzaj urlopu" }
+      }
+    },
+    {
+      "name": "year",
+      "type": "integer",
+      "label": "Year",
+      "required": true,
+      "translations": {
+        "ro": { "label": "An" },
+        "de": { "label": "Jahr" },
+        "fr": { "label": "Année" },
+        "es": { "label": "Año" },
+        "it": { "label": "Anno" },
+        "hu": { "label": "Év" },
+        "nl": { "label": "Jaar" },
+        "pl": { "label": "Rok" }
+      }
+    },
+    {
+      "name": "allocated_days",
+      "type": "decimal",
+      "label": "Days for the year",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Zile pe an" },
+        "de": { "label": "Tage im Jahr" },
+        "fr": { "label": "Jours pour l’année" },
+        "es": { "label": "Días del año" },
+        "it": { "label": "Giorni per l’anno" },
+        "hu": { "label": "Éves napok" },
+        "nl": { "label": "Dagen voor het jaar" },
+        "pl": { "label": "Dni na rok" }
+      }
+    },
+    {
+      "name": "carried_over_days",
+      "type": "decimal",
+      "label": "Carried over",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reportate" },
+        "de": { "label": "Übertragen" },
+        "fr": { "label": "Reportés" },
+        "es": { "label": "Trasladados" },
+        "it": { "label": "Riportati" },
+        "hu": { "label": "Áthozott" },
+        "nl": { "label": "Overgedragen" },
+        "pl": { "label": "Przeniesione" }
+      }
+    },
+    {
+      "name": "carryover_expires_at",
+      "type": "date",
+      "label": "Carried days expire on",
+      "translations": {
+        "ro": { "label": "Zilele reportate expiră la" },
+        "de": { "label": "Übertragene Tage verfallen am" },
+        "fr": { "label": "Jours reportés expirant le" },
+        "es": { "label": "Los trasladados caducan el" },
+        "it": { "label": "I riportati scadono il" },
+        "hu": { "label": "Áthozott napok lejárata" },
+        "nl": { "label": "Overgedragen dagen vervallen op" },
+        "pl": { "label": "Przeniesione dni wygasają" }
+      }
+    },
+    {
+      "name": "used_days",
+      "type": "decimal",
+      "label": "Used",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Folosite" },
+        "de": { "label": "Genommen" },
+        "fr": { "label": "Pris" },
+        "es": { "label": "Usados" },
+        "it": { "label": "Usati" },
+        "hu": { "label": "Felhasznált" },
+        "nl": { "label": "Opgenomen" },
+        "pl": { "label": "Wykorzystane" }
+      }
+    },
+    {
+      "name": "pending_days",
+      "type": "decimal",
+      "label": "Awaiting approval",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "În așteptare" },
+        "de": { "label": "Offen" },
+        "fr": { "label": "En attente" },
+        "es": { "label": "Pendientes" },
+        "it": { "label": "In attesa" },
+        "hu": { "label": "Függőben" },
+        "nl": { "label": "In afwachting" },
+        "pl": { "label": "Oczekujące" }
+      }
+    }
   ],
-  "indexes": [
-    {"fields": ["employee_id", "leave_type_id", "year"], "unique": true}
-  ],
+  "indexes": [{ "fields": ["employee_id", "leave_type_id", "year"], "unique": true }],
   "relations": [
-    {"name": "leave_balances_leave_type_id", "type": "m2o", "field": "leave_type_id", "target": "leave_types", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "leave_balances_leave_type_id",
+      "type": "m2o",
+      "field": "leave_type_id",
+      "target": "leave_types",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
-    {"field": "allocated_days", "rule": "min", "config": {"value": 0}, "message": "Allocated days are not negative."},
-    {"field": "carried_over_days", "rule": "min", "config": {"value": 0}, "message": "Carried days are not negative."},
-    {"field": "used_days", "rule": "min", "config": {"value": 0}, "message": "Used days are not negative."},
-    {"field": "pending_days", "rule": "min", "config": {"value": 0}, "message": "Pending days are not negative."}
+    {
+      "field": "allocated_days",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "Allocated days are not negative."
+    },
+    {
+      "field": "carried_over_days",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "Carried days are not negative."
+    },
+    {
+      "field": "used_days",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "Used days are not negative."
+    },
+    {
+      "field": "pending_days",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "Pending days are not negative."
+    }
   ]
 }

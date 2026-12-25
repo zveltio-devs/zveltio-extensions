@@ -1,42 +1,101 @@
 {
   "name": "journal_entries",
+  "displayName": "Journal entries",
+  "translations": {
+    "ro": { "displayName": "Note contabile" },
+    "de": { "displayName": "Buchungen" },
+    "fr": { "displayName": "Écritures comptables" },
+    "es": { "displayName": "Asientos contables" },
+    "it": { "displayName": "Registrazioni contabili" },
+    "hu": { "displayName": "Könyvelési tételek" },
+    "nl": { "displayName": "Journaalposten" },
+    "pl": { "displayName": "Zapisy księgowe" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "date",
       "type": "date",
+      "label": "Date",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "description",
       "type": "text",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "reference",
-      "type": "text"
+      "type": "text",
+      "label": "Doc #",
+      "translations": {
+        "ro": { "label": "Nr. doc" },
+        "de": { "label": "Dok.-Nr." },
+        "fr": { "label": "Doc n°" },
+        "es": { "label": "Nº doc." },
+        "it": { "label": "N. doc." },
+        "hu": { "label": "Bizonylatszám" },
+        "nl": { "label": "Doc.nr." },
+        "pl": { "label": "Nr dok." }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "posted",
-          "voided"
-        ]
+      "options": { "values": ["draft", "posted", "voided"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "posted": "Posted", "voided": "Voided" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "posted": "Înregistrată", "voided": "Anulată" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "posted": "Gebucht", "voided": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "posted": "Comptabilisée", "voided": "Annulée" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "posted": "Contabilizado", "voided": "Anulado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "posted": "Registrata", "voided": "Annullata" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "posted": "Könyvelve", "voided": "Sztornózva" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "posted": "Geboekt", "voided": "Vervallen" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "posted": "Zaksięgowany", "voided": "Unieważniony" } }
       }
     },
     {
       "name": "fiscal_year_id",
       "type": "m2o",
+      "label": "Fiscal year",
       "indexed": true,
-      "options": {
-        "related_collection": "fiscal_years"
+      "options": { "related_collection": "fiscal_years" },
+      "translations": {
+        "ro": { "label": "An fiscal" },
+        "de": { "label": "Geschäftsjahr" },
+        "fr": { "label": "Exercice" },
+        "es": { "label": "Ejercicio fiscal" },
+        "it": { "label": "Esercizio fiscale" },
+        "hu": { "label": "Üzleti év" },
+        "nl": { "label": "Boekjaar" },
+        "pl": { "label": "Rok obrotowy" }
       }
     }
   ],

@@ -1,47 +1,101 @@
 {
   "name": "i18n_translations",
+  "displayName": "Translations",
+  "translations": {
+    "ro": { "displayName": "Traduceri" },
+    "de": { "displayName": "Übersetzungen" },
+    "fr": { "displayName": "Traductions" },
+    "es": { "displayName": "Traducciones" },
+    "it": { "displayName": "Traduzioni" },
+    "hu": { "displayName": "Fordítások" },
+    "nl": { "displayName": "Vertalingen" },
+    "pl": { "displayName": "Tłumaczenia" }
+  },
   "fields": [
     {
       "name": "key_id",
       "type": "m2o",
+      "label": "Key",
       "required": true,
-      "options": {
-        "related_collection": "i18n_keys"
+      "options": { "related_collection": "i18n_keys" },
+      "translations": {
+        "ro": { "label": "Cheie" },
+        "de": { "label": "Schlüssel" },
+        "fr": { "label": "Clé" },
+        "es": { "label": "Clave" },
+        "it": { "label": "Chiave" },
+        "hu": { "label": "Kulcs" },
+        "nl": { "label": "Sleutel" },
+        "pl": { "label": "Klucz" }
       }
     },
     {
       "name": "locale_id",
       "type": "m2o",
+      "label": "Locale",
       "required": true,
-      "options": {
-        "related_collection": "i18n_locales"
+      "options": { "related_collection": "i18n_locales" },
+      "translations": {
+        "ro": { "label": "Limbă" },
+        "de": { "label": "Sprache" },
+        "fr": { "label": "Langue" },
+        "es": { "label": "Idioma" },
+        "it": { "label": "Lingua" },
+        "hu": { "label": "Nyelv" },
+        "nl": { "label": "Taal" },
+        "pl": { "label": "Język" }
       }
     },
     {
       "name": "value",
       "type": "text",
-      "required": true
+      "label": "Translation",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Traducere" },
+        "de": { "label": "Übersetzung" },
+        "fr": { "label": "Traduction" },
+        "es": { "label": "Traducción" },
+        "it": { "label": "Traduzione" },
+        "hu": { "label": "Fordítás" },
+        "nl": { "label": "Vertaling" },
+        "pl": { "label": "Tłumaczenie" }
+      }
     },
     {
       "name": "is_machine_translated",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Machine",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Automată" },
+        "de": { "label": "Maschinell" },
+        "fr": { "label": "Automatique" },
+        "es": { "label": "Automática" },
+        "it": { "label": "Automatica" },
+        "hu": { "label": "Gépi" },
+        "nl": { "label": "Machinaal" },
+        "pl": { "label": "Maszynowe" }
+      }
     },
     {
       "name": "reviewed",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Reviewed",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Revizuită" },
+        "de": { "label": "Geprüft" },
+        "fr": { "label": "Relue" },
+        "es": { "label": "Revisada" },
+        "it": { "label": "Revisionata" },
+        "hu": { "label": "Ellenőrzött" },
+        "nl": { "label": "Nagekeken" },
+        "pl": { "label": "Sprawdzone" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "key_id",
-        "locale_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["key_id", "locale_id"], "unique": true }],
   "relations": [
     {
       "name": "i18n_translations_key_id",

@@ -1,12 +1,91 @@
 {
   "name": "performance_cycles",
+  "displayName": "Review cycles",
+  "translations": {
+    "ro": { "displayName": "Cicluri de evaluare" },
+    "de": { "displayName": "Beurteilungszyklen" },
+    "fr": { "displayName": "Cycles d'évaluation" },
+    "es": { "displayName": "Ciclos de evaluación" },
+    "it": { "displayName": "Cicli di valutazione" },
+    "hu": { "displayName": "Értékelési ciklusok" },
+    "nl": { "displayName": "Beoordelingscycli" },
+    "pl": { "displayName": "Cykle ocen" }
+  },
   "fields": [
-    {"name": "name", "type": "text", "required": true},
-    {"name": "start_date", "type": "date", "required": true},
-    {"name": "end_date", "type": "date", "required": true},
-    {"name": "status", "type": "enum", "required": true, "defaultValue": "open", "options": {"values": ["open", "closed"]}}
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "label": "Start date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "label": "End date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "open",
+      "options": { "values": ["open", "closed"] },
+      "translations": {
+        "en": { "values": { "open": "Open", "closed": "Closed" } },
+        "ro": { "label": "Status", "values": { "open": "Deschis", "closed": "Închis" } },
+        "de": { "label": "Status", "values": { "open": "Offen", "closed": "Geschlossen" } },
+        "fr": { "label": "Statut", "values": { "open": "Ouvert", "closed": "Fermé" } },
+        "es": { "label": "Estado", "values": { "open": "Abierto", "closed": "Cerrado" } },
+        "it": { "label": "Stato", "values": { "open": "Aperto", "closed": "Chiuso" } },
+        "hu": { "label": "Állapot", "values": { "open": "Nyitott", "closed": "Lezárva" } },
+        "nl": { "label": "Status", "values": { "open": "Open", "closed": "Gesloten" } },
+        "pl": { "label": "Status", "values": { "open": "Otwarty", "closed": "Zamknięty" } }
+      }
+    }
   ],
   "validation": [
-    {"field": "status", "rule": "transition", "config": {"expression": "previous != 'closed' || value == 'closed'"}, "message": "A closed cycle stays closed: its ratings are final."}
+    {
+      "field": "status",
+      "rule": "transition",
+      "config": { "expression": "previous != 'closed' || value == 'closed'" },
+      "message": "A closed cycle stays closed: its ratings are final."
+    }
   ]
 }

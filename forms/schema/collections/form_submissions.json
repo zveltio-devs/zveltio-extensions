@@ -1,54 +1,173 @@
 {
   "name": "form_submissions",
+  "displayName": "Form submissions",
+  "translations": {
+    "ro": { "displayName": "Formulare completate" },
+    "de": { "displayName": "Formulareinsendungen" },
+    "fr": { "displayName": "Formulaires envoyés" },
+    "es": { "displayName": "Envíos de formularios" },
+    "it": { "displayName": "Moduli inviati" },
+    "hu": { "displayName": "Űrlapbeküldések" },
+    "nl": { "displayName": "Formulierinzendingen" },
+    "pl": { "displayName": "Przesłane formularze" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "form_id",
       "type": "m2o",
+      "label": "Form",
       "indexed": true,
-      "options": {
-        "related_collection": "forms"
-      },
-      "required": true
+      "options": { "related_collection": "forms" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Formular" },
+        "de": { "label": "Formular" },
+        "fr": { "label": "Formulaire" },
+        "es": { "label": "Formulario" },
+        "it": { "label": "Modulo" },
+        "hu": { "label": "Űrlap" },
+        "nl": { "label": "Formulier" },
+        "pl": { "label": "Formularz" }
+      }
     },
     {
       "name": "data",
       "type": "json",
+      "label": "Data",
       "required": true,
-      "defaultValue": {}
+      "defaultValue": {},
+      "translations": {
+        "ro": { "label": "Date" },
+        "de": { "label": "Daten" },
+        "fr": { "label": "Données" },
+        "es": { "label": "Datos" },
+        "it": { "label": "Dati" },
+        "hu": { "label": "Adatok" },
+        "nl": { "label": "Gegevens" },
+        "pl": { "label": "Dane" }
+      }
     },
     {
       "name": "collection",
-      "type": "text"
+      "type": "text",
+      "label": "Collection",
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Collezione" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "record_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Record",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Înregistrare" },
+        "de": { "label": "Datensatz" },
+        "fr": { "label": "Enregistrement" },
+        "es": { "label": "Registro" },
+        "it": { "label": "Record" },
+        "hu": { "label": "Rekord" },
+        "nl": { "label": "Record" },
+        "pl": { "label": "Rekord" }
+      }
     },
     {
       "name": "name",
-      "type": "text"
+      "type": "text",
+      "label": "Name",
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "completed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Completed on",
+      "translations": {
+        "ro": { "label": "Finalizat la" },
+        "de": { "label": "Abgeschlossen am" },
+        "fr": { "label": "Terminé le" },
+        "es": { "label": "Completado el" },
+        "it": { "label": "Completato il" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid op" },
+        "pl": { "label": "Zakończono" }
+      }
     },
     {
       "name": "time_to_complete_minutes",
-      "type": "integer"
+      "type": "integer",
+      "label": "Time to complete (min)",
+      "translations": {
+        "ro": { "label": "Timp până la finalizare (min)" },
+        "de": { "label": "Zeit bis Abschluss (Min.)" },
+        "fr": { "label": "Durée totale (min)" },
+        "es": { "label": "Tiempo hasta completar (min)" },
+        "it": { "label": "Tempo di completamento (min)" },
+        "hu": { "label": "Kitöltési idő (perc)" },
+        "nl": { "label": "Tijd tot voltooiing (min)" },
+        "pl": { "label": "Czas ukończenia (min)" }
+      }
     },
     {
       "name": "score",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Score",
+      "translations": {
+        "ro": { "label": "Punctaj" },
+        "de": { "label": "Punktzahl" },
+        "fr": { "label": "Score" },
+        "es": { "label": "Puntuación" },
+        "it": { "label": "Punteggio" },
+        "hu": { "label": "Pontszám" },
+        "nl": { "label": "Score" },
+        "pl": { "label": "Wynik" }
+      }
     },
     {
       "name": "passed",
-      "type": "boolean"
+      "type": "boolean",
+      "label": "Passed",
+      "translations": {
+        "ro": { "label": "Trecut" },
+        "de": { "label": "Bestanden" },
+        "fr": { "label": "Réussi" },
+        "es": { "label": "Aprobado" },
+        "it": { "label": "Superato" },
+        "hu": { "label": "Megfelelt" },
+        "nl": { "label": "Geslaagd" },
+        "pl": { "label": "Zaliczone" }
+      }
     },
     {
       "name": "score_snapshot",
-      "type": "json"
+      "type": "json",
+      "label": "Score when sent",
+      "translations": {
+        "ro": { "label": "Punctaj la trimitere" },
+        "de": { "label": "Punktzahl beim Absenden" },
+        "fr": { "label": "Score à l'envoi" },
+        "es": { "label": "Puntuación al enviar" },
+        "it": { "label": "Punteggio all'invio" },
+        "hu": { "label": "Pontszám beküldéskor" },
+        "nl": { "label": "Score bij verzenden" },
+        "pl": { "label": "Wynik przy wysłaniu" }
+      }
     }
   ],
   "relations": [

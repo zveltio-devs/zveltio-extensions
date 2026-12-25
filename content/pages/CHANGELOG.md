@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.14.5 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.14.4 (2026-12-25)
 
 - fix: a site whose display name was left blank in Studio published pages with no name in the header and footer; the site's own name is used

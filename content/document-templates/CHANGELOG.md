@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 3.0.1 (2026-12-24)
 
 - fix: the Studio page was headed "undefined}": its title message was the text `{{title}}` in all nine languages, which the message compiler reads as a parameter nobody passes. It is now "Document templates", translated

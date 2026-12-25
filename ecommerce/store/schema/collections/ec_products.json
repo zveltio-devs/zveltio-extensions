@@ -1,139 +1,407 @@
 {
   "name": "ec_products",
+  "displayName": "Store products",
+  "translations": {
+    "ro": { "displayName": "Produsele magazinului" },
+    "de": { "displayName": "Shop-Produkte" },
+    "fr": { "displayName": "Produits de la boutique" },
+    "es": { "displayName": "Productos de la tienda" },
+    "it": { "displayName": "Prodotti del negozio" },
+    "hu": { "displayName": "Bolti termékek" },
+    "nl": { "displayName": "Winkelproducten" },
+    "pl": { "displayName": "Produkty sklepu" }
+  },
   "fields": [
     {
       "name": "sku",
       "type": "text",
+      "label": "SKU",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "SKU" },
+        "de": { "label": "SKU" },
+        "fr": { "label": "SKU" },
+        "es": { "label": "SKU" },
+        "it": { "label": "SKU" },
+        "hu": { "label": "SKU" },
+        "nl": { "label": "SKU" },
+        "pl": { "label": "SKU" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "slug",
       "type": "text",
+      "label": "Slug",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Slug" },
+        "de": { "label": "Slug" },
+        "fr": { "label": "Slug" },
+        "es": { "label": "Slug" },
+        "it": { "label": "Slug" },
+        "hu": { "label": "Slug" },
+        "nl": { "label": "Slug" },
+        "pl": { "label": "Slug" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "short_description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Short description",
+      "translations": {
+        "ro": { "label": "Descriere scurtă" },
+        "de": { "label": "Kurzbeschreibung" },
+        "fr": { "label": "Description courte" },
+        "es": { "label": "Descripción breve" },
+        "it": { "label": "Descrizione breve" },
+        "hu": { "label": "Rövid leírás" },
+        "nl": { "label": "Korte omschrijving" },
+        "pl": { "label": "Krótki opis" }
+      }
     },
     {
       "name": "category_id",
       "type": "m2o",
+      "label": "Category",
       "indexed": true,
-      "options": {
-        "related_collection": "ec_categories"
+      "options": { "related_collection": "ec_categories" },
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
       }
     },
     {
       "name": "product_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Accounting product ID",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "ID produs din contabilitate" },
+        "de": { "label": "Produkt-ID der Buchhaltung" },
+        "fr": { "label": "ID du produit comptable" },
+        "es": { "label": "ID del producto contable" },
+        "it": { "label": "ID prodotto contabile" },
+        "hu": { "label": "Könyvelési termékazonosító" },
+        "nl": { "label": "Product-ID boekhouding" },
+        "pl": { "label": "ID produktu w księgowości" }
+      }
     },
     {
       "name": "price",
       "type": "decimal",
+      "label": "Price",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț" },
+        "de": { "label": "Preis" },
+        "fr": { "label": "Prix" },
+        "es": { "label": "Precio" },
+        "it": { "label": "Prezzo" },
+        "hu": { "label": "Ár" },
+        "nl": { "label": "Prijs" },
+        "pl": { "label": "Cena" }
+      }
     },
     {
       "name": "compare_price",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Price before discount",
+      "translations": {
+        "ro": { "label": "Preț înainte de reducere" },
+        "de": { "label": "Preis vor Rabatt" },
+        "fr": { "label": "Prix avant remise" },
+        "es": { "label": "Precio antes del descuento" },
+        "it": { "label": "Prezzo prima dello sconto" },
+        "hu": { "label": "Kedvezmény előtti ár" },
+        "nl": { "label": "Prijs voor korting" },
+        "pl": { "label": "Cena przed rabatem" }
+      }
     },
     {
       "name": "cost",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Cost",
+      "translations": {
+        "ro": { "label": "Cost" },
+        "de": { "label": "Kosten" },
+        "fr": { "label": "Coût" },
+        "es": { "label": "Coste" },
+        "it": { "label": "Costo" },
+        "hu": { "label": "Költség" },
+        "nl": { "label": "Kosten" },
+        "pl": { "label": "Koszt" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "tax_rate",
       "type": "decimal",
+      "label": "VAT %",
       "required": true,
-      "defaultValue": 21
+      "defaultValue": 21,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "VAT %" },
+        "fr": { "label": "VAT %" },
+        "es": { "label": "VAT %" },
+        "it": { "label": "VAT %" },
+        "hu": { "label": "VAT %" },
+        "nl": { "label": "VAT %" },
+        "pl": { "label": "VAT %" }
+      }
     },
     {
       "name": "stock_qty",
       "type": "integer",
+      "label": "Stock",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Stoc" },
+        "de": { "label": "Bestand" },
+        "fr": { "label": "Stock" },
+        "es": { "label": "Stock" },
+        "it": { "label": "Scorte" },
+        "hu": { "label": "Készlet" },
+        "nl": { "label": "Voorraad" },
+        "pl": { "label": "Zapas" }
+      }
     },
     {
       "name": "track_stock",
       "type": "boolean",
+      "label": "Follow the stock",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Urmărește stocul" },
+        "de": { "label": "Bestand verfolgen" },
+        "fr": { "label": "Suivre le stock" },
+        "es": { "label": "Controlar existencias" },
+        "it": { "label": "Segui le scorte" },
+        "hu": { "label": "Készlet követése" },
+        "nl": { "label": "Voorraad bijhouden" },
+        "pl": { "label": "Śledź stan" }
+      }
     },
     {
       "name": "allow_backorder",
       "type": "boolean",
+      "label": "Sell when out of stock",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Vinde și fără stoc" },
+        "de": { "label": "Ohne Bestand verkaufen" },
+        "fr": { "label": "Vendre sans stock" },
+        "es": { "label": "Vender sin existencias" },
+        "it": { "label": "Vendi senza scorte" },
+        "hu": { "label": "Készlet nélkül is eladható" },
+        "nl": { "label": "Verkopen zonder voorraad" },
+        "pl": { "label": "Sprzedaż bez stanu" }
+      }
     },
     {
       "name": "weight",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Weight",
+      "translations": {
+        "ro": { "label": "Pondere" },
+        "de": { "label": "Gewichtung" },
+        "fr": { "label": "Poids" },
+        "es": { "label": "Peso" },
+        "it": { "label": "Peso" },
+        "hu": { "label": "Súly" },
+        "nl": { "label": "Gewicht" },
+        "pl": { "label": "Waga" }
+      }
     },
     {
       "name": "images",
-      "type": "json"
+      "type": "json",
+      "label": "Pictures",
+      "translations": {
+        "ro": { "label": "Imagini" },
+        "de": { "label": "Bilder" },
+        "fr": { "label": "Images" },
+        "es": { "label": "Imágenes" },
+        "it": { "label": "Immagini" },
+        "hu": { "label": "Képek" },
+        "nl": { "label": "Afbeeldingen" },
+        "pl": { "label": "Obrazy" }
+      }
     },
     {
       "name": "attributes",
-      "type": "json"
+      "type": "json",
+      "label": "Attributes",
+      "translations": {
+        "ro": { "label": "Atribute" },
+        "de": { "label": "Eigenschaften" },
+        "fr": { "label": "Attributs" },
+        "es": { "label": "Atributos" },
+        "it": { "label": "Attributi" },
+        "hu": { "label": "Jellemzők" },
+        "nl": { "label": "Kenmerken" },
+        "pl": { "label": "Cechy" }
+      }
     },
     {
       "name": "tags",
-      "type": "tags"
+      "type": "tags",
+      "label": "Tags",
+      "translations": {
+        "ro": { "label": "Etichete" },
+        "de": { "label": "Schlagwörter" },
+        "fr": { "label": "Étiquettes" },
+        "es": { "label": "Etiquetas" },
+        "it": { "label": "Etichette" },
+        "hu": { "label": "Címkék" },
+        "nl": { "label": "Labels" },
+        "pl": { "label": "Tagi" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "indexed": true,
       "required": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "active",
-          "archived"
-        ]
+      "options": { "values": ["draft", "active", "archived"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "active": "Active", "archived": "Archived" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "active": "Activ", "archived": "Arhivat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "active": "Aktiv", "archived": "Archiviert" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "active": "Actif", "archived": "Archivé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "active": "Activo", "archived": "Archivado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "active": "Attivo", "archived": "Archiviato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "active": "Aktív", "archived": "Archiválva" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "active": "Actief", "archived": "Gearchiveerd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "active": "Aktywny", "archived": "Zarchiwizowany" } }
       }
     },
     {
       "name": "is_featured",
       "type": "boolean",
+      "label": "Featured",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Recomandat" },
+        "de": { "label": "Hervorgehoben" },
+        "fr": { "label": "Mis en avant" },
+        "es": { "label": "Destacado" },
+        "it": { "label": "In evidenza" },
+        "hu": { "label": "Kiemelt" },
+        "nl": { "label": "Uitgelicht" },
+        "pl": { "label": "Wyróżniony" }
+      }
     },
     {
       "name": "avg_rating",
       "type": "decimal",
-      "writtenBy": "actions"
+      "label": "Average rating",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Notă medie" },
+        "de": { "label": "Durchschnittsbewertung" },
+        "fr": { "label": "Note moyenne" },
+        "es": { "label": "Valoración media" },
+        "it": { "label": "Voto medio" },
+        "hu": { "label": "Átlagos értékelés" },
+        "nl": { "label": "Gemiddelde beoordeling" },
+        "pl": { "label": "Średnia ocena" }
+      }
     },
     {
       "name": "review_count",
       "type": "integer",
+      "label": "Reviews",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Recenzii" },
+        "de": { "label": "Bewertungen" },
+        "fr": { "label": "Avis" },
+        "es": { "label": "Reseñas" },
+        "it": { "label": "Recensioni" },
+        "hu": { "label": "Értékelések" },
+        "nl": { "label": "Beoordelingen" },
+        "pl": { "label": "Recenzje" }
+      }
     },
     {
       "name": "digital_file_url",
-      "type": "url"
+      "type": "url",
+      "label": "Digital file",
+      "translations": {
+        "ro": { "label": "Fișier digital" },
+        "de": { "label": "Digitale Datei" },
+        "fr": { "label": "Fichier numérique" },
+        "es": { "label": "Archivo digital" },
+        "it": { "label": "File digitale" },
+        "hu": { "label": "Digitális fájl" },
+        "nl": { "label": "Digitaal bestand" },
+        "pl": { "label": "Plik cyfrowy" }
+      }
     }
   ],
   "relations": [
@@ -148,14 +416,5 @@
       "metadata": {}
     }
   ],
-  "validation": [
-    {
-      "field": "price",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A price is never negative."
-    }
-  ]
+  "validation": [{ "field": "price", "rule": "min", "config": { "value": 0 }, "message": "A price is never negative." }]
 }

@@ -1,33 +1,99 @@
 {
   "name": "document_number_sequences",
+  "displayName": "Document numbering",
+  "translations": {
+    "ro": { "displayName": "Numerotarea documentelor" },
+    "de": { "displayName": "Dokumentnummerierung" },
+    "fr": { "displayName": "Numérotation des documents" },
+    "es": { "displayName": "Numeración de documentos" },
+    "it": { "displayName": "Numerazione dei documenti" },
+    "hu": { "displayName": "Dokumentumszámozás" },
+    "nl": { "displayName": "Documentnummering" },
+    "pl": { "displayName": "Numeracja dokumentów" }
+  },
   "fields": [
     {
       "name": "template_id",
       "type": "uuid",
+      "label": "Template",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Șablon" },
+        "de": { "label": "Vorlage" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Plantilla" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Sablon" },
+        "nl": { "label": "Sjabloon" },
+        "pl": { "label": "Szablon" }
+      }
     },
     {
       "name": "prefix",
       "type": "text",
+      "label": "Prefix",
       "required": true,
-      "defaultValue": "DOC"
+      "defaultValue": "DOC",
+      "translations": {
+        "ro": { "label": "Prefix" },
+        "de": { "label": "Präfix" },
+        "fr": { "label": "Préfixe" },
+        "es": { "label": "Prefijo" },
+        "it": { "label": "Prefisso" },
+        "hu": { "label": "Előtag" },
+        "nl": { "label": "Voorvoegsel" },
+        "pl": { "label": "Prefiks" }
+      }
     },
     {
       "name": "year_reset",
       "type": "boolean",
+      "label": "Starts again each year",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Reia de la 1 în fiecare an" },
+        "de": { "label": "Beginnt jedes Jahr neu" },
+        "fr": { "label": "Recommence chaque année" },
+        "es": { "label": "Se reinicia cada año" },
+        "it": { "label": "Ricomincia ogni anno" },
+        "hu": { "label": "Évente újraindul" },
+        "nl": { "label": "Begint elk jaar opnieuw" },
+        "pl": { "label": "Od nowa co roku" }
+      }
     },
     {
       "name": "reset_year",
-      "type": "integer"
+      "type": "integer",
+      "label": "Year of the numbering",
+      "translations": {
+        "ro": { "label": "Anul numerotării" },
+        "de": { "label": "Jahr der Nummerierung" },
+        "fr": { "label": "Année de numérotation" },
+        "es": { "label": "Año de la numeración" },
+        "it": { "label": "Anno di numerazione" },
+        "hu": { "label": "Számozás éve" },
+        "nl": { "label": "Jaar van nummering" },
+        "pl": { "label": "Rok numeracji" }
+      }
     },
     {
       "name": "next_number",
       "type": "integer",
+      "label": "Next number",
       "required": true,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Următorul număr" },
+        "de": { "label": "Nächste Nummer" },
+        "fr": { "label": "Prochain numéro" },
+        "es": { "label": "Siguiente número" },
+        "it": { "label": "Prossimo numero" },
+        "hu": { "label": "Következő szám" },
+        "nl": { "label": "Volgend nummer" },
+        "pl": { "label": "Następny numer" }
+      }
     }
   ]
 }

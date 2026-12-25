@@ -1,26 +1,81 @@
 {
   "name": "billing_usage_events",
+  "displayName": "Measured usage",
+  "translations": {
+    "ro": { "displayName": "Consum măsurat" },
+    "de": { "displayName": "Gemessene Nutzung" },
+    "fr": { "displayName": "Consommation mesurée" },
+    "es": { "displayName": "Consumo medido" },
+    "it": { "displayName": "Consumo misurato" },
+    "hu": { "displayName": "Mért használat" },
+    "nl": { "displayName": "Gemeten verbruik" },
+    "pl": { "displayName": "Zmierzone zużycie" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "event_type",
       "type": "text",
+      "label": "Metric",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Indicator" },
+        "de": { "label": "Kennzahl" },
+        "fr": { "label": "Indicateur" },
+        "es": { "label": "Indicador" },
+        "it": { "label": "Indicatore" },
+        "hu": { "label": "Mutató" },
+        "nl": { "label": "Metriek" },
+        "pl": { "label": "Wskaźnik" }
+      }
     },
     {
       "name": "collection",
-      "type": "text"
+      "type": "text",
+      "label": "Collection",
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "quantity",
       "type": "integer",
+      "label": "Quantity",
       "required": true,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Hoeveelheid" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "metadata",
-      "type": "json"
+      "type": "json",
+      "label": "Extra data",
+      "translations": {
+        "ro": { "label": "Date suplimentare" },
+        "de": { "label": "Zusatzdaten" },
+        "fr": { "label": "Données supplémentaires" },
+        "es": { "label": "Datos adicionales" },
+        "it": { "label": "Dati aggiuntivi" },
+        "hu": { "label": "További adatok" },
+        "nl": { "label": "Extra gegevens" },
+        "pl": { "label": "Dane dodatkowe" }
+      }
     }
   ]
 }

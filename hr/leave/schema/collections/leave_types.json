@@ -1,18 +1,170 @@
 {
   "name": "leave_types",
+  "displayName": "Leave types",
+  "translations": {
+    "ro": { "displayName": "Tipuri de concediu" },
+    "de": { "displayName": "Urlaubsarten" },
+    "fr": { "displayName": "Types de congé" },
+    "es": { "displayName": "Tipos de permiso" },
+    "it": { "displayName": "Tipi di congedo" },
+    "hu": { "displayName": "Szabadságtípusok" },
+    "nl": { "displayName": "Verloftypes" },
+    "pl": { "displayName": "Rodzaje urlopów" }
+  },
   "fields": [
-    {"name": "name", "type": "text", "required": true},
-    {"name": "code", "type": "text", "required": true, "unique": true},
-    {"name": "days_per_year", "type": "decimal", "required": true, "defaultValue": 21},
-    {"name": "is_paid", "type": "boolean", "required": true, "defaultValue": true},
-    {"name": "requires_approval", "type": "boolean", "required": true, "defaultValue": true},
-    {"name": "color", "type": "color", "defaultValue": "#069494"},
-    {"name": "max_carry_days", "type": "decimal", "required": true, "defaultValue": 0},
-    {"name": "carryover_expiry_months", "type": "integer", "required": true, "defaultValue": 3}
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "code",
+      "type": "text",
+      "label": "Code",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Code" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
+    },
+    {
+      "name": "days_per_year",
+      "type": "decimal",
+      "label": "Days per year",
+      "required": true,
+      "defaultValue": 21,
+      "translations": {
+        "ro": { "label": "Zile pe an" },
+        "de": { "label": "Tage pro Jahr" },
+        "fr": { "label": "Jours par an" },
+        "es": { "label": "Días por año" },
+        "it": { "label": "Giorni all’anno" },
+        "hu": { "label": "Nap évente" },
+        "nl": { "label": "Dagen per jaar" },
+        "pl": { "label": "Dni w roku" }
+      }
+    },
+    {
+      "name": "is_paid",
+      "type": "boolean",
+      "label": "Paid",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Plătit" },
+        "de": { "label": "Bezahlt" },
+        "fr": { "label": "Payé" },
+        "es": { "label": "Pagado" },
+        "it": { "label": "Retribuito" },
+        "hu": { "label": "Fizetett" },
+        "nl": { "label": "Betaald" },
+        "pl": { "label": "Płatny" }
+      }
+    },
+    {
+      "name": "requires_approval",
+      "type": "boolean",
+      "label": "Needs approval",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Necesită aprobare" },
+        "de": { "label": "Genehmigungspflichtig" },
+        "fr": { "label": "À approuver" },
+        "es": { "label": "Requiere aprobación" },
+        "it": { "label": "Richiede approvazione" },
+        "hu": { "label": "Jóváhagyás szükséges" },
+        "nl": { "label": "Goedkeuring nodig" },
+        "pl": { "label": "Wymaga zatwierdzenia" }
+      }
+    },
+    {
+      "name": "color",
+      "type": "color",
+      "label": "Colour",
+      "defaultValue": "#069494",
+      "translations": {
+        "ro": { "label": "Culoare" },
+        "de": { "label": "Farbe" },
+        "fr": { "label": "Couleur" },
+        "es": { "label": "Color" },
+        "it": { "label": "Colore" },
+        "hu": { "label": "Szín" },
+        "nl": { "label": "Kleur" },
+        "pl": { "label": "Kolor" }
+      }
+    },
+    {
+      "name": "max_carry_days",
+      "type": "decimal",
+      "label": "Days that can be carried over",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Zile care se pot reporta" },
+        "de": { "label": "Übertragbare Tage" },
+        "fr": { "label": "Jours reportables" },
+        "es": { "label": "Días trasladables" },
+        "it": { "label": "Giorni riportabili" },
+        "hu": { "label": "Átvihető napok" },
+        "nl": { "label": "Over te dragen dagen" },
+        "pl": { "label": "Dni do przeniesienia" }
+      }
+    },
+    {
+      "name": "carryover_expiry_months",
+      "type": "integer",
+      "label": "Carried days are valid for (months)",
+      "required": true,
+      "defaultValue": 3,
+      "translations": {
+        "ro": { "label": "Zilele reportate sunt valabile (luni)" },
+        "de": { "label": "Übertragene Tage gültig (Monate)" },
+        "fr": { "label": "Validité des jours reportés (mois)" },
+        "es": { "label": "Validez de los trasladados (meses)" },
+        "it": { "label": "Validità dei riportati (mesi)" },
+        "hu": { "label": "Áthozott napok érvényessége (hónap)" },
+        "nl": { "label": "Overgedragen dagen geldig (maanden)" },
+        "pl": { "label": "Ważność przeniesionych dni (miesiące)" }
+      }
+    }
   ],
   "validation": [
-    {"field": "days_per_year", "rule": "min", "config": {"value": 0}, "message": "Days per year are not negative."},
-    {"field": "max_carry_days", "rule": "min", "config": {"value": 0}, "message": "Carried days are not negative."},
-    {"field": "carryover_expiry_months", "rule": "min", "config": {"value": 0}, "message": "An expiry is not negative."}
+    {
+      "field": "days_per_year",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "Days per year are not negative."
+    },
+    {
+      "field": "max_carry_days",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "Carried days are not negative."
+    },
+    {
+      "field": "carryover_expiry_months",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "An expiry is not negative."
+    }
   ]
 }

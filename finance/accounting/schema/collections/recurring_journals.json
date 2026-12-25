@@ -1,48 +1,129 @@
 {
   "name": "recurring_journals",
+  "displayName": "Recurring entries",
+  "translations": {
+    "ro": { "displayName": "Note contabile recurente" },
+    "de": { "displayName": "Wiederkehrende Buchungen" },
+    "fr": { "displayName": "Écritures récurrentes" },
+    "es": { "displayName": "Asientos recurrentes" },
+    "it": { "displayName": "Registrazioni ricorrenti" },
+    "hu": { "displayName": "Ismétlődő tételek" },
+    "nl": { "displayName": "Terugkerende boekingen" },
+    "pl": { "displayName": "Zapisy cykliczne" }
+  },
   "fields": [
     {
       "name": "description",
       "type": "text",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "reference",
-      "type": "text"
+      "type": "text",
+      "label": "Reference",
+      "translations": {
+        "ro": { "label": "Referință" },
+        "de": { "label": "Referenz" },
+        "fr": { "label": "Référence" },
+        "es": { "label": "Referencia" },
+        "it": { "label": "Riferimento" },
+        "hu": { "label": "Hivatkozás" },
+        "nl": { "label": "Referentie" },
+        "pl": { "label": "Numer referencyjny" }
+      }
     },
     {
       "name": "frequency",
       "type": "enum",
+      "label": "Frequency",
       "required": true,
-      "options": {
-        "values": [
-          "daily",
-          "weekly",
-          "monthly",
-          "quarterly",
-          "yearly"
-        ]
+      "options": { "values": ["daily", "weekly", "monthly", "quarterly", "yearly"] },
+      "translations": {
+        "en": { "values": { "daily": "Daily", "weekly": "Weekly", "monthly": "Monthly", "quarterly": "Quarterly", "yearly": "Yearly" } },
+        "ro": { "label": "Frecvență", "values": { "daily": "Zilnic", "weekly": "Săptămânal", "monthly": "Lunar", "quarterly": "Trimestrial", "yearly": "Anual" } },
+        "de": { "label": "Häufigkeit", "values": { "daily": "Täglich", "weekly": "Wöchentlich", "monthly": "Monatlich", "quarterly": "Vierteljährlich", "yearly": "Jährlich" } },
+        "fr": { "label": "Fréquence", "values": { "daily": "Chaque jour", "weekly": "Chaque semaine", "monthly": "Mensuel", "quarterly": "Trimestriel", "yearly": "Annuel" } },
+        "es": { "label": "Frecuencia", "values": { "daily": "Diario", "weekly": "Semanal", "monthly": "Mensual", "quarterly": "Trimestral", "yearly": "Anual" } },
+        "it": { "label": "Frequenza", "values": { "daily": "Giornaliero", "weekly": "Settimanale", "monthly": "Mensile", "quarterly": "Trimestrale", "yearly": "Annuale" } },
+        "hu": { "label": "Gyakoriság", "values": { "daily": "Naponta", "weekly": "Hetente", "monthly": "Havonta", "quarterly": "Negyedévente", "yearly": "Évente" } },
+        "nl": { "label": "Frequentie", "values": { "daily": "Dagelijks", "weekly": "Wekelijks", "monthly": "Maandelijks", "quarterly": "Per kwartaal", "yearly": "Jaarlijks" } },
+        "pl": { "label": "Częstotliwość", "values": { "daily": "Codziennie", "weekly": "Co tydzień", "monthly": "Miesięcznie", "quarterly": "Kwartalnie", "yearly": "Rocznie" } }
       }
     },
     {
       "name": "next_run_date",
       "type": "date",
+      "label": "Next run",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Următoarea rulare" },
+        "de": { "label": "Nächste Ausführung" },
+        "fr": { "label": "Prochaine exécution" },
+        "es": { "label": "Próxima ejecución" },
+        "it": { "label": "Prossima esecuzione" },
+        "hu": { "label": "Következő futás" },
+        "nl": { "label": "Volgende uitvoering" },
+        "pl": { "label": "Następne uruchomienie" }
+      }
     },
     {
       "name": "end_date",
-      "type": "date"
+      "type": "date",
+      "label": "End date",
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "last_run_date",
-      "type": "date"
+      "type": "date",
+      "label": "Last run",
+      "translations": {
+        "ro": { "label": "Ultima rulare" },
+        "de": { "label": "Letzte Ausführung" },
+        "fr": { "label": "Dernière exécution" },
+        "es": { "label": "Última ejecución" },
+        "it": { "label": "Ultima esecuzione" },
+        "hu": { "label": "Utolsó futás" },
+        "nl": { "label": "Laatste uitvoering" },
+        "pl": { "label": "Ostatnie uruchomienie" }
+      }
     }
   ]
 }

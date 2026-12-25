@@ -1,48 +1,145 @@
 {
   "name": "product_variants",
+  "displayName": "Product variants",
+  "translations": {
+    "ro": { "displayName": "Variante de produs" },
+    "de": { "displayName": "Produktvarianten" },
+    "fr": { "displayName": "Variantes de produit" },
+    "es": { "displayName": "Variantes de producto" },
+    "it": { "displayName": "Varianti di prodotto" },
+    "hu": { "displayName": "Termékváltozatok" },
+    "nl": { "displayName": "Productvarianten" },
+    "pl": { "displayName": "Warianty produktów" }
+  },
   "fields": [
     {
       "name": "product_id",
       "type": "m2o",
+      "label": "Product",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "products"
+      "options": { "related_collection": "products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
       }
     },
     {
       "name": "sku",
       "type": "text",
-      "unique": true
+      "label": "SKU",
+      "unique": true,
+      "translations": {
+        "ro": { "label": "SKU" },
+        "de": { "label": "SKU" },
+        "fr": { "label": "SKU" },
+        "es": { "label": "SKU" },
+        "it": { "label": "SKU" },
+        "hu": { "label": "SKU" },
+        "nl": { "label": "SKU" },
+        "pl": { "label": "SKU" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "attributes",
       "type": "json",
+      "label": "Attributes",
       "required": true,
-      "defaultValue": {}
+      "defaultValue": {},
+      "translations": {
+        "ro": { "label": "Atribute" },
+        "de": { "label": "Eigenschaften" },
+        "fr": { "label": "Attributs" },
+        "es": { "label": "Atributos" },
+        "it": { "label": "Attributi" },
+        "hu": { "label": "Jellemzők" },
+        "nl": { "label": "Kenmerken" },
+        "pl": { "label": "Cechy" }
+      }
     },
     {
       "name": "unit_price",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Unit price",
+      "translations": {
+        "ro": { "label": "Preț unitar" },
+        "de": { "label": "Einzelpreis" },
+        "fr": { "label": "Prix unitaire" },
+        "es": { "label": "Precio unitario" },
+        "it": { "label": "Prezzo unitario" },
+        "hu": { "label": "Egységár" },
+        "nl": { "label": "Prijs per eenheid" },
+        "pl": { "label": "Cena jednostkowa" }
+      }
     },
     {
       "name": "unit_cost",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Unit cost",
+      "translations": {
+        "ro": { "label": "Cost unitar" },
+        "de": { "label": "Stückkosten" },
+        "fr": { "label": "Coût unitaire" },
+        "es": { "label": "Coste unitario" },
+        "it": { "label": "Costo unitario" },
+        "hu": { "label": "Egységköltség" },
+        "nl": { "label": "Kosten per eenheid" },
+        "pl": { "label": "Koszt jednostkowy" }
+      }
     },
     {
       "name": "barcode",
-      "type": "text"
+      "type": "text",
+      "label": "Barcode",
+      "translations": {
+        "ro": { "label": "Cod de bare" },
+        "de": { "label": "Barcode" },
+        "fr": { "label": "Code-barres" },
+        "es": { "label": "Código de barras" },
+        "it": { "label": "Codice a barre" },
+        "hu": { "label": "Vonalkód" },
+        "nl": { "label": "Barcode" },
+        "pl": { "label": "Kod kreskowy" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "relations": [
@@ -58,21 +155,7 @@
     }
   ],
   "validation": [
-    {
-      "field": "unit_price",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A price is not negative."
-    },
-    {
-      "field": "unit_cost",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A cost is not negative."
-    }
+    { "field": "unit_price", "rule": "min", "config": { "value": 0 }, "message": "A price is not negative." },
+    { "field": "unit_cost", "rule": "min", "config": { "value": 0 }, "message": "A cost is not negative." }
   ]
 }

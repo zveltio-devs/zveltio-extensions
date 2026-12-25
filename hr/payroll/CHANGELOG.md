@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.2.0 (2026-12-25)
 
 - feat: a period opens on its own page in Studio: its payslips, and the sick leave, overtime, meal vouchers, bonuses and deductions recorded for it, which until now only the API could record. Each can be deleted and recorded again

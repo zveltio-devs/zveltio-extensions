@@ -1,54 +1,117 @@
 {
   "name": "trace_recipe_items",
+  "displayName": "Recipe ingredients",
+  "translations": {
+    "ro": { "displayName": "Ingrediente din rețete" },
+    "de": { "displayName": "Rezepturzutaten" },
+    "fr": { "displayName": "Ingrédients des recettes" },
+    "es": { "displayName": "Ingredientes de recetas" },
+    "it": { "displayName": "Ingredienti delle ricette" },
+    "hu": { "displayName": "Receptúra-összetevők" },
+    "nl": { "displayName": "Receptingrediënten" },
+    "pl": { "displayName": "Składniki receptur" }
+  },
   "fields": [
     {
       "name": "recipe_id",
       "type": "m2o",
+      "label": "Recipe",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_recipes"
+      "options": { "related_collection": "trace_recipes" },
+      "translations": {
+        "ro": { "label": "Rețetă" },
+        "de": { "label": "Rezeptur" },
+        "fr": { "label": "Recette" },
+        "es": { "label": "Receta" },
+        "it": { "label": "Ricetta" },
+        "hu": { "label": "Receptúra" },
+        "nl": { "label": "Recept" },
+        "pl": { "label": "Receptura" }
       }
     },
     {
       "name": "item_id",
       "type": "m2o",
+      "label": "Item",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_items"
+      "options": { "related_collection": "trace_items" },
+      "translations": {
+        "ro": { "label": "Articol" },
+        "de": { "label": "Artikel" },
+        "fr": { "label": "Article" },
+        "es": { "label": "Artículo" },
+        "it": { "label": "Articolo" },
+        "hu": { "label": "Cikk" },
+        "nl": { "label": "Artikel" },
+        "pl": { "label": "Artykuł" }
       }
     },
     {
       "name": "quantity_per_unit",
       "type": "decimal",
-      "required": true
+      "label": "Quantity per unit",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate pe unitate" },
+        "de": { "label": "Menge je Einheit" },
+        "fr": { "label": "Quantité par unité" },
+        "es": { "label": "Cantidad por unidad" },
+        "it": { "label": "Quantità per unità" },
+        "hu": { "label": "Egységenkénti mennyiség" },
+        "nl": { "label": "Hoeveelheid per eenheid" },
+        "pl": { "label": "Ilość na jednostkę" }
+      }
     },
     {
       "name": "unit",
       "type": "enum",
+      "label": "Unit",
       "required": true,
-      "options": {
-        "values": [
-          "kg",
-          "g",
-          "l",
-          "ml",
-          "buc",
-          "cutie",
-          "sac",
-          "palet"
-        ]
+      "options": { "values": ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"] },
+      "translations": {
+        "en": { "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Piece", "cutie": "Box", "sac": "Bag", "palet": "Pallet" } },
+        "ro": { "label": "Unitate", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Bucată", "cutie": "Cutie", "sac": "Sac", "palet": "Palet" } },
+        "de": { "label": "Einheit", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stück", "cutie": "Karton", "sac": "Sack", "palet": "Palette" } },
+        "fr": { "label": "Unité", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pièce", "cutie": "Boîte", "sac": "Sac", "palet": "Palette" } },
+        "es": { "label": "Unidad", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Unidad", "cutie": "Caja", "sac": "Saco", "palet": "Palé" } },
+        "it": { "label": "Unità", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pezzo", "cutie": "Scatola", "sac": "Sacco", "palet": "Pallet" } },
+        "hu": { "label": "Egység", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Darab", "cutie": "Doboz", "sac": "Zsák", "palet": "Raklap" } },
+        "nl": { "label": "Eenheid", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stuk", "cutie": "Doos", "sac": "Zak", "palet": "Pallet" } },
+        "pl": { "label": "Jednostka", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Sztuka", "cutie": "Pudełko", "sac": "Worek", "palet": "Paleta" } }
       }
     },
     {
       "name": "is_critical_allergen",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Critical allergen",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Alergen critic" },
+        "de": { "label": "Kritisches Allergen" },
+        "fr": { "label": "Allergène critique" },
+        "es": { "label": "Alérgeno crítico" },
+        "it": { "label": "Allergene critico" },
+        "hu": { "label": "Kritikus allergén" },
+        "nl": { "label": "Kritiek allergeen" },
+        "pl": { "label": "Alergen krytyczny" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [
@@ -77,9 +140,7 @@
     {
       "field": "quantity_per_unit",
       "rule": "min",
-      "config": {
-        "value": 1e-06
-      },
+      "config": { "value": 1e-06 },
       "message": "An ingredient takes a positive quantity."
     }
   ]

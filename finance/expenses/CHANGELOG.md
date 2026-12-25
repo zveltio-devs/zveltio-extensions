@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 3.0.0
 
 - feat: a report opens on its own page, where expenses, trips by car and per diem are added and removed, and its reimbursements show. Studio could create a report and put nothing on it, so none could ever be submitted

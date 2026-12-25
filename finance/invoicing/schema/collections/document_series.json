@@ -1,72 +1,112 @@
 {
   "name": "document_series",
+  "displayName": "Document series",
+  "translations": {
+    "ro": { "displayName": "Serii de documente" },
+    "de": { "displayName": "Belegserien" },
+    "fr": { "displayName": "Séries de documents" },
+    "es": { "displayName": "Series de documentos" },
+    "it": { "displayName": "Serie di documenti" },
+    "hu": { "displayName": "Bizonylatsorozatok" },
+    "nl": { "displayName": "Documentreeksen" },
+    "pl": { "displayName": "Serie dokumentów" }
+  },
   "fields": [
     {
       "name": "doc_type",
       "type": "enum",
+      "label": "Document",
       "required": true,
       "defaultValue": "invoice",
-      "options": {
-        "values": [
-          "invoice",
-          "proforma",
-          "credit_note",
-          "receipt",
-          "delivery_note",
-          "quote"
-        ]
+      "options": { "values": ["invoice", "proforma", "credit_note", "receipt", "delivery_note", "quote"] },
+      "translations": {
+        "en": { "values": { "invoice": "Invoice", "proforma": "Proforma", "credit_note": "Credit note", "receipt": "Receipt", "delivery_note": "Delivery note", "quote": "Quote" } },
+        "ro": { "label": "Document", "values": { "invoice": "Factură", "proforma": "Proformă", "credit_note": "Notă de creditare", "receipt": "Chitanță", "delivery_note": "Aviz de însoțire", "quote": "Ofertă" } },
+        "de": { "label": "Dokument", "values": { "invoice": "Rechnung", "proforma": "Proforma", "credit_note": "Gutschrift", "receipt": "Quittung", "delivery_note": "Lieferschein", "quote": "Angebot" } },
+        "fr": { "label": "Document", "values": { "invoice": "Facture", "proforma": "Proforma", "credit_note": "Avoir", "receipt": "Reçu", "delivery_note": "Bon de livraison", "quote": "Devis" } },
+        "es": { "label": "Documento", "values": { "invoice": "Factura", "proforma": "Proforma", "credit_note": "Nota de crédito", "receipt": "Recibo", "delivery_note": "Albarán", "quote": "Presupuesto" } },
+        "it": { "label": "Documento", "values": { "invoice": "Fattura", "proforma": "Proforma", "credit_note": "Nota di credito", "receipt": "Ricevuta", "delivery_note": "Documento di trasporto", "quote": "Preventivo" } },
+        "hu": { "label": "Dokumentum", "values": { "invoice": "Számla", "proforma": "Proforma", "credit_note": "Jóváíró számla", "receipt": "Nyugta", "delivery_note": "Szállítólevél", "quote": "Ajánlat" } },
+        "nl": { "label": "Document", "values": { "invoice": "Factuur", "proforma": "Proforma", "credit_note": "Creditnota", "receipt": "Kwitantie", "delivery_note": "Pakbon", "quote": "Offerte" } },
+        "pl": { "label": "Dokument", "values": { "invoice": "Faktura", "proforma": "Proforma", "credit_note": "Nota kredytowa", "receipt": "Pokwitowanie", "delivery_note": "List przewozowy", "quote": "Oferta" } }
       }
     },
     {
       "name": "series",
       "type": "text",
-      "required": true
+      "label": "Series",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Serie" },
+        "de": { "label": "Serie" },
+        "fr": { "label": "Série" },
+        "es": { "label": "Serie" },
+        "it": { "label": "Serie" },
+        "hu": { "label": "Sorozat" },
+        "nl": { "label": "Reeks" },
+        "pl": { "label": "Seria" }
+      }
     },
     {
       "name": "next_number",
       "type": "integer",
+      "label": "Next number",
       "required": true,
       "defaultValue": 1,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Următorul număr" },
+        "de": { "label": "Nächste Nummer" },
+        "fr": { "label": "Prochain numéro" },
+        "es": { "label": "Siguiente número" },
+        "it": { "label": "Prossimo numero" },
+        "hu": { "label": "Következő szám" },
+        "nl": { "label": "Volgend nummer" },
+        "pl": { "label": "Następny numer" }
+      }
     },
     {
       "name": "padding",
       "type": "integer",
+      "label": "Digits",
       "required": true,
-      "defaultValue": 4
+      "defaultValue": 4,
+      "translations": {
+        "ro": { "label": "Cifre" },
+        "de": { "label": "Stellen" },
+        "fr": { "label": "Chiffres" },
+        "es": { "label": "Dígitos" },
+        "it": { "label": "Cifre" },
+        "hu": { "label": "Számjegyek" },
+        "nl": { "label": "Cijfers" },
+        "pl": { "label": "Cyfry" }
+      }
     },
     {
       "name": "is_default",
       "type": "boolean",
+      "label": "Default",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Implicită" },
+        "de": { "label": "Standard" },
+        "fr": { "label": "Par défaut" },
+        "es": { "label": "Predeterminada" },
+        "it": { "label": "Predefinita" },
+        "hu": { "label": "Alapértelmezett" },
+        "nl": { "label": "Standaard" },
+        "pl": { "label": "Domyślna" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "doc_type",
-        "series"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["doc_type", "series"], "unique": true }],
   "validation": [
-    {
-      "field": "next_number",
-      "rule": "min",
-      "config": {
-        "value": 1
-      },
-      "message": "A series counts from 1."
-    },
+    { "field": "next_number", "rule": "min", "config": { "value": 1 }, "message": "A series counts from 1." },
     {
       "field": "padding",
       "rule": "range",
-      "config": {
-        "min": 1,
-        "max": 10
-      },
+      "config": { "min": 1, "max": 10 },
       "message": "Padding is 1 to 10 digits."
     }
   ]

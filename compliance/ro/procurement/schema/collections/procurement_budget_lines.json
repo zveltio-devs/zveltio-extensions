@@ -1,14 +1,123 @@
 {
   "name": "procurement_budget_lines",
+  "displayName": "Procurement budget lines",
+  "translations": {
+    "ro": { "displayName": "Linii bugetare de achiziții" },
+    "de": { "displayName": "Beschaffungsbudget" },
+    "fr": { "displayName": "Lignes budgétaires d'achat" },
+    "es": { "displayName": "Partidas presupuestarias" },
+    "it": { "displayName": "Righe di budget acquisti" },
+    "hu": { "displayName": "Beszerzési költségkeretek" },
+    "nl": { "displayName": "Budgetregels aanschaf" },
+    "pl": { "displayName": "Pozycje budżetu zakupów" }
+  },
   "fields": [
-    { "name": "code", "type": "text", "required": true, "unique": true },
-    { "name": "name", "type": "text", "required": true },
-    { "name": "year", "type": "integer", "required": true, "indexed": true },
-    { "name": "allocated", "type": "decimal", "required": true, "defaultValue": 0 },
-    { "name": "currency", "type": "text", "required": true, "defaultValue": "RON" },
-    { "name": "notes", "type": "textarea" }
+    {
+      "name": "code",
+      "type": "text",
+      "label": "Code",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Code" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "year",
+      "type": "integer",
+      "label": "Year",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "An" },
+        "de": { "label": "Jahr" },
+        "fr": { "label": "Année" },
+        "es": { "label": "Año" },
+        "it": { "label": "Anno" },
+        "hu": { "label": "Év" },
+        "nl": { "label": "Jaar" },
+        "pl": { "label": "Rok" }
+      }
+    },
+    {
+      "name": "allocated",
+      "type": "decimal",
+      "label": "Allocated",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Alocat" },
+        "de": { "label": "Zugewiesen" },
+        "fr": { "label": "Alloué" },
+        "es": { "label": "Asignado" },
+        "it": { "label": "Assegnato" },
+        "hu": { "label": "Lekötve" },
+        "nl": { "label": "Toegewezen" },
+        "pl": { "label": "Przydzielono" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
+    }
   ],
   "validation": [
-    { "field": "allocated", "rule": "min", "config": { "value": 0 }, "message": "An allocation is not negative." }
+    {
+      "field": "allocated",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "An allocation is not negative."
+    }
   ]
 }

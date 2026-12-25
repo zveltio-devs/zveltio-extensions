@@ -1,42 +1,128 @@
 {
   "name": "payroll_sick_leave",
+  "displayName": "Sick leave",
+  "translations": {
+    "ro": { "displayName": "Concedii medicale" },
+    "de": { "displayName": "Krankheitszeiten" },
+    "fr": { "displayName": "Arrêts maladie" },
+    "es": { "displayName": "Bajas médicas" },
+    "it": { "displayName": "Malattie" },
+    "hu": { "displayName": "Betegszabadságok" },
+    "nl": { "displayName": "Ziekteverlof" },
+    "pl": { "displayName": "Zwolnienia lekarskie" }
+  },
   "fields": [
     {
       "name": "period_id",
       "type": "m2o",
+      "label": "Period",
       "required": true,
-      "options": {
-        "related_collection": "payroll_periods"
+      "options": { "related_collection": "payroll_periods" },
+      "translations": {
+        "ro": { "label": "Perioadă" },
+        "de": { "label": "Zeitraum" },
+        "fr": { "label": "Période" },
+        "es": { "label": "Periodo" },
+        "it": { "label": "Periodo" },
+        "hu": { "label": "Időszak" },
+        "nl": { "label": "Periode" },
+        "pl": { "label": "Okres" }
       }
     },
     {
       "name": "employee_id",
       "type": "uuid",
+      "label": "Employee",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "employee_name",
-      "type": "text"
+      "type": "text",
+      "label": "Employee",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "days",
       "type": "integer",
-      "required": true
+      "label": "Working days",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Zile lucrătoare" },
+        "de": { "label": "Arbeitstage" },
+        "fr": { "label": "Jours ouvrés" },
+        "es": { "label": "Días laborables" },
+        "it": { "label": "Giorni lavorativi" },
+        "hu": { "label": "Munkanapok" },
+        "nl": { "label": "Werkdagen" },
+        "pl": { "label": "Dni robocze" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "leave_request_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Leave request",
+      "translations": {
+        "ro": { "label": "Cerere de concediu" },
+        "de": { "label": "Urlaubsantrag" },
+        "fr": { "label": "Demande de congé" },
+        "es": { "label": "Solicitud de permiso" },
+        "it": { "label": "Richiesta di congedo" },
+        "hu": { "label": "Szabadságkérelem" },
+        "nl": { "label": "Verlofaanvraag" },
+        "pl": { "label": "Wniosek urlopowy" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [
@@ -52,21 +138,7 @@
     }
   ],
   "validation": [
-    {
-      "field": "days",
-      "rule": "min",
-      "config": {
-        "value": 1
-      },
-      "message": "Sick leave is at least a day."
-    },
-    {
-      "field": "amount",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "This figure is not negative."
-    }
+    { "field": "days", "rule": "min", "config": { "value": 1 }, "message": "Sick leave is at least a day." },
+    { "field": "amount", "rule": "min", "config": { "value": 0 }, "message": "This figure is not negative." }
   ]
 }

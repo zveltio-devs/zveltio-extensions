@@ -1,62 +1,150 @@
 {
   "name": "accounts",
+  "displayName": "Chart of accounts",
+  "translations": {
+    "ro": { "displayName": "Plan de conturi" },
+    "de": { "displayName": "Kontenplan" },
+    "fr": { "displayName": "Plan comptable" },
+    "es": { "displayName": "Plan de cuentas" },
+    "it": { "displayName": "Piano dei conti" },
+    "hu": { "displayName": "Számlatükör" },
+    "nl": { "displayName": "Rekeningschema" },
+    "pl": { "displayName": "Plan kont" }
+  },
   "fields": [
     {
       "name": "code",
       "type": "text",
+      "label": "Code",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Code" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "asset",
-          "liability",
-          "equity",
-          "revenue",
-          "expense"
-        ]
+      "options": { "values": ["asset", "liability", "equity", "revenue", "expense"] },
+      "translations": {
+        "en": { "values": { "asset": "Asset", "liability": "Liability", "equity": "Equity", "revenue": "Revenue", "expense": "Expense" } },
+        "ro": { "label": "Tip", "values": { "asset": "Activ", "liability": "Datorie", "equity": "Capital propriu", "revenue": "Venit", "expense": "Cheltuială" } },
+        "de": { "label": "Typ", "values": { "asset": "Aktiva", "liability": "Passiva", "equity": "Eigenkapital", "revenue": "Ertrag", "expense": "Aufwand" } },
+        "fr": { "label": "Type", "values": { "asset": "Actif", "liability": "Passif", "equity": "Capitaux propres", "revenue": "Produit", "expense": "Charge" } },
+        "es": { "label": "Tipo", "values": { "asset": "Activo", "liability": "Pasivo", "equity": "Patrimonio neto", "revenue": "Ingreso", "expense": "Gasto" } },
+        "it": { "label": "Tipo", "values": { "asset": "Attività", "liability": "Passività", "equity": "Patrimonio netto", "revenue": "Ricavo", "expense": "Costo" } },
+        "hu": { "label": "Típus", "values": { "asset": "Eszköz", "liability": "Kötelezettség", "equity": "Saját tőke", "revenue": "Bevétel", "expense": "Költség" } },
+        "nl": { "label": "Type", "values": { "asset": "Activa", "liability": "Passiva", "equity": "Eigen vermogen", "revenue": "Opbrengst", "expense": "Kosten" } },
+        "pl": { "label": "Typ", "values": { "asset": "Aktywa", "liability": "Pasywa", "equity": "Kapitał własny", "revenue": "Przychód", "expense": "Koszt" } }
       }
     },
     {
       "name": "parent_id",
       "type": "m2o",
+      "label": "Parent",
       "indexed": true,
-      "options": {
-        "related_collection": "accounts"
+      "options": { "related_collection": "accounts" },
+      "translations": {
+        "ro": { "label": "Părinte" },
+        "de": { "label": "Übergeordnet" },
+        "fr": { "label": "Parent" },
+        "es": { "label": "Padre" },
+        "it": { "label": "Genitore" },
+        "hu": { "label": "Szülő" },
+        "nl": { "label": "Bovenliggend" },
+        "pl": { "label": "Nadrzędny" }
       }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "cost_center_id",
       "type": "m2o",
+      "label": "Cost centre",
       "indexed": true,
-      "options": {
-        "related_collection": "cost_centers"
+      "options": { "related_collection": "cost_centers" },
+      "translations": {
+        "ro": { "label": "Centru de cost" },
+        "de": { "label": "Kostenstelle" },
+        "fr": { "label": "Centre de coûts" },
+        "es": { "label": "Centro de coste" },
+        "it": { "label": "Centro di costo" },
+        "hu": { "label": "Költséghely" },
+        "nl": { "label": "Kostenplaats" },
+        "pl": { "label": "Centrum kosztów" }
       }
     }
   ],

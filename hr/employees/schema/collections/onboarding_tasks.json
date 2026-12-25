@@ -1,14 +1,121 @@
 {
   "name": "onboarding_tasks",
+  "displayName": "Onboarding tasks",
+  "translations": {
+    "ro": { "displayName": "Sarcini de integrare" },
+    "de": { "displayName": "Einarbeitungsaufgaben" },
+    "fr": { "displayName": "Tâches d'intégration" },
+    "es": { "displayName": "Tareas de incorporación" },
+    "it": { "displayName": "Attività di inserimento" },
+    "hu": { "displayName": "Beillesztési feladatok" },
+    "nl": { "displayName": "Inwerktaken" },
+    "pl": { "displayName": "Zadania wdrożeniowe" }
+  },
   "fields": [
-    {"name": "employee_id", "type": "m2o", "required": true, "options": {"related_collection": "employees"}},
-    {"name": "title", "type": "text", "required": true},
-    {"name": "description", "type": "textarea"},
-    {"name": "assigned_to", "type": "text"},
-    {"name": "due_date", "type": "date"},
-    {"name": "completed_at", "type": "datetime"}
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
+    },
+    {
+      "name": "assigned_to",
+      "type": "text",
+      "label": "Assigned to",
+      "translations": {
+        "ro": { "label": "Atribuit lui" },
+        "de": { "label": "Zugewiesen an" },
+        "fr": { "label": "Attribué à" },
+        "es": { "label": "Asignado a" },
+        "it": { "label": "Assegnato a" },
+        "hu": { "label": "Hozzárendelve" },
+        "nl": { "label": "Toegewezen aan" },
+        "pl": { "label": "Przypisano do" }
+      }
+    },
+    {
+      "name": "due_date",
+      "type": "date",
+      "label": "Due date",
+      "translations": {
+        "ro": { "label": "Termen" },
+        "de": { "label": "Fällig am" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Fecha límite" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Határidő" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
+    },
+    {
+      "name": "completed_at",
+      "type": "datetime",
+      "label": "Completed on",
+      "translations": {
+        "ro": { "label": "Finalizat la" },
+        "de": { "label": "Abgeschlossen am" },
+        "fr": { "label": "Terminé le" },
+        "es": { "label": "Completado el" },
+        "it": { "label": "Completato il" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid op" },
+        "pl": { "label": "Zakończono" }
+      }
+    }
   ],
   "relations": [
-    {"name": "onboarding_tasks_employee_id", "type": "m2o", "field": "employee_id", "target": "employees", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "onboarding_tasks_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

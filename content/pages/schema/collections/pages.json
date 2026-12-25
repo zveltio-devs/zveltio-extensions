@@ -1,138 +1,362 @@
 {
   "name": "pages",
-  "indexes": [
-    {
-      "fields": [
-        "site_id",
-        "slug"
-      ],
-      "unique": true
-    }
-  ],
+  "displayName": "Pages",
+  "translations": {
+    "ro": { "displayName": "Pagini" },
+    "de": { "displayName": "Seiten" },
+    "fr": { "displayName": "Pages" },
+    "es": { "displayName": "Páginas" },
+    "it": { "displayName": "Pagine" },
+    "hu": { "displayName": "Oldalak" },
+    "nl": { "displayName": "Pagina's" },
+    "pl": { "displayName": "Strony" }
+  },
+  "indexes": [{ "fields": ["site_id", "slug"], "unique": true }],
   "defaultGrants": false,
   "fields": [
     {
       "name": "site_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "page_sites"
-      },
+      "label": "Site",
+      "options": { "related_collection": "page_sites" },
       "indexed": true,
-      "required": true
+      "required": true,
+      "translations": {
+        "ro": { "label": "Site" },
+        "de": { "label": "Website" },
+        "fr": { "label": "Site" },
+        "es": { "label": "Sitio" },
+        "it": { "label": "Sito" },
+        "hu": { "label": "Webhely" },
+        "nl": { "label": "Site" },
+        "pl": { "label": "Witryna" }
+      }
     },
     {
       "name": "parent_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "pages"
-      },
-      "indexed": true
+      "label": "Parent",
+      "options": { "related_collection": "pages" },
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Părinte" },
+        "de": { "label": "Übergeordnet" },
+        "fr": { "label": "Parent" },
+        "es": { "label": "Padre" },
+        "it": { "label": "Genitore" },
+        "hu": { "label": "Szülő" },
+        "nl": { "label": "Bovenliggend" },
+        "pl": { "label": "Nadrzędny" }
+      }
     },
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "slug",
       "type": "text",
-      "required": true
+      "label": "Slug",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Slug" },
+        "de": { "label": "Slug" },
+        "fr": { "label": "Slug" },
+        "es": { "label": "Slug" },
+        "it": { "label": "Slug" },
+        "hu": { "label": "Slug" },
+        "nl": { "label": "Slug" },
+        "pl": { "label": "Slug" }
+      }
     },
     {
       "name": "kind",
       "type": "enum",
-      "options": {
-        "values": [
-          "page",
-          "popup"
-        ]
-      },
+      "label": "Kind",
+      "options": { "values": ["page", "popup"] },
       "required": true,
-      "defaultValue": "page"
+      "defaultValue": "page",
+      "translations": {
+        "en": { "values": { "page": "Page", "popup": "Pop-up" } },
+        "ro": { "label": "Tip", "values": { "page": "Pagină", "popup": "Fereastră pop-up" } },
+        "de": { "label": "Art", "values": { "page": "Seite", "popup": "Pop-up" } },
+        "fr": { "label": "Type", "values": { "page": "Page", "popup": "Fenêtre pop-up" } },
+        "es": { "label": "Tipo", "values": { "page": "Página", "popup": "Ventana emergente" } },
+        "it": { "label": "Tipo", "values": { "page": "Pagina", "popup": "Popup" } },
+        "hu": { "label": "Fajta", "values": { "page": "Oldal", "popup": "Felugró ablak" } },
+        "nl": { "label": "Soort", "values": { "page": "Pagina", "popup": "Pop-up" } },
+        "pl": { "label": "Rodzaj", "values": { "page": "Strona", "popup": "Wyskakujące okno" } }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "icon",
-      "type": "text"
+      "type": "text",
+      "label": "Icon",
+      "translations": {
+        "ro": { "label": "Pictogramă" },
+        "de": { "label": "Symbol" },
+        "fr": { "label": "Icône" },
+        "es": { "label": "Icono" },
+        "it": { "label": "Icona" },
+        "hu": { "label": "Ikon" },
+        "nl": { "label": "Pictogram" },
+        "pl": { "label": "Ikona" }
+      }
     },
     {
       "name": "layout_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "page_layouts"
-      },
-      "indexed": true
+      "label": "Layout",
+      "options": { "related_collection": "page_layouts" },
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Aspect" },
+        "de": { "label": "Layout" },
+        "fr": { "label": "Mise en page" },
+        "es": { "label": "Diseño" },
+        "it": { "label": "Layout" },
+        "hu": { "label": "Elrendezés" },
+        "nl": { "label": "Lay-out" },
+        "pl": { "label": "Układ" }
+      }
     },
     {
       "name": "locale",
       "type": "text",
+      "label": "Language",
       "required": true,
-      "defaultValue": "ro"
+      "defaultValue": "ro",
+      "translations": {
+        "ro": { "label": "Limbă" },
+        "de": { "label": "Sprache" },
+        "fr": { "label": "Langue" },
+        "es": { "label": "Idioma" },
+        "it": { "label": "Lingua" },
+        "hu": { "label": "Nyelv" },
+        "nl": { "label": "Taal" },
+        "pl": { "label": "Język" }
+      }
     },
     {
       "name": "blocks",
       "type": "json",
+      "label": "Blocks",
       "required": true,
-      "defaultValue": []
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Blocuri" },
+        "de": { "label": "Blöcke" },
+        "fr": { "label": "Blocs" },
+        "es": { "label": "Bloques" },
+        "it": { "label": "Blocchi" },
+        "hu": { "label": "Blokkok" },
+        "nl": { "label": "Blokken" },
+        "pl": { "label": "Bloki" }
+      }
     },
     {
       "name": "meta",
       "type": "json",
+      "label": "Page data",
       "required": true,
-      "defaultValue": {}
+      "defaultValue": {},
+      "translations": {
+        "ro": { "label": "Datele paginii" },
+        "de": { "label": "Seitendaten" },
+        "fr": { "label": "Données de la page" },
+        "es": { "label": "Datos de la página" },
+        "it": { "label": "Dati della pagina" },
+        "hu": { "label": "Oldaladatok" },
+        "nl": { "label": "Paginagegevens" },
+        "pl": { "label": "Dane strony" }
+      }
     },
     {
       "name": "popup_config",
       "type": "json",
+      "label": "Pop-up settings",
       "required": true,
-      "defaultValue": {}
+      "defaultValue": {},
+      "translations": {
+        "ro": { "label": "Setări pop-up" },
+        "de": { "label": "Pop-up-Einstellungen" },
+        "fr": { "label": "Réglages de la fenêtre" },
+        "es": { "label": "Ajustes de la ventana" },
+        "it": { "label": "Impostazioni popup" },
+        "hu": { "label": "Felugró ablak beállításai" },
+        "nl": { "label": "Pop-upinstellingen" },
+        "pl": { "label": "Ustawienia okna" }
+      }
     },
     {
       "name": "record_collection",
-      "type": "text"
+      "type": "text",
+      "label": "Records from",
+      "translations": {
+        "ro": { "label": "Înregistrări din" },
+        "de": { "label": "Datensätze aus" },
+        "fr": { "label": "Enregistrements de" },
+        "es": { "label": "Registros de" },
+        "it": { "label": "Record da" },
+        "hu": { "label": "Rekordok forrása" },
+        "nl": { "label": "Records uit" },
+        "pl": { "label": "Rekordy z" }
+      }
     },
     {
       "name": "record_field",
-      "type": "text"
+      "type": "text",
+      "label": "Field in the address",
+      "translations": {
+        "ro": { "label": "Câmpul din adresă" },
+        "de": { "label": "Feld in der Adresse" },
+        "fr": { "label": "Champ dans l'adresse" },
+        "es": { "label": "Campo en la dirección" },
+        "it": { "label": "Campo nell'indirizzo" },
+        "hu": { "label": "Mező a címben" },
+        "nl": { "label": "Veld in het adres" },
+        "pl": { "label": "Pole w adresie" }
+      }
     },
     {
       "name": "record_filter",
       "type": "json",
+      "label": "Only records where",
       "required": true,
-      "defaultValue": []
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Doar înregistrările unde" },
+        "de": { "label": "Nur Datensätze mit" },
+        "fr": { "label": "Seulement les enregistrements où" },
+        "es": { "label": "Solo registros donde" },
+        "it": { "label": "Solo i record dove" },
+        "hu": { "label": "Csak azok a rekordok" },
+        "nl": { "label": "Alleen records waar" },
+        "pl": { "label": "Tylko rekordy, gdzie" }
+      }
     },
     {
       "name": "meta_title",
-      "type": "text"
+      "type": "text",
+      "label": "Title in search results",
+      "translations": {
+        "ro": { "label": "Titlu în rezultatele căutării" },
+        "de": { "label": "Titel in Suchergebnissen" },
+        "fr": { "label": "Titre dans les résultats" },
+        "es": { "label": "Título en buscadores" },
+        "it": { "label": "Titolo nei risultati di ricerca" },
+        "hu": { "label": "Cím a keresőkben" },
+        "nl": { "label": "Titel in zoekresultaten" },
+        "pl": { "label": "Tytuł w wynikach wyszukiwania" }
+      }
     },
     {
       "name": "meta_description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description in search results",
+      "translations": {
+        "ro": { "label": "Descriere în rezultatele căutării" },
+        "de": { "label": "Beschreibung in Suchergebnissen" },
+        "fr": { "label": "Description dans les résultats" },
+        "es": { "label": "Descripción en buscadores" },
+        "it": { "label": "Descrizione nei risultati di ricerca" },
+        "hu": { "label": "Leírás a keresőkben" },
+        "nl": { "label": "Omschrijving in zoekresultaten" },
+        "pl": { "label": "Opis w wynikach wyszukiwania" }
+      }
     },
     {
       "name": "og_image",
-      "type": "url"
+      "type": "url",
+      "label": "Picture when shared",
+      "translations": {
+        "ro": { "label": "Imagine la distribuire" },
+        "de": { "label": "Bild beim Teilen" },
+        "fr": { "label": "Image de partage" },
+        "es": { "label": "Imagen al compartir" },
+        "it": { "label": "Immagine di condivisione" },
+        "hu": { "label": "Megosztási kép" },
+        "nl": { "label": "Afbeelding bij delen" },
+        "pl": { "label": "Obraz przy udostępnianiu" }
+      }
     },
     {
       "name": "is_noindex",
       "type": "boolean",
+      "label": "Hidden from search engines",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Ascunsă motoarelor de căutare" },
+        "de": { "label": "Vor Suchmaschinen verborgen" },
+        "fr": { "label": "Masquée aux moteurs de recherche" },
+        "es": { "label": "Oculta a los buscadores" },
+        "it": { "label": "Nascosta ai motori di ricerca" },
+        "hu": { "label": "Keresők elől rejtve" },
+        "nl": { "label": "Verborgen voor zoekmachines" },
+        "pl": { "label": "Ukryta przed wyszukiwarkami" }
+      }
     },
     {
       "name": "is_homepage",
       "type": "boolean",
+      "label": "Home page",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Pagina principală" },
+        "de": { "label": "Startseite" },
+        "fr": { "label": "Page d'accueil" },
+        "es": { "label": "Página de inicio" },
+        "it": { "label": "Pagina iniziale" },
+        "hu": { "label": "Kezdőlap" },
+        "nl": { "label": "Startpagina" },
+        "pl": { "label": "Strona główna" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
+      "label": "Order",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     }
   ],
   "relations": [

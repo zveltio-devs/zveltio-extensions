@@ -1,48 +1,145 @@
 {
   "name": "trace_haccp_checks",
+  "displayName": "HACCP checks",
+  "translations": {
+    "ro": { "displayName": "Verificări HACCP" },
+    "de": { "displayName": "HACCP-Prüfungen" },
+    "fr": { "displayName": "Contrôles HACCP" },
+    "es": { "displayName": "Controles APPCC" },
+    "it": { "displayName": "Controlli HACCP" },
+    "hu": { "displayName": "HACCP-ellenőrzések" },
+    "nl": { "displayName": "HACCP-controles" },
+    "pl": { "displayName": "Kontrole HACCP" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "production_order_id",
       "type": "m2o",
+      "label": "Order",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_production_orders"
+      "options": { "related_collection": "trace_production_orders" },
+      "translations": {
+        "ro": { "label": "Comandă" },
+        "de": { "label": "Auftrag" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Rendelés" },
+        "nl": { "label": "Order" },
+        "pl": { "label": "Zlecenie" }
       }
     },
     {
       "name": "ccp",
       "type": "text",
-      "required": true
+      "label": "Critical control point",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Punct critic de control" },
+        "de": { "label": "Kritischer Kontrollpunkt" },
+        "fr": { "label": "Point critique" },
+        "es": { "label": "Punto crítico de control" },
+        "it": { "label": "Punto critico di controllo" },
+        "hu": { "label": "Kritikus ellenőrzési pont" },
+        "nl": { "label": "Kritiek controlepunt" },
+        "pl": { "label": "Krytyczny punkt kontroli" }
+      }
     },
     {
       "name": "value",
       "type": "decimal",
-      "required": true
+      "label": "Value",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valoare" },
+        "de": { "label": "Wert" },
+        "fr": { "label": "Valeur" },
+        "es": { "label": "Valor" },
+        "it": { "label": "Valore" },
+        "hu": { "label": "Érték" },
+        "nl": { "label": "Waarde" },
+        "pl": { "label": "Wartość" }
+      }
     },
     {
       "name": "unit",
       "type": "text",
-      "required": true
+      "label": "Unit",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Unitate" },
+        "de": { "label": "Einheit" },
+        "fr": { "label": "Unité" },
+        "es": { "label": "Unidad" },
+        "it": { "label": "Unità" },
+        "hu": { "label": "Egység" },
+        "nl": { "label": "Eenheid" },
+        "pl": { "label": "Jednostka" }
+      }
     },
     {
       "name": "limit_min",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Lower limit",
+      "translations": {
+        "ro": { "label": "Limită minimă" },
+        "de": { "label": "Untergrenze" },
+        "fr": { "label": "Limite basse" },
+        "es": { "label": "Límite inferior" },
+        "it": { "label": "Limite minimo" },
+        "hu": { "label": "Alsó határ" },
+        "nl": { "label": "Ondergrens" },
+        "pl": { "label": "Dolna granica" }
+      }
     },
     {
       "name": "limit_max",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Upper limit",
+      "translations": {
+        "ro": { "label": "Limită maximă" },
+        "de": { "label": "Obergrenze" },
+        "fr": { "label": "Limite haute" },
+        "es": { "label": "Límite superior" },
+        "it": { "label": "Limite massimo" },
+        "hu": { "label": "Felső határ" },
+        "nl": { "label": "Bovengrens" },
+        "pl": { "label": "Górna granica" }
+      }
     },
     {
       "name": "ok",
       "type": "boolean",
-      "required": true
+      "label": "In limits",
+      "required": true,
+      "translations": {
+        "ro": { "label": "În limite" },
+        "de": { "label": "Im Rahmen" },
+        "fr": { "label": "Conforme" },
+        "es": { "label": "Conforme" },
+        "it": { "label": "Nei limiti" },
+        "hu": { "label": "Megfelelő" },
+        "nl": { "label": "Binnen grenzen" },
+        "pl": { "label": "W normie" }
+      }
     },
     {
       "name": "checked_at",
       "type": "datetime",
-      "required": true
+      "label": "Checked on",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Verificat la" },
+        "de": { "label": "Geprüft am" },
+        "fr": { "label": "Vérifié le" },
+        "es": { "label": "Verificado el" },
+        "it": { "label": "Verificato il" },
+        "hu": { "label": "Ellenőrizve" },
+        "nl": { "label": "Gecontroleerd op" },
+        "pl": { "label": "Sprawdzono" }
+      }
     }
   ],
   "relations": [

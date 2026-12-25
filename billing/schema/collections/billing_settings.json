@@ -1,22 +1,52 @@
 {
   "name": "billing_settings",
+  "displayName": "Billing settings",
+  "translations": {
+    "ro": { "displayName": "Setări facturare" },
+    "de": { "displayName": "Abrechnungseinstellungen" },
+    "fr": { "displayName": "Réglages de facturation" },
+    "es": { "displayName": "Ajustes de facturación" },
+    "it": { "displayName": "Impostazioni di fatturazione" },
+    "hu": { "displayName": "Számlázási beállítások" },
+    "nl": { "displayName": "Factureringsinstellingen" },
+    "pl": { "displayName": "Ustawienia rozliczeń" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "scope",
       "type": "enum",
+      "label": "Applies to",
       "required": true,
       "unique": true,
       "defaultValue": "tenant",
-      "options": {
-        "values": [
-          "tenant"
-        ]
+      "options": { "values": ["tenant"] },
+      "translations": {
+        "en": { "values": { "tenant": "Company" } },
+        "ro": { "label": "Se aplică la", "values": { "tenant": "Firmă" } },
+        "de": { "label": "Gilt für", "values": { "tenant": "Firma" } },
+        "fr": { "label": "Portée", "values": { "tenant": "Entreprise" } },
+        "es": { "label": "Ámbito", "values": { "tenant": "Empresa" } },
+        "it": { "label": "Ambito", "values": { "tenant": "Azienda" } },
+        "hu": { "label": "Hatókör", "values": { "tenant": "Cég" } },
+        "nl": { "label": "Bereik", "values": { "tenant": "Bedrijf" } },
+        "pl": { "label": "Zakres", "values": { "tenant": "Firma" } }
       }
     },
     {
       "name": "stripe_webhook_secret",
-      "type": "secret"
+      "type": "secret",
+      "label": "Stripe webhook secret",
+      "translations": {
+        "ro": { "label": "Secret webhook Stripe" },
+        "de": { "label": "Stripe-Webhook-Geheimnis" },
+        "fr": { "label": "Secret du webhook Stripe" },
+        "es": { "label": "Secreto del webhook de Stripe" },
+        "it": { "label": "Segreto del webhook Stripe" },
+        "hu": { "label": "Stripe webhook titka" },
+        "nl": { "label": "Stripe-webhookgeheim" },
+        "pl": { "label": "Sekret webhooka Stripe" }
+      }
     }
   ]
 }

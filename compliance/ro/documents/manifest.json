@@ -3,7 +3,7 @@
   "displayName": "RO Documents",
   "category": "compliance/ro",
   "description": "Romanian compliance document management — contracts, PVs, NIRs, dispozitii de plata",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "zveltioMinVersion": "3.0.0-beta.118",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-documents",
@@ -43,9 +43,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "c32e0df32c77e6918ac8daad7aecaad2dbb92f54eb4f5785cc270c0d106cd1b9",
+    "engineSha256": "03e650f2867faa037c971c6983c81f494883d36a04f97aad2399d3bc8b1045ff",
     "sourceSha256": "18d3ff609753a831b0d9328b831e546e3eabee166e4d992bbd31f45ffc0731f7",
-    "schemaSha256": "bb31ced66e39fc2b4a8ccd1c9fe5c38c0db4f1521861c075e915d24aca9e762f"
+    "schemaSha256": "ae5f89965abd5c1bf334c925e84f86b7d3dafb5e78fbb0ca45662b07566fa709"
   },
   "collections": [
     "ro_documents",

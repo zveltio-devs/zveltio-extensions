@@ -1,37 +1,112 @@
 {
   "name": "approval_steps",
+  "displayName": "Approval steps",
+  "translations": {
+    "ro": { "displayName": "Pași de aprobare" },
+    "de": { "displayName": "Genehmigungsschritte" },
+    "fr": { "displayName": "Étapes d'approbation" },
+    "es": { "displayName": "Pasos de aprobación" },
+    "it": { "displayName": "Passaggi di approvazione" },
+    "hu": { "displayName": "Jóváhagyási lépések" },
+    "nl": { "displayName": "Goedkeuringsstappen" },
+    "pl": { "displayName": "Kroki zatwierdzania" }
+  },
   "fields": [
     {
       "name": "workflow_id",
       "type": "m2o",
+      "label": "Workflow",
       "indexed": true,
-      "options": {
-        "related_collection": "approval_workflows"
-      },
-      "required": true
+      "options": { "related_collection": "approval_workflows" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Flux de lucru" },
+        "de": { "label": "Workflow" },
+        "fr": { "label": "Flux de travail" },
+        "es": { "label": "Flujo de trabajo" },
+        "it": { "label": "Flusso di lavoro" },
+        "hu": { "label": "Munkafolyamat" },
+        "nl": { "label": "Werkstroom" },
+        "pl": { "label": "Przepływ pracy" }
+      }
     },
     {
       "name": "step_order",
       "type": "integer",
+      "label": "Position",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Position" },
+        "es": { "label": "Posición" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Positie" },
+        "pl": { "label": "Pozycja" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "approver_role",
-      "type": "text"
+      "type": "text",
+      "label": "Approver role",
+      "translations": {
+        "ro": { "label": "Rol aprobator" },
+        "de": { "label": "Rolle des Genehmigers" },
+        "fr": { "label": "Rôle de l’approbateur" },
+        "es": { "label": "Rol del aprobador" },
+        "it": { "label": "Ruolo dell’approvatore" },
+        "hu": { "label": "Jóváhagyó szerepköre" },
+        "nl": { "label": "Rol van goedkeurder" },
+        "pl": { "label": "Rola zatwierdzającego" }
+      }
     },
     {
       "name": "approver_user_id",
-      "type": "text"
+      "type": "text",
+      "label": "Approver ID",
+      "translations": {
+        "ro": { "label": "ID aprobator" },
+        "de": { "label": "ID des Genehmigers" },
+        "fr": { "label": "ID de l'approbateur" },
+        "es": { "label": "ID del aprobador" },
+        "it": { "label": "ID approvatore" },
+        "hu": { "label": "Jóváhagyó azonosítója" },
+        "nl": { "label": "ID van goedkeurder" },
+        "pl": { "label": "ID zatwierdzającego" }
+      }
     },
     {
       "name": "deadline_hours",
-      "type": "integer"
+      "type": "integer",
+      "label": "Deadline (hours)",
+      "translations": {
+        "ro": { "label": "Termen (ore)" },
+        "de": { "label": "Frist (Stunden)" },
+        "fr": { "label": "Délai (heures)" },
+        "es": { "label": "Plazo (horas)" },
+        "it": { "label": "Scadenza (ore)" },
+        "hu": { "label": "Határidő (óra)" },
+        "nl": { "label": "Termijn (uren)" },
+        "pl": { "label": "Termin (godziny)" }
+      }
     }
   ],
   "relations": [
@@ -46,22 +121,12 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "workflow_id",
-        "step_order"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["workflow_id", "step_order"], "unique": true }],
   "validation": [
     {
       "field": "deadline_hours",
       "rule": "min",
-      "config": {
-        "value": 1
-      },
+      "config": { "value": 1 },
       "message": "A deadline is one hour or more."
     }
   ]

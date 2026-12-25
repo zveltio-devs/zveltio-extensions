@@ -1,45 +1,131 @@
 {
   "name": "active_timers",
+  "displayName": "Running timers",
+  "translations": {
+    "ro": { "displayName": "Cronometre pornite" },
+    "de": { "displayName": "Laufende Zeiterfassungen" },
+    "fr": { "displayName": "Chronomètres en cours" },
+    "es": { "displayName": "Cronómetros en marcha" },
+    "it": { "displayName": "Timer attivi" },
+    "hu": { "displayName": "Futó időmérők" },
+    "nl": { "displayName": "Lopende timers" },
+    "pl": { "displayName": "Uruchomione stopery" }
+  },
   "fields": [
     {
       "name": "employee_id",
       "type": "uuid",
+      "label": "Employee",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "employee_name",
       "type": "text",
-      "description": "The employee's name, as it was when this was recorded."
+      "label": "Employee",
+      "description": "The employee's name, as it was when this was recorded.",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "project_id",
       "type": "m2o",
+      "label": "Project",
       "required": true,
-      "options": {
-        "related_collection": "time_projects"
+      "options": { "related_collection": "time_projects" },
+      "translations": {
+        "ro": { "label": "Proiect" },
+        "de": { "label": "Projekt" },
+        "fr": { "label": "Projet" },
+        "es": { "label": "Proyecto" },
+        "it": { "label": "Progetto" },
+        "hu": { "label": "Projekt" },
+        "nl": { "label": "Project" },
+        "pl": { "label": "Projekt" }
       }
     },
     {
       "name": "task_description",
       "type": "text",
+      "label": "Description",
       "required": true,
-      "defaultValue": ""
+      "defaultValue": "",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "started_at",
       "type": "datetime",
-      "required": true
+      "label": "Started",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Pornit la" },
+        "de": { "label": "Gestartet" },
+        "fr": { "label": "Démarré" },
+        "es": { "label": "Iniciado" },
+        "it": { "label": "Avviato" },
+        "hu": { "label": "Elindítva" },
+        "nl": { "label": "Gestart" },
+        "pl": { "label": "Rozpoczęto" }
+      }
     },
     {
       "name": "is_billable",
       "type": "boolean",
+      "label": "Billable",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Facturabil" },
+        "de": { "label": "Abrechenbar" },
+        "fr": { "label": "Facturable" },
+        "es": { "label": "Facturable" },
+        "it": { "label": "Fatturabile" },
+        "hu": { "label": "Számlázható" },
+        "nl": { "label": "Factureerbaar" },
+        "pl": { "label": "Rozliczalny" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

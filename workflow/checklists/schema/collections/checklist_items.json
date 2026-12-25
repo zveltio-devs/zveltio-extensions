@@ -1,70 +1,209 @@
 {
   "name": "checklist_items",
+  "displayName": "Checklist items",
+  "translations": {
+    "ro": { "displayName": "Puncte de verificare" },
+    "de": { "displayName": "Prüfpunkte" },
+    "fr": { "displayName": "Points de contrôle" },
+    "es": { "displayName": "Puntos de control" },
+    "it": { "displayName": "Voci di controllo" },
+    "hu": { "displayName": "Ellenőrzési pontok" },
+    "nl": { "displayName": "Controlepunten" },
+    "pl": { "displayName": "Punkty kontrolne" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "checklist_id",
       "type": "m2o",
+      "label": "Checklist",
       "indexed": true,
-      "options": {
-        "related_collection": "checklists"
-      },
-      "required": true
+      "options": { "related_collection": "checklists" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Listă de verificare" },
+        "de": { "label": "Checkliste" },
+        "fr": { "label": "Liste de contrôle" },
+        "es": { "label": "Lista de verificación" },
+        "it": { "label": "Lista di controllo" },
+        "hu": { "label": "Ellenőrzőlista" },
+        "nl": { "label": "Checklist" },
+        "pl": { "label": "Lista kontrolna" }
+      }
     },
     {
       "name": "template_item_id",
       "type": "m2o",
+      "label": "Template item",
       "indexed": true,
-      "options": {
-        "related_collection": "checklist_template_items"
+      "options": { "related_collection": "checklist_template_items" },
+      "translations": {
+        "ro": { "label": "Punct din șablon" },
+        "de": { "label": "Vorlagenpunkt" },
+        "fr": { "label": "Élément du modèle" },
+        "es": { "label": "Elemento de la plantilla" },
+        "it": { "label": "Voce del modello" },
+        "hu": { "label": "Sablon tétele" },
+        "nl": { "label": "Sjabloononderdeel" },
+        "pl": { "label": "Pozycja szablonu" }
       }
     },
     {
       "name": "label",
       "type": "text",
-      "required": true
+      "label": "Label",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Etichetă" },
+        "de": { "label": "Bezeichnung" },
+        "fr": { "label": "Libellé" },
+        "es": { "label": "Etiqueta" },
+        "it": { "label": "Etichetta" },
+        "hu": { "label": "Címke" },
+        "nl": { "label": "Label" },
+        "pl": { "label": "Etykieta" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "required",
       "type": "boolean",
+      "label": "Required",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Obligatoriu" },
+        "de": { "label": "Erforderlich" },
+        "fr": { "label": "Obligatoire" },
+        "es": { "label": "Obligatorio" },
+        "it": { "label": "Obbligatorio" },
+        "hu": { "label": "Kötelező" },
+        "nl": { "label": "Verplicht" },
+        "pl": { "label": "Wymagane" }
+      }
     },
     {
       "name": "order_idx",
       "type": "integer",
+      "label": "Position",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Position" },
+        "es": { "label": "Posición" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Positie" },
+        "pl": { "label": "Pozycja" }
+      }
     },
     {
       "name": "checked",
       "type": "boolean",
+      "label": "Checked",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Bifat" },
+        "de": { "label": "Abgehakt" },
+        "fr": { "label": "Coché" },
+        "es": { "label": "Marcado" },
+        "it": { "label": "Spuntato" },
+        "hu": { "label": "Kipipálva" },
+        "nl": { "label": "Afgevinkt" },
+        "pl": { "label": "Zaznaczone" }
+      }
     },
     {
       "name": "checked_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Checked on",
+      "translations": {
+        "ro": { "label": "Verificat la" },
+        "de": { "label": "Geprüft am" },
+        "fr": { "label": "Vérifié le" },
+        "es": { "label": "Verificado el" },
+        "it": { "label": "Verificato il" },
+        "hu": { "label": "Ellenőrizve" },
+        "nl": { "label": "Gecontroleerd op" },
+        "pl": { "label": "Sprawdzono" }
+      }
     },
     {
       "name": "time_spent_minutes",
-      "type": "integer"
+      "type": "integer",
+      "label": "Time spent (min)",
+      "translations": {
+        "ro": { "label": "Timp lucrat (min)" },
+        "de": { "label": "Aufgewendete Zeit (Min.)" },
+        "fr": { "label": "Temps passé (min)" },
+        "es": { "label": "Tiempo empleado (min)" },
+        "it": { "label": "Tempo impiegato (min)" },
+        "hu": { "label": "Ráfordított idő (perc)" },
+        "nl": { "label": "Bestede tijd (min)" },
+        "pl": { "label": "Czas pracy (min)" }
+      }
     },
     {
       "name": "due_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Due",
+      "translations": {
+        "ro": { "label": "Termen" },
+        "de": { "label": "Fällig" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Vencimiento" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Határidő" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "assignee_user_id",
-      "type": "text"
+      "type": "text",
+      "label": "Assignee ID",
+      "translations": {
+        "ro": { "label": "ID responsabil" },
+        "de": { "label": "ID der zuständigen Person" },
+        "fr": { "label": "ID du responsable" },
+        "es": { "label": "ID del responsable" },
+        "it": { "label": "ID dell'assegnatario" },
+        "hu": { "label": "Felelős azonosítója" },
+        "nl": { "label": "ID van verantwoordelijke" },
+        "pl": { "label": "ID osoby odpowiedzialnej" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [
@@ -93,9 +232,7 @@
     {
       "field": "time_spent_minutes",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "Time spent is zero minutes or more."
     }
   ]

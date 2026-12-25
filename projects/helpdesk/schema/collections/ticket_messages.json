@@ -1,12 +1,124 @@
 {
   "name": "ticket_messages",
+  "displayName": "Ticket messages",
+  "translations": {
+    "ro": { "displayName": "Mesaje din tichete" },
+    "de": { "displayName": "Ticketnachrichten" },
+    "fr": { "displayName": "Messages des tickets" },
+    "es": { "displayName": "Mensajes de tickets" },
+    "it": { "displayName": "Messaggi dei ticket" },
+    "hu": { "displayName": "Jegyüzenetek" },
+    "nl": { "displayName": "Ticketberichten" },
+    "pl": { "displayName": "Wiadomości zgłoszeń" }
+  },
   "fields": [
-    { "name": "ticket_id", "type": "m2o", "required": true, "indexed": true, "options": { "related_collection": "tickets" } },
-    { "name": "author_name", "type": "text" },
-    { "name": "author_email", "type": "email" },
-    { "name": "content", "type": "textarea", "required": true },
-    { "name": "is_internal", "type": "boolean", "required": true, "defaultValue": false },
-    { "name": "attachments", "type": "json" }
+    {
+      "name": "ticket_id",
+      "type": "m2o",
+      "label": "Ticket",
+      "required": true,
+      "indexed": true,
+      "options": { "related_collection": "tickets" },
+      "translations": {
+        "ro": { "label": "Tichet" },
+        "de": { "label": "Ticket" },
+        "fr": { "label": "Ticket" },
+        "es": { "label": "Ticket" },
+        "it": { "label": "Ticket" },
+        "hu": { "label": "Jegy" },
+        "nl": { "label": "Ticket" },
+        "pl": { "label": "Zgłoszenie" }
+      }
+    },
+    {
+      "name": "author_name",
+      "type": "text",
+      "label": "Author",
+      "translations": {
+        "ro": { "label": "Autor" },
+        "de": { "label": "Verfasser" },
+        "fr": { "label": "Auteur" },
+        "es": { "label": "Autor" },
+        "it": { "label": "Autore" },
+        "hu": { "label": "Szerző" },
+        "nl": { "label": "Auteur" },
+        "pl": { "label": "Autor" }
+      }
+    },
+    {
+      "name": "author_email",
+      "type": "email",
+      "label": "Email",
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
+    },
+    {
+      "name": "content",
+      "type": "textarea",
+      "label": "Message",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Mesaj" },
+        "de": { "label": "Nachricht" },
+        "fr": { "label": "Message" },
+        "es": { "label": "Mensaje" },
+        "it": { "label": "Messaggio" },
+        "hu": { "label": "Üzenet" },
+        "nl": { "label": "Bericht" },
+        "pl": { "label": "Wiadomość" }
+      }
+    },
+    {
+      "name": "is_internal",
+      "type": "boolean",
+      "label": "Internal",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Internal" },
+        "de": { "label": "Internal" },
+        "fr": { "label": "Internal" },
+        "es": { "label": "Internal" },
+        "it": { "label": "Internal" },
+        "hu": { "label": "Internal" },
+        "nl": { "label": "Internal" },
+        "pl": { "label": "Internal" }
+      }
+    },
+    {
+      "name": "attachments",
+      "type": "json",
+      "label": "Attachments",
+      "translations": {
+        "ro": { "label": "Atașamente" },
+        "de": { "label": "Anhänge" },
+        "fr": { "label": "Pièces jointes" },
+        "es": { "label": "Adjuntos" },
+        "it": { "label": "Allegati" },
+        "hu": { "label": "Mellékletek" },
+        "nl": { "label": "Bijlagen" },
+        "pl": { "label": "Załączniki" }
+      }
+    }
   ],
-  "relations": [{ "name": "ticket_messages_ticket_id", "type": "m2o", "field": "ticket_id", "target": "tickets", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {} }]
+  "relations": [
+    {
+      "name": "ticket_messages_ticket_id",
+      "type": "m2o",
+      "field": "ticket_id",
+      "target": "tickets",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
 }

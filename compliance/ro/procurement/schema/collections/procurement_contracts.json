@@ -1,31 +1,275 @@
 {
   "name": "procurement_contracts",
+  "displayName": "Procurement contracts",
+  "translations": {
+    "ro": { "displayName": "Contracte de achiziție" },
+    "de": { "displayName": "Beschaffungsverträge" },
+    "fr": { "displayName": "Contrats d'achat" },
+    "es": { "displayName": "Contratos de adquisición" },
+    "it": { "displayName": "Contratti di approvvigionamento" },
+    "hu": { "displayName": "Beszerzési szerződések" },
+    "nl": { "displayName": "Aanschafcontracten" },
+    "pl": { "displayName": "Umowy zakupu" }
+  },
   "fields": [
-    { "name": "number", "type": "text", "required": true, "unique": true },
-    { "name": "supplier_id", "type": "m2o", "indexed": true, "options": { "related_collection": "procurement_suppliers" } },
-    { "name": "supplier_name", "type": "text", "required": true },
-    { "name": "supplier_cui", "type": "text", "required": true },
-    { "name": "title", "type": "text", "required": true },
-    { "name": "type", "type": "enum", "required": true, "defaultValue": "services", "options": { "values": ["services", "goods", "works", "framework"] } },
-    { "name": "value", "type": "decimal" },
-    { "name": "currency", "type": "text", "required": true, "defaultValue": "RON" },
-    { "name": "start_date", "type": "date" },
-    { "name": "end_date", "type": "date", "indexed": true },
-    { "name": "auto_renew", "type": "boolean", "required": true, "defaultValue": false },
-    { "name": "status", "type": "enum", "required": true, "defaultValue": "draft", "indexed": true, "options": { "values": ["draft", "active", "expired", "cancelled", "terminated"] } },
-    { "name": "file_url", "type": "url" },
-    { "name": "notes", "type": "textarea" }
+    {
+      "name": "number",
+      "type": "text",
+      "label": "Number",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
+    },
+    {
+      "name": "supplier_id",
+      "type": "m2o",
+      "label": "Supplier",
+      "indexed": true,
+      "options": { "related_collection": "procurement_suppliers" },
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
+      }
+    },
+    {
+      "name": "supplier_name",
+      "type": "text",
+      "label": "Supplier",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Beszállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
+      }
+    },
+    {
+      "name": "supplier_cui",
+      "type": "text",
+      "label": "Tax ID",
+      "required": true,
+      "translations": {
+        "ro": { "label": "CUI / CIF" },
+        "de": { "label": "Steuernummer" },
+        "fr": { "label": "N° de TVA" },
+        "es": { "label": "NIF / CIF" },
+        "it": { "label": "Partita IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "label": "Type",
+      "required": true,
+      "defaultValue": "services",
+      "options": { "values": ["services", "goods", "works", "framework"] },
+      "translations": {
+        "en": { "values": { "services": "Services", "goods": "Goods", "works": "Works", "framework": "Framework agreement" } },
+        "ro": { "label": "Tip", "values": { "services": "Servicii", "goods": "Produse", "works": "Lucrări", "framework": "Acord-cadru" } },
+        "de": { "label": "Typ", "values": { "services": "Dienstleistungen", "goods": "Waren", "works": "Bauleistungen", "framework": "Rahmenvertrag" } },
+        "fr": { "label": "Type", "values": { "services": "Services", "goods": "Fournitures", "works": "Travaux", "framework": "Accord-cadre" } },
+        "es": { "label": "Tipo", "values": { "services": "Servicios", "goods": "Suministros", "works": "Obras", "framework": "Acuerdo marco" } },
+        "it": { "label": "Tipo", "values": { "services": "Servizi", "goods": "Forniture", "works": "Lavori", "framework": "Accordo quadro" } },
+        "hu": { "label": "Típus", "values": { "services": "Szolgáltatások", "goods": "Áruk", "works": "Építési munkák", "framework": "Keretmegállapodás" } },
+        "nl": { "label": "Type", "values": { "services": "Diensten", "goods": "Goederen", "works": "Werken", "framework": "Raamovereenkomst" } },
+        "pl": { "label": "Typ", "values": { "services": "Usługi", "goods": "Towary", "works": "Roboty budowlane", "framework": "Umowa ramowa" } }
+      }
+    },
+    {
+      "name": "value",
+      "type": "decimal",
+      "label": "Total",
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "label": "Start date",
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "label": "End date",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
+    },
+    {
+      "name": "auto_renew",
+      "type": "boolean",
+      "label": "Renews by itself",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Se reînnoiește automat" },
+        "de": { "label": "Verlängert sich automatisch" },
+        "fr": { "label": "Renouvellement automatique" },
+        "es": { "label": "Se renueva automáticamente" },
+        "it": { "label": "Si rinnova automaticamente" },
+        "hu": { "label": "Automatikusan megújul" },
+        "nl": { "label": "Wordt automatisch verlengd" },
+        "pl": { "label": "Odnawia się automatycznie" }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "draft",
+      "indexed": true,
+      "options": { "values": ["draft", "active", "expired", "cancelled", "terminated"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "active": "Active", "expired": "Expired", "cancelled": "Cancelled", "terminated": "Left" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "active": "Activ", "expired": "Expirat", "cancelled": "Anulat", "terminated": "Plecat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "active": "Aktiv", "expired": "Abgelaufen", "cancelled": "Storniert", "terminated": "Ausgeschieden" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "active": "Actif", "expired": "Expiré", "cancelled": "Annulé", "terminated": "Parti" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "active": "Activo", "expired": "Caducado", "cancelled": "Cancelado", "terminated": "Baja" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "active": "Attivo", "expired": "Scaduto", "cancelled": "Annullato", "terminated": "Cessato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "active": "Aktív", "expired": "Lejárt", "cancelled": "Törölve", "terminated": "Kilépett" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "active": "Actief", "expired": "Verlopen", "cancelled": "Geannuleerd", "terminated": "Uit dienst" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "active": "Aktywny", "expired": "Wygasły", "cancelled": "Anulowany", "terminated": "Zwolniony" } }
+      }
+    },
+    {
+      "name": "file_url",
+      "type": "url",
+      "label": "File link",
+      "translations": {
+        "ro": { "label": "Link către fișier" },
+        "de": { "label": "Dateilink" },
+        "fr": { "label": "Lien du fichier" },
+        "es": { "label": "Enlace del archivo" },
+        "it": { "label": "Link al file" },
+        "hu": { "label": "Fájl hivatkozása" },
+        "nl": { "label": "Bestandslink" },
+        "pl": { "label": "Link do pliku" }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
+    }
   ],
   "relations": [
-    { "name": "procurement_contracts_supplier_id", "type": "m2o", "field": "supplier_id", "target": "procurement_suppliers", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {} }
+    {
+      "name": "procurement_contracts_supplier_id",
+      "type": "m2o",
+      "field": "supplier_id",
+      "target": "procurement_suppliers",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
     {
       "field": "status",
       "rule": "transition",
-      "config": { "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'active', 'cancelled'] : previous == 'active' ? value in ['active', 'expired', 'terminated'] : value == previous" },
+      "config": {
+        "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'active', 'cancelled'] : previous == 'active' ? value in ['active', 'expired', 'terminated'] : value == previous"
+      },
       "message": "A contract starts as a draft, is activated or cancelled, and an active contract expires or is terminated; cancelled, expired and terminated are final."
     },
-    { "field": "value", "rule": "min", "config": { "value": 0 }, "message": "A contract value is not negative." }
+    {
+      "field": "value",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "A contract value is not negative."
+    }
   ]
 }

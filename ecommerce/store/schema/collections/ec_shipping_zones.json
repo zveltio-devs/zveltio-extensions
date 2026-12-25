@@ -1,30 +1,96 @@
 {
   "name": "ec_shipping_zones",
+  "displayName": "Delivery zones",
+  "translations": {
+    "ro": { "displayName": "Zone de livrare" },
+    "de": { "displayName": "Lieferzonen" },
+    "fr": { "displayName": "Zones de livraison" },
+    "es": { "displayName": "Zonas de envío" },
+    "it": { "displayName": "Zone di spedizione" },
+    "hu": { "displayName": "Szállítási zónák" },
+    "nl": { "displayName": "Verzendzones" },
+    "pl": { "displayName": "Strefy dostawy" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "countries",
-      "type": "tags"
+      "type": "tags",
+      "label": "Countries",
+      "translations": {
+        "ro": { "label": "Țări" },
+        "de": { "label": "Länder" },
+        "fr": { "label": "Pays" },
+        "es": { "label": "Países" },
+        "it": { "label": "Paesi" },
+        "hu": { "label": "Országok" },
+        "nl": { "label": "Landen" },
+        "pl": { "label": "Kraje" }
+      }
     },
     {
       "name": "regions",
-      "type": "tags"
+      "type": "tags",
+      "label": "Regions",
+      "translations": {
+        "ro": { "label": "Regiuni" },
+        "de": { "label": "Regionen" },
+        "fr": { "label": "Régions" },
+        "es": { "label": "Regiones" },
+        "it": { "label": "Regioni" },
+        "hu": { "label": "Régiók" },
+        "nl": { "label": "Regio's" },
+        "pl": { "label": "Regiony" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
+      "label": "Order",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     }
   ]
 }

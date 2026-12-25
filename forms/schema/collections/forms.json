@@ -1,58 +1,141 @@
 {
   "name": "forms",
+  "displayName": "Forms",
+  "translations": {
+    "ro": { "displayName": "Formulare" },
+    "de": { "displayName": "Formulare" },
+    "fr": { "displayName": "Formulaires" },
+    "es": { "displayName": "Formularios" },
+    "it": { "displayName": "Moduli" },
+    "hu": { "displayName": "Űrlapok" },
+    "nl": { "displayName": "Formulieren" },
+    "pl": { "displayName": "Formularze" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "slug",
       "type": "text",
+      "label": "Slug",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Slug" },
+        "de": { "label": "Slug" },
+        "fr": { "label": "Slug" },
+        "es": { "label": "Slug" },
+        "it": { "label": "Slug" },
+        "hu": { "label": "Slug" },
+        "nl": { "label": "Slug" },
+        "pl": { "label": "Slug" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "fields",
       "type": "json",
+      "label": "Fields",
       "required": true,
-      "defaultValue": []
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Câmpuri" },
+        "de": { "label": "Felder" },
+        "fr": { "label": "Champs" },
+        "es": { "label": "Campos" },
+        "it": { "label": "Campi" },
+        "hu": { "label": "Mezők" },
+        "nl": { "label": "Velden" },
+        "pl": { "label": "Pola" }
+      }
     },
     {
       "name": "active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "collection",
-      "type": "text"
+      "type": "text",
+      "label": "Collection",
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Collezione" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "pass_threshold",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Pass from (%)",
+      "translations": {
+        "ro": { "label": "Trecut de la (%)" },
+        "de": { "label": "Bestanden ab (%)" },
+        "fr": { "label": "Réussi à partir de (%)" },
+        "es": { "label": "Aprobado desde (%)" },
+        "it": { "label": "Superato da (%)" },
+        "hu": { "label": "Megfelelt ettől (%)" },
+        "nl": { "label": "Geslaagd vanaf (%)" },
+        "pl": { "label": "Zaliczone od (%)" }
+      }
     }
   ],
   "validation": [
     {
       "field": "slug",
       "rule": "pattern",
-      "config": {
-        "pattern": "^[a-z0-9-]+$"
-      },
+      "config": { "pattern": "^[a-z0-9-]+$" },
       "message": "A slug is lowercase letters, digits and hyphens."
     },
     {
       "field": "pass_threshold",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A pass threshold is a percentage, 0 to 100."
     }
   ]

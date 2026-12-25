@@ -1,47 +1,86 @@
 {
   "name": "trace_lot_decisions",
+  "displayName": "Lot history",
+  "translations": {
+    "ro": { "displayName": "Istoricul loturilor" },
+    "de": { "displayName": "Chargenverlauf" },
+    "fr": { "displayName": "Historique des lots" },
+    "es": { "displayName": "Historial de lotes" },
+    "it": { "displayName": "Cronologia dei lotti" },
+    "hu": { "displayName": "Tételtörténet" },
+    "nl": { "displayName": "Partijgeschiedenis" },
+    "pl": { "displayName": "Historia partii" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "lot_id",
       "type": "m2o",
+      "label": "Lot",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_lots"
+      "options": { "related_collection": "trace_lots" },
+      "translations": {
+        "ro": { "label": "Lot" },
+        "de": { "label": "Charge" },
+        "fr": { "label": "Lot" },
+        "es": { "label": "Lote" },
+        "it": { "label": "Lotto" },
+        "hu": { "label": "Tétel" },
+        "nl": { "label": "Partij" },
+        "pl": { "label": "Partia" }
       }
     },
     {
       "name": "from_status",
       "type": "enum",
+      "label": "Previous status",
       "required": true,
-      "options": {
-        "values": [
-          "quarantine",
-          "available",
-          "exhausted",
-          "recalled",
-          "returned"
-        ]
+      "options": { "values": ["quarantine", "available", "exhausted", "recalled", "returned"] },
+      "translations": {
+        "en": { "values": { "quarantine": "In quarantine", "available": "Available", "exhausted": "Used up", "recalled": "Recalled", "returned": "Returned" } },
+        "ro": { "label": "Starea anterioară", "values": { "quarantine": "În carantină", "available": "Disponibil", "exhausted": "Epuizat", "recalled": "Rechemat", "returned": "Returnat" } },
+        "de": { "label": "Vorheriger Status", "values": { "quarantine": "In Quarantäne", "available": "Verfügbar", "exhausted": "Aufgebraucht", "recalled": "Zurückgerufen", "returned": "Zurückgegeben" } },
+        "fr": { "label": "Ancien statut", "values": { "quarantine": "En quarantaine", "available": "Disponible", "exhausted": "Épuisé", "recalled": "Rappelé", "returned": "Retourné" } },
+        "es": { "label": "Estado anterior", "values": { "quarantine": "En cuarentena", "available": "Disponible", "exhausted": "Agotado", "recalled": "Retirado", "returned": "Devuelto" } },
+        "it": { "label": "Stato precedente", "values": { "quarantine": "In quarantena", "available": "Disponibile", "exhausted": "Esaurito", "recalled": "Richiamato", "returned": "Reso" } },
+        "hu": { "label": "Korábbi állapot", "values": { "quarantine": "Karanténban", "available": "Elérhető", "exhausted": "Elfogyott", "recalled": "Visszahívva", "returned": "Visszaküldve" } },
+        "nl": { "label": "Vorige status", "values": { "quarantine": "In quarantaine", "available": "Beschikbaar", "exhausted": "Opgebruikt", "recalled": "Teruggeroepen", "returned": "Geretourneerd" } },
+        "pl": { "label": "Poprzedni status", "values": { "quarantine": "W kwarantannie", "available": "Dostępna", "exhausted": "Wyczerpana", "recalled": "Wycofana", "returned": "Zwrócona" } }
       }
     },
     {
       "name": "to_status",
       "type": "enum",
+      "label": "New status",
       "required": true,
-      "options": {
-        "values": [
-          "quarantine",
-          "available",
-          "exhausted",
-          "recalled",
-          "returned"
-        ]
+      "options": { "values": ["quarantine", "available", "exhausted", "recalled", "returned"] },
+      "translations": {
+        "en": { "values": { "quarantine": "In quarantine", "available": "Available", "exhausted": "Used up", "recalled": "Recalled", "returned": "Returned" } },
+        "ro": { "label": "Starea nouă", "values": { "quarantine": "În carantină", "available": "Disponibil", "exhausted": "Epuizat", "recalled": "Rechemat", "returned": "Returnat" } },
+        "de": { "label": "Neuer Status", "values": { "quarantine": "In Quarantäne", "available": "Verfügbar", "exhausted": "Aufgebraucht", "recalled": "Zurückgerufen", "returned": "Zurückgegeben" } },
+        "fr": { "label": "Nouveau statut", "values": { "quarantine": "En quarantaine", "available": "Disponible", "exhausted": "Épuisé", "recalled": "Rappelé", "returned": "Retourné" } },
+        "es": { "label": "Estado nuevo", "values": { "quarantine": "En cuarentena", "available": "Disponible", "exhausted": "Agotado", "recalled": "Retirado", "returned": "Devuelto" } },
+        "it": { "label": "Nuovo stato", "values": { "quarantine": "In quarantena", "available": "Disponibile", "exhausted": "Esaurito", "recalled": "Richiamato", "returned": "Reso" } },
+        "hu": { "label": "Új állapot", "values": { "quarantine": "Karanténban", "available": "Elérhető", "exhausted": "Elfogyott", "recalled": "Visszahívva", "returned": "Visszaküldve" } },
+        "nl": { "label": "Nieuwe status", "values": { "quarantine": "In quarantaine", "available": "Beschikbaar", "exhausted": "Opgebruikt", "recalled": "Teruggeroepen", "returned": "Geretourneerd" } },
+        "pl": { "label": "Nowy status", "values": { "quarantine": "W kwarantannie", "available": "Dostępna", "exhausted": "Wyczerpana", "recalled": "Wycofana", "returned": "Zwrócona" } }
       }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

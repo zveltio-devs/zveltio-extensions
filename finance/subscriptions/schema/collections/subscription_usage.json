@@ -1,46 +1,130 @@
 {
   "name": "subscription_usage",
+  "displayName": "Subscription usage",
+  "translations": {
+    "ro": { "displayName": "Consum pe abonament" },
+    "de": { "displayName": "Abonutzung" },
+    "fr": { "displayName": "Consommation d'abonnement" },
+    "es": { "displayName": "Consumo de suscripción" },
+    "it": { "displayName": "Consumo di abbonamento" },
+    "hu": { "displayName": "Előfizetés használata" },
+    "nl": { "displayName": "Abonnementsverbruik" },
+    "pl": { "displayName": "Zużycie abonamentu" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "subscriber_id",
       "type": "m2o",
+      "label": "Subscriber",
       "indexed": true,
-      "options": {
-        "related_collection": "subscribers"
-      },
-      "required": true
+      "options": { "related_collection": "subscribers" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Abonat" },
+        "de": { "label": "Abonnent" },
+        "fr": { "label": "Abonné" },
+        "es": { "label": "Suscriptor" },
+        "it": { "label": "Abbonato" },
+        "hu": { "label": "Előfizető" },
+        "nl": { "label": "Abonnee" },
+        "pl": { "label": "Abonent" }
+      }
     },
     {
       "name": "metric_name",
       "type": "text",
-      "required": true
+      "label": "Metric",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Indicator" },
+        "de": { "label": "Kennzahl" },
+        "fr": { "label": "Métrique" },
+        "es": { "label": "Métrica" },
+        "it": { "label": "Metrica" },
+        "hu": { "label": "Mérőszám" },
+        "nl": { "label": "Meetwaarde" },
+        "pl": { "label": "Wskaźnik" }
+      }
     },
     {
       "name": "quantity",
       "type": "decimal",
-      "required": true
+      "label": "Quantity",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Aantal" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "unit_price",
       "type": "decimal",
+      "label": "Unit price",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț unitar" },
+        "de": { "label": "Einzelpreis" },
+        "fr": { "label": "Prix unitaire" },
+        "es": { "label": "Precio unitario" },
+        "it": { "label": "Prezzo unitario" },
+        "hu": { "label": "Egységár" },
+        "nl": { "label": "Prijs per eenheid" },
+        "pl": { "label": "Cena jednostkowa" }
+      }
     },
     {
       "name": "billing_period_start",
-      "type": "date"
+      "type": "date",
+      "label": "Period starts",
+      "translations": {
+        "ro": { "label": "Începutul perioadei" },
+        "de": { "label": "Beginn des Zeitraums" },
+        "fr": { "label": "Début de période" },
+        "es": { "label": "Inicio del periodo" },
+        "it": { "label": "Inizio periodo" },
+        "hu": { "label": "Időszak kezdete" },
+        "nl": { "label": "Begin periode" },
+        "pl": { "label": "Początek okresu" }
+      }
     },
     {
       "name": "billing_period_end",
-      "type": "date"
+      "type": "date",
+      "label": "Period ends",
+      "translations": {
+        "ro": { "label": "Sfârșitul perioadei" },
+        "de": { "label": "Ende des Zeitraums" },
+        "fr": { "label": "Fin de période" },
+        "es": { "label": "Fin del periodo" },
+        "it": { "label": "Fine periodo" },
+        "hu": { "label": "Időszak vége" },
+        "nl": { "label": "Einde periode" },
+        "pl": { "label": "Koniec okresu" }
+      }
     },
     {
       "name": "invoice_id",
       "type": "m2o",
+      "label": "Invoice",
       "indexed": true,
-      "options": {
-        "related_collection": "subscription_invoices"
+      "options": { "related_collection": "subscription_invoices" },
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
       }
     }
   ],

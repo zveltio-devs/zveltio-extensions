@@ -1,21 +1,65 @@
 {
   "name": "i18n_locales",
+  "displayName": "Languages",
+  "translations": {
+    "ro": { "displayName": "Limbi" },
+    "de": { "displayName": "Sprachen" },
+    "fr": { "displayName": "Langues" },
+    "es": { "displayName": "Idiomas" },
+    "it": { "displayName": "Lingue" },
+    "hu": { "displayName": "Nyelvek" },
+    "nl": { "displayName": "Talen" },
+    "pl": { "displayName": "Języki" }
+  },
   "fields": [
     {
       "name": "code",
       "type": "text",
+      "label": "Code (e.g. ro, en, de)",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod (ex. ro, en, de)" },
+        "de": { "label": "Code (z. B. ro, en, de)" },
+        "fr": { "label": "Code (ex. ro, en, de)" },
+        "es": { "label": "Código (p. ej. ro, en, de)" },
+        "it": { "label": "Codice (es. ro, en, de)" },
+        "hu": { "label": "Kód (pl. ro, en, de)" },
+        "nl": { "label": "Code (bijv. ro, en, de)" },
+        "pl": { "label": "Kod (np. ro, en, de)" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
-      "defaultValue": true
+      "label": "Active",
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ]
 }

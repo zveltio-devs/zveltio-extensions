@@ -1,140 +1,296 @@
 {
   "name": "products",
+  "displayName": "Products",
+  "translations": {
+    "ro": { "displayName": "Produse" },
+    "de": { "displayName": "Produkte" },
+    "fr": { "displayName": "Produits" },
+    "es": { "displayName": "Productos" },
+    "it": { "displayName": "Prodotti" },
+    "hu": { "displayName": "Termékek" },
+    "nl": { "displayName": "Producten" },
+    "pl": { "displayName": "Produkty" }
+  },
   "fields": [
     {
       "name": "sku",
       "type": "text",
+      "label": "SKU",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "SKU" },
+        "de": { "label": "SKU" },
+        "fr": { "label": "SKU" },
+        "es": { "label": "SKU" },
+        "it": { "label": "SKU" },
+        "hu": { "label": "SKU" },
+        "nl": { "label": "SKU" },
+        "pl": { "label": "SKU" }
+      }
     },
     {
       "name": "barcode",
       "type": "text",
-      "indexed": true
+      "label": "Barcode",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Cod de bare" },
+        "de": { "label": "Barcode" },
+        "fr": { "label": "Code-barres" },
+        "es": { "label": "Código de barras" },
+        "it": { "label": "Codice a barre" },
+        "hu": { "label": "Vonalkód" },
+        "nl": { "label": "Barcode" },
+        "pl": { "label": "Kod kreskowy" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "category",
       "type": "text",
-      "indexed": true
+      "label": "Category",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
     },
     {
       "name": "unit",
       "type": "enum",
+      "label": "Unit",
       "required": true,
       "defaultValue": "piece",
-      "options": {
-        "values": [
-          "piece",
-          "kg",
-          "liter",
-          "box",
-          "meter",
-          "hour",
-          "other"
-        ]
+      "options": { "values": ["piece", "kg", "liter", "box", "meter", "hour", "other"] },
+      "translations": {
+        "en": { "values": { "piece": "Piece", "kg": "kg", "liter": "Litre", "box": "Box", "meter": "Metre", "hour": "Per hour", "other": "Other" } },
+        "ro": { "label": "Unitate", "values": { "piece": "Bucată", "kg": "kg", "liter": "Litru", "box": "Cutie", "meter": "Metru", "hour": "Pe oră", "other": "Altele" } },
+        "de": { "label": "Einheit", "values": { "piece": "Stück", "kg": "kg", "liter": "Liter", "box": "Karton", "meter": "Meter", "hour": "Pro Stunde", "other": "Sonstiges" } },
+        "fr": { "label": "Unité", "values": { "piece": "Pièce", "kg": "kg", "liter": "Litre", "box": "Boîte", "meter": "Mètre", "hour": "Par heure", "other": "Autre" } },
+        "es": { "label": "Unidad", "values": { "piece": "Unidad", "kg": "kg", "liter": "Litro", "box": "Caja", "meter": "Metro", "hour": "Por hora", "other": "Otro" } },
+        "it": { "label": "Unità", "values": { "piece": "Pezzo", "kg": "kg", "liter": "Litro", "box": "Scatola", "meter": "Metro", "hour": "All'ora", "other": "Altro" } },
+        "hu": { "label": "Egység", "values": { "piece": "Darab", "kg": "kg", "liter": "Liter", "box": "Doboz", "meter": "Méter", "hour": "Óránként", "other": "Egyéb" } },
+        "nl": { "label": "Eenheid", "values": { "piece": "Stuk", "kg": "kg", "liter": "Liter", "box": "Doos", "meter": "Meter", "hour": "Per uur", "other": "Overig" } },
+        "pl": { "label": "Jednostka", "values": { "piece": "Sztuka", "kg": "kg", "liter": "Litr", "box": "Pudełko", "meter": "Metr", "hour": "Za godzinę", "other": "Inne" } }
       }
     },
     {
       "name": "cost_price",
       "type": "decimal",
+      "label": "Cost price",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț de cost" },
+        "de": { "label": "Einstandspreis" },
+        "fr": { "label": "Prix de revient" },
+        "es": { "label": "Precio de coste" },
+        "it": { "label": "Prezzo di costo" },
+        "hu": { "label": "Beszerzési ár" },
+        "nl": { "label": "Kostprijs" },
+        "pl": { "label": "Cena zakupu" }
+      }
     },
     {
       "name": "sale_price",
       "type": "decimal",
+      "label": "Price",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț" },
+        "de": { "label": "Preis" },
+        "fr": { "label": "Prix" },
+        "es": { "label": "Precio" },
+        "it": { "label": "Prezzo" },
+        "hu": { "label": "Ár" },
+        "nl": { "label": "Prijs" },
+        "pl": { "label": "Cena" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "tax_rate",
       "type": "decimal",
+      "label": "VAT %",
       "required": true,
-      "defaultValue": 21
+      "defaultValue": 21,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "VAT %" },
+        "fr": { "label": "VAT %" },
+        "es": { "label": "VAT %" },
+        "it": { "label": "VAT %" },
+        "hu": { "label": "VAT %" },
+        "nl": { "label": "VAT %" },
+        "pl": { "label": "VAT %" }
+      }
     },
     {
       "name": "reorder_point",
       "type": "decimal",
+      "label": "Reorder below",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reaprovizionează sub" },
+        "de": { "label": "Nachbestellen unter" },
+        "fr": { "label": "Réapprovisionner sous" },
+        "es": { "label": "Reponer por debajo de" },
+        "it": { "label": "Riordina sotto" },
+        "hu": { "label": "Újrarendelés ez alatt" },
+        "nl": { "label": "Bijbestellen onder" },
+        "pl": { "label": "Zamów poniżej" }
+      }
     },
     {
       "name": "reorder_qty",
       "type": "decimal",
+      "label": "Quantity to reorder",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cantitate de reaprovizionat" },
+        "de": { "label": "Nachbestellmenge" },
+        "fr": { "label": "Quantité à recommander" },
+        "es": { "label": "Cantidad a reponer" },
+        "it": { "label": "Quantità da riordinare" },
+        "hu": { "label": "Újrarendelt mennyiség" },
+        "nl": { "label": "Bij te bestellen hoeveelheid" },
+        "pl": { "label": "Ilość do zamówienia" }
+      }
     },
     {
       "name": "avg_cost",
       "type": "decimal",
-      "writtenBy": "actions"
+      "label": "Average cost",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Cost mediu" },
+        "de": { "label": "Durchschnittskosten" },
+        "fr": { "label": "Coût moyen" },
+        "es": { "label": "Coste medio" },
+        "it": { "label": "Costo medio" },
+        "hu": { "label": "Átlagár" },
+        "nl": { "label": "Gemiddelde kosten" },
+        "pl": { "label": "Średni koszt" }
+      }
     },
     {
       "name": "image_url",
-      "type": "url"
+      "type": "url",
+      "label": "Picture",
+      "translations": {
+        "ro": { "label": "Imagine" },
+        "de": { "label": "Bild" },
+        "fr": { "label": "Image" },
+        "es": { "label": "Imagen" },
+        "it": { "label": "Immagine" },
+        "hu": { "label": "Kép" },
+        "nl": { "label": "Afbeelding" },
+        "pl": { "label": "Obraz" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "validation": [
     {
       "field": "cost_price",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A cost price is not negative."
     },
     {
       "field": "sale_price",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A sale price is not negative."
     },
     {
       "field": "tax_rate",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A tax rate is 0 to 100."
     },
     {
       "field": "reorder_point",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A reorder point is not negative."
     },
     {
       "field": "reorder_qty",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A reorder quantity is not negative."
     }
   ]

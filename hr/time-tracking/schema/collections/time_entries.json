@@ -1,74 +1,226 @@
 {
   "name": "time_entries",
+  "displayName": "Time entries",
+  "translations": {
+    "ro": { "displayName": "Ore pontate" },
+    "de": { "displayName": "Zeiteinträge" },
+    "fr": { "displayName": "Saisies de temps" },
+    "es": { "displayName": "Registros de tiempo" },
+    "it": { "displayName": "Registrazioni ore" },
+    "hu": { "displayName": "Időbejegyzések" },
+    "nl": { "displayName": "Urenregistraties" },
+    "pl": { "displayName": "Wpisy czasu" }
+  },
   "fields": [
     {
       "name": "employee_id",
       "type": "uuid",
+      "label": "Employee",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "employee_name",
       "type": "text",
-      "description": "The employee's name, as it was when this was recorded."
+      "label": "Employee",
+      "description": "The employee's name, as it was when this was recorded.",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "project_id",
       "type": "m2o",
+      "label": "Project",
       "required": true,
-      "options": {
-        "related_collection": "time_projects"
+      "options": { "related_collection": "time_projects" },
+      "translations": {
+        "ro": { "label": "Proiect" },
+        "de": { "label": "Projekt" },
+        "fr": { "label": "Projet" },
+        "es": { "label": "Proyecto" },
+        "it": { "label": "Progetto" },
+        "hu": { "label": "Projekt" },
+        "nl": { "label": "Project" },
+        "pl": { "label": "Projekt" }
       }
     },
     {
       "name": "task_description",
       "type": "text",
+      "label": "Description",
       "required": true,
-      "defaultValue": ""
+      "defaultValue": "",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "date",
       "type": "date",
+      "label": "Date",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "start_time",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Start time",
+      "translations": {
+        "ro": { "label": "Ora de început" },
+        "de": { "label": "Beginn" },
+        "fr": { "label": "Heure de début" },
+        "es": { "label": "Hora de inicio" },
+        "it": { "label": "Ora di inizio" },
+        "hu": { "label": "Kezdés" },
+        "nl": { "label": "Begintijd" },
+        "pl": { "label": "Godzina rozpoczęcia" }
+      }
     },
     {
       "name": "end_time",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "End time",
+      "translations": {
+        "ro": { "label": "Ora de sfârșit" },
+        "de": { "label": "Ende" },
+        "fr": { "label": "Heure de fin" },
+        "es": { "label": "Hora de fin" },
+        "it": { "label": "Ora di fine" },
+        "hu": { "label": "Befejezés" },
+        "nl": { "label": "Eindtijd" },
+        "pl": { "label": "Godzina zakończenia" }
+      }
     },
     {
       "name": "duration_minutes",
       "type": "integer",
-      "required": true
+      "label": "Minutes",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Minute" },
+        "de": { "label": "Minuten" },
+        "fr": { "label": "Minutes" },
+        "es": { "label": "Minutos" },
+        "it": { "label": "Minuti" },
+        "hu": { "label": "Perc" },
+        "nl": { "label": "Minuten" },
+        "pl": { "label": "Minuty" }
+      }
     },
     {
       "name": "is_billable",
       "type": "boolean",
+      "label": "Billable",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Facturabil" },
+        "de": { "label": "Abrechenbar" },
+        "fr": { "label": "Facturable" },
+        "es": { "label": "Facturable" },
+        "it": { "label": "Fatturabile" },
+        "hu": { "label": "Számlázható" },
+        "nl": { "label": "Factureerbaar" },
+        "pl": { "label": "Rozliczalny" }
+      }
     },
     {
       "name": "hourly_rate",
       "type": "decimal",
-      "required": true
+      "label": "Hourly rate",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Tarif orar" },
+        "de": { "label": "Stundensatz" },
+        "fr": { "label": "Taux horaire" },
+        "es": { "label": "Tarifa por hora" },
+        "it": { "label": "Tariffa oraria" },
+        "hu": { "label": "Óradíj" },
+        "nl": { "label": "Uurtarief" },
+        "pl": { "label": "Stawka godzinowa" }
+      }
     },
     {
       "name": "is_billed",
       "type": "boolean",
+      "label": "Invoiced",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Facturat" },
+        "de": { "label": "Abgerechnet" },
+        "fr": { "label": "Facturé" },
+        "es": { "label": "Facturado" },
+        "it": { "label": "Fatturato" },
+        "hu": { "label": "Számlázva" },
+        "nl": { "label": "Gefactureerd" },
+        "pl": { "label": "Zafakturowane" }
+      }
     },
     {
       "name": "invoice_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Invoice",
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [
@@ -87,25 +239,14 @@
     {
       "field": "duration_minutes",
       "rule": "min",
-      "config": {
-        "value": 1
-      },
+      "config": { "value": 1 },
       "message": "An entry is at least a minute."
     },
-    {
-      "field": "hourly_rate",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A rate is not negative."
-    },
+    { "field": "hourly_rate", "rule": "min", "config": { "value": 0 }, "message": "A rate is not negative." },
     {
       "field": "is_billed",
       "rule": "transition",
-      "config": {
-        "expression": "previous != true || value == true"
-      },
+      "config": { "expression": "previous != true || value == true" },
       "message": "A billed entry stays billed."
     }
   ]

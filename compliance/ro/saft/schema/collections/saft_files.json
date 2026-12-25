@@ -1,15 +1,52 @@
 {
   "name": "saft_files",
+  "displayName": "SAF-T files",
+  "translations": {
+    "ro": { "displayName": "Fișiere SAF-T" },
+    "de": { "displayName": "SAF-T-Dateien" },
+    "fr": { "displayName": "Fichiers SAF-T" },
+    "es": { "displayName": "Archivos SAF-T" },
+    "it": { "displayName": "File SAF-T" },
+    "hu": { "displayName": "SAF-T fájlok" },
+    "nl": { "displayName": "SAF-T-bestanden" },
+    "pl": { "displayName": "Pliki SAF-T" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "export_id",
       "type": "m2o",
+      "label": "Export",
       "required": true,
       "unique": true,
-      "options": { "related_collection": "saft_exports" }
+      "options": { "related_collection": "saft_exports" },
+      "translations": {
+        "ro": { "label": "Export" },
+        "de": { "label": "Export" },
+        "fr": { "label": "Export" },
+        "es": { "label": "Exportación" },
+        "it": { "label": "Esportazione" },
+        "hu": { "label": "Export" },
+        "nl": { "label": "Export" },
+        "pl": { "label": "Eksport" }
+      }
     },
-    { "name": "xml", "type": "textarea", "required": true }
+    {
+      "name": "xml",
+      "type": "textarea",
+      "label": "XML file",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Fișier XML" },
+        "de": { "label": "XML-Datei" },
+        "fr": { "label": "Fichier XML" },
+        "es": { "label": "Archivo XML" },
+        "it": { "label": "File XML" },
+        "hu": { "label": "XML-fájl" },
+        "nl": { "label": "XML-bestand" },
+        "pl": { "label": "Plik XML" }
+      }
+    }
   ],
   "relations": [
     {

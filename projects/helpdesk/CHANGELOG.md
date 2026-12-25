@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.3.0
 
 - feat: a ticket opens on its own page, with its messages, escalations and rating. Studio could answer a ticket and never showed the conversation

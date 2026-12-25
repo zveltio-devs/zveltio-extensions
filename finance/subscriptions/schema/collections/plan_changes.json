@@ -1,55 +1,135 @@
 {
   "name": "plan_changes",
+  "displayName": "Plan changes",
+  "translations": {
+    "ro": { "displayName": "Schimbări de plan" },
+    "de": { "displayName": "Planwechsel" },
+    "fr": { "displayName": "Changements de formule" },
+    "es": { "displayName": "Cambios de plan" },
+    "it": { "displayName": "Cambi di piano" },
+    "hu": { "displayName": "Csomagváltások" },
+    "nl": { "displayName": "Planwijzigingen" },
+    "pl": { "displayName": "Zmiany planu" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "subscriber_id",
       "type": "m2o",
+      "label": "Subscriber",
       "indexed": true,
-      "options": {
-        "related_collection": "subscribers"
-      },
-      "required": true
+      "options": { "related_collection": "subscribers" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Abonat" },
+        "de": { "label": "Abonnent" },
+        "fr": { "label": "Abonné" },
+        "es": { "label": "Suscriptor" },
+        "it": { "label": "Abbonato" },
+        "hu": { "label": "Előfizető" },
+        "nl": { "label": "Abonnee" },
+        "pl": { "label": "Abonent" }
+      }
     },
     {
       "name": "from_plan_id",
       "type": "m2o",
+      "label": "Previous plan",
       "indexed": true,
-      "options": {
-        "related_collection": "subscription_plans"
-      },
-      "required": true
+      "options": { "related_collection": "subscription_plans" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Planul anterior" },
+        "de": { "label": "Bisheriger Plan" },
+        "fr": { "label": "Ancienne formule" },
+        "es": { "label": "Plan anterior" },
+        "it": { "label": "Piano precedente" },
+        "hu": { "label": "Korábbi csomag" },
+        "nl": { "label": "Vorig plan" },
+        "pl": { "label": "Poprzedni plan" }
+      }
     },
     {
       "name": "to_plan_id",
       "type": "m2o",
+      "label": "New plan",
       "indexed": true,
-      "options": {
-        "related_collection": "subscription_plans"
-      },
-      "required": true
+      "options": { "related_collection": "subscription_plans" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Planul nou" },
+        "de": { "label": "Neuer Plan" },
+        "fr": { "label": "Nouvelle formule" },
+        "es": { "label": "Plan nuevo" },
+        "it": { "label": "Nuovo piano" },
+        "hu": { "label": "Új csomag" },
+        "nl": { "label": "Nieuw plan" },
+        "pl": { "label": "Nowy plan" }
+      }
     },
     {
       "name": "effective_date",
       "type": "date",
-      "required": true
+      "label": "Effective from",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valabil de la" },
+        "de": { "label": "Gültig ab" },
+        "fr": { "label": "En vigueur à partir du" },
+        "es": { "label": "Vigente desde" },
+        "it": { "label": "In vigore dal" },
+        "hu": { "label": "Hatályos ettől" },
+        "nl": { "label": "Geldig vanaf" },
+        "pl": { "label": "Obowiązuje od" }
+      }
     },
     {
       "name": "proration_amount",
       "type": "decimal",
+      "label": "Amount for the rest of the period",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Diferența pentru restul perioadei" },
+        "de": { "label": "Betrag für den Restzeitraum" },
+        "fr": { "label": "Montant au prorata" },
+        "es": { "label": "Importe prorrateado" },
+        "it": { "label": "Importo pro rata" },
+        "hu": { "label": "Időarányos összeg" },
+        "nl": { "label": "Bedrag naar rato" },
+        "pl": { "label": "Kwota proporcjonalna" }
+      }
     },
     {
       "name": "reason",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Reason",
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
     },
     {
       "name": "invoice_id",
       "type": "m2o",
+      "label": "Invoice",
       "indexed": true,
-      "options": {
-        "related_collection": "subscription_invoices"
+      "options": { "related_collection": "subscription_invoices" },
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
       }
     }
   ],

@@ -1,106 +1,268 @@
 {
   "name": "pos_orders",
+  "displayName": "Receipts",
+  "translations": {
+    "ro": { "displayName": "Bonuri" },
+    "de": { "displayName": "Kassenbons" },
+    "fr": { "displayName": "Tickets de caisse" },
+    "es": { "displayName": "Tiques" },
+    "it": { "displayName": "Scontrini" },
+    "hu": { "displayName": "Nyugták" },
+    "nl": { "displayName": "Bonnen" },
+    "pl": { "displayName": "Paragony" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "session_id",
       "type": "m2o",
+      "label": "Session",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "pos_sessions"
+      "options": { "related_collection": "pos_sessions" },
+      "translations": {
+        "ro": { "label": "Sesiune" },
+        "de": { "label": "Sitzung" },
+        "fr": { "label": "Session" },
+        "es": { "label": "Sesión" },
+        "it": { "label": "Sessione" },
+        "hu": { "label": "Munkamenet" },
+        "nl": { "label": "Sessie" },
+        "pl": { "label": "Sesja" }
       }
     },
     {
       "name": "number",
       "type": "text",
+      "label": "Number",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
     },
     {
       "name": "payment_method",
       "type": "enum",
+      "label": "Payment method",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "cash",
-          "card",
-          "transfer",
-          "voucher"
-        ]
+      "options": { "values": ["cash", "card", "transfer", "voucher"] },
+      "translations": {
+        "en": { "values": { "cash": "Cash", "card": "Card", "transfer": "Bank transfer", "voucher": "Voucher" } },
+        "ro": { "label": "Metodă de plată", "values": { "cash": "Numerar", "card": "Card", "transfer": "Transfer bancar", "voucher": "Voucher" } },
+        "de": { "label": "Zahlungsart", "values": { "cash": "Bar", "card": "Karte", "transfer": "Überweisung", "voucher": "Gutschein" } },
+        "fr": { "label": "Mode de paiement", "values": { "cash": "Espèces", "card": "Carte", "transfer": "Virement", "voucher": "Bon" } },
+        "es": { "label": "Forma de pago", "values": { "cash": "Efectivo", "card": "Tarjeta", "transfer": "Transferencia", "voucher": "Vale" } },
+        "it": { "label": "Metodo di pagamento", "values": { "cash": "Contanti", "card": "Carta", "transfer": "Bonifico", "voucher": "Buono" } },
+        "hu": { "label": "Fizetési mód", "values": { "cash": "Készpénz", "card": "Kártya", "transfer": "Átutalás", "voucher": "Utalvány" } },
+        "nl": { "label": "Betaalwijze", "values": { "cash": "Contant", "card": "Kaart", "transfer": "Overschrijving", "voucher": "Tegoedbon" } },
+        "pl": { "label": "Metoda płatności", "values": { "cash": "Gotówka", "card": "Karta", "transfer": "Przelew", "voucher": "Bon" } }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "paid",
-      "options": {
-        "values": [
-          "paid",
-          "refunded"
-        ]
+      "options": { "values": ["paid", "refunded"] },
+      "translations": {
+        "en": { "values": { "paid": "Paid", "refunded": "Refunded" } },
+        "ro": { "label": "Status", "values": { "paid": "Plătit", "refunded": "Rambursat" } },
+        "de": { "label": "Status", "values": { "paid": "Bezahlt", "refunded": "Erstattet" } },
+        "fr": { "label": "Statut", "values": { "paid": "Payé", "refunded": "Remboursé" } },
+        "es": { "label": "Estado", "values": { "paid": "Pagado", "refunded": "Reembolsado" } },
+        "it": { "label": "Stato", "values": { "paid": "Pagato", "refunded": "Rimborsato" } },
+        "hu": { "label": "Állapot", "values": { "paid": "Kifizetve", "refunded": "Visszatérítve" } },
+        "nl": { "label": "Status", "values": { "paid": "Betaald", "refunded": "Terugbetaald" } },
+        "pl": { "label": "Status", "values": { "paid": "Opłacony", "refunded": "Zwrócono środki" } }
       }
     },
     {
       "name": "customer_id",
       "type": "m2o",
+      "label": "Client",
       "indexed": true,
-      "options": {
-        "related_collection": "pos_customers"
+      "options": { "related_collection": "pos_customers" },
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
       }
     },
     {
       "name": "customer_name",
-      "type": "text"
+      "type": "text",
+      "label": "Customer",
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "contact_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Contact",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Contact" },
+        "de": { "label": "Kontakt" },
+        "fr": { "label": "Contact" },
+        "es": { "label": "Contacto" },
+        "it": { "label": "Contatto" },
+        "hu": { "label": "Kapcsolattartó" },
+        "nl": { "label": "Contact" },
+        "pl": { "label": "Kontakt" }
+      }
     },
     {
       "name": "subtotal",
       "type": "decimal",
-      "required": true
+      "label": "Subtotal",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Subtotal" },
+        "de": { "label": "Zwischensumme" },
+        "fr": { "label": "Sous-total" },
+        "es": { "label": "Subtotal" },
+        "it": { "label": "Subtotale" },
+        "hu": { "label": "Részösszeg" },
+        "nl": { "label": "Subtotaal" },
+        "pl": { "label": "Suma częściowa" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
-      "required": true
+      "label": "VAT",
+      "required": true,
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "Áfa" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
     },
     {
       "name": "loyalty_discount",
       "type": "decimal",
+      "label": "Points discount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reducere din puncte" },
+        "de": { "label": "Punkterabatt" },
+        "fr": { "label": "Remise fidélité" },
+        "es": { "label": "Descuento por puntos" },
+        "it": { "label": "Sconto punti" },
+        "hu": { "label": "Pontkedvezmény" },
+        "nl": { "label": "Puntenkorting" },
+        "pl": { "label": "Rabat za punkty" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
-      "required": true
+      "label": "Total",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "loyalty_points_earned",
       "type": "integer",
+      "label": "Points earned",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Puncte câștigate" },
+        "de": { "label": "Gesammelte Punkte" },
+        "fr": { "label": "Points gagnés" },
+        "es": { "label": "Puntos ganados" },
+        "it": { "label": "Punti guadagnati" },
+        "hu": { "label": "Szerzett pontok" },
+        "nl": { "label": "Verdiende punten" },
+        "pl": { "label": "Zdobyte punkty" }
+      }
     },
     {
       "name": "loyalty_points_redeemed",
       "type": "integer",
+      "label": "Points used",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Puncte folosite" },
+        "de": { "label": "Eingelöste Punkte" },
+        "fr": { "label": "Points utilisés" },
+        "es": { "label": "Puntos usados" },
+        "it": { "label": "Punti usati" },
+        "hu": { "label": "Beváltott pontok" },
+        "nl": { "label": "Gebruikte punten" },
+        "pl": { "label": "Wykorzystane punkty" }
+      }
     },
     {
       "name": "refunded_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Refunded on",
+      "translations": {
+        "ro": { "label": "Rambursat la" },
+        "de": { "label": "Erstattet am" },
+        "fr": { "label": "Remboursé le" },
+        "es": { "label": "Reembolsado el" },
+        "it": { "label": "Rimborsato il" },
+        "hu": { "label": "Visszatérítve ekkor" },
+        "nl": { "label": "Terugbetaald op" },
+        "pl": { "label": "Zwrócono dnia" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

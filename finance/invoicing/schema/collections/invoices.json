@@ -1,289 +1,817 @@
 {
   "name": "invoices",
+  "displayName": "Invoices",
+  "translations": {
+    "ro": { "displayName": "Facturi" },
+    "de": { "displayName": "Rechnungen" },
+    "fr": { "displayName": "Factures" },
+    "es": { "displayName": "Facturas" },
+    "it": { "displayName": "Fatture" },
+    "hu": { "displayName": "Számlák" },
+    "nl": { "displayName": "Facturen" },
+    "pl": { "displayName": "Faktury" }
+  },
   "fields": [
     {
       "name": "number",
       "type": "text",
+      "label": "Number",
       "unique": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
     },
     {
       "name": "series",
       "type": "text",
-      "writtenBy": "actions"
+      "label": "Series",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Serie" },
+        "de": { "label": "Serie" },
+        "fr": { "label": "Série" },
+        "es": { "label": "Serie" },
+        "it": { "label": "Serie" },
+        "hu": { "label": "Sorozat" },
+        "nl": { "label": "Reeks" },
+        "pl": { "label": "Seria" }
+      }
     },
     {
       "name": "doc_type",
       "type": "enum",
+      "label": "Document",
       "required": true,
       "indexed": true,
       "defaultValue": "invoice",
-      "options": {
-        "values": [
-          "invoice",
-          "proforma",
-          "delivery_note"
-        ]
+      "options": { "values": ["invoice", "proforma", "delivery_note"] },
+      "translations": {
+        "en": { "values": { "invoice": "Invoice", "proforma": "Proforma", "delivery_note": "Delivery note" } },
+        "ro": { "label": "Document", "values": { "invoice": "Factură", "proforma": "Proformă", "delivery_note": "Aviz de însoțire" } },
+        "de": { "label": "Dokument", "values": { "invoice": "Rechnung", "proforma": "Proforma", "delivery_note": "Lieferschein" } },
+        "fr": { "label": "Document", "values": { "invoice": "Facture", "proforma": "Proforma", "delivery_note": "Bon de livraison" } },
+        "es": { "label": "Documento", "values": { "invoice": "Factura", "proforma": "Proforma", "delivery_note": "Albarán" } },
+        "it": { "label": "Documento", "values": { "invoice": "Fattura", "proforma": "Proforma", "delivery_note": "Documento di trasporto" } },
+        "hu": { "label": "Dokumentum", "values": { "invoice": "Számla", "proforma": "Proforma", "delivery_note": "Szállítólevél" } },
+        "nl": { "label": "Document", "values": { "invoice": "Factuur", "proforma": "Proforma", "delivery_note": "Pakbon" } },
+        "pl": { "label": "Dokument", "values": { "invoice": "Faktura", "proforma": "Proforma", "delivery_note": "List przewozowy" } }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "sent",
-          "partially_paid",
-          "paid",
-          "overdue",
-          "cancelled"
-        ]
-      },
-      "writtenBy": "actions"
+      "options": { "values": ["draft", "sent", "partially_paid", "paid", "overdue", "cancelled"] },
+      "writtenBy": "actions",
+      "translations": {
+        "en": { "values": { "draft": "Draft", "sent": "Sent", "partially_paid": "Partly paid", "paid": "Paid", "overdue": "Overdue", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "sent": "Trimis", "partially_paid": "Plătită parțial", "paid": "Plătit", "overdue": "Depășită", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "sent": "Gesendet", "partially_paid": "Teilweise bezahlt", "paid": "Bezahlt", "overdue": "Überfällig", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "sent": "Envoyé", "partially_paid": "Partiellement payée", "paid": "Payé", "overdue": "En retard", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "sent": "Enviado", "partially_paid": "Pagada en parte", "paid": "Pagado", "overdue": "Atrasado", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "sent": "Inviato", "partially_paid": "Pagata in parte", "paid": "Pagato", "overdue": "In ritardo", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "sent": "Elküldve", "partially_paid": "Részben kifizetve", "paid": "Kifizetve", "overdue": "Lejárt", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "sent": "Verzonden", "partially_paid": "Deels betaald", "paid": "Betaald", "overdue": "Te laat", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "sent": "Wysłane", "partially_paid": "Częściowo opłacona", "paid": "Opłacony", "overdue": "Zaległy", "cancelled": "Anulowany" } }
+      }
     },
     {
       "name": "client_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Client ID",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "ID client" },
+        "de": { "label": "Kunden-ID" },
+        "fr": { "label": "ID du client" },
+        "es": { "label": "ID del cliente" },
+        "it": { "label": "ID cliente" },
+        "hu": { "label": "Ügyfél-azonosító" },
+        "nl": { "label": "Klant-ID" },
+        "pl": { "label": "ID klienta" }
+      }
     },
     {
       "name": "client_type",
       "type": "enum",
-      "options": {
-        "values": [
-          "contact",
-          "organization"
-        ]
+      "label": "Client type",
+      "options": { "values": ["contact", "organization"] },
+      "translations": {
+        "en": { "values": { "contact": "Person", "organization": "Company" } },
+        "ro": { "label": "Tip de client", "values": { "contact": "Persoană", "organization": "Firmă" } },
+        "de": { "label": "Kundentyp", "values": { "contact": "Person", "organization": "Firma" } },
+        "fr": { "label": "Type de client", "values": { "contact": "Personne", "organization": "Entreprise" } },
+        "es": { "label": "Tipo de cliente", "values": { "contact": "Persona", "organization": "Empresa" } },
+        "it": { "label": "Tipo di cliente", "values": { "contact": "Persona", "organization": "Azienda" } },
+        "hu": { "label": "Ügyféltípus", "values": { "contact": "Személy", "organization": "Cég" } },
+        "nl": { "label": "Klanttype", "values": { "contact": "Persoon", "organization": "Bedrijf" } },
+        "pl": { "label": "Typ klienta", "values": { "contact": "Osoba", "organization": "Firma" } }
       }
     },
     {
       "name": "client_name",
       "type": "text",
-      "required": true
+      "label": "Client",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "client_email",
-      "type": "email"
+      "type": "email",
+      "label": "Customer's email",
+      "translations": {
+        "ro": { "label": "E-mail client" },
+        "de": { "label": "E-Mail des Kunden" },
+        "fr": { "label": "E-mail du client" },
+        "es": { "label": "Correo del cliente" },
+        "it": { "label": "E-mail del cliente" },
+        "hu": { "label": "Ügyfél e-mail-címe" },
+        "nl": { "label": "E-mail klant" },
+        "pl": { "label": "E-mail klienta" }
+      }
     },
     {
       "name": "client_address",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Customer's address",
+      "translations": {
+        "ro": { "label": "Adresa clientului" },
+        "de": { "label": "Kundenadresse" },
+        "fr": { "label": "Adresse du client" },
+        "es": { "label": "Dirección del cliente" },
+        "it": { "label": "Indirizzo del cliente" },
+        "hu": { "label": "Ügyfél címe" },
+        "nl": { "label": "Adres klant" },
+        "pl": { "label": "Adres klienta" }
+      }
     },
     {
       "name": "client_tax_id",
-      "type": "text"
+      "type": "text",
+      "label": "Tax ID",
+      "translations": {
+        "ro": { "label": "CUI / CIF" },
+        "de": { "label": "Steuernummer" },
+        "fr": { "label": "N° de TVA" },
+        "es": { "label": "NIF / CIF" },
+        "it": { "label": "Partita IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
     },
     {
       "name": "client_reg_no",
-      "type": "text"
+      "type": "text",
+      "label": "Customer's registration no.",
+      "translations": {
+        "ro": { "label": "Nr. registru client" },
+        "de": { "label": "Registernr. des Kunden" },
+        "fr": { "label": "N° registre du client" },
+        "es": { "label": "N.º registro del cliente" },
+        "it": { "label": "N. registro del cliente" },
+        "hu": { "label": "Ügyfél cégjegyzékszáma" },
+        "nl": { "label": "Registratienr. klant" },
+        "pl": { "label": "Nr rejestru klienta" }
+      }
     },
     {
       "name": "client_city",
-      "type": "text"
+      "type": "text",
+      "label": "Customer's city",
+      "translations": {
+        "ro": { "label": "Localitatea clientului" },
+        "de": { "label": "Ort des Kunden" },
+        "fr": { "label": "Ville du client" },
+        "es": { "label": "Ciudad del cliente" },
+        "it": { "label": "Città del cliente" },
+        "hu": { "label": "Ügyfél települése" },
+        "nl": { "label": "Plaats klant" },
+        "pl": { "label": "Miasto klienta" }
+      }
     },
     {
       "name": "client_county",
-      "type": "text"
+      "type": "text",
+      "label": "Customer's county",
+      "translations": {
+        "ro": { "label": "Județul clientului" },
+        "de": { "label": "Kreis des Kunden" },
+        "fr": { "label": "Département du client" },
+        "es": { "label": "Provincia del cliente" },
+        "it": { "label": "Provincia del cliente" },
+        "hu": { "label": "Ügyfél megyéje" },
+        "nl": { "label": "Provincie klant" },
+        "pl": { "label": "Województwo klienta" }
+      }
     },
     {
       "name": "client_country",
-      "type": "text"
+      "type": "text",
+      "label": "Customer's country",
+      "translations": {
+        "ro": { "label": "Țara clientului" },
+        "de": { "label": "Land des Kunden" },
+        "fr": { "label": "Pays du client" },
+        "es": { "label": "País del cliente" },
+        "it": { "label": "Paese del cliente" },
+        "hu": { "label": "Ügyfél országa" },
+        "nl": { "label": "Land klant" },
+        "pl": { "label": "Kraj klienta" }
+      }
     },
     {
       "name": "seller_name",
-      "type": "text"
+      "type": "text",
+      "label": "Seller",
+      "translations": {
+        "ro": { "label": "Vânzător" },
+        "de": { "label": "Verkäufer" },
+        "fr": { "label": "Vendeur" },
+        "es": { "label": "Vendedor" },
+        "it": { "label": "Venditore" },
+        "hu": { "label": "Eladó" },
+        "nl": { "label": "Verkoper" },
+        "pl": { "label": "Sprzedawca" }
+      }
     },
     {
       "name": "seller_tax_id",
-      "type": "text"
+      "type": "text",
+      "label": "Seller's tax ID",
+      "translations": {
+        "ro": { "label": "CUI vânzător" },
+        "de": { "label": "Steuernummer des Verkäufers" },
+        "fr": { "label": "Identifiant fiscal du vendeur" },
+        "es": { "label": "NIF del vendedor" },
+        "it": { "label": "Partita IVA del venditore" },
+        "hu": { "label": "Eladó adószáma" },
+        "nl": { "label": "Btw-nummer verkoper" },
+        "pl": { "label": "NIP sprzedawcy" }
+      }
     },
     {
       "name": "seller_reg_no",
-      "type": "text"
+      "type": "text",
+      "label": "Seller's registration no.",
+      "translations": {
+        "ro": { "label": "Nr. registru vânzător" },
+        "de": { "label": "Registernr. des Verkäufers" },
+        "fr": { "label": "N° registre du vendeur" },
+        "es": { "label": "N.º registro del vendedor" },
+        "it": { "label": "N. registro del venditore" },
+        "hu": { "label": "Eladó cégjegyzékszáma" },
+        "nl": { "label": "Registratienr. verkoper" },
+        "pl": { "label": "Nr rejestru sprzedawcy" }
+      }
     },
     {
       "name": "seller_address",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Seller's address",
+      "translations": {
+        "ro": { "label": "Adresa vânzătorului" },
+        "de": { "label": "Adresse des Verkäufers" },
+        "fr": { "label": "Adresse du vendeur" },
+        "es": { "label": "Dirección del vendedor" },
+        "it": { "label": "Indirizzo del venditore" },
+        "hu": { "label": "Eladó címe" },
+        "nl": { "label": "Adres verkoper" },
+        "pl": { "label": "Adres sprzedawcy" }
+      }
     },
     {
       "name": "seller_city",
-      "type": "text"
+      "type": "text",
+      "label": "Seller's city",
+      "translations": {
+        "ro": { "label": "Localitatea vânzătorului" },
+        "de": { "label": "Ort des Verkäufers" },
+        "fr": { "label": "Ville du vendeur" },
+        "es": { "label": "Ciudad del vendedor" },
+        "it": { "label": "Città del venditore" },
+        "hu": { "label": "Eladó települése" },
+        "nl": { "label": "Plaats verkoper" },
+        "pl": { "label": "Miasto sprzedawcy" }
+      }
     },
     {
       "name": "seller_county",
-      "type": "text"
+      "type": "text",
+      "label": "Seller's county",
+      "translations": {
+        "ro": { "label": "Județul vânzătorului" },
+        "de": { "label": "Kreis des Verkäufers" },
+        "fr": { "label": "Département du vendeur" },
+        "es": { "label": "Provincia del vendedor" },
+        "it": { "label": "Provincia del venditore" },
+        "hu": { "label": "Eladó megyéje" },
+        "nl": { "label": "Provincie verkoper" },
+        "pl": { "label": "Województwo sprzedawcy" }
+      }
     },
     {
       "name": "seller_country",
-      "type": "text"
+      "type": "text",
+      "label": "Seller's country",
+      "translations": {
+        "ro": { "label": "Țara vânzătorului" },
+        "de": { "label": "Land des Verkäufers" },
+        "fr": { "label": "Pays du vendeur" },
+        "es": { "label": "País del vendedor" },
+        "it": { "label": "Paese del venditore" },
+        "hu": { "label": "Eladó országa" },
+        "nl": { "label": "Land verkoper" },
+        "pl": { "label": "Kraj sprzedawcy" }
+      }
     },
     {
       "name": "seller_iban",
-      "type": "text"
+      "type": "text",
+      "label": "Seller's IBAN",
+      "translations": {
+        "ro": { "label": "IBAN vânzător" },
+        "de": { "label": "IBAN des Verkäufers" },
+        "fr": { "label": "IBAN du vendeur" },
+        "es": { "label": "IBAN del vendedor" },
+        "it": { "label": "IBAN del venditore" },
+        "hu": { "label": "Eladó IBAN-ja" },
+        "nl": { "label": "IBAN verkoper" },
+        "pl": { "label": "IBAN sprzedawcy" }
+      }
     },
     {
       "name": "seller_bank",
-      "type": "text"
+      "type": "text",
+      "label": "Seller's bank",
+      "translations": {
+        "ro": { "label": "Banca vânzătorului" },
+        "de": { "label": "Bank des Verkäufers" },
+        "fr": { "label": "Banque du vendeur" },
+        "es": { "label": "Banco del vendedor" },
+        "it": { "label": "Banca del venditore" },
+        "hu": { "label": "Eladó bankja" },
+        "nl": { "label": "Bank verkoper" },
+        "pl": { "label": "Bank sprzedawcy" }
+      }
     },
     {
       "name": "delegate_name",
-      "type": "text"
+      "type": "text",
+      "label": "Carrier's name",
+      "translations": {
+        "ro": { "label": "Nume delegat" },
+        "de": { "label": "Name des Überbringers" },
+        "fr": { "label": "Nom du livreur" },
+        "es": { "label": "Nombre del repartidor" },
+        "it": { "label": "Nome del vettore" },
+        "hu": { "label": "Szállító neve" },
+        "nl": { "label": "Naam bezorger" },
+        "pl": { "label": "Imię i nazwisko dostawcy" }
+      }
     },
     {
       "name": "delegate_id_card",
-      "type": "text"
+      "type": "text",
+      "label": "Carrier's ID card",
+      "translations": {
+        "ro": { "label": "Act identitate delegat" },
+        "de": { "label": "Ausweis des Überbringers" },
+        "fr": { "label": "Pièce d'identité du livreur" },
+        "es": { "label": "Documento del repartidor" },
+        "it": { "label": "Documento del vettore" },
+        "hu": { "label": "Szállító igazolványa" },
+        "nl": { "label": "ID-kaart bezorger" },
+        "pl": { "label": "Dokument dostawcy" }
+      }
     },
     {
       "name": "delegate_vehicle",
-      "type": "text"
+      "type": "text",
+      "label": "Vehicle plate",
+      "translations": {
+        "ro": { "label": "Nr. auto delegat" },
+        "de": { "label": "Kennzeichen" },
+        "fr": { "label": "Immatriculation du véhicule" },
+        "es": { "label": "Matrícula del vehículo" },
+        "it": { "label": "Targa del veicolo" },
+        "hu": { "label": "Jármű rendszáma" },
+        "nl": { "label": "Kenteken" },
+        "pl": { "label": "Nr rejestracyjny" }
+      }
     },
     {
       "name": "issue_date",
       "type": "date",
-      "required": true
+      "label": "Issue date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data emiterii" },
+        "de": { "label": "Ausstellungsdatum" },
+        "fr": { "label": "Date d'émission" },
+        "es": { "label": "Fecha de emisión" },
+        "it": { "label": "Data di emissione" },
+        "hu": { "label": "Kiállítás dátuma" },
+        "nl": { "label": "Factuurdatum" },
+        "pl": { "label": "Data wystawienia" }
+      }
     },
     {
       "name": "delivery_date",
-      "type": "date"
+      "type": "date",
+      "label": "Delivery date",
+      "translations": {
+        "ro": { "label": "Data livrării" },
+        "de": { "label": "Lieferdatum" },
+        "fr": { "label": "Date de livraison" },
+        "es": { "label": "Fecha de entrega" },
+        "it": { "label": "Data di consegna" },
+        "hu": { "label": "Szállítás dátuma" },
+        "nl": { "label": "Leverdatum" },
+        "pl": { "label": "Data dostawy" }
+      }
     },
     {
       "name": "due_date",
       "type": "date",
+      "label": "Due date",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Scadență" },
+        "de": { "label": "Fälligkeitsdatum" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Fecha de vencimiento" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Határidő" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "subtotal",
       "type": "decimal",
+      "label": "Subtotal",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Subtotal" },
+        "de": { "label": "Zwischensumme" },
+        "fr": { "label": "Sous-total" },
+        "es": { "label": "Subtotal" },
+        "it": { "label": "Subtotale" },
+        "hu": { "label": "Részösszeg" },
+        "nl": { "label": "Subtotaal" },
+        "pl": { "label": "Suma częściowa" }
+      }
     },
     {
       "name": "tax_rate",
       "type": "decimal",
+      "label": "VAT %",
       "required": true,
-      "defaultValue": 21
+      "defaultValue": 21,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "VAT %" },
+        "fr": { "label": "VAT %" },
+        "es": { "label": "VAT %" },
+        "it": { "label": "VAT %" },
+        "hu": { "label": "VAT %" },
+        "nl": { "label": "VAT %" },
+        "pl": { "label": "VAT %" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
+      "label": "VAT",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "Áfa" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
+      "label": "Total",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "discount_amount",
       "type": "decimal",
+      "label": "Discount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reducere" },
+        "de": { "label": "Rabatt" },
+        "fr": { "label": "Remise" },
+        "es": { "label": "Descuento" },
+        "it": { "label": "Sconto" },
+        "hu": { "label": "Kedvezmény" },
+        "nl": { "label": "Korting" },
+        "pl": { "label": "Rabat" }
+      }
     },
     {
       "name": "discount_percent",
       "type": "decimal",
+      "label": "Discount (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reducere (%)" },
+        "de": { "label": "Rabatt (%)" },
+        "fr": { "label": "Remise (%)" },
+        "es": { "label": "Descuento (%)" },
+        "it": { "label": "Sconto (%)" },
+        "hu": { "label": "Kedvezmény (%)" },
+        "nl": { "label": "Korting (%)" },
+        "pl": { "label": "Rabat (%)" }
+      }
     },
     {
       "name": "amount_paid",
       "type": "decimal",
+      "label": "Paid",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Plătit" },
+        "de": { "label": "Bezahlt" },
+        "fr": { "label": "Payé" },
+        "es": { "label": "Pagado" },
+        "it": { "label": "Pagato" },
+        "hu": { "label": "Fizetve" },
+        "nl": { "label": "Betaald" },
+        "pl": { "label": "Zapłacono" }
+      }
     },
     {
       "name": "vat_breakdown",
       "type": "json",
+      "label": "VAT by rate",
       "required": true,
-      "defaultValue": []
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "TVA pe cote" },
+        "de": { "label": "MwSt. nach Satz" },
+        "fr": { "label": "TVA par taux" },
+        "es": { "label": "IVA por tipo" },
+        "it": { "label": "IVA per aliquota" },
+        "hu": { "label": "Áfa kulcsonként" },
+        "nl": { "label": "Btw per tarief" },
+        "pl": { "label": "VAT według stawek" }
+      }
     },
     {
       "name": "vat_regime",
       "type": "enum",
+      "label": "VAT treatment",
       "required": true,
       "defaultValue": "standard",
-      "options": {
-        "values": [
-          "standard",
-          "reverse_charge",
-          "vat_on_collection",
-          "exempt",
-          "non_taxable"
-        ]
+      "options": { "values": ["standard", "reverse_charge", "vat_on_collection", "exempt", "non_taxable"] },
+      "translations": {
+        "en": { "values": { "standard": "Standard", "reverse_charge": "Reverse charge", "vat_on_collection": "VAT on collection", "exempt": "Exempt", "non_taxable": "Not taxable" } },
+        "ro": { "label": "Regim TVA", "values": { "standard": "Normal", "reverse_charge": "Taxare inversă", "vat_on_collection": "TVA la încasare", "exempt": "Scutit", "non_taxable": "Neimpozabil" } },
+        "de": { "label": "MwSt.-Regelung", "values": { "standard": "Standard", "reverse_charge": "Reverse-Charge", "vat_on_collection": "Ist-Besteuerung", "exempt": "Steuerbefreit", "non_taxable": "Nicht steuerbar" } },
+        "fr": { "label": "Régime de TVA", "values": { "standard": "Standard", "reverse_charge": "Autoliquidation", "vat_on_collection": "TVA sur les encaissements", "exempt": "Exonéré", "non_taxable": "Non imposable" } },
+        "es": { "label": "Régimen de IVA", "values": { "standard": "General", "reverse_charge": "Inversión del sujeto pasivo", "vat_on_collection": "Criterio de caja", "exempt": "Exento", "non_taxable": "No sujeto" } },
+        "it": { "label": "Regime IVA", "values": { "standard": "Ordinario", "reverse_charge": "Inversione contabile", "vat_on_collection": "IVA per cassa", "exempt": "Esente", "non_taxable": "Non soggetto" } },
+        "hu": { "label": "Áfa-szabály", "values": { "standard": "Általános", "reverse_charge": "Fordított adózás", "vat_on_collection": "Pénzforgalmi áfa", "exempt": "Mentes", "non_taxable": "Nem adóköteles" } },
+        "nl": { "label": "Btw-regeling", "values": { "standard": "Standaard", "reverse_charge": "Btw verlegd", "vat_on_collection": "Btw bij ontvangst", "exempt": "Vrijgesteld", "non_taxable": "Niet belast" } },
+        "pl": { "label": "Sposób opodatkowania VAT", "values": { "standard": "Standardowy", "reverse_charge": "Odwrotne obciążenie", "vat_on_collection": "Metoda kasowa VAT", "exempt": "Zwolniony", "non_taxable": "Niepodlegający opodatkowaniu" } }
       }
     },
     {
       "name": "vat_exemption_reason",
-      "type": "text"
+      "type": "text",
+      "label": "Reason for VAT exemption",
+      "translations": {
+        "ro": { "label": "Motivul scutirii de TVA" },
+        "de": { "label": "Grund der Steuerbefreiung" },
+        "fr": { "label": "Motif d'exonération de TVA" },
+        "es": { "label": "Motivo de exención de IVA" },
+        "it": { "label": "Motivo di esenzione IVA" },
+        "hu": { "label": "Áfamentesség oka" },
+        "nl": { "label": "Reden btw-vrijstelling" },
+        "pl": { "label": "Powód zwolnienia z VAT" }
+      }
     },
     {
       "name": "exchange_rate",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Exchange rate",
+      "translations": {
+        "ro": { "label": "Curs valutar" },
+        "de": { "label": "Wechselkurs" },
+        "fr": { "label": "Taux de change" },
+        "es": { "label": "Tipo de cambio" },
+        "it": { "label": "Tasso di cambio" },
+        "hu": { "label": "Árfolyam" },
+        "nl": { "label": "Wisselkoers" },
+        "pl": { "label": "Kurs wymiany" }
+      }
     },
     {
       "name": "exchange_date",
-      "type": "date"
+      "type": "date",
+      "label": "Exchange rate date",
+      "translations": {
+        "ro": { "label": "Data cursului" },
+        "de": { "label": "Kursdatum" },
+        "fr": { "label": "Date du taux" },
+        "es": { "label": "Fecha del tipo de cambio" },
+        "it": { "label": "Data del cambio" },
+        "hu": { "label": "Árfolyam dátuma" },
+        "nl": { "label": "Koersdatum" },
+        "pl": { "label": "Data kursu" }
+      }
     },
     {
       "name": "tax_amount_ron",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "VAT in RON",
+      "translations": {
+        "ro": { "label": "TVA în lei" },
+        "de": { "label": "MwSt. in RON" },
+        "fr": { "label": "TVA en RON" },
+        "es": { "label": "IVA en RON" },
+        "it": { "label": "IVA in RON" },
+        "hu": { "label": "Áfa RON-ban" },
+        "nl": { "label": "Btw in RON" },
+        "pl": { "label": "VAT w RON" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "footer_notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes under the document",
+      "translations": {
+        "ro": { "label": "Note de subsol" },
+        "de": { "label": "Hinweise unter dem Dokument" },
+        "fr": { "label": "Notes en bas du document" },
+        "es": { "label": "Notas al pie del documento" },
+        "it": { "label": "Note in calce" },
+        "hu": { "label": "Megjegyzések a dokumentum alján" },
+        "nl": { "label": "Notities onderaan" },
+        "pl": { "label": "Uwagi pod dokumentem" }
+      }
     },
     {
       "name": "po_number",
-      "type": "text"
+      "type": "text",
+      "label": "Order number",
+      "translations": {
+        "ro": { "label": "Nr. comandă" },
+        "de": { "label": "Bestellnummer" },
+        "fr": { "label": "N° de commande" },
+        "es": { "label": "N.º de pedido" },
+        "it": { "label": "N. ordine" },
+        "hu": { "label": "Rendelésszám" },
+        "nl": { "label": "Ordernummer" },
+        "pl": { "label": "Nr zamówienia" }
+      }
     },
     {
       "name": "recurring_interval",
       "type": "enum",
-      "options": {
-        "values": [
-          "monthly",
-          "quarterly",
-          "yearly"
-        ]
+      "label": "Repeats",
+      "options": { "values": ["monthly", "quarterly", "yearly"] },
+      "translations": {
+        "en": { "values": { "monthly": "Monthly", "quarterly": "Quarterly", "yearly": "Yearly" } },
+        "ro": { "label": "Se repetă", "values": { "monthly": "Lunar", "quarterly": "Trimestrial", "yearly": "Anual" } },
+        "de": { "label": "Wiederholung", "values": { "monthly": "Monatlich", "quarterly": "Vierteljährlich", "yearly": "Jährlich" } },
+        "fr": { "label": "Répétition", "values": { "monthly": "Mensuel", "quarterly": "Trimestriel", "yearly": "Annuel" } },
+        "es": { "label": "Se repite", "values": { "monthly": "Mensual", "quarterly": "Trimestral", "yearly": "Anual" } },
+        "it": { "label": "Si ripete", "values": { "monthly": "Mensile", "quarterly": "Trimestrale", "yearly": "Annuale" } },
+        "hu": { "label": "Ismétlődés", "values": { "monthly": "Havonta", "quarterly": "Negyedévente", "yearly": "Évente" } },
+        "nl": { "label": "Herhaling", "values": { "monthly": "Maandelijks", "quarterly": "Per kwartaal", "yearly": "Jaarlijks" } },
+        "pl": { "label": "Powtarzanie", "values": { "monthly": "Miesięcznie", "quarterly": "Kwartalnie", "yearly": "Rocznie" } }
       }
     },
     {
       "name": "paid_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Paid on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Plătită la" },
+        "de": { "label": "Bezahlt am" },
+        "fr": { "label": "Payé le" },
+        "es": { "label": "Pagado el" },
+        "it": { "label": "Pagato il" },
+        "hu": { "label": "Kifizetve ekkor" },
+        "nl": { "label": "Betaald op" },
+        "pl": { "label": "Zapłacono" }
+      }
     },
     {
       "name": "converted_from_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "invoices"
-      },
-      "writtenBy": "actions"
+      "label": "Made from",
+      "options": { "related_collection": "invoices" },
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Provine din" },
+        "de": { "label": "Erstellt aus" },
+        "fr": { "label": "Créée à partir de" },
+        "es": { "label": "Creada a partir de" },
+        "it": { "label": "Creata da" },
+        "hu": { "label": "Ebből készült" },
+        "nl": { "label": "Gemaakt van" },
+        "pl": { "label": "Utworzono z" }
+      }
     },
     {
       "name": "generated_from_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "invoices"
-      },
-      "writtenBy": "actions"
+      "label": "Repeated from",
+      "options": { "related_collection": "invoices" },
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Repetată după" },
+        "de": { "label": "Wiederholt aus" },
+        "fr": { "label": "Répétée depuis" },
+        "es": { "label": "Repetida de" },
+        "it": { "label": "Ripetuta da" },
+        "hu": { "label": "Ismétlés alapja" },
+        "nl": { "label": "Herhaald van" },
+        "pl": { "label": "Powtórzono z" }
+      }
     }
   ],
   "relations": [
@@ -312,18 +840,13 @@
     {
       "field": "amount_paid",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A paid amount is not negative."
     },
     {
       "field": "discount_percent",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A discount is 0 to 100 percent."
     },
     {

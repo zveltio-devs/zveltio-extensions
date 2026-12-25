@@ -1,26 +1,271 @@
 {
   "name": "leave_requests",
+  "displayName": "Leave requests",
+  "translations": {
+    "ro": { "displayName": "Cereri de concediu" },
+    "de": { "displayName": "Urlaubsanträge" },
+    "fr": { "displayName": "Demandes de congé" },
+    "es": { "displayName": "Solicitudes de permiso" },
+    "it": { "displayName": "Richieste di ferie" },
+    "hu": { "displayName": "Szabadságkérelmek" },
+    "nl": { "displayName": "Verlofaanvragen" },
+    "pl": { "displayName": "Wnioski urlopowe" }
+  },
   "fields": [
-    {"name": "employee_id", "type": "uuid", "required": true, "indexed": true},
-    {"name": "employee_name", "type": "text", "description": "The employee's name, as it was when this was recorded."},
-    {"name": "leave_type_id", "type": "m2o", "required": true, "options": {"related_collection": "leave_types"}},
-    {"name": "start_date", "type": "date", "required": true, "indexed": true},
-    {"name": "end_date", "type": "date", "required": true},
-    {"name": "is_half_day", "type": "boolean", "required": true, "defaultValue": false},
-    {"name": "half_day_period", "type": "enum", "options": {"values": ["am", "pm"]}},
-    {"name": "working_days", "type": "decimal", "required": true, "defaultValue": 0},
-    {"name": "status", "type": "enum", "required": true, "defaultValue": "pending", "indexed": true, "options": {"values": ["pending", "approved", "rejected", "cancelled"]}},
-    {"name": "cover_employee_id", "type": "uuid"},
-    {"name": "reason", "type": "textarea"},
-    {"name": "approved_by", "type": "text"},
-    {"name": "approved_at", "type": "datetime"},
-    {"name": "rejection_reason", "type": "textarea"}
+    {
+      "name": "employee_id",
+      "type": "uuid",
+      "label": "Employee",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "employee_name",
+      "type": "text",
+      "label": "Employee",
+      "description": "The employee's name, as it was when this was recorded.",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "leave_type_id",
+      "type": "m2o",
+      "label": "Leave type",
+      "required": true,
+      "options": { "related_collection": "leave_types" },
+      "translations": {
+        "ro": { "label": "Tip de concediu" },
+        "de": { "label": "Urlaubsart" },
+        "fr": { "label": "Type de congé" },
+        "es": { "label": "Tipo de ausencia" },
+        "it": { "label": "Tipo di ferie" },
+        "hu": { "label": "Szabadság típusa" },
+        "nl": { "label": "Verloftype" },
+        "pl": { "label": "Rodzaj urlopu" }
+      }
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "label": "Start date",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "label": "End date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
+    },
+    {
+      "name": "is_half_day",
+      "type": "boolean",
+      "label": "Half a day",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Jumătate de zi" },
+        "de": { "label": "Halber Tag" },
+        "fr": { "label": "Demi-journée" },
+        "es": { "label": "Medio día" },
+        "it": { "label": "Mezza giornata" },
+        "hu": { "label": "Fél nap" },
+        "nl": { "label": "Halve dag" },
+        "pl": { "label": "Pół dnia" }
+      }
+    },
+    {
+      "name": "half_day_period",
+      "type": "enum",
+      "label": "Part of the day",
+      "options": { "values": ["am", "pm"] },
+      "translations": {
+        "en": { "values": { "am": "Morning", "pm": "Afternoon" } },
+        "ro": { "label": "Partea zilei", "values": { "am": "Dimineața", "pm": "După-amiaza" } },
+        "de": { "label": "Tageshälfte", "values": { "am": "Vormittag", "pm": "Nachmittag" } },
+        "fr": { "label": "Partie de la journée", "values": { "am": "Matin", "pm": "Après-midi" } },
+        "es": { "label": "Parte del día", "values": { "am": "Mañana", "pm": "Tarde" } },
+        "it": { "label": "Parte della giornata", "values": { "am": "Mattina", "pm": "Pomeriggio" } },
+        "hu": { "label": "Napszak", "values": { "am": "Délelőtt", "pm": "Délután" } },
+        "nl": { "label": "Dagdeel", "values": { "am": "Ochtend", "pm": "Middag" } },
+        "pl": { "label": "Część dnia", "values": { "am": "Przed południem", "pm": "Po południu" } }
+      }
+    },
+    {
+      "name": "working_days",
+      "type": "decimal",
+      "label": "Days",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Zile" },
+        "de": { "label": "Tage" },
+        "fr": { "label": "Jours" },
+        "es": { "label": "Días" },
+        "it": { "label": "Giorni" },
+        "hu": { "label": "Napok" },
+        "nl": { "label": "Dagen" },
+        "pl": { "label": "Dni" }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "pending",
+      "indexed": true,
+      "options": { "values": ["pending", "approved", "rejected", "cancelled"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "approved": "Approved", "rejected": "Rejected", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "approved": "Aprobat", "rejected": "Respins", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "approved": "Genehmigt", "rejected": "Abgelehnt", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "approved": "Approuvé", "rejected": "Refusé", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "approved": "Aprobado", "rejected": "Rechazado", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "approved": "Approvato", "rejected": "Respinto", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "approved": "Jóváhagyva", "rejected": "Elutasítva", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "approved": "Goedgekeurd", "rejected": "Afgewezen", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "approved": "Zatwierdzony", "rejected": "Odrzucony", "cancelled": "Anulowany" } }
+      }
+    },
+    {
+      "name": "cover_employee_id",
+      "type": "uuid",
+      "label": "Replaced by",
+      "translations": {
+        "ro": { "label": "Înlocuitor" },
+        "de": { "label": "Vertretung" },
+        "fr": { "label": "Remplaçant" },
+        "es": { "label": "Sustituto" },
+        "it": { "label": "Sostituto" },
+        "hu": { "label": "Helyettes" },
+        "nl": { "label": "Vervanger" },
+        "pl": { "label": "Zastępca" }
+      }
+    },
+    {
+      "name": "reason",
+      "type": "textarea",
+      "label": "Reason",
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
+    },
+    {
+      "name": "approved_by",
+      "type": "text",
+      "label": "Approved by",
+      "translations": {
+        "ro": { "label": "Aprobat de" },
+        "de": { "label": "Genehmigt von" },
+        "fr": { "label": "Approuvé par" },
+        "es": { "label": "Aprobado por" },
+        "it": { "label": "Approvato da" },
+        "hu": { "label": "Jóváhagyta" },
+        "nl": { "label": "Goedgekeurd door" },
+        "pl": { "label": "Zatwierdził" }
+      }
+    },
+    {
+      "name": "approved_at",
+      "type": "datetime",
+      "label": "Approved on",
+      "translations": {
+        "ro": { "label": "Aprobat la" },
+        "de": { "label": "Genehmigt am" },
+        "fr": { "label": "Approuvé le" },
+        "es": { "label": "Aprobado el" },
+        "it": { "label": "Approvato il" },
+        "hu": { "label": "Jóváhagyva ekkor" },
+        "nl": { "label": "Goedgekeurd op" },
+        "pl": { "label": "Zatwierdzono dnia" }
+      }
+    },
+    {
+      "name": "rejection_reason",
+      "type": "textarea",
+      "label": "Reason for rejection",
+      "translations": {
+        "ro": { "label": "Motivul respingerii" },
+        "de": { "label": "Ablehnungsgrund" },
+        "fr": { "label": "Motif du refus" },
+        "es": { "label": "Motivo del rechazo" },
+        "it": { "label": "Motivo del rifiuto" },
+        "hu": { "label": "Elutasítás oka" },
+        "nl": { "label": "Reden van afwijzing" },
+        "pl": { "label": "Powód odrzucenia" }
+      }
+    }
   ],
   "relations": [
-    {"name": "leave_requests_leave_type_id", "type": "m2o", "field": "leave_type_id", "target": "leave_types", "targetField": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "leave_requests_leave_type_id",
+      "type": "m2o",
+      "field": "leave_type_id",
+      "target": "leave_types",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
-    {"field": "working_days", "rule": "min", "config": {"value": 0}, "message": "Working days are not negative."},
-    {"field": "status", "rule": "transition", "config": {"expression": "!(previous in ['rejected', 'cancelled']) || value == previous"}, "message": "A rejected or cancelled request stays that way: file a new one."}
+    {
+      "field": "working_days",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "Working days are not negative."
+    },
+    {
+      "field": "status",
+      "rule": "transition",
+      "config": { "expression": "!(previous in ['rejected', 'cancelled']) || value == previous" },
+      "message": "A rejected or cancelled request stays that way: file a new one."
+    }
   ]
 }

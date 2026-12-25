@@ -1,31 +1,95 @@
 {
   "name": "connector_webhook_events",
+  "displayName": "Webhook deliveries",
+  "translations": {
+    "ro": { "displayName": "Livrări webhook" },
+    "de": { "displayName": "Webhook-Zustellungen" },
+    "fr": { "displayName": "Livraisons de webhooks" },
+    "es": { "displayName": "Entregas de webhooks" },
+    "it": { "displayName": "Consegne webhook" },
+    "hu": { "displayName": "Webhook-kézbesítések" },
+    "nl": { "displayName": "Webhookafleveringen" },
+    "pl": { "displayName": "Dostarczenia webhooków" }
+  },
   "defaultGrants": false,
   "writtenBy": "actions",
   "fields": [
     {
       "name": "webhook_id",
       "type": "m2o",
+      "label": "Webhook",
       "required": true,
-      "options": {
-        "related_collection": "connector_webhooks"
+      "options": { "related_collection": "connector_webhooks" },
+      "translations": {
+        "ro": { "label": "Webhook" },
+        "de": { "label": "Webhook" },
+        "fr": { "label": "Webhook" },
+        "es": { "label": "Webhook" },
+        "it": { "label": "Webhook" },
+        "hu": { "label": "Webhook" },
+        "nl": { "label": "Webhook" },
+        "pl": { "label": "Webhook" }
       }
     },
     {
       "name": "payload",
-      "type": "json"
+      "type": "json",
+      "label": "Payload",
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Nutzlast" },
+        "fr": { "label": "Contenu" },
+        "es": { "label": "Contenido" },
+        "it": { "label": "Contenuto" },
+        "hu": { "label": "Tartalom" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Treść" }
+      }
     },
     {
       "name": "headers",
-      "type": "json"
+      "type": "json",
+      "label": "Headers",
+      "translations": {
+        "ro": { "label": "Antete" },
+        "de": { "label": "Header" },
+        "fr": { "label": "En-têtes" },
+        "es": { "label": "Cabeceras" },
+        "it": { "label": "Header" },
+        "hu": { "label": "Fejlécek" },
+        "nl": { "label": "Headers" },
+        "pl": { "label": "Nagłówki" }
+      }
     },
     {
       "name": "source_ip",
-      "type": "text"
+      "type": "text",
+      "label": "Source IP",
+      "translations": {
+        "ro": { "label": "IP sursă" },
+        "de": { "label": "Quell-IP" },
+        "fr": { "label": "IP source" },
+        "es": { "label": "IP de origen" },
+        "it": { "label": "IP di origine" },
+        "hu": { "label": "Forrás IP" },
+        "nl": { "label": "Bron-IP" },
+        "pl": { "label": "IP źródłowe" }
+      }
     },
     {
       "name": "delivery_key",
-      "type": "text"
+      "type": "text",
+      "label": "Delivery key",
+      "translations": {
+        "ro": { "label": "Cheie de livrare" },
+        "de": { "label": "Zustellschlüssel" },
+        "fr": { "label": "Clé de livraison" },
+        "es": { "label": "Clave de entrega" },
+        "it": { "label": "Chiave di consegna" },
+        "hu": { "label": "Kézbesítési kulcs" },
+        "nl": { "label": "Afleversleutel" },
+        "pl": { "label": "Klucz dostarczenia" }
+      }
     }
   ],
   "relations": [
@@ -40,13 +104,5 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "webhook_id",
-        "delivery_key"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["webhook_id", "delivery_key"], "unique": true }]
 }

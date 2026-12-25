@@ -102,7 +102,7 @@
       "options": { "values": ["todo", "in_progress", "in_review", "done", "blocked"] },
       "translations": {
         "en": { "values": { "todo": "To do", "in_progress": "In progress", "in_review": "In review", "done": "Done", "blocked": "Blocked" } },
-        "ro": { "label": "Stare", "values": { "todo": "De făcut", "in_progress": "În lucru", "in_review": "În verificare", "done": "Gata", "blocked": "Blocat" } },
+        "ro": { "label": "Status", "values": { "todo": "De făcut", "in_progress": "În lucru", "in_review": "În verificare", "done": "Gata", "blocked": "Blocat" } },
         "de": { "label": "Status", "values": { "todo": "Zu erledigen", "in_progress": "In Arbeit", "in_review": "In Prüfung", "done": "Erledigt", "blocked": "Blockiert" } },
         "fr": { "label": "Statut", "values": { "todo": "À faire", "in_progress": "En cours", "in_review": "En revue", "done": "Terminé", "blocked": "Bloqué" } },
         "es": { "label": "Estado", "values": { "todo": "Por hacer", "in_progress": "En curso", "in_review": "En revisión", "done": "Hecho", "blocked": "Bloqueado" } },

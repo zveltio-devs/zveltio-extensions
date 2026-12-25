@@ -1,61 +1,135 @@
 {
   "name": "timesheets",
+  "displayName": "Timesheets",
+  "translations": {
+    "ro": { "displayName": "Foi de pontaj" },
+    "de": { "displayName": "Stundenzettel" },
+    "fr": { "displayName": "Feuilles de temps" },
+    "es": { "displayName": "Hojas de horas" },
+    "it": { "displayName": "Fogli ore" },
+    "hu": { "displayName": "Munkaidő-nyilvántartások" },
+    "nl": { "displayName": "Urenstaten" },
+    "pl": { "displayName": "Karty czasu pracy" }
+  },
   "fields": [
     {
       "name": "employee_id",
       "type": "uuid",
-      "required": true
+      "label": "Employee",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "employee_name",
       "type": "text",
-      "description": "The employee's name, as it was when this was recorded."
+      "label": "Employee",
+      "description": "The employee's name, as it was when this was recorded.",
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
     },
     {
       "name": "week_start",
       "type": "date",
-      "required": true
+      "label": "From",
+      "required": true,
+      "translations": {
+        "ro": { "label": "De la" },
+        "de": { "label": "Von" },
+        "fr": { "label": "De" },
+        "es": { "label": "De" },
+        "it": { "label": "Da" },
+        "hu": { "label": "Feladó" },
+        "nl": { "label": "Van" },
+        "pl": { "label": "Od" }
+      }
     },
     {
       "name": "week_end",
       "type": "date",
-      "required": true
+      "label": "To",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Către" },
+        "de": { "label": "An" },
+        "fr": { "label": "À" },
+        "es": { "label": "Para" },
+        "it": { "label": "A" },
+        "hu": { "label": "Címzett" },
+        "nl": { "label": "Aan" },
+        "pl": { "label": "Do" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "draft",
       "indexed": true,
-      "options": {
-        "values": [
-          "draft",
-          "submitted",
-          "approved",
-          "rejected"
-        ]
+      "options": { "values": ["draft", "submitted", "approved", "rejected"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "submitted": "Submitted", "approved": "Approved", "rejected": "Rejected" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "submitted": "Trimis", "approved": "Aprobat", "rejected": "Respins" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "submitted": "Eingereicht", "approved": "Genehmigt", "rejected": "Abgelehnt" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "submitted": "Soumis", "approved": "Approuvé", "rejected": "Refusé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "submitted": "Presentado", "approved": "Aprobado", "rejected": "Rechazado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "submitted": "Inviato", "approved": "Approvato", "rejected": "Respinto" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "submitted": "Benyújtva", "approved": "Jóváhagyva", "rejected": "Elutasítva" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "submitted": "Ingediend", "approved": "Goedgekeurd", "rejected": "Afgewezen" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "submitted": "Złożony", "approved": "Zatwierdzony", "rejected": "Odrzucony" } }
       }
     },
     {
       "name": "total_hours",
       "type": "decimal",
+      "label": "Hours",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ore" },
+        "de": { "label": "Stunden" },
+        "fr": { "label": "Heures" },
+        "es": { "label": "Horas" },
+        "it": { "label": "Ore" },
+        "hu": { "label": "Órák" },
+        "nl": { "label": "Uren" },
+        "pl": { "label": "Godziny" }
+      }
     },
     {
       "name": "rejection_reason",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Reason for rejection",
+      "translations": {
+        "ro": { "label": "Motivul respingerii" },
+        "de": { "label": "Ablehnungsgrund" },
+        "fr": { "label": "Motif du refus" },
+        "es": { "label": "Motivo del rechazo" },
+        "it": { "label": "Motivo del rifiuto" },
+        "hu": { "label": "Elutasítás oka" },
+        "nl": { "label": "Reden van afwijzing" },
+        "pl": { "label": "Powód odrzucenia" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "employee_id",
-        "week_start"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["employee_id", "week_start"], "unique": true }],
   "validation": [
     {
       "field": "status",

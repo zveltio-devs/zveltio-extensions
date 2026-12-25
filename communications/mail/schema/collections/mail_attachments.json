@@ -1,64 +1,190 @@
 {
   "name": "mail_attachments",
+  "displayName": "Mail attachments",
+  "translations": {
+    "ro": { "displayName": "Atașamente e-mail" },
+    "de": { "displayName": "E-Mail-Anhänge" },
+    "fr": { "displayName": "Pièces jointes" },
+    "es": { "displayName": "Adjuntos de correo" },
+    "it": { "displayName": "Allegati e-mail" },
+    "hu": { "displayName": "E-mail-mellékletek" },
+    "nl": { "displayName": "E-mailbijlagen" },
+    "pl": { "displayName": "Załączniki poczty" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "message_id",
       "type": "m2o",
+      "label": "Message",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "mail_messages"
+      "options": { "related_collection": "mail_messages" },
+      "translations": {
+        "ro": { "label": "Mesaj" },
+        "de": { "label": "Nachricht" },
+        "fr": { "label": "Message" },
+        "es": { "label": "Mensaje" },
+        "it": { "label": "Messaggio" },
+        "hu": { "label": "Üzenet" },
+        "nl": { "label": "Bericht" },
+        "pl": { "label": "Wiadomość" }
       }
     },
     {
       "name": "filename",
       "type": "text",
-      "required": true
+      "label": "File",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     },
     {
       "name": "mime_type",
-      "type": "text"
+      "type": "text",
+      "label": "Type",
+      "translations": {
+        "ro": { "label": "Tip" },
+        "de": { "label": "Typ" },
+        "fr": { "label": "Type" },
+        "es": { "label": "Tipo" },
+        "it": { "label": "Tipo" },
+        "hu": { "label": "Típus" },
+        "nl": { "label": "Type" },
+        "pl": { "label": "Typ" }
+      }
     },
     {
       "name": "size",
-      "type": "integer"
+      "type": "integer",
+      "label": "Size",
+      "translations": {
+        "ro": { "label": "Dimensiune" },
+        "de": { "label": "Größe" },
+        "fr": { "label": "Taille" },
+        "es": { "label": "Tamaño" },
+        "it": { "label": "Dimensione" },
+        "hu": { "label": "Méret" },
+        "nl": { "label": "Grootte" },
+        "pl": { "label": "Rozmiar" }
+      }
     },
     {
       "name": "content_id",
-      "type": "text"
+      "type": "text",
+      "label": "Content ID",
+      "translations": {
+        "ro": { "label": "ID conținut" },
+        "de": { "label": "Inhalts-ID" },
+        "fr": { "label": "ID du contenu" },
+        "es": { "label": "ID de contenido" },
+        "it": { "label": "ID contenuto" },
+        "hu": { "label": "Tartalomazonosító" },
+        "nl": { "label": "Inhouds-ID" },
+        "pl": { "label": "ID treści" }
+      }
     },
     {
       "name": "is_inline",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Inside the text",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "În text" },
+        "de": { "label": "Im Text" },
+        "fr": { "label": "Dans le texte" },
+        "es": { "label": "En el texto" },
+        "it": { "label": "Nel testo" },
+        "hu": { "label": "Szövegben" },
+        "nl": { "label": "In de tekst" },
+        "pl": { "label": "W treści" }
+      }
     },
     {
       "name": "section",
       "type": "text",
-      "required": true
+      "label": "Section",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Secțiune" },
+        "de": { "label": "Abschnitt" },
+        "fr": { "label": "Section" },
+        "es": { "label": "Sección" },
+        "it": { "label": "Sezione" },
+        "hu": { "label": "Szakasz" },
+        "nl": { "label": "Sectie" },
+        "pl": { "label": "Sekcja" }
+      }
     },
     {
       "name": "encoding",
-      "type": "text"
+      "type": "text",
+      "label": "Encoding",
+      "translations": {
+        "ro": { "label": "Codificare" },
+        "de": { "label": "Kodierung" },
+        "fr": { "label": "Encodage" },
+        "es": { "label": "Codificación" },
+        "it": { "label": "Codifica" },
+        "hu": { "label": "Kódolás" },
+        "nl": { "label": "Codering" },
+        "pl": { "label": "Kodowanie" }
+      }
     },
     {
       "name": "file_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "File",
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     },
     {
       "name": "fetch_status",
       "type": "enum",
-      "options": {
-        "values": [
-          "queued",
-          "failed"
-        ]
+      "label": "Fetch status",
+      "options": { "values": ["queued", "failed"] },
+      "translations": {
+        "en": { "values": { "queued": "Queued", "failed": "Failed" } },
+        "ro": { "label": "Starea preluării", "values": { "queued": "La rând", "failed": "Eșuat" } },
+        "de": { "label": "Abrufstatus", "values": { "queued": "In der Warteschlange", "failed": "Fehlgeschlagen" } },
+        "fr": { "label": "État de la récupération", "values": { "queued": "En file d'attente", "failed": "Échoué" } },
+        "es": { "label": "Estado de obtención", "values": { "queued": "En cola", "failed": "Fallido" } },
+        "it": { "label": "Stato del recupero", "values": { "queued": "In coda", "failed": "Non riuscito" } },
+        "hu": { "label": "Lekérés állapota", "values": { "queued": "Sorban áll", "failed": "Sikertelen" } },
+        "nl": { "label": "Ophaalstatus", "values": { "queued": "In de wachtrij", "failed": "Mislukt" } },
+        "pl": { "label": "Stan pobierania", "values": { "queued": "W kolejce", "failed": "Nieudany" } }
       }
     },
     {
       "name": "fetch_error",
-      "type": "text"
+      "type": "text",
+      "label": "Fetch error",
+      "translations": {
+        "ro": { "label": "Eroare la preluare" },
+        "de": { "label": "Abruffehler" },
+        "fr": { "label": "Erreur de récupération" },
+        "es": { "label": "Error de obtención" },
+        "it": { "label": "Errore di recupero" },
+        "hu": { "label": "Lekérési hiba" },
+        "nl": { "label": "Ophaalfout" },
+        "pl": { "label": "Błąd pobierania" }
+      }
     }
   ],
   "relations": [

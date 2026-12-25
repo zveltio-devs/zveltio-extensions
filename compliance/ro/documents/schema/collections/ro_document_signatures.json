@@ -1,24 +1,66 @@
 {
   "name": "ro_document_signatures",
+  "displayName": "Document signatures",
+  "translations": {
+    "ro": { "displayName": "Semnături pe documente" },
+    "de": { "displayName": "Dokumentunterschriften" },
+    "fr": { "displayName": "Signatures de documents" },
+    "es": { "displayName": "Firmas de documentos" },
+    "it": { "displayName": "Firme dei documenti" },
+    "hu": { "displayName": "Dokumentum-aláírások" },
+    "nl": { "displayName": "Handtekeningen op documenten" },
+    "pl": { "displayName": "Podpisy dokumentów" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "document_id",
       "type": "m2o",
+      "label": "Document",
       "required": true,
-      "options": {
-        "related_collection": "ro_documents"
-      },
-      "unique": true
+      "options": { "related_collection": "ro_documents" },
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Document" },
+        "de": { "label": "Dokument" },
+        "fr": { "label": "Document" },
+        "es": { "label": "Documento" },
+        "it": { "label": "Documento" },
+        "hu": { "label": "Dokumentum" },
+        "nl": { "label": "Document" },
+        "pl": { "label": "Dokument" }
+      }
     },
     {
       "name": "document_author",
-      "type": "text"
+      "type": "text",
+      "label": "Document author",
+      "translations": {
+        "ro": { "label": "Autorul documentului" },
+        "de": { "label": "Autor des Dokuments" },
+        "fr": { "label": "Auteur du document" },
+        "es": { "label": "Autor del documento" },
+        "it": { "label": "Autore del documento" },
+        "hu": { "label": "Dokumentum szerzője" },
+        "nl": { "label": "Auteur van document" },
+        "pl": { "label": "Autor dokumentu" }
+      }
     },
     {
       "name": "signed_version",
       "type": "integer",
-      "required": true
+      "label": "Signed version",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Versiunea semnată" },
+        "de": { "label": "Unterzeichnete Version" },
+        "fr": { "label": "Version signée" },
+        "es": { "label": "Versión firmada" },
+        "it": { "label": "Versione firmata" },
+        "hu": { "label": "Aláírt verzió" },
+        "nl": { "label": "Ondertekende versie" },
+        "pl": { "label": "Podpisana wersja" }
+      }
     }
   ],
   "relations": [

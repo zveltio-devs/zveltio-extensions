@@ -1,34 +1,100 @@
 {
   "name": "apidoc_pages",
+  "displayName": "API guides",
+  "translations": {
+    "ro": { "displayName": "Ghiduri API" },
+    "de": { "displayName": "API-Anleitungen" },
+    "fr": { "displayName": "Guides de l'API" },
+    "es": { "displayName": "Guías de la API" },
+    "it": { "displayName": "Guide API" },
+    "hu": { "displayName": "API-útmutatók" },
+    "nl": { "displayName": "API-handleidingen" },
+    "pl": { "displayName": "Przewodniki API" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "slug",
       "type": "text",
+      "label": "Slug",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Slug" },
+        "de": { "label": "Slug" },
+        "fr": { "label": "Slug" },
+        "es": { "label": "Slug" },
+        "it": { "label": "Slug" },
+        "hu": { "label": "Slug" },
+        "nl": { "label": "Slug" },
+        "pl": { "label": "Slug" }
+      }
     },
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "body",
       "type": "textarea",
-      "required": true
+      "label": "Body",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Inhalt" },
+        "fr": { "label": "Corps" },
+        "es": { "label": "Cuerpo" },
+        "it": { "label": "Corpo" },
+        "hu": { "label": "Törzs" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Treść" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
+      "label": "Order",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     },
     {
       "name": "is_published",
       "type": "boolean",
+      "label": "Public",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Public" },
+        "de": { "label": "Öffentlich" },
+        "fr": { "label": "Public" },
+        "es": { "label": "Público" },
+        "it": { "label": "Pubblico" },
+        "hu": { "label": "Nyilvános" },
+        "nl": { "label": "Openbaar" },
+        "pl": { "label": "Publiczny" }
+      }
     }
   ]
 }

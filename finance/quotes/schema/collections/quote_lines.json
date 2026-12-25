@@ -1,55 +1,152 @@
 {
   "name": "quote_lines",
+  "displayName": "Quote lines",
+  "translations": {
+    "ro": { "displayName": "Linii de ofertă" },
+    "de": { "displayName": "Angebotspositionen" },
+    "fr": { "displayName": "Lignes de devis" },
+    "es": { "displayName": "Líneas de presupuesto" },
+    "it": { "displayName": "Righe di preventivo" },
+    "hu": { "displayName": "Ajánlatsorok" },
+    "nl": { "displayName": "Offerteregels" },
+    "pl": { "displayName": "Pozycje ofert" }
+  },
   "fields": [
     {
       "name": "quote_id",
       "type": "m2o",
+      "label": "Quote",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "quotes"
+      "options": { "related_collection": "quotes" },
+      "translations": {
+        "ro": { "label": "Ofertă" },
+        "de": { "label": "Angebot" },
+        "fr": { "label": "Devis" },
+        "es": { "label": "Presupuesto" },
+        "it": { "label": "Preventivo" },
+        "hu": { "label": "Ajánlat" },
+        "nl": { "label": "Offerte" },
+        "pl": { "label": "Oferta" }
       }
     },
     {
       "name": "description",
       "type": "text",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "quantity",
       "type": "decimal",
+      "label": "Quantity",
       "required": true,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Aantal" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "unit_price",
       "type": "decimal",
+      "label": "Unit price",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț unitar" },
+        "de": { "label": "Einzelpreis" },
+        "fr": { "label": "Prix unitaire" },
+        "es": { "label": "Precio unitario" },
+        "it": { "label": "Prezzo unitario" },
+        "hu": { "label": "Egységár" },
+        "nl": { "label": "Prijs per eenheid" },
+        "pl": { "label": "Cena jednostkowa" }
+      }
     },
     {
       "name": "tax_rate",
       "type": "decimal",
+      "label": "VAT %",
       "required": true,
-      "defaultValue": 21
+      "defaultValue": 21,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "VAT %" },
+        "fr": { "label": "VAT %" },
+        "es": { "label": "VAT %" },
+        "it": { "label": "VAT %" },
+        "hu": { "label": "VAT %" },
+        "nl": { "label": "VAT %" },
+        "pl": { "label": "VAT %" }
+      }
     },
     {
       "name": "discount",
       "type": "decimal",
+      "label": "Discount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reducere" },
+        "de": { "label": "Rabatt" },
+        "fr": { "label": "Remise" },
+        "es": { "label": "Descuento" },
+        "it": { "label": "Sconto" },
+        "hu": { "label": "Kedvezmény" },
+        "nl": { "label": "Korting" },
+        "pl": { "label": "Rabat" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
+      "label": "Total",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
+      "label": "Order",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     }
   ],
   "relations": [
@@ -68,10 +165,7 @@
     {
       "field": "discount",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A discount is 0 to 100 percent."
     }
   ]

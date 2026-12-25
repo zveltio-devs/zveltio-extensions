@@ -1,13 +1,101 @@
 {
   "name": "departments",
+  "displayName": "Departments",
+  "translations": {
+    "ro": { "displayName": "Departamente" },
+    "de": { "displayName": "Abteilungen" },
+    "fr": { "displayName": "Services" },
+    "es": { "displayName": "Departamentos" },
+    "it": { "displayName": "Reparti" },
+    "hu": { "displayName": "Részlegek" },
+    "nl": { "displayName": "Afdelingen" },
+    "pl": { "displayName": "Działy" }
+  },
   "fields": [
-    {"name": "name", "type": "text", "required": true},
-    {"name": "description", "type": "textarea"},
-    {"name": "parent_id", "type": "m2o", "options": {"related_collection": "departments"}},
-    {"name": "manager_id", "type": "m2o", "options": {"related_collection": "employees"}}
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
+    },
+    {
+      "name": "parent_id",
+      "type": "m2o",
+      "label": "Parent",
+      "options": { "related_collection": "departments" },
+      "translations": {
+        "ro": { "label": "Părinte" },
+        "de": { "label": "Übergeordnet" },
+        "fr": { "label": "Parent" },
+        "es": { "label": "Padre" },
+        "it": { "label": "Genitore" },
+        "hu": { "label": "Szülő" },
+        "nl": { "label": "Bovenliggend" },
+        "pl": { "label": "Nadrzędny" }
+      }
+    },
+    {
+      "name": "manager_id",
+      "type": "m2o",
+      "label": "Manager",
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Manager" },
+        "de": { "label": "Vorgesetzter" },
+        "fr": { "label": "Responsable" },
+        "es": { "label": "Responsable" },
+        "it": { "label": "Responsabile" },
+        "hu": { "label": "Vezető" },
+        "nl": { "label": "Manager" },
+        "pl": { "label": "Kierownik" }
+      }
+    }
   ],
   "relations": [
-    {"name": "departments_parent_id", "type": "m2o", "field": "parent_id", "target": "departments", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {}},
-    {"name": "departments_manager_id", "type": "m2o", "field": "manager_id", "target": "employees", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "departments_parent_id",
+      "type": "m2o",
+      "field": "parent_id",
+      "target": "departments",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "departments_manager_id",
+      "type": "m2o",
+      "field": "manager_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

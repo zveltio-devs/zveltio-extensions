@@ -1,25 +1,67 @@
 {
   "name": "i18n_approvals",
+  "displayName": "Translations to approve",
+  "translations": {
+    "ro": { "displayName": "Traduceri de aprobat" },
+    "de": { "displayName": "Zu genehmigende Übersetzungen" },
+    "fr": { "displayName": "Traductions à approuver" },
+    "es": { "displayName": "Traducciones por aprobar" },
+    "it": { "displayName": "Traduzioni da approvare" },
+    "hu": { "displayName": "Jóváhagyandó fordítások" },
+    "nl": { "displayName": "Goed te keuren vertalingen" },
+    "pl": { "displayName": "Tłumaczenia do zatwierdzenia" }
+  },
   "fields": [
     {
       "name": "translation_id",
       "type": "m2o",
+      "label": "Current value",
       "required": true,
-      "options": {
-        "related_collection": "i18n_translations"
-      },
-      "writtenBy": "actions"
+      "options": { "related_collection": "i18n_translations" },
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Valoarea curentă" },
+        "de": { "label": "Aktueller Wert" },
+        "fr": { "label": "Valeur actuelle" },
+        "es": { "label": "Valor actual" },
+        "it": { "label": "Valore attuale" },
+        "hu": { "label": "Jelenlegi érték" },
+        "nl": { "label": "Huidige waarde" },
+        "pl": { "label": "Bieżąca wartość" }
+      }
     },
     {
       "name": "value",
       "type": "text",
+      "label": "Translation",
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Traducere" },
+        "de": { "label": "Übersetzung" },
+        "fr": { "label": "Traduction" },
+        "es": { "label": "Traducción" },
+        "it": { "label": "Traduzione" },
+        "hu": { "label": "Fordítás" },
+        "nl": { "label": "Vertaling" },
+        "pl": { "label": "Tłumaczenie" }
+      }
     },
     {
       "name": "translation_author",
       "type": "text",
-      "writtenBy": "actions"
+      "label": "Translated by",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Tradus de" },
+        "de": { "label": "Übersetzt von" },
+        "fr": { "label": "Traduit par" },
+        "es": { "label": "Traducido por" },
+        "it": { "label": "Tradotto da" },
+        "hu": { "label": "Fordította" },
+        "nl": { "label": "Vertaald door" },
+        "pl": { "label": "Przetłumaczył" }
+      }
     }
   ],
   "relations": [

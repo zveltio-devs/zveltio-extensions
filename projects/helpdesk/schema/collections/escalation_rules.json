@@ -1,24 +1,185 @@
 {
   "name": "escalation_rules",
+  "displayName": "Escalation rules",
+  "translations": {
+    "ro": { "displayName": "Reguli de escaladare" },
+    "de": { "displayName": "Eskalationsregeln" },
+    "fr": { "displayName": "Règles d'escalade" },
+    "es": { "displayName": "Reglas de escalado" },
+    "it": { "displayName": "Regole di escalation" },
+    "hu": { "displayName": "Eszkalációs szabályok" },
+    "nl": { "displayName": "Escalatieregels" },
+    "pl": { "displayName": "Reguły eskalacji" }
+  },
   "fields": [
-    { "name": "name", "type": "text", "required": true },
-    { "name": "priority", "type": "enum", "options": { "values": ["low", "medium", "high", "critical"] } },
-    { "name": "category_id", "type": "m2o", "options": { "related_collection": "ticket_categories" } },
-    { "name": "condition_hours", "type": "integer", "required": true, "defaultValue": 4 },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "priority",
+      "type": "enum",
+      "label": "Priority",
+      "options": { "values": ["low", "medium", "high", "critical"] },
+      "translations": {
+        "en": { "values": { "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" } },
+        "ro": { "label": "Prioritate", "values": { "low": "Scăzută", "medium": "Medie", "high": "Ridicată", "critical": "Critică" } },
+        "de": { "label": "Priorität", "values": { "low": "Niedrig", "medium": "Mittel", "high": "Hoch", "critical": "Kritisch" } },
+        "fr": { "label": "Priorité", "values": { "low": "Basse", "medium": "Moyenne", "high": "Haute", "critical": "Critique" } },
+        "es": { "label": "Prioridad", "values": { "low": "Baja", "medium": "Media", "high": "Alta", "critical": "Crítica" } },
+        "it": { "label": "Priorità", "values": { "low": "Bassa", "medium": "Media", "high": "Alta", "critical": "Critica" } },
+        "hu": { "label": "Prioritás", "values": { "low": "Alacsony", "medium": "Közepes", "high": "Magas", "critical": "Kritikus" } },
+        "nl": { "label": "Prioriteit", "values": { "low": "Laag", "medium": "Gemiddeld", "high": "Hoog", "critical": "Kritiek" } },
+        "pl": { "label": "Priorytet", "values": { "low": "Niski", "medium": "Średni", "high": "Wysoki", "critical": "Krytyczny" } }
+      }
+    },
+    {
+      "name": "category_id",
+      "type": "m2o",
+      "label": "Category",
+      "options": { "related_collection": "ticket_categories" },
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
+    },
+    {
+      "name": "condition_hours",
+      "type": "integer",
+      "label": "After (hours)",
+      "required": true,
+      "defaultValue": 4,
+      "translations": {
+        "ro": { "label": "După (ore)" },
+        "de": { "label": "Nach (Stunden)" },
+        "fr": { "label": "Après (heures)" },
+        "es": { "label": "Después de (horas)" },
+        "it": { "label": "Dopo (ore)" },
+        "hu": { "label": "Ennyi óra után" },
+        "nl": { "label": "Na (uren)" },
+        "pl": { "label": "Po (godziny)" }
+      }
+    },
     {
       "name": "condition_type",
       "type": "enum",
+      "label": "When",
       "required": true,
       "defaultValue": "no_response",
-      "options": { "values": ["no_response", "no_resolution", "sla_breach"] }
+      "options": { "values": ["no_response", "no_resolution", "sla_breach"] },
+      "translations": {
+        "en": { "values": { "no_response": "No answer yet", "no_resolution": "Not resolved", "sla_breach": "Response time exceeded" } },
+        "ro": { "label": "Când", "values": { "no_response": "Fără răspuns", "no_resolution": "Nerezolvat", "sla_breach": "Termen de răspuns depășit" } },
+        "de": { "label": "Wann", "values": { "no_response": "Keine Antwort", "no_resolution": "Nicht gelöst", "sla_breach": "Reaktionszeit überschritten" } },
+        "fr": { "label": "Quand", "values": { "no_response": "Sans réponse", "no_resolution": "Non résolu", "sla_breach": "Délai de réponse dépassé" } },
+        "es": { "label": "Cuándo", "values": { "no_response": "Sin respuesta", "no_resolution": "Sin resolver", "sla_breach": "Plazo de respuesta superado" } },
+        "it": { "label": "Quando", "values": { "no_response": "Nessuna risposta", "no_resolution": "Non risolto", "sla_breach": "Tempo di risposta superato" } },
+        "hu": { "label": "Mikor", "values": { "no_response": "Nincs válasz", "no_resolution": "Megoldatlan", "sla_breach": "Válaszidő túllépve" } },
+        "nl": { "label": "Wanneer", "values": { "no_response": "Geen antwoord", "no_resolution": "Niet opgelost", "sla_breach": "Reactietijd overschreden" } },
+        "pl": { "label": "Kiedy", "values": { "no_response": "Brak odpowiedzi", "no_resolution": "Nierozwiązane", "sla_breach": "Przekroczony czas odpowiedzi" } }
+      }
     },
-    { "name": "action_assign_to", "type": "text" },
-    { "name": "action_priority", "type": "enum", "options": { "values": ["low", "medium", "high", "critical"] } },
-    { "name": "action_notify_email", "type": "email" },
-    { "name": "is_active", "type": "boolean", "required": true, "defaultValue": true }
+    {
+      "name": "action_assign_to",
+      "type": "text",
+      "label": "Assign to",
+      "translations": {
+        "ro": { "label": "Atribuie lui" },
+        "de": { "label": "Zuweisen an" },
+        "fr": { "label": "Attribuer à" },
+        "es": { "label": "Asignar a" },
+        "it": { "label": "Assegna a" },
+        "hu": { "label": "Hozzárendelés" },
+        "nl": { "label": "Toewijzen aan" },
+        "pl": { "label": "Przypisz do" }
+      }
+    },
+    {
+      "name": "action_priority",
+      "type": "enum",
+      "label": "New priority",
+      "options": { "values": ["low", "medium", "high", "critical"] },
+      "translations": {
+        "en": { "values": { "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" } },
+        "ro": { "label": "Prioritate nouă", "values": { "low": "Scăzută", "medium": "Medie", "high": "Ridicată", "critical": "Critică" } },
+        "de": { "label": "Neue Priorität", "values": { "low": "Niedrig", "medium": "Mittel", "high": "Hoch", "critical": "Kritisch" } },
+        "fr": { "label": "Nouvelle priorité", "values": { "low": "Basse", "medium": "Moyenne", "high": "Haute", "critical": "Critique" } },
+        "es": { "label": "Nueva prioridad", "values": { "low": "Baja", "medium": "Media", "high": "Alta", "critical": "Crítica" } },
+        "it": { "label": "Nuova priorità", "values": { "low": "Bassa", "medium": "Media", "high": "Alta", "critical": "Critica" } },
+        "hu": { "label": "Új prioritás", "values": { "low": "Alacsony", "medium": "Közepes", "high": "Magas", "critical": "Kritikus" } },
+        "nl": { "label": "Nieuwe prioriteit", "values": { "low": "Laag", "medium": "Gemiddeld", "high": "Hoog", "critical": "Kritiek" } },
+        "pl": { "label": "Nowy priorytet", "values": { "low": "Niski", "medium": "Średni", "high": "Wysoki", "critical": "Krytyczny" } }
+      }
+    },
+    {
+      "name": "action_notify_email",
+      "type": "email",
+      "label": "E-mail to tell",
+      "translations": {
+        "ro": { "label": "E-mail de anunțat" },
+        "de": { "label": "Zu benachrichtigen" },
+        "fr": { "label": "E-mail à prévenir" },
+        "es": { "label": "Correo que avisar" },
+        "it": { "label": "E-mail da avvisare" },
+        "hu": { "label": "Értesítendő e-mail" },
+        "nl": { "label": "Te informeren e-mail" },
+        "pl": { "label": "E-mail do powiadomienia" }
+      }
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "label": "Active",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
+    }
   ],
-  "relations": [{ "name": "escalation_rules_category_id", "type": "m2o", "field": "category_id", "target": "ticket_categories", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {} }],
+  "relations": [
+    {
+      "name": "escalation_rules_category_id",
+      "type": "m2o",
+      "field": "category_id",
+      "target": "ticket_categories",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
   "validation": [
-    { "field": "condition_hours", "rule": "min", "config": { "value": 1 }, "message": "A rule waits at least one hour." }
+    {
+      "field": "condition_hours",
+      "rule": "min",
+      "config": { "value": 1 },
+      "message": "A rule waits at least one hour."
+    }
   ]
 }

@@ -1,38 +1,113 @@
 {
   "name": "checklists",
+  "displayName": "Checklists",
+  "translations": {
+    "ro": { "displayName": "Liste de verificare" },
+    "de": { "displayName": "Checklisten" },
+    "fr": { "displayName": "Listes de contrôle" },
+    "es": { "displayName": "Listas de control" },
+    "it": { "displayName": "Checklist" },
+    "hu": { "displayName": "Ellenőrző listák" },
+    "nl": { "displayName": "Checklists" },
+    "pl": { "displayName": "Listy kontrolne" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "template_id",
       "type": "m2o",
+      "label": "Template",
       "indexed": true,
-      "options": {
-        "related_collection": "checklist_templates"
+      "options": { "related_collection": "checklist_templates" },
+      "translations": {
+        "ro": { "label": "Șablon" },
+        "de": { "label": "Vorlage" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Plantilla" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Sablon" },
+        "nl": { "label": "Sjabloon" },
+        "pl": { "label": "Szablon" }
       }
     },
     {
       "name": "collection",
       "type": "text",
-      "required": true
+      "label": "Collection",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Collezione" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "record_id",
       "type": "uuid",
+      "label": "Record",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Înregistrare" },
+        "de": { "label": "Datensatz" },
+        "fr": { "label": "Enregistrement" },
+        "es": { "label": "Registro" },
+        "it": { "label": "Record" },
+        "hu": { "label": "Rekord" },
+        "nl": { "label": "Record" },
+        "pl": { "label": "Rekord" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "completed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Completed on",
+      "translations": {
+        "ro": { "label": "Finalizat la" },
+        "de": { "label": "Abgeschlossen am" },
+        "fr": { "label": "Terminé le" },
+        "es": { "label": "Completado el" },
+        "it": { "label": "Completato il" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid op" },
+        "pl": { "label": "Zakończono" }
+      }
     },
     {
       "name": "time_to_complete_minutes",
-      "type": "integer"
+      "type": "integer",
+      "label": "Time to complete (min)",
+      "translations": {
+        "ro": { "label": "Timp până la finalizare (min)" },
+        "de": { "label": "Zeit bis Abschluss (Min.)" },
+        "fr": { "label": "Durée totale (min)" },
+        "es": { "label": "Tiempo hasta completar (min)" },
+        "it": { "label": "Tempo di completamento (min)" },
+        "hu": { "label": "Kitöltési idő (perc)" },
+        "nl": { "label": "Tijd tot voltooiing (min)" },
+        "pl": { "label": "Czas ukończenia (min)" }
+      }
     }
   ],
   "relations": [

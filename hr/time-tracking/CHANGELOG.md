@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.5.0
 
 - feat: a project's hours are invoiced from Studio: `invoiceEntries` without `entry_ids` takes every billable hour not yet invoiced, up to the day `until`; the client's tax code comes from the project (`client_tax_id`)

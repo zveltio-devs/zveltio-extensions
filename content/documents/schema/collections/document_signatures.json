@@ -1,18 +1,49 @@
 {
   "name": "document_signatures",
+  "displayName": "Document signatures",
+  "translations": {
+    "ro": { "displayName": "Semnături pe documente" },
+    "de": { "displayName": "Dokumentunterschriften" },
+    "fr": { "displayName": "Signatures de documents" },
+    "es": { "displayName": "Firmas de documentos" },
+    "it": { "displayName": "Firme dei documenti" },
+    "hu": { "displayName": "Dokumentum-aláírások" },
+    "nl": { "displayName": "Handtekeningen op documenten" },
+    "pl": { "displayName": "Podpisy dokumentów" }
+  },
   "fields": [
     {
       "name": "document_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "generated_documents"
-      },
+      "label": "Document",
+      "options": { "related_collection": "generated_documents" },
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Document" },
+        "de": { "label": "Dokument" },
+        "fr": { "label": "Document" },
+        "es": { "label": "Documento" },
+        "it": { "label": "Documento" },
+        "hu": { "label": "Dokumentum" },
+        "nl": { "label": "Document" },
+        "pl": { "label": "Dokument" }
+      }
     },
     {
       "name": "statement",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Statement",
+      "translations": {
+        "ro": { "label": "Declarație" },
+        "de": { "label": "Erklärung" },
+        "fr": { "label": "Déclaration" },
+        "es": { "label": "Declaración" },
+        "it": { "label": "Dichiarazione" },
+        "hu": { "label": "Nyilatkozat" },
+        "nl": { "label": "Verklaring" },
+        "pl": { "label": "Oświadczenie" }
+      }
     }
   ],
   "relations": [

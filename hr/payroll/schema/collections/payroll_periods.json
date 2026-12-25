@@ -1,69 +1,126 @@
 {
   "name": "payroll_periods",
+  "displayName": "Payroll periods",
+  "translations": {
+    "ro": { "displayName": "Perioade de salarizare" },
+    "de": { "displayName": "Abrechnungszeiträume" },
+    "fr": { "displayName": "Périodes de paie" },
+    "es": { "displayName": "Periodos de nómina" },
+    "it": { "displayName": "Periodi di paga" },
+    "hu": { "displayName": "Bérszámfejtési időszakok" },
+    "nl": { "displayName": "Loonperioden" },
+    "pl": { "displayName": "Okresy płacowe" }
+  },
   "fields": [
     {
       "name": "year",
       "type": "integer",
-      "required": true
+      "label": "Year",
+      "required": true,
+      "translations": {
+        "ro": { "label": "An" },
+        "de": { "label": "Jahr" },
+        "fr": { "label": "Année" },
+        "es": { "label": "Año" },
+        "it": { "label": "Anno" },
+        "hu": { "label": "Év" },
+        "nl": { "label": "Jaar" },
+        "pl": { "label": "Rok" }
+      }
     },
     {
       "name": "month",
       "type": "integer",
-      "required": true
+      "label": "Month (1-12)",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Luna (1-12)" },
+        "de": { "label": "Monat (1-12)" },
+        "fr": { "label": "Mois (1-12)" },
+        "es": { "label": "Mes (1-12)" },
+        "it": { "label": "Mese (1-12)" },
+        "hu": { "label": "Hónap (1-12)" },
+        "nl": { "label": "Maand (1-12)" },
+        "pl": { "label": "Miesiąc (1-12)" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "open",
-      "options": {
-        "values": [
-          "open",
-          "calculated",
-          "approved",
-          "closed"
-        ]
+      "options": { "values": ["open", "calculated", "approved", "closed"] },
+      "translations": {
+        "en": { "values": { "open": "Open", "calculated": "Calculated", "approved": "Approved", "closed": "Closed" } },
+        "ro": { "label": "Status", "values": { "open": "Deschis", "calculated": "Calculat", "approved": "Aprobat", "closed": "Închis" } },
+        "de": { "label": "Status", "values": { "open": "Offen", "calculated": "Berechnet", "approved": "Genehmigt", "closed": "Geschlossen" } },
+        "fr": { "label": "Statut", "values": { "open": "Ouvert", "calculated": "Calculé", "approved": "Approuvé", "closed": "Fermé" } },
+        "es": { "label": "Estado", "values": { "open": "Abierto", "calculated": "Calculado", "approved": "Aprobado", "closed": "Cerrado" } },
+        "it": { "label": "Stato", "values": { "open": "Aperto", "calculated": "Calcolato", "approved": "Approvato", "closed": "Chiuso" } },
+        "hu": { "label": "Állapot", "values": { "open": "Nyitott", "calculated": "Kiszámítva", "approved": "Jóváhagyva", "closed": "Lezárva" } },
+        "nl": { "label": "Status", "values": { "open": "Open", "calculated": "Berekend", "approved": "Goedgekeurd", "closed": "Gesloten" } },
+        "pl": { "label": "Status", "values": { "open": "Otwarty", "calculated": "Obliczony", "approved": "Zatwierdzony", "closed": "Zamknięty" } }
       }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Observații" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Megjegyzések" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Uwagi" }
+      }
     },
     {
       "name": "approved_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Approved on",
+      "translations": {
+        "ro": { "label": "Aprobat la" },
+        "de": { "label": "Genehmigt am" },
+        "fr": { "label": "Approuvé le" },
+        "es": { "label": "Aprobado el" },
+        "it": { "label": "Approvato il" },
+        "hu": { "label": "Jóváhagyva ekkor" },
+        "nl": { "label": "Goedgekeurd op" },
+        "pl": { "label": "Zatwierdzono dnia" }
+      }
     },
     {
       "name": "paid_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Paid on",
+      "translations": {
+        "ro": { "label": "Plătită la" },
+        "de": { "label": "Bezahlt am" },
+        "fr": { "label": "Payé le" },
+        "es": { "label": "Pagado el" },
+        "it": { "label": "Pagato il" },
+        "hu": { "label": "Kifizetve ekkor" },
+        "nl": { "label": "Betaald op" },
+        "pl": { "label": "Zapłacono" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "year",
-        "month"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["year", "month"], "unique": true }],
   "validation": [
     {
       "field": "month",
       "rule": "range",
-      "config": {
-        "min": 1,
-        "max": 12
-      },
+      "config": { "min": 1, "max": 12 },
       "message": "A month is from 1 to 12."
     },
     {
       "field": "year",
       "rule": "range",
-      "config": {
-        "min": 2000,
-        "max": 2100
-      },
+      "config": { "min": 2000, "max": 2100 },
       "message": "A year is from 2000 to 2100."
     },
     {

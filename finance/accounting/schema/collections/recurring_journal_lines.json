@@ -1,39 +1,101 @@
 {
   "name": "recurring_journal_lines",
+  "displayName": "Recurring entry lines",
+  "translations": {
+    "ro": { "displayName": "Linii ale notelor recurente" },
+    "de": { "displayName": "Zeilen wiederkehrender Buchungen" },
+    "fr": { "displayName": "Lignes d'écritures récurrentes" },
+    "es": { "displayName": "Líneas de asientos recurrentes" },
+    "it": { "displayName": "Righe ricorrenti" },
+    "hu": { "displayName": "Ismétlődő tételek sorai" },
+    "nl": { "displayName": "Regels van terugkerende boekingen" },
+    "pl": { "displayName": "Pozycje zapisów cyklicznych" }
+  },
   "fields": [
     {
       "name": "recurring_id",
       "type": "m2o",
+      "label": "Recurring entry",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "recurring_journals"
+      "options": { "related_collection": "recurring_journals" },
+      "translations": {
+        "ro": { "label": "Notă recurentă" },
+        "de": { "label": "Wiederkehrende Buchung" },
+        "fr": { "label": "Écriture récurrente" },
+        "es": { "label": "Asiento recurrente" },
+        "it": { "label": "Registrazione ricorrente" },
+        "hu": { "label": "Ismétlődő tétel" },
+        "nl": { "label": "Terugkerende boeking" },
+        "pl": { "label": "Zapis cykliczny" }
       }
     },
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "accounts"
+      "options": { "related_collection": "accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "debit",
       "type": "decimal",
+      "label": "Debit",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Debit" },
+        "de": { "label": "Soll" },
+        "fr": { "label": "Débit" },
+        "es": { "label": "Débito" },
+        "it": { "label": "Dare" },
+        "hu": { "label": "Terhelés" },
+        "nl": { "label": "Debet" },
+        "pl": { "label": "Debet" }
+      }
     },
     {
       "name": "credit",
       "type": "decimal",
+      "label": "Credit",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Credit" },
+        "de": { "label": "Haben" },
+        "fr": { "label": "Crédit" },
+        "es": { "label": "Crédito" },
+        "it": { "label": "Avere" },
+        "hu": { "label": "Követelés" },
+        "nl": { "label": "Credit" },
+        "pl": { "label": "Kredyt" }
+      }
     },
     {
       "name": "description",
-      "type": "text"
+      "type": "text",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     }
   ],
   "relations": [
@@ -59,21 +121,7 @@
     }
   ],
   "validation": [
-    {
-      "field": "debit",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A debit is not negative."
-    },
-    {
-      "field": "credit",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A credit is not negative."
-    }
+    { "field": "debit", "rule": "min", "config": { "value": 0 }, "message": "A debit is not negative." },
+    { "field": "credit", "rule": "min", "config": { "value": 0 }, "message": "A credit is not negative." }
   ]
 }

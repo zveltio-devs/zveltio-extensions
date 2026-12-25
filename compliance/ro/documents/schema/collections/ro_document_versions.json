@@ -1,14 +1,93 @@
 {
   "name": "ro_document_versions",
+  "displayName": "Document versions",
+  "translations": {
+    "ro": { "displayName": "Versiuni de documente" },
+    "de": { "displayName": "Dokumentversionen" },
+    "fr": { "displayName": "Versions de documents" },
+    "es": { "displayName": "Versiones de documentos" },
+    "it": { "displayName": "Versioni dei documenti" },
+    "hu": { "displayName": "Dokumentumverziók" },
+    "nl": { "displayName": "Documentversies" },
+    "pl": { "displayName": "Wersje dokumentów" }
+  },
   "writtenBy": "actions",
   "fields": [
-    { "name": "document_id", "type": "m2o", "required": true, "options": { "related_collection": "ro_documents" } },
-    { "name": "version", "type": "integer", "required": true },
-    { "name": "content", "type": "textarea" },
-    { "name": "change_note", "type": "text" }
+    {
+      "name": "document_id",
+      "type": "m2o",
+      "label": "Document",
+      "required": true,
+      "options": { "related_collection": "ro_documents" },
+      "translations": {
+        "ro": { "label": "Document" },
+        "de": { "label": "Dokument" },
+        "fr": { "label": "Document" },
+        "es": { "label": "Documento" },
+        "it": { "label": "Documento" },
+        "hu": { "label": "Dokumentum" },
+        "nl": { "label": "Document" },
+        "pl": { "label": "Dokument" }
+      }
+    },
+    {
+      "name": "version",
+      "type": "integer",
+      "label": "Version",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Versiune" },
+        "de": { "label": "Version" },
+        "fr": { "label": "Version" },
+        "es": { "label": "Versión" },
+        "it": { "label": "Versione" },
+        "hu": { "label": "Verzió" },
+        "nl": { "label": "Versie" },
+        "pl": { "label": "Wersja" }
+      }
+    },
+    {
+      "name": "content",
+      "type": "textarea",
+      "label": "Text",
+      "translations": {
+        "ro": { "label": "Text" },
+        "de": { "label": "Text" },
+        "fr": { "label": "Texte" },
+        "es": { "label": "Texto" },
+        "it": { "label": "Testo" },
+        "hu": { "label": "Szöveg" },
+        "nl": { "label": "Tekst" },
+        "pl": { "label": "Treść" }
+      }
+    },
+    {
+      "name": "change_note",
+      "type": "text",
+      "label": "What changed",
+      "translations": {
+        "ro": { "label": "Ce s-a schimbat" },
+        "de": { "label": "Was sich geändert hat" },
+        "fr": { "label": "Ce qui a changé" },
+        "es": { "label": "Qué cambió" },
+        "it": { "label": "Cosa è cambiato" },
+        "hu": { "label": "Mi változott" },
+        "nl": { "label": "Wat is gewijzigd" },
+        "pl": { "label": "Co się zmieniło" }
+      }
+    }
   ],
   "indexes": [{ "fields": ["document_id", "version"], "unique": true }],
   "relations": [
-    { "name": "ro_document_versions_document_id", "type": "m2o", "field": "document_id", "target": "ro_documents", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {} }
+    {
+      "name": "ro_document_versions_document_id",
+      "type": "m2o",
+      "field": "document_id",
+      "target": "ro_documents",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ]
 }

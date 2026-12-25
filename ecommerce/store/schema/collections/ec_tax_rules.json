@@ -1,55 +1,118 @@
 {
   "name": "ec_tax_rules",
+  "displayName": "Store VAT rules",
+  "translations": {
+    "ro": { "displayName": "Reguli TVA magazin" },
+    "de": { "displayName": "MwSt.-Regeln des Shops" },
+    "fr": { "displayName": "Règles de TVA" },
+    "es": { "displayName": "Reglas de IVA" },
+    "it": { "displayName": "Regole IVA" },
+    "hu": { "displayName": "Áfaszabályok" },
+    "nl": { "displayName": "Btw-regels" },
+    "pl": { "displayName": "Reguły VAT" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "country",
       "type": "text",
+      "label": "Country",
       "required": true,
-      "defaultValue": "RO"
+      "defaultValue": "RO",
+      "translations": {
+        "ro": { "label": "Țară" },
+        "de": { "label": "Land" },
+        "fr": { "label": "Pays" },
+        "es": { "label": "País" },
+        "it": { "label": "Paese" },
+        "hu": { "label": "Ország" },
+        "nl": { "label": "Land" },
+        "pl": { "label": "Kraj" }
+      }
     },
     {
       "name": "region",
-      "type": "text"
+      "type": "text",
+      "label": "Region",
+      "translations": {
+        "ro": { "label": "Regiune" },
+        "de": { "label": "Region" },
+        "fr": { "label": "Région" },
+        "es": { "label": "Región" },
+        "it": { "label": "Regione" },
+        "hu": { "label": "Régió" },
+        "nl": { "label": "Regio" },
+        "pl": { "label": "Region" }
+      }
     },
     {
       "name": "rate",
       "type": "decimal",
+      "label": "Rate (%)",
       "required": true,
-      "defaultValue": 21
+      "defaultValue": 21,
+      "translations": {
+        "ro": { "label": "Cotă (%)" },
+        "de": { "label": "Satz (%)" },
+        "fr": { "label": "Taux (%)" },
+        "es": { "label": "Tipo (%)" },
+        "it": { "label": "Aliquota (%)" },
+        "hu": { "label": "Kulcs (%)" },
+        "nl": { "label": "Tarief (%)" },
+        "pl": { "label": "Stawka (%)" }
+      }
     },
     {
       "name": "applies_to",
       "type": "enum",
+      "label": "Applies to",
       "required": true,
       "defaultValue": "all",
-      "options": {
-        "values": [
-          "all",
-          "physical",
-          "digital"
-        ]
+      "options": { "values": ["all", "physical", "digital"] },
+      "translations": {
+        "en": { "values": { "all": "All", "physical": "Physical products", "digital": "Digital products" } },
+        "ro": { "label": "Se aplică la", "values": { "all": "Toate", "physical": "Produse fizice", "digital": "Produse digitale" } },
+        "de": { "label": "Gilt für", "values": { "all": "Alle", "physical": "Physische Produkte", "digital": "Digitale Produkte" } },
+        "fr": { "label": "S'applique à", "values": { "all": "Tous", "physical": "Produits physiques", "digital": "Produits numériques" } },
+        "es": { "label": "Se aplica a", "values": { "all": "Todos", "physical": "Productos físicos", "digital": "Productos digitales" } },
+        "it": { "label": "Si applica a", "values": { "all": "Tutti", "physical": "Prodotti fisici", "digital": "Prodotti digitali" } },
+        "hu": { "label": "Vonatkozik", "values": { "all": "Mind", "physical": "Fizikai termékek", "digital": "Digitális termékek" } },
+        "nl": { "label": "Geldt voor", "values": { "all": "Alle", "physical": "Fysieke producten", "digital": "Digitale producten" } },
+        "pl": { "label": "Dotyczy", "values": { "all": "Wszystkie", "physical": "Produkty fizyczne", "digital": "Produkty cyfrowe" } }
       }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "country",
-        "region",
-        "applies_to"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["country", "region", "applies_to"], "unique": true }]
 }

@@ -1,32 +1,343 @@
 {
   "name": "employment_contracts",
+  "displayName": "Employment contracts",
+  "translations": {
+    "ro": { "displayName": "Contracte de muncă" },
+    "de": { "displayName": "Arbeitsverträge" },
+    "fr": { "displayName": "Contrats de travail" },
+    "es": { "displayName": "Contratos de trabajo" },
+    "it": { "displayName": "Contratti di lavoro" },
+    "hu": { "displayName": "Munkaszerződések" },
+    "nl": { "displayName": "Arbeidscontracten" },
+    "pl": { "displayName": "Umowy o pracę" }
+  },
   "fields": [
-    {"name": "employee_id", "type": "m2o", "required": true, "indexed": true, "options": {"related_collection": "employees"}},
-    {"name": "contract_number", "type": "text", "unique": true, "required": true},
-    {"name": "contract_type", "type": "enum", "required": true, "defaultValue": "indefinite", "options": {"values": ["indefinite", "fixed_term"]}},
-    {"name": "start_date", "type": "date", "required": true},
-    {"name": "end_date", "type": "date"},
-    {"name": "probation_end_date", "type": "date"},
-    {"name": "weekly_hours", "type": "decimal", "required": true, "defaultValue": 40},
-    {"name": "salary", "type": "decimal"},
-    {"name": "currency", "type": "text", "required": true, "defaultValue": "RON"},
-    {"name": "salary_period", "type": "enum", "required": true, "defaultValue": "month", "options": {"values": ["hour", "day", "month", "year"]}},
-    {"name": "position_id", "type": "m2o", "options": {"related_collection": "job_positions"}},
-    {"name": "department_id", "type": "m2o", "options": {"related_collection": "departments"}},
-    {"name": "status", "type": "enum", "required": true, "indexed": true, "defaultValue": "draft", "options": {"values": ["draft", "active", "suspended", "ended"]}},
-    {"name": "signed_at", "type": "datetime"},
-    {"name": "ended_at", "type": "date"},
-    {"name": "end_reason_code", "type": "text"},
-    {"name": "end_notes", "type": "textarea"}
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "indexed": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "contract_number",
+      "type": "text",
+      "label": "Contract number",
+      "unique": true,
+      "required": true,
+      "translations": {
+        "ro": { "label": "Număr contract" },
+        "de": { "label": "Vertragsnummer" },
+        "fr": { "label": "N° de contrat" },
+        "es": { "label": "N.º de contrato" },
+        "it": { "label": "N. contratto" },
+        "hu": { "label": "Szerződésszám" },
+        "nl": { "label": "Contractnummer" },
+        "pl": { "label": "Nr umowy" }
+      }
+    },
+    {
+      "name": "contract_type",
+      "type": "enum",
+      "label": "Type",
+      "required": true,
+      "defaultValue": "indefinite",
+      "options": { "values": ["indefinite", "fixed_term"] },
+      "translations": {
+        "en": { "values": { "indefinite": "Permanent", "fixed_term": "Fixed term" } },
+        "ro": { "label": "Tip", "values": { "indefinite": "Perioadă nedeterminată", "fixed_term": "Perioadă determinată" } },
+        "de": { "label": "Typ", "values": { "indefinite": "Unbefristet", "fixed_term": "Befristet" } },
+        "fr": { "label": "Type", "values": { "indefinite": "Durée indéterminée", "fixed_term": "Durée déterminée" } },
+        "es": { "label": "Tipo", "values": { "indefinite": "Indefinido", "fixed_term": "Temporal" } },
+        "it": { "label": "Tipo", "values": { "indefinite": "A tempo indeterminato", "fixed_term": "A tempo determinato" } },
+        "hu": { "label": "Típus", "values": { "indefinite": "Határozatlan idejű", "fixed_term": "Határozott idejű" } },
+        "nl": { "label": "Type", "values": { "indefinite": "Onbepaalde tijd", "fixed_term": "Bepaalde tijd" } },
+        "pl": { "label": "Typ", "values": { "indefinite": "Czas nieokreślony", "fixed_term": "Czas określony" } }
+      }
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "label": "Start date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "label": "End date",
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
+    },
+    {
+      "name": "probation_end_date",
+      "type": "date",
+      "label": "Probation ends on",
+      "translations": {
+        "ro": { "label": "Sfârșitul perioadei de probă" },
+        "de": { "label": "Probezeit endet am" },
+        "fr": { "label": "Fin de la période d'essai" },
+        "es": { "label": "Fin del periodo de prueba" },
+        "it": { "label": "Fine del periodo di prova" },
+        "hu": { "label": "Próbaidő vége" },
+        "nl": { "label": "Einde proeftijd" },
+        "pl": { "label": "Koniec okresu próbnego" }
+      }
+    },
+    {
+      "name": "weekly_hours",
+      "type": "decimal",
+      "label": "Weekly hours",
+      "required": true,
+      "defaultValue": 40,
+      "translations": {
+        "ro": { "label": "Ore pe săptămână" },
+        "de": { "label": "Wochenstunden" },
+        "fr": { "label": "Heures par semaine" },
+        "es": { "label": "Horas semanales" },
+        "it": { "label": "Ore settimanali" },
+        "hu": { "label": "Heti óraszám" },
+        "nl": { "label": "Uren per week" },
+        "pl": { "label": "Godziny tygodniowo" }
+      }
+    },
+    {
+      "name": "salary",
+      "type": "decimal",
+      "label": "Salary",
+      "translations": {
+        "ro": { "label": "Salariu" },
+        "de": { "label": "Gehalt" },
+        "fr": { "label": "Salaire" },
+        "es": { "label": "Salario" },
+        "it": { "label": "Stipendio" },
+        "hu": { "label": "Fizetés" },
+        "nl": { "label": "Salaris" },
+        "pl": { "label": "Wynagrodzenie" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "salary_period",
+      "type": "enum",
+      "label": "Salary paid",
+      "required": true,
+      "defaultValue": "month",
+      "options": { "values": ["hour", "day", "month", "year"] },
+      "translations": {
+        "en": { "values": { "hour": "Per hour", "day": "Per day", "month": "Monthly", "year": "Yearly" } },
+        "ro": { "label": "Salariu pe", "values": { "hour": "Pe oră", "day": "Pe zi", "month": "Lunar", "year": "Anual" } },
+        "de": { "label": "Gehalt pro", "values": { "hour": "Pro Stunde", "day": "Pro Tag", "month": "Monatlich", "year": "Jährlich" } },
+        "fr": { "label": "Salaire par", "values": { "hour": "Par heure", "day": "Par jour", "month": "Mensuel", "year": "Annuel" } },
+        "es": { "label": "Salario por", "values": { "hour": "Por hora", "day": "Por día", "month": "Mensual", "year": "Anual" } },
+        "it": { "label": "Stipendio per", "values": { "hour": "All'ora", "day": "Al giorno", "month": "Mensile", "year": "Annuale" } },
+        "hu": { "label": "Bérezés alapja", "values": { "hour": "Óránként", "day": "Naponta", "month": "Havonta", "year": "Évente" } },
+        "nl": { "label": "Salaris per", "values": { "hour": "Per uur", "day": "Per dag", "month": "Maandelijks", "year": "Jaarlijks" } },
+        "pl": { "label": "Wynagrodzenie za", "values": { "hour": "Za godzinę", "day": "Za dzień", "month": "Miesięcznie", "year": "Rocznie" } }
+      }
+    },
+    {
+      "name": "position_id",
+      "type": "m2o",
+      "label": "Position",
+      "options": { "related_collection": "job_positions" },
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Poste" },
+        "es": { "label": "Puesto" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Beosztás" },
+        "nl": { "label": "Functie" },
+        "pl": { "label": "Stanowisko" }
+      }
+    },
+    {
+      "name": "department_id",
+      "type": "m2o",
+      "label": "Department",
+      "options": { "related_collection": "departments" },
+      "translations": {
+        "ro": { "label": "Departament" },
+        "de": { "label": "Abteilung" },
+        "fr": { "label": "Département" },
+        "es": { "label": "Departamento" },
+        "it": { "label": "Reparto" },
+        "hu": { "label": "Osztály" },
+        "nl": { "label": "Afdeling" },
+        "pl": { "label": "Dział" }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "indexed": true,
+      "defaultValue": "draft",
+      "options": { "values": ["draft", "active", "suspended", "ended"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "active": "Active", "suspended": "Suspended", "ended": "Ended" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "active": "Activ", "suspended": "Suspendat", "ended": "Încheiat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "active": "Aktiv", "suspended": "Ausgesetzt", "ended": "Beendet" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "active": "Actif", "suspended": "Suspendu", "ended": "Terminé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "active": "Activo", "suspended": "Suspendido", "ended": "Finalizado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "active": "Attivo", "suspended": "Sospeso", "ended": "Terminato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "active": "Aktív", "suspended": "Felfüggesztve", "ended": "Megszűnt" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "active": "Actief", "suspended": "Opgeschort", "ended": "Beëindigd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "active": "Aktywny", "suspended": "Zawieszona", "ended": "Zakończona" } }
+      }
+    },
+    {
+      "name": "signed_at",
+      "type": "datetime",
+      "label": "Signed on",
+      "translations": {
+        "ro": { "label": "Semnat la" },
+        "de": { "label": "Unterschrieben am" },
+        "fr": { "label": "Signé le" },
+        "es": { "label": "Firmado el" },
+        "it": { "label": "Firmato il" },
+        "hu": { "label": "Aláírva" },
+        "nl": { "label": "Ondertekend op" },
+        "pl": { "label": "Podpisano" }
+      }
+    },
+    {
+      "name": "ended_at",
+      "type": "date",
+      "label": "Ended on",
+      "translations": {
+        "ro": { "label": "Încheiat la" },
+        "de": { "label": "Beendet am" },
+        "fr": { "label": "Terminé le" },
+        "es": { "label": "Finalizado el" },
+        "it": { "label": "Terminato il" },
+        "hu": { "label": "Megszűnt ekkor" },
+        "nl": { "label": "Beëindigd op" },
+        "pl": { "label": "Zakończono" }
+      }
+    },
+    {
+      "name": "end_reason_code",
+      "type": "text",
+      "label": "Reason for ending",
+      "translations": {
+        "ro": { "label": "Temeiul încetării" },
+        "de": { "label": "Beendigungsgrund" },
+        "fr": { "label": "Motif de fin" },
+        "es": { "label": "Motivo de la finalización" },
+        "it": { "label": "Motivo della cessazione" },
+        "hu": { "label": "Megszűnés oka" },
+        "nl": { "label": "Reden van beëindiging" },
+        "pl": { "label": "Podstawa rozwiązania" }
+      }
+    },
+    {
+      "name": "end_notes",
+      "type": "textarea",
+      "label": "Notes on ending",
+      "translations": {
+        "ro": { "label": "Note la încetare" },
+        "de": { "label": "Notizen zum Ende" },
+        "fr": { "label": "Notes de fin" },
+        "es": { "label": "Notas de finalización" },
+        "it": { "label": "Note di cessazione" },
+        "hu": { "label": "Megszűnési megjegyzés" },
+        "nl": { "label": "Notities bij beëindiging" },
+        "pl": { "label": "Uwagi o zakończeniu" }
+      }
+    }
   ],
   "relations": [
-    {"name": "employment_contracts_employee_id", "type": "m2o", "field": "employee_id", "target": "employees", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {}},
-    {"name": "employment_contracts_position_id", "type": "m2o", "field": "position_id", "target": "job_positions", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {}},
-    {"name": "employment_contracts_department_id", "type": "m2o", "field": "department_id", "target": "departments", "targetField": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "metadata": {}}
+    {
+      "name": "employment_contracts_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "employment_contracts_position_id",
+      "type": "m2o",
+      "field": "position_id",
+      "target": "job_positions",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "employment_contracts_department_id",
+      "type": "m2o",
+      "field": "department_id",
+      "target": "departments",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
   ],
   "validation": [
-    {"field": "weekly_hours", "rule": "range", "config": {"min": 0.5, "max": 168}, "message": "Weekly hours are between 0.5 and 168."},
-    {"field": "salary", "rule": "min", "config": {"value": 0}, "message": "A salary is not negative."},
-    {"field": "status", "rule": "transition", "config": {"expression": "previous != 'ended' || value == 'ended'"}, "message": "An ended contract stays ended: sign a new one."}
+    {
+      "field": "weekly_hours",
+      "rule": "range",
+      "config": { "min": 0.5, "max": 168 },
+      "message": "Weekly hours are between 0.5 and 168."
+    },
+    { "field": "salary", "rule": "min", "config": { "value": 0 }, "message": "A salary is not negative." },
+    {
+      "field": "status",
+      "rule": "transition",
+      "config": { "expression": "previous != 'ended' || value == 'ended'" },
+      "message": "An ended contract stays ended: sign a new one."
+    }
   ]
 }

@@ -1,125 +1,329 @@
 {
   "name": "mail_accounts",
+  "displayName": "Mailboxes",
+  "translations": {
+    "ro": { "displayName": "Căsuțe de e-mail" },
+    "de": { "displayName": "Postfächer" },
+    "fr": { "displayName": "Boîtes aux lettres" },
+    "es": { "displayName": "Buzones" },
+    "it": { "displayName": "Caselle di posta" },
+    "hu": { "displayName": "Postafiókok" },
+    "nl": { "displayName": "Mailboxen" },
+    "pl": { "displayName": "Skrzynki pocztowe" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "email_address",
       "type": "email",
-      "required": true
+      "label": "Email",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "display_name",
-      "type": "text"
+      "type": "text",
+      "label": "Display name",
+      "translations": {
+        "ro": { "label": "Nume afișat" },
+        "de": { "label": "Anzeigename" },
+        "fr": { "label": "Nom affiché" },
+        "es": { "label": "Nombre visible" },
+        "it": { "label": "Nome visualizzato" },
+        "hu": { "label": "Megjelenített név" },
+        "nl": { "label": "Weergavenaam" },
+        "pl": { "label": "Nazwa wyświetlana" }
+      }
     },
     {
       "name": "imap_host",
       "type": "text",
-      "required": true
+      "label": "IMAP server",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Server IMAP" },
+        "de": { "label": "IMAP-Server" },
+        "fr": { "label": "Serveur IMAP" },
+        "es": { "label": "Servidor IMAP" },
+        "it": { "label": "Server IMAP" },
+        "hu": { "label": "IMAP-kiszolgáló" },
+        "nl": { "label": "IMAP-server" },
+        "pl": { "label": "Serwer IMAP" }
+      }
     },
     {
       "name": "imap_port",
       "type": "integer",
+      "label": "IMAP port",
       "required": true,
-      "defaultValue": 993
+      "defaultValue": 993,
+      "translations": {
+        "ro": { "label": "Port IMAP" },
+        "de": { "label": "IMAP-Port" },
+        "fr": { "label": "Port IMAP" },
+        "es": { "label": "Puerto IMAP" },
+        "it": { "label": "Porta IMAP" },
+        "hu": { "label": "IMAP-port" },
+        "nl": { "label": "IMAP-poort" },
+        "pl": { "label": "Port IMAP" }
+      }
     },
     {
       "name": "imap_tls",
       "type": "enum",
+      "label": "IMAP encryption",
       "required": true,
       "defaultValue": "implicit",
-      "options": {
-        "values": [
-          "implicit",
-          "starttls",
-          "none"
-        ]
+      "options": { "values": ["implicit", "starttls", "none"] },
+      "translations": {
+        "en": { "values": { "implicit": "TLS from the start", "starttls": "STARTTLS", "none": "None" } },
+        "ro": { "label": "Criptare IMAP", "values": { "implicit": "TLS de la început", "starttls": "STARTTLS", "none": "Fără" } },
+        "de": { "label": "IMAP-Verschlüsselung", "values": { "implicit": "TLS von Anfang an", "starttls": "STARTTLS", "none": "Keine" } },
+        "fr": { "label": "Chiffrement IMAP", "values": { "implicit": "TLS dès le début", "starttls": "STARTTLS", "none": "Aucun" } },
+        "es": { "label": "Cifrado IMAP", "values": { "implicit": "TLS desde el inicio", "starttls": "STARTTLS", "none": "Ninguno" } },
+        "it": { "label": "Cifratura IMAP", "values": { "implicit": "TLS dall'inizio", "starttls": "STARTTLS", "none": "Nessuno" } },
+        "hu": { "label": "IMAP-titkosítás", "values": { "implicit": "TLS az elejétől", "starttls": "STARTTLS", "none": "Nincs" } },
+        "nl": { "label": "IMAP-versleuteling", "values": { "implicit": "TLS vanaf het begin", "starttls": "STARTTLS", "none": "Geen" } },
+        "pl": { "label": "Szyfrowanie IMAP", "values": { "implicit": "TLS od początku", "starttls": "STARTTLS", "none": "Brak" } }
       }
     },
     {
       "name": "imap_user",
       "type": "text",
-      "required": true
+      "label": "IMAP user",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Utilizator IMAP" },
+        "de": { "label": "IMAP-Benutzer" },
+        "fr": { "label": "Utilisateur IMAP" },
+        "es": { "label": "Usuario IMAP" },
+        "it": { "label": "Utente IMAP" },
+        "hu": { "label": "IMAP-felhasználó" },
+        "nl": { "label": "IMAP-gebruiker" },
+        "pl": { "label": "Użytkownik IMAP" }
+      }
     },
     {
       "name": "imap_password",
-      "type": "secret"
+      "type": "secret",
+      "label": "IMAP password",
+      "translations": {
+        "ro": { "label": "Parolă IMAP" },
+        "de": { "label": "IMAP-Passwort" },
+        "fr": { "label": "Mot de passe IMAP" },
+        "es": { "label": "Contraseña IMAP" },
+        "it": { "label": "Password IMAP" },
+        "hu": { "label": "IMAP-jelszó" },
+        "nl": { "label": "IMAP-wachtwoord" },
+        "pl": { "label": "Hasło IMAP" }
+      }
     },
     {
       "name": "smtp_host",
       "type": "text",
-      "required": true
+      "label": "SMTP server",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Server SMTP" },
+        "de": { "label": "SMTP-Server" },
+        "fr": { "label": "Serveur SMTP" },
+        "es": { "label": "Servidor SMTP" },
+        "it": { "label": "Server SMTP" },
+        "hu": { "label": "SMTP-kiszolgáló" },
+        "nl": { "label": "SMTP-server" },
+        "pl": { "label": "Serwer SMTP" }
+      }
     },
     {
       "name": "smtp_port",
       "type": "integer",
+      "label": "SMTP port",
       "required": true,
-      "defaultValue": 465
+      "defaultValue": 465,
+      "translations": {
+        "ro": { "label": "Port SMTP" },
+        "de": { "label": "SMTP-Port" },
+        "fr": { "label": "Port SMTP" },
+        "es": { "label": "Puerto SMTP" },
+        "it": { "label": "Porta SMTP" },
+        "hu": { "label": "SMTP-port" },
+        "nl": { "label": "SMTP-poort" },
+        "pl": { "label": "Port SMTP" }
+      }
     },
     {
       "name": "smtp_tls",
       "type": "enum",
+      "label": "SMTP encryption",
       "required": true,
       "defaultValue": "implicit",
-      "options": {
-        "values": [
-          "implicit",
-          "starttls",
-          "none"
-        ]
+      "options": { "values": ["implicit", "starttls", "none"] },
+      "translations": {
+        "en": { "values": { "implicit": "TLS from the start", "starttls": "STARTTLS", "none": "None" } },
+        "ro": { "label": "Criptare SMTP", "values": { "implicit": "TLS de la început", "starttls": "STARTTLS", "none": "Fără" } },
+        "de": { "label": "SMTP-Verschlüsselung", "values": { "implicit": "TLS von Anfang an", "starttls": "STARTTLS", "none": "Keine" } },
+        "fr": { "label": "Chiffrement SMTP", "values": { "implicit": "TLS dès le début", "starttls": "STARTTLS", "none": "Aucun" } },
+        "es": { "label": "Cifrado SMTP", "values": { "implicit": "TLS desde el inicio", "starttls": "STARTTLS", "none": "Ninguno" } },
+        "it": { "label": "Cifratura SMTP", "values": { "implicit": "TLS dall'inizio", "starttls": "STARTTLS", "none": "Nessuno" } },
+        "hu": { "label": "SMTP-titkosítás", "values": { "implicit": "TLS az elejétől", "starttls": "STARTTLS", "none": "Nincs" } },
+        "nl": { "label": "SMTP-versleuteling", "values": { "implicit": "TLS vanaf het begin", "starttls": "STARTTLS", "none": "Geen" } },
+        "pl": { "label": "Szyfrowanie SMTP", "values": { "implicit": "TLS od początku", "starttls": "STARTTLS", "none": "Brak" } }
       }
     },
     {
       "name": "smtp_user",
-      "type": "text"
+      "type": "text",
+      "label": "SMTP user",
+      "translations": {
+        "ro": { "label": "Utilizator SMTP" },
+        "de": { "label": "SMTP-Benutzer" },
+        "fr": { "label": "Utilisateur SMTP" },
+        "es": { "label": "Usuario SMTP" },
+        "it": { "label": "Utente SMTP" },
+        "hu": { "label": "SMTP-felhasználó" },
+        "nl": { "label": "SMTP-gebruiker" },
+        "pl": { "label": "Użytkownik SMTP" }
+      }
     },
     {
       "name": "smtp_password",
-      "type": "secret"
+      "type": "secret",
+      "label": "SMTP password",
+      "translations": {
+        "ro": { "label": "Parolă SMTP" },
+        "de": { "label": "SMTP-Passwort" },
+        "fr": { "label": "Mot de passe SMTP" },
+        "es": { "label": "Contraseña SMTP" },
+        "it": { "label": "Password SMTP" },
+        "hu": { "label": "SMTP-jelszó" },
+        "nl": { "label": "SMTP-wachtwoord" },
+        "pl": { "label": "Hasło SMTP" }
+      }
     },
     {
       "name": "is_default",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Default",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Implicit" },
+        "de": { "label": "Standard" },
+        "fr": { "label": "Par défaut" },
+        "es": { "label": "Predeterminado" },
+        "it": { "label": "Predefinito" },
+        "hu": { "label": "Alapértelmezett" },
+        "nl": { "label": "Standaard" },
+        "pl": { "label": "Domyślny" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
-      "defaultValue": true
+      "label": "Active",
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "sync_status",
       "type": "enum",
+      "label": "Sync status",
       "required": true,
       "defaultValue": "idle",
       "writtenBy": "actions",
-      "options": {
-        "values": [
-          "idle",
-          "queued",
-          "syncing",
-          "error"
-        ]
+      "options": { "values": ["idle", "queued", "syncing", "error"] },
+      "translations": {
+        "en": { "values": { "idle": "Up to date", "queued": "Queued", "syncing": "Syncing", "error": "Error" } },
+        "ro": { "label": "Stare sincronizare", "values": { "idle": "La zi", "queued": "La rând", "syncing": "Se sincronizează", "error": "Eroare" } },
+        "de": { "label": "Synchronisierungsstatus", "values": { "idle": "Aktuell", "queued": "In der Warteschlange", "syncing": "Wird abgeglichen", "error": "Fehler" } },
+        "fr": { "label": "État de synchronisation", "values": { "idle": "À jour", "queued": "En file d'attente", "syncing": "Synchronisation en cours", "error": "Erreur" } },
+        "es": { "label": "Estado de sincronización", "values": { "idle": "Al día", "queued": "En cola", "syncing": "Sincronizando", "error": "Error" } },
+        "it": { "label": "Stato sincronizzazione", "values": { "idle": "Aggiornato", "queued": "In coda", "syncing": "Sincronizzazione in corso", "error": "Errore" } },
+        "hu": { "label": "Szinkronizálás állapota", "values": { "idle": "Naprakész", "queued": "Sorban áll", "syncing": "Szinkronizálás", "error": "Hiba" } },
+        "nl": { "label": "Synchronisatiestatus", "values": { "idle": "Bijgewerkt", "queued": "In de wachtrij", "syncing": "Synchroniseren", "error": "Fout" } },
+        "pl": { "label": "Stan synchronizacji", "values": { "idle": "Aktualne", "queued": "W kolejce", "syncing": "Synchronizacja", "error": "Błąd" } }
       }
     },
     {
       "name": "sync_more",
       "type": "boolean",
+      "label": "More to fetch",
       "defaultValue": false,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Mai sunt mesaje de preluat" },
+        "de": { "label": "Weitere abzurufen" },
+        "fr": { "label": "Reste à récupérer" },
+        "es": { "label": "Quedan por obtener" },
+        "it": { "label": "Altri da scaricare" },
+        "hu": { "label": "Van még letöltendő" },
+        "nl": { "label": "Meer op te halen" },
+        "pl": { "label": "Są kolejne do pobrania" }
+      }
     },
     {
       "name": "sync_error",
       "type": "textarea",
-      "writtenBy": "actions"
+      "label": "Sync error",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Eroare la sincronizare" },
+        "de": { "label": "Abgleichfehler" },
+        "fr": { "label": "Erreur de synchronisation" },
+        "es": { "label": "Error de sincronización" },
+        "it": { "label": "Errore di sincronizzazione" },
+        "hu": { "label": "Szinkronizálási hiba" },
+        "nl": { "label": "Synchronisatiefout" },
+        "pl": { "label": "Błąd synchronizacji" }
+      }
     },
     {
       "name": "last_sync_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Last sync",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Ultima sincronizare" },
+        "de": { "label": "Letzte Synchronisierung" },
+        "fr": { "label": "Dernière synchronisation" },
+        "es": { "label": "Última sincronización" },
+        "it": { "label": "Ultima sincronizzazione" },
+        "hu": { "label": "Utolsó szinkronizálás" },
+        "nl": { "label": "Laatste synchronisatie" },
+        "pl": { "label": "Ostatnia synchronizacja" }
+      }
     }
   ]
 }

@@ -3,7 +3,7 @@
   "displayName": "SAF-T RO",
   "category": "compliance/ro",
   "description": "Romanian SAF-T (D406) — build the audit file XML from the finance/accounting ledger",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-saft",
@@ -38,9 +38,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "b595ac804a46b32a58184595ee67113d255213f6a0023d603921b34d4e0c6968",
+    "engineSha256": "af55f86a7bec1f5ec99aa0b542369e376d116392d39460ed0bb93e7b11df62f7",
     "sourceSha256": "bf9cdd79570105b2117cc53cf73ba3acf32330572e618b12baea4cbce674ac94",
-    "schemaSha256": "809455b6d30d82d260b3c08149aea494e7146a95804799e0bb0cf54d1bcaa5a6"
+    "schemaSha256": "09239156272afeb9664cbb6a05a75755092f116067e00d7fb2646dab65353736"
   },
   "dependencies": [
     {

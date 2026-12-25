@@ -3,7 +3,7 @@
   "displayName": "Expenses",
   "category": "finance",
   "description": "Employee expense reports with receipt management, categorization and approval flow",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-expenses",
@@ -637,6 +637,6 @@
   "integrity": {
     "engineSha256": "b6fc3561a6f0efc78cf6411df914adcc9a96ae0a487ddcc5ab17fe0fefb7453b",
     "sourceSha256": "d6504eb479e8a1c41efdff7b6deef6ffded791839668226ce79a7ade28a633b9",
-    "schemaSha256": "49a6966ed0f87abfd19de01ac6fbc2e83ab3a983546626afdd34ba8d46f3d9f8"
+    "schemaSha256": "cdce86239fb258b302c9d9028d8174e051b0e1d689854fe58ac15f4fc08cf8e8"
   }
 }

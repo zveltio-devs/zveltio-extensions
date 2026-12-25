@@ -1,36 +1,83 @@
 {
   "name": "cloud_file_versions",
+  "displayName": "File versions",
+  "translations": {
+    "ro": { "displayName": "Versiuni de fișiere" },
+    "de": { "displayName": "Dateiversionen" },
+    "fr": { "displayName": "Versions de fichiers" },
+    "es": { "displayName": "Versiones de archivos" },
+    "it": { "displayName": "Versioni dei file" },
+    "hu": { "displayName": "Fájlverziók" },
+    "nl": { "displayName": "Bestandsversies" },
+    "pl": { "displayName": "Wersje plików" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "file_id",
       "type": "uuid",
+      "label": "File",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
     },
     {
       "name": "version",
       "type": "integer",
-      "required": true
+      "label": "Version",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Versiune" },
+        "de": { "label": "Version" },
+        "fr": { "label": "Version" },
+        "es": { "label": "Versión" },
+        "it": { "label": "Versione" },
+        "hu": { "label": "Verzió" },
+        "nl": { "label": "Versie" },
+        "pl": { "label": "Wersja" }
+      }
     },
     {
       "name": "version_file_id",
       "type": "uuid",
+      "label": "Version file ID",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "ID fișier versiune" },
+        "de": { "label": "Datei-ID der Version" },
+        "fr": { "label": "ID du fichier de la version" },
+        "es": { "label": "ID del archivo de la versión" },
+        "it": { "label": "ID file della versione" },
+        "hu": { "label": "A verzió fájlazonosítója" },
+        "nl": { "label": "Bestands-ID van de versie" },
+        "pl": { "label": "ID pliku wersji" }
+      }
     },
     {
       "name": "note",
-      "type": "text"
+      "type": "text",
+      "label": "Note",
+      "translations": {
+        "ro": { "label": "Notă" },
+        "de": { "label": "Notiz" },
+        "fr": { "label": "Note" },
+        "es": { "label": "Nota" },
+        "it": { "label": "Nota" },
+        "hu": { "label": "Megjegyzés" },
+        "nl": { "label": "Notitie" },
+        "pl": { "label": "Notatka" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "file_id",
-        "version"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["file_id", "version"], "unique": true }]
 }

@@ -3,7 +3,7 @@
   "displayName": "Form Builder",
   "category": "forms",
   "description": "Forms, checklists and inspections: public one-shot forms and responses attached to records, filled field by field, with completion, scoring and recurrence",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.93",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-forms",
@@ -262,8 +262,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "5fd1aae233cb2f0ec7f83e2d58f09dfaa3a19afefad1844e76ca930a0899dda1",
+    "engineSha256": "975099e83fffe70008c5f0c333935f873fdbeda85cba0ce00d170464c8b588c3",
     "sourceSha256": "6bd95da65b36a9efe8d434320dcc24f5648ce0aca6afba53b0382036cd6286fa",
-    "schemaSha256": "e3b2a7d8f72cbcdd2f017e306257ce70935158e7ed37445e44be27ac69631c1d"
+    "schemaSha256": "3218ffe25af365faf20901146ddb1839c5931549f35de8afbe2d81a26f311e6e"
   }
 }

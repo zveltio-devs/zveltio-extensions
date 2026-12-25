@@ -3,7 +3,7 @@
   "displayName": "Payroll RO",
   "category": "hr",
   "description": "Romanian payroll: CAS, CASS, income tax calculations, meal vouchers and Revisal CSV export",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "zveltioMinVersion": "3.0.0-beta.92",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-payroll",
@@ -70,7 +70,7 @@
   "integrity": {
     "engineSha256": "70040cc3e2d5f75364036bcdf644860dc8ebb667433beda2fac5fec5e5aa85b8",
     "sourceSha256": "6cf1b4986d30cb462391b0c4302319ef3a9698f49adb9b3ec3ee44b38cc0ed3f",
-    "schemaSha256": "9ea3e969de01dea8c3b2306594d179b3d6cf0da0ff3f9012d03384de772cb8ac"
+    "schemaSha256": "69de9d40954bcb5c75fcd28a94b0443fb6d9122ec40a2b838ca14de035b2a29a"
   },
   "collections": [
     "payroll_rates",

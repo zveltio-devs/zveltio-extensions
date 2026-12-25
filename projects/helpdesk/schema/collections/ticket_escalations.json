@@ -1,41 +1,84 @@
 {
   "name": "ticket_escalations",
+  "displayName": "Escalations",
+  "translations": {
+    "ro": { "displayName": "Escaladări" },
+    "de": { "displayName": "Eskalationen" },
+    "fr": { "displayName": "Escalades" },
+    "es": { "displayName": "Escalados" },
+    "it": { "displayName": "Escalation" },
+    "hu": { "displayName": "Eszkalációk" },
+    "nl": { "displayName": "Escalaties" },
+    "pl": { "displayName": "Eskalacje" }
+  },
   "fields": [
     {
       "name": "ticket_id",
       "type": "m2o",
+      "label": "Ticket",
       "required": true,
-      "options": {
-        "related_collection": "tickets"
+      "options": { "related_collection": "tickets" },
+      "translations": {
+        "ro": { "label": "Tichet" },
+        "de": { "label": "Ticket" },
+        "fr": { "label": "Ticket" },
+        "es": { "label": "Ticket" },
+        "it": { "label": "Ticket" },
+        "hu": { "label": "Jegy" },
+        "nl": { "label": "Ticket" },
+        "pl": { "label": "Zgłoszenie" }
       }
     },
     {
       "name": "rule_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "escalation_rules"
+      "label": "Rule",
+      "options": { "related_collection": "escalation_rules" },
+      "translations": {
+        "ro": { "label": "Regulă" },
+        "de": { "label": "Regel" },
+        "fr": { "label": "Règle" },
+        "es": { "label": "Regla" },
+        "it": { "label": "Regola" },
+        "hu": { "label": "Szabály" },
+        "nl": { "label": "Regel" },
+        "pl": { "label": "Reguła" }
       }
     },
     {
       "name": "reason",
       "type": "text",
-      "required": true
+      "label": "Reason",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
     },
     {
       "name": "notify_email",
       "type": "email",
-      "description": "Whom the rule asks to tell. The extension sends no mail: a flow on this collection does."
+      "label": "Notified",
+      "description": "Whom the rule asks to tell. The extension sends no mail: a flow on this collection does.",
+      "translations": {
+        "ro": { "label": "Anunțat" },
+        "de": { "label": "Benachrichtigt" },
+        "fr": { "label": "Prévenu" },
+        "es": { "label": "Avisado" },
+        "it": { "label": "Avvisato" },
+        "hu": { "label": "Értesítve" },
+        "nl": { "label": "Gemeld aan" },
+        "pl": { "label": "Powiadomiony" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "ticket_id",
-        "rule_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["ticket_id", "rule_id"], "unique": true }],
   "relations": [
     {
       "name": "ticket_escalations_ticket_id",

@@ -1,19 +1,63 @@
 {
   "name": "mail_contacts",
+  "displayName": "Mail contacts",
+  "translations": {
+    "ro": { "displayName": "Contacte e-mail" },
+    "de": { "displayName": "E-Mail-Kontakte" },
+    "fr": { "displayName": "Contacts de messagerie" },
+    "es": { "displayName": "Contactos de correo" },
+    "it": { "displayName": "Contatti e-mail" },
+    "hu": { "displayName": "E-mail-kapcsolatok" },
+    "nl": { "displayName": "E-mailcontacten" },
+    "pl": { "displayName": "Kontakty pocztowe" }
+  },
   "fields": [
     {
       "name": "email_address",
       "type": "email",
+      "label": "Email",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "display_name",
-      "type": "text"
+      "type": "text",
+      "label": "Display name",
+      "translations": {
+        "ro": { "label": "Nume afișat" },
+        "de": { "label": "Anzeigename" },
+        "fr": { "label": "Nom affiché" },
+        "es": { "label": "Nombre visible" },
+        "it": { "label": "Nome visualizzato" },
+        "hu": { "label": "Megjelenített név" },
+        "nl": { "label": "Weergavenaam" },
+        "pl": { "label": "Nazwa wyświetlana" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ]
 }

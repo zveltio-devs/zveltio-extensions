@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 4.1.0
 
 - feat: the register is kept from Studio: a request and a consent are recorded, a consent is withdrawn, breaches and processing activities are added and edited. The page only listed them; everything had to be written through the API

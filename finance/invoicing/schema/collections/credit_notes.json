@@ -1,89 +1,235 @@
 {
   "name": "credit_notes",
+  "displayName": "Credit notes",
+  "translations": {
+    "ro": { "displayName": "Note de creditare" },
+    "de": { "displayName": "Gutschriften" },
+    "fr": { "displayName": "Avoirs" },
+    "es": { "displayName": "Notas de crédito" },
+    "it": { "displayName": "Note di credito" },
+    "hu": { "displayName": "Jóváíró számlák" },
+    "nl": { "displayName": "Creditnota's" },
+    "pl": { "displayName": "Noty kredytowe" }
+  },
   "fields": [
     {
       "name": "number",
       "type": "text",
+      "label": "Number",
       "unique": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Număr" },
+        "de": { "label": "Nummer" },
+        "fr": { "label": "Numéro" },
+        "es": { "label": "Número" },
+        "it": { "label": "Numero" },
+        "hu": { "label": "Szám" },
+        "nl": { "label": "Nummer" },
+        "pl": { "label": "Numer" }
+      }
     },
     {
       "name": "original_invoice_id",
       "type": "m2o",
+      "label": "Original invoice",
       "indexed": true,
-      "options": {
-        "related_collection": "invoices"
+      "options": { "related_collection": "invoices" },
+      "translations": {
+        "ro": { "label": "Factura inițială" },
+        "de": { "label": "Ursprüngliche Rechnung" },
+        "fr": { "label": "Facture d'origine" },
+        "es": { "label": "Factura original" },
+        "it": { "label": "Fattura originale" },
+        "hu": { "label": "Eredeti számla" },
+        "nl": { "label": "Oorspronkelijke factuur" },
+        "pl": { "label": "Faktura pierwotna" }
       }
     },
     {
       "name": "client_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Client ID",
+      "translations": {
+        "ro": { "label": "ID client" },
+        "de": { "label": "Kunden-ID" },
+        "fr": { "label": "ID du client" },
+        "es": { "label": "ID del cliente" },
+        "it": { "label": "ID cliente" },
+        "hu": { "label": "Ügyfél-azonosító" },
+        "nl": { "label": "Klant-ID" },
+        "pl": { "label": "ID klienta" }
+      }
     },
     {
       "name": "client_name",
       "type": "text",
-      "required": true
+      "label": "Client",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "client_email",
-      "type": "email"
+      "type": "email",
+      "label": "Customer's email",
+      "translations": {
+        "ro": { "label": "E-mail client" },
+        "de": { "label": "E-Mail des Kunden" },
+        "fr": { "label": "E-mail du client" },
+        "es": { "label": "Correo del cliente" },
+        "it": { "label": "E-mail del cliente" },
+        "hu": { "label": "Ügyfél e-mail-címe" },
+        "nl": { "label": "E-mail klant" },
+        "pl": { "label": "E-mail klienta" }
+      }
     },
     {
       "name": "reason",
       "type": "textarea",
-      "required": true
+      "label": "Reason",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Indok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
     },
     {
       "name": "issue_date",
       "type": "date",
-      "required": true
+      "label": "Issue date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data emiterii" },
+        "de": { "label": "Ausstellungsdatum" },
+        "fr": { "label": "Date d'émission" },
+        "es": { "label": "Fecha de emisión" },
+        "it": { "label": "Data di emissione" },
+        "hu": { "label": "Kiállítás dátuma" },
+        "nl": { "label": "Factuurdatum" },
+        "pl": { "label": "Data wystawienia" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "subtotal",
       "type": "decimal",
+      "label": "Subtotal",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Subtotal" },
+        "de": { "label": "Zwischensumme" },
+        "fr": { "label": "Sous-total" },
+        "es": { "label": "Subtotal" },
+        "it": { "label": "Subtotale" },
+        "hu": { "label": "Részösszeg" },
+        "nl": { "label": "Subtotaal" },
+        "pl": { "label": "Suma częściowa" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
+      "label": "VAT",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "Áfa" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
+      "label": "Total",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": {
-        "values": [
-          "draft",
-          "issued",
-          "partially_applied",
-          "applied"
-        ]
-      },
-      "writtenBy": "actions"
+      "options": { "values": ["draft", "issued", "partially_applied", "applied"] },
+      "writtenBy": "actions",
+      "translations": {
+        "en": { "values": { "draft": "Draft", "issued": "Issued", "partially_applied": "Partly applied", "applied": "Applied" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "issued": "Emisă", "partially_applied": "Aplicată parțial", "applied": "Aplicată" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "issued": "Ausgestellt", "partially_applied": "Teilweise verrechnet", "applied": "Verrechnet" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "issued": "Émis", "partially_applied": "Partiellement appliqué", "applied": "Appliqué" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "issued": "Emitida", "partially_applied": "Aplicada en parte", "applied": "Aplicada" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "issued": "Emessa", "partially_applied": "Applicata in parte", "applied": "Applicata" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "issued": "Kiállítva", "partially_applied": "Részben felhasználva", "applied": "Felhasználva" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "issued": "Uitgegeven", "partially_applied": "Deels verrekend", "applied": "Verrekend" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "issued": "Wystawiona", "partially_applied": "Częściowo rozliczona", "applied": "Rozliczona" } }
+      }
     },
     {
       "name": "applied_amount",
       "type": "decimal",
+      "label": "Applied",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Aplicat" },
+        "de": { "label": "Verrechnet" },
+        "fr": { "label": "Imputé" },
+        "es": { "label": "Aplicado" },
+        "it": { "label": "Applicato" },
+        "hu": { "label": "Beszámítva" },
+        "nl": { "label": "Verrekend" },
+        "pl": { "label": "Rozliczono" }
+      }
     }
   ],
   "relations": [
@@ -110,9 +256,7 @@
     {
       "field": "applied_amount",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "An applied amount is not negative."
     }
   ]

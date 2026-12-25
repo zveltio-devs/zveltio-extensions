@@ -1,62 +1,167 @@
 {
   "name": "content_drafts",
+  "displayName": "Content drafts",
+  "translations": {
+    "ro": { "displayName": "Ciorne de conținut" },
+    "de": { "displayName": "Inhaltsentwürfe" },
+    "fr": { "displayName": "Brouillons de contenu" },
+    "es": { "displayName": "Borradores de contenido" },
+    "it": { "displayName": "Bozze di contenuto" },
+    "hu": { "displayName": "Tartalompiszkozatok" },
+    "nl": { "displayName": "Inhoudsconcepten" },
+    "pl": { "displayName": "Szkice treści" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "target_collection",
       "type": "text",
+      "label": "Collection",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "record_id",
       "type": "uuid",
+      "label": "Record",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Înregistrare" },
+        "de": { "label": "Datensatz" },
+        "fr": { "label": "Enregistrement" },
+        "es": { "label": "Registro" },
+        "it": { "label": "Record" },
+        "hu": { "label": "Rekord" },
+        "nl": { "label": "Record" },
+        "pl": { "label": "Rekord" }
+      }
     },
     {
       "name": "draft_data",
       "type": "json",
-      "required": true
+      "label": "Draft content",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Conținutul ciornei" },
+        "de": { "label": "Entwurfsinhalt" },
+        "fr": { "label": "Contenu du brouillon" },
+        "es": { "label": "Contenido del borrador" },
+        "it": { "label": "Contenuto della bozza" },
+        "hu": { "label": "Piszkozat tartalma" },
+        "nl": { "label": "Inhoud van concept" },
+        "pl": { "label": "Treść szkicu" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "scheduled_at",
       "type": "datetime",
-      "indexed": true
+      "label": "Scheduled",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Programat" },
+        "de": { "label": "Geplant" },
+        "fr": { "label": "Planifié" },
+        "es": { "label": "Programado" },
+        "it": { "label": "Pianificato" },
+        "hu": { "label": "Ütemezve" },
+        "nl": { "label": "Gepland" },
+        "pl": { "label": "Zaplanowano" }
+      }
     },
     {
       "name": "review_status",
       "type": "enum",
-      "options": {
-        "values": [
-          "draft",
-          "approved",
-          "rejected"
-        ]
-      },
+      "label": "Review",
+      "options": { "values": ["draft", "approved", "rejected"] },
       "required": true,
       "defaultValue": "draft",
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "en": { "values": { "draft": "Draft", "approved": "Approved", "rejected": "Rejected" } },
+        "ro": { "label": "Revizuire", "values": { "draft": "Ciornă", "approved": "Aprobat", "rejected": "Respins" } },
+        "de": { "label": "Prüfung", "values": { "draft": "Entwurf", "approved": "Genehmigt", "rejected": "Abgelehnt" } },
+        "fr": { "label": "Révision", "values": { "draft": "Brouillon", "approved": "Approuvé", "rejected": "Refusé" } },
+        "es": { "label": "Revisión", "values": { "draft": "Borrador", "approved": "Aprobado", "rejected": "Rechazado" } },
+        "it": { "label": "Revisione", "values": { "draft": "Bozza", "approved": "Approvato", "rejected": "Respinto" } },
+        "hu": { "label": "Ellenőrzés", "values": { "draft": "Piszkozat", "approved": "Jóváhagyva", "rejected": "Elutasítva" } },
+        "nl": { "label": "Beoordeling", "values": { "draft": "Concept", "approved": "Goedgekeurd", "rejected": "Afgewezen" } },
+        "pl": { "label": "Przegląd", "values": { "draft": "Szkic", "approved": "Zatwierdzony", "rejected": "Odrzucony" } }
+      }
     },
     {
       "name": "approved_data",
       "type": "json",
-      "writtenBy": "actions"
+      "label": "Approved content",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Conținut aprobat" },
+        "de": { "label": "Genehmigter Inhalt" },
+        "fr": { "label": "Contenu approuvé" },
+        "es": { "label": "Contenido aprobado" },
+        "it": { "label": "Contenuto approvato" },
+        "hu": { "label": "Jóváhagyott tartalom" },
+        "nl": { "label": "Goedgekeurde inhoud" },
+        "pl": { "label": "Zatwierdzona treść" }
+      }
     },
     {
       "name": "published_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Published on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Publicat la" },
+        "de": { "label": "Veröffentlicht am" },
+        "fr": { "label": "Publié le" },
+        "es": { "label": "Publicado el" },
+        "it": { "label": "Pubblicato il" },
+        "hu": { "label": "Közzétéve" },
+        "nl": { "label": "Gepubliceerd op" },
+        "pl": { "label": "Opublikowano" }
+      }
     },
     {
       "name": "snapshot_count",
       "type": "integer",
+      "label": "Saved versions",
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Versiuni salvate" },
+        "de": { "label": "Gespeicherte Versionen" },
+        "fr": { "label": "Versions enregistrées" },
+        "es": { "label": "Versiones guardadas" },
+        "it": { "label": "Versioni salvate" },
+        "hu": { "label": "Mentett verziók" },
+        "nl": { "label": "Opgeslagen versies" },
+        "pl": { "label": "Zapisane wersje" }
+      }
     }
   ]
 }

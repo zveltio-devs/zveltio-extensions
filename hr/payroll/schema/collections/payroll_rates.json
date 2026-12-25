@@ -1,303 +1,505 @@
 {
   "name": "payroll_rates",
+  "displayName": "Payroll rates",
+  "translations": {
+    "ro": { "displayName": "Cote de salarizare" },
+    "de": { "displayName": "Abgabensätze" },
+    "fr": { "displayName": "Taux de paie" },
+    "es": { "displayName": "Tipos de nómina" },
+    "it": { "displayName": "Aliquote paghe" },
+    "hu": { "displayName": "Bérjárulékok" },
+    "nl": { "displayName": "Loontarieven" },
+    "pl": { "displayName": "Stawki płacowe" }
+  },
   "fields": [
     {
       "name": "valid_from",
       "type": "date",
+      "label": "In force from",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "În vigoare de la" },
+        "de": { "label": "Gültig ab" },
+        "fr": { "label": "En vigueur à partir du" },
+        "es": { "label": "En vigor desde" },
+        "it": { "label": "In vigore dal" },
+        "hu": { "label": "Hatályos ettől" },
+        "nl": { "label": "Van kracht vanaf" },
+        "pl": { "label": "Obowiązuje od" }
+      }
     },
     {
       "name": "cas_employee",
       "type": "decimal",
+      "label": "CAS, employee (%)",
       "required": true,
-      "defaultValue": 25
+      "defaultValue": 25,
+      "translations": {
+        "ro": { "label": "CAS angajat (%)" },
+        "de": { "label": "CAS, Arbeitnehmer (%)" },
+        "fr": { "label": "CAS, salarié (%)" },
+        "es": { "label": "CAS, empleado (%)" },
+        "it": { "label": "CAS, dipendente (%)" },
+        "hu": { "label": "CAS, munkavállaló (%)" },
+        "nl": { "label": "CAS, werknemer (%)" },
+        "pl": { "label": "CAS, pracownik (%)" }
+      }
     },
     {
       "name": "cass_employee",
       "type": "decimal",
+      "label": "CASS, employee (%)",
       "required": true,
-      "defaultValue": 10
+      "defaultValue": 10,
+      "translations": {
+        "ro": { "label": "CASS angajat (%)" },
+        "de": { "label": "CASS, Arbeitnehmer (%)" },
+        "fr": { "label": "CASS, salarié (%)" },
+        "es": { "label": "CASS, empleado (%)" },
+        "it": { "label": "CASS, dipendente (%)" },
+        "hu": { "label": "CASS, munkavállaló (%)" },
+        "nl": { "label": "CASS, werknemer (%)" },
+        "pl": { "label": "CASS, pracownik (%)" }
+      }
     },
     {
       "name": "income_tax",
       "type": "decimal",
+      "label": "Income tax (%)",
       "required": true,
-      "defaultValue": 10
+      "defaultValue": 10,
+      "translations": {
+        "ro": { "label": "Impozit pe venit (%)" },
+        "de": { "label": "Einkommensteuer (%)" },
+        "fr": { "label": "Impôt sur le revenu (%)" },
+        "es": { "label": "Impuesto sobre la renta (%)" },
+        "it": { "label": "Imposta sul reddito (%)" },
+        "hu": { "label": "Jövedelemadó (%)" },
+        "nl": { "label": "Inkomstenbelasting (%)" },
+        "pl": { "label": "Podatek dochodowy (%)" }
+      }
     },
     {
       "name": "cas_employer",
       "type": "decimal",
+      "label": "CAS, employer (%)",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "CAS angajator (%)" },
+        "de": { "label": "CAS, Arbeitgeber (%)" },
+        "fr": { "label": "CAS, employeur (%)" },
+        "es": { "label": "CAS, empleador (%)" },
+        "it": { "label": "CAS, datore di lavoro (%)" },
+        "hu": { "label": "CAS, munkáltató (%)" },
+        "nl": { "label": "CAS, werkgever (%)" },
+        "pl": { "label": "CAS, pracodawca (%)" }
+      }
     },
     {
       "name": "cam_employer",
       "type": "decimal",
+      "label": "CAM, employer (%)",
       "required": true,
-      "defaultValue": 2.25
+      "defaultValue": 2.25,
+      "translations": {
+        "ro": { "label": "CAM angajator (%)" },
+        "de": { "label": "CAM, Arbeitgeber (%)" },
+        "fr": { "label": "CAM, employeur (%)" },
+        "es": { "label": "CAM, empleador (%)" },
+        "it": { "label": "CAM, datore di lavoro (%)" },
+        "hu": { "label": "CAM, munkáltató (%)" },
+        "nl": { "label": "CAM, werkgever (%)" },
+        "pl": { "label": "CAM, pracodawca (%)" }
+      }
     },
     {
       "name": "sick_leave_rate",
       "type": "decimal",
+      "label": "Sick leave pay (%)",
       "required": true,
-      "defaultValue": 75
+      "defaultValue": 75,
+      "translations": {
+        "ro": { "label": "Indemnizație concediu medical (%)" },
+        "de": { "label": "Krankengeld (%)" },
+        "fr": { "label": "Indemnité maladie (%)" },
+        "es": { "label": "Prestación por enfermedad (%)" },
+        "it": { "label": "Indennità di malattia (%)" },
+        "hu": { "label": "Táppénz (%)" },
+        "nl": { "label": "Ziekengeld (%)" },
+        "pl": { "label": "Zasiłek chorobowy (%)" }
+      }
     },
     {
       "name": "meal_voucher_value",
       "type": "decimal",
+      "label": "Meal voucher value (RON)",
       "required": true,
-      "defaultValue": 40
+      "defaultValue": 40,
+      "translations": {
+        "ro": { "label": "Valoarea unui tichet de masă (RON)" },
+        "de": { "label": "Wert eines Essensgutscheins (RON)" },
+        "fr": { "label": "Valeur d'un titre-repas (RON)" },
+        "es": { "label": "Valor de un vale de comida (RON)" },
+        "it": { "label": "Valore di un buono pasto (RON)" },
+        "hu": { "label": "Egy étkezési utalvány értéke (RON)" },
+        "nl": { "label": "Waarde van een maaltijdcheque (RON)" },
+        "pl": { "label": "Wartość bonu żywieniowego (RON)" }
+      }
     },
     {
       "name": "minimum_wage",
       "type": "decimal",
+      "label": "Gross minimum wage (RON)",
       "required": true,
-      "defaultValue": 4325
+      "defaultValue": 4325,
+      "translations": {
+        "ro": { "label": "Salariul minim brut (RON)" },
+        "de": { "label": "Brutto-Mindestlohn (RON)" },
+        "fr": { "label": "Salaire minimum brut (RON)" },
+        "es": { "label": "Salario mínimo bruto (RON)" },
+        "it": { "label": "Salario minimo lordo (RON)" },
+        "hu": { "label": "Bruttó minimálbér (RON)" },
+        "nl": { "label": "Bruto minimumloon (RON)" },
+        "pl": { "label": "Płaca minimalna brutto (RON)" }
+      }
     },
     {
       "name": "deduction_income_limit",
       "type": "decimal",
+      "label": "Granted up to this much above the minimum wage (RON)",
       "required": true,
-      "defaultValue": 2000
+      "defaultValue": 2000,
+      "translations": {
+        "ro": { "label": "Se acordă până la această sumă peste salariul minim (RON)" },
+        "de": { "label": "Gewährt bis zu diesem Betrag über dem Mindestlohn (RON)" },
+        "fr": { "label": "Accordée jusqu’à ce montant au-dessus du salaire minimum (RON)" },
+        "es": { "label": "Se concede hasta este importe por encima del salario mínimo (RON)" },
+        "it": { "label": "Concessa fino a questo importo oltre il salario minimo (RON)" },
+        "hu": { "label": "Eddig az összegig jár a minimálbér felett (RON)" },
+        "nl": { "label": "Toegekend tot dit bedrag boven het minimumloon (RON)" },
+        "pl": { "label": "Przysługuje do tej kwoty ponad płacę minimalną (RON)" }
+      }
     },
     {
       "name": "deduction_step",
       "type": "decimal",
+      "label": "It falls for every (RON)",
       "required": true,
-      "defaultValue": 50
+      "defaultValue": 50,
+      "translations": {
+        "ro": { "label": "Scade la fiecare (RON)" },
+        "de": { "label": "Er sinkt je (RON)" },
+        "fr": { "label": "Elle baisse tous les (RON)" },
+        "es": { "label": "Baja por cada (RON)" },
+        "it": { "label": "Diminuisce ogni (RON)" },
+        "hu": { "label": "Csökken minden (RON) után" },
+        "nl": { "label": "Daalt per (RON)" },
+        "pl": { "label": "Maleje co (RON)" }
+      }
     },
     {
       "name": "deduction_step_percent",
       "type": "decimal",
+      "label": "by (%)",
       "required": true,
-      "defaultValue": 0.5
+      "defaultValue": 0.5,
+      "translations": {
+        "ro": { "label": "cu (%)" },
+        "de": { "label": "um (%)" },
+        "fr": { "label": "de (%)" },
+        "es": { "label": "en (%)" },
+        "it": { "label": "di (%)" },
+        "hu": { "label": "ennyivel (%)" },
+        "nl": { "label": "met (%)" },
+        "pl": { "label": "o (%)" }
+      }
     },
     {
       "name": "personal_deduction_base",
       "type": "decimal",
+      "label": "No dependents (%)",
       "required": true,
-      "defaultValue": 20
+      "defaultValue": 20,
+      "translations": {
+        "ro": { "label": "Fără persoane în întreținere (%)" },
+        "de": { "label": "Keine Unterhaltsberechtigten (%)" },
+        "fr": { "label": "Aucune personne à charge (%)" },
+        "es": { "label": "Sin personas a cargo (%)" },
+        "it": { "label": "Nessuna persona a carico (%)" },
+        "hu": { "label": "Nincs eltartott (%)" },
+        "nl": { "label": "Geen personen ten laste (%)" },
+        "pl": { "label": "Brak osób na utrzymaniu (%)" }
+      }
     },
     {
       "name": "deduction_percent_1",
       "type": "decimal",
+      "label": "1 dependent (%)",
       "required": true,
-      "defaultValue": 25
+      "defaultValue": 25,
+      "translations": {
+        "ro": { "label": "1 persoană în întreținere (%)" },
+        "de": { "label": "1 Unterhaltsberechtigter (%)" },
+        "fr": { "label": "1 personne à charge (%)" },
+        "es": { "label": "1 persona a cargo (%)" },
+        "it": { "label": "1 persona a carico (%)" },
+        "hu": { "label": "1 eltartott (%)" },
+        "nl": { "label": "1 persoon ten laste (%)" },
+        "pl": { "label": "1 osoba na utrzymaniu (%)" }
+      }
     },
     {
       "name": "deduction_percent_2",
       "type": "decimal",
+      "label": "2 dependents (%)",
       "required": true,
-      "defaultValue": 30
+      "defaultValue": 30,
+      "translations": {
+        "ro": { "label": "2 persoane în întreținere (%)" },
+        "de": { "label": "2 Unterhaltsberechtigte (%)" },
+        "fr": { "label": "2 personnes à charge (%)" },
+        "es": { "label": "2 personas a cargo (%)" },
+        "it": { "label": "2 persone a carico (%)" },
+        "hu": { "label": "2 eltartott (%)" },
+        "nl": { "label": "2 personen ten laste (%)" },
+        "pl": { "label": "2 osoby na utrzymaniu (%)" }
+      }
     },
     {
       "name": "deduction_percent_3",
       "type": "decimal",
+      "label": "3 dependents (%)",
       "required": true,
-      "defaultValue": 35
+      "defaultValue": 35,
+      "translations": {
+        "ro": { "label": "3 persoane în întreținere (%)" },
+        "de": { "label": "3 Unterhaltsberechtigte (%)" },
+        "fr": { "label": "3 personnes à charge (%)" },
+        "es": { "label": "3 personas a cargo (%)" },
+        "it": { "label": "3 persone a carico (%)" },
+        "hu": { "label": "3 eltartott (%)" },
+        "nl": { "label": "3 personen ten laste (%)" },
+        "pl": { "label": "3 osoby na utrzymaniu (%)" }
+      }
     },
     {
       "name": "deduction_percent_4",
       "type": "decimal",
+      "label": "4 or more dependents (%)",
       "required": true,
-      "defaultValue": 45
+      "defaultValue": 45,
+      "translations": {
+        "ro": { "label": "4 sau mai multe persoane în întreținere (%)" },
+        "de": { "label": "4 oder mehr Unterhaltsberechtigte (%)" },
+        "fr": { "label": "4 personnes à charge ou plus (%)" },
+        "es": { "label": "4 o más personas a cargo (%)" },
+        "it": { "label": "4 o più persone a carico (%)" },
+        "hu": { "label": "4 vagy több eltartott (%)" },
+        "nl": { "label": "4 of meer personen ten laste (%)" },
+        "pl": { "label": "4 lub więcej osób na utrzymaniu (%)" }
+      }
     },
     {
       "name": "deduction_young_percent",
       "type": "decimal",
+      "label": "Young employees, of the minimum wage (%)",
       "required": true,
-      "defaultValue": 15
+      "defaultValue": 15,
+      "translations": {
+        "ro": { "label": "Angajați tineri, din salariul minim (%)" },
+        "de": { "label": "Junge Beschäftigte, vom Mindestlohn (%)" },
+        "fr": { "label": "Jeunes salariés, du salaire minimum (%)" },
+        "es": { "label": "Empleados jóvenes, del salario mínimo (%)" },
+        "it": { "label": "Dipendenti giovani, del salario minimo (%)" },
+        "hu": { "label": "Fiatal munkavállalók, a minimálbérből (%)" },
+        "nl": { "label": "Jonge werknemers, van het minimumloon (%)" },
+        "pl": { "label": "Młodzi pracownicy, od płacy minimalnej (%)" }
+      }
     },
     {
       "name": "deduction_young_age",
       "type": "integer",
+      "label": "Employees up to the age of",
       "required": true,
-      "defaultValue": 26
+      "defaultValue": 26,
+      "translations": {
+        "ro": { "label": "Angajați cu vârsta de până la" },
+        "de": { "label": "Beschäftigte bis zum Alter von" },
+        "fr": { "label": "Salariés jusqu’à l’âge de" },
+        "es": { "label": "Empleados hasta la edad de" },
+        "it": { "label": "Dipendenti fino all’età di" },
+        "hu": { "label": "Munkavállalók eddig az életkorig" },
+        "nl": { "label": "Werknemers tot de leeftijd van" },
+        "pl": { "label": "Pracownicy do wieku" }
+      }
     },
     {
       "name": "deduction_child_amount",
       "type": "decimal",
+      "label": "For a child in school (RON)",
       "required": true,
-      "defaultValue": 100
+      "defaultValue": 100,
+      "translations": {
+        "ro": { "label": "Pentru un copil la școală (RON)" },
+        "de": { "label": "Für ein Schulkind (RON)" },
+        "fr": { "label": "Pour un enfant scolarisé (RON)" },
+        "es": { "label": "Por un hijo escolarizado (RON)" },
+        "it": { "label": "Per un figlio a scuola (RON)" },
+        "hu": { "label": "Iskolás gyermekenként (RON)" },
+        "nl": { "label": "Voor een schoolgaand kind (RON)" },
+        "pl": { "label": "Na dziecko w szkole (RON)" }
+      }
     },
     {
       "name": "meal_vouchers_cass",
       "type": "boolean",
+      "label": "Meal vouchers count for CASS",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Tichetele de masă intră la CASS" },
+        "de": { "label": "Essensgutscheine zählen für CASS" },
+        "fr": { "label": "Titres-restaurant soumis à la CASS" },
+        "es": { "label": "Los vales de comida cuentan para CASS" },
+        "it": { "label": "I buoni pasto contano per la CASS" },
+        "hu": { "label": "Az étkezési jegy CASS-köteles" },
+        "nl": { "label": "Maaltijdcheques tellen mee voor CASS" },
+        "pl": { "label": "Bony żywieniowe wliczane do CASS" }
+      }
     },
     {
       "name": "meal_vouchers_income_tax",
       "type": "boolean",
+      "label": "Meal vouchers are taxed",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Tichetele de masă se impozitează" },
+        "de": { "label": "Essensgutscheine werden besteuert" },
+        "fr": { "label": "Titres-restaurant imposés" },
+        "es": { "label": "Los vales de comida tributan" },
+        "it": { "label": "I buoni pasto sono tassati" },
+        "hu": { "label": "Az étkezési jegy adóköteles" },
+        "nl": { "label": "Maaltijdcheques worden belast" },
+        "pl": { "label": "Bony żywieniowe opodatkowane" }
+      }
     }
   ],
   "validation": [
     {
       "field": "cas_employee",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "cass_employee",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "income_tax",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "cas_employer",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "cam_employer",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "sick_leave_rate",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "deduction_step_percent",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "personal_deduction_base",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "deduction_percent_1",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "deduction_percent_2",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "deduction_percent_3",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "deduction_percent_4",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "deduction_young_percent",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "A rate is a percentage from 0 to 100."
     },
     {
       "field": "deduction_income_limit",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "This figure is not negative."
     },
     {
       "field": "deduction_young_age",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "This figure is not negative."
     },
     {
       "field": "deduction_child_amount",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "This figure is not negative."
     },
     {
       "field": "minimum_wage",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "This figure is above zero."
     },
     {
       "field": "deduction_step",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "This figure is above zero."
     },
     {
       "field": "meal_voucher_value",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "This figure is not negative."
     }
   ]

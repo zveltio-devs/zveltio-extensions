@@ -1,36 +1,70 @@
 {
   "name": "bank_balance_history",
+  "displayName": "Bank balances",
+  "translations": {
+    "ro": { "displayName": "Solduri bancare" },
+    "de": { "displayName": "Banksalden" },
+    "fr": { "displayName": "Soldes bancaires" },
+    "es": { "displayName": "Saldos bancarios" },
+    "it": { "displayName": "Saldi bancari" },
+    "hu": { "displayName": "Banki egyenlegek" },
+    "nl": { "displayName": "Banksaldi" },
+    "pl": { "displayName": "Salda bankowe" }
+  },
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "indexed": true,
-      "options": {
-        "related_collection": "bank_accounts"
-      },
-      "required": true
+      "options": { "related_collection": "bank_accounts" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
+      }
     },
     {
       "name": "snapshot_date",
       "type": "date",
-      "required": true
+      "label": "Balance on",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sold la" },
+        "de": { "label": "Saldo am" },
+        "fr": { "label": "Solde au" },
+        "es": { "label": "Saldo a fecha de" },
+        "it": { "label": "Saldo al" },
+        "hu": { "label": "Egyenleg napja" },
+        "nl": { "label": "Saldo op" },
+        "pl": { "label": "Saldo na dzień" }
+      }
     },
     {
       "name": "balance",
       "type": "decimal",
+      "label": "Balance",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sold" },
+        "de": { "label": "Saldo" },
+        "fr": { "label": "Solde" },
+        "es": { "label": "Saldo" },
+        "it": { "label": "Saldo" },
+        "hu": { "label": "Egyenleg" },
+        "nl": { "label": "Saldo" },
+        "pl": { "label": "Saldo" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "account_id",
-        "snapshot_date"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["account_id", "snapshot_date"], "unique": true }],
   "relations": [
     {
       "name": "bank_balance_history_account_id",

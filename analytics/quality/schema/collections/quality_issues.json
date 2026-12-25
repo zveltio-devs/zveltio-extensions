@@ -1,24 +1,56 @@
 {
   "name": "quality_issues",
+  "displayName": "Data problems",
+  "translations": {
+    "ro": { "displayName": "Probleme în date" },
+    "de": { "displayName": "Datenprobleme" },
+    "fr": { "displayName": "Problèmes de données" },
+    "es": { "displayName": "Problemas de datos" },
+    "it": { "displayName": "Problemi nei dati" },
+    "hu": { "displayName": "Adathibák" },
+    "nl": { "displayName": "Gegevensproblemen" },
+    "pl": { "displayName": "Problemy z danymi" }
+  },
   "fields": [
     {
       "name": "scan_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "quality_scans"
-      },
+      "label": "Check",
+      "options": { "related_collection": "quality_scans" },
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Verificare" },
+        "de": { "label": "Prüfung" },
+        "fr": { "label": "Vérification" },
+        "es": { "label": "Revisión" },
+        "it": { "label": "Controllo" },
+        "hu": { "label": "Ellenőrzés" },
+        "nl": { "label": "Controle" },
+        "pl": { "label": "Kontrola" }
+      }
     },
     {
       "name": "target_collection",
       "type": "text",
+      "label": "Collection",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "issue_type",
       "type": "enum",
+      "label": "Type",
       "options": {
         "values": [
           "duplicate",
@@ -29,47 +61,130 @@
           "anomaly"
         ]
       },
-      "required": true
+      "required": true,
+      "translations": {
+        "en": { "values": { "duplicate": "Duplicate", "missing_data": "Missing data", "outlier": "Out of range", "format_inconsistency": "Mixed formats", "normalization_suggestion": "Spelling to unify", "anomaly": "Unusual value" } },
+        "ro": { "label": "Tip", "values": { "duplicate": "Duplicat", "missing_data": "Date lipsă", "outlier": "În afara intervalului", "format_inconsistency": "Formate amestecate", "normalization_suggestion": "Scriere de unificat", "anomaly": "Valoare neobișnuită" } },
+        "de": { "label": "Typ", "values": { "duplicate": "Duplikat", "missing_data": "Fehlende Daten", "outlier": "Ausreißer", "format_inconsistency": "Uneinheitliches Format", "normalization_suggestion": "Schreibweise vereinheitlichen", "anomaly": "Auffälliger Wert" } },
+        "fr": { "label": "Type", "values": { "duplicate": "Doublon", "missing_data": "Données manquantes", "outlier": "Hors norme", "format_inconsistency": "Formats incohérents", "normalization_suggestion": "Écriture à uniformiser", "anomaly": "Valeur inhabituelle" } },
+        "es": { "label": "Tipo", "values": { "duplicate": "Duplicado", "missing_data": "Datos ausentes", "outlier": "Fuera de rango", "format_inconsistency": "Formatos incoherentes", "normalization_suggestion": "Escritura por unificar", "anomaly": "Valor inusual" } },
+        "it": { "label": "Tipo", "values": { "duplicate": "Duplicato", "missing_data": "Dati mancanti", "outlier": "Fuori scala", "format_inconsistency": "Formati incoerenti", "normalization_suggestion": "Scrittura da uniformare", "anomaly": "Valore insolito" } },
+        "hu": { "label": "Típus", "values": { "duplicate": "Ismétlődés", "missing_data": "Hiányzó adat", "outlier": "Kiugró érték", "format_inconsistency": "Vegyes formátum", "normalization_suggestion": "Egységesítendő írásmód", "anomaly": "Szokatlan érték" } },
+        "nl": { "label": "Type", "values": { "duplicate": "Duplicaat", "missing_data": "Ontbrekende gegevens", "outlier": "Uitschieter", "format_inconsistency": "Wisselende notatie", "normalization_suggestion": "Schrijfwijze gelijktrekken", "anomaly": "Ongewone waarde" } },
+        "pl": { "label": "Typ", "values": { "duplicate": "Duplikat", "missing_data": "Brakujące dane", "outlier": "Wartość odstająca", "format_inconsistency": "Niespójny format", "normalization_suggestion": "Zapis do ujednolicenia", "anomaly": "Nietypowa wartość" } }
+      }
     },
     {
       "name": "severity",
       "type": "enum",
-      "options": {
-        "values": [
-          "info",
-          "warning",
-          "error"
-        ]
-      },
+      "label": "Severity",
+      "options": { "values": ["info", "warning", "error"] },
       "required": true,
-      "defaultValue": "warning"
+      "defaultValue": "warning",
+      "translations": {
+        "en": { "values": { "info": "Note", "warning": "Warning", "error": "Error" } },
+        "ro": { "label": "Severitate", "values": { "info": "Informare", "warning": "Avertisment", "error": "Eroare" } },
+        "de": { "label": "Schweregrad", "values": { "info": "Hinweis", "warning": "Warnung", "error": "Fehler" } },
+        "fr": { "label": "Gravité", "values": { "info": "Information", "warning": "Avertissement", "error": "Erreur" } },
+        "es": { "label": "Gravedad", "values": { "info": "Información", "warning": "Aviso", "error": "Error" } },
+        "it": { "label": "Gravità", "values": { "info": "Informazione", "warning": "Avviso", "error": "Errore" } },
+        "hu": { "label": "Súlyosság", "values": { "info": "Tájékoztatás", "warning": "Figyelmeztetés", "error": "Hiba" } },
+        "nl": { "label": "Ernst", "values": { "info": "Informatie", "warning": "Waarschuwing", "error": "Fout" } },
+        "pl": { "label": "Ważność", "values": { "info": "Informacja", "warning": "Ostrzeżenie", "error": "Błąd" } }
+      }
     },
     {
       "name": "field_name",
-      "type": "text"
+      "type": "text",
+      "label": "Field",
+      "translations": {
+        "ro": { "label": "Câmp" },
+        "de": { "label": "Feld" },
+        "fr": { "label": "Champ" },
+        "es": { "label": "Campo" },
+        "it": { "label": "Campo" },
+        "hu": { "label": "Mező" },
+        "nl": { "label": "Veld" },
+        "pl": { "label": "Pole" }
+      }
     },
     {
       "name": "description",
       "type": "textarea",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "suggestion",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Suggestion",
+      "translations": {
+        "ro": { "label": "Sugestie" },
+        "de": { "label": "Vorschlag" },
+        "fr": { "label": "Suggestion" },
+        "es": { "label": "Sugerencia" },
+        "it": { "label": "Suggerimento" },
+        "hu": { "label": "Javaslat" },
+        "nl": { "label": "Suggestie" },
+        "pl": { "label": "Sugestia" }
+      }
     },
     {
       "name": "record_ids",
-      "type": "json"
+      "type": "json",
+      "label": "Records created",
+      "translations": {
+        "ro": { "label": "Înregistrări create" },
+        "de": { "label": "Erstellte Datensätze" },
+        "fr": { "label": "Enregistrements créés" },
+        "es": { "label": "Registros creados" },
+        "it": { "label": "Record creati" },
+        "hu": { "label": "Létrehozott rekordok" },
+        "nl": { "label": "Aangemaakte records" },
+        "pl": { "label": "Utworzone rekordy" }
+      }
     },
     {
       "name": "dismissed",
       "type": "boolean",
+      "label": "Dismissed",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Ignorată" },
+        "de": { "label": "Verworfen" },
+        "fr": { "label": "Écarté" },
+        "es": { "label": "Descartado" },
+        "it": { "label": "Ignorato" },
+        "hu": { "label": "Elvetve" },
+        "nl": { "label": "Genegeerd" },
+        "pl": { "label": "Odrzucone" }
+      }
     },
     {
       "name": "dismissed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Dismissed on",
+      "translations": {
+        "ro": { "label": "Ignorată la" },
+        "de": { "label": "Verworfen am" },
+        "fr": { "label": "Écarté le" },
+        "es": { "label": "Descartado el" },
+        "it": { "label": "Ignorato il" },
+        "hu": { "label": "Elvetve ekkor" },
+        "nl": { "label": "Genegeerd op" },
+        "pl": { "label": "Odrzucono" }
+      }
     }
   ],
   "relations": [

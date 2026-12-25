@@ -1,48 +1,102 @@
 {
   "name": "dunning_attempts",
+  "displayName": "Payment attempts",
+  "translations": {
+    "ro": { "displayName": "Încercări de plată" },
+    "de": { "displayName": "Zahlungsversuche" },
+    "fr": { "displayName": "Tentatives de paiement" },
+    "es": { "displayName": "Intentos de cobro" },
+    "it": { "displayName": "Tentativi di pagamento" },
+    "hu": { "displayName": "Fizetési kísérletek" },
+    "nl": { "displayName": "Betaalpogingen" },
+    "pl": { "displayName": "Próby płatności" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "subscriber_id",
       "type": "m2o",
+      "label": "Subscriber",
       "indexed": true,
-      "options": {
-        "related_collection": "subscribers"
-      },
-      "required": true
+      "options": { "related_collection": "subscribers" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Abonat" },
+        "de": { "label": "Abonnent" },
+        "fr": { "label": "Abonné" },
+        "es": { "label": "Suscriptor" },
+        "it": { "label": "Abbonato" },
+        "hu": { "label": "Előfizető" },
+        "nl": { "label": "Abonnee" },
+        "pl": { "label": "Abonent" }
+      }
     },
     {
       "name": "invoice_id",
       "type": "m2o",
+      "label": "Invoice",
       "indexed": true,
-      "options": {
-        "related_collection": "subscription_invoices"
-      },
-      "required": true
+      "options": { "related_collection": "subscription_invoices" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
+      }
     },
     {
       "name": "attempt_number",
       "type": "integer",
-      "required": true
+      "label": "Attempt",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Încercare" },
+        "de": { "label": "Versuch" },
+        "fr": { "label": "Tentative" },
+        "es": { "label": "Intento" },
+        "it": { "label": "Tentativo" },
+        "hu": { "label": "Próbálkozás" },
+        "nl": { "label": "Poging" },
+        "pl": { "label": "Próba" }
+      }
     },
     {
       "name": "next_attempt_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Next attempt",
+      "translations": {
+        "ro": { "label": "Următoarea încercare" },
+        "de": { "label": "Nächster Versuch" },
+        "fr": { "label": "Prochaine tentative" },
+        "es": { "label": "Próximo intento" },
+        "it": { "label": "Prossimo tentativo" },
+        "hu": { "label": "Következő próbálkozás" },
+        "nl": { "label": "Volgende poging" },
+        "pl": { "label": "Następna próba" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "invoice_id",
-        "attempt_number"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["invoice_id", "attempt_number"], "unique": true }],
   "relations": [
     {
       "name": "dunning_attempts_subscriber_id",

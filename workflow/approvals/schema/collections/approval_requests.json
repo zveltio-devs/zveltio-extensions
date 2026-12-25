@@ -1,85 +1,201 @@
 {
   "name": "approval_requests",
+  "displayName": "Approval requests",
+  "translations": {
+    "ro": { "displayName": "Cereri de aprobare" },
+    "de": { "displayName": "Genehmigungsanfragen" },
+    "fr": { "displayName": "Demandes d'approbation" },
+    "es": { "displayName": "Solicitudes de aprobación" },
+    "it": { "displayName": "Richieste di approvazione" },
+    "hu": { "displayName": "Jóváhagyási kérelmek" },
+    "nl": { "displayName": "Goedkeuringsverzoeken" },
+    "pl": { "displayName": "Wnioski o zatwierdzenie" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "workflow_id",
       "type": "m2o",
+      "label": "Workflow",
       "indexed": true,
-      "options": {
-        "related_collection": "approval_workflows"
-      },
-      "required": true
+      "options": { "related_collection": "approval_workflows" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Flux de lucru" },
+        "de": { "label": "Workflow" },
+        "fr": { "label": "Flux de travail" },
+        "es": { "label": "Flujo de trabajo" },
+        "it": { "label": "Flusso di lavoro" },
+        "hu": { "label": "Munkafolyamat" },
+        "nl": { "label": "Werkstroom" },
+        "pl": { "label": "Przepływ pracy" }
+      }
     },
     {
       "name": "collection",
       "type": "text",
-      "required": true
+      "label": "Collection",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Collezione" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "record_id",
       "type": "text",
+      "label": "Record",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Înregistrare" },
+        "de": { "label": "Datensatz" },
+        "fr": { "label": "Enregistrement" },
+        "es": { "label": "Registro" },
+        "it": { "label": "Record" },
+        "hu": { "label": "Rekord" },
+        "nl": { "label": "Record" },
+        "pl": { "label": "Rekord" }
+      }
     },
     {
       "name": "current_step_id",
       "type": "m2o",
+      "label": "Current step",
       "indexed": true,
-      "options": {
-        "related_collection": "approval_steps"
+      "options": { "related_collection": "approval_steps" },
+      "translations": {
+        "ro": { "label": "Pas curent" },
+        "de": { "label": "Aktueller Schritt" },
+        "fr": { "label": "Étape en cours" },
+        "es": { "label": "Paso actual" },
+        "it": { "label": "Passaggio attuale" },
+        "hu": { "label": "Aktuális lépés" },
+        "nl": { "label": "Huidige stap" },
+        "pl": { "label": "Bieżący krok" }
       }
     },
     {
       "name": "status",
       "type": "enum",
-      "options": {
-        "values": [
-          "pending",
-          "approved",
-          "rejected",
-          "cancelled"
-        ]
-      },
+      "label": "Status",
+      "options": { "values": ["pending", "approved", "rejected", "cancelled"] },
       "required": true,
       "defaultValue": "pending",
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "en": { "values": { "pending": "Pending", "approved": "Approved", "rejected": "Rejected", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "approved": "Aprobat", "rejected": "Respins", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "approved": "Genehmigt", "rejected": "Abgelehnt", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "approved": "Approuvé", "rejected": "Refusé", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "approved": "Aprobado", "rejected": "Rechazado", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "approved": "Approvato", "rejected": "Respinto", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "approved": "Jóváhagyva", "rejected": "Elutasítva", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "approved": "Goedgekeurd", "rejected": "Afgewezen", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "approved": "Zatwierdzony", "rejected": "Odrzucony", "cancelled": "Anulowany" } }
+      }
     },
     {
       "name": "priority",
       "type": "enum",
-      "options": {
-        "values": [
-          "low",
-          "normal",
-          "high",
-          "urgent"
-        ]
-      },
+      "label": "Priority",
+      "options": { "values": ["low", "normal", "high", "urgent"] },
       "required": true,
-      "defaultValue": "normal"
+      "defaultValue": "normal",
+      "translations": {
+        "en": { "values": { "low": "Low", "normal": "Normal", "high": "High", "urgent": "Urgent" } },
+        "ro": { "label": "Prioritate", "values": { "low": "Scăzută", "normal": "Normală", "high": "Ridicată", "urgent": "Urgentă" } },
+        "de": { "label": "Priorität", "values": { "low": "Niedrig", "normal": "Normal", "high": "Hoch", "urgent": "Dringend" } },
+        "fr": { "label": "Priorité", "values": { "low": "Basse", "normal": "Normale", "high": "Haute", "urgent": "Urgente" } },
+        "es": { "label": "Prioridad", "values": { "low": "Baja", "normal": "Normal", "high": "Alta", "urgent": "Urgente" } },
+        "it": { "label": "Priorità", "values": { "low": "Bassa", "normal": "Normale", "high": "Alta", "urgent": "Urgente" } },
+        "hu": { "label": "Prioritás", "values": { "low": "Alacsony", "normal": "Normál", "high": "Magas", "urgent": "Sürgős" } },
+        "nl": { "label": "Prioriteit", "values": { "low": "Laag", "normal": "Normaal", "high": "Hoog", "urgent": "Dringend" } },
+        "pl": { "label": "Priorytet", "values": { "low": "Niski", "normal": "Normalny", "high": "Wysoki", "urgent": "Pilny" } }
+      }
     },
     {
       "name": "metadata",
-      "type": "json"
+      "type": "json",
+      "label": "Extra data",
+      "translations": {
+        "ro": { "label": "Date suplimentare" },
+        "de": { "label": "Zusatzdaten" },
+        "fr": { "label": "Données supplémentaires" },
+        "es": { "label": "Datos adicionales" },
+        "it": { "label": "Dati aggiuntivi" },
+        "hu": { "label": "További adatok" },
+        "nl": { "label": "Extra gegevens" },
+        "pl": { "label": "Dane dodatkowe" }
+      }
     },
     {
       "name": "sla_due_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Answer due by",
+      "translations": {
+        "ro": { "label": "Răspuns până la" },
+        "de": { "label": "Antwort fällig bis" },
+        "fr": { "label": "Réponse avant le" },
+        "es": { "label": "Respuesta antes del" },
+        "it": { "label": "Risposta entro il" },
+        "hu": { "label": "Válasz határideje" },
+        "nl": { "label": "Antwoord uiterlijk" },
+        "pl": { "label": "Odpowiedź do" }
+      }
     },
     {
       "name": "sla_breached",
       "type": "boolean",
+      "label": "Answer time exceeded",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Termen depășit" },
+        "de": { "label": "Frist überschritten" },
+        "fr": { "label": "Délai dépassé" },
+        "es": { "label": "Plazo superado" },
+        "it": { "label": "Tempo superato" },
+        "hu": { "label": "Határidő túllépve" },
+        "nl": { "label": "Termijn overschreden" },
+        "pl": { "label": "Przekroczony termin" }
+      }
     },
     {
       "name": "completed_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Completed on",
+      "translations": {
+        "ro": { "label": "Finalizat la" },
+        "de": { "label": "Abgeschlossen am" },
+        "fr": { "label": "Terminé le" },
+        "es": { "label": "Completado el" },
+        "it": { "label": "Completato il" },
+        "hu": { "label": "Befejezve" },
+        "nl": { "label": "Voltooid op" },
+        "pl": { "label": "Zakończono" }
+      }
     },
     {
       "name": "rejection_reason",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Reason for rejection",
+      "translations": {
+        "ro": { "label": "Motivul respingerii" },
+        "de": { "label": "Ablehnungsgrund" },
+        "fr": { "label": "Motif du refus" },
+        "es": { "label": "Motivo del rechazo" },
+        "it": { "label": "Motivo del rifiuto" },
+        "hu": { "label": "Elutasítás oka" },
+        "nl": { "label": "Reden van afwijzing" },
+        "pl": { "label": "Powód odrzucenia" }
+      }
     }
   ],
   "relations": [

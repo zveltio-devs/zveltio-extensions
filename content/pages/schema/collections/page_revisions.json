@@ -1,22 +1,53 @@
 {
   "name": "page_revisions",
+  "displayName": "Page versions",
+  "translations": {
+    "ro": { "displayName": "Versiuni de pagini" },
+    "de": { "displayName": "Seitenversionen" },
+    "fr": { "displayName": "Versions de pages" },
+    "es": { "displayName": "Versiones de páginas" },
+    "it": { "displayName": "Versioni delle pagine" },
+    "hu": { "displayName": "Oldalverziók" },
+    "nl": { "displayName": "Paginaversies" },
+    "pl": { "displayName": "Wersje stron" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "page_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "pages"
-      },
+      "label": "Page",
+      "options": { "related_collection": "pages" },
       "indexed": true,
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Pagină" },
+        "de": { "label": "Seite" },
+        "fr": { "label": "Page" },
+        "es": { "label": "Página" },
+        "it": { "label": "Pagina" },
+        "hu": { "label": "Oldal" },
+        "nl": { "label": "Pagina" },
+        "pl": { "label": "Strona" }
+      }
     },
     {
       "name": "content",
       "type": "json",
+      "label": "Text",
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Text" },
+        "de": { "label": "Text" },
+        "fr": { "label": "Texte" },
+        "es": { "label": "Texto" },
+        "it": { "label": "Testo" },
+        "hu": { "label": "Szöveg" },
+        "nl": { "label": "Tekst" },
+        "pl": { "label": "Treść" }
+      }
     }
   ],
   "relations": [

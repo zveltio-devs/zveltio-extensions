@@ -1,37 +1,112 @@
 {
   "name": "mail_filters",
+  "displayName": "Mail filters",
+  "translations": {
+    "ro": { "displayName": "Filtre e-mail" },
+    "de": { "displayName": "E-Mail-Filter" },
+    "fr": { "displayName": "Filtres de messagerie" },
+    "es": { "displayName": "Filtros de correo" },
+    "it": { "displayName": "Filtri e-mail" },
+    "hu": { "displayName": "E-mail-szűrők" },
+    "nl": { "displayName": "E-mailfilters" },
+    "pl": { "displayName": "Filtry poczty" }
+  },
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "mail_accounts"
+      "options": { "related_collection": "mail_accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
-      "defaultValue": true
+      "label": "Active",
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywne" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
-      "defaultValue": 0
+      "label": "Order",
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     },
     {
       "name": "conditions",
-      "type": "json"
+      "type": "json",
+      "label": "Conditions",
+      "translations": {
+        "ro": { "label": "Condiții" },
+        "de": { "label": "Bedingungen" },
+        "fr": { "label": "Conditions" },
+        "es": { "label": "Condiciones" },
+        "it": { "label": "Condizioni" },
+        "hu": { "label": "Feltételek" },
+        "nl": { "label": "Voorwaarden" },
+        "pl": { "label": "Warunki" }
+      }
     },
     {
       "name": "actions",
-      "type": "json"
+      "type": "json",
+      "label": "Actions",
+      "translations": {
+        "ro": { "label": "Acțiuni" },
+        "de": { "label": "Aktionen" },
+        "fr": { "label": "Actions" },
+        "es": { "label": "Acciones" },
+        "it": { "label": "Azioni" },
+        "hu": { "label": "Műveletek" },
+        "nl": { "label": "Acties" },
+        "pl": { "label": "Działania" }
+      }
     }
   ],
   "relations": [

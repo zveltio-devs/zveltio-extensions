@@ -1,19 +1,52 @@
 {
   "name": "purchase_order_series",
+  "displayName": "Purchase order numbering",
+  "translations": {
+    "ro": { "displayName": "Numerotarea aprovizionărilor" },
+    "de": { "displayName": "Nummerierung der Bestellungen" },
+    "fr": { "displayName": "Numérotation des achats" },
+    "es": { "displayName": "Numeración de compras" },
+    "it": { "displayName": "Numerazione degli acquisti" },
+    "hu": { "displayName": "Beszerzések számozása" },
+    "nl": { "displayName": "Inkoopnummering" },
+    "pl": { "displayName": "Numeracja zakupów" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "singleton",
       "type": "text",
+      "label": "Single record",
       "required": true,
       "unique": true,
-      "defaultValue": "po"
+      "defaultValue": "po",
+      "translations": {
+        "ro": { "label": "Înregistrare unică" },
+        "de": { "label": "Einziger Datensatz" },
+        "fr": { "label": "Enregistrement unique" },
+        "es": { "label": "Registro único" },
+        "it": { "label": "Record unico" },
+        "hu": { "label": "Egyetlen rekord" },
+        "nl": { "label": "Enkel record" },
+        "pl": { "label": "Jedyny rekord" }
+      }
     },
     {
       "name": "next_number",
       "type": "integer",
+      "label": "Next number",
       "required": true,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Următorul număr" },
+        "de": { "label": "Nächste Nummer" },
+        "fr": { "label": "Prochain numéro" },
+        "es": { "label": "Siguiente número" },
+        "it": { "label": "Prossimo numero" },
+        "hu": { "label": "Következő szám" },
+        "nl": { "label": "Volgend nummer" },
+        "pl": { "label": "Następny numer" }
+      }
     }
   ]
 }

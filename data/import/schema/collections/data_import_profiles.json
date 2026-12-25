@@ -1,23 +1,78 @@
 {
   "name": "data_import_profiles",
+  "displayName": "Import profiles",
+  "translations": {
+    "ro": { "displayName": "Profiluri de import" },
+    "de": { "displayName": "Importprofile" },
+    "fr": { "displayName": "Profils d'import" },
+    "es": { "displayName": "Perfiles de importación" },
+    "it": { "displayName": "Profili di importazione" },
+    "hu": { "displayName": "Importprofilok" },
+    "nl": { "displayName": "Importprofielen" },
+    "pl": { "displayName": "Profile importu" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "target_collection",
       "type": "text",
-      "required": true
+      "label": "Collection",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Raccolta" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "mappings",
-      "type": "json"
+      "type": "json",
+      "label": "Column mapping",
+      "translations": {
+        "ro": { "label": "Corespondența coloanelor" },
+        "de": { "label": "Spaltenzuordnung" },
+        "fr": { "label": "Correspondance des colonnes" },
+        "es": { "label": "Correspondencia de columnas" },
+        "it": { "label": "Corrispondenza colonne" },
+        "hu": { "label": "Oszlopmegfeleltetés" },
+        "nl": { "label": "Kolomkoppeling" },
+        "pl": { "label": "Mapowanie kolumn" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     }
   ]
 }

@@ -1,80 +1,215 @@
 {
   "name": "gdpr_processing_activities",
+  "displayName": "Processing activities",
+  "translations": {
+    "ro": { "displayName": "Activități de prelucrare" },
+    "de": { "displayName": "Verarbeitungstätigkeiten" },
+    "fr": { "displayName": "Activités de traitement" },
+    "es": { "displayName": "Actividades de tratamiento" },
+    "it": { "displayName": "Attività di trattamento" },
+    "hu": { "displayName": "Adatkezelési tevékenységek" },
+    "nl": { "displayName": "Verwerkingsactiviteiten" },
+    "pl": { "displayName": "Czynności przetwarzania" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "purpose",
       "type": "textarea",
-      "required": true
+      "label": "Purpose",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Scop" },
+        "de": { "label": "Zweck" },
+        "fr": { "label": "Objet" },
+        "es": { "label": "Propósito" },
+        "it": { "label": "Scopo" },
+        "hu": { "label": "Cél" },
+        "nl": { "label": "Doel" },
+        "pl": { "label": "Cel" }
+      }
     },
     {
       "name": "legal_basis",
       "type": "enum",
+      "label": "Lawful basis",
       "options": {
-        "values": [
-          "consent",
-          "contract",
-          "legal_obligation",
-          "vital_interests",
-          "public_task",
-          "legitimate_interests"
-        ]
+        "values": ["consent", "contract", "legal_obligation", "vital_interests", "public_task", "legitimate_interests"]
       },
-      "required": true
+      "required": true,
+      "translations": {
+        "en": { "values": { "consent": "Consent", "contract": "Contract", "legal_obligation": "Legal obligation", "vital_interests": "Vital interests", "public_task": "Public task", "legitimate_interests": "Legitimate interests" } },
+        "ro": { "label": "Temei legal", "values": { "consent": "Consimțământ", "contract": "Contract", "legal_obligation": "Obligație legală", "vital_interests": "Interes vital", "public_task": "Interes public", "legitimate_interests": "Interes legitim" } },
+        "de": { "label": "Rechtsgrundlage", "values": { "consent": "Einwilligung", "contract": "Vertrag", "legal_obligation": "Rechtliche Verpflichtung", "vital_interests": "Lebenswichtige Interessen", "public_task": "Öffentliche Aufgabe", "legitimate_interests": "Berechtigte Interessen" } },
+        "fr": { "label": "Base légale", "values": { "consent": "Consentement", "contract": "Contrat", "legal_obligation": "Obligation légale", "vital_interests": "Intérêts vitaux", "public_task": "Mission d'intérêt public", "legitimate_interests": "Intérêts légitimes" } },
+        "es": { "label": "Base jurídica", "values": { "consent": "Consentimiento", "contract": "Contrato", "legal_obligation": "Obligación legal", "vital_interests": "Interés vital", "public_task": "Interés público", "legitimate_interests": "Interés legítimo" } },
+        "it": { "label": "Base giuridica", "values": { "consent": "Consenso", "contract": "Contratto", "legal_obligation": "Obbligo legale", "vital_interests": "Interessi vitali", "public_task": "Interesse pubblico", "legitimate_interests": "Interessi legittimi" } },
+        "hu": { "label": "Jogalap", "values": { "consent": "Hozzájárulás", "contract": "Szerződés", "legal_obligation": "Jogi kötelezettség", "vital_interests": "Létfontosságú érdek", "public_task": "Közérdekű feladat", "legitimate_interests": "Jogos érdek" } },
+        "nl": { "label": "Rechtsgrondslag", "values": { "consent": "Toestemming", "contract": "Contract", "legal_obligation": "Wettelijke verplichting", "vital_interests": "Vitaal belang", "public_task": "Taak van algemeen belang", "legitimate_interests": "Gerechtvaardigd belang" } },
+        "pl": { "label": "Podstawa prawna", "values": { "consent": "Zgoda", "contract": "Umowa", "legal_obligation": "Obowiązek prawny", "vital_interests": "Żywotny interes", "public_task": "Zadanie publiczne", "legitimate_interests": "Uzasadniony interes" } }
+      }
     },
     {
       "name": "data_categories",
-      "type": "tags"
+      "type": "tags",
+      "label": "Categories",
+      "translations": {
+        "ro": { "label": "Categorii" },
+        "de": { "label": "Kategorien" },
+        "fr": { "label": "Catégories" },
+        "es": { "label": "Categorías" },
+        "it": { "label": "Categorie" },
+        "hu": { "label": "Kategóriák" },
+        "nl": { "label": "Categorieën" },
+        "pl": { "label": "Kategorie" }
+      }
     },
     {
       "name": "data_subjects",
-      "type": "tags"
+      "type": "tags",
+      "label": "People concerned",
+      "translations": {
+        "ro": { "label": "Persoane vizate" },
+        "de": { "label": "Betroffene Personen" },
+        "fr": { "label": "Personnes concernées" },
+        "es": { "label": "Interesados" },
+        "it": { "label": "Interessati" },
+        "hu": { "label": "Érintettek" },
+        "nl": { "label": "Betrokkenen" },
+        "pl": { "label": "Osoby, których dane dotyczą" }
+      }
     },
     {
       "name": "third_party_recipients",
-      "type": "tags"
+      "type": "tags",
+      "label": "Shared with",
+      "translations": {
+        "ro": { "label": "Destinatari" },
+        "de": { "label": "Empfänger" },
+        "fr": { "label": "Destinataires" },
+        "es": { "label": "Destinatarios" },
+        "it": { "label": "Destinatari" },
+        "hu": { "label": "Címzettek" },
+        "nl": { "label": "Ontvangers" },
+        "pl": { "label": "Odbiorcy" }
+      }
     },
     {
       "name": "retention_period_days",
-      "type": "integer"
+      "type": "integer",
+      "label": "Retention",
+      "translations": {
+        "ro": { "label": "Retenție" },
+        "de": { "label": "Aufbewahrung" },
+        "fr": { "label": "Conservation" },
+        "es": { "label": "Retención" },
+        "it": { "label": "Conservazione" },
+        "hu": { "label": "Megőrzés" },
+        "nl": { "label": "Bewaring" },
+        "pl": { "label": "Przechowywanie" }
+      }
     },
     {
       "name": "technical_measures",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Technical measures",
+      "translations": {
+        "ro": { "label": "Măsuri tehnice" },
+        "de": { "label": "Technische Maßnahmen" },
+        "fr": { "label": "Mesures techniques" },
+        "es": { "label": "Medidas técnicas" },
+        "it": { "label": "Misure tecniche" },
+        "hu": { "label": "Technikai intézkedések" },
+        "nl": { "label": "Technische maatregelen" },
+        "pl": { "label": "Środki techniczne" }
+      }
     },
     {
       "name": "organizational_measures",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Organisational measures",
+      "translations": {
+        "ro": { "label": "Măsuri organizatorice" },
+        "de": { "label": "Organisatorische Maßnahmen" },
+        "fr": { "label": "Mesures organisationnelles" },
+        "es": { "label": "Medidas organizativas" },
+        "it": { "label": "Misure organizzative" },
+        "hu": { "label": "Szervezési intézkedések" },
+        "nl": { "label": "Organisatorische maatregelen" },
+        "pl": { "label": "Środki organizacyjne" }
+      }
     },
     {
       "name": "dpia_required",
       "type": "boolean",
+      "label": "Impact assessment needed",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Necesită evaluare de impact" },
+        "de": { "label": "Folgenabschätzung nötig" },
+        "fr": { "label": "Analyse d'impact requise" },
+        "es": { "label": "Requiere evaluación de impacto" },
+        "it": { "label": "Richiede valutazione d'impatto" },
+        "hu": { "label": "Hatásvizsgálat szükséges" },
+        "nl": { "label": "Effectbeoordeling nodig" },
+        "pl": { "label": "Wymaga oceny skutków" }
+      }
     },
     {
       "name": "dpia_completed_at",
-      "type": "date"
+      "type": "date",
+      "label": "Impact assessment done on",
+      "translations": {
+        "ro": { "label": "Evaluare de impact finalizată la" },
+        "de": { "label": "Folgenabschätzung abgeschlossen am" },
+        "fr": { "label": "Analyse d'impact terminée le" },
+        "es": { "label": "Evaluación de impacto completada el" },
+        "it": { "label": "Valutazione d'impatto completata il" },
+        "hu": { "label": "Hatásvizsgálat elkészült" },
+        "nl": { "label": "Effectbeoordeling afgerond op" },
+        "pl": { "label": "Ocena skutków ukończona" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
       "defaultValue": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "validation": [
     {
       "field": "retention_period_days",
       "rule": "min",
-      "config": {
-        "value": 1
-      },
+      "config": { "value": 1 },
       "message": "A retention period is at least one day."
     }
   ]

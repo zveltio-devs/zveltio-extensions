@@ -1,74 +1,176 @@
 {
   "name": "ec_coupons",
+  "displayName": "Coupons",
+  "translations": {
+    "ro": { "displayName": "Cupoane" },
+    "de": { "displayName": "Gutscheine" },
+    "fr": { "displayName": "Coupons" },
+    "es": { "displayName": "Cupones" },
+    "it": { "displayName": "Coupon" },
+    "hu": { "displayName": "Kuponok" },
+    "nl": { "displayName": "Kortingscodes" },
+    "pl": { "displayName": "Kupony" }
+  },
   "fields": [
     {
       "name": "code",
       "type": "text",
+      "label": "Code",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Code" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "defaultValue": "percent",
-      "options": {
-        "values": [
-          "percent",
-          "fixed"
-        ]
+      "options": { "values": ["percent", "fixed"] },
+      "translations": {
+        "en": { "values": { "percent": "Percentage", "fixed": "Fixed amount" } },
+        "ro": { "label": "Tip", "values": { "percent": "Procent", "fixed": "Sumă fixă" } },
+        "de": { "label": "Typ", "values": { "percent": "Prozentsatz", "fixed": "Fester Betrag" } },
+        "fr": { "label": "Type", "values": { "percent": "Pourcentage", "fixed": "Montant fixe" } },
+        "es": { "label": "Tipo", "values": { "percent": "Porcentaje", "fixed": "Importe fijo" } },
+        "it": { "label": "Tipo", "values": { "percent": "Percentuale", "fixed": "Importo fisso" } },
+        "hu": { "label": "Típus", "values": { "percent": "Százalék", "fixed": "Fix összeg" } },
+        "nl": { "label": "Type", "values": { "percent": "Percentage", "fixed": "Vast bedrag" } },
+        "pl": { "label": "Typ", "values": { "percent": "Procent", "fixed": "Stała kwota" } }
       }
     },
     {
       "name": "value",
       "type": "decimal",
-      "required": true
+      "label": "Value",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valoare" },
+        "de": { "label": "Wert" },
+        "fr": { "label": "Valeur" },
+        "es": { "label": "Valor" },
+        "it": { "label": "Valore" },
+        "hu": { "label": "Érték" },
+        "nl": { "label": "Waarde" },
+        "pl": { "label": "Wartość" }
+      }
     },
     {
       "name": "min_order_amount",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Smallest order",
+      "translations": {
+        "ro": { "label": "Comandă minimă" },
+        "de": { "label": "Mindestbestellwert" },
+        "fr": { "label": "Commande minimale" },
+        "es": { "label": "Pedido mínimo" },
+        "it": { "label": "Ordine minimo" },
+        "hu": { "label": "Legkisebb rendelés" },
+        "nl": { "label": "Minimale bestelling" },
+        "pl": { "label": "Minimalne zamówienie" }
+      }
     },
     {
       "name": "max_uses",
-      "type": "integer"
+      "type": "integer",
+      "label": "Uses allowed",
+      "translations": {
+        "ro": { "label": "Folosiri permise" },
+        "de": { "label": "Erlaubte Einlösungen" },
+        "fr": { "label": "Utilisations permises" },
+        "es": { "label": "Usos permitidos" },
+        "it": { "label": "Utilizzi consentiti" },
+        "hu": { "label": "Megengedett felhasználás" },
+        "nl": { "label": "Toegestaan gebruik" },
+        "pl": { "label": "Dozwolone użycia" }
+      }
     },
     {
       "name": "used_count",
       "type": "integer",
+      "label": "Times used",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Folosiri" },
+        "de": { "label": "Einlösungen" },
+        "fr": { "label": "Utilisations" },
+        "es": { "label": "Usos" },
+        "it": { "label": "Utilizzi" },
+        "hu": { "label": "Felhasználások" },
+        "nl": { "label": "Keer gebruikt" },
+        "pl": { "label": "Liczba użyć" }
+      }
     },
     {
       "name": "valid_from",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Valid from",
+      "translations": {
+        "ro": { "label": "Valabil de la" },
+        "de": { "label": "Gültig ab" },
+        "fr": { "label": "Valable à partir du" },
+        "es": { "label": "Válido desde" },
+        "it": { "label": "Valido dal" },
+        "hu": { "label": "Érvényes ettől" },
+        "nl": { "label": "Geldig vanaf" },
+        "pl": { "label": "Ważny od" }
+      }
     },
     {
       "name": "valid_until",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Valid until",
+      "translations": {
+        "ro": { "label": "Valabil până la" },
+        "de": { "label": "Gültig bis" },
+        "fr": { "label": "Valable jusqu'au" },
+        "es": { "label": "Válido hasta" },
+        "it": { "label": "Valido fino al" },
+        "hu": { "label": "Érvényes eddig" },
+        "nl": { "label": "Geldig tot" },
+        "pl": { "label": "Ważne do" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     }
   ],
   "validation": [
     {
       "field": "code",
       "rule": "pattern",
-      "config": {
-        "pattern": "^[A-Z0-9_-]{3,30}$"
-      },
+      "config": { "pattern": "^[A-Z0-9_-]{3,30}$" },
       "message": "A coupon code is 3 to 30 capital letters, digits, '-' or '_'."
     },
     {
       "field": "value",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A coupon's value is never negative."
     }
   ]

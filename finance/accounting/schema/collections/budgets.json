@@ -1,37 +1,99 @@
 {
   "name": "budgets",
+  "displayName": "Budgets",
+  "translations": {
+    "ro": { "displayName": "Bugete" },
+    "de": { "displayName": "Budgets" },
+    "fr": { "displayName": "Budgets" },
+    "es": { "displayName": "Presupuestos" },
+    "it": { "displayName": "Budget" },
+    "hu": { "displayName": "Költségvetések" },
+    "nl": { "displayName": "Budgetten" },
+    "pl": { "displayName": "Budżety" }
+  },
   "fields": [
     {
       "name": "fiscal_year_id",
       "type": "m2o",
+      "label": "Fiscal year",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "fiscal_years"
+      "options": { "related_collection": "fiscal_years" },
+      "translations": {
+        "ro": { "label": "An fiscal" },
+        "de": { "label": "Geschäftsjahr" },
+        "fr": { "label": "Exercice" },
+        "es": { "label": "Ejercicio fiscal" },
+        "it": { "label": "Esercizio fiscale" },
+        "hu": { "label": "Üzleti év" },
+        "nl": { "label": "Boekjaar" },
+        "pl": { "label": "Rok obrotowy" }
       }
     },
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "accounts"
+      "options": { "related_collection": "accounts" },
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
       }
     },
     {
       "name": "month",
-      "type": "integer"
+      "type": "integer",
+      "label": "Month",
+      "translations": {
+        "ro": { "label": "Lună" },
+        "de": { "label": "Monat" },
+        "fr": { "label": "Mois" },
+        "es": { "label": "Mes" },
+        "it": { "label": "Mese" },
+        "hu": { "label": "Hónap" },
+        "nl": { "label": "Maand" },
+        "pl": { "label": "Miesiąc" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [
@@ -56,25 +118,6 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "fiscal_year_id",
-        "account_id",
-        "month"
-      ],
-      "unique": true
-    }
-  ],
-  "validation": [
-    {
-      "field": "month",
-      "rule": "range",
-      "config": {
-        "min": 1,
-        "max": 12
-      },
-      "message": "A month is 1 to 12."
-    }
-  ]
+  "indexes": [{ "fields": ["fiscal_year_id", "account_id", "month"], "unique": true }],
+  "validation": [{ "field": "month", "rule": "range", "config": { "min": 1, "max": 12 }, "message": "A month is 1 to 12." }]
 }

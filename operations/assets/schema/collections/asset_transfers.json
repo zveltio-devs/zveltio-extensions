@@ -1,33 +1,97 @@
 {
   "name": "asset_transfers",
+  "displayName": "Asset transfers",
+  "translations": {
+    "ro": { "displayName": "Mutări mijloace fixe" },
+    "de": { "displayName": "Anlagenumsetzungen" },
+    "fr": { "displayName": "Transferts d'immobilisations" },
+    "es": { "displayName": "Traslados de activos" },
+    "it": { "displayName": "Trasferimenti dei beni" },
+    "hu": { "displayName": "Eszközáthelyezések" },
+    "nl": { "displayName": "Verplaatsingen van activa" },
+    "pl": { "displayName": "Przeniesienia środków trwałych" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "asset_id",
       "type": "m2o",
+      "label": "Asset",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "assets"
+      "options": { "related_collection": "assets" },
+      "translations": {
+        "ro": { "label": "Mijloc fix" },
+        "de": { "label": "Anlage" },
+        "fr": { "label": "Immobilisation" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Bene" },
+        "hu": { "label": "Eszköz" },
+        "nl": { "label": "Activum" },
+        "pl": { "label": "Środek trwały" }
       }
     },
     {
       "name": "from_location",
-      "type": "text"
+      "type": "text",
+      "label": "From",
+      "translations": {
+        "ro": { "label": "De la" },
+        "de": { "label": "Von" },
+        "fr": { "label": "De" },
+        "es": { "label": "Desde" },
+        "it": { "label": "Da" },
+        "hu": { "label": "Innen" },
+        "nl": { "label": "Van" },
+        "pl": { "label": "Z" }
+      }
     },
     {
       "name": "to_location",
       "type": "text",
-      "required": true
+      "label": "To",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Către" },
+        "de": { "label": "Nach" },
+        "fr": { "label": "À" },
+        "es": { "label": "Hasta" },
+        "it": { "label": "A" },
+        "hu": { "label": "Ide" },
+        "nl": { "label": "Naar" },
+        "pl": { "label": "Do" }
+      }
     },
     {
       "name": "transfer_date",
       "type": "date",
-      "required": true
+      "label": "Moved on",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Mutat la" },
+        "de": { "label": "Verlegt am" },
+        "fr": { "label": "Transféré le" },
+        "es": { "label": "Trasladado el" },
+        "it": { "label": "Trasferito il" },
+        "hu": { "label": "Áthelyezve ekkor" },
+        "nl": { "label": "Verplaatst op" },
+        "pl": { "label": "Data przeniesienia" }
+      }
     },
     {
       "name": "reason",
-      "type": "text"
+      "type": "text",
+      "label": "Reason",
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
     }
   ],
   "relations": [

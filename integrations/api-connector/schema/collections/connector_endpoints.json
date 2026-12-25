@@ -1,53 +1,131 @@
 {
   "name": "connector_endpoints",
+  "displayName": "API endpoints",
+  "translations": {
+    "ro": { "displayName": "Puncte de acces API" },
+    "de": { "displayName": "API-Endpunkte" },
+    "fr": { "displayName": "Points d'accès API" },
+    "es": { "displayName": "Puntos de acceso API" },
+    "it": { "displayName": "Endpoint API" },
+    "hu": { "displayName": "API-végpontok" },
+    "nl": { "displayName": "API-eindpunten" },
+    "pl": { "displayName": "Punkty końcowe API" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "connection_id",
       "type": "m2o",
+      "label": "Connection",
       "required": true,
-      "options": {
-        "related_collection": "connector_connections"
+      "options": { "related_collection": "connector_connections" },
+      "translations": {
+        "ro": { "label": "Conexiune" },
+        "de": { "label": "Verbindung" },
+        "fr": { "label": "Connexion" },
+        "es": { "label": "Conexión" },
+        "it": { "label": "Connessione" },
+        "hu": { "label": "Kapcsolat" },
+        "nl": { "label": "Verbinding" },
+        "pl": { "label": "Połączenie" }
       }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "method",
       "type": "enum",
+      "label": "Method",
       "required": true,
       "defaultValue": "GET",
-      "options": {
-        "values": [
-          "GET",
-          "POST",
-          "PUT",
-          "PATCH",
-          "DELETE"
-        ]
+      "options": { "values": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+      "translations": {
+        "ro": { "label": "Metodă" },
+        "de": { "label": "Methode" },
+        "fr": { "label": "Méthode" },
+        "es": { "label": "Método" },
+        "it": { "label": "Metodo" },
+        "hu": { "label": "Metódus" },
+        "nl": { "label": "Methode" },
+        "pl": { "label": "Metoda" }
       }
     },
     {
       "name": "path",
       "type": "text",
-      "required": true
+      "label": "Path",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cale" },
+        "de": { "label": "Pfad" },
+        "fr": { "label": "Chemin" },
+        "es": { "label": "Ruta" },
+        "it": { "label": "Percorso" },
+        "hu": { "label": "Útvonal" },
+        "nl": { "label": "Pad" },
+        "pl": { "label": "Ścieżka" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "default_headers",
-      "type": "json"
+      "type": "json",
+      "label": "Default headers",
+      "translations": {
+        "ro": { "label": "Antete implicite" },
+        "de": { "label": "Standard-Header" },
+        "fr": { "label": "En-têtes par défaut" },
+        "es": { "label": "Cabeceras predeterminadas" },
+        "it": { "label": "Header predefiniti" },
+        "hu": { "label": "Alapértelmezett fejlécek" },
+        "nl": { "label": "Standaardheaders" },
+        "pl": { "label": "Domyślne nagłówki" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywne" }
+      }
     }
   ],
   "relations": [

@@ -1,35 +1,97 @@
 {
   "name": "pos_held_orders",
+  "displayName": "Orders on hold",
+  "translations": {
+    "ro": { "displayName": "Bonuri în așteptare" },
+    "de": { "displayName": "Geparkte Verkäufe" },
+    "fr": { "displayName": "Ventes en attente" },
+    "es": { "displayName": "Ventas en espera" },
+    "it": { "displayName": "Vendite in sospeso" },
+    "hu": { "displayName": "Félretett eladások" },
+    "nl": { "displayName": "Geparkeerde verkopen" },
+    "pl": { "displayName": "Wstrzymane sprzedaże" }
+  },
   "fields": [
     {
       "name": "session_id",
       "type": "m2o",
+      "label": "Session",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "pos_sessions"
+      "options": { "related_collection": "pos_sessions" },
+      "translations": {
+        "ro": { "label": "Sesiune" },
+        "de": { "label": "Sitzung" },
+        "fr": { "label": "Session" },
+        "es": { "label": "Sesión" },
+        "it": { "label": "Sessione" },
+        "hu": { "label": "Munkamenet" },
+        "nl": { "label": "Sessie" },
+        "pl": { "label": "Sesja" }
       }
     },
     {
       "name": "label",
-      "type": "text"
+      "type": "text",
+      "label": "Label",
+      "translations": {
+        "ro": { "label": "Etichetă" },
+        "de": { "label": "Bezeichnung" },
+        "fr": { "label": "Libellé" },
+        "es": { "label": "Etiqueta" },
+        "it": { "label": "Etichetta" },
+        "hu": { "label": "Címke" },
+        "nl": { "label": "Label" },
+        "pl": { "label": "Etykieta" }
+      }
     },
     {
       "name": "lines",
       "type": "json",
-      "required": true
+      "label": "Lines",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Linii" },
+        "de": { "label": "Positionen" },
+        "fr": { "label": "Lignes" },
+        "es": { "label": "Líneas" },
+        "it": { "label": "Righe" },
+        "hu": { "label": "Sorok" },
+        "nl": { "label": "Regels" },
+        "pl": { "label": "Pozycje" }
+      }
     },
     {
       "name": "customer_id",
       "type": "m2o",
+      "label": "Client",
       "indexed": true,
-      "options": {
-        "related_collection": "pos_customers"
+      "options": { "related_collection": "pos_customers" },
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
       }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

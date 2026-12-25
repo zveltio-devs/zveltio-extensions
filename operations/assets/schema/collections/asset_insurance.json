@@ -1,53 +1,161 @@
 {
   "name": "asset_insurance",
+  "displayName": "Asset insurance",
+  "translations": {
+    "ro": { "displayName": "Asigurări mijloace fixe" },
+    "de": { "displayName": "Anlagenversicherungen" },
+    "fr": { "displayName": "Assurances des immobilisations" },
+    "es": { "displayName": "Seguros de activos" },
+    "it": { "displayName": "Assicurazioni dei beni" },
+    "hu": { "displayName": "Eszközbiztosítások" },
+    "nl": { "displayName": "Verzekeringen van activa" },
+    "pl": { "displayName": "Ubezpieczenia środków trwałych" }
+  },
   "fields": [
     {
       "name": "asset_id",
       "type": "m2o",
+      "label": "Asset",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "assets"
+      "options": { "related_collection": "assets" },
+      "translations": {
+        "ro": { "label": "Mijloc fix" },
+        "de": { "label": "Anlage" },
+        "fr": { "label": "Immobilisation" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Bene" },
+        "hu": { "label": "Eszköz" },
+        "nl": { "label": "Activum" },
+        "pl": { "label": "Środek trwały" }
       }
     },
     {
       "name": "policy_number",
       "type": "text",
-      "required": true
+      "label": "Policy number",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nr. poliță" },
+        "de": { "label": "Policennummer" },
+        "fr": { "label": "N° de police" },
+        "es": { "label": "N.º de póliza" },
+        "it": { "label": "N. polizza" },
+        "hu": { "label": "Kötvényszám" },
+        "nl": { "label": "Polisnummer" },
+        "pl": { "label": "Nr polisy" }
+      }
     },
     {
       "name": "insurer",
       "type": "text",
-      "required": true
+      "label": "Insurer",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Asigurător" },
+        "de": { "label": "Versicherer" },
+        "fr": { "label": "Assureur" },
+        "es": { "label": "Aseguradora" },
+        "it": { "label": "Assicuratore" },
+        "hu": { "label": "Biztosító" },
+        "nl": { "label": "Verzekeraar" },
+        "pl": { "label": "Ubezpieczyciel" }
+      }
     },
     {
       "name": "type",
       "type": "text",
+      "label": "Type",
       "required": true,
-      "defaultValue": "property"
+      "defaultValue": "property",
+      "translations": {
+        "ro": { "label": "Tip" },
+        "de": { "label": "Typ" },
+        "fr": { "label": "Type" },
+        "es": { "label": "Tipo" },
+        "it": { "label": "Tipo" },
+        "hu": { "label": "Típus" },
+        "nl": { "label": "Type" },
+        "pl": { "label": "Typ" }
+      }
     },
     {
       "name": "insured_value",
       "type": "decimal",
-      "required": true
+      "label": "Insured value",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valoare asigurată" },
+        "de": { "label": "Versicherungswert" },
+        "fr": { "label": "Valeur assurée" },
+        "es": { "label": "Valor asegurado" },
+        "it": { "label": "Valore assicurato" },
+        "hu": { "label": "Biztosítási érték" },
+        "nl": { "label": "Verzekerde waarde" },
+        "pl": { "label": "Wartość ubezpieczenia" }
+      }
     },
     {
       "name": "premium",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Premium",
+      "translations": {
+        "ro": { "label": "Primă de asigurare" },
+        "de": { "label": "Prämie" },
+        "fr": { "label": "Prime" },
+        "es": { "label": "Prima" },
+        "it": { "label": "Premio" },
+        "hu": { "label": "Biztosítási díj" },
+        "nl": { "label": "Premie" },
+        "pl": { "label": "Składka" }
+      }
     },
     {
       "name": "start_date",
       "type": "date",
-      "required": true
+      "label": "Start date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
     },
     {
       "name": "end_date",
       "type": "date",
-      "required": true
+      "label": "End date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [
@@ -66,18 +174,9 @@
     {
       "field": "insured_value",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "An asset is insured for a positive value."
     },
-    {
-      "field": "premium",
-      "rule": "min",
-      "config": {
-        "value": 0
-      },
-      "message": "A premium is not negative."
-    }
+    { "field": "premium", "rule": "min", "config": { "value": 0 }, "message": "A premium is not negative." }
   ]
 }

@@ -1,54 +1,133 @@
 {
   "name": "expense_reimbursements",
+  "displayName": "Reimbursements",
+  "translations": {
+    "ro": { "displayName": "Decontări" },
+    "de": { "displayName": "Erstattungen" },
+    "fr": { "displayName": "Remboursements" },
+    "es": { "displayName": "Reembolsos" },
+    "it": { "displayName": "Rimborsi" },
+    "hu": { "displayName": "Megtérítések" },
+    "nl": { "displayName": "Vergoedingen" },
+    "pl": { "displayName": "Zwroty kosztów" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "report_id",
       "type": "m2o",
+      "label": "Report",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "expense_reports"
+      "options": { "related_collection": "expense_reports" },
+      "translations": {
+        "ro": { "label": "Decont" },
+        "de": { "label": "Abrechnung" },
+        "fr": { "label": "Note de frais" },
+        "es": { "label": "Informe" },
+        "it": { "label": "Nota spese" },
+        "hu": { "label": "Elszámolás" },
+        "nl": { "label": "Declaratie" },
+        "pl": { "label": "Rozliczenie" }
       }
     },
     {
       "name": "amount",
       "type": "decimal",
-      "required": true
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "payment_date",
       "type": "date",
-      "required": true
+      "label": "Paid on",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Plătit la" },
+        "de": { "label": "Bezahlt am" },
+        "fr": { "label": "Payé le" },
+        "es": { "label": "Pagado el" },
+        "it": { "label": "Pagato il" },
+        "hu": { "label": "Kifizetve ekkor" },
+        "nl": { "label": "Betaald op" },
+        "pl": { "label": "Zapłacono" }
+      }
     },
     {
       "name": "payment_method",
       "type": "enum",
+      "label": "Payment method",
       "required": true,
       "defaultValue": "transfer",
-      "options": {
-        "values": [
-          "cash",
-          "card",
-          "transfer",
-          "check",
-          "other"
-        ]
+      "options": { "values": ["cash", "card", "transfer", "check", "other"] },
+      "translations": {
+        "en": { "values": { "cash": "Cash", "card": "Card", "transfer": "Bank transfer", "check": "Cheque", "other": "Other" } },
+        "ro": { "label": "Metodă de plată", "values": { "cash": "Numerar", "card": "Card", "transfer": "Transfer bancar", "check": "Cec", "other": "Altele" } },
+        "de": { "label": "Zahlungsart", "values": { "cash": "Bar", "card": "Karte", "transfer": "Überweisung", "check": "Scheck", "other": "Sonstiges" } },
+        "fr": { "label": "Mode de paiement", "values": { "cash": "Espèces", "card": "Carte", "transfer": "Virement", "check": "Chèque", "other": "Autre" } },
+        "es": { "label": "Forma de pago", "values": { "cash": "Efectivo", "card": "Tarjeta", "transfer": "Transferencia", "check": "Cheque", "other": "Otro" } },
+        "it": { "label": "Metodo di pagamento", "values": { "cash": "Contanti", "card": "Carta", "transfer": "Bonifico", "check": "Assegno", "other": "Altro" } },
+        "hu": { "label": "Fizetési mód", "values": { "cash": "Készpénz", "card": "Kártya", "transfer": "Átutalás", "check": "Csekk", "other": "Egyéb" } },
+        "nl": { "label": "Betaalwijze", "values": { "cash": "Contant", "card": "Kaart", "transfer": "Overschrijving", "check": "Cheque", "other": "Overig" } },
+        "pl": { "label": "Metoda płatności", "values": { "cash": "Gotówka", "card": "Karta", "transfer": "Przelew", "check": "Czek", "other": "Inne" } }
       }
     },
     {
       "name": "reference",
-      "type": "text"
+      "type": "text",
+      "label": "Reference",
+      "translations": {
+        "ro": { "label": "Referință" },
+        "de": { "label": "Referenz" },
+        "fr": { "label": "Référence" },
+        "es": { "label": "Referencia" },
+        "it": { "label": "Riferimento" },
+        "hu": { "label": "Hivatkozás" },
+        "nl": { "label": "Referentie" },
+        "pl": { "label": "Numer referencyjny" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [
@@ -67,9 +146,7 @@
     {
       "field": "amount",
       "rule": "min",
-      "config": {
-        "value": 0.01
-      },
+      "config": { "value": 0.01 },
       "message": "A reimbursement is a positive amount."
     }
   ]

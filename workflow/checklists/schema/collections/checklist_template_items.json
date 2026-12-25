@@ -1,43 +1,129 @@
 {
   "name": "checklist_template_items",
+  "displayName": "Template items",
+  "translations": {
+    "ro": { "displayName": "Puncte din șabloane" },
+    "de": { "displayName": "Vorlagenpunkte" },
+    "fr": { "displayName": "Éléments de modèle" },
+    "es": { "displayName": "Elementos de plantilla" },
+    "it": { "displayName": "Voci del modello" },
+    "hu": { "displayName": "Sablontételek" },
+    "nl": { "displayName": "Sjabloononderdelen" },
+    "pl": { "displayName": "Pozycje szablonów" }
+  },
   "fields": [
     {
       "name": "template_id",
       "type": "m2o",
+      "label": "Template",
       "indexed": true,
-      "options": {
-        "related_collection": "checklist_templates"
-      },
-      "required": true
+      "options": { "related_collection": "checklist_templates" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Șablon" },
+        "de": { "label": "Vorlage" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Plantilla" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Sablon" },
+        "nl": { "label": "Sjabloon" },
+        "pl": { "label": "Szablon" }
+      }
     },
     {
       "name": "label",
       "type": "text",
-      "required": true
+      "label": "Label",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Etichetă" },
+        "de": { "label": "Bezeichnung" },
+        "fr": { "label": "Libellé" },
+        "es": { "label": "Etiqueta" },
+        "it": { "label": "Etichetta" },
+        "hu": { "label": "Címke" },
+        "nl": { "label": "Label" },
+        "pl": { "label": "Etykieta" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "required",
       "type": "boolean",
+      "label": "Required",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Obligatoriu" },
+        "de": { "label": "Erforderlich" },
+        "fr": { "label": "Obligatoire" },
+        "es": { "label": "Obligatorio" },
+        "it": { "label": "Obbligatorio" },
+        "hu": { "label": "Kötelező" },
+        "nl": { "label": "Verplicht" },
+        "pl": { "label": "Wymagane" }
+      }
     },
     {
       "name": "order_idx",
       "type": "integer",
+      "label": "Position",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Position" },
+        "es": { "label": "Posición" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Positie" },
+        "pl": { "label": "Pozycja" }
+      }
     },
     {
       "name": "time_estimate_minutes",
-      "type": "integer"
+      "type": "integer",
+      "label": "Estimated time (min)",
+      "translations": {
+        "ro": { "label": "Timp estimat (min)" },
+        "de": { "label": "Geschätzte Zeit (Min.)" },
+        "fr": { "label": "Temps estimé (min)" },
+        "es": { "label": "Tiempo estimado (min)" },
+        "it": { "label": "Tempo stimato (min)" },
+        "hu": { "label": "Becsült idő (perc)" },
+        "nl": { "label": "Geschatte tijd (min)" },
+        "pl": { "label": "Szacowany czas (min)" }
+      }
     },
     {
       "name": "assignee_role",
-      "type": "text"
+      "type": "text",
+      "label": "Assigned role",
+      "translations": {
+        "ro": { "label": "Rol responsabil" },
+        "de": { "label": "Zuständige Rolle" },
+        "fr": { "label": "Rôle responsable" },
+        "es": { "label": "Rol responsable" },
+        "it": { "label": "Ruolo assegnato" },
+        "hu": { "label": "Felelős szerep" },
+        "nl": { "label": "Verantwoordelijke rol" },
+        "pl": { "label": "Rola odpowiedzialna" }
+      }
     }
   ],
   "relations": [
@@ -56,9 +142,7 @@
     {
       "field": "time_estimate_minutes",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A time estimate is zero minutes or more."
     }
   ]

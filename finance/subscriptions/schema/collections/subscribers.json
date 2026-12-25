@@ -1,117 +1,302 @@
 {
   "name": "subscribers",
+  "displayName": "Subscribers",
+  "translations": {
+    "ro": { "displayName": "Abonați" },
+    "de": { "displayName": "Abonnenten" },
+    "fr": { "displayName": "Abonnés" },
+    "es": { "displayName": "Suscriptores" },
+    "it": { "displayName": "Abbonati" },
+    "hu": { "displayName": "Előfizetők" },
+    "nl": { "displayName": "Abonnees" },
+    "pl": { "displayName": "Abonenci" }
+  },
   "fields": [
     {
       "name": "plan_id",
       "type": "m2o",
+      "label": "Plan",
       "indexed": true,
-      "options": {
-        "related_collection": "subscription_plans"
-      },
+      "options": { "related_collection": "subscription_plans" },
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Plan" },
+        "de": { "label": "Tarif" },
+        "fr": { "label": "Forfait" },
+        "es": { "label": "Plan" },
+        "it": { "label": "Piano" },
+        "hu": { "label": "Csomag" },
+        "nl": { "label": "Abonnement" },
+        "pl": { "label": "Plan" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "email",
       "type": "email",
+      "label": "Email",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
     },
     {
       "name": "contact_id",
-      "type": "text"
+      "type": "text",
+      "label": "Contact",
+      "translations": {
+        "ro": { "label": "Contact" },
+        "de": { "label": "Kontakt" },
+        "fr": { "label": "Contact" },
+        "es": { "label": "Contacto" },
+        "it": { "label": "Contatto" },
+        "hu": { "label": "Kapcsolattartó" },
+        "nl": { "label": "Contact" },
+        "pl": { "label": "Kontakt" }
+      }
     },
     {
       "name": "organization_id",
-      "type": "text"
+      "type": "text",
+      "label": "Organization",
+      "translations": {
+        "ro": { "label": "Organizație" },
+        "de": { "label": "Organisation" },
+        "fr": { "label": "Organisation" },
+        "es": { "label": "Organización" },
+        "it": { "label": "Organizzazione" },
+        "hu": { "label": "Szervezet" },
+        "nl": { "label": "Organisatie" },
+        "pl": { "label": "Organizacja" }
+      }
     },
     {
       "name": "interval",
       "type": "enum",
-      "options": {
-        "values": [
-          "monthly",
-          "quarterly",
-          "yearly"
-        ]
-      },
+      "label": "Interval",
+      "options": { "values": ["monthly", "quarterly", "yearly"] },
       "required": true,
       "defaultValue": "monthly",
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "en": { "values": { "monthly": "Monthly", "quarterly": "Quarterly", "yearly": "Yearly" } },
+        "ro": { "label": "Interval", "values": { "monthly": "Lunar", "quarterly": "Trimestrial", "yearly": "Anual" } },
+        "de": { "label": "Intervall", "values": { "monthly": "Monatlich", "quarterly": "Vierteljährlich", "yearly": "Jährlich" } },
+        "fr": { "label": "Intervalle", "values": { "monthly": "Mensuel", "quarterly": "Trimestriel", "yearly": "Annuel" } },
+        "es": { "label": "Intervalo", "values": { "monthly": "Mensual", "quarterly": "Trimestral", "yearly": "Anual" } },
+        "it": { "label": "Intervallo", "values": { "monthly": "Mensile", "quarterly": "Trimestrale", "yearly": "Annuale" } },
+        "hu": { "label": "Időköz", "values": { "monthly": "Havonta", "quarterly": "Negyedévente", "yearly": "Évente" } },
+        "nl": { "label": "Interval", "values": { "monthly": "Maandelijks", "quarterly": "Per kwartaal", "yearly": "Jaarlijks" } },
+        "pl": { "label": "Okres", "values": { "monthly": "Miesięcznie", "quarterly": "Kwartalnie", "yearly": "Rocznie" } }
+      }
     },
     {
       "name": "status",
       "type": "enum",
-      "options": {
-        "values": [
-          "trialing",
-          "active",
-          "past_due",
-          "cancelled"
-        ]
-      },
+      "label": "Status",
+      "options": { "values": ["trialing", "active", "past_due", "cancelled"] },
       "required": true,
       "defaultValue": "trialing",
       "indexed": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "en": { "values": { "trialing": "On trial", "active": "Active", "past_due": "Past due", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "trialing": "În perioada de probă", "active": "Activ", "past_due": "Restant", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "trialing": "Im Testzeitraum", "active": "Aktiv", "past_due": "Überfällig", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "trialing": "En période d'essai", "active": "Actif", "past_due": "En retard", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "trialing": "En prueba", "active": "Activo", "past_due": "Vencida", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "trialing": "In prova", "active": "Attivo", "past_due": "Scaduto", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "trialing": "Próbaidőszakban", "active": "Aktív", "past_due": "Lejárt tartozás", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "trialing": "Proefperiode", "active": "Actief", "past_due": "Achterstallig", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "trialing": "Okres próbny", "active": "Aktywny", "past_due": "Zaległa", "cancelled": "Anulowany" } }
+      }
     },
     {
       "name": "current_period_start",
       "type": "date",
+      "label": "Period start",
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Început perioadă" },
+        "de": { "label": "Periodenbeginn" },
+        "fr": { "label": "Début de période" },
+        "es": { "label": "Inicio del periodo" },
+        "it": { "label": "Inizio periodo" },
+        "hu": { "label": "Időszak kezdete" },
+        "nl": { "label": "Begin periode" },
+        "pl": { "label": "Początek okresu" }
+      }
     },
     {
       "name": "current_period_end",
       "type": "date",
+      "label": "Next bill",
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Următoarea factură" },
+        "de": { "label": "Nächste Rechnung" },
+        "fr": { "label": "Prochaine facture" },
+        "es": { "label": "Próxima factura" },
+        "it": { "label": "Prossima fattura" },
+        "hu": { "label": "Következő számla" },
+        "nl": { "label": "Volgende factuur" },
+        "pl": { "label": "Następny rachunek" }
+      }
     },
     {
       "name": "trial_end",
       "type": "date",
-      "writtenBy": "actions"
+      "label": "Trial ends on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Proba se încheie la" },
+        "de": { "label": "Testzeitraum endet am" },
+        "fr": { "label": "Fin de l'essai le" },
+        "es": { "label": "La prueba termina el" },
+        "it": { "label": "La prova termina il" },
+        "hu": { "label": "Próbaidő vége" },
+        "nl": { "label": "Proefperiode eindigt op" },
+        "pl": { "label": "Koniec okresu próbnego" }
+      }
     },
     {
       "name": "cancel_at_period_end",
       "type": "boolean",
+      "label": "Cancelling",
       "required": true,
       "defaultValue": false,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Se anulează" },
+        "de": { "label": "Wird gekündigt" },
+        "fr": { "label": "Résiliation prévue" },
+        "es": { "label": "En cancelación" },
+        "it": { "label": "In annullamento" },
+        "hu": { "label": "Lemondás alatt" },
+        "nl": { "label": "Wordt opgezegd" },
+        "pl": { "label": "W trakcie anulowania" }
+      }
     },
     {
       "name": "cancelled_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Cancelled on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Anulat la" },
+        "de": { "label": "Storniert am" },
+        "fr": { "label": "Annulé le" },
+        "es": { "label": "Cancelado el" },
+        "it": { "label": "Annullato il" },
+        "hu": { "label": "Törölve ekkor" },
+        "nl": { "label": "Geannuleerd op" },
+        "pl": { "label": "Anulowano" }
+      }
     },
     {
       "name": "dunning_count",
       "type": "integer",
+      "label": "Payment attempts",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Încercări de plată" },
+        "de": { "label": "Zahlungsversuche" },
+        "fr": { "label": "Tentatives de paiement" },
+        "es": { "label": "Intentos de cobro" },
+        "it": { "label": "Tentativi di pagamento" },
+        "hu": { "label": "Fizetési kísérletek" },
+        "nl": { "label": "Betaalpogingen" },
+        "pl": { "label": "Próby płatności" }
+      }
     },
     {
       "name": "payment_failure_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Payment failed on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Plată eșuată la" },
+        "de": { "label": "Zahlung fehlgeschlagen am" },
+        "fr": { "label": "Échec du paiement le" },
+        "es": { "label": "Pago fallido el" },
+        "it": { "label": "Pagamento fallito il" },
+        "hu": { "label": "Sikertelen fizetés" },
+        "nl": { "label": "Betaling mislukt op" },
+        "pl": { "label": "Nieudana płatność" }
+      }
     },
     {
       "name": "stripe_customer_id",
-      "type": "text"
+      "type": "text",
+      "label": "Stripe customer",
+      "translations": {
+        "ro": { "label": "Client Stripe" },
+        "de": { "label": "Stripe-Kunde" },
+        "fr": { "label": "Client Stripe" },
+        "es": { "label": "Cliente de Stripe" },
+        "it": { "label": "Cliente Stripe" },
+        "hu": { "label": "Stripe-ügyfél" },
+        "nl": { "label": "Stripe-klant" },
+        "pl": { "label": "Klient Stripe" }
+      }
     },
     {
       "name": "stripe_subscription_id",
-      "type": "text"
+      "type": "text",
+      "label": "Stripe subscription ID",
+      "translations": {
+        "ro": { "label": "ID abonament Stripe" },
+        "de": { "label": "Stripe-Abonnement-ID" },
+        "fr": { "label": "ID d'abonnement Stripe" },
+        "es": { "label": "ID de suscripción de Stripe" },
+        "it": { "label": "ID abbonamento Stripe" },
+        "hu": { "label": "Stripe előfizetés-azonosító" },
+        "nl": { "label": "Stripe-abonnement-ID" },
+        "pl": { "label": "ID subskrypcji Stripe" }
+      }
     },
     {
       "name": "metadata",
-      "type": "json"
+      "type": "json",
+      "label": "Extra data",
+      "translations": {
+        "ro": { "label": "Date suplimentare" },
+        "de": { "label": "Zusatzdaten" },
+        "fr": { "label": "Données supplémentaires" },
+        "es": { "label": "Datos adicionales" },
+        "it": { "label": "Dati aggiuntivi" },
+        "hu": { "label": "További adatok" },
+        "nl": { "label": "Extra gegevens" },
+        "pl": { "label": "Dane dodatkowe" }
+      }
     }
   ],
   "relations": [

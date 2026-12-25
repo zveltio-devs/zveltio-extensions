@@ -1,38 +1,113 @@
 {
   "name": "connector_webhooks",
+  "displayName": "Incoming webhooks",
+  "translations": {
+    "ro": { "displayName": "Webhookuri de intrare" },
+    "de": { "displayName": "Eingehende Webhooks" },
+    "fr": { "displayName": "Webhooks entrants" },
+    "es": { "displayName": "Webhooks entrantes" },
+    "it": { "displayName": "Webhook in entrata" },
+    "hu": { "displayName": "Bejövő webhookok" },
+    "nl": { "displayName": "Inkomende webhooks" },
+    "pl": { "displayName": "Webhooki przychodzące" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "secret",
       "type": "secret",
-      "required": true
+      "label": "Secret",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Secret" },
+        "de": { "label": "Geheimnis" },
+        "fr": { "label": "Secret" },
+        "es": { "label": "Secreto" },
+        "it": { "label": "Segreto" },
+        "hu": { "label": "Titok" },
+        "nl": { "label": "Geheim" },
+        "pl": { "label": "Sekret" }
+      }
     },
     {
       "name": "connection_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "connector_connections"
+      "label": "Connection",
+      "options": { "related_collection": "connector_connections" },
+      "translations": {
+        "ro": { "label": "Conexiune" },
+        "de": { "label": "Verbindung" },
+        "fr": { "label": "Connexion" },
+        "es": { "label": "Conexión" },
+        "it": { "label": "Connessione" },
+        "hu": { "label": "Kapcsolat" },
+        "nl": { "label": "Verbinding" },
+        "pl": { "label": "Połączenie" }
       }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywne" }
+      }
     },
     {
       "name": "last_received_at",
       "type": "datetime",
-      "writtenBy": "actions"
+      "label": "Last received",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Ultima primire" },
+        "de": { "label": "Zuletzt empfangen" },
+        "fr": { "label": "Dernière réception" },
+        "es": { "label": "Última recepción" },
+        "it": { "label": "Ultima ricezione" },
+        "hu": { "label": "Utolsó fogadás" },
+        "nl": { "label": "Laatst ontvangen" },
+        "pl": { "label": "Ostatnio odebrano" }
+      }
     }
   ],
   "relations": [
@@ -51,9 +126,7 @@
     {
       "field": "secret",
       "rule": "minLength",
-      "config": {
-        "value": 32
-      },
+      "config": { "value": 32 },
       "message": "A webhook secret is at least 32 characters: it is the HMAC key that authenticates every delivery."
     }
   ]

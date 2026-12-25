@@ -1,165 +1,445 @@
 {
   "name": "assets",
+  "displayName": "Fixed assets",
+  "translations": {
+    "ro": { "displayName": "Mijloace fixe" },
+    "de": { "displayName": "Anlagevermögen" },
+    "fr": { "displayName": "Immobilisations" },
+    "es": { "displayName": "Activos fijos" },
+    "it": { "displayName": "Beni strumentali" },
+    "hu": { "displayName": "Tárgyi eszközök" },
+    "nl": { "displayName": "Vaste activa" },
+    "pl": { "displayName": "Środki trwałe" }
+  },
   "fields": [
     {
       "name": "code",
       "type": "text",
+      "label": "Code",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Cod" },
+        "de": { "label": "Code" },
+        "fr": { "label": "Code" },
+        "es": { "label": "Código" },
+        "it": { "label": "Codice" },
+        "hu": { "label": "Kód" },
+        "nl": { "label": "Code" },
+        "pl": { "label": "Kod" }
+      }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "category",
       "type": "enum",
+      "label": "Category",
       "required": true,
       "indexed": true,
       "defaultValue": "equipment",
-      "options": {
-        "values": [
-          "building",
-          "equipment",
-          "vehicle",
-          "furniture",
-          "software",
-          "land",
-          "other"
-        ]
+      "options": { "values": ["building", "equipment", "vehicle", "furniture", "software", "land", "other"] },
+      "translations": {
+        "en": { "values": { "building": "Building", "equipment": "Equipment", "vehicle": "Vehicle", "furniture": "Furniture", "software": "Software", "land": "Land", "other": "Other" } },
+        "ro": { "label": "Categorie", "values": { "building": "Clădire", "equipment": "Echipament", "vehicle": "Vehicul", "furniture": "Mobilier", "software": "Software", "land": "Teren", "other": "Altele" } },
+        "de": { "label": "Kategorie", "values": { "building": "Gebäude", "equipment": "Ausrüstung", "vehicle": "Fahrzeug", "furniture": "Möbel", "software": "Software", "land": "Grundstück", "other": "Sonstiges" } },
+        "fr": { "label": "Catégorie", "values": { "building": "Bâtiment", "equipment": "Équipement", "vehicle": "Véhicule", "furniture": "Mobilier", "software": "Logiciel", "land": "Terrain", "other": "Autre" } },
+        "es": { "label": "Categoría", "values": { "building": "Edificio", "equipment": "Equipo", "vehicle": "Vehículo", "furniture": "Mobiliario", "software": "Software", "land": "Terreno", "other": "Otro" } },
+        "it": { "label": "Categoria", "values": { "building": "Edificio", "equipment": "Attrezzatura", "vehicle": "Veicolo", "furniture": "Arredamento", "software": "Software", "land": "Terreno", "other": "Altro" } },
+        "hu": { "label": "Kategória", "values": { "building": "Épület", "equipment": "Berendezés", "vehicle": "Jármű", "furniture": "Bútor", "software": "Szoftver", "land": "Telek", "other": "Egyéb" } },
+        "nl": { "label": "Categorie", "values": { "building": "Gebouw", "equipment": "Apparatuur", "vehicle": "Voertuig", "furniture": "Meubilair", "software": "Software", "land": "Grond", "other": "Overig" } },
+        "pl": { "label": "Kategoria", "values": { "building": "Budynek", "equipment": "Sprzęt", "vehicle": "Pojazd", "furniture": "Meble", "software": "Oprogramowanie", "land": "Grunt", "other": "Inne" } }
       }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "active",
       "writtenBy": "actions",
-      "options": {
-        "values": [
-          "active",
-          "disposed"
-        ]
+      "options": { "values": ["active", "disposed"] },
+      "translations": {
+        "en": { "values": { "active": "Active", "disposed": "Disposed" } },
+        "ro": { "label": "Status", "values": { "active": "Activ", "disposed": "Scos din uz" } },
+        "de": { "label": "Status", "values": { "active": "Aktiv", "disposed": "Ausgeschieden" } },
+        "fr": { "label": "Statut", "values": { "active": "Actif", "disposed": "Sorti" } },
+        "es": { "label": "Estado", "values": { "active": "Activo", "disposed": "Dado de baja" } },
+        "it": { "label": "Stato", "values": { "active": "Attivo", "disposed": "Dismesso" } },
+        "hu": { "label": "Állapot", "values": { "active": "Aktív", "disposed": "Selejtezve" } },
+        "nl": { "label": "Status", "values": { "active": "Actief", "disposed": "Afgestoten" } },
+        "pl": { "label": "Status", "values": { "active": "Aktywny", "disposed": "Zlikwidowany" } }
       }
     },
     {
       "name": "serial_number",
-      "type": "text"
+      "type": "text",
+      "label": "Serial number",
+      "translations": {
+        "ro": { "label": "Serie" },
+        "de": { "label": "Serial number" },
+        "fr": { "label": "Serial number" },
+        "es": { "label": "Serial number" },
+        "it": { "label": "Serial number" },
+        "hu": { "label": "Serial number" },
+        "nl": { "label": "Serial number" },
+        "pl": { "label": "Serial number" }
+      }
     },
     {
       "name": "supplier",
-      "type": "text"
+      "type": "text",
+      "label": "Supplier",
+      "translations": {
+        "ro": { "label": "Furnizor" },
+        "de": { "label": "Lieferant" },
+        "fr": { "label": "Fournisseur" },
+        "es": { "label": "Proveedor" },
+        "it": { "label": "Fornitore" },
+        "hu": { "label": "Szállító" },
+        "nl": { "label": "Leverancier" },
+        "pl": { "label": "Dostawca" }
+      }
     },
     {
       "name": "image_url",
-      "type": "url"
+      "type": "url",
+      "label": "Picture",
+      "translations": {
+        "ro": { "label": "Imagine" },
+        "de": { "label": "Bild" },
+        "fr": { "label": "Image" },
+        "es": { "label": "Imagen" },
+        "it": { "label": "Immagine" },
+        "hu": { "label": "Kép" },
+        "nl": { "label": "Afbeelding" },
+        "pl": { "label": "Obraz" }
+      }
     },
     {
       "name": "warranty_expiry",
-      "type": "date"
+      "type": "date",
+      "label": "Warranty until",
+      "translations": {
+        "ro": { "label": "Garanție până la" },
+        "de": { "label": "Garantie bis" },
+        "fr": { "label": "Garantie jusqu'au" },
+        "es": { "label": "Garantía hasta" },
+        "it": { "label": "Garanzia fino al" },
+        "hu": { "label": "Garancia vége" },
+        "nl": { "label": "Garantie tot" },
+        "pl": { "label": "Gwarancja do" }
+      }
     },
     {
       "name": "next_maintenance_date",
-      "type": "date"
+      "type": "date",
+      "label": "Next maintenance",
+      "translations": {
+        "ro": { "label": "Următoarea mentenanță" },
+        "de": { "label": "Nächste Wartung" },
+        "fr": { "label": "Prochain entretien" },
+        "es": { "label": "Próximo mantenimiento" },
+        "it": { "label": "Prossima manutenzione" },
+        "hu": { "label": "Következő karbantartás" },
+        "nl": { "label": "Volgend onderhoud" },
+        "pl": { "label": "Następny przegląd" }
+      }
     },
     {
       "name": "location",
       "type": "text",
-      "writtenBy": "actions"
+      "label": "Location",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Locație" },
+        "de": { "label": "Standort" },
+        "fr": { "label": "Emplacement" },
+        "es": { "label": "Ubicación" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Hely" },
+        "nl": { "label": "Locatie" },
+        "pl": { "label": "Lokalizacja" }
+      }
     },
     {
       "name": "purchase_date",
       "type": "date",
+      "label": "Purchase date",
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Data achiziției" },
+        "de": { "label": "Purchase date" },
+        "fr": { "label": "Purchase date" },
+        "es": { "label": "Purchase date" },
+        "it": { "label": "Purchase date" },
+        "hu": { "label": "Purchase date" },
+        "nl": { "label": "Purchase date" },
+        "pl": { "label": "Purchase date" }
+      }
     },
     {
       "name": "purchase_cost",
       "type": "decimal",
+      "label": "Cost",
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Cost" },
+        "de": { "label": "Kosten" },
+        "fr": { "label": "Coût" },
+        "es": { "label": "Coste" },
+        "it": { "label": "Costo" },
+        "hu": { "label": "Költség" },
+        "nl": { "label": "Kosten" },
+        "pl": { "label": "Koszt" }
+      }
     },
     {
       "name": "residual_value",
       "type": "decimal",
+      "label": "Residual value",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Valoare reziduală" },
+        "de": { "label": "Residual value" },
+        "fr": { "label": "Residual value" },
+        "es": { "label": "Residual value" },
+        "it": { "label": "Residual value" },
+        "hu": { "label": "Residual value" },
+        "nl": { "label": "Residual value" },
+        "pl": { "label": "Residual value" }
+      }
     },
     {
       "name": "useful_life_years",
       "type": "integer",
+      "label": "Useful life (years)",
       "required": true,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Durata de viață (ani)" },
+        "de": { "label": "Useful life (years)" },
+        "fr": { "label": "Useful life (years)" },
+        "es": { "label": "Useful life (years)" },
+        "it": { "label": "Useful life (years)" },
+        "hu": { "label": "Useful life (years)" },
+        "nl": { "label": "Useful life (years)" },
+        "pl": { "label": "Useful life (years)" }
+      }
     },
     {
       "name": "depreciation_method",
       "type": "enum",
+      "label": "Depreciation method",
       "required": true,
       "defaultValue": "straight_line",
       "writtenBy": "actions",
-      "options": {
-        "values": [
-          "straight_line",
-          "declining_balance"
-        ]
+      "options": { "values": ["straight_line", "declining_balance"] },
+      "translations": {
+        "en": { "values": { "straight_line": "Straight line", "declining_balance": "Declining balance" } },
+        "ro": { "label": "Metodă de amortizare", "values": { "straight_line": "Liniară", "declining_balance": "Degresivă" } },
+        "de": { "label": "Abschreibungsmethode", "values": { "straight_line": "Linear", "declining_balance": "Degressiv" } },
+        "fr": { "label": "Méthode d'amortissement", "values": { "straight_line": "Linéaire", "declining_balance": "Dégressif" } },
+        "es": { "label": "Método de amortización", "values": { "straight_line": "Lineal", "declining_balance": "Decreciente" } },
+        "it": { "label": "Metodo di ammortamento", "values": { "straight_line": "A quote costanti", "declining_balance": "A quote decrescenti" } },
+        "hu": { "label": "Értékcsökkenési módszer", "values": { "straight_line": "Lineáris", "declining_balance": "Degresszív" } },
+        "nl": { "label": "Afschrijvingsmethode", "values": { "straight_line": "Lineair", "declining_balance": "Degressief" } },
+        "pl": { "label": "Metoda amortyzacji", "values": { "straight_line": "Liniowa", "declining_balance": "Degresywna" } }
       }
     },
     {
       "name": "accumulated_depreciation",
       "type": "decimal",
+      "label": "Accumulated depreciation",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Amortizare cumulată" },
+        "de": { "label": "Kumulierte Abschreibung" },
+        "fr": { "label": "Amortissement cumulé" },
+        "es": { "label": "Amortización acumulada" },
+        "it": { "label": "Ammortamento accumulato" },
+        "hu": { "label": "Halmozott értékcsökkenés" },
+        "nl": { "label": "Cumulatieve afschrijving" },
+        "pl": { "label": "Umorzenie" }
+      }
     },
     {
       "name": "current_value",
       "type": "decimal",
+      "label": "Current value",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Valoare curentă" },
+        "de": { "label": "Aktueller Wert" },
+        "fr": { "label": "Valeur actuelle" },
+        "es": { "label": "Valor actual" },
+        "it": { "label": "Valore attuale" },
+        "hu": { "label": "Jelenlegi érték" },
+        "nl": { "label": "Huidige waarde" },
+        "pl": { "label": "Wartość bieżąca" }
+      }
     },
     {
       "name": "depreciation_account_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Depreciation expense account",
+      "translations": {
+        "ro": { "label": "Contul cheltuielii cu amortizarea" },
+        "de": { "label": "Abschreibungsaufwandskonto" },
+        "fr": { "label": "Compte de dotation aux amortissements" },
+        "es": { "label": "Cuenta de gasto por amortización" },
+        "it": { "label": "Conto costi di ammortamento" },
+        "hu": { "label": "Értékcsökkenési költség számlája" },
+        "nl": { "label": "Rekening afschrijvingskosten" },
+        "pl": { "label": "Konto kosztów amortyzacji" }
+      }
     },
     {
       "name": "accumulated_dep_account_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Accumulated depreciation account",
+      "translations": {
+        "ro": { "label": "Contul amortizării cumulate" },
+        "de": { "label": "Konto der kumulierten Abschreibung" },
+        "fr": { "label": "Compte d'amortissement cumulé" },
+        "es": { "label": "Cuenta de amortización acumulada" },
+        "it": { "label": "Conto ammortamento accumulato" },
+        "hu": { "label": "Halmozott értékcsökkenés számlája" },
+        "nl": { "label": "Rekening cumulatieve afschrijving" },
+        "pl": { "label": "Konto umorzenia" }
+      }
     },
     {
       "name": "asset_account_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Asset account",
+      "translations": {
+        "ro": { "label": "Contul mijlocului fix" },
+        "de": { "label": "Anlagenkonto" },
+        "fr": { "label": "Compte de l'immobilisation" },
+        "es": { "label": "Cuenta del activo" },
+        "it": { "label": "Conto del cespite" },
+        "hu": { "label": "Eszközszámla" },
+        "nl": { "label": "Activarekening" },
+        "pl": { "label": "Konto środka trwałego" }
+      }
     },
     {
       "name": "disposal_loss_account_id",
-      "type": "uuid"
+      "type": "uuid",
+      "label": "Disposal loss account",
+      "translations": {
+        "ro": { "label": "Contul pierderii la casare" },
+        "de": { "label": "Konto für Abgangsverluste" },
+        "fr": { "label": "Compte de perte sur cession" },
+        "es": { "label": "Cuenta de pérdidas por baja" },
+        "it": { "label": "Conto minusvalenze da dismissione" },
+        "hu": { "label": "Selejtezési veszteség számlája" },
+        "nl": { "label": "Rekening verlies bij afstoting" },
+        "pl": { "label": "Konto strat na zbyciu" }
+      }
     },
     {
       "name": "disposed_at",
       "type": "date",
-      "writtenBy": "actions"
+      "label": "Disposed on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Scos din uz la" },
+        "de": { "label": "Ausgeschieden am" },
+        "fr": { "label": "Sorti le" },
+        "es": { "label": "Dado de baja el" },
+        "it": { "label": "Dismesso il" },
+        "hu": { "label": "Selejtezve ekkor" },
+        "nl": { "label": "Afgestoten op" },
+        "pl": { "label": "Zlikwidowano" }
+      }
     },
     {
       "name": "disposal_value",
       "type": "decimal",
-      "writtenBy": "actions"
+      "label": "Disposal value",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Valoare la casare" },
+        "de": { "label": "Veräußerungswert" },
+        "fr": { "label": "Valeur de cession" },
+        "es": { "label": "Valor de baja" },
+        "it": { "label": "Valore di dismissione" },
+        "hu": { "label": "Selejtezési érték" },
+        "nl": { "label": "Opbrengst bij afstoting" },
+        "pl": { "label": "Wartość likwidacji" }
+      }
     },
     {
       "name": "disposal_reason",
       "type": "text",
-      "writtenBy": "actions"
+      "label": "Reason for disposal",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Motivul scoaterii din uz" },
+        "de": { "label": "Grund des Abgangs" },
+        "fr": { "label": "Motif de sortie" },
+        "es": { "label": "Motivo de baja" },
+        "it": { "label": "Motivo della dismissione" },
+        "hu": { "label": "Selejtezés oka" },
+        "nl": { "label": "Reden van afstoting" },
+        "pl": { "label": "Powód likwidacji" }
+      }
     },
     {
       "name": "disposal_entry_id",
       "type": "uuid",
-      "writtenBy": "actions"
+      "label": "Disposal entry",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Notă de scoatere din uz" },
+        "de": { "label": "Abgangsbuchung" },
+        "fr": { "label": "Écriture de sortie" },
+        "es": { "label": "Asiento de baja" },
+        "it": { "label": "Registrazione di dismissione" },
+        "hu": { "label": "Selejtezési tétel" },
+        "nl": { "label": "Boeking afstoting" },
+        "pl": { "label": "Zapis likwidacji" }
+      }
     }
   ]
 }

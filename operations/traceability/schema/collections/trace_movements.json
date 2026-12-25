@@ -1,92 +1,199 @@
 {
   "name": "trace_movements",
+  "displayName": "Lot movements",
+  "translations": {
+    "ro": { "displayName": "Mișcări de loturi" },
+    "de": { "displayName": "Chargenbewegungen" },
+    "fr": { "displayName": "Mouvements de lots" },
+    "es": { "displayName": "Movimientos de lotes" },
+    "it": { "displayName": "Movimenti dei lotti" },
+    "hu": { "displayName": "Tételmozgások" },
+    "nl": { "displayName": "Partijbewegingen" },
+    "pl": { "displayName": "Ruchy partii" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "lot_id",
       "type": "m2o",
+      "label": "Lot",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "trace_lots"
+      "options": { "related_collection": "trace_lots" },
+      "translations": {
+        "ro": { "label": "Lot" },
+        "de": { "label": "Charge" },
+        "fr": { "label": "Lot" },
+        "es": { "label": "Lote" },
+        "it": { "label": "Lotto" },
+        "hu": { "label": "Tétel" },
+        "nl": { "label": "Partij" },
+        "pl": { "label": "Partia" }
       }
     },
     {
       "name": "type",
       "type": "enum",
+      "label": "Type",
       "required": true,
       "indexed": true,
-      "options": {
-        "values": [
-          "reception",
-          "consumption",
-          "dispatch",
-          "waste",
-          "return",
-          "transfer",
-          "adjustment"
-        ]
+      "options": { "values": ["reception", "consumption", "dispatch", "waste", "return", "transfer", "adjustment"] },
+      "translations": {
+        "en": { "values": { "reception": "Receipt", "consumption": "Consumption", "dispatch": "Dispatch", "waste": "Waste", "return": "Return", "transfer": "Bank transfer", "adjustment": "Adjustment" } },
+        "ro": { "label": "Tip", "values": { "reception": "Recepție", "consumption": "Consum", "dispatch": "Expediere", "waste": "Pierdere", "return": "Retur", "transfer": "Transfer bancar", "adjustment": "Ajustare" } },
+        "de": { "label": "Typ", "values": { "reception": "Wareneingang", "consumption": "Verbrauch", "dispatch": "Versand", "waste": "Ausschuss", "return": "Rückgabe", "transfer": "Überweisung", "adjustment": "Korrektur" } },
+        "fr": { "label": "Type", "values": { "reception": "Réception", "consumption": "Consommation", "dispatch": "Expédition", "waste": "Perte", "return": "Retour", "transfer": "Virement", "adjustment": "Ajustement" } },
+        "es": { "label": "Tipo", "values": { "reception": "Recepción", "consumption": "Consumo", "dispatch": "Expedición", "waste": "Merma", "return": "Devolución", "transfer": "Transferencia", "adjustment": "Ajuste" } },
+        "it": { "label": "Tipo", "values": { "reception": "Ricevimento", "consumption": "Consumo", "dispatch": "Spedizione", "waste": "Scarto", "return": "Reso", "transfer": "Bonifico", "adjustment": "Rettifica" } },
+        "hu": { "label": "Típus", "values": { "reception": "Átvétel", "consumption": "Felhasználás", "dispatch": "Kiszállítás", "waste": "Selejt", "return": "Visszáru", "transfer": "Átutalás", "adjustment": "Helyesbítés" } },
+        "nl": { "label": "Type", "values": { "reception": "Ontvangst", "consumption": "Verbruik", "dispatch": "Verzending", "waste": "Afval", "return": "Retour", "transfer": "Overschrijving", "adjustment": "Correctie" } },
+        "pl": { "label": "Typ", "values": { "reception": "Przyjęcie", "consumption": "Zużycie", "dispatch": "Wysyłka", "waste": "Strata", "return": "Zwrot", "transfer": "Przelew", "adjustment": "Korekta" } }
       }
     },
     {
       "name": "quantity",
       "type": "decimal",
-      "required": true
+      "label": "Quantity",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Aantal" },
+        "pl": { "label": "Ilość" }
+      }
     },
     {
       "name": "unit",
       "type": "enum",
+      "label": "Unit",
       "required": true,
-      "options": {
-        "values": [
-          "kg",
-          "g",
-          "l",
-          "ml",
-          "buc",
-          "cutie",
-          "sac",
-          "palet"
-        ]
+      "options": { "values": ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"] },
+      "translations": {
+        "en": { "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Piece", "cutie": "Box", "sac": "Bag", "palet": "Pallet" } },
+        "ro": { "label": "Unitate", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Bucată", "cutie": "Cutie", "sac": "Sac", "palet": "Palet" } },
+        "de": { "label": "Einheit", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stück", "cutie": "Karton", "sac": "Sack", "palet": "Palette" } },
+        "fr": { "label": "Unité", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pièce", "cutie": "Boîte", "sac": "Sac", "palet": "Palette" } },
+        "es": { "label": "Unidad", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Unidad", "cutie": "Caja", "sac": "Saco", "palet": "Palé" } },
+        "it": { "label": "Unità", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Pezzo", "cutie": "Scatola", "sac": "Sacco", "palet": "Pallet" } },
+        "hu": { "label": "Egység", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Darab", "cutie": "Doboz", "sac": "Zsák", "palet": "Raklap" } },
+        "nl": { "label": "Eenheid", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Stuk", "cutie": "Doos", "sac": "Zak", "palet": "Pallet" } },
+        "pl": { "label": "Jednostka", "values": { "kg": "kg", "g": "g", "l": "l", "ml": "ml", "buc": "Sztuka", "cutie": "Pudełko", "sac": "Worek", "palet": "Paleta" } }
       }
     },
     {
       "name": "reference_type",
-      "type": "text"
+      "type": "text",
+      "label": "Document type",
+      "translations": {
+        "ro": { "label": "Tip document" },
+        "de": { "label": "Belegart" },
+        "fr": { "label": "Type de document" },
+        "es": { "label": "Tipo de documento" },
+        "it": { "label": "Tipo di documento" },
+        "hu": { "label": "Bizonylat típusa" },
+        "nl": { "label": "Documenttype" },
+        "pl": { "label": "Rodzaj dokumentu" }
+      }
     },
     {
       "name": "reference_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Reference ID",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "ID referință" },
+        "de": { "label": "Referenz-ID" },
+        "fr": { "label": "ID de référence" },
+        "es": { "label": "ID de referencia" },
+        "it": { "label": "ID di riferimento" },
+        "hu": { "label": "Hivatkozás azonosítója" },
+        "nl": { "label": "Referentie-ID" },
+        "pl": { "label": "ID odniesienia" }
+      }
     },
     {
       "name": "reference_number",
-      "type": "text"
+      "type": "text",
+      "label": "Document number",
+      "translations": {
+        "ro": { "label": "Nr. document" },
+        "de": { "label": "Belegnummer" },
+        "fr": { "label": "N° du document" },
+        "es": { "label": "N.º de documento" },
+        "it": { "label": "N. documento" },
+        "hu": { "label": "Bizonylatszám" },
+        "nl": { "label": "Documentnummer" },
+        "pl": { "label": "Nr dokumentu" }
+      }
     },
     {
       "name": "from_location_id",
       "type": "m2o",
+      "label": "From location",
       "indexed": true,
-      "options": {
-        "related_collection": "trace_locations"
+      "options": { "related_collection": "trace_locations" },
+      "translations": {
+        "ro": { "label": "Din locația" },
+        "de": { "label": "Von Standort" },
+        "fr": { "label": "Depuis l'emplacement" },
+        "es": { "label": "Desde la ubicación" },
+        "it": { "label": "Dalla posizione" },
+        "hu": { "label": "Innen" },
+        "nl": { "label": "Van locatie" },
+        "pl": { "label": "Z lokalizacji" }
       }
     },
     {
       "name": "to_location_id",
       "type": "m2o",
+      "label": "To location",
       "indexed": true,
-      "options": {
-        "related_collection": "trace_locations"
+      "options": { "related_collection": "trace_locations" },
+      "translations": {
+        "ro": { "label": "În locația" },
+        "de": { "label": "Nach Standort" },
+        "fr": { "label": "Vers l'emplacement" },
+        "es": { "label": "A la ubicación" },
+        "it": { "label": "Alla posizione" },
+        "hu": { "label": "Ide" },
+        "nl": { "label": "Naar locatie" },
+        "pl": { "label": "Do lokalizacji" }
       }
     },
     {
       "name": "customer_id",
       "type": "uuid",
-      "indexed": true
+      "label": "Client",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     }
   ],
   "relations": [

@@ -1,39 +1,97 @@
 {
   "name": "byod_key_map",
+  "displayName": "Source keys",
+  "translations": {
+    "ro": { "displayName": "Chei din sursă" },
+    "de": { "displayName": "Quellschlüssel" },
+    "fr": { "displayName": "Clés source" },
+    "es": { "displayName": "Claves de origen" },
+    "it": { "displayName": "Chiavi di origine" },
+    "hu": { "displayName": "Forráskulcsok" },
+    "nl": { "displayName": "Bronsleutels" },
+    "pl": { "displayName": "Klucze źródłowe" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "collection",
       "type": "text",
-      "required": true
+      "label": "Collection",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Colecție" },
+        "de": { "label": "Sammlung" },
+        "fr": { "label": "Collection" },
+        "es": { "label": "Colección" },
+        "it": { "label": "Collezione" },
+        "hu": { "label": "Gyűjtemény" },
+        "nl": { "label": "Collectie" },
+        "pl": { "label": "Kolekcja" }
+      }
     },
     {
       "name": "source_key",
       "type": "text",
-      "required": true
+      "label": "Key in the source",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cheia din sursă" },
+        "de": { "label": "Schlüssel in der Quelle" },
+        "fr": { "label": "Clé dans la source" },
+        "es": { "label": "Clave en el origen" },
+        "it": { "label": "Chiave nell'origine" },
+        "hu": { "label": "Kulcs a forrásban" },
+        "nl": { "label": "Sleutel in bron" },
+        "pl": { "label": "Klucz w źródle" }
+      }
     },
     {
       "name": "record_id",
       "type": "uuid",
-      "required": true
+      "label": "Record",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Înregistrare" },
+        "de": { "label": "Datensatz" },
+        "fr": { "label": "Enregistrement" },
+        "es": { "label": "Registro" },
+        "it": { "label": "Record" },
+        "hu": { "label": "Rekord" },
+        "nl": { "label": "Record" },
+        "pl": { "label": "Rekord" }
+      }
     },
     {
       "name": "bucket",
       "type": "text",
-      "indexed": true
+      "label": "Storage bucket",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Spațiu de stocare" },
+        "de": { "label": "Speicher-Bucket" },
+        "fr": { "label": "Compartiment de stockage" },
+        "es": { "label": "Depósito" },
+        "it": { "label": "Bucket di archiviazione" },
+        "hu": { "label": "Tároló" },
+        "nl": { "label": "Opslagbucket" },
+        "pl": { "label": "Zasobnik" }
+      }
     },
     {
       "name": "row_hash",
-      "type": "text"
+      "type": "text",
+      "label": "Row fingerprint",
+      "translations": {
+        "ro": { "label": "Amprenta rândului" },
+        "de": { "label": "Prüfsumme der Zeile" },
+        "fr": { "label": "Empreinte de la ligne" },
+        "es": { "label": "Huella de la fila" },
+        "it": { "label": "Impronta della riga" },
+        "hu": { "label": "Sor ellenőrző összege" },
+        "nl": { "label": "Controlesom rij" },
+        "pl": { "label": "Suma kontrolna wiersza" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "collection",
-        "source_key"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["collection", "source_key"], "unique": true }]
 }

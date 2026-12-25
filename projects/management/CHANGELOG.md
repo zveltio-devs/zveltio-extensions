@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.2.0 (2026-12-25)
 
 - feat: a project has its own page: tasks, milestones, members, its own fields and files, each added, changed and deleted there; a task's page adds subtasks, comments, dependencies, field values and files. Until now only projects and tasks had a form, and a project could not be changed after it was created

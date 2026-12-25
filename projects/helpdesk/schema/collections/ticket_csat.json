@@ -1,12 +1,85 @@
 {
   "name": "ticket_csat",
+  "displayName": "Ticket ratings",
+  "translations": {
+    "ro": { "displayName": "Note de satisfacție" },
+    "de": { "displayName": "Ticketbewertungen" },
+    "fr": { "displayName": "Notes de satisfaction" },
+    "es": { "displayName": "Valoraciones de tickets" },
+    "it": { "displayName": "Valutazioni dei ticket" },
+    "hu": { "displayName": "Jegyértékelések" },
+    "nl": { "displayName": "Ticketbeoordelingen" },
+    "pl": { "displayName": "Oceny zgłoszeń" }
+  },
   "fields": [
-    { "name": "ticket_id", "type": "m2o", "unique": true, "required": true, "options": { "related_collection": "tickets" } },
-    { "name": "rating", "type": "integer", "required": true },
-    { "name": "comment", "type": "textarea" }
+    {
+      "name": "ticket_id",
+      "type": "m2o",
+      "label": "Ticket",
+      "unique": true,
+      "required": true,
+      "options": { "related_collection": "tickets" },
+      "translations": {
+        "ro": { "label": "Tichet" },
+        "de": { "label": "Ticket" },
+        "fr": { "label": "Ticket" },
+        "es": { "label": "Ticket" },
+        "it": { "label": "Ticket" },
+        "hu": { "label": "Jegy" },
+        "nl": { "label": "Ticket" },
+        "pl": { "label": "Zgłoszenie" }
+      }
+    },
+    {
+      "name": "rating",
+      "type": "integer",
+      "label": "Rating (1 to 5)",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Notă (1-5)" },
+        "de": { "label": "Bewertung (1 bis 5)" },
+        "fr": { "label": "Note (1 à 5)" },
+        "es": { "label": "Nota (1 a 5)" },
+        "it": { "label": "Voto (da 1 a 5)" },
+        "hu": { "label": "Értékelés (1–5)" },
+        "nl": { "label": "Cijfer (1 tot 5)" },
+        "pl": { "label": "Ocena (1–5)" }
+      }
+    },
+    {
+      "name": "comment",
+      "type": "textarea",
+      "label": "Comment",
+      "translations": {
+        "ro": { "label": "Comentariu" },
+        "de": { "label": "Kommentar" },
+        "fr": { "label": "Commentaire" },
+        "es": { "label": "Comentario" },
+        "it": { "label": "Commento" },
+        "hu": { "label": "Megjegyzés" },
+        "nl": { "label": "Opmerking" },
+        "pl": { "label": "Komentarz" }
+      }
+    }
   ],
-  "relations": [{ "name": "ticket_csat_ticket_id", "type": "m2o", "field": "ticket_id", "target": "tickets", "targetField": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "metadata": {} }],
+  "relations": [
+    {
+      "name": "ticket_csat_ticket_id",
+      "type": "m2o",
+      "field": "ticket_id",
+      "target": "tickets",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
   "validation": [
-    { "field": "rating", "rule": "range", "config": { "min": 1, "max": 5 }, "message": "A rating is from 1 to 5." }
+    {
+      "field": "rating",
+      "rule": "range",
+      "config": { "min": 1, "max": 5 },
+      "message": "A rating is from 1 to 5."
+    }
   ]
 }

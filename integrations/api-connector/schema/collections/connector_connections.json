@@ -1,27 +1,257 @@
 {
   "name": "connector_connections",
+  "displayName": "API connections",
+  "translations": {
+    "ro": { "displayName": "Conexiuni API" },
+    "de": { "displayName": "API-Verbindungen" },
+    "fr": { "displayName": "Connexions API" },
+    "es": { "displayName": "Conexiones API" },
+    "it": { "displayName": "Connessioni API" },
+    "hu": { "displayName": "API-kapcsolatok" },
+    "nl": { "displayName": "API-verbindingen" },
+    "pl": { "displayName": "Połączenia API" }
+  },
   "defaultGrants": false,
   "fields": [
-    { "name": "name", "type": "text", "required": true },
-    { "name": "base_url", "type": "url", "required": true },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "base_url",
+      "type": "url",
+      "label": "Base URL",
+      "required": true,
+      "translations": {
+        "ro": { "label": "URL de bază" },
+        "de": { "label": "Basis-URL" },
+        "fr": { "label": "URL de base" },
+        "es": { "label": "URL base" },
+        "it": { "label": "URL di base" },
+        "hu": { "label": "Alap URL" },
+        "nl": { "label": "Basis-URL" },
+        "pl": { "label": "Bazowy URL" }
+      }
+    },
     {
       "name": "auth_type",
       "type": "enum",
+      "label": "Authentication",
       "required": true,
       "defaultValue": "none",
-      "options": { "values": ["none", "api_key", "bearer", "basic", "oauth2"] }
+      "options": { "values": ["none", "api_key", "bearer", "basic", "oauth2"] },
+      "translations": {
+        "en": { "values": { "none": "None", "api_key": "API key", "bearer": "Bearer token", "basic": "User and password", "oauth2": "OAuth 2.0" } },
+        "ro": { "label": "Autentificare", "values": { "none": "Fără", "api_key": "Cheie API", "bearer": "Token Bearer", "basic": "Utilizator și parolă", "oauth2": "OAuth 2.0" } },
+        "de": { "label": "Authentifizierung", "values": { "none": "Keine", "api_key": "API-Schlüssel", "bearer": "Bearer-Token", "basic": "Benutzer und Passwort", "oauth2": "OAuth 2.0" } },
+        "fr": { "label": "Authentification", "values": { "none": "Aucun", "api_key": "Clé API", "bearer": "Jeton Bearer", "basic": "Utilisateur et mot de passe", "oauth2": "OAuth 2.0" } },
+        "es": { "label": "Autenticación", "values": { "none": "Ninguno", "api_key": "Clave API", "bearer": "Token Bearer", "basic": "Usuario y contraseña", "oauth2": "OAuth 2.0" } },
+        "it": { "label": "Autenticazione", "values": { "none": "Nessuno", "api_key": "Chiave API", "bearer": "Token Bearer", "basic": "Utente e password", "oauth2": "OAuth 2.0" } },
+        "hu": { "label": "Hitelesítés", "values": { "none": "Nincs", "api_key": "API-kulcs", "bearer": "Bearer token", "basic": "Felhasználó és jelszó", "oauth2": "OAuth 2.0" } },
+        "nl": { "label": "Authenticatie", "values": { "none": "Geen", "api_key": "API-sleutel", "bearer": "Bearer-token", "basic": "Gebruiker en wachtwoord", "oauth2": "OAuth 2.0" } },
+        "pl": { "label": "Uwierzytelnianie", "values": { "none": "Brak", "api_key": "Klucz API", "bearer": "Token Bearer", "basic": "Użytkownik i hasło", "oauth2": "OAuth 2.0" } }
+      }
     },
-    { "name": "auth_header", "type": "text" },
-    { "name": "auth_username", "type": "text" },
-    { "name": "auth_secret", "type": "secret" },
-    { "name": "token_url", "type": "url" },
-    { "name": "scope", "type": "text" },
-    { "name": "default_headers", "type": "json" },
-    { "name": "is_active", "type": "boolean", "required": true, "defaultValue": true },
-    { "name": "retry_count", "type": "integer", "required": true, "defaultValue": 3 },
-    { "name": "timeout_ms", "type": "integer", "required": true, "defaultValue": 30000 },
-    { "name": "access_token", "type": "secret", "writtenBy": "actions" },
-    { "name": "refresh_token", "type": "secret", "writtenBy": "actions" },
-    { "name": "token_expires_at", "type": "datetime", "writtenBy": "actions" }
+    {
+      "name": "auth_header",
+      "type": "text",
+      "label": "Authentication header",
+      "translations": {
+        "ro": { "label": "Antet de autentificare" },
+        "de": { "label": "Authentifizierungs-Header" },
+        "fr": { "label": "En-tête d'authentification" },
+        "es": { "label": "Cabecera de autenticación" },
+        "it": { "label": "Header di autenticazione" },
+        "hu": { "label": "Hitelesítési fejléc" },
+        "nl": { "label": "Authenticatieheader" },
+        "pl": { "label": "Nagłówek uwierzytelniania" }
+      }
+    },
+    {
+      "name": "auth_username",
+      "type": "text",
+      "label": "User name",
+      "translations": {
+        "ro": { "label": "Nume de utilizator" },
+        "de": { "label": "Benutzername" },
+        "fr": { "label": "Nom d'utilisateur" },
+        "es": { "label": "Nombre de usuario" },
+        "it": { "label": "Nome utente" },
+        "hu": { "label": "Felhasználónév" },
+        "nl": { "label": "Gebruikersnaam" },
+        "pl": { "label": "Nazwa użytkownika" }
+      }
+    },
+    {
+      "name": "auth_secret",
+      "type": "secret",
+      "label": "Secret",
+      "translations": {
+        "ro": { "label": "Secret" },
+        "de": { "label": "Geheimnis" },
+        "fr": { "label": "Secret" },
+        "es": { "label": "Secreto" },
+        "it": { "label": "Segreto" },
+        "hu": { "label": "Titok" },
+        "nl": { "label": "Geheim" },
+        "pl": { "label": "Sekret" }
+      }
+    },
+    {
+      "name": "token_url",
+      "type": "url",
+      "label": "Token address",
+      "translations": {
+        "ro": { "label": "Adresa pentru token" },
+        "de": { "label": "Token-Adresse" },
+        "fr": { "label": "Adresse du jeton" },
+        "es": { "label": "Dirección del token" },
+        "it": { "label": "Indirizzo del token" },
+        "hu": { "label": "Token címe" },
+        "nl": { "label": "Tokenadres" },
+        "pl": { "label": "Adres tokenu" }
+      }
+    },
+    {
+      "name": "scope",
+      "type": "text",
+      "label": "Applies to",
+      "translations": {
+        "ro": { "label": "Se aplică la" },
+        "de": { "label": "Gilt für" },
+        "fr": { "label": "Portée" },
+        "es": { "label": "Ámbito" },
+        "it": { "label": "Ambito" },
+        "hu": { "label": "Hatókör" },
+        "nl": { "label": "Bereik" },
+        "pl": { "label": "Zakres" }
+      }
+    },
+    {
+      "name": "default_headers",
+      "type": "json",
+      "label": "Default headers",
+      "translations": {
+        "ro": { "label": "Antete implicite" },
+        "de": { "label": "Standard-Header" },
+        "fr": { "label": "En-têtes par défaut" },
+        "es": { "label": "Cabeceras predeterminadas" },
+        "it": { "label": "Header predefiniti" },
+        "hu": { "label": "Alapértelmezett fejlécek" },
+        "nl": { "label": "Standaardheaders" },
+        "pl": { "label": "Domyślne nagłówki" }
+      }
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "label": "Active",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywne" }
+      }
+    },
+    {
+      "name": "retry_count",
+      "type": "integer",
+      "label": "Retries allowed",
+      "required": true,
+      "defaultValue": 3,
+      "translations": {
+        "ro": { "label": "Reîncercări permise" },
+        "de": { "label": "Erlaubte Wiederholungen" },
+        "fr": { "label": "Tentatives permises" },
+        "es": { "label": "Reintentos permitidos" },
+        "it": { "label": "Tentativi consentiti" },
+        "hu": { "label": "Megengedett újrapróbálás" },
+        "nl": { "label": "Toegestane pogingen" },
+        "pl": { "label": "Dozwolone ponowienia" }
+      }
+    },
+    {
+      "name": "timeout_ms",
+      "type": "integer",
+      "label": "Give up after (ms)",
+      "required": true,
+      "defaultValue": 30000,
+      "translations": {
+        "ro": { "label": "Renunță după (ms)" },
+        "de": { "label": "Abbruch nach (ms)" },
+        "fr": { "label": "Abandon après (ms)" },
+        "es": { "label": "Abandonar tras (ms)" },
+        "it": { "label": "Interrompi dopo (ms)" },
+        "hu": { "label": "Feladás ennyi ms után" },
+        "nl": { "label": "Stoppen na (ms)" },
+        "pl": { "label": "Przerwij po (ms)" }
+      }
+    },
+    {
+      "name": "access_token",
+      "type": "secret",
+      "label": "Access token",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Token de acces" },
+        "de": { "label": "Zugriffstoken" },
+        "fr": { "label": "Jeton d'accès" },
+        "es": { "label": "Token de acceso" },
+        "it": { "label": "Token di accesso" },
+        "hu": { "label": "Hozzáférési token" },
+        "nl": { "label": "Toegangstoken" },
+        "pl": { "label": "Token dostępu" }
+      }
+    },
+    {
+      "name": "refresh_token",
+      "type": "secret",
+      "label": "Refresh token",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Token de reînnoire" },
+        "de": { "label": "Aktualisierungstoken" },
+        "fr": { "label": "Jeton d'actualisation" },
+        "es": { "label": "Token de actualización" },
+        "it": { "label": "Token di aggiornamento" },
+        "hu": { "label": "Frissítési token" },
+        "nl": { "label": "Vernieuwingstoken" },
+        "pl": { "label": "Token odświeżania" }
+      }
+    },
+    {
+      "name": "token_expires_at",
+      "type": "datetime",
+      "label": "Token expires on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Tokenul expiră la" },
+        "de": { "label": "Token läuft ab am" },
+        "fr": { "label": "Le jeton expire le" },
+        "es": { "label": "El token caduca el" },
+        "it": { "label": "Il token scade il" },
+        "hu": { "label": "Token lejárata" },
+        "nl": { "label": "Token verloopt op" },
+        "pl": { "label": "Token wygasa" }
+      }
+    }
   ]
 }

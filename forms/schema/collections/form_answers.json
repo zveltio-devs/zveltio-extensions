@@ -1,56 +1,145 @@
 {
   "name": "form_answers",
+  "displayName": "Form answers",
+  "translations": {
+    "ro": { "displayName": "Răspunsuri la formulare" },
+    "de": { "displayName": "Formularantworten" },
+    "fr": { "displayName": "Réponses aux formulaires" },
+    "es": { "displayName": "Respuestas de formularios" },
+    "it": { "displayName": "Risposte ai moduli" },
+    "hu": { "displayName": "Űrlapválaszok" },
+    "nl": { "displayName": "Formulierantwoorden" },
+    "pl": { "displayName": "Odpowiedzi w formularzach" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "submission_id",
       "type": "m2o",
+      "label": "Submission",
       "indexed": true,
-      "options": {
-        "related_collection": "form_submissions"
-      },
-      "required": true
+      "options": { "related_collection": "form_submissions" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Răspuns la formular" },
+        "de": { "label": "Einsendung" },
+        "fr": { "label": "Envoi" },
+        "es": { "label": "Envío" },
+        "it": { "label": "Invio" },
+        "hu": { "label": "Beküldés" },
+        "nl": { "label": "Inzending" },
+        "pl": { "label": "Zgłoszenie" }
+      }
     },
     {
       "name": "field_id",
       "type": "text",
-      "required": true
+      "label": "Field",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Câmp" },
+        "de": { "label": "Feld" },
+        "fr": { "label": "Champ" },
+        "es": { "label": "Campo" },
+        "it": { "label": "Campo" },
+        "hu": { "label": "Mező" },
+        "nl": { "label": "Veld" },
+        "pl": { "label": "Pole" }
+      }
     },
     {
       "name": "value",
-      "type": "text"
+      "type": "text",
+      "label": "Value",
+      "translations": {
+        "ro": { "label": "Valoare" },
+        "de": { "label": "Wert" },
+        "fr": { "label": "Valeur" },
+        "es": { "label": "Valor" },
+        "it": { "label": "Valore" },
+        "hu": { "label": "Érték" },
+        "nl": { "label": "Waarde" },
+        "pl": { "label": "Wartość" }
+      }
     },
     {
       "name": "answered_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Answered on",
+      "translations": {
+        "ro": { "label": "Răspuns la" },
+        "de": { "label": "Beantwortet am" },
+        "fr": { "label": "Répondu le" },
+        "es": { "label": "Respondido el" },
+        "it": { "label": "Risposto il" },
+        "hu": { "label": "Megválaszolva" },
+        "nl": { "label": "Beantwoord op" },
+        "pl": { "label": "Odpowiedziano" }
+      }
     },
     {
       "name": "assignee_user_id",
       "type": "text",
-      "indexed": true
+      "label": "Assignee ID",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "ID responsabil" },
+        "de": { "label": "ID der zuständigen Person" },
+        "fr": { "label": "ID du responsable" },
+        "es": { "label": "ID del responsable" },
+        "it": { "label": "ID dell'assegnatario" },
+        "hu": { "label": "Felelős azonosítója" },
+        "nl": { "label": "ID van verantwoordelijke" },
+        "pl": { "label": "ID osoby odpowiedzialnej" }
+      }
     },
     {
       "name": "due_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Due",
+      "translations": {
+        "ro": { "label": "Termen" },
+        "de": { "label": "Fällig" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Vencimiento" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Határidő" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "time_spent_minutes",
-      "type": "integer"
+      "type": "integer",
+      "label": "Time spent (min)",
+      "translations": {
+        "ro": { "label": "Timp lucrat (min)" },
+        "de": { "label": "Aufgewendete Zeit (Min.)" },
+        "fr": { "label": "Temps passé (min)" },
+        "es": { "label": "Tiempo empleado (min)" },
+        "it": { "label": "Tempo impiegato (min)" },
+        "hu": { "label": "Ráfordított idő (perc)" },
+        "nl": { "label": "Bestede tijd (min)" },
+        "pl": { "label": "Czas pracy (min)" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "submission_id",
-        "field_id"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["submission_id", "field_id"], "unique": true }],
   "relations": [
     {
       "name": "form_answers_submission_id",
@@ -67,9 +156,7 @@
     {
       "field": "time_spent_minutes",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "Time spent is zero minutes or more."
     }
   ]

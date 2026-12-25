@@ -1,66 +1,167 @@
 {
   "name": "ec_product_reviews",
+  "displayName": "Product reviews",
+  "translations": {
+    "ro": { "displayName": "Recenzii de produse" },
+    "de": { "displayName": "Produktbewertungen" },
+    "fr": { "displayName": "Avis sur les produits" },
+    "es": { "displayName": "Reseñas de productos" },
+    "it": { "displayName": "Recensioni dei prodotti" },
+    "hu": { "displayName": "Termékértékelések" },
+    "nl": { "displayName": "Productbeoordelingen" },
+    "pl": { "displayName": "Recenzje produktów" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "product_id",
       "type": "m2o",
+      "label": "Product",
       "indexed": true,
       "required": true,
-      "options": {
-        "related_collection": "ec_products"
+      "options": { "related_collection": "ec_products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
       }
     },
     {
       "name": "customer_name",
       "type": "text",
-      "required": true
+      "label": "Customer",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Client" },
+        "de": { "label": "Kunde" },
+        "fr": { "label": "Client" },
+        "es": { "label": "Cliente" },
+        "it": { "label": "Cliente" },
+        "hu": { "label": "Ügyfél" },
+        "nl": { "label": "Klant" },
+        "pl": { "label": "Klient" }
+      }
     },
     {
       "name": "customer_email",
       "type": "email",
-      "required": true
+      "label": "Customer's email",
+      "required": true,
+      "translations": {
+        "ro": { "label": "E-mail client" },
+        "de": { "label": "E-Mail des Kunden" },
+        "fr": { "label": "E-mail du client" },
+        "es": { "label": "Correo del cliente" },
+        "it": { "label": "E-mail del cliente" },
+        "hu": { "label": "Vásárló e-mail-címe" },
+        "nl": { "label": "E-mail klant" },
+        "pl": { "label": "E-mail klienta" }
+      }
     },
     {
       "name": "order_id",
       "type": "m2o",
+      "label": "Order",
       "indexed": true,
-      "options": {
-        "related_collection": "ec_orders"
+      "options": { "related_collection": "ec_orders" },
+      "translations": {
+        "ro": { "label": "Comandă" },
+        "de": { "label": "Bestellung" },
+        "fr": { "label": "Commande" },
+        "es": { "label": "Pedido" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Rendelés" },
+        "nl": { "label": "Bestelling" },
+        "pl": { "label": "Zamówienie" }
       }
     },
     {
       "name": "rating",
       "type": "integer",
-      "required": true
+      "label": "Rating",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Notă" },
+        "de": { "label": "Bewertung" },
+        "fr": { "label": "Note" },
+        "es": { "label": "Valoración" },
+        "it": { "label": "Voto" },
+        "hu": { "label": "Értékelés" },
+        "nl": { "label": "Beoordeling" },
+        "pl": { "label": "Ocena" }
+      }
     },
     {
       "name": "title",
-      "type": "text"
+      "type": "text",
+      "label": "Title",
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "body",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Body",
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Inhalt" },
+        "fr": { "label": "Corps" },
+        "es": { "label": "Cuerpo" },
+        "it": { "label": "Corpo" },
+        "hu": { "label": "Törzs" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Treść" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "indexed": true,
       "required": true,
       "defaultValue": "pending",
-      "options": {
-        "values": [
-          "pending",
-          "approved",
-          "rejected"
-        ]
+      "options": { "values": ["pending", "approved", "rejected"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "approved": "Approved", "rejected": "Rejected" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "approved": "Aprobat", "rejected": "Respins" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "approved": "Genehmigt", "rejected": "Abgelehnt" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "approved": "Approuvé", "rejected": "Refusé" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "approved": "Aprobado", "rejected": "Rechazado" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "approved": "Approvato", "rejected": "Respinto" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "approved": "Jóváhagyva", "rejected": "Elutasítva" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "approved": "Goedgekeurd", "rejected": "Afgewezen" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "approved": "Zatwierdzony", "rejected": "Odrzucony" } }
       }
     },
     {
       "name": "is_verified_purchase",
       "type": "boolean",
+      "label": "Bought here",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Cumpărat de aici" },
+        "de": { "label": "Hier gekauft" },
+        "fr": { "label": "Acheté ici" },
+        "es": { "label": "Comprado aquí" },
+        "it": { "label": "Acquistato qui" },
+        "hu": { "label": "Itt vásárolta" },
+        "nl": { "label": "Hier gekocht" },
+        "pl": { "label": "Kupione tutaj" }
+      }
     }
   ],
   "relations": [
@@ -89,10 +190,7 @@
     {
       "field": "rating",
       "rule": "range",
-      "config": {
-        "min": 1,
-        "max": 5
-      },
+      "config": { "min": 1, "max": 5 },
       "message": "A rating is 1 to 5 stars."
     }
   ]

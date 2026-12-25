@@ -1,13 +1,143 @@
 {
   "name": "ai_prompt_templates",
+  "displayName": "AI prompts",
+  "translations": {
+    "ro": { "displayName": "Șabloane AI" },
+    "de": { "displayName": "KI-Vorlagen" },
+    "fr": { "displayName": "Modèles de consignes IA" },
+    "es": { "displayName": "Plantillas de IA" },
+    "it": { "displayName": "Modelli di prompt IA" },
+    "hu": { "displayName": "AI-sablonok" },
+    "nl": { "displayName": "AI-prompts" },
+    "pl": { "displayName": "Szablony AI" }
+  },
   "fields": [
-    { "name": "name", "type": "text", "required": true, "unique": true },
-    { "name": "description", "type": "textarea" },
-    { "name": "category", "type": "text", "required": true, "defaultValue": "general" },
-    { "name": "system_prompt", "type": "textarea", "required": true },
-    { "name": "model", "type": "text" },
-    { "name": "temperature", "type": "decimal" },
-    { "name": "max_tokens", "type": "integer" },
-    { "name": "is_active", "type": "boolean", "required": true, "defaultValue": true }
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
+    },
+    {
+      "name": "category",
+      "type": "text",
+      "label": "Category",
+      "required": true,
+      "defaultValue": "general",
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
+    },
+    {
+      "name": "system_prompt",
+      "type": "textarea",
+      "label": "Instructions for the assistant",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Instrucțiuni pentru asistent" },
+        "de": { "label": "Anweisungen für den Assistenten" },
+        "fr": { "label": "Consignes pour l'assistant" },
+        "es": { "label": "Instrucciones para el asistente" },
+        "it": { "label": "Istruzioni per l'assistente" },
+        "hu": { "label": "Utasítások az asszisztensnek" },
+        "nl": { "label": "Instructies voor de assistent" },
+        "pl": { "label": "Instrukcje dla asystenta" }
+      }
+    },
+    {
+      "name": "model",
+      "type": "text",
+      "label": "Model",
+      "translations": {
+        "ro": { "label": "Model" },
+        "de": { "label": "Modell" },
+        "fr": { "label": "Modèle" },
+        "es": { "label": "Modelo" },
+        "it": { "label": "Modello" },
+        "hu": { "label": "Modell" },
+        "nl": { "label": "Model" },
+        "pl": { "label": "Model" }
+      }
+    },
+    {
+      "name": "temperature",
+      "type": "decimal",
+      "label": "Creativity",
+      "translations": {
+        "ro": { "label": "Creativitate" },
+        "de": { "label": "Kreativität" },
+        "fr": { "label": "Créativité" },
+        "es": { "label": "Creatividad" },
+        "it": { "label": "Creatività" },
+        "hu": { "label": "Kreativitás" },
+        "nl": { "label": "Creativiteit" },
+        "pl": { "label": "Kreatywność" }
+      }
+    },
+    {
+      "name": "max_tokens",
+      "type": "integer",
+      "label": "Longest answer (tokens)",
+      "translations": {
+        "ro": { "label": "Lungimea maximă a răspunsului (tokeni)" },
+        "de": { "label": "Längste Antwort (Token)" },
+        "fr": { "label": "Réponse la plus longue (jetons)" },
+        "es": { "label": "Respuesta más larga (tokens)" },
+        "it": { "label": "Risposta più lunga (token)" },
+        "hu": { "label": "Leghosszabb válasz (token)" },
+        "nl": { "label": "Langste antwoord (tokens)" },
+        "pl": { "label": "Najdłuższa odpowiedź (tokeny)" }
+      }
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "label": "Active",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
+    }
   ]
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.5 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 3.0.4 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

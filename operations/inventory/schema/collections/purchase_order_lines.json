@@ -1,58 +1,153 @@
 {
   "name": "purchase_order_lines",
+  "displayName": "Purchase order lines",
+  "translations": {
+    "ro": { "displayName": "Linii de aprovizionare" },
+    "de": { "displayName": "Bestellpositionen Einkauf" },
+    "fr": { "displayName": "Lignes d'achat" },
+    "es": { "displayName": "Líneas de compra" },
+    "it": { "displayName": "Righe d'acquisto" },
+    "hu": { "displayName": "Beszerzési sorok" },
+    "nl": { "displayName": "Inkoopregels" },
+    "pl": { "displayName": "Pozycje zakupów" }
+  },
   "fields": [
     {
       "name": "po_id",
       "type": "m2o",
+      "label": "Purchase order",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "purchase_orders"
+      "options": { "related_collection": "purchase_orders" },
+      "translations": {
+        "ro": { "label": "Comandă de aprovizionare" },
+        "de": { "label": "Bestellung" },
+        "fr": { "label": "Bon de commande" },
+        "es": { "label": "Orden de compra" },
+        "it": { "label": "Ordine d'acquisto" },
+        "hu": { "label": "Beszerzési rendelés" },
+        "nl": { "label": "Inkooporder" },
+        "pl": { "label": "Zamówienie zakupu" }
       }
     },
     {
       "name": "product_id",
       "type": "m2o",
+      "label": "Product",
       "required": true,
       "indexed": true,
-      "options": {
-        "related_collection": "products"
+      "options": { "related_collection": "products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
       }
     },
     {
       "name": "quantity_ordered",
       "type": "decimal",
-      "required": true
+      "label": "Ordered",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Comandat" },
+        "de": { "label": "Bestellt" },
+        "fr": { "label": "Commandé" },
+        "es": { "label": "Pedido" },
+        "it": { "label": "Ordinato" },
+        "hu": { "label": "Rendelt" },
+        "nl": { "label": "Besteld" },
+        "pl": { "label": "Zamówiono" }
+      }
     },
     {
       "name": "quantity_received",
       "type": "decimal",
+      "label": "Received",
       "required": true,
       "defaultValue": 0,
-      "writtenBy": "actions"
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Recepționat" },
+        "de": { "label": "Erhalten" },
+        "fr": { "label": "Reçu" },
+        "es": { "label": "Recibido" },
+        "it": { "label": "Ricevuto" },
+        "hu": { "label": "Beérkezett" },
+        "nl": { "label": "Ontvangen" },
+        "pl": { "label": "Przyjęto" }
+      }
     },
     {
       "name": "unit_cost",
       "type": "decimal",
-      "required": true
+      "label": "Unit cost",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cost unitar" },
+        "de": { "label": "Stückkosten" },
+        "fr": { "label": "Coût unitaire" },
+        "es": { "label": "Coste unitario" },
+        "it": { "label": "Costo unitario" },
+        "hu": { "label": "Egységköltség" },
+        "nl": { "label": "Kosten per eenheid" },
+        "pl": { "label": "Koszt jednostkowy" }
+      }
     },
     {
       "name": "tax_rate",
       "type": "decimal",
+      "label": "VAT %",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "VAT %" },
+        "fr": { "label": "VAT %" },
+        "es": { "label": "VAT %" },
+        "it": { "label": "VAT %" },
+        "hu": { "label": "VAT %" },
+        "nl": { "label": "VAT %" },
+        "pl": { "label": "VAT %" }
+      }
     },
     {
       "name": "total",
       "type": "decimal",
+      "label": "Total",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
+      "label": "Order",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     }
   ],
   "relations": [
@@ -81,25 +176,19 @@
     {
       "field": "quantity_ordered",
       "rule": "min",
-      "config": {
-        "value": 1e-06
-      },
+      "config": { "value": 1e-06 },
       "message": "An ordered quantity is positive."
     },
     {
       "field": "quantity_received",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A received quantity is not negative."
     },
     {
       "field": "unit_cost",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A unit cost is not negative."
     }
   ]

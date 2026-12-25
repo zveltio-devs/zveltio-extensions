@@ -1,76 +1,225 @@
 {
   "name": "page_sites",
+  "displayName": "Sites",
+  "translations": {
+    "ro": { "displayName": "Site-uri" },
+    "de": { "displayName": "Websites" },
+    "fr": { "displayName": "Sites" },
+    "es": { "displayName": "Sitios" },
+    "it": { "displayName": "Siti" },
+    "hu": { "displayName": "Webhelyek" },
+    "nl": { "displayName": "Sites" },
+    "pl": { "displayName": "Witryny" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "slug",
       "type": "text",
+      "label": "Slug",
       "required": true,
-      "unique": true
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Slug" },
+        "de": { "label": "Slug" },
+        "fr": { "label": "Slug" },
+        "es": { "label": "Slug" },
+        "it": { "label": "Slug" },
+        "hu": { "label": "Slug" },
+        "nl": { "label": "Slug" },
+        "pl": { "label": "Slug" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "base_path",
       "type": "text",
+      "label": "Base path",
       "required": true,
-      "defaultValue": "/"
+      "defaultValue": "/",
+      "translations": {
+        "ro": { "label": "Cale de bază" },
+        "de": { "label": "Basispfad" },
+        "fr": { "label": "Chemin de base" },
+        "es": { "label": "Ruta base" },
+        "it": { "label": "Percorso base" },
+        "hu": { "label": "Alapútvonal" },
+        "nl": { "label": "Basispad" },
+        "pl": { "label": "Ścieżka bazowa" }
+      }
     },
     {
       "name": "site_name",
-      "type": "text"
+      "type": "text",
+      "label": "Site name",
+      "translations": {
+        "ro": { "label": "Numele site-ului" },
+        "de": { "label": "Name der Website" },
+        "fr": { "label": "Nom du site" },
+        "es": { "label": "Nombre del sitio" },
+        "it": { "label": "Nome del sito" },
+        "hu": { "label": "Webhely neve" },
+        "nl": { "label": "Naam van site" },
+        "pl": { "label": "Nazwa witryny" }
+      }
     },
     {
       "name": "site_logo_url",
-      "type": "url"
+      "type": "url",
+      "label": "Logo",
+      "translations": {
+        "ro": { "label": "Siglă" },
+        "de": { "label": "Logo" },
+        "fr": { "label": "Logo" },
+        "es": { "label": "Logotipo" },
+        "it": { "label": "Logo" },
+        "hu": { "label": "Logó" },
+        "nl": { "label": "Logo" },
+        "pl": { "label": "Logo" }
+      }
     },
     {
       "name": "theme",
-      "type": "json"
+      "type": "json",
+      "label": "Theme",
+      "translations": {
+        "ro": { "label": "Temă" },
+        "de": { "label": "Design" },
+        "fr": { "label": "Thème" },
+        "es": { "label": "Tema" },
+        "it": { "label": "Tema" },
+        "hu": { "label": "Téma" },
+        "nl": { "label": "Thema" },
+        "pl": { "label": "Motyw" }
+      }
     },
     {
       "name": "header",
-      "type": "json"
+      "type": "json",
+      "label": "Header",
+      "translations": {
+        "ro": { "label": "Antet" },
+        "de": { "label": "Kopfzeile" },
+        "fr": { "label": "En-tête" },
+        "es": { "label": "Encabezado" },
+        "it": { "label": "Intestazione" },
+        "hu": { "label": "Fejléc" },
+        "nl": { "label": "Koptekst" },
+        "pl": { "label": "Nagłówek" }
+      }
     },
     {
       "name": "footer",
-      "type": "json"
+      "type": "json",
+      "label": "Footer",
+      "translations": {
+        "ro": { "label": "Subsol" },
+        "de": { "label": "Fußzeile" },
+        "fr": { "label": "Pied de page" },
+        "es": { "label": "Pie de página" },
+        "it": { "label": "Piè di pagina" },
+        "hu": { "label": "Lábléc" },
+        "nl": { "label": "Voettekst" },
+        "pl": { "label": "Stopka" }
+      }
     },
     {
       "name": "custom_css",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Custom CSS",
+      "translations": {
+        "ro": { "label": "CSS propriu" },
+        "de": { "label": "Eigenes CSS" },
+        "fr": { "label": "CSS personnalisé" },
+        "es": { "label": "CSS propio" },
+        "it": { "label": "CSS personalizzato" },
+        "hu": { "label": "Egyéni CSS" },
+        "nl": { "label": "Eigen CSS" },
+        "pl": { "label": "Własny CSS" }
+      }
     },
     {
       "name": "nav_position",
       "type": "enum",
-      "options": {
-        "values": [
-          "sidebar",
-          "topbar",
-          "both"
-        ]
-      },
+      "label": "Menu position",
+      "options": { "values": ["sidebar", "topbar", "both"] },
       "required": true,
-      "defaultValue": "sidebar"
+      "defaultValue": "sidebar",
+      "translations": {
+        "en": { "values": { "sidebar": "Side", "topbar": "Top", "both": "Top and side" } },
+        "ro": { "label": "Poziția meniului", "values": { "sidebar": "Lateral", "topbar": "Sus", "both": "Sus și lateral" } },
+        "de": { "label": "Menüposition", "values": { "sidebar": "Seitlich", "topbar": "Oben", "both": "Oben und seitlich" } },
+        "fr": { "label": "Position du menu", "values": { "sidebar": "Sur le côté", "topbar": "En haut", "both": "En haut et sur le côté" } },
+        "es": { "label": "Posición del menú", "values": { "sidebar": "Al lado", "topbar": "Arriba", "both": "Arriba y al lado" } },
+        "it": { "label": "Posizione del menu", "values": { "sidebar": "A lato", "topbar": "In alto", "both": "In alto e a lato" } },
+        "hu": { "label": "Menü helye", "values": { "sidebar": "Oldalt", "topbar": "Fent", "both": "Fent és oldalt" } },
+        "nl": { "label": "Menupositie", "values": { "sidebar": "Opzij", "topbar": "Boven", "both": "Boven en opzij" } },
+        "pl": { "label": "Położenie menu", "values": { "sidebar": "Z boku", "topbar": "U góry", "both": "U góry i z boku" } }
+      }
     },
     {
       "name": "show_breadcrumbs",
       "type": "boolean",
+      "label": "Show the page path",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Arată calea paginii" },
+        "de": { "label": "Seitenpfad anzeigen" },
+        "fr": { "label": "Afficher le chemin de la page" },
+        "es": { "label": "Mostrar la ruta de la página" },
+        "it": { "label": "Mostra il percorso della pagina" },
+        "hu": { "label": "Oldal útvonala látszik" },
+        "nl": { "label": "Paginapad tonen" },
+        "pl": { "label": "Pokaż ścieżkę strony" }
+      }
     }
   ],
   "validation": [

@@ -1,29 +1,148 @@
 {
   "name": "sms_messages",
+  "displayName": "SMS messages",
+  "translations": {
+    "ro": { "displayName": "Mesaje SMS" },
+    "de": { "displayName": "SMS-Nachrichten" },
+    "fr": { "displayName": "SMS" },
+    "es": { "displayName": "Mensajes SMS" },
+    "it": { "displayName": "Messaggi SMS" },
+    "hu": { "displayName": "SMS-üzenetek" },
+    "nl": { "displayName": "Sms-berichten" },
+    "pl": { "displayName": "Wiadomości SMS" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "provider",
       "type": "enum",
+      "label": "Provider",
       "required": true,
-      "options": {
-        "values": ["twilio", "vonage"]
+      "options": { "values": ["twilio", "vonage"] },
+      "translations": {
+        "en": { "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "ro": { "label": "Furnizor", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "de": { "label": "Anbieter", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "fr": { "label": "Fournisseur", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "es": { "label": "Proveedor", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "it": { "label": "Provider", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "hu": { "label": "Szolgáltató", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "nl": { "label": "Provider", "values": { "twilio": "Twilio", "vonage": "Vonage" } },
+        "pl": { "label": "Dostawca", "values": { "twilio": "Twilio", "vonage": "Vonage" } }
       }
     },
-    { "name": "to_number", "type": "text", "required": true, "indexed": true },
-    { "name": "from_number", "type": "text" },
-    { "name": "body", "type": "textarea", "required": true },
+    {
+      "name": "to_number",
+      "type": "text",
+      "label": "To",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Către" },
+        "de": { "label": "An" },
+        "fr": { "label": "À" },
+        "es": { "label": "Para" },
+        "it": { "label": "A" },
+        "hu": { "label": "Címzett" },
+        "nl": { "label": "Aan" },
+        "pl": { "label": "Do" }
+      }
+    },
+    {
+      "name": "from_number",
+      "type": "text",
+      "label": "Sender's number",
+      "translations": {
+        "ro": { "label": "Număr expeditor" },
+        "de": { "label": "Absendernummer" },
+        "fr": { "label": "Numéro d'expéditeur" },
+        "es": { "label": "Número del remitente" },
+        "it": { "label": "Numero del mittente" },
+        "hu": { "label": "Küldő száma" },
+        "nl": { "label": "Nummer afzender" },
+        "pl": { "label": "Numer nadawcy" }
+      }
+    },
+    {
+      "name": "body",
+      "type": "textarea",
+      "label": "Body",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Inhalt" },
+        "fr": { "label": "Corps" },
+        "es": { "label": "Cuerpo" },
+        "it": { "label": "Corpo" },
+        "hu": { "label": "Törzs" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Treść" }
+      }
+    },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "defaultValue": "pending",
-      "options": {
-        "values": ["pending", "sending", "sent", "delivered", "failed"]
+      "options": { "values": ["pending", "sending", "sent", "delivered", "failed"] },
+      "translations": {
+        "en": { "values": { "pending": "Pending", "sending": "Sending", "sent": "Sent", "delivered": "Delivered", "failed": "Failed" } },
+        "ro": { "label": "Status", "values": { "pending": "În așteptare", "sending": "Se trimite", "sent": "Trimis", "delivered": "Livrat", "failed": "Eșuat" } },
+        "de": { "label": "Status", "values": { "pending": "Ausstehend", "sending": "Wird gesendet", "sent": "Gesendet", "delivered": "Geliefert", "failed": "Fehlgeschlagen" } },
+        "fr": { "label": "Statut", "values": { "pending": "En attente", "sending": "Envoi en cours", "sent": "Envoyé", "delivered": "Livré", "failed": "Échoué" } },
+        "es": { "label": "Estado", "values": { "pending": "Pendiente", "sending": "Enviando", "sent": "Enviado", "delivered": "Entregado", "failed": "Fallido" } },
+        "it": { "label": "Stato", "values": { "pending": "In attesa", "sending": "Invio in corso", "sent": "Inviato", "delivered": "Consegnato", "failed": "Non riuscito" } },
+        "hu": { "label": "Állapot", "values": { "pending": "Függőben", "sending": "Küldés alatt", "sent": "Elküldve", "delivered": "Kézbesítve", "failed": "Sikertelen" } },
+        "nl": { "label": "Status", "values": { "pending": "In afwachting", "sending": "Wordt verzonden", "sent": "Verzonden", "delivered": "Geleverd", "failed": "Mislukt" } },
+        "pl": { "label": "Status", "values": { "pending": "Oczekujący", "sending": "Wysyłanie", "sent": "Wysłane", "delivered": "Dostarczono", "failed": "Nieudany" } }
       }
     },
-    { "name": "provider_message_id", "type": "text", "indexed": true },
-    { "name": "error", "type": "textarea" },
-    { "name": "sent_at", "type": "datetime" }
+    {
+      "name": "provider_message_id",
+      "type": "text",
+      "label": "Provider's message ID",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "ID mesaj la furnizor" },
+        "de": { "label": "Nachrichten-ID des Anbieters" },
+        "fr": { "label": "ID du message chez le fournisseur" },
+        "es": { "label": "ID del mensaje del proveedor" },
+        "it": { "label": "ID messaggio del fornitore" },
+        "hu": { "label": "Üzenetazonosító a szolgáltatónál" },
+        "nl": { "label": "Bericht-ID van aanbieder" },
+        "pl": { "label": "ID wiadomości u dostawcy" }
+      }
+    },
+    {
+      "name": "error",
+      "type": "textarea",
+      "label": "Error",
+      "translations": {
+        "ro": { "label": "Eroare" },
+        "de": { "label": "Fehler" },
+        "fr": { "label": "Erreur" },
+        "es": { "label": "Error" },
+        "it": { "label": "Errore" },
+        "hu": { "label": "Hiba" },
+        "nl": { "label": "Fout" },
+        "pl": { "label": "Błąd" }
+      }
+    },
+    {
+      "name": "sent_at",
+      "type": "datetime",
+      "label": "Sent at",
+      "translations": {
+        "ro": { "label": "Trimis la" },
+        "de": { "label": "Gesendet am" },
+        "fr": { "label": "Envoyé le" },
+        "es": { "label": "Enviado el" },
+        "it": { "label": "Inviato il" },
+        "hu": { "label": "Elküldve" },
+        "nl": { "label": "Verzonden op" },
+        "pl": { "label": "Wysłano" }
+      }
+    }
   ]
 }

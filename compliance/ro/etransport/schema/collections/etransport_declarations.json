@@ -1,35 +1,284 @@
 {
   "name": "etransport_declarations",
+  "displayName": "e-Transport declarations",
+  "translations": {
+    "ro": { "displayName": "Declarații e-Transport" },
+    "de": { "displayName": "e-Transport-Meldungen" },
+    "fr": { "displayName": "Déclarations e-Transport" },
+    "es": { "displayName": "Declaraciones e-Transport" },
+    "it": { "displayName": "Dichiarazioni e-Transport" },
+    "hu": { "displayName": "e-Transport bejelentések" },
+    "nl": { "displayName": "e-Transport-aangiften" },
+    "pl": { "displayName": "Zgłoszenia e-Transport" }
+  },
   "fields": [
-    { "name": "uit", "type": "text", "indexed": true },
-    { "name": "transport_date", "type": "date", "required": true, "indexed": true },
-    { "name": "vehicle_plate", "type": "text", "required": true, "indexed": true },
-    { "name": "driver_name", "type": "text", "required": true },
-    { "name": "driver_cnp", "type": "text" },
-    { "name": "departure_address", "type": "text", "required": true },
-    { "name": "departure_county", "type": "text", "required": true },
-    { "name": "departure_country", "type": "text", "required": true, "defaultValue": "RO" },
-    { "name": "destination_address", "type": "text", "required": true },
-    { "name": "destination_county", "type": "text", "required": true },
-    { "name": "destination_country", "type": "text", "required": true, "defaultValue": "RO" },
-    { "name": "goods", "type": "json", "required": true, "defaultValue": [] },
-    { "name": "total_weight_kg", "type": "decimal", "required": true, "defaultValue": 0 },
+    {
+      "name": "uit",
+      "type": "text",
+      "label": "UIT",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "UIT" },
+        "de": { "label": "UIT" },
+        "fr": { "label": "UIT" },
+        "es": { "label": "UIT" },
+        "it": { "label": "UIT" },
+        "hu": { "label": "UIT" },
+        "nl": { "label": "UIT" },
+        "pl": { "label": "UIT" }
+      }
+    },
+    {
+      "name": "transport_date",
+      "type": "date",
+      "label": "Date",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
+    },
+    {
+      "name": "vehicle_plate",
+      "type": "text",
+      "label": "Vehicle",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Vehicul" },
+        "de": { "label": "Fahrzeug" },
+        "fr": { "label": "Véhicule" },
+        "es": { "label": "Vehículo" },
+        "it": { "label": "Veicolo" },
+        "hu": { "label": "Jármű" },
+        "nl": { "label": "Voertuig" },
+        "pl": { "label": "Pojazd" }
+      }
+    },
+    {
+      "name": "driver_name",
+      "type": "text",
+      "label": "Driver",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Șofer" },
+        "de": { "label": "Fahrer" },
+        "fr": { "label": "Chauffeur" },
+        "es": { "label": "Conductor" },
+        "it": { "label": "Autista" },
+        "hu": { "label": "Sofőr" },
+        "nl": { "label": "Chauffeur" },
+        "pl": { "label": "Kierowca" }
+      }
+    },
+    {
+      "name": "driver_cnp",
+      "type": "text",
+      "label": "Driver's personal number",
+      "translations": {
+        "ro": { "label": "CNP șofer" },
+        "de": { "label": "Personenkennziffer des Fahrers" },
+        "fr": { "label": "Numéro d'identité du chauffeur" },
+        "es": { "label": "Número de identidad del conductor" },
+        "it": { "label": "Codice fiscale dell'autista" },
+        "hu": { "label": "Sofőr személyi száma" },
+        "nl": { "label": "Persoonsnummer chauffeur" },
+        "pl": { "label": "PESEL kierowcy" }
+      }
+    },
+    {
+      "name": "departure_address",
+      "type": "text",
+      "label": "Departure address",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Adresa de plecare" },
+        "de": { "label": "Abfahrtsadresse" },
+        "fr": { "label": "Adresse de départ" },
+        "es": { "label": "Dirección de salida" },
+        "it": { "label": "Indirizzo di partenza" },
+        "hu": { "label": "Indulási cím" },
+        "nl": { "label": "Vertrekadres" },
+        "pl": { "label": "Adres wyjazdu" }
+      }
+    },
+    {
+      "name": "departure_county",
+      "type": "text",
+      "label": "Departure county",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Județul de plecare" },
+        "de": { "label": "Abfahrtskreis" },
+        "fr": { "label": "Département de départ" },
+        "es": { "label": "Provincia de salida" },
+        "it": { "label": "Provincia di partenza" },
+        "hu": { "label": "Indulási megye" },
+        "nl": { "label": "Provincie van vertrek" },
+        "pl": { "label": "Województwo wyjazdu" }
+      }
+    },
+    {
+      "name": "departure_country",
+      "type": "text",
+      "label": "Departure country",
+      "required": true,
+      "defaultValue": "RO",
+      "translations": {
+        "ro": { "label": "Țara de plecare" },
+        "de": { "label": "Abfahrtsland" },
+        "fr": { "label": "Pays de départ" },
+        "es": { "label": "País de salida" },
+        "it": { "label": "Paese di partenza" },
+        "hu": { "label": "Indulási ország" },
+        "nl": { "label": "Land van vertrek" },
+        "pl": { "label": "Kraj wyjazdu" }
+      }
+    },
+    {
+      "name": "destination_address",
+      "type": "text",
+      "label": "Destination address",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Adresa de destinație" },
+        "de": { "label": "Zieladresse" },
+        "fr": { "label": "Adresse de destination" },
+        "es": { "label": "Dirección de destino" },
+        "it": { "label": "Indirizzo di destinazione" },
+        "hu": { "label": "Célállomás címe" },
+        "nl": { "label": "Bestemmingsadres" },
+        "pl": { "label": "Adres docelowy" }
+      }
+    },
+    {
+      "name": "destination_county",
+      "type": "text",
+      "label": "Destination county",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Județul de destinație" },
+        "de": { "label": "Zielkreis" },
+        "fr": { "label": "Département de destination" },
+        "es": { "label": "Provincia de destino" },
+        "it": { "label": "Provincia di destinazione" },
+        "hu": { "label": "Célmegye" },
+        "nl": { "label": "Provincie van bestemming" },
+        "pl": { "label": "Województwo docelowe" }
+      }
+    },
+    {
+      "name": "destination_country",
+      "type": "text",
+      "label": "Destination country",
+      "required": true,
+      "defaultValue": "RO",
+      "translations": {
+        "ro": { "label": "Țara de destinație" },
+        "de": { "label": "Zielland" },
+        "fr": { "label": "Pays de destination" },
+        "es": { "label": "País de destino" },
+        "it": { "label": "Paese di destinazione" },
+        "hu": { "label": "Célország" },
+        "nl": { "label": "Land van bestemming" },
+        "pl": { "label": "Kraj docelowy" }
+      }
+    },
+    {
+      "name": "goods",
+      "type": "json",
+      "label": "Goods",
+      "required": true,
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Bunuri transportate" },
+        "de": { "label": "Güter" },
+        "fr": { "label": "Marchandises" },
+        "es": { "label": "Mercancías" },
+        "it": { "label": "Merci" },
+        "hu": { "label": "Áruk" },
+        "nl": { "label": "Goederen" },
+        "pl": { "label": "Towary" }
+      }
+    },
+    {
+      "name": "total_weight_kg",
+      "type": "decimal",
+      "label": "Weight (kg)",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Greutate (kg)" },
+        "de": { "label": "Gewicht (kg)" },
+        "fr": { "label": "Poids (kg)" },
+        "es": { "label": "Peso (kg)" },
+        "it": { "label": "Peso (kg)" },
+        "hu": { "label": "Súly (kg)" },
+        "nl": { "label": "Gewicht (kg)" },
+        "pl": { "label": "Waga (kg)" }
+      }
+    },
     {
       "name": "purpose",
       "type": "enum",
+      "label": "Purpose",
       "required": true,
       "defaultValue": "commercial",
-      "options": { "values": ["commercial", "personal", "return"] }
+      "options": { "values": ["commercial", "personal", "return"] },
+      "translations": {
+        "en": { "values": { "commercial": "Commercial", "personal": "Personal", "return": "Return" } },
+        "ro": { "label": "Scop", "values": { "commercial": "Comercial", "personal": "Personal", "return": "Retur" } },
+        "de": { "label": "Zweck", "values": { "commercial": "Gewerblich", "personal": "Privat", "return": "Rückgabe" } },
+        "fr": { "label": "Objet", "values": { "commercial": "Commercial", "personal": "Personnel", "return": "Retour" } },
+        "es": { "label": "Propósito", "values": { "commercial": "Comercial", "personal": "Personal", "return": "Devolución" } },
+        "it": { "label": "Scopo", "values": { "commercial": "Commerciale", "personal": "Personale", "return": "Reso" } },
+        "hu": { "label": "Cél", "values": { "commercial": "Kereskedelmi", "personal": "Személyes", "return": "Visszáru" } },
+        "nl": { "label": "Doel", "values": { "commercial": "Commercieel", "personal": "Persoonlijk", "return": "Retour" } },
+        "pl": { "label": "Cel", "values": { "commercial": "Handlowy", "personal": "Prywatny", "return": "Zwrot" } }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": { "values": ["draft", "declared", "in_transit", "completed", "cancelled"] }
+      "options": { "values": ["draft", "declared", "in_transit", "completed", "cancelled"] },
+      "translations": {
+        "en": { "values": { "draft": "Draft", "declared": "Declared", "in_transit": "In transit", "completed": "Completed", "cancelled": "Cancelled" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "declared": "Declarat", "in_transit": "În tranzit", "completed": "Finalizat", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "declared": "Gemeldet", "in_transit": "Unterwegs", "completed": "Abgeschlossen", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "declared": "Déclaré", "in_transit": "En transit", "completed": "Terminé", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "declared": "Declarado", "in_transit": "En tránsito", "completed": "Completado", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "declared": "Dichiarato", "in_transit": "In transito", "completed": "Completato", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "declared": "Bejelentve", "in_transit": "Úton", "completed": "Befejezett", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "declared": "Aangegeven", "in_transit": "Onderweg", "completed": "Voltooid", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "declared": "Zgłoszony", "in_transit": "W drodze", "completed": "Zakończony", "cancelled": "Anulowany" } }
+      }
     },
-    { "name": "anaf_response", "type": "json" }
+    {
+      "name": "anaf_response",
+      "type": "json",
+      "label": "ANAF's answer",
+      "translations": {
+        "ro": { "label": "Răspunsul ANAF" },
+        "de": { "label": "Antwort der ANAF" },
+        "fr": { "label": "Réponse de l'ANAF" },
+        "es": { "label": "Respuesta de ANAF" },
+        "it": { "label": "Risposta di ANAF" },
+        "hu": { "label": "ANAF válasza" },
+        "nl": { "label": "Antwoord van ANAF" },
+        "pl": { "label": "Odpowiedź ANAF" }
+      }
+    }
   ],
   "validation": [
     {
@@ -43,9 +292,7 @@
     {
       "field": "uit",
       "rule": "transition",
-      "config": {
-        "expression": "previous == null || previous == \"\" || value == previous"
-      },
+      "config": { "expression": "previous == null || previous == \"\" || value == previous" },
       "message": "A UIT, once recorded, does not change: it is the code ANAF issued for this transport."
     }
   ]

@@ -1,104 +1,247 @@
 {
   "name": "subscription_plans",
+  "displayName": "Subscription plans",
+  "translations": {
+    "ro": { "displayName": "Planuri de abonament" },
+    "de": { "displayName": "Abopläne" },
+    "fr": { "displayName": "Formules d'abonnement" },
+    "es": { "displayName": "Planes de suscripción" },
+    "it": { "displayName": "Piani di abbonamento" },
+    "hu": { "displayName": "Előfizetési csomagok" },
+    "nl": { "displayName": "Abonnementen" },
+    "pl": { "displayName": "Plany abonamentowe" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "price",
       "type": "decimal",
+      "label": "Price",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț" },
+        "de": { "label": "Preis" },
+        "fr": { "label": "Prix" },
+        "es": { "label": "Precio" },
+        "it": { "label": "Prezzo" },
+        "hu": { "label": "Ár" },
+        "nl": { "label": "Prijs" },
+        "pl": { "label": "Cena" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "interval",
       "type": "enum",
-      "options": {
-        "values": [
-          "monthly",
-          "quarterly",
-          "yearly"
-        ]
-      },
+      "label": "Interval",
+      "options": { "values": ["monthly", "quarterly", "yearly"] },
       "required": true,
-      "defaultValue": "monthly"
+      "defaultValue": "monthly",
+      "translations": {
+        "en": { "values": { "monthly": "Monthly", "quarterly": "Quarterly", "yearly": "Yearly" } },
+        "ro": { "label": "Interval", "values": { "monthly": "Lunar", "quarterly": "Trimestrial", "yearly": "Anual" } },
+        "de": { "label": "Intervall", "values": { "monthly": "Monatlich", "quarterly": "Vierteljährlich", "yearly": "Jährlich" } },
+        "fr": { "label": "Intervalle", "values": { "monthly": "Mensuel", "quarterly": "Trimestriel", "yearly": "Annuel" } },
+        "es": { "label": "Intervalo", "values": { "monthly": "Mensual", "quarterly": "Trimestral", "yearly": "Anual" } },
+        "it": { "label": "Intervallo", "values": { "monthly": "Mensile", "quarterly": "Trimestrale", "yearly": "Annuale" } },
+        "hu": { "label": "Intervallum", "values": { "monthly": "Havonta", "quarterly": "Negyedévente", "yearly": "Évente" } },
+        "nl": { "label": "Interval", "values": { "monthly": "Maandelijks", "quarterly": "Per kwartaal", "yearly": "Jaarlijks" } },
+        "pl": { "label": "Interwał", "values": { "monthly": "Miesięcznie", "quarterly": "Kwartalnie", "yearly": "Rocznie" } }
+      }
     },
     {
       "name": "trial_days",
       "type": "integer",
+      "label": "Trial days",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Zile de probă" },
+        "de": { "label": "Testtage" },
+        "fr": { "label": "Jours d'essai" },
+        "es": { "label": "Días de prueba" },
+        "it": { "label": "Giorni di prova" },
+        "hu": { "label": "Próbanapok" },
+        "nl": { "label": "Proefdagen" },
+        "pl": { "label": "Dni próbne" }
+      }
     },
     {
       "name": "features",
-      "type": "tags"
+      "type": "tags",
+      "label": "Features",
+      "translations": {
+        "ro": { "label": "Funcții" },
+        "de": { "label": "Funktionen" },
+        "fr": { "label": "Fonctionnalités" },
+        "es": { "label": "Funciones" },
+        "it": { "label": "Funzioni" },
+        "hu": { "label": "Funkciók" },
+        "nl": { "label": "Functies" },
+        "pl": { "label": "Funkcje" }
+      }
     },
     {
       "name": "is_active",
       "type": "boolean",
+      "label": "Active",
       "required": true,
-      "defaultValue": true
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
     },
     {
       "name": "usage_billing",
       "type": "boolean",
+      "label": "Charge for usage",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Facturează consumul" },
+        "de": { "label": "Nutzung abrechnen" },
+        "fr": { "label": "Facturer la consommation" },
+        "es": { "label": "Cobrar el consumo" },
+        "it": { "label": "Addebita il consumo" },
+        "hu": { "label": "Használat számlázása" },
+        "nl": { "label": "Verbruik factureren" },
+        "pl": { "label": "Rozliczaj zużycie" }
+      }
     },
     {
       "name": "usage_metric",
-      "type": "text"
+      "type": "text",
+      "label": "What is measured",
+      "translations": {
+        "ro": { "label": "Ce se măsoară" },
+        "de": { "label": "Was gemessen wird" },
+        "fr": { "label": "Ce qui est mesuré" },
+        "es": { "label": "Qué se mide" },
+        "it": { "label": "Cosa si misura" },
+        "hu": { "label": "Mért mennyiség" },
+        "nl": { "label": "Wat wordt gemeten" },
+        "pl": { "label": "Co jest mierzone" }
+      }
     },
     {
       "name": "usage_unit_price",
       "type": "decimal",
+      "label": "Price per unit used",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț pe unitate consumată" },
+        "de": { "label": "Preis je genutzter Einheit" },
+        "fr": { "label": "Prix par unité consommée" },
+        "es": { "label": "Precio por unidad consumida" },
+        "it": { "label": "Prezzo per unità consumata" },
+        "hu": { "label": "Ár felhasznált egységenként" },
+        "nl": { "label": "Prijs per verbruikte eenheid" },
+        "pl": { "label": "Cena za zużytą jednostkę" }
+      }
     },
     {
       "name": "max_usage",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Usage included",
+      "translations": {
+        "ro": { "label": "Consum inclus" },
+        "de": { "label": "Enthaltene Nutzung" },
+        "fr": { "label": "Consommation incluse" },
+        "es": { "label": "Consumo incluido" },
+        "it": { "label": "Consumo incluso" },
+        "hu": { "label": "Tartalmazott használat" },
+        "nl": { "label": "Inbegrepen verbruik" },
+        "pl": { "label": "Zużycie w cenie" }
+      }
     },
     {
       "name": "stripe_price_id",
-      "type": "text"
+      "type": "text",
+      "label": "Stripe price ID",
+      "translations": {
+        "ro": { "label": "ID preț Stripe" },
+        "de": { "label": "Stripe-Preis-ID" },
+        "fr": { "label": "ID de prix Stripe" },
+        "es": { "label": "ID de precio de Stripe" },
+        "it": { "label": "ID prezzo Stripe" },
+        "hu": { "label": "Stripe árazonosító" },
+        "nl": { "label": "Stripe-prijs-ID" },
+        "pl": { "label": "ID ceny Stripe" }
+      }
     }
   ],
   "validation": [
     {
       "field": "price",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A plan price is never negative."
     },
     {
       "field": "trial_days",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A trial is zero days or more."
     },
     {
       "field": "usage_unit_price",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "A usage unit price is never negative."
     }
   ]

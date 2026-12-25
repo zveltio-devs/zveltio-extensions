@@ -1,23 +1,142 @@
 {
   "name": "sms_settings",
+  "displayName": "SMS settings",
+  "translations": {
+    "ro": { "displayName": "Setări SMS" },
+    "de": { "displayName": "SMS-Einstellungen" },
+    "fr": { "displayName": "Réglages SMS" },
+    "es": { "displayName": "Ajustes de SMS" },
+    "it": { "displayName": "Impostazioni SMS" },
+    "hu": { "displayName": "SMS-beállítások" },
+    "nl": { "displayName": "Sms-instellingen" },
+    "pl": { "displayName": "Ustawienia SMS" }
+  },
   "defaultGrants": false,
   "fields": [
     {
       "name": "scope",
       "type": "enum",
+      "label": "Applies to",
       "required": true,
       "unique": true,
       "defaultValue": "tenant",
-      "options": {
-        "values": ["tenant"]
+      "options": { "values": ["tenant"] },
+      "translations": {
+        "en": { "values": { "tenant": "Company" } },
+        "ro": { "label": "Se aplică la", "values": { "tenant": "Firmă" } },
+        "de": { "label": "Gilt für", "values": { "tenant": "Firma" } },
+        "fr": { "label": "Portée", "values": { "tenant": "Entreprise" } },
+        "es": { "label": "Ámbito", "values": { "tenant": "Empresa" } },
+        "it": { "label": "Ambito", "values": { "tenant": "Azienda" } },
+        "hu": { "label": "Hatókör", "values": { "tenant": "Cég" } },
+        "nl": { "label": "Bereik", "values": { "tenant": "Bedrijf" } },
+        "pl": { "label": "Zakres", "values": { "tenant": "Firma" } }
       }
     },
-    { "name": "twilio_account_sid", "type": "text" },
-    { "name": "twilio_auth_token", "type": "secret" },
-    { "name": "twilio_from_number", "type": "text" },
-    { "name": "twilio_webhook_url", "type": "url" },
-    { "name": "vonage_api_key", "type": "text" },
-    { "name": "vonage_api_secret", "type": "secret" },
-    { "name": "vonage_from_number", "type": "text" }
+    {
+      "name": "twilio_account_sid",
+      "type": "text",
+      "label": "Account SID",
+      "translations": {
+        "ro": { "label": "Account SID" },
+        "de": { "label": "Account SID" },
+        "fr": { "label": "Account SID" },
+        "es": { "label": "Account SID" },
+        "it": { "label": "Account SID" },
+        "hu": { "label": "Account SID" },
+        "nl": { "label": "Account SID" },
+        "pl": { "label": "Account SID" }
+      }
+    },
+    {
+      "name": "twilio_auth_token",
+      "type": "secret",
+      "label": "Twilio auth token",
+      "translations": {
+        "ro": { "label": "Token de autentificare Twilio" },
+        "de": { "label": "Twilio-Authentifizierungstoken" },
+        "fr": { "label": "Jeton d'authentification Twilio" },
+        "es": { "label": "Token de autenticación de Twilio" },
+        "it": { "label": "Token di autenticazione Twilio" },
+        "hu": { "label": "Twilio hitelesítési token" },
+        "nl": { "label": "Twilio-authenticatietoken" },
+        "pl": { "label": "Token uwierzytelniania Twilio" }
+      }
+    },
+    {
+      "name": "twilio_from_number",
+      "type": "text",
+      "label": "Twilio sender number",
+      "translations": {
+        "ro": { "label": "Număr expeditor Twilio" },
+        "de": { "label": "Twilio-Absendernummer" },
+        "fr": { "label": "Numéro d'expéditeur Twilio" },
+        "es": { "label": "Número remitente de Twilio" },
+        "it": { "label": "Numero mittente Twilio" },
+        "hu": { "label": "Twilio feladó szám" },
+        "nl": { "label": "Twilio-afzendernummer" },
+        "pl": { "label": "Numer nadawcy Twilio" }
+      }
+    },
+    {
+      "name": "twilio_webhook_url",
+      "type": "url",
+      "label": "Twilio webhook address",
+      "translations": {
+        "ro": { "label": "Adresa webhook Twilio" },
+        "de": { "label": "Twilio-Webhook-Adresse" },
+        "fr": { "label": "Adresse du webhook Twilio" },
+        "es": { "label": "Dirección del webhook de Twilio" },
+        "it": { "label": "Indirizzo del webhook Twilio" },
+        "hu": { "label": "Twilio webhook címe" },
+        "nl": { "label": "Twilio-webhookadres" },
+        "pl": { "label": "Adres webhooka Twilio" }
+      }
+    },
+    {
+      "name": "vonage_api_key",
+      "type": "text",
+      "label": "API key",
+      "translations": {
+        "ro": { "label": "Cheie API" },
+        "de": { "label": "API-Schlüssel" },
+        "fr": { "label": "Clé API" },
+        "es": { "label": "Clave API" },
+        "it": { "label": "Chiave API" },
+        "hu": { "label": "API-kulcs" },
+        "nl": { "label": "API-sleutel" },
+        "pl": { "label": "Klucz API" }
+      }
+    },
+    {
+      "name": "vonage_api_secret",
+      "type": "secret",
+      "label": "Vonage API secret",
+      "translations": {
+        "ro": { "label": "Secret API Vonage" },
+        "de": { "label": "Vonage-API-Geheimnis" },
+        "fr": { "label": "Secret API Vonage" },
+        "es": { "label": "Secreto API de Vonage" },
+        "it": { "label": "Segreto API Vonage" },
+        "hu": { "label": "Vonage API titka" },
+        "nl": { "label": "Vonage-API-geheim" },
+        "pl": { "label": "Sekret API Vonage" }
+      }
+    },
+    {
+      "name": "vonage_from_number",
+      "type": "text",
+      "label": "Vonage sender",
+      "translations": {
+        "ro": { "label": "Expeditor Vonage" },
+        "de": { "label": "Vonage-Absender" },
+        "fr": { "label": "Expéditeur Vonage" },
+        "es": { "label": "Remitente de Vonage" },
+        "it": { "label": "Mittente Vonage" },
+        "hu": { "label": "Vonage feladó" },
+        "nl": { "label": "Vonage-afzender" },
+        "pl": { "label": "Nadawca Vonage" }
+      }
+    }
   ]
 }

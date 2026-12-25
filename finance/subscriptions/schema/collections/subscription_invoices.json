@@ -1,100 +1,238 @@
 {
   "name": "subscription_invoices",
+  "displayName": "Subscription invoices",
+  "translations": {
+    "ro": { "displayName": "Facturi de abonament" },
+    "de": { "displayName": "Aborechnungen" },
+    "fr": { "displayName": "Factures d'abonnement" },
+    "es": { "displayName": "Facturas de suscripción" },
+    "it": { "displayName": "Fatture di abbonamento" },
+    "hu": { "displayName": "Előfizetési számlák" },
+    "nl": { "displayName": "Abonnementsfacturen" },
+    "pl": { "displayName": "Faktury abonamentowe" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "subscriber_id",
       "type": "m2o",
+      "label": "Subscriber",
       "indexed": true,
-      "options": {
-        "related_collection": "subscribers"
-      },
-      "required": true
+      "options": { "related_collection": "subscribers" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Abonat" },
+        "de": { "label": "Abonnent" },
+        "fr": { "label": "Abonné" },
+        "es": { "label": "Suscriptor" },
+        "it": { "label": "Abbonato" },
+        "hu": { "label": "Előfizető" },
+        "nl": { "label": "Abonnee" },
+        "pl": { "label": "Abonent" }
+      }
     },
     {
       "name": "plan_id",
       "type": "m2o",
+      "label": "Plan",
       "indexed": true,
-      "options": {
-        "related_collection": "subscription_plans"
-      },
-      "required": true
+      "options": { "related_collection": "subscription_plans" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Plan" },
+        "de": { "label": "Tarif" },
+        "fr": { "label": "Forfait" },
+        "es": { "label": "Plan" },
+        "it": { "label": "Piano" },
+        "hu": { "label": "Csomag" },
+        "nl": { "label": "Abonnement" },
+        "pl": { "label": "Plan" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "usage_amount",
       "type": "decimal",
+      "label": "Usage charge",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cost consum" },
+        "de": { "label": "Nutzungsbetrag" },
+        "fr": { "label": "Montant de la consommation" },
+        "es": { "label": "Importe del consumo" },
+        "it": { "label": "Importo del consumo" },
+        "hu": { "label": "Használati díj" },
+        "nl": { "label": "Verbruiksbedrag" },
+        "pl": { "label": "Opłata za zużycie" }
+      }
     },
     {
       "name": "proration_amount",
       "type": "decimal",
+      "label": "Amount for the rest of the period",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Diferența pentru restul perioadei" },
+        "de": { "label": "Betrag für den Restzeitraum" },
+        "fr": { "label": "Montant au prorata" },
+        "es": { "label": "Importe prorrateado" },
+        "it": { "label": "Importo pro rata" },
+        "hu": { "label": "Időarányos összeg" },
+        "nl": { "label": "Bedrag naar rato" },
+        "pl": { "label": "Kwota proporcjonalna" }
+      }
     },
     {
       "name": "total_amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
+      "label": "Currency",
       "required": true,
-      "defaultValue": "RON"
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
-      "options": {
-        "values": [
-          "open",
-          "paid"
-        ]
-      },
+      "label": "Status",
+      "options": { "values": ["open", "paid"] },
       "required": true,
       "defaultValue": "open",
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "en": { "values": { "open": "Open", "paid": "Paid" } },
+        "ro": { "label": "Status", "values": { "open": "Deschis", "paid": "Plătit" } },
+        "de": { "label": "Status", "values": { "open": "Offen", "paid": "Bezahlt" } },
+        "fr": { "label": "Statut", "values": { "open": "Ouvert", "paid": "Payé" } },
+        "es": { "label": "Estado", "values": { "open": "Abierto", "paid": "Pagado" } },
+        "it": { "label": "Stato", "values": { "open": "Aperto", "paid": "Pagato" } },
+        "hu": { "label": "Állapot", "values": { "open": "Nyitott", "paid": "Kifizetve" } },
+        "nl": { "label": "Status", "values": { "open": "Open", "paid": "Betaald" } },
+        "pl": { "label": "Status", "values": { "open": "Otwarty", "paid": "Opłacony" } }
+      }
     },
     {
       "name": "period_start",
       "type": "date",
-      "required": true
+      "label": "Period start",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Început perioadă" },
+        "de": { "label": "Periodenbeginn" },
+        "fr": { "label": "Début de période" },
+        "es": { "label": "Inicio del periodo" },
+        "it": { "label": "Inizio periodo" },
+        "hu": { "label": "Időszak kezdete" },
+        "nl": { "label": "Begin periode" },
+        "pl": { "label": "Początek okresu" }
+      }
     },
     {
       "name": "period_end",
       "type": "date",
-      "required": true
+      "label": "Period end",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sfârșit perioadă" },
+        "de": { "label": "Periodenende" },
+        "fr": { "label": "Fin de période" },
+        "es": { "label": "Fin del periodo" },
+        "it": { "label": "Fine periodo" },
+        "hu": { "label": "Időszak vége" },
+        "nl": { "label": "Einde periode" },
+        "pl": { "label": "Koniec okresu" }
+      }
     },
     {
       "name": "due_date",
-      "type": "date"
+      "type": "date",
+      "label": "Due",
+      "translations": {
+        "ro": { "label": "Scadență" },
+        "de": { "label": "Fällig" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Vencimiento" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Esedékes" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "paid_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Paid on",
+      "translations": {
+        "ro": { "label": "Plătită la" },
+        "de": { "label": "Bezahlt am" },
+        "fr": { "label": "Payé le" },
+        "es": { "label": "Pagado el" },
+        "it": { "label": "Pagato il" },
+        "hu": { "label": "Kifizetve ekkor" },
+        "nl": { "label": "Betaald op" },
+        "pl": { "label": "Zapłacono" }
+      }
     },
     {
       "name": "stripe_invoice_id",
-      "type": "text"
+      "type": "text",
+      "label": "Stripe invoice",
+      "translations": {
+        "ro": { "label": "Factură Stripe" },
+        "de": { "label": "Stripe-Rechnung" },
+        "fr": { "label": "Facture Stripe" },
+        "es": { "label": "Factura de Stripe" },
+        "it": { "label": "Fattura Stripe" },
+        "hu": { "label": "Stripe-számla" },
+        "nl": { "label": "Stripe-factuur" },
+        "pl": { "label": "Faktura Stripe" }
+      }
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "subscriber_id",
-        "period_start"
-      ],
-      "unique": true
-    }
-  ],
+  "indexes": [{ "fields": ["subscriber_id", "period_start"], "unique": true }],
   "relations": [
     {
       "name": "subscription_invoices_subscriber_id",

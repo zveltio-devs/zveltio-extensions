@@ -1,92 +1,260 @@
 {
   "name": "bank_transactions",
+  "displayName": "Bank transactions",
+  "translations": {
+    "ro": { "displayName": "Tranzacții bancare" },
+    "de": { "displayName": "Banktransaktionen" },
+    "fr": { "displayName": "Transactions bancaires" },
+    "es": { "displayName": "Transacciones bancarias" },
+    "it": { "displayName": "Transazioni bancarie" },
+    "hu": { "displayName": "Banki tranzakciók" },
+    "nl": { "displayName": "Banktransacties" },
+    "pl": { "displayName": "Transakcje bankowe" }
+  },
   "fields": [
     {
       "name": "account_id",
       "type": "m2o",
+      "label": "Account",
       "indexed": true,
-      "options": {
-        "related_collection": "bank_accounts"
-      },
-      "required": true
+      "options": { "related_collection": "bank_accounts" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cont" },
+        "de": { "label": "Konto" },
+        "fr": { "label": "Compte" },
+        "es": { "label": "Cuenta" },
+        "it": { "label": "Account" },
+        "hu": { "label": "Fiók" },
+        "nl": { "label": "Account" },
+        "pl": { "label": "Konto" }
+      }
     },
     {
       "name": "import_id",
       "type": "m2o",
+      "label": "Import",
       "indexed": true,
-      "options": {
-        "related_collection": "bank_imports"
+      "options": { "related_collection": "bank_imports" },
+      "translations": {
+        "ro": { "label": "Import" },
+        "de": { "label": "Import" },
+        "fr": { "label": "Import" },
+        "es": { "label": "Importación" },
+        "it": { "label": "Importazione" },
+        "hu": { "label": "Import" },
+        "nl": { "label": "Import" },
+        "pl": { "label": "Import" }
       }
     },
     {
       "name": "date",
       "type": "date",
+      "label": "Date",
       "required": true,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Dată" },
+        "de": { "label": "Datum" },
+        "fr": { "label": "Date" },
+        "es": { "label": "Fecha" },
+        "it": { "label": "Data" },
+        "hu": { "label": "Dátum" },
+        "nl": { "label": "Datum" },
+        "pl": { "label": "Data" }
+      }
     },
     {
       "name": "value_date",
-      "type": "date"
+      "type": "date",
+      "label": "Value date",
+      "translations": {
+        "ro": { "label": "Data valutei" },
+        "de": { "label": "Wertstellung" },
+        "fr": { "label": "Date de valeur" },
+        "es": { "label": "Fecha valor" },
+        "it": { "label": "Data valuta" },
+        "hu": { "label": "Értéknap" },
+        "nl": { "label": "Valutadatum" },
+        "pl": { "label": "Data waluty" }
+      }
     },
     {
       "name": "description",
       "type": "text",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Beschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "reference",
-      "type": "text"
+      "type": "text",
+      "label": "Reference",
+      "translations": {
+        "ro": { "label": "Referință" },
+        "de": { "label": "Referenz" },
+        "fr": { "label": "Référence" },
+        "es": { "label": "Referencia" },
+        "it": { "label": "Riferimento" },
+        "hu": { "label": "Hivatkozás" },
+        "nl": { "label": "Referentie" },
+        "pl": { "label": "Numer referencyjny" }
+      }
     },
     {
       "name": "counterparty_name",
-      "type": "text"
+      "type": "text",
+      "label": "Other party",
+      "translations": {
+        "ro": { "label": "Partener" },
+        "de": { "label": "Gegenpartei" },
+        "fr": { "label": "Contrepartie" },
+        "es": { "label": "Contraparte" },
+        "it": { "label": "Controparte" },
+        "hu": { "label": "Partner" },
+        "nl": { "label": "Tegenpartij" },
+        "pl": { "label": "Kontrahent" }
+      }
     },
     {
       "name": "amount",
       "type": "decimal",
+      "label": "Amount",
       "required": true,
-      "defaultValue": 0
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
     },
     {
       "name": "type",
       "type": "enum",
-      "options": {
-        "values": [
-          "credit",
-          "debit"
-        ]
-      },
-      "required": true
+      "label": "Type",
+      "options": { "values": ["credit", "debit"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "credit": "Credit", "debit": "Debit" } },
+        "ro": { "label": "Tip", "values": { "credit": "Credit", "debit": "Debit" } },
+        "de": { "label": "Typ", "values": { "credit": "Haben", "debit": "Soll" } },
+        "fr": { "label": "Type", "values": { "credit": "Crédit", "debit": "Débit" } },
+        "es": { "label": "Tipo", "values": { "credit": "Haber", "debit": "Debe" } },
+        "it": { "label": "Tipo", "values": { "credit": "Avere", "debit": "Dare" } },
+        "hu": { "label": "Típus", "values": { "credit": "Követel", "debit": "Tartozik" } },
+        "nl": { "label": "Type", "values": { "credit": "Credit", "debit": "Debet" } },
+        "pl": { "label": "Typ", "values": { "credit": "Ma", "debit": "Winien" } }
+      }
     },
     {
       "name": "balance_after",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Balance after",
+      "translations": {
+        "ro": { "label": "Sold după" },
+        "de": { "label": "Saldo danach" },
+        "fr": { "label": "Solde après" },
+        "es": { "label": "Saldo posterior" },
+        "it": { "label": "Saldo dopo" },
+        "hu": { "label": "Egyenleg utána" },
+        "nl": { "label": "Saldo erna" },
+        "pl": { "label": "Saldo po" }
+      }
     },
     {
       "name": "category",
-      "type": "text"
+      "type": "text",
+      "label": "Category",
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
     },
     {
       "name": "auto_categorized",
       "type": "boolean",
+      "label": "Categorised by a rule",
       "required": true,
-      "defaultValue": false
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Încadrată de o regulă" },
+        "de": { "label": "Per Regel zugeordnet" },
+        "fr": { "label": "Classée par une règle" },
+        "es": { "label": "Clasificada por una regla" },
+        "it": { "label": "Classificata da una regola" },
+        "hu": { "label": "Szabály szerint besorolva" },
+        "nl": { "label": "Ingedeeld door regel" },
+        "pl": { "label": "Przypisane regułą" }
+      }
     },
     {
       "name": "is_reconciled",
       "type": "boolean",
+      "label": "Reconciled",
       "required": true,
       "defaultValue": false,
-      "indexed": true
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Reconciliat" },
+        "de": { "label": "Abgeglichen" },
+        "fr": { "label": "Rapproché" },
+        "es": { "label": "Conciliado" },
+        "it": { "label": "Riconciliato" },
+        "hu": { "label": "Egyeztetve" },
+        "nl": { "label": "Afgeletterd" },
+        "pl": { "label": "Uzgodniono" }
+      }
     },
     {
       "name": "notes",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
     },
     {
       "name": "import_hash",
       "type": "text",
-      "unique": true
+      "label": "Line fingerprint",
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Amprenta liniei" },
+        "de": { "label": "Prüfsumme der Zeile" },
+        "fr": { "label": "Empreinte de la ligne" },
+        "es": { "label": "Huella de la línea" },
+        "it": { "label": "Impronta della riga" },
+        "hu": { "label": "Sor ellenőrző összege" },
+        "nl": { "label": "Controlesom regel" },
+        "pl": { "label": "Suma kontrolna wiersza" }
+      }
     }
   ],
   "relations": [
@@ -115,9 +283,7 @@
     {
       "field": "amount",
       "rule": "min",
-      "config": {
-        "value": 0
-      },
+      "config": { "value": 0 },
       "message": "An amount is not negative; the type says which way it went."
     }
   ]

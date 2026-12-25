@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1 (2026-12-25)
+
+- feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
+
 ## 2.7.0 (2026-12-24)
 
 - feat: Studio has a Credit notes page: a new note from a form, Issue, and Apply to an invoice. Cancelling an invoice told the user to issue a credit note, and Studio had no way to do it

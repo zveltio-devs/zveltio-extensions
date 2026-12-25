@@ -1,43 +1,101 @@
 {
   "name": "approval_decisions",
+  "displayName": "Approval decisions",
+  "translations": {
+    "ro": { "displayName": "Decizii de aprobare" },
+    "de": { "displayName": "Genehmigungsentscheidungen" },
+    "fr": { "displayName": "Décisions d'approbation" },
+    "es": { "displayName": "Decisiones de aprobación" },
+    "it": { "displayName": "Decisioni di approvazione" },
+    "hu": { "displayName": "Jóváhagyási döntések" },
+    "nl": { "displayName": "Goedkeuringsbesluiten" },
+    "pl": { "displayName": "Decyzje o zatwierdzeniu" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "request_id",
       "type": "m2o",
+      "label": "Request",
       "indexed": true,
-      "options": {
-        "related_collection": "approval_requests"
-      },
-      "required": true
+      "options": { "related_collection": "approval_requests" },
+      "required": true,
+      "translations": {
+        "ro": { "label": "Cerere" },
+        "de": { "label": "Anfrage" },
+        "fr": { "label": "Demande" },
+        "es": { "label": "Solicitud" },
+        "it": { "label": "Richiesta" },
+        "hu": { "label": "Kérelem" },
+        "nl": { "label": "Verzoek" },
+        "pl": { "label": "Wniosek" }
+      }
     },
     {
       "name": "step_id",
       "type": "m2o",
+      "label": "Step",
       "indexed": true,
-      "options": {
-        "related_collection": "approval_steps"
+      "options": { "related_collection": "approval_steps" },
+      "translations": {
+        "ro": { "label": "Pas" },
+        "de": { "label": "Schritt" },
+        "fr": { "label": "Étape" },
+        "es": { "label": "Paso" },
+        "it": { "label": "Passaggio" },
+        "hu": { "label": "Lépés" },
+        "nl": { "label": "Stap" },
+        "pl": { "label": "Krok" }
       }
     },
     {
       "name": "step_name",
       "type": "text",
-      "required": true
+      "label": "Step",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Pas" },
+        "de": { "label": "Schritt" },
+        "fr": { "label": "Étape" },
+        "es": { "label": "Paso" },
+        "it": { "label": "Passaggio" },
+        "hu": { "label": "Lépés" },
+        "nl": { "label": "Stap" },
+        "pl": { "label": "Krok" }
+      }
     },
     {
       "name": "decision",
       "type": "enum",
-      "options": {
-        "values": [
-          "approved",
-          "rejected"
-        ]
-      },
-      "required": true
+      "label": "Decision",
+      "options": { "values": ["approved", "rejected"] },
+      "required": true,
+      "translations": {
+        "en": { "values": { "approved": "Approved", "rejected": "Rejected" } },
+        "ro": { "label": "Decizie", "values": { "approved": "Aprobat", "rejected": "Respins" } },
+        "de": { "label": "Entscheidung", "values": { "approved": "Genehmigt", "rejected": "Abgelehnt" } },
+        "fr": { "label": "Décision", "values": { "approved": "Approuvé", "rejected": "Refusé" } },
+        "es": { "label": "Decisión", "values": { "approved": "Aprobado", "rejected": "Rechazado" } },
+        "it": { "label": "Decisione", "values": { "approved": "Approvato", "rejected": "Respinto" } },
+        "hu": { "label": "Döntés", "values": { "approved": "Jóváhagyva", "rejected": "Elutasítva" } },
+        "nl": { "label": "Besluit", "values": { "approved": "Goedgekeurd", "rejected": "Afgewezen" } },
+        "pl": { "label": "Decyzja", "values": { "approved": "Zatwierdzony", "rejected": "Odrzucony" } }
+      }
     },
     {
       "name": "comment",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Comment",
+      "translations": {
+        "ro": { "label": "Comentariu" },
+        "de": { "label": "Kommentar" },
+        "fr": { "label": "Commentaire" },
+        "es": { "label": "Comentario" },
+        "it": { "label": "Commento" },
+        "hu": { "label": "Megjegyzés" },
+        "nl": { "label": "Opmerking" },
+        "pl": { "label": "Komentarz" }
+      }
     }
   ],
   "relations": [
@@ -62,13 +120,5 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "request_id",
-        "step_id"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["request_id", "step_id"], "unique": true }]
 }

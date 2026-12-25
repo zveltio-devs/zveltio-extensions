@@ -1,56 +1,164 @@
 {
   "name": "pos_z_reports",
+  "displayName": "Z reports",
+  "translations": {
+    "ro": { "displayName": "Rapoarte Z" },
+    "de": { "displayName": "Z-Berichte" },
+    "fr": { "displayName": "Rapports Z" },
+    "es": { "displayName": "Informes Z" },
+    "it": { "displayName": "Rapporti Z" },
+    "hu": { "displayName": "Z-jelentések" },
+    "nl": { "displayName": "Z-rapporten" },
+    "pl": { "displayName": "Raporty Z" }
+  },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "session_id",
       "type": "m2o",
+      "label": "Session",
       "indexed": true,
       "required": true,
       "unique": true,
-      "options": {
-        "related_collection": "pos_sessions"
+      "options": { "related_collection": "pos_sessions" },
+      "translations": {
+        "ro": { "label": "Sesiune" },
+        "de": { "label": "Sitzung" },
+        "fr": { "label": "Session" },
+        "es": { "label": "Sesión" },
+        "it": { "label": "Sessione" },
+        "hu": { "label": "Munkamenet" },
+        "nl": { "label": "Sessie" },
+        "pl": { "label": "Sesja" }
       }
     },
     {
       "name": "total_sales",
       "type": "decimal",
-      "required": true
+      "label": "Total sales",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Total vânzări" },
+        "de": { "label": "Gesamtumsatz" },
+        "fr": { "label": "Total des ventes" },
+        "es": { "label": "Ventas totales" },
+        "it": { "label": "Vendite totali" },
+        "hu": { "label": "Összes eladás" },
+        "nl": { "label": "Totale verkopen" },
+        "pl": { "label": "Sprzedaż razem" }
+      }
     },
     {
       "name": "total_refunds",
       "type": "decimal",
-      "required": true
+      "label": "Refunds",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Rambursări" },
+        "de": { "label": "Erstattungen" },
+        "fr": { "label": "Remboursements" },
+        "es": { "label": "Reembolsos" },
+        "it": { "label": "Rimborsi" },
+        "hu": { "label": "Visszatérítések" },
+        "nl": { "label": "Terugbetalingen" },
+        "pl": { "label": "Zwroty" }
+      }
     },
     {
       "name": "net_sales",
       "type": "decimal",
-      "required": true
+      "label": "Net sales",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Vânzări nete" },
+        "de": { "label": "Nettoumsatz" },
+        "fr": { "label": "Ventes nettes" },
+        "es": { "label": "Ventas netas" },
+        "it": { "label": "Vendite nette" },
+        "hu": { "label": "Nettó eladás" },
+        "nl": { "label": "Nettoverkopen" },
+        "pl": { "label": "Sprzedaż netto" }
+      }
     },
     {
       "name": "cash_sales",
       "type": "decimal",
-      "required": true
+      "label": "Cash sales",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Vânzări în numerar" },
+        "de": { "label": "Barumsatz" },
+        "fr": { "label": "Ventes en espèces" },
+        "es": { "label": "Ventas en efectivo" },
+        "it": { "label": "Vendite in contanti" },
+        "hu": { "label": "Készpénzes eladás" },
+        "nl": { "label": "Contante verkopen" },
+        "pl": { "label": "Sprzedaż gotówkowa" }
+      }
     },
     {
       "name": "card_sales",
       "type": "decimal",
-      "required": true
+      "label": "Card sales",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Vânzări cu cardul" },
+        "de": { "label": "Kartenumsatz" },
+        "fr": { "label": "Ventes par carte" },
+        "es": { "label": "Ventas con tarjeta" },
+        "it": { "label": "Vendite con carta" },
+        "hu": { "label": "Kártyás eladás" },
+        "nl": { "label": "Kaartverkopen" },
+        "pl": { "label": "Sprzedaż kartą" }
+      }
     },
     {
       "name": "cash_movements",
       "type": "decimal",
-      "required": true
+      "label": "Cash movements",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Mișcări de numerar" },
+        "de": { "label": "Kassenbewegungen" },
+        "fr": { "label": "Mouvements de caisse" },
+        "es": { "label": "Movimientos de caja" },
+        "it": { "label": "Movimenti di cassa" },
+        "hu": { "label": "Pénztármozgások" },
+        "nl": { "label": "Kasmutaties" },
+        "pl": { "label": "Ruchy gotówki" }
+      }
     },
     {
       "name": "order_count",
       "type": "integer",
-      "required": true
+      "label": "Sales",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Număr de vânzări" },
+        "de": { "label": "Anzahl Verkäufe" },
+        "fr": { "label": "Nombre de ventes" },
+        "es": { "label": "Número de ventas" },
+        "it": { "label": "Numero di vendite" },
+        "hu": { "label": "Eladások száma" },
+        "nl": { "label": "Aantal verkopen" },
+        "pl": { "label": "Liczba sprzedaży" }
+      }
     },
     {
       "name": "tax_amount",
       "type": "decimal",
-      "required": true
+      "label": "VAT",
+      "required": true,
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "Áfa" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
     }
   ],
   "relations": [

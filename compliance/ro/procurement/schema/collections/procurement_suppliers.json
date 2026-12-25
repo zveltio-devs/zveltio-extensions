@@ -1,18 +1,216 @@
 {
   "name": "procurement_suppliers",
+  "displayName": "Procurement suppliers",
+  "translations": {
+    "ro": { "displayName": "Furnizori de achiziții" },
+    "de": { "displayName": "Beschaffungslieferanten" },
+    "fr": { "displayName": "Fournisseurs d'achat" },
+    "es": { "displayName": "Proveedores de adquisición" },
+    "it": { "displayName": "Fornitori per acquisti" },
+    "hu": { "displayName": "Beszerzési szállítók" },
+    "nl": { "displayName": "Aanschafleveranciers" },
+    "pl": { "displayName": "Dostawcy zakupów" }
+  },
   "fields": [
-    { "name": "name", "type": "text", "required": true },
-    { "name": "cui", "type": "text", "required": true, "unique": true },
-    { "name": "reg_com", "type": "text" },
-    { "name": "address", "type": "textarea" },
-    { "name": "county", "type": "text" },
-    { "name": "iban", "type": "text" },
-    { "name": "bank", "type": "text" },
-    { "name": "contact_name", "type": "text" },
-    { "name": "contact_email", "type": "email" },
-    { "name": "contact_phone", "type": "phone" },
-    { "name": "category", "type": "text" },
-    { "name": "is_active", "type": "boolean", "required": true, "defaultValue": true },
-    { "name": "notes", "type": "textarea" }
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "cui",
+      "type": "text",
+      "label": "CUI",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "CUI" },
+        "fr": { "label": "CUI" },
+        "es": { "label": "CUI" },
+        "it": { "label": "CUI" },
+        "hu": { "label": "CUI" },
+        "nl": { "label": "CUI" },
+        "pl": { "label": "CUI" }
+      }
+    },
+    {
+      "name": "reg_com",
+      "type": "text",
+      "label": "Registration no.",
+      "translations": {
+        "ro": { "label": "Nr. registrul comerțului" },
+        "de": { "label": "Handelsregisternr." },
+        "fr": { "label": "N° de registre" },
+        "es": { "label": "N.º de registro" },
+        "it": { "label": "N. registro imprese" },
+        "hu": { "label": "Cégjegyzékszám" },
+        "nl": { "label": "Handelsregisternr." },
+        "pl": { "label": "Nr KRS" }
+      }
+    },
+    {
+      "name": "address",
+      "type": "textarea",
+      "label": "Address",
+      "translations": {
+        "ro": { "label": "Adresă" },
+        "de": { "label": "Adresse" },
+        "fr": { "label": "Adresse" },
+        "es": { "label": "Dirección" },
+        "it": { "label": "Indirizzo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Adres" },
+        "pl": { "label": "Adres" }
+      }
+    },
+    {
+      "name": "county",
+      "type": "text",
+      "label": "Judet",
+      "translations": {
+        "ro": { "label": "Județ" },
+        "de": { "label": "Kreis" },
+        "fr": { "label": "Département" },
+        "es": { "label": "Provincia" },
+        "it": { "label": "Distretto" },
+        "hu": { "label": "Megye" },
+        "nl": { "label": "Provincie" },
+        "pl": { "label": "Okręg" }
+      }
+    },
+    {
+      "name": "iban",
+      "type": "text",
+      "label": "IBAN",
+      "translations": {
+        "ro": { "label": "IBAN" },
+        "de": { "label": "IBAN" },
+        "fr": { "label": "IBAN" },
+        "es": { "label": "IBAN" },
+        "it": { "label": "IBAN" },
+        "hu": { "label": "IBAN" },
+        "nl": { "label": "IBAN" },
+        "pl": { "label": "IBAN" }
+      }
+    },
+    {
+      "name": "bank",
+      "type": "text",
+      "label": "Bank",
+      "translations": {
+        "ro": { "label": "Banca" },
+        "de": { "label": "Bank" },
+        "fr": { "label": "Banque" },
+        "es": { "label": "Banco" },
+        "it": { "label": "Banca" },
+        "hu": { "label": "Bank" },
+        "nl": { "label": "Bank" },
+        "pl": { "label": "Bank" }
+      }
+    },
+    {
+      "name": "contact_name",
+      "type": "text",
+      "label": "Contact person",
+      "translations": {
+        "ro": { "label": "Persoană de contact" },
+        "de": { "label": "Ansprechpartner" },
+        "fr": { "label": "Personne à contacter" },
+        "es": { "label": "Persona de contacto" },
+        "it": { "label": "Referente" },
+        "hu": { "label": "Kapcsolattartó" },
+        "nl": { "label": "Contactpersoon" },
+        "pl": { "label": "Osoba kontaktowa" }
+      }
+    },
+    {
+      "name": "contact_email",
+      "type": "email",
+      "label": "Email",
+      "translations": {
+        "ro": { "label": "Email" },
+        "de": { "label": "E-Mail" },
+        "fr": { "label": "E-mail" },
+        "es": { "label": "Correo electrónico" },
+        "it": { "label": "E-mail" },
+        "hu": { "label": "E-mail" },
+        "nl": { "label": "E-mail" },
+        "pl": { "label": "E-mail" }
+      }
+    },
+    {
+      "name": "contact_phone",
+      "type": "phone",
+      "label": "Contact phone",
+      "translations": {
+        "ro": { "label": "Telefon de contact" },
+        "de": { "label": "Telefon des Ansprechpartners" },
+        "fr": { "label": "Téléphone du contact" },
+        "es": { "label": "Teléfono de contacto" },
+        "it": { "label": "Telefono del referente" },
+        "hu": { "label": "Kapcsolattartó telefonja" },
+        "nl": { "label": "Telefoon contactpersoon" },
+        "pl": { "label": "Telefon kontaktowy" }
+      }
+    },
+    {
+      "name": "category",
+      "type": "text",
+      "label": "Category",
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
+      }
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "label": "Active",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
+    }
   ]
 }
