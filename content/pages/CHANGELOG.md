@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.14.4 (2026-12-25)
+
+- fix: a site whose display name was left blank in Studio published pages with no name in the header and footer; the site's own name is used
+
 ## 2.14.3 (2026-12-24)
 
 - fix: restoring a revision whose page had a layout answered 500 on a running engine: `restoreRevision` checks that the layout still exists, and the manifest did not list `page_layouts` in its `reads`
