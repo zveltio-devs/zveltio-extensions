@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.2 (2026-12-25)
+
+- feat: long inputs are typed in a text area: `decide.comment`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one
+
 ## 2.3.1 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

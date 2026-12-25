@@ -3,7 +3,7 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-invoicing",
@@ -285,10 +285,12 @@
             "type": "string"
           },
           "vat_exemption_reason": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 2000
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 2000
           },
           "footer_notes": {
             "type": "string"
@@ -733,7 +735,8 @@
           },
           "reason": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 2000
           },
           "issue_date": {
             "type": "string",

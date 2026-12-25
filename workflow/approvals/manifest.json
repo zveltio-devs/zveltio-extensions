@@ -3,7 +3,7 @@
   "displayName": "Approval Workflows",
   "category": "workflow",
   "description": "Multi-step approval workflows for any collection",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-approvals",
@@ -137,7 +137,8 @@
           },
           "comment": {
             "type": "string",
-            "title": "workflow.approvals.comment"
+            "title": "workflow.approvals.comment",
+            "maxLength": 2000
           }
         }
       },

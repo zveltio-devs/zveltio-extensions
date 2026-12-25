@@ -3,7 +3,7 @@
   "displayName": "Quotes & Proposals",
   "category": "finance",
   "description": "Quotes and proposals linked to CRM contacts, converted into invoices",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quotes",
@@ -121,13 +121,16 @@
             "type": "string"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 2000
           },
           "terms": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           "footer_notes": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 2000
           },
           "po_number": {
             "type": "string"

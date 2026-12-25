@@ -3,7 +3,7 @@
   "displayName": "Fixed Assets",
   "category": "operations",
   "description": "Fixed asset register, straight-line and declining balance depreciation posted to the ledger, maintenance, insurance, revaluations and transfers",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-assets",
@@ -100,7 +100,8 @@
           },
           "description": {
             "type": "string",
-            "title": "operations.assets.input.description"
+            "title": "operations.assets.input.description",
+            "maxLength": 2000
           },
           "serial_number": {
             "type": "string",
@@ -339,7 +340,8 @@
           },
           "reason": {
             "type": "string",
-            "title": "common.col.reason"
+            "title": "common.col.reason",
+            "maxLength": 2000
           }
         }
       },
@@ -385,7 +387,8 @@
           },
           "reason": {
             "type": "string",
-            "title": "common.col.reason"
+            "title": "common.col.reason",
+            "maxLength": 2000
           }
         }
       },
@@ -437,7 +440,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
