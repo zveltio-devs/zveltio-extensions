@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0 (2026-12-25)
+
+- feat: a period opens on its own page in Studio: its payslips, and the sick leave, overtime, meal vouchers, bonuses and deductions recorded for it, which until now only the API could record. Each can be deleted and recorded again
+- feat: actions `recordMealVouchers` (one row an employee, said again it replaces the first) and `recordAdjustment` (`tax_free` for a bonus free of contributions and tax); both refuse an approved period. The value of a voucher is `payroll_rates.meal_voucher_value`, by date like the other rates
+- fix: a period could be approved with payslips computed before the last sick leave, bonus or salary change, which then went unpaid. `approvePeriod` answers 409 `payslips_out_of_date` and names the people; generate again, then approve
+- fix: a bonus marked as not taxable (`payroll_adjustments.taxable`) was taxed like the others. It is paid as it is, in `payroll_entries.untaxed_bonuses`
+- fix: the Revisal button says CSV, which is what it writes
+
 ## 2.1.0 (2026-12-25)
 
 - feat: what the law sets is typed in Studio, in the new tab Payroll rates, and each set applies from a date (`payroll_rates.valid_from`). A period is paid at the rates in force on its first day, so a change made for next year leaves this year's payslips as they are; until now the row edited last applied to every period
