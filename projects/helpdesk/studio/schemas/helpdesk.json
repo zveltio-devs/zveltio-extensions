@@ -1,120 +1,225 @@
 {
   "spec": "zveltio.view/2",
   "title": "projects.helpdesk.title",
-  "type": "list",
-  "collection": "tickets",
-  "fields": [
+  "type": "tabs",
+  "items": [
     {
-      "field": "number",
-      "label": "common.col.number",
-      "display": "mono"
-    },
-    {
-      "field": "title",
-      "label": "common.col.title"
-    },
-    {
-      "field": "requester_email",
-      "label": "common.col.email"
-    },
-    {
-      "field": "category_id",
-      "label": "projects.helpdesk.col.category"
-    },
-    {
-      "field": "priority",
-      "label": "projects.helpdesk.ui.priority",
-      "display": "badge",
-      "tones": {
-        "low": "muted",
-        "medium": "info",
-        "high": "warning",
-        "critical": "danger"
-      }
-    },
-    {
-      "field": "status",
-      "label": "common.col.status",
-      "display": "badge",
-      "tones": {
-        "open": "info",
-        "in_progress": "warning",
-        "pending_customer": "muted",
-        "resolved": "success",
-        "closed": "muted"
-      }
-    },
-    {
-      "field": "created_at",
-      "label": "common.col.created"
-    }
-  ],
-  "sort": "-created_at",
-  "facets": [
-    "status"
-  ],
-  "search": true,
-  "rowActions": [
-    {
-      "action": "resolve",
-      "label": "projects.helpdesk.btn.resolve",
-      "tone": "success",
-      "input": {
-        "id": {
-          "$record": "id"
-        }
-      },
-      "when": [
+      "title": "projects.helpdesk.tab.tickets",
+      "type": "list",
+      "collection": "tickets",
+      "fields": [
+        {
+          "field": "number",
+          "label": "common.col.number",
+          "display": "mono"
+        },
+        {
+          "field": "title",
+          "label": "common.col.title"
+        },
+        {
+          "field": "requester_email",
+          "label": "common.col.email"
+        },
+        {
+          "field": "category_id",
+          "label": "projects.helpdesk.col.category"
+        },
+        {
+          "field": "priority",
+          "label": "projects.helpdesk.ui.priority",
+          "display": "badge",
+          "tones": {
+            "low": "muted",
+            "medium": "info",
+            "high": "warning",
+            "critical": "danger"
+          }
+        },
         {
           "field": "status",
-          "op": "in",
-          "value": [
-            "open",
-            "in_progress",
-            "pending_customer"
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "open": "info",
+            "in_progress": "warning",
+            "pending_customer": "muted",
+            "resolved": "success",
+            "closed": "muted"
+          }
+        },
+        {
+          "field": "sla_due_at",
+          "label": "projects.helpdesk.col.slaDue"
+        },
+        {
+          "field": "created_at",
+          "label": "common.col.created"
+        }
+      ],
+      "sort": "-created_at",
+      "facets": [
+        "status",
+        "priority"
+      ],
+      "search": true,
+      "rowActions": [
+        {
+          "action": "resolve",
+          "label": "projects.helpdesk.btn.resolve",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "open",
+                "in_progress",
+                "pending_customer"
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "actions": [
+        {
+          "action": "open",
+          "tone": "info",
+          "label": "projects.helpdesk.btn.new",
+          "prompt": [
+            "title",
+            "requester_email",
+            "requester_name",
+            "category_id",
+            "priority",
+            "channel",
+            "description"
+          ],
+          "pick": {
+            "category_id": "ticket_categories"
+          }
+        },
+        {
+          "action": "escalate",
+          "label": "projects.helpdesk.btn.escalate",
+          "input": {}
+        }
+      ],
+      "open": "helpdesk.ticket",
+      "edit": true
     },
     {
-      "action": "reply",
-      "label": "common.send",
-      "input": {
-        "id": {
-          "$record": "id"
-        }
-      },
-      "prompt": [
-        "content"
-      ],
-      "when": [
+      "type": "list",
+      "collection": "ticket_categories",
+      "title": "projects.helpdesk.tab.categories",
+      "fields": [
         {
-          "field": "status",
-          "op": "in",
-          "value": [
-            "open",
-            "in_progress",
-            "pending_customer"
-          ]
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "description",
+          "label": "common.col.description"
+        },
+        {
+          "field": "default_priority",
+          "label": "common.col.priority",
+          "display": "badge"
+        },
+        {
+          "field": "sla_response_hours",
+          "label": "projects.helpdesk.col.slaResponse"
+        },
+        {
+          "field": "sla_hours",
+          "label": "projects.helpdesk.col.sla"
         }
-      ]
-    }
-  ],
-  "actions": [
-    {
-      "action": "open",
-      "tone": "info",
-      "label": "projects.helpdesk.btn.new",
-      "prompt": [
-        "title",
-        "requester_email",
-        "category_id",
-        "priority",
-        "description"
       ],
-      "pick": {
-        "category_id": "ticket_categories"
-      }
+      "sort": "name",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "canned_responses",
+      "title": "projects.helpdesk.tab.canned",
+      "fields": [
+        {
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "shortcut",
+          "label": "projects.helpdesk.col.shortcut",
+          "display": "mono"
+        },
+        {
+          "field": "category_id",
+          "label": "common.col.category"
+        },
+        {
+          "field": "content",
+          "label": "common.col.message"
+        }
+      ],
+      "sort": "name",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "escalation_rules",
+      "title": "projects.helpdesk.tab.rules",
+      "fields": [
+        {
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "condition_type",
+          "label": "projects.helpdesk.col.condition",
+          "display": "badge"
+        },
+        {
+          "field": "condition_hours",
+          "label": "projects.helpdesk.col.hours"
+        },
+        {
+          "field": "priority",
+          "label": "common.col.priority"
+        },
+        {
+          "field": "category_id",
+          "label": "common.col.category"
+        },
+        {
+          "field": "action_priority",
+          "label": "projects.helpdesk.col.newPriority"
+        },
+        {
+          "field": "action_assign_to",
+          "label": "projects.helpdesk.col.assignTo"
+        },
+        {
+          "field": "action_notify_email",
+          "label": "projects.helpdesk.col.notify"
+        },
+        {
+          "field": "is_active",
+          "label": "common.col.active"
+        }
+      ],
+      "sort": "name",
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }

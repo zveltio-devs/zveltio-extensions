@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.0
+
+- feat: a ticket opens on its own page, with its messages, escalations and rating. Studio could answer a ticket and never showed the conversation
+- feat: categories, canned responses and escalation rules are kept in Studio, and `escalate` runs from a button; they could be written only through the API
+- feat: `reply` takes a canned response, and records the requester's own answer (`from_requester`), which brings back a ticket that waited for them or was resolved
+- feat: `awaitCustomer`, `reopen` and `rate`; `merge` and `close` have their buttons
+- feat: an escalation records whom its rule asks to tell (`notify_email`), so a flow on `ticket_escalations` can send the mail; the rule's address was read by nothing
+- fix: an escalation rule for a category fired for every category, unless its condition was `no_response`, and one for `sla_breach` ignored its priority too
+
 ## 2.2.3 (2026-12-24)
 
 - fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name

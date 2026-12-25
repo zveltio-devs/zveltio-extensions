@@ -3,7 +3,7 @@
   "displayName": "Helpdesk",
   "category": "projects",
   "description": "Support ticket management with SLA timers, priorities, assignments and message threads",
-  "version": "2.2.3",
+  "version": "2.3.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-helpdesk",
@@ -20,6 +20,12 @@
         "label": "Helpdesk",
         "icon": "LifeBuoy",
         "schema": "schemas/helpdesk.json"
+      },
+      {
+        "path": "/admin/projects/helpdesk/tickets/:id",
+        "label": "projects.helpdesk.ticket.title",
+        "icon": "Ticket",
+        "schema": "schemas/ticket.json"
       }
     ],
     "navGroup": "projects"
@@ -37,9 +43,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "d9fe6852a71a537f5ff6ee04da8f503dcd33e37f22a2f1bc15e076eb63049bde",
-    "sourceSha256": "1636506d6d83d0e625ab6f4f207caf6faa926abfad169c511ce36fd85c1105a0",
-    "schemaSha256": "8a44807b835503dadd847a28ec3da5841818431e9dddc32f2c34203dfb71dd60"
+    "engineSha256": "19a0292b5005b7135c19154db2cd1e1fdf798984efee20168f31c0949139aff7",
+    "sourceSha256": "b67e5700bf968862f096222985fdf119ec7aeef8e5c2607fca40cc6deb94e7d0",
+    "schemaSha256": "1db05feb26965eed80d492843314b583a5fd7665418d52bd12d9f57fafbf505f"
   },
   "collections": [
     "ticket_categories",
@@ -84,7 +90,8 @@
           },
           "requester_name": {
             "type": "string",
-            "maxLength": 200
+            "maxLength": 200,
+            "title": "projects.helpdesk.col.requester"
           },
           "priority": {
             "type": "string",
@@ -108,7 +115,8 @@
               "web",
               "phone",
               "api"
-            ]
+            ],
+            "title": "common.col.channel"
           },
           "assignee_id": {
             "type": "string",
@@ -141,8 +149,7 @@
       "input": {
         "type": "object",
         "required": [
-          "id",
-          "content"
+          "id"
         ],
         "additionalProperties": false,
         "properties": {
@@ -156,20 +163,32 @@
             "title": "common.col.message"
           },
           "is_internal": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "projects.helpdesk.in.internal"
           },
           "author_name": {
             "type": "string",
-            "maxLength": 200
+            "maxLength": 200,
+            "title": "projects.helpdesk.col.author"
           },
           "author_email": {
             "type": "string",
             "format": "email"
+          },
+          "canned_response_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "projects.helpdesk.in.canned"
+          },
+          "from_requester": {
+            "type": "boolean",
+            "title": "projects.helpdesk.in.fromRequester"
           }
         }
       },
       "reads": [
-        "tickets"
+        "tickets",
+        "canned_responses"
       ],
       "writes": [
         "tickets",
@@ -177,7 +196,59 @@
       ]
     },
     {
+      "name": "awaitCustomer",
+      "permission": {
+        "resource": "tickets",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "tickets"
+      ],
+      "writes": [
+        "tickets"
+      ]
+    },
+    {
       "name": "resolve",
+      "permission": {
+        "resource": "tickets",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "tickets"
+      ],
+      "writes": [
+        "tickets"
+      ]
+    },
+    {
+      "name": "reopen",
       "permission": {
         "resource": "tickets",
         "action": "execute"
@@ -229,6 +300,45 @@
       ]
     },
     {
+      "name": "rate",
+      "permission": {
+        "resource": "tickets",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "rating"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "title": "projects.helpdesk.in.rating"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "projects.helpdesk.in.comment"
+          }
+        }
+      },
+      "reads": [
+        "tickets",
+        "ticket_csat"
+      ],
+      "writes": [
+        "ticket_csat"
+      ]
+    },
+    {
       "name": "merge",
       "permission": {
         "resource": "tickets",
@@ -248,11 +358,13 @@
           },
           "into_ticket_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "projects.helpdesk.in.mergeInto"
           },
           "reason": {
             "type": "string",
-            "maxLength": 1000
+            "maxLength": 1000,
+            "title": "common.col.reason"
           }
         }
       },
