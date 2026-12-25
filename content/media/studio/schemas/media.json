@@ -43,7 +43,8 @@
       "sort": "name",
       "edit": true,
       "delete": true,
-      "create": true
+      "create": true,
+      "open": "media.collection"
     }
   ]
 }
