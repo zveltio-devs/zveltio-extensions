@@ -13,6 +13,9 @@ type Row = Record<string, unknown>;
 
 const PER = 'payroll_periods';
 const ENT = 'payroll_entries';
+const SICK = 'payroll_sick_leave';
+const VOUCHERS = 'payroll_meal_vouchers';
+const OVERTIME = 'payroll_overtime';
 const PAGE = 500;
 
 /** The figures of a `payroll_rates` row: rates and percentages in percent, amounts in lei. */
@@ -24,6 +27,7 @@ const FIGURES = [
   'cas_employer',
   'cam_employer',
   'sick_leave_rate',
+  'meal_voucher_value',
   'personal_deduction_base',
   'deduction_percent_1',
   'deduction_percent_2',
@@ -144,6 +148,8 @@ interface CalcInput extends Person {
   overtime_amount?: number;
   night_shift_bonus?: number;
   taxable_bonuses?: number;
+  /** Paid as they are: no contributions, no tax. */
+  untaxed_bonuses?: number;
   deductions?: number;
 }
 
@@ -156,6 +162,7 @@ export function computeRO(input: CalcInput, rates: Rates) {
     overtime_amount = 0,
     night_shift_bonus = 0,
     taxable_bonuses = 0,
+    untaxed_bonuses = 0,
     deductions = 0,
   } = input;
   const total_gross = gross + overtime_amount + night_shift_bonus + taxable_bonuses;
@@ -172,7 +179,7 @@ export function computeRO(input: CalcInput, rates: Rates) {
   const taxable_income = Math.max(0, total_gross - cas_employee - cass_salary + taxed_vouchers - personal_deduction);
   const income_tax = pct(taxable_income, rates.income_tax);
   const net_salary =
-    total_gross - cas_employee - cass_employee - income_tax + meal_vouchers + sick_leave_amount - deductions;
+    total_gross - cas_employee - cass_employee - income_tax + meal_vouchers + sick_leave_amount + untaxed_bonuses - deductions;
   const cas_employer = pct(total_gross, rates.cas_employer);
   const cam = pct(total_gross, rates.cam_employer);
   return {
@@ -237,25 +244,19 @@ async function openPeriod(host: Host, id: string) {
 
 const sum = (rows: Row[], k: string) => rows.reduce((s, r) => s + n(r[k]), 0);
 
-/**
- * Compute every subject's payslip for the period from their terms and what was
- * recorded for them in it (sick leave, meal vouchers, overtime, adjustments).
- * Running it again recomputes the drafts, so an adjustment added afterwards
- * counts. Monthly salaries only; the rest are reported as skipped.
- */
-const generatePayroll: ExtensionAction = async (input, host) => {
-  const { period_id } = input as { period_id: string };
-  const p = await openPeriod(host, period_id);
+/** Every subject's payslip for the period, from their terms and what was recorded for them in it. */
+async function payslips(host: Host, p: Row) {
+  const period_id = p.id as string;
   const rates = await periodRates(host, p);
   const of = async (c: string) => all(host, c, { period_id });
   const [sick, vouchers, overtime, existing] = await Promise.all([
-    of('payroll_sick_leave'),
-    of('payroll_meal_vouchers'),
-    of('payroll_overtime'),
+    of(SICK),
+    of(VOUCHERS),
+    of(OVERTIME),
     of(ENT),
   ]);
   const mine = (rows: Row[], id: string) => rows.filter((r) => r.employee_id === id);
-  let generated = 0;
+  const slips: { employee_id: string; entry?: Row; row: Row }[] = [];
   const skipped: { employee: string; reason: string }[] = [];
   for (const emp of await subjects(host)) {
     if (emp.salary_period !== 'month') {
@@ -264,6 +265,7 @@ const generatePayroll: ExtensionAction = async (input, host) => {
     }
     const entry = existing.find((e) => e.employee_id === emp.employee_id);
     const adjs = entry ? await all(host, 'payroll_adjustments', { entry_id: entry.id }) : [];
+    const bonuses = (taxable: boolean) => adjs.filter((a) => a.type === 'bonus' && (a.taxable !== false) === taxable);
     const ot = mine(overtime, emp.employee_id);
     const figures = {
       sick_leave_days: sum(mine(sick, emp.employee_id), 'days'),
@@ -271,7 +273,8 @@ const generatePayroll: ExtensionAction = async (input, host) => {
       meal_vouchers_amount: cents(mine(vouchers, emp.employee_id).reduce((s, v) => s + n(v.quantity) * n(v.face_value), 0)),
       overtime_amount: cents(sum(ot.filter((o) => !o.is_night_shift), 'amount')),
       night_shift_bonus: cents(sum(ot.filter((o) => o.is_night_shift), 'amount')),
-      taxable_bonuses: cents(sum(adjs.filter((a) => a.type === 'bonus'), 'amount')),
+      taxable_bonuses: cents(sum(bonuses(true), 'amount')),
+      untaxed_bonuses: cents(sum(bonuses(false), 'amount')),
       deductions: cents(sum(adjs.filter((a) => a.type === 'deduction' || a.type === 'advance'), 'amount')),
     };
     // The days on sick leave are paid by the indemnity, not by the salary as well.
@@ -297,13 +300,31 @@ const generatePayroll: ExtensionAction = async (input, host) => {
       meal_vouchers_cass: rates.meal_vouchers_cass,
       meal_vouchers_income_tax: rates.meal_vouchers_income_tax,
     };
+    slips.push({ employee_id: emp.employee_id, entry, row });
+  }
+  return { slips, skipped };
+}
+
+/**
+ * Write every subject's payslip for the period. Running it again recomputes the
+ * drafts, so what was recorded afterwards counts. Monthly salaries only; the
+ * rest are reported as skipped.
+ */
+const generatePayroll: ExtensionAction = async (input, host) => {
+  const { period_id } = input as { period_id: string };
+  const p = await openPeriod(host, period_id);
+  const { slips, skipped } = await payslips(host, p);
+  for (const { employee_id, entry, row } of slips) {
     if (entry) await host.collections.update(ENT, entry.id as string, row, { expect: { status: ['draft'] } });
-    else await host.collections.insert(ENT, { ...row, period_id, employee_id: emp.employee_id });
-    generated++;
+    else await host.collections.insert(ENT, { ...row, period_id, employee_id });
   }
   await host.collections.update(PER, period_id, { status: 'calculated' }, { expect: { status: [p.status as string] } });
-  return { generated, skipped };
+  return { generated: slips.length, skipped };
 };
+
+/** Whether the payslip still says what would be computed now. */
+const isCurrent = (entry: Row | undefined, row: Row) =>
+  entry !== undefined && Object.entries(row).every(([k, v]) => (typeof v === 'number' ? cents(n(entry[k])) === cents(v) : entry[k] === v));
 
 /**
  * Move a period one step and its entries with it: approving a calculated
@@ -318,8 +339,19 @@ async function advance(host: Host, id: string, from: string, to: string, stamp: 
   return host.collections.update(PER, id, { status: to, [stamp]: new Date().toISOString() }, { expect: { status: [from] } });
 }
 
-const approvePeriod: ExtensionAction = async (input, host) =>
-  advance(host, (input as { id: string }).id, 'calculated', 'approved', 'approved_at', ['draft', { status: 'approved' }]);
+/** Refused while a payslip is out of date: sick leave recorded after the calculation would be left unpaid. */
+const approvePeriod: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const p = await load(host, PER, id, 'period');
+  if (p.status === 'calculated') {
+    const old = (await payslips(host, p)).slips.filter(({ entry, row }) => !isCurrent(entry, row));
+    if (old.length > 0) {
+      const names = old.map(({ row }) => row.employee_name).join(', ');
+      throw new ActionRefusal(409, 'payslips_out_of_date', `Something changed since the payslips were computed (${names}). Generate them again, then approve.`);
+    }
+  }
+  return advance(host, id, 'calculated', 'approved', 'approved_at', ['draft', { status: 'approved' }]);
+};
 
 const payPeriod: ExtensionAction = async (input, host) =>
   advance(host, (input as { id: string }).id, 'approved', 'closed', 'paid_at', [
@@ -332,7 +364,7 @@ const recordSickLeave: ExtensionAction = async (input, host) => {
   const d = input as Row & { period_id: string; employee_id: string; days: number };
   const rates = await periodRates(host, await openPeriod(host, d.period_id));
   const t = await termsOf(host, d.employee_id);
-  return host.collections.insert('payroll_sick_leave', { ...d, amount: cents(((t.salary / WORKING_DAYS) * d.days * rates.sick_leave_rate) / 100) });
+  return host.collections.insert(SICK, { ...d, employee_name: t.employee_name, amount: cents(((t.salary / WORKING_DAYS) * d.days * rates.sick_leave_rate) / 100) });
 };
 
 /** Overtime at the hourly gross (weekly hours × 52 / 12 a month) times the multiplier. */
@@ -342,7 +374,30 @@ const recordOvertime: ExtensionAction = async (input, host) => {
   const t = await termsOf(host, d.employee_id);
   const mult = d.rate_multiplier ?? 1.75;
   const hourly = t.salary / ((t.weekly_hours * 52) / 12);
-  return host.collections.insert('payroll_overtime', { ...d, rate_multiplier: mult, amount: cents(hourly * d.hours * mult) });
+  return host.collections.insert(OVERTIME, { ...d, employee_name: t.employee_name, rate_multiplier: mult, amount: cents(hourly * d.hours * mult) });
+};
+
+/** The month's meal vouchers of an employee, at the rates' `meal_voucher_value`; said again, it replaces what was recorded. */
+const recordMealVouchers: ExtensionAction = async (input, host) => {
+  const d = input as Row & { period_id: string; employee_id: string; quantity: number; face_value?: number };
+  const rates = await periodRates(host, await openPeriod(host, d.period_id));
+  const { employee_name } = await termsOf(host, d.employee_id);
+  const row = { ...d, employee_name, face_value: d.face_value ?? rates.meal_voucher_value };
+  const [had] = await all(host, VOUCHERS, { period_id: d.period_id, employee_id: d.employee_id });
+  return had ? host.collections.update(VOUCHERS, had.id as string, row) : host.collections.insert(VOUCHERS, row);
+};
+
+/** A bonus, a deduction or an advance on one payslip; it counts once the payslips are generated again. */
+const recordAdjustment: ExtensionAction = async (input, host) => {
+  const { tax_free, ...d } = input as Row & { entry_id: string; tax_free?: boolean };
+  const entry = await load(host, ENT, d.entry_id, 'payslip');
+  await openPeriod(host, entry.period_id as string);
+  return host.collections.insert('payroll_adjustments', {
+    ...d,
+    taxable: !tax_free,
+    period_id: entry.period_id,
+    employee_name: entry.employee_name,
+  });
 };
 
 const xml = (v: unknown) =>
@@ -415,6 +470,8 @@ export const payrollActions = {
   payPeriod,
   recordSickLeave,
   recordOvertime,
+  recordMealVouchers,
+  recordAdjustment,
   exportD112,
   exportRevisal,
   simulate,

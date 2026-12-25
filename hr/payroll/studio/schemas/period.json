@@ -1,0 +1,392 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "payroll.period",
+  "title": "hr.payroll.period.title",
+  "type": "detail",
+  "collection": "payroll_periods",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "year",
+      "label": "payroll.form.year"
+    },
+    {
+      "field": "month",
+      "label": "payroll.form.month"
+    },
+    {
+      "field": "status",
+      "label": "common.col.status",
+      "display": "badge",
+      "tones": {
+        "open": "muted",
+        "calculated": "info",
+        "approved": "success",
+        "closed": "success"
+      }
+    },
+    {
+      "field": "notes",
+      "label": "payroll.form.notes"
+    }
+  ],
+  "actions": [
+    {
+      "action": "generatePayroll",
+      "label": "hr.payroll.btn.generate",
+      "input": {
+        "period_id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "open",
+            "calculated"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "approvePeriod",
+      "label": "hr.payroll.btn.approve",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "calculated"
+        }
+      ],
+      "tone": "success"
+    },
+    {
+      "action": "payPeriod",
+      "label": "hr.payroll.btn.pay",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "approved"
+        }
+      ],
+      "tone": "success"
+    }
+  ],
+  "panels": [
+    {
+      "title": "hr.payroll.period.payslips",
+      "type": "list",
+      "collection": "payroll_entries",
+      "filter": [
+        {
+          "field": "period_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "employee_name",
+      "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "gross_salary",
+          "label": "hr.payroll.col.gross"
+        },
+        {
+          "field": "cas_employee",
+          "label": "hr.payroll.col.cas"
+        },
+        {
+          "field": "cass_employee",
+          "label": "hr.payroll.col.cass"
+        },
+        {
+          "field": "income_tax",
+          "label": "hr.payroll.col.incomeTax"
+        },
+        {
+          "field": "net_salary",
+          "label": "hr.payroll.col.net"
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "recordAdjustment",
+          "label": "hr.payroll.btn.adjustment",
+          "input": {
+            "entry_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "type",
+            "amount",
+            "tax_free",
+            "description"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "draft"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "hr.payroll.period.adjustments",
+      "type": "list",
+      "collection": "payroll_adjustments",
+      "filter": [
+        {
+          "field": "period_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "type",
+          "label": "common.col.type",
+          "display": "badge"
+        },
+        {
+          "field": "amount",
+          "label": "common.col.amount"
+        },
+        {
+          "field": "taxable",
+          "label": "hr.payroll.col.taxable",
+          "display": "flag"
+        },
+        {
+          "field": "description",
+          "label": "common.col.description"
+        }
+      ],
+      "delete": true,
+      "sort": "employee_name"
+    },
+    {
+      "title": "hr.payroll.period.sickLeave",
+      "type": "list",
+      "collection": "payroll_sick_leave",
+      "filter": [
+        {
+          "field": "period_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "employee_name",
+      "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "days",
+          "label": "hr.payroll.col.sickDays"
+        },
+        {
+          "field": "amount",
+          "label": "common.col.amount"
+        },
+        {
+          "field": "notes",
+          "label": "common.col.notes"
+        }
+      ],
+      "delete": true,
+      "actions": [
+        {
+          "action": "recordSickLeave",
+          "label": "hr.payroll.btn.sickLeave",
+          "input": {
+            "period_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "employee_id",
+            "days",
+            "notes"
+          ],
+          "pick": {
+            "employee_id": "employees"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "open",
+                "calculated"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "hr.payroll.period.overtime",
+      "type": "list",
+      "collection": "payroll_overtime",
+      "filter": [
+        {
+          "field": "period_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "employee_name",
+      "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "hours",
+          "label": "hr.payroll.col.hours"
+        },
+        {
+          "field": "rate_multiplier",
+          "label": "hr.payroll.col.multiplier"
+        },
+        {
+          "field": "is_night_shift",
+          "label": "hr.payroll.col.night",
+          "display": "flag"
+        },
+        {
+          "field": "amount",
+          "label": "common.col.amount"
+        },
+        {
+          "field": "description",
+          "label": "common.col.description"
+        }
+      ],
+      "delete": true,
+      "actions": [
+        {
+          "action": "recordOvertime",
+          "label": "hr.payroll.btn.overtime",
+          "input": {
+            "period_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "employee_id",
+            "hours",
+            "rate_multiplier",
+            "is_night_shift",
+            "description"
+          ],
+          "pick": {
+            "employee_id": "employees"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "open",
+                "calculated"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "hr.payroll.period.vouchers",
+      "type": "list",
+      "collection": "payroll_meal_vouchers",
+      "filter": [
+        {
+          "field": "period_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "employee_name",
+      "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "quantity",
+          "label": "hr.payroll.col.vouchers"
+        },
+        {
+          "field": "face_value",
+          "label": "hr.payroll.col.faceValue"
+        }
+      ],
+      "delete": true,
+      "actions": [
+        {
+          "action": "recordMealVouchers",
+          "label": "hr.payroll.btn.vouchers",
+          "input": {
+            "period_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "employee_id",
+            "quantity"
+          ],
+          "pick": {
+            "employee_id": "employees"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "open",
+                "calculated"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

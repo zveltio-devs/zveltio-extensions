@@ -5,151 +5,49 @@
   "type": "tabs",
   "items": [
     {
-      "type": "split",
       "title": "hr.payroll.tab.periods",
-      "panes": [
+      "type": "list",
+      "collection": "payroll_periods",
+      "fields": [
         {
-          "id": "period",
-          "type": "list",
-          "collection": "payroll_periods",
-          "fields": [
-            {
-              "field": "year",
-              "label": "payroll.form.year"
-            },
-            {
-              "field": "month",
-              "label": "payroll.form.month"
-            },
-            {
-              "field": "status",
-              "label": "common.col.status",
-              "display": "badge",
-              "tones": {
-                "open": "muted",
-                "calculated": "info",
-                "approved": "success",
-                "closed": "success"
-              }
-            },
-            {
-              "field": "notes",
-              "label": "payroll.form.notes"
-            }
-          ],
-          "sort": [
-            "-year",
-            "-month"
-          ],
-          "actions": [
-            {
-              "navigate": "payroll.newPeriod",
-              "label": "hr.payroll.btn.newPeriod"
-            },
-            {
-              "action": "exportRevisal",
-              "label": "hr.payroll.btn.revisal"
-            }
-          ],
-          "rowActions": [
-            {
-              "action": "generatePayroll",
-              "label": "hr.payroll.btn.generate",
-              "input": {
-                "period_id": {
-                  "$record": "id"
-                }
-              },
-              "when": [
-                {
-                  "field": "status",
-                  "op": "in",
-                  "value": [
-                    "open",
-                    "calculated"
-                  ]
-                }
-              ]
-            },
-            {
-              "action": "approvePeriod",
-              "label": "hr.payroll.btn.approve",
-              "input": {
-                "id": {
-                  "$record": "id"
-                }
-              },
-              "when": [
-                {
-                  "field": "status",
-                  "op": "eq",
-                  "value": "calculated"
-                }
-              ],
-              "tone": "success"
-            },
-            {
-              "action": "payPeriod",
-              "label": "hr.payroll.btn.pay",
-              "input": {
-                "id": {
-                  "$record": "id"
-                }
-              },
-              "when": [
-                {
-                  "field": "status",
-                  "op": "eq",
-                  "value": "approved"
-                }
-              ],
-              "tone": "success"
-            }
-          ]
+          "field": "year",
+          "label": "payroll.form.year"
         },
         {
-          "id": "entries",
-          "type": "list",
-          "collection": "payroll_entries",
-          "title": "hr.payroll.ui.entries",
-          "filter": [
-            {
-              "field": "period_id",
-              "op": "eq",
-              "value": {
-                "$selected": "period"
-              }
-            }
-          ],
-          "sort": "employee_name",
-          "fields": [
-            {
-              "field": "employee_name",
-              "label": "common.col.employee"
-            },
-            {
-              "field": "gross_salary",
-              "label": "hr.payroll.col.gross"
-            },
-            {
-              "field": "cas_employee",
-              "label": "hr.payroll.col.cas"
-            },
-            {
-              "field": "cass_employee",
-              "label": "hr.payroll.col.cass"
-            },
-            {
-              "field": "income_tax",
-              "label": "hr.payroll.col.incomeTax"
-            },
-            {
-              "field": "net_salary",
-              "label": "hr.payroll.col.net"
-            }
-          ]
+          "field": "month",
+          "label": "payroll.form.month"
+        },
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "open": "muted",
+            "calculated": "info",
+            "approved": "success",
+            "closed": "success"
+          }
+        },
+        {
+          "field": "notes",
+          "label": "payroll.form.notes"
         }
-      ]
+      ],
+      "sort": [
+        "-year",
+        "-month"
+      ],
+      "actions": [
+        {
+          "navigate": "payroll.newPeriod",
+          "label": "hr.payroll.btn.newPeriod"
+        },
+        {
+          "action": "exportRevisal",
+          "label": "hr.payroll.btn.revisal"
+        }
+      ],
+      "open": "payroll.period"
     },
     {
       "title": "hr.payroll.rates.title",

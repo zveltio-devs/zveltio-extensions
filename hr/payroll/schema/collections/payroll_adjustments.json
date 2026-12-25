@@ -10,6 +10,17 @@
       }
     },
     {
+      "name": "period_id",
+      "type": "m2o",
+      "options": {
+        "related_collection": "payroll_periods"
+      }
+    },
+    {
+      "name": "employee_name",
+      "type": "text"
+    },
+    {
       "name": "type",
       "type": "enum",
       "required": true,
@@ -45,6 +56,16 @@
       "type": "m2o",
       "field": "entry_id",
       "target": "payroll_entries",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "payroll_adjustments_period_id",
+      "type": "m2o",
+      "field": "period_id",
+      "target": "payroll_periods",
       "targetField": "id",
       "onDelete": "CASCADE",
       "onUpdate": "CASCADE",

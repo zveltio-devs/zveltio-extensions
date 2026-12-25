@@ -16,6 +16,10 @@
       "indexed": true
     },
     {
+      "name": "employee_name",
+      "type": "text"
+    },
+    {
       "name": "hours",
       "type": "decimal",
       "required": true

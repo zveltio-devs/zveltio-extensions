@@ -45,6 +45,10 @@
           "label": "hr.payroll.rates.sickLeave"
         },
         {
+          "field": "meal_voucher_value",
+          "label": "hr.payroll.rates.voucherValue"
+        },
+        {
           "field": "meal_vouchers_cass",
           "label": "hr.payroll.rates.vouchersCass"
         },

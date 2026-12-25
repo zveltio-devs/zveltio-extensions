@@ -32,6 +32,9 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
 // engine/actions.ts
 var PER = "payroll_periods";
 var ENT = "payroll_entries";
+var SICK = "payroll_sick_leave";
+var VOUCHERS = "payroll_meal_vouchers";
+var OVERTIME = "payroll_overtime";
 var PAGE = 500;
 var FIGURES = [
   "minimum_wage",
@@ -41,6 +44,7 @@ var FIGURES = [
   "cas_employer",
   "cam_employer",
   "sick_leave_rate",
+  "meal_voucher_value",
   "personal_deduction_base",
   "deduction_percent_1",
   "deduction_percent_2",
@@ -121,6 +125,7 @@ function computeRO(input, rates) {
     overtime_amount = 0,
     night_shift_bonus = 0,
     taxable_bonuses = 0,
+    untaxed_bonuses = 0,
     deductions = 0
   } = input;
   const total_gross = gross + overtime_amount + night_shift_bonus + taxable_bonuses;
@@ -135,7 +140,7 @@ function computeRO(input, rates) {
   const taxed_vouchers = rates.meal_vouchers_income_tax ? meal_vouchers - cass_vouchers : 0;
   const taxable_income = Math.max(0, total_gross - cas_employee - cass_salary + taxed_vouchers - personal_deduction);
   const income_tax = pct(taxable_income, rates.income_tax);
-  const net_salary = total_gross - cas_employee - cass_employee - income_tax + meal_vouchers + sick_leave_amount - deductions;
+  const net_salary = total_gross - cas_employee - cass_employee - income_tax + meal_vouchers + sick_leave_amount + untaxed_bonuses - deductions;
   const cas_employer = pct(total_gross, rates.cas_employer);
   const cam = pct(total_gross, rates.cam_employer);
   return {
@@ -193,19 +198,18 @@ async function openPeriod(host, id) {
   return p;
 }
 var sum = (rows, k) => rows.reduce((s, r) => s + n(r[k]), 0);
-var generatePayroll = async (input, host) => {
-  const { period_id } = input;
-  const p = await openPeriod(host, period_id);
+async function payslips(host, p) {
+  const period_id = p.id;
   const rates = await periodRates(host, p);
   const of = async (c) => all(host, c, { period_id });
   const [sick, vouchers, overtime, existing] = await Promise.all([
-    of("payroll_sick_leave"),
-    of("payroll_meal_vouchers"),
-    of("payroll_overtime"),
+    of(SICK),
+    of(VOUCHERS),
+    of(OVERTIME),
     of(ENT)
   ]);
   const mine = (rows, id) => rows.filter((r) => r.employee_id === id);
-  let generated = 0;
+  const slips = [];
   const skipped = [];
   for (const emp of await subjects(host)) {
     if (emp.salary_period !== "month") {
@@ -214,6 +218,7 @@ var generatePayroll = async (input, host) => {
     }
     const entry = existing.find((e) => e.employee_id === emp.employee_id);
     const adjs = entry ? await all(host, "payroll_adjustments", { entry_id: entry.id }) : [];
+    const bonuses = (taxable) => adjs.filter((a) => a.type === "bonus" && a.taxable !== false === taxable);
     const ot = mine(overtime, emp.employee_id);
     const figures = {
       sick_leave_days: sum(mine(sick, emp.employee_id), "days"),
@@ -221,7 +226,8 @@ var generatePayroll = async (input, host) => {
       meal_vouchers_amount: cents(mine(vouchers, emp.employee_id).reduce((s, v) => s + n(v.quantity) * n(v.face_value), 0)),
       overtime_amount: cents(sum(ot.filter((o) => !o.is_night_shift), "amount")),
       night_shift_bonus: cents(sum(ot.filter((o) => o.is_night_shift), "amount")),
-      taxable_bonuses: cents(sum(adjs.filter((a) => a.type === "bonus"), "amount")),
+      taxable_bonuses: cents(sum(bonuses(true), "amount")),
+      untaxed_bonuses: cents(sum(bonuses(false), "amount")),
       deductions: cents(sum(adjs.filter((a) => a.type === "deduction" || a.type === "advance"), "amount"))
     };
     const gross = cents(Math.max(0, emp.salary - emp.salary / WORKING_DAYS * figures.sick_leave_days));
@@ -245,15 +251,24 @@ var generatePayroll = async (input, host) => {
       meal_vouchers_cass: rates.meal_vouchers_cass,
       meal_vouchers_income_tax: rates.meal_vouchers_income_tax
     };
+    slips.push({ employee_id: emp.employee_id, entry, row });
+  }
+  return { slips, skipped };
+}
+var generatePayroll = async (input, host) => {
+  const { period_id } = input;
+  const p = await openPeriod(host, period_id);
+  const { slips, skipped } = await payslips(host, p);
+  for (const { employee_id, entry, row } of slips) {
     if (entry)
       await host.collections.update(ENT, entry.id, row, { expect: { status: ["draft"] } });
     else
-      await host.collections.insert(ENT, { ...row, period_id, employee_id: emp.employee_id });
-    generated++;
+      await host.collections.insert(ENT, { ...row, period_id, employee_id });
   }
   await host.collections.update(PER, period_id, { status: "calculated" }, { expect: { status: [p.status] } });
-  return { generated, skipped };
+  return { generated: slips.length, skipped };
 };
+var isCurrent = (entry, row) => entry !== undefined && Object.entries(row).every(([k, v]) => typeof v === "number" ? cents(n(entry[k])) === cents(v) : entry[k] === v);
 async function advance(host, id, from, to, stamp, entries) {
   const p = await load(host, PER, id, "period");
   if (p.status !== from)
@@ -263,7 +278,18 @@ async function advance(host, id, from, to, stamp, entries) {
   }
   return host.collections.update(PER, id, { status: to, [stamp]: new Date().toISOString() }, { expect: { status: [from] } });
 }
-var approvePeriod = async (input, host) => advance(host, input.id, "calculated", "approved", "approved_at", ["draft", { status: "approved" }]);
+var approvePeriod = async (input, host) => {
+  const { id } = input;
+  const p = await load(host, PER, id, "period");
+  if (p.status === "calculated") {
+    const old = (await payslips(host, p)).slips.filter(({ entry, row }) => !isCurrent(entry, row));
+    if (old.length > 0) {
+      const names = old.map(({ row }) => row.employee_name).join(", ");
+      throw new ActionRefusal(409, "payslips_out_of_date", `Something changed since the payslips were computed (${names}). Generate them again, then approve.`);
+    }
+  }
+  return advance(host, id, "calculated", "approved", "approved_at", ["draft", { status: "approved" }]);
+};
 var payPeriod = async (input, host) => advance(host, input.id, "approved", "closed", "paid_at", [
   "approved",
   { paid_at: new Date().toISOString() }
@@ -272,7 +298,7 @@ var recordSickLeave = async (input, host) => {
   const d = input;
   const rates = await periodRates(host, await openPeriod(host, d.period_id));
   const t = await termsOf(host, d.employee_id);
-  return host.collections.insert("payroll_sick_leave", { ...d, amount: cents(t.salary / WORKING_DAYS * d.days * rates.sick_leave_rate / 100) });
+  return host.collections.insert(SICK, { ...d, employee_name: t.employee_name, amount: cents(t.salary / WORKING_DAYS * d.days * rates.sick_leave_rate / 100) });
 };
 var recordOvertime = async (input, host) => {
   const d = input;
@@ -280,7 +306,26 @@ var recordOvertime = async (input, host) => {
   const t = await termsOf(host, d.employee_id);
   const mult = d.rate_multiplier ?? 1.75;
   const hourly = t.salary / (t.weekly_hours * 52 / 12);
-  return host.collections.insert("payroll_overtime", { ...d, rate_multiplier: mult, amount: cents(hourly * d.hours * mult) });
+  return host.collections.insert(OVERTIME, { ...d, employee_name: t.employee_name, rate_multiplier: mult, amount: cents(hourly * d.hours * mult) });
+};
+var recordMealVouchers = async (input, host) => {
+  const d = input;
+  const rates = await periodRates(host, await openPeriod(host, d.period_id));
+  const { employee_name } = await termsOf(host, d.employee_id);
+  const row = { ...d, employee_name, face_value: d.face_value ?? rates.meal_voucher_value };
+  const [had] = await all(host, VOUCHERS, { period_id: d.period_id, employee_id: d.employee_id });
+  return had ? host.collections.update(VOUCHERS, had.id, row) : host.collections.insert(VOUCHERS, row);
+};
+var recordAdjustment = async (input, host) => {
+  const { tax_free, ...d } = input;
+  const entry = await load(host, ENT, d.entry_id, "payslip");
+  await openPeriod(host, entry.period_id);
+  return host.collections.insert("payroll_adjustments", {
+    ...d,
+    taxable: !tax_free,
+    period_id: entry.period_id,
+    employee_name: entry.employee_name
+  });
 };
 var xml = (v) => String(v ?? "").replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 var exportD112 = async (input, host) => {
@@ -344,6 +389,8 @@ var payrollActions = {
   payPeriod,
   recordSickLeave,
   recordOvertime,
+  recordMealVouchers,
+  recordAdjustment,
   exportD112,
   exportRevisal,
   simulate

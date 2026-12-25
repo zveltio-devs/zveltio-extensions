@@ -77,6 +77,7 @@ const RATES = {
   cas_employer: 4,
   cam_employer: 2.25,
   sick_leave_rate: 75,
+  meal_voucher_value: 40,
   minimum_wage: 4325,
   personal_deduction_base: 20,
   deduction_percent_1: 25,
@@ -254,5 +255,35 @@ describe('hr/payroll actions', () => {
     rows('employees')[0].national_id = '=cmd';
     const r = await a.exportRevisal({}, host);
     expect(r.file_content).toContain(`"'=cmd","Pop","Ana","2026-01-05","p1","6000","indefinite",""`);
+  });
+
+  it('meal vouchers take the value of the rates, and are replaced when said again', async () => {
+    const { host, rows, period } = await setup();
+    await a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 20 }, host);
+    await a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 18 }, host);
+    expect(rows('payroll_meal_vouchers')).toHaveLength(1);
+    expect(rows('payroll_meal_vouchers')[0]).toMatchObject({ quantity: 18, face_value: 40, employee_name: 'Ana Pop' });
+  });
+
+  it('a bonus that is not taxed reaches the net as it is', async () => {
+    const { host, rows, period } = await setup();
+    await a.generatePayroll({ period_id: period.id }, host);
+    const [e] = rows('payroll_entries');
+    await a.recordAdjustment({ entry_id: e.id, type: 'bonus', amount: 300, tax_free: true, description: 'Crăciun' }, host);
+    await a.generatePayroll({ period_id: period.id }, host);
+    expect(e).toMatchObject({ taxable_bonuses: 0, untaxed_bonuses: 300, income_tax: 377, net_salary: 3823 });
+  });
+
+  it('a period is not approved while a payslip is out of date', async () => {
+    const { host, rows, period } = await setup();
+    await a.generatePayroll({ period_id: period.id }, host);
+    await a.recordSickLeave({ period_id: period.id, employee_id: EMP, days: 2 }, host);
+    await refusal(a.approvePeriod({ id: period.id }, host), 'payslips_out_of_date');
+    expect(period.status).toBe('calculated');
+    await a.generatePayroll({ period_id: period.id }, host);
+    await a.approvePeriod({ id: period.id }, host);
+    expect(period.status).toBe('approved');
+    await refusal(a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 1 }, host), 'period_locked');
+    await refusal(a.recordAdjustment({ entry_id: rows('payroll_entries')[0].id, type: 'bonus', amount: 1, description: 'x' }, host), 'period_locked');
   });
 });

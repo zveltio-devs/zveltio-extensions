@@ -101,6 +101,7 @@ d(`${NAME}: declared collections`, () => {
       'payroll_rates.deduction_young_age:min',
       'payroll_rates.deduction_young_percent:range',
       'payroll_rates.income_tax:range',
+      'payroll_rates.meal_voucher_value:min',
       'payroll_rates.minimum_wage:min',
       'payroll_rates.personal_deduction_base:range',
       'payroll_rates.sick_leave_rate:range',

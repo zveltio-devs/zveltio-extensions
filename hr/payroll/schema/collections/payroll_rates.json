@@ -44,6 +44,12 @@
       "defaultValue": 75
     },
     {
+      "name": "meal_voucher_value",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 40
+    },
+    {
       "name": "minimum_wage",
       "type": "decimal",
       "required": true,
@@ -285,6 +291,14 @@
         "value": 0.01
       },
       "message": "This figure is above zero."
+    },
+    {
+      "field": "meal_voucher_value",
+      "rule": "min",
+      "config": {
+        "value": 0
+      },
+      "message": "This figure is not negative."
     }
   ]
 }

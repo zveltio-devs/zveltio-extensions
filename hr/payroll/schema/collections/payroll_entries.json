@@ -171,6 +171,12 @@
       "defaultValue": 0
     },
     {
+      "name": "untaxed_bonuses",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 0
+    },
+    {
       "name": "deductions",
       "type": "decimal",
       "required": true,

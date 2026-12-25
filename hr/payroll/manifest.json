@@ -2,8 +2,8 @@
   "name": "hr/payroll",
   "displayName": "Payroll RO",
   "category": "hr",
-  "description": "Romanian payroll: CAS, CASS, income tax calculations, meal vouchers and Revisal XML export",
-  "version": "2.1.0",
+  "description": "Romanian payroll: CAS, CASS, income tax calculations, meal vouchers and Revisal CSV export",
+  "version": "2.2.0",
   "zveltioMinVersion": "3.0.0-beta.92",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-payroll",
@@ -35,6 +35,12 @@
         "schema": "schemas/payroll.json"
       },
       {
+        "path": "/admin/hr/payroll/periods/:id",
+        "label": "hr.payroll.period.title",
+        "icon": "CalendarDays",
+        "schema": "schemas/period.json"
+      },
+      {
         "path": "/admin/hr/payroll/period",
         "label": "hr.payroll.ui.new_payroll_period",
         "icon": "FilePlus",
@@ -62,9 +68,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "fca997c93c3dfab7491debcb8a3ab4392c526373615358bbbb536b511507a9f5",
-    "sourceSha256": "c765acd9d7167cd31edd3babb4d67f62146ad6c899117adabe69c6f00f416bd6",
-    "schemaSha256": "08032d1845afab52720f3212a5e8d598929e983c268c82d0a524c26b1a811a35"
+    "engineSha256": "70040cc3e2d5f75364036bcdf644860dc8ebb667433beda2fac5fec5e5aa85b8",
+    "sourceSha256": "6cf1b4986d30cb462391b0c4302319ef3a9698f49adb9b3ec3ee44b38cc0ed3f",
+    "schemaSha256": "9ea3e969de01dea8c3b2306594d179b3d6cf0da0ff3f9012d03384de772cb8ac"
   },
   "collections": [
     "payroll_rates",
@@ -132,8 +138,15 @@
         }
       },
       "reads": [
+        "employees",
+        "employment_contracts",
+        "payroll_rates",
         "payroll_periods",
-        "payroll_entries"
+        "payroll_entries",
+        "payroll_adjustments",
+        "payroll_sick_leave",
+        "payroll_meal_vouchers",
+        "payroll_overtime"
       ],
       "writes": [
         "payroll_periods",
@@ -189,12 +202,14 @@
           },
           "employee_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.employee"
           },
           "days": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 31
+            "maximum": 31,
+            "title": "hr.payroll.col.sickDays"
           },
           "leave_request_id": {
             "type": "string",
@@ -202,7 +217,8 @@
           },
           "notes": {
             "type": "string",
-            "maxLength": 2000
+            "maxLength": 2000,
+            "title": "common.col.notes"
           }
         }
       },
@@ -237,24 +253,29 @@
           },
           "employee_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.employee"
           },
           "hours": {
             "type": "number",
             "exclusiveMinimum": 0,
-            "maximum": 400
+            "maximum": 400,
+            "title": "hr.payroll.col.hours"
           },
           "rate_multiplier": {
             "type": "number",
             "exclusiveMinimum": 0,
-            "maximum": 10
+            "maximum": 10,
+            "title": "hr.payroll.in.multiplier"
           },
           "is_night_shift": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "hr.payroll.col.night"
           },
           "description": {
             "type": "string",
-            "maxLength": 2000
+            "maxLength": 2000,
+            "title": "common.col.description"
           }
         }
       },
@@ -265,6 +286,108 @@
       ],
       "writes": [
         "payroll_overtime"
+      ]
+    },
+    {
+      "name": "recordMealVouchers",
+      "permission": {
+        "resource": "payroll_meal_vouchers",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "period_id",
+          "employee_id",
+          "quantity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "period_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "common.col.employee"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31,
+            "title": "hr.payroll.col.vouchers"
+          },
+          "face_value": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "hr.payroll.col.faceValue"
+          }
+        }
+      },
+      "reads": [
+        "employees",
+        "employment_contracts",
+        "payroll_periods",
+        "payroll_meal_vouchers",
+        "payroll_rates"
+      ],
+      "writes": [
+        "payroll_meal_vouchers"
+      ]
+    },
+    {
+      "name": "recordAdjustment",
+      "permission": {
+        "resource": "payroll_adjustments",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "entry_id",
+          "type",
+          "amount",
+          "description"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "bonus",
+              "deduction",
+              "advance"
+            ],
+            "title": "common.col.type"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "common.col.amount"
+          },
+          "tax_free": {
+            "type": "boolean",
+            "title": "hr.payroll.in.taxFree"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "title": "common.col.description"
+          }
+        }
+      },
+      "reads": [
+        "payroll_periods",
+        "payroll_entries"
+      ],
+      "writes": [
+        "payroll_adjustments"
       ]
     },
     {
