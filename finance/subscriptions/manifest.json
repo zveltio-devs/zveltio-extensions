@@ -3,7 +3,7 @@
   "displayName": "Subscriptions",
   "category": "finance",
   "description": "Recurring billing plans, subscribers, metered usage, invoices and dunning",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-subscriptions",
@@ -130,7 +130,8 @@
           },
           "reason": {
             "type": "string",
-            "title": "common.col.reason"
+            "title": "common.col.reason",
+            "maxLength": 2000
           }
         }
       },

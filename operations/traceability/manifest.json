@@ -3,7 +3,7 @@
   "displayName": "Trasabilitate Alimentară",
   "category": "operations",
   "description": "Trasabilitate alimentară conformă Reg. CE 178/2002 (Art. 18) și cerințelor ANSVSA România — recepție loturi, scanare QR, arbore bidirecțional, simulator recall.",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "zveltioMinVersion": "3.0.0-beta.96",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-traceability",
@@ -202,7 +202,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           },
           "gs1_scan": {
             "type": "string",
@@ -236,7 +237,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
@@ -278,7 +280,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
@@ -403,7 +406,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
@@ -639,7 +643,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
@@ -761,7 +766,8 @@
           "reason": {
             "type": "string",
             "minLength": 10,
-            "title": "common.col.reason"
+            "title": "common.col.reason",
+            "maxLength": 2000
           },
           "scope": {
             "type": "string",
@@ -807,7 +813,8 @@
           "resolution_notes": {
             "type": "string",
             "minLength": 5,
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
@@ -844,7 +851,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
@@ -910,7 +918,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
@@ -962,7 +971,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },

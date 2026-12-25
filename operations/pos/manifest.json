@@ -3,7 +3,7 @@
   "displayName": "Point of Sale",
   "category": "operations",
   "description": "Till sessions, sales, receipts numbering, loyalty, cash movements and Z-reports, with stock moved through inventory",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pos",
@@ -106,7 +106,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
@@ -151,7 +152,8 @@
           },
           "reason": {
             "type": "string",
-            "title": "common.col.reason"
+            "title": "common.col.reason",
+            "maxLength": 2000
           }
         }
       },
@@ -204,7 +206,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           },
           "lines": {
             "type": "array",
@@ -329,7 +332,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },

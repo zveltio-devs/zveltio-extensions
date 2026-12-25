@@ -3,7 +3,7 @@
   "displayName": "Expenses",
   "category": "finance",
   "description": "Employee expense reports with receipt management, categorization and approval flow",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-expenses",
@@ -77,7 +77,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           },
           "claimant": {
             "type": "string",
@@ -121,7 +122,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           },
           "claimant": {
             "type": "string",
@@ -310,7 +312,7 @@
           "purpose": {
             "type": "string",
             "title": "finance.expenses.col.purpose",
-            "maxLength": 500
+            "maxLength": 2000
           },
           "vehicle_type": {
             "type": "string",
@@ -541,7 +543,8 @@
           "reason": {
             "type": "string",
             "minLength": 1,
-            "title": "common.col.reason"
+            "title": "common.col.reason",
+            "maxLength": 2000
           }
         }
       },

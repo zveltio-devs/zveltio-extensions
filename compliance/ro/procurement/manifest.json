@@ -3,7 +3,7 @@
   "displayName": "Achiziții publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier registry, budget tracking",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-procurement",
@@ -149,7 +149,8 @@
           "description": {
             "type": "string",
             "minLength": 1,
-            "title": "common.col.description"
+            "title": "common.col.description",
+            "maxLength": 2000
           },
           "category": {
             "type": "string",
@@ -173,7 +174,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           },
           "items": {
             "type": "array",
@@ -328,7 +330,8 @@
           "reason": {
             "type": "string",
             "minLength": 1,
-            "title": "common.col.reason"
+            "title": "common.col.reason",
+            "maxLength": 2000
           }
         }
       },
@@ -387,7 +390,8 @@
           },
           "discrepancies": {
             "type": "string",
-            "title": "compliance.ro.procurement.field.discrepancies"
+            "title": "compliance.ro.procurement.field.discrepancies",
+            "maxLength": 2000
           },
           "items": {
             "type": "array",
@@ -516,7 +520,8 @@
           },
           "notes": {
             "type": "string",
-            "title": "common.col.notes"
+            "title": "common.col.notes",
+            "maxLength": 2000
           }
         }
       },
