@@ -80,5 +80,13 @@
   "hr.employees.tab.positions": "Funcții",
   "hr.employees.tab.reviews": "Evaluări",
   "hr.employees.title": "Angajați",
-  "hr.employees.toast.created": "Angajat creat"
+  "hr.employees.toast.created": "Angajat creat",
+  "hr.employees.edit": "Date personale",
+  "hr.employees.contract.one": "Contract de muncă",
+  "hr.employees.tab.onboarding": "Integrare",
+  "hr.employees.tab.documents": "Documente",
+  "hr.employees.panel.benefits": "Beneficii",
+  "hr.employees.panel.salaries": "Istoric salarial",
+  "hr.employees.panel.amendments": "Acte adiționale",
+  "hr.employees.panel.suspensions": "Suspendări"
 }

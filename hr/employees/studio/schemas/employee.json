@@ -1,0 +1,369 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "employees.employee",
+  "title": "common.col.employee",
+  "type": "detail",
+  "collection": "employees",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "employee_number",
+      "display": "mono"
+    },
+    "first_name",
+    "last_name",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "active": "success",
+        "on_leave": "warning",
+        "inactive": "muted",
+        "terminated": "muted"
+      }
+    },
+    "department_id",
+    "position_id",
+    "manager_id",
+    "employment_type",
+    "hire_date",
+    "probation_end_date",
+    "end_date",
+    "salary",
+    "currency",
+    "email",
+    "work_email",
+    "phone",
+    "birth_date",
+    "gender",
+    "address",
+    "iban",
+    "bank_name",
+    "notes"
+  ],
+  "actions": [
+    {
+      "navigate": "employees.edit",
+      "params": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "label": "hr.employees.edit"
+    },
+    {
+      "action": "setSalary",
+      "label": "hr.employees.btn.setSalary",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "effective_date",
+        "salary",
+        "salary_type",
+        "currency",
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "active",
+            "inactive",
+            "on_leave"
+          ]
+        }
+      ]
+    },
+    {
+      "navigate": "employees.deduction",
+      "params": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "label": "hr.employees.deduction.title"
+    },
+    {
+      "action": "addEmergencyContact",
+      "label": "hr.employees.btn.addContact",
+      "input": {
+        "employee_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "name",
+        "relationship",
+        "phone",
+        "email",
+        "is_primary"
+      ]
+    },
+    {
+      "action": "terminate",
+      "label": "hr.employees.btn.terminate",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "end_date"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "active",
+            "inactive",
+            "on_leave"
+          ]
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "hr.employees.tab.contracts",
+      "type": "list",
+      "collection": "employment_contracts",
+      "filter": [
+        {
+          "field": "employee_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "contract_number",
+          "display": "mono"
+        },
+        "contract_type",
+        "start_date",
+        "end_date",
+        "salary",
+        "currency",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "muted",
+            "active": "success",
+            "suspended": "warning",
+            "ended": "muted"
+          }
+        }
+      ],
+      "sort": "-start_date",
+      "open": "employees.contractPage"
+    },
+    {
+      "title": "hr.employees.panel.salaries",
+      "type": "list",
+      "collection": "salary_history",
+      "filter": [
+        {
+          "field": "employee_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "effective_date",
+        "salary",
+        "salary_type",
+        "currency",
+        "reason"
+      ],
+      "sort": "-effective_date"
+    },
+    {
+      "title": "hr.employees.tab.documents",
+      "type": "list",
+      "collection": "employee_documents",
+      "filter": [
+        {
+          "field": "employee_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "type",
+        "name",
+        "file",
+        "file_url",
+        "expires_at"
+      ],
+      "sort": "expires_at",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "hr.employees.panel.benefits",
+      "type": "list",
+      "collection": "employee_benefits",
+      "filter": [
+        {
+          "field": "employee_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "type",
+        "description",
+        "value",
+        "start_date",
+        "end_date"
+      ],
+      "sort": "-start_date",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "hr.employees.tab.onboarding",
+      "type": "list",
+      "collection": "onboarding_tasks",
+      "filter": [
+        {
+          "field": "employee_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "title",
+        "description",
+        "due_date",
+        "assigned_to",
+        "completed_at"
+      ],
+      "sort": "due_date",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "hr.employees.tab.contacts",
+      "type": "list",
+      "collection": "employee_emergency_contacts",
+      "filter": [
+        {
+          "field": "employee_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "name",
+        "relationship",
+        "phone",
+        "email",
+        {
+          "field": "is_primary",
+          "display": "flag"
+        }
+      ],
+      "sort": "name",
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "hr.employees.tab.reviews",
+      "type": "list",
+      "collection": "performance_reviews",
+      "filter": [
+        {
+          "field": "employee_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "cycle_id",
+        "overall_rating",
+        "submitted_at",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "submitted": "info",
+            "acknowledged": "success"
+          }
+        }
+      ],
+      "sort": "-created_at",
+      "rowActions": [
+        {
+          "action": "submitReview",
+          "label": "common.submit",
+          "tone": "info",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "overall_rating",
+            "goals_rating",
+            "competency_rating",
+            "strengths",
+            "improvements",
+            "comments"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "pending"
+            }
+          ]
+        },
+        {
+          "action": "acknowledgeReview",
+          "label": "hr.employees.btn.acknowledge",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "submitted"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

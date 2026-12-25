@@ -68,7 +68,6 @@ const hire: ExtensionAction = async (input, host) => {
       salary: d.salary,
       salary_type,
       currency: emp.currency,
-      reason: 'Initial salary',
     });
   }
   return emp;

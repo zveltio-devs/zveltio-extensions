@@ -1,0 +1,187 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "employees.contractPage",
+  "title": "hr.employees.contract.one",
+  "type": "detail",
+  "collection": "employment_contracts",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "contract_number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "active": "success",
+        "suspended": "warning",
+        "ended": "muted"
+      }
+    },
+    "employee_id",
+    "contract_type",
+    "start_date",
+    "end_date",
+    "probation_end_date",
+    "signed_at",
+    "salary",
+    "currency",
+    "salary_period",
+    "weekly_hours",
+    "position_id",
+    "department_id",
+    "ended_at",
+    "end_reason_code",
+    "end_notes"
+  ],
+  "actions": [
+    {
+      "action": "amendContract",
+      "label": "hr.employees.btn.amend",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "amendment_number",
+        "effective_date",
+        "salary",
+        "currency",
+        "weekly_hours",
+        "position_id",
+        "department_id",
+        "end_date",
+        "reason"
+      ],
+      "pick": {
+        "position_id": "job_positions",
+        "department_id": "departments"
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "ended"
+        }
+      ]
+    },
+    {
+      "action": "suspendContract",
+      "label": "hr.employees.btn.suspend",
+      "tone": "warning",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "start_date",
+        "end_date",
+        "reason_code",
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "active"
+        }
+      ]
+    },
+    {
+      "action": "resumeContract",
+      "label": "hr.employees.btn.resume",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "end_date"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "suspended"
+        }
+      ]
+    },
+    {
+      "action": "endContract",
+      "label": "hr.employees.btn.end",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "ended_at",
+        "end_reason_code",
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "ended"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "hr.employees.panel.amendments",
+      "type": "list",
+      "collection": "contract_amendments",
+      "filter": [
+        {
+          "field": "contract_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "amendment_number",
+          "display": "mono"
+        },
+        "effective_date",
+        "changes",
+        "reason",
+        "signed_at"
+      ],
+      "sort": "-effective_date"
+    },
+    {
+      "title": "hr.employees.panel.suspensions",
+      "type": "list",
+      "collection": "contract_suspensions",
+      "filter": [
+        {
+          "field": "contract_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "start_date",
+        "end_date",
+        "reason_code",
+        "notes"
+      ],
+      "sort": "-start_date"
+    }
+  ]
+}

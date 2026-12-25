@@ -65,10 +65,25 @@
       }
     },
     {
+      "name": "file",
+      "type": "file",
+      "label": "File",
+      "ownsFile": true,
+      "translations": {
+        "ro": { "label": "Fișier" },
+        "de": { "label": "Datei" },
+        "fr": { "label": "Fichier" },
+        "es": { "label": "Archivo" },
+        "it": { "label": "File" },
+        "hu": { "label": "Fájl" },
+        "nl": { "label": "Bestand" },
+        "pl": { "label": "Plik" }
+      }
+    },
+    {
       "name": "file_url",
       "type": "text",
       "label": "File link",
-      "required": true,
       "translations": {
         "ro": { "label": "Link către fișier" },
         "de": { "label": "Dateilink" },

@@ -80,5 +80,13 @@
   "hr.employees.tab.positions": "Munkakörök",
   "hr.employees.tab.reviews": "Értékelések",
   "hr.employees.title": "Alkalmazottak",
-  "hr.employees.toast.created": "Alkalmazott létrehozva"
+  "hr.employees.toast.created": "Alkalmazott létrehozva",
+  "hr.employees.edit": "Személyes adatok",
+  "hr.employees.contract.one": "Munkaszerződés",
+  "hr.employees.tab.onboarding": "Beillesztés",
+  "hr.employees.tab.documents": "Dokumentumok",
+  "hr.employees.panel.benefits": "Juttatások",
+  "hr.employees.panel.salaries": "Bértörténet",
+  "hr.employees.panel.amendments": "Módosítások",
+  "hr.employees.panel.suspensions": "Szüneteltetések"
 }
