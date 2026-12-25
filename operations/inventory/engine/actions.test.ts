@@ -29,6 +29,7 @@ function matches(r: Row, filter: Row) {
   return Object.entries(filter).every(([k, cond]) => {
     if (cond === null || typeof cond !== 'object') return r[k] === cond;
     const [op, v] = Object.entries(cond as Row)[0];
+    if (op === 'in') return (v as unknown[]).includes(r[k]);
     if (op === 'lte') return String(r[k]) <= String(v);
     throw new Error(`fake: op ${op}`);
   });
@@ -54,7 +55,7 @@ function fakeHost() {
         return { records: hit.slice(from, from + lim).map(out) };
       },
       insert: async (c: string, data: Row) => {
-        const row = { id: `id-${++seq}`, ...DEFAULTS[c], ...data };
+        const row = { id: `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`, ...DEFAULTS[c], ...data };
         rows(c).push(row);
         return out(row);
       },
@@ -132,7 +133,27 @@ describe('moveStock', () => {
   });
 });
 
+/** A product a line names by id; no action reads it. */
+const P = '00000000-0000-4000-9000-000000000001';
+
 describe('purchase orders', () => {
+  it('a line names its product by SKU; an order is received line by line, then whole', async () => {
+    const { host, rows, c } = fakeHost();
+    const p1 = String((await c.insert('products', { name: 'A', sku: 'A-1', cost_price: 0 })).id);
+    const p2 = String((await c.insert('products', { name: 'B', sku: 'B-1', cost_price: 0 })).id);
+    const line = (product_id: string) => ({ product_id, quantity_ordered: 10, unit_cost: 1 });
+    await refusal(a.createPurchaseOrder({ supplier_id: 's', lines: [line('A-1'), line('nope')] }, host), 'product_not_found');
+    expect(rows('purchase_orders')).toHaveLength(0);
+    const po = (await a.createPurchaseOrder({ supplier_id: 's', warehouse_id: 'w1', lines: [line('A-1 '), line(p2)] }, host)) as Row;
+    expect(rows('purchase_order_lines').map((l) => l.product_id)).toEqual([p1, p2]);
+    const line_id = String(rows('purchase_order_lines')[0].id);
+    expect(await a.receiveLine({ line_id, quantity_received: 4, batch_number: 'L1' }, host)).toMatchObject({ id: po.id, status: 'partial' });
+    expect(await a.receivePurchaseOrder({ id: po.id }, host)).toMatchObject({ status: 'received' });
+    expect(rows('stock_levels').map((l) => [l.product_id, Number(l.quantity)])).toEqual([[p1, 10], [p2, 10]]);
+    expect(rows('stock_movements').map((m) => m.quantity)).toEqual([4, 6, 10]);
+    await refusal(a.receivePurchaseOrder({ id: po.id }, host), 'not_receivable');
+  });
+
   it('numbers, totals and receives an order in parts', async () => {
     const { host, rows, c } = fakeHost();
     const p = (await c.insert('products', { sku: 'A' })).id as string;
@@ -159,10 +180,10 @@ describe('purchase orders', () => {
   it('numbers from a series that counts on from 2.0.0 orders; sends and cancels', async () => {
     const { host, rows, c } = fakeHost();
     await c.insert('purchase_orders', { number: 'PO-00007', status: 'received' });
-    const po = (await a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: 'p', quantity_ordered: 1, unit_cost: 1 }] }, host)) as Row;
+    const po = (await a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: P, quantity_ordered: 1, unit_cost: 1 }] }, host)) as Row;
     expect(po.number).toBe('PO-00008');
     expect(rows('purchase_order_series').map((s) => s.next_number)).toEqual([9]);
-    expect(((await a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: 'p', quantity_ordered: 1, unit_cost: 1 }] }, host)) as Row).number).toBe('PO-00009');
+    expect(((await a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: P, quantity_ordered: 1, unit_cost: 1 }] }, host)) as Row).number).toBe('PO-00009');
 
     expect(await a.sendPurchaseOrder({ id: po.id }, host)).toMatchObject({ status: 'sent' });
     await refusal(a.sendPurchaseOrder({ id: po.id }, host), 'not_draft');
@@ -181,14 +202,14 @@ describe('purchase orders', () => {
       await insert(col, { singleton: 'po', next_number: 2 });
       throw Object.assign(new Error('duplicate key'), { code: '23505' });
     };
-    await refusal(a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: 'p', quantity_ordered: 1, unit_cost: 1 }] }, host), 'series_busy');
+    await refusal(a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: P, quantity_ordered: 1, unit_cost: 1 }] }, host), 'series_busy');
     expect(rows('purchase_order_series')).toHaveLength(1);
   });
 
   it('refuses a line of another order and an order with no warehouse', async () => {
     const { host, rows } = fakeHost();
-    const one = (await a.createPurchaseOrder({ supplier_id: 's', warehouse_id: 'w1', lines: [{ product_id: 'p', quantity_ordered: 1, unit_cost: 1 }] }, host)) as Row;
-    const two = (await a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: 'p', quantity_ordered: 1, unit_cost: 1 }] }, host)) as Row;
+    const one = (await a.createPurchaseOrder({ supplier_id: 's', warehouse_id: 'w1', lines: [{ product_id: P, quantity_ordered: 1, unit_cost: 1 }] }, host)) as Row;
+    const two = (await a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: P, quantity_ordered: 1, unit_cost: 1 }] }, host)) as Row;
     const otherLine = rows('purchase_order_lines')[1].id as string;
     await refusal(a.receivePurchaseOrder({ id: one.id, lines: [{ line_id: otherLine, quantity_received: 1 }] }, host), 'line_not_found');
     await refusal(a.receivePurchaseOrder({ id: two.id, lines: [{ line_id: otherLine, quantity_received: 1 }] }, host), 'no_warehouse');
