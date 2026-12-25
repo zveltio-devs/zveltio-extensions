@@ -1,32 +1,193 @@
 {
   "name": "pm_time_logs",
   "displayName": "Time logs",
+  "translations": {
+    "ro": {
+      "displayName": "Pontaje"
+    },
+    "de": {
+      "displayName": "Zeiteinträge"
+    },
+    "fr": {
+      "displayName": "Temps saisis"
+    },
+    "es": {
+      "displayName": "Registros de tiempo"
+    },
+    "it": {
+      "displayName": "Registrazioni ore"
+    },
+    "hu": {
+      "displayName": "Időbejegyzések"
+    },
+    "nl": {
+      "displayName": "Urenregistraties"
+    },
+    "pl": {
+      "displayName": "Rejestr czasu"
+    }
+  },
   "fields": [
     {
       "name": "task",
       "type": "m2o",
+      "label": "Task",
       "required": true,
       "options": {
         "related_collection": "pm_tasks"
+      },
+      "translations": {
+        "ro": {
+          "label": "Sarcină"
+        },
+        "de": {
+          "label": "Aufgabe"
+        },
+        "fr": {
+          "label": "Tâche"
+        },
+        "es": {
+          "label": "Tarea"
+        },
+        "it": {
+          "label": "Attività"
+        },
+        "hu": {
+          "label": "Feladat"
+        },
+        "nl": {
+          "label": "Taak"
+        },
+        "pl": {
+          "label": "Zadanie"
+        }
       }
     },
     {
       "name": "user",
-      "type": "text"
+      "type": "text",
+      "label": "User",
+      "translations": {
+        "ro": {
+          "label": "Utilizator"
+        },
+        "de": {
+          "label": "Benutzer"
+        },
+        "fr": {
+          "label": "Utilisateur"
+        },
+        "es": {
+          "label": "Usuario"
+        },
+        "it": {
+          "label": "Utente"
+        },
+        "hu": {
+          "label": "Felhasználó"
+        },
+        "nl": {
+          "label": "Gebruiker"
+        },
+        "pl": {
+          "label": "Użytkownik"
+        }
+      }
     },
     {
       "name": "logged_at",
       "type": "datetime",
-      "required": true
+      "label": "Logged at",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Înregistrat la"
+        },
+        "de": {
+          "label": "Erfasst am"
+        },
+        "fr": {
+          "label": "Saisi le"
+        },
+        "es": {
+          "label": "Registrado el"
+        },
+        "it": {
+          "label": "Registrato il"
+        },
+        "hu": {
+          "label": "Rögzítve"
+        },
+        "nl": {
+          "label": "Geregistreerd op"
+        },
+        "pl": {
+          "label": "Zarejestrowano"
+        }
+      }
     },
     {
       "name": "hours",
       "type": "number",
-      "required": true
+      "label": "Hours",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Ore"
+        },
+        "de": {
+          "label": "Stunden"
+        },
+        "fr": {
+          "label": "Heures"
+        },
+        "es": {
+          "label": "Horas"
+        },
+        "it": {
+          "label": "Ore"
+        },
+        "hu": {
+          "label": "Óra"
+        },
+        "nl": {
+          "label": "Uren"
+        },
+        "pl": {
+          "label": "Godziny"
+        }
+      }
     },
     {
       "name": "note",
-      "type": "text"
+      "type": "text",
+      "label": "Note",
+      "translations": {
+        "ro": {
+          "label": "Notă"
+        },
+        "de": {
+          "label": "Notiz"
+        },
+        "fr": {
+          "label": "Note"
+        },
+        "es": {
+          "label": "Nota"
+        },
+        "it": {
+          "label": "Nota"
+        },
+        "hu": {
+          "label": "Megjegyzés"
+        },
+        "nl": {
+          "label": "Notitie"
+        },
+        "pl": {
+          "label": "Notatka"
+        }
+      }
     }
   ],
   "relations": [

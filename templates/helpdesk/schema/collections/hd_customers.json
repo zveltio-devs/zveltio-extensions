@@ -1,24 +1,132 @@
 {
   "name": "hd_customers",
   "displayName": "Customers",
+  "translations": {
+    "ro": {
+      "displayName": "Clienți"
+    },
+    "de": {
+      "displayName": "Kunden"
+    },
+    "fr": {
+      "displayName": "Clients"
+    },
+    "es": {
+      "displayName": "Clientes"
+    },
+    "it": {
+      "displayName": "Clienti"
+    },
+    "hu": {
+      "displayName": "Ügyfelek"
+    },
+    "nl": {
+      "displayName": "Klanten"
+    },
+    "pl": {
+      "displayName": "Klienci"
+    }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
     },
     {
       "name": "email",
       "type": "email",
-      "required": true
+      "label": "Email",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "E-mail"
+        },
+        "de": {
+          "label": "E-Mail"
+        },
+        "fr": {
+          "label": "E-mail"
+        },
+        "es": {
+          "label": "Correo electrónico"
+        },
+        "it": {
+          "label": "Email"
+        },
+        "hu": {
+          "label": "E-mail"
+        },
+        "nl": {
+          "label": "E-mail"
+        },
+        "pl": {
+          "label": "E-mail"
+        }
+      }
     },
     {
       "name": "phone",
-      "type": "text"
+      "type": "text",
+      "label": "Phone",
+      "translations": {
+        "ro": {
+          "label": "Telefon"
+        },
+        "de": {
+          "label": "Telefon"
+        },
+        "fr": {
+          "label": "Téléphone"
+        },
+        "es": {
+          "label": "Teléfono"
+        },
+        "it": {
+          "label": "Telefono"
+        },
+        "hu": {
+          "label": "Telefon"
+        },
+        "nl": {
+          "label": "Telefoon"
+        },
+        "pl": {
+          "label": "Telefon"
+        }
+      }
     },
     {
       "name": "tier",
       "type": "enum",
+      "label": "Plan",
       "options": {
         "values": [
           "free",
@@ -26,6 +134,88 @@
           "business",
           "enterprise"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "free": "Free",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        },
+        "ro": {
+          "label": "Plan",
+          "values": {
+            "free": "Gratuit",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        },
+        "de": {
+          "label": "Tarif",
+          "values": {
+            "free": "Kostenlos",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        },
+        "fr": {
+          "label": "Formule",
+          "values": {
+            "free": "Gratuit",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        },
+        "es": {
+          "label": "Plan",
+          "values": {
+            "free": "Gratis",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        },
+        "it": {
+          "label": "Piano",
+          "values": {
+            "free": "Gratuito",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        },
+        "hu": {
+          "label": "Csomag",
+          "values": {
+            "free": "Ingyenes",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        },
+        "nl": {
+          "label": "Abonnement",
+          "values": {
+            "free": "Gratis",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        },
+        "pl": {
+          "label": "Plan",
+          "values": {
+            "free": "Darmowy",
+            "indie": "Indie",
+            "business": "Business",
+            "enterprise": "Enterprise"
+          }
+        }
       }
     }
   ]

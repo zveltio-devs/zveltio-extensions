@@ -1,0 +1,7 @@
+{
+  "templates.inventory.tab.inv_locations": "Helyszínek",
+  "templates.inventory.tab.inv_movements": "Készletmozgások",
+  "templates.inventory.tab.inv_products": "Termékek",
+  "templates.inventory.tab.inv_suppliers": "Beszállítók",
+  "templates.inventory.title": "Készletkezelés kezdőcsomag"
+}

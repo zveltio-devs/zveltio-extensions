@@ -1,23 +1,157 @@
 {
   "name": "inv_suppliers",
   "displayName": "Suppliers",
+  "translations": {
+    "ro": {
+      "displayName": "Furnizori"
+    },
+    "de": {
+      "displayName": "Lieferanten"
+    },
+    "fr": {
+      "displayName": "Fournisseurs"
+    },
+    "es": {
+      "displayName": "Proveedores"
+    },
+    "it": {
+      "displayName": "Fornitori"
+    },
+    "hu": {
+      "displayName": "Beszállítók"
+    },
+    "nl": {
+      "displayName": "Leveranciers"
+    },
+    "pl": {
+      "displayName": "Dostawcy"
+    }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
     },
     {
       "name": "contact_email",
-      "type": "email"
+      "type": "email",
+      "label": "Contact email",
+      "translations": {
+        "ro": {
+          "label": "E-mail de contact"
+        },
+        "de": {
+          "label": "Kontakt-E-Mail"
+        },
+        "fr": {
+          "label": "E-mail de contact"
+        },
+        "es": {
+          "label": "Correo de contacto"
+        },
+        "it": {
+          "label": "Email di contatto"
+        },
+        "hu": {
+          "label": "Kapcsolattartó e-mail"
+        },
+        "nl": {
+          "label": "Contact-e-mail"
+        },
+        "pl": {
+          "label": "E-mail kontaktowy"
+        }
+      }
     },
     {
       "name": "phone",
-      "type": "text"
+      "type": "text",
+      "label": "Phone",
+      "translations": {
+        "ro": {
+          "label": "Telefon"
+        },
+        "de": {
+          "label": "Telefon"
+        },
+        "fr": {
+          "label": "Téléphone"
+        },
+        "es": {
+          "label": "Teléfono"
+        },
+        "it": {
+          "label": "Telefono"
+        },
+        "hu": {
+          "label": "Telefon"
+        },
+        "nl": {
+          "label": "Telefoon"
+        },
+        "pl": {
+          "label": "Telefon"
+        }
+      }
     },
     {
       "name": "country",
-      "type": "text"
+      "type": "text",
+      "label": "Country",
+      "translations": {
+        "ro": {
+          "label": "Țară"
+        },
+        "de": {
+          "label": "Land"
+        },
+        "fr": {
+          "label": "Pays"
+        },
+        "es": {
+          "label": "País"
+        },
+        "it": {
+          "label": "Paese"
+        },
+        "hu": {
+          "label": "Ország"
+        },
+        "nl": {
+          "label": "Land"
+        },
+        "pl": {
+          "label": "Kraj"
+        }
+      }
     }
   ]
 }
