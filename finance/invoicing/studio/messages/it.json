@@ -114,5 +114,18 @@
   "invoicing.doc.creditNote": "Nota di credito",
   "invoicing.action.cancel": "Annulla",
   "invoicing.action.convert": "Converti in fattura",
-  "invoicing.cancelConfirm": "Annullare questa fattura? Mantiene il suo numero; emetti una nota di credito per stornare l'importo fatturato."
+  "invoicing.action.generateNext": "Crea la successiva",
+  "invoicing.cancelConfirm": "Annullare questa fattura? Mantiene il suo numero; emetti una nota di credito per stornare l'importo fatturato.",
+  "invoicing.creditNote.applied": "Applicato",
+  "invoicing.creditNote.apply": "Applica a una fattura",
+  "invoicing.creditNote.issue": "Emetti",
+  "invoicing.creditNote.new": "Nuova nota di credito",
+  "invoicing.creditNote.original": "Fattura originale",
+  "invoicing.creditNote.reason": "Motivo",
+  "invoicing.creditNote.title": "Note di credito",
+  "invoicing.form.clientCity": "Località",
+  "invoicing.form.clientCountry": "Paese (due lettere)",
+  "invoicing.form.clientCounty": "Provincia",
+  "invoicing.form.issueDate": "Data di emissione",
+  "invoicing.form.recurring": "Si ripete"
 }

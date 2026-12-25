@@ -116,5 +116,18 @@
   "invoicing.doc.creditNote": "Credit note",
   "invoicing.action.cancel": "Cancel",
   "invoicing.action.convert": "Convert to invoice",
-  "invoicing.cancelConfirm": "Cancel this invoice? It stays numbered; issue a credit note to reverse what was invoiced."
+  "invoicing.action.generateNext": "Create the next one",
+  "invoicing.cancelConfirm": "Cancel this invoice? It stays numbered; issue a credit note to reverse what was invoiced.",
+  "invoicing.creditNote.applied": "Applied",
+  "invoicing.creditNote.apply": "Apply to an invoice",
+  "invoicing.creditNote.issue": "Issue",
+  "invoicing.creditNote.new": "New credit note",
+  "invoicing.creditNote.original": "Original invoice",
+  "invoicing.creditNote.reason": "Reason",
+  "invoicing.creditNote.title": "Credit notes",
+  "invoicing.form.clientCity": "City",
+  "invoicing.form.clientCountry": "Country (two letters)",
+  "invoicing.form.clientCounty": "County",
+  "invoicing.form.issueDate": "Issue date",
+  "invoicing.form.recurring": "Repeats"
 }

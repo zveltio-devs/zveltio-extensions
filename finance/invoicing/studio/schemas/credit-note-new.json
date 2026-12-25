@@ -1,0 +1,40 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "invoicing.creditNote.new",
+  "title": "invoicing.creditNote.new",
+  "type": "form",
+  "action": "createCreditNote",
+  "pick": {
+    "original_invoice_id": "invoices"
+  },
+  "fields": [
+    {
+      "field": "original_invoice_id",
+      "label": "invoicing.creditNote.original"
+    },
+    {
+      "field": "client_name",
+      "label": "invoicing.form.clientName"
+    },
+    {
+      "field": "client_email",
+      "label": "invoicing.form.clientEmail"
+    },
+    {
+      "field": "reason",
+      "label": "invoicing.creditNote.reason"
+    },
+    {
+      "field": "issue_date",
+      "label": "invoicing.form.issueDate"
+    },
+    {
+      "field": "currency",
+      "label": "invoicing.form.currency"
+    },
+    {
+      "field": "lines",
+      "label": "invoicing.form.lines"
+    }
+  ]
+}

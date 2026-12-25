@@ -474,7 +474,7 @@ const claimQuoteNumber: ExtensionAction = async (input, host) => {
 const createCreditNote: ExtensionAction = async (input, host) => {
   const d = blankless(input as Row) as {
     original_invoice_id?: string;
-    client_name: string;
+    client_name?: string;
     client_email?: string;
     reason: string;
     issue_date?: string;
@@ -482,6 +482,8 @@ const createCreditNote: ExtensionAction = async (input, host) => {
     lines: { description: string; quantity?: number; unit_price?: number; tax_rate?: number }[];
   };
   const original = d.original_invoice_id ? await load(host, I, d.original_invoice_id, 'invoice') : null;
+  const client_name = d.client_name ?? original?.client_name;
+  if (!client_name) throw new ActionRefusal(422, 'client_required', 'Name the client, or the invoice the note corrects.');
   // A note gives back the VAT its invoice charged, whatever the standard rate is by now.
   const charged = original?.vat_breakdown as { rate: number }[] | undefined;
   const rate = charged?.length === 1 ? n(charged[0].rate) : n(original?.tax_rate ?? STANDARD_VAT);
@@ -498,8 +500,8 @@ const createCreditNote: ExtensionAction = async (input, host) => {
   const cn = await host.collections.insert(CN, {
     original_invoice_id: d.original_invoice_id ?? null,
     client_id: original?.client_id ?? null,
-    client_name: d.client_name,
-    client_email: d.client_email ?? null,
+    client_name,
+    client_email: d.client_email ?? original?.client_email ?? null,
     reason: d.reason,
     issue_date: d.issue_date ?? todayIn(host.timezone),
     currency: d.currency ?? original?.currency ?? 'RON',
