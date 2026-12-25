@@ -1,0 +1,7 @@
+{
+  "templates.inventory.tab.inv_locations": "Locaties",
+  "templates.inventory.tab.inv_movements": "Voorraadmutaties",
+  "templates.inventory.tab.inv_products": "Producten",
+  "templates.inventory.tab.inv_suppliers": "Leveranciers",
+  "templates.inventory.title": "Inventaris-starter"
+}

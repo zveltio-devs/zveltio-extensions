@@ -1,33 +1,194 @@
 {
   "name": "inv_line_items",
   "displayName": "Line items",
+  "translations": {
+    "ro": {
+      "displayName": "Linii de factură"
+    },
+    "de": {
+      "displayName": "Rechnungspositionen"
+    },
+    "fr": {
+      "displayName": "Lignes de facture"
+    },
+    "es": {
+      "displayName": "Líneas de factura"
+    },
+    "it": {
+      "displayName": "Righe fattura"
+    },
+    "hu": {
+      "displayName": "Számlatételek"
+    },
+    "nl": {
+      "displayName": "Factuurregels"
+    },
+    "pl": {
+      "displayName": "Pozycje faktury"
+    }
+  },
   "fields": [
     {
       "name": "invoice",
       "type": "m2o",
+      "label": "Invoice",
       "required": true,
       "options": {
         "related_collection": "inv_invoices"
+      },
+      "translations": {
+        "ro": {
+          "label": "Factură"
+        },
+        "de": {
+          "label": "Rechnung"
+        },
+        "fr": {
+          "label": "Facture"
+        },
+        "es": {
+          "label": "Factura"
+        },
+        "it": {
+          "label": "Fattura"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Factuur"
+        },
+        "pl": {
+          "label": "Faktura"
+        }
       }
     },
     {
       "name": "description",
       "type": "text",
-      "required": true
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Omschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
     },
     {
       "name": "quantity",
       "type": "number",
-      "required": true
+      "label": "Quantity",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Cantitate"
+        },
+        "de": {
+          "label": "Menge"
+        },
+        "fr": {
+          "label": "Quantité"
+        },
+        "es": {
+          "label": "Cantidad"
+        },
+        "it": {
+          "label": "Quantità"
+        },
+        "hu": {
+          "label": "Mennyiség"
+        },
+        "nl": {
+          "label": "Aantal"
+        },
+        "pl": {
+          "label": "Ilość"
+        }
+      }
     },
     {
       "name": "unit_price",
       "type": "number",
-      "required": true
+      "label": "Unit price",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Preț unitar"
+        },
+        "de": {
+          "label": "Stückpreis"
+        },
+        "fr": {
+          "label": "Prix unitaire"
+        },
+        "es": {
+          "label": "Precio unitario"
+        },
+        "it": {
+          "label": "Prezzo unitario"
+        },
+        "hu": {
+          "label": "Egységár"
+        },
+        "nl": {
+          "label": "Stukprijs"
+        },
+        "pl": {
+          "label": "Cena jednostkowa"
+        }
+      }
     },
     {
       "name": "amount",
-      "type": "number"
+      "type": "number",
+      "label": "Amount",
+      "translations": {
+        "ro": {
+          "label": "Sumă"
+        },
+        "de": {
+          "label": "Betrag"
+        },
+        "fr": {
+          "label": "Montant"
+        },
+        "es": {
+          "label": "Importe"
+        },
+        "it": {
+          "label": "Importo"
+        },
+        "hu": {
+          "label": "Összeg"
+        },
+        "nl": {
+          "label": "Bedrag"
+        },
+        "pl": {
+          "label": "Kwota"
+        }
+      }
     }
   ],
   "relations": [
