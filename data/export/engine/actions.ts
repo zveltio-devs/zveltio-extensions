@@ -1,4 +1,4 @@
-import type { ExtensionAction } from '@zveltio/sdk/extension';
+import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
 
 // Every row comes from the data API as the caller (`host.collections.list`,
 // `"*"` in the action's `reads`, ADR 0047): the caller's grants, row policies,
@@ -93,13 +93,22 @@ const exportRows: ExtensionAction = async (input, host) => {
       ?.split(',')
       .map((f) => f.trim())
       .filter(Boolean) ?? [];
+  // A column the data API does not answer (a typo, or one this caller may not read) would be blank cells.
+  const missing = records.length ? wanted.filter((f) => !records.some((r) => f in r)) : [];
+  if (missing.length)
+    throw new ActionRefusal(
+      400,
+      'unknown_field',
+      `${collection} has no readable column named ${missing.join(', ')}.`,
+    );
   const rows = wanted.length
     ? records.map((r) => Object.fromEntries(wanted.filter((f) => f in r).map((f) => [f, r[f]])))
     : records;
 
   const text =
     format === 'csv'
-      ? toCsv(rows, wanted)
+      ? // A BOM, so a spreadsheet reads the diacritics as UTF-8.
+        `\uFEFF${toCsv(rows, wanted)}`
       : format === 'ndjson'
         ? rows.map((r) => JSON.stringify(r)).join('\n')
         : JSON.stringify({ collection, count: rows.length, truncated, records: rows });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.7 (2026-12-24)
+
+- fix: an invoice entered by hand can be accepted by ANAF. The form did not ask for the city and county of the seller and the buyer, which ANAF requires, so every such invoice was refused after the upload. `createInvoice` takes `seller_city`, `seller_county`, `buyer_city`, `buyer_county` and `buyer_country`; both addresses and cities and the seller's county are required
+- fix: `generateXml` names what is missing or wrong in the addresses (422 `address_incomplete`), before anything is sent
+- fix: Studio offers to edit an invoice, and to generate the XML of a rejected one again. A rejected invoice could not be corrected there
+- fix: an invoice's XML and PDF, ANAF's archive and a message's archive can be downloaded. The extension did not declare the `files` capability, so every download was refused with 403 `capability_required`. The administrator approves the new capability at update
+
 ## 4.0.6 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

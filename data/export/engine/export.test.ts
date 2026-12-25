@@ -52,6 +52,7 @@ d('data/export — what the data API gives the caller, and no more', () => {
     const stored = await getStorage().get(row.storage_path);
     return {
       status: 200,
+      bytes: stored.bytes,
       text: new TextDecoder().decode(stored.bytes),
       type: row.mimetype as string,
       result,
@@ -176,6 +177,19 @@ d('data/export — what the data API gives the caller, and no more', () => {
       expect(await csv('-42')).toBe('"label"\n"-42"\n');
     } finally {
       await e.sql`DELETE FROM ${table} WHERE secret = 'f'`.execute(e.db);
+    }
+  });
+
+  it('CSV starts with a byte order mark, once', async () => {
+    const { bytes } = await run({ format: 'csv', fields: 'label', limit: 1 });
+    expect([...(bytes as Uint8Array).slice(0, 4)]).toEqual([0xef, 0xbb, 0xbf, 0x22]);
+  });
+
+  it('refuses a column that does not exist or that the caller may not read', async () => {
+    for (const field of ['lable', 'secret']) {
+      const res = await run({ format: 'csv', fields: `label,${field}`, limit: 1 });
+      expect([res.status, (res.body as Any).code]).toEqual([400, 'unknown_field']);
+      expect((res.body as Any).detail).toContain(field);
     }
   });
 

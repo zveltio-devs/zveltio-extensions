@@ -682,9 +682,23 @@ const scanLot: ExtensionAction = async (input, host) => {
 
 const parseGs1: ExtensionAction = async (input) => QRService.parseGS1Barcode((input as { raw: string }).raw);
 
-const inRange = (v: unknown, from?: string, to?: string) => {
-  const d = day(v);
-  return d != null && (!from || d >= from) && (!to || d <= to);
+/** A moment as the inspector's clock shows it, `YYYY-MM-DD HH:MM`, in the tenant's time zone. */
+export function localTime(v: unknown, timeZone: string): string | null {
+  if (v == null) return null;
+  const at = new Date(v as string | Date);
+  const clock = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  return `${todayIn(timeZone, at)} ${clock.format(at)}`;
+}
+
+/** `d` is a calendar date, `YYYY-MM-DD`. */
+const inRange = (d: string | null, from?: string, to?: string) =>
+  d != null && (!from || d >= from) && (!to || d <= to);
+
+/** One check as a sentence: `Temperatură: 90 C (min 80) conform`. */
+const checkText = (c: Row) => {
+  const limits = [c.limit_min == null ? '' : `min ${c.limit_min}`, c.limit_max == null ? '' : `max ${c.limit_max}`].filter(Boolean);
+  const value = [c.value, c.unit].filter((v) => v != null && v !== '').join(' ');
+  return `${c.ccp}: ${[value, limits.length ? `(${limits.join(', ')})` : '', c.ok ? 'conform' : 'neconform'].filter(Boolean).join(' ')}`;
 };
 
 /** Each report's order: the register by lot, stock by product, the logs newest first. */
@@ -755,6 +769,8 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
   const { kind, from, to } = input as { kind: string; from?: string; to?: string };
   if (kind === 'ansvsa' && (!from || !to)) throw new ActionRefusal(400, 'range_required', 'from and to are required.');
   const cache: Cache = new Map();
+  const at = (v: unknown) => localTime(v, host.timezone);
+  const on = (v: unknown) => at(v)?.slice(0, 10) ?? null;
   const expanded = (l: Row) => ({
     item: (l.item_id_expanded ?? {}) as Row,
     supplier: (l.supplier_id_expanded ?? {}) as Row,
@@ -764,7 +780,7 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
   if (kind === 'ansvsa' || kind === 'stock') {
     const lots = await all(host, LOTS, kind === 'stock' ? { status: 'available' } : {}, LOT_EXPAND);
     rows = lots
-      .filter((l) => kind === 'stock' || inRange(l.reception_date ?? l.created_at, from, to))
+      .filter((l) => kind === 'stock' || inRange(day(l.reception_date) ?? on(l.created_at), from, to))
       .map((l) => {
         const { item, supplier, loc } = expanded(l);
         return kind === 'stock'
@@ -806,14 +822,15 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
             };
       });
   } else if (kind === 'receptions') {
-    const moves = (await all(host, MOVES, { type: 'reception' }, 'lot_id,to_location_id')).filter((m) => inRange(m.created_at, from, to));
+    // What production completes is also a `reception` move, but nobody delivered it.
+    const moves = (await all(host, MOVES, { type: 'reception', reference_type: 'reception' }, 'lot_id,to_location_id')).filter((m) => inRange(on(m.created_at), from, to));
     rows = [];
     for (const m of moves) {
       const lot = (m.lot_id_expanded ?? {}) as Row;
       const item = await cached(host, cache, 'trace_items', lot.item_id);
       const supplier = await cached(host, cache, 'trace_suppliers', lot.supplier_id);
       rows.push({
-        'Data/Ora': m.created_at,
+        'Data/Ora': at(m.created_at),
         'Număr lot': lot.lot_number,
         Produs: item?.name ?? null,
         Cod: item?.code ?? null,
@@ -826,14 +843,14 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
       });
     }
   } else if (kind === 'consumptions') {
-    const used = (await all(host, CONSUMPTIONS, {}, 'lot_id,production_order_id')).filter((c) => inRange(c.created_at, from, to));
+    const used = (await all(host, CONSUMPTIONS, {}, 'lot_id,production_order_id')).filter((c) => inRange(on(c.created_at), from, to));
     rows = [];
     for (const c of used) {
       const lot = (c.lot_id_expanded ?? {}) as Row;
       const order = (c.production_order_id_expanded ?? {}) as Row;
       const out = await cached(host, cache, LOTS, order.output_lot_id);
       rows.push({
-        'Data/Ora': c.created_at,
+        'Data/Ora': at(c.created_at),
         'Lot consumat': lot.lot_number,
         'Materie primă': (await cached(host, cache, 'trace_items', lot.item_id))?.name ?? null,
         Cantitate: c.quantity_used,
@@ -844,18 +861,18 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
       });
     }
   } else {
-    const orders = (await all(host, ORDERS, { status: 'completed' }, 'output_lot_id')).filter((o) => inRange(o.completed_at, from, to));
+    const orders = (await all(host, ORDERS, { status: 'completed' }, 'output_lot_id')).filter((o) => inRange(on(o.completed_at), from, to));
     rows = [];
     for (const o of orders) {
       const lot = (o.output_lot_id_expanded ?? {}) as Row;
       rows.push({
         'Ordin producție': o.order_number,
-        'Data/Ora finalizare': o.completed_at,
+        'Data/Ora finalizare': at(o.completed_at),
         'Lot finit': lot.lot_number,
         Produs: (await cached(host, cache, 'trace_items', lot.item_id))?.name ?? null,
         'Cantitate produsă': o.actual_quantity,
         UM: o.unit,
-        'Verificări CCP': await all(host, CHECKS, { production_order_id: o.id }),
+        'Verificări CCP': (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join('; '),
       });
     }
   }

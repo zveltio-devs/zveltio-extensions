@@ -143,7 +143,7 @@ jobs:
         # before an administrator updates. A bump without one shows nothing.
         run: bun scripts/check-changelogs.ts
 
-      - name: An action that writes declares data:write
+      - name: An action that writes declares data:write, host.files declares files
         # host.collections writes need the capability; without it every write
         # answers 500 on a running engine, and the unit tests' fake host never
         # notices (six extensions shipped that way, found 2026-12-22).

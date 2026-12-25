@@ -215,6 +215,28 @@ function postalAddress(street?: string, city?: string, county?: string, country?
     `</cac:PostalAddress>`;
 }
 
+/**
+ * What ANAF's validator would refuse in the two addresses, by field, empty when
+ * nothing: a street and a city for both parties, a county code for a party in
+ * Romania, and a sector for one in Bucharest.
+ */
+export function addressProblems(inv: InvoiceData): string[] {
+  const party = (who: 'seller' | 'buyer') => {
+    const country = (inv[`${who}_country`] || 'RO').toUpperCase();
+    const sub = countySubdivision(inv[`${who}_county`], country);
+    const city = cityName(inv[`${who}_city`], sub);
+    const out: string[] = [];
+    if (!inv[`${who}_address`]?.trim()) out.push(`${who}_address is missing`);
+    if (!city) out.push(`${who}_city is missing`);
+    if (country !== 'RO') return out;
+    if (!sub) out.push(`${who}_county is missing`);
+    else if (!/^RO-[A-Z]{1,2}$/.test(sub)) out.push(`${who}_county is not a county of Romania`);
+    else if (sub === 'RO-B' && city && !/^SECTOR[1-6]$/.test(city)) out.push(`${who}_city must name the sector in Bucharest, "Sector 1" to "Sector 6"`);
+    return out;
+  };
+  return [...party('seller'), ...party('buyer')];
+}
+
 export function generateUBLXML(invoice: InvoiceData): string {
   const lines = invoice.lines;
 

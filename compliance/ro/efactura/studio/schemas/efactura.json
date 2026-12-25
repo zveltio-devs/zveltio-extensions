@@ -72,7 +72,8 @@
               "op": "in",
               "value": [
                 "draft",
-                "xml_generated"
+                "xml_generated",
+                "rejected"
               ]
             }
           ]
@@ -260,7 +261,8 @@
             }
           ]
         }
-      ]
+      ],
+      "edit": true
     },
     {
       "type": "list",

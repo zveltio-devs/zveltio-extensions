@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -190,6 +193,28 @@ function postalAddress(street, city, county, country) {
   const sub = countySubdivision(county, country);
   const locality = cityName(city, sub);
   return `<cac:PostalAddress>` + (street ? `<cbc:StreetName>${escapeXml(street)}</cbc:StreetName>` : "") + (locality ? `<cbc:CityName>${escapeXml(locality)}</cbc:CityName>` : "") + (sub ? `<cbc:CountrySubentity>${escapeXml(sub)}</cbc:CountrySubentity>` : "") + `<cac:Country><cbc:IdentificationCode>${escapeXml(country || "RO")}</cbc:IdentificationCode></cac:Country>` + `</cac:PostalAddress>`;
+}
+function addressProblems(inv) {
+  const party = (who) => {
+    const country = (inv[`${who}_country`] || "RO").toUpperCase();
+    const sub = countySubdivision(inv[`${who}_county`], country);
+    const city = cityName(inv[`${who}_city`], sub);
+    const out = [];
+    if (!inv[`${who}_address`]?.trim())
+      out.push(`${who}_address is missing`);
+    if (!city)
+      out.push(`${who}_city is missing`);
+    if (country !== "RO")
+      return out;
+    if (!sub)
+      out.push(`${who}_county is missing`);
+    else if (!/^RO-[A-Z]{1,2}$/.test(sub))
+      out.push(`${who}_county is not a county of Romania`);
+    else if (sub === "RO-B" && city && !/^SECTOR[1-6]$/.test(city))
+      out.push(`${who}_city must name the sector in Bucharest, "Sector 1" to "Sector 6"`);
+    return out;
+  };
+  return [...party("seller"), ...party("buyer")];
 }
 function generateUBLXML(invoice) {
   const lines = invoice.lines;
@@ -367,7 +392,11 @@ var generateXml = async (input, host) => {
   if (!EDITABLE.includes(inv.status)) {
     throw new ActionRefusal(409, "already_submitted", "This invoice went to ANAF; its XML is the one filed.");
   }
-  const xml = generateUBLXML(toInvoiceData(inv));
+  const data = toInvoiceData(inv);
+  const problems = addressProblems(data);
+  if (problems.length)
+    throw new ActionRefusal(422, "address_incomplete", `ANAF would refuse this invoice: ${problems.join("; ")}.`);
+  const xml = generateUBLXML(data);
   const file = await fileOf(host, id);
   if (file)
     await host.collections.update(FILES, file.id, { xml, pdf: null });
