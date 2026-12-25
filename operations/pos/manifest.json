@@ -3,7 +3,7 @@
   "displayName": "Point of Sale",
   "category": "operations",
   "description": "Till sessions, sales, receipts numbering, loyalty, cash movements and Z-reports, with stock moved through inventory",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pos",
@@ -28,7 +28,7 @@
     "pages": [
       {
         "path": "/admin/pos",
-        "label": "POS",
+        "label": "operations.pos.title",
         "icon": "ScanLine",
         "schema": "schemas/pos.json"
       },

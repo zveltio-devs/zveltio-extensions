@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+- fix: `subscription_invoices.total_amount` has a label of its own; it read the same as the field beside it
+
 ## 2.5.0 (2026-12-25)
 
 - feat: a subscriber has a page in Studio: invoices, usage, plan changes, failed payments and settlements. The last four had no screen

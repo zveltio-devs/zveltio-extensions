@@ -3,7 +3,7 @@
   "displayName": "Document Templates",
   "category": "content",
   "description": "HTML templates with {{variable}} interpolation, rendered to PDF as the caller",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-document-templates",
@@ -23,7 +23,7 @@
     "pages": [
       {
         "path": "/admin/content/document-templates",
-        "label": "Document Templates",
+        "label": "content.document-templates.title",
         "icon": "FileType",
         "schema": "schemas/document-templates.json"
       }

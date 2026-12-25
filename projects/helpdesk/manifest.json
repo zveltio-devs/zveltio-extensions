@@ -3,7 +3,7 @@
   "displayName": "Helpdesk",
   "category": "projects",
   "description": "Support ticket management with SLA timers, priorities, assignments and message threads",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-helpdesk",
@@ -17,7 +17,7 @@
     "pages": [
       {
         "path": "/admin/projects/helpdesk",
-        "label": "Helpdesk",
+        "label": "projects.helpdesk.title",
         "icon": "LifeBuoy",
         "schema": "schemas/helpdesk.json"
       },

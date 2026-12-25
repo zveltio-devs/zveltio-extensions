@@ -152,18 +152,18 @@
     {
       "name": "total_amount",
       "type": "decimal",
-      "label": "Amount",
+      "label": "Total",
       "required": true,
       "defaultValue": 0,
       "translations": {
-        "ro": { "label": "Sumă" },
-        "de": { "label": "Betrag" },
-        "fr": { "label": "Montant" },
-        "es": { "label": "Importe" },
-        "it": { "label": "Importo" },
-        "hu": { "label": "Összeg" },
-        "nl": { "label": "Bedrag" },
-        "pl": { "label": "Kwota" }
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
       }
     },
     {

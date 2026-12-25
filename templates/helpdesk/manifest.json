@@ -3,7 +3,7 @@
   "displayName": "Help Desk Starter",
   "category": "templates",
   "description": "Starter app: ticket categories, customers, tickets and replies as four collections. Was the built-in Help Desk template.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "zveltioMinVersion": "3.0.0-beta.141",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-template-helpdesk",
@@ -20,7 +20,7 @@
     "pages": [
       {
         "path": "/admin/templates/helpdesk",
-        "label": "Help Desk Starter",
+        "label": "templates.helpdesk.title",
         "icon": "LifeBuoy",
         "schema": "schemas/helpdesk.json"
       }

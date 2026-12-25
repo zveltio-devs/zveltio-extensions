@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 2.4.0 (2026-12-25)
 
 - feat: a quote has a page in Studio with its lines; they could not be seen once the quote was saved

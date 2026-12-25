@@ -3,7 +3,7 @@
   "displayName": "Billing & Usage",
   "category": "billing",
   "description": "Usage metering and Stripe billing integration",
-  "version": "3.0.5",
+  "version": "3.0.6",
   "zveltioMinVersion": "3.0.0-beta.134",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-billing",
@@ -93,7 +93,7 @@
     "pages": [
       {
         "path": "/admin/billing",
-        "label": "Billing",
+        "label": "billing.title",
         "icon": "credit-card",
         "schema": "schemas/billing.json"
       }

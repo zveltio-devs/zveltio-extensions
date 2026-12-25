@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 3.0.0 (2026-12-25)
 
 - feat: an asset has its own page in Studio: its depreciation schedule, maintenance, insurance, transfers and revaluations, with the actions on it. The list opens it, filters by status and category, and edits an asset's name, code, serial number, supplier and dates

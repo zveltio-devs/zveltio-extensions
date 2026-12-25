@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 2.5.0 (2026-12-25)
 
 - feat: an employee has a page in Studio: contracts, salary history, documents, benefits, onboarding tasks, emergency contacts and reviews. Documents, benefits, onboarding tasks and the salary history had no screen

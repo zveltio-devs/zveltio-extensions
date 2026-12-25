@@ -132,16 +132,16 @@
     {
       "name": "total_rows",
       "type": "integer",
-      "label": "Rows",
+      "label": "Total rows",
       "translations": {
-        "ro": { "label": "Rânduri" },
-        "de": { "label": "Zeilen" },
-        "fr": { "label": "Lignes" },
-        "es": { "label": "Filas" },
-        "it": { "label": "Righe" },
-        "hu": { "label": "Sorok" },
-        "nl": { "label": "Rijen" },
-        "pl": { "label": "Wiersze" }
+        "ro": { "label": "Total rânduri" },
+        "de": { "label": "Zeilen gesamt" },
+        "fr": { "label": "Total des lignes" },
+        "es": { "label": "Total de filas" },
+        "it": { "label": "Totale righe" },
+        "hu": { "label": "Összes sor" },
+        "nl": { "label": "Totaal rijen" },
+        "pl": { "label": "Razem wierszy" }
       }
     },
     {

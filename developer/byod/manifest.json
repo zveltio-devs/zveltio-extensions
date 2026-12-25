@@ -3,7 +3,7 @@
   "displayName": "BYOD Import",
   "category": "developer",
   "description": "The Studio side of `zveltio adopt`: key maps, sync bucket hashes and the run history (ADR 0054)",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "zveltioMinVersion": "3.0.0-beta.136",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-byod",
@@ -15,7 +15,7 @@
     "pages": [
       {
         "path": "/admin/byod/runs",
-        "label": "Adopt runs",
+        "label": "developer.byod.runs.title",
         "icon": "History",
         "schema": "schemas/runs.json"
       }

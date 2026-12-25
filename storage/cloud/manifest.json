@@ -3,7 +3,7 @@
   "displayName": "Cloud Storage",
   "category": "storage",
   "description": "Version history, favorites and retention policies over the engine's stored files",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-cloud",
@@ -23,7 +23,7 @@
     "pages": [
       {
         "path": "/admin/storage/cloud",
-        "label": "Cloud Storage",
+        "label": "storage.cloud.title",
         "icon": "Cloud",
         "schema": "schemas/cloud.json"
       },

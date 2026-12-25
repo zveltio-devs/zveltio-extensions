@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 3.1.0 (2026-12-25)
 
 - feat: a draft has a page in Studio with its proposed values, comments, decisions and snapshots. Comments, decisions and snapshots had no screen

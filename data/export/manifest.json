@@ -3,7 +3,7 @@
   "displayName": "Data Export",
   "category": "data",
   "description": "Export collection data as JSON, CSV or NDJSON through the data API, as the exporting user",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-export",
@@ -20,7 +20,7 @@
     "pages": [
       {
         "path": "/admin/data/export",
-        "label": "Export",
+        "label": "data.export.title",
         "icon": "Download",
         "schema": "schemas/export.json"
       }

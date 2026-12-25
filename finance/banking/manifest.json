@@ -3,7 +3,7 @@
   "displayName": "Banking Sync",
   "category": "finance",
   "description": "Import bank statements, auto-reconcile transactions with invoices and track cash flow",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-banking",
@@ -24,7 +24,7 @@
     "pages": [
       {
         "path": "/admin/finance/banking",
-        "label": "Banking Sync",
+        "label": "finance.banking.title",
         "icon": "Landmark",
         "schema": "schemas/banking.json"
       },

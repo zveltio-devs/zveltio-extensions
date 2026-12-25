@@ -3,7 +3,7 @@
   "displayName": "eCommerce",
   "category": "ecommerce",
   "description": "Product catalog, orders, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ecommerce",
@@ -18,7 +18,7 @@
     "pages": [
       {
         "path": "/admin/ecommerce/store",
-        "label": "eCommerce",
+        "label": "ecommerce.store.title",
         "icon": "ShoppingBag",
         "schema": "schemas/store.json"
       },

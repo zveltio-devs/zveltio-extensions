@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 3.0.0 (2026-12-25)
 
 - feat: the till is used from Studio: a sale by barcode or SKU, cash in and out, refunds, customers with their points, and Z-reports. Studio could only open and close a session

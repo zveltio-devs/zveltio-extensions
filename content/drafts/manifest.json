@@ -3,7 +3,7 @@
   "displayName": "Content Drafts",
   "category": "content",
   "description": "Draft, review and publish workflow for content collections, through the data API as the publishing user",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "zveltioMinVersion": "3.0.0-beta.121",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-drafts",
@@ -28,7 +28,7 @@
     "pages": [
       {
         "path": "/admin/content/drafts",
-        "label": "Content Drafts",
+        "label": "content.drafts.title",
         "icon": "FileEdit",
         "schema": "schemas/drafts.json"
       },

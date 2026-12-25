@@ -15,17 +15,17 @@
     {
       "name": "first_name",
       "type": "text",
-      "label": "Name",
+      "label": "First name",
       "required": true,
       "translations": {
-        "ro": { "label": "Nume" },
-        "de": { "label": "Name" },
-        "fr": { "label": "Nom" },
+        "ro": { "label": "Prenume" },
+        "de": { "label": "Vorname" },
+        "fr": { "label": "Prénom" },
         "es": { "label": "Nombre" },
         "it": { "label": "Nome" },
-        "hu": { "label": "Név" },
-        "nl": { "label": "Naam" },
-        "pl": { "label": "Nazwa" }
+        "hu": { "label": "Keresztnév" },
+        "nl": { "label": "Voornaam" },
+        "pl": { "label": "Imię" }
       }
     },
     {

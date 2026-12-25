@@ -3,7 +3,7 @@
   "displayName": "Subscriptions",
   "category": "finance",
   "description": "Recurring billing plans, subscribers, metered usage, invoices and dunning",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-subscriptions",
@@ -23,7 +23,7 @@
     "pages": [
       {
         "path": "/admin/finance/subscriptions",
-        "label": "Subscriptions",
+        "label": "finance.subscriptions.title",
         "icon": "Repeat",
         "schema": "schemas/subscriptions.json"
       },
@@ -344,6 +344,6 @@
   "integrity": {
     "engineSha256": "c301f1f4d4e0e9a6f1bf122acdea9111219dd260304a45ff61304873545bf14a",
     "sourceSha256": "0125255ede439eb33db1f3da18432aac53f429393d7a5ee97462e89852bd6329",
-    "schemaSha256": "0f9e934a7b449687caca636faea8f9eb0b72d53eea1baa8f010c427cb911be57"
+    "schemaSha256": "75b036d9278131650c37a9285b93899a9beef1902536807ebf59cd0d4499093c"
   }
 }

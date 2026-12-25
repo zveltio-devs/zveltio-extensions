@@ -3,7 +3,7 @@
   "displayName": "Project Management",
   "category": "projects",
   "description": "Projects, milestones, tasks, kanban board, team assignments and progress tracking",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "zveltioMinVersion": "3.0.0-beta.112",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-projects",
@@ -26,7 +26,7 @@
     "pages": [
       {
         "path": "/admin/projects/management",
-        "label": "Projects",
+        "label": "projects.management.title",
         "icon": "Kanban",
         "schema": "schemas/management.json"
       },

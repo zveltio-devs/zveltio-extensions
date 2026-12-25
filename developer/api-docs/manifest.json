@@ -3,7 +3,7 @@
   "displayName": "API Documentation",
   "category": "developer",
   "description": "OpenAPI and Postman documents of the data API: each caller gets the collections they may read",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "zveltioMinVersion": "3.0.0-beta.135",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-api-docs",
@@ -18,7 +18,7 @@
     "pages": [
       {
         "path": "/admin/developer/api-docs",
-        "label": "API Docs",
+        "label": "developer.api-docs.title",
         "icon": "BookOpen",
         "schema": "schemas/api-docs.json"
       }

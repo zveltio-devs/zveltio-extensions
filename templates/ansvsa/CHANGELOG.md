@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 1.1.0 (2026-12-24)
 
 - feat: the action `seed` writes the reference rows the built-in template carried, as the caller: locality types, legal acts, register statuses, risk classes, control topics, request templates, 35 unit types, the bakery checklist and its scoring; and the 42 counties, where the template had two. A row already there is left as it is, so running it again adds only what is missing. The template's made-up operators, inspections and samples are not carried over
