@@ -79,34 +79,116 @@
       }
     },
     {
+      "name": "mark_read",
+      "type": "boolean",
+      "label": "Mark as read",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Marchează ca citit" },
+        "de": { "label": "Als gelesen markieren" },
+        "fr": { "label": "Marquer comme lu" },
+        "es": { "label": "Marcar como leído" },
+        "it": { "label": "Segna come letto" },
+        "hu": { "label": "Megjelölés olvasottként" },
+        "nl": { "label": "Markeren als gelezen" },
+        "pl": { "label": "Oznacz jako przeczytane" }
+      }
+    },
+    {
+      "name": "mark_starred",
+      "type": "boolean",
+      "label": "Star",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Marchează cu stea" },
+        "de": { "label": "Mit Stern markieren" },
+        "fr": { "label": "Marquer d’une étoile" },
+        "es": { "label": "Marcar con estrella" },
+        "it": { "label": "Aggiungi stella" },
+        "hu": { "label": "Csillagozás" },
+        "nl": { "label": "Ster toevoegen" },
+        "pl": { "label": "Oznacz gwiazdką" }
+      }
+    },
+    {
+      "name": "move_to_id",
+      "type": "m2o",
+      "label": "Move to folder",
+      "options": { "related_collection": "mail_folders" },
+      "translations": {
+        "ro": { "label": "Mută în dosar" },
+        "de": { "label": "In Ordner verschieben" },
+        "fr": { "label": "Déplacer vers le dossier" },
+        "es": { "label": "Mover a la carpeta" },
+        "it": { "label": "Sposta nella cartella" },
+        "hu": { "label": "Áthelyezés mappába" },
+        "nl": { "label": "Verplaatsen naar map" },
+        "pl": { "label": "Przenieś do folderu" }
+      }
+    },
+    {
+      "name": "delete_message",
+      "type": "boolean",
+      "label": "Delete the message",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Șterge mesajul" },
+        "de": { "label": "Nachricht löschen" },
+        "fr": { "label": "Supprimer le message" },
+        "es": { "label": "Eliminar el mensaje" },
+        "it": { "label": "Elimina il messaggio" },
+        "hu": { "label": "Üzenet törlése" },
+        "nl": { "label": "Bericht verwijderen" },
+        "pl": { "label": "Usuń wiadomość" }
+      }
+    },
+    {
+      "name": "stop_after",
+      "type": "boolean",
+      "label": "Skip the filters after this one",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Nu mai aplica filtrele următoare" },
+        "de": { "label": "Folgende Filter überspringen" },
+        "fr": { "label": "Ignorer les filtres suivants" },
+        "es": { "label": "Omitir los filtros siguientes" },
+        "it": { "label": "Ignora i filtri successivi" },
+        "hu": { "label": "A további szűrők kihagyása" },
+        "nl": { "label": "Volgende filters overslaan" },
+        "pl": { "label": "Pomiń kolejne filtry" }
+      }
+    },
+    {
       "name": "conditions",
       "type": "json",
-      "label": "Conditions",
+      "label": "Conditions (before 3.0)",
       "translations": {
-        "ro": { "label": "Condiții" },
-        "de": { "label": "Bedingungen" },
-        "fr": { "label": "Conditions" },
-        "es": { "label": "Condiciones" },
-        "it": { "label": "Condizioni" },
-        "hu": { "label": "Feltételek" },
-        "nl": { "label": "Voorwaarden" },
-        "pl": { "label": "Warunki" }
-      }
+        "ro": { "label": "Condiții (înainte de 3.0)" },
+        "de": { "label": "Bedingungen (vor 3.0)" },
+        "fr": { "label": "Conditions (avant 3.0)" },
+        "es": { "label": "Condiciones (antes de 3.0)" },
+        "it": { "label": "Condizioni (prima della 3.0)" },
+        "hu": { "label": "Feltételek (3.0 előtt)" },
+        "nl": { "label": "Voorwaarden (vóór 3.0)" },
+        "pl": { "label": "Warunki (przed 3.0)" }
+      },
+      "writtenBy": "actions"
     },
     {
       "name": "actions",
       "type": "json",
-      "label": "Actions",
+      "label": "Actions (before 3.0)",
       "translations": {
-        "ro": { "label": "Acțiuni" },
-        "de": { "label": "Aktionen" },
-        "fr": { "label": "Actions" },
-        "es": { "label": "Acciones" },
-        "it": { "label": "Azioni" },
-        "hu": { "label": "Műveletek" },
-        "nl": { "label": "Acties" },
-        "pl": { "label": "Działania" }
-      }
+        "ro": { "label": "Acțiuni (înainte de 3.0)" },
+        "de": { "label": "Aktionen (vor 3.0)" },
+        "fr": { "label": "Actions (avant 3.0)" },
+        "es": { "label": "Acciones (antes de 3.0)" },
+        "it": { "label": "Azioni (prima della 3.0)" },
+        "hu": { "label": "Műveletek (3.0 előtt)" },
+        "nl": { "label": "Acties (vóór 3.0)" },
+        "pl": { "label": "Działania (przed 3.0)" }
+      },
+      "writtenBy": "actions"
     }
   ],
   "relations": [
@@ -117,6 +199,16 @@
       "target": "mail_accounts",
       "targetField": "id",
       "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "mail_filters_move_to_id",
+      "type": "m2o",
+      "field": "move_to_id",
+      "target": "mail_folders",
+      "targetField": "id",
+      "onDelete": "SET NULL",
       "onUpdate": "CASCADE",
       "metadata": {}
     }

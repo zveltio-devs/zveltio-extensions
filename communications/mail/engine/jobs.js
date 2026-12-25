@@ -12929,9 +12929,30 @@ var ATTACHMENTS = "mail_attachments";
 var DRAFTS = "mail_drafts";
 var IDENTITIES = "mail_identities";
 var FILTERS = "mail_filters";
+var CONDITIONS = "mail_filter_conditions";
 var CONTACTS = "mail_contacts";
 var SLOT = "mail";
 var STALE_MS = 15 * 60000;
+var written = (a) => {
+  const name = (a.name ?? "").replace(/[,;<>"]/g, " ").replace(/\s+/g, " ").trim();
+  return name ? `${name} <${a.address}>` : a.address;
+};
+function recipients(v) {
+  const to = [];
+  const bad = [];
+  for (const text of (Array.isArray(v) ? v : []).flatMap((x) => String(x).split(/[,;]/)).map((x) => x.trim())) {
+    if (!text)
+      continue;
+    const m = text.match(/^(?:([^<>]*)<\s*([^<>\s@]+@[^<>\s@]+)\s*>|([^<>\s@]+@[^<>\s@]+))$/);
+    if (!m) {
+      bad.push(text);
+      continue;
+    }
+    const name = m[1]?.replaceAll('"', "").trim();
+    to.push({ address: m[2] ?? m[3], ...name ? { name } : {} });
+  }
+  return { to, bad };
+}
 
 // engine/jobs.ts
 var CALL_BUDGET = 850;
@@ -13041,45 +13062,50 @@ async function syncFolders(run, imap, acct) {
 function judge(filters, p, size) {
   const v = {};
   for (const f of filters) {
-    const conds = Array.isArray(f.conditions) ? f.conditions : [];
-    const acts = Array.isArray(f.actions) ? f.actions : [];
-    if (!conds.length || !conds.every((c) => matches(c, p, size)))
+    if (!f.conditions.length || !f.conditions.every((c) => matches(c, p, size)))
       continue;
-    for (const a of acts) {
-      if (a?.type === "mark_read")
-        v.read = true;
-      else if (a?.type === "mark_starred")
-        v.star = true;
-      else if (a?.type === "move" && typeof a.folder === "string" && a.folder)
-        v.moveTo = a.folder;
-      else if (a?.type === "delete")
-        v.delete = true;
-      else if (a?.type === "stop")
-        return v;
-    }
+    if (f.mark_read)
+      v.read = true;
+    if (f.mark_starred)
+      v.star = true;
+    if (f.moveTo)
+      v.moveTo = f.moveTo;
+    if (f.delete_message)
+      v.delete = true;
+    if (f.stop_after)
+      return v;
   }
   return v;
 }
+async function filtersOf(run, acct, folders) {
+  const filters = await run.rows(FILTERS, { account_id: acct.id, is_active: true }, { sort: "sort_order", order: "asc" });
+  const paths = new Map(folders.map((f) => [f.id, String(f.path)]));
+  const out = [];
+  for (const f of filters) {
+    out.push({ ...f, conditions: await run.rows(CONDITIONS, { filter_id: f.id }), moveTo: paths.get(f.move_to_id) });
+  }
+  return out;
+}
 function matches(c, p, size) {
-  const value = String(c?.value ?? "").toLowerCase();
-  if (c?.field === "size") {
+  const value = String(c.value ?? "").toLowerCase();
+  if (c.part === "size") {
     const n = Number(c.value);
     if (!Number.isFinite(n))
       return false;
     return c.operator === "greater_than" ? size > n : c.operator === "less_than" ? size < n : false;
   }
-  const hay = (c?.field === "from" ? `${p.from.name ?? ""} <${p.from.address}>` : c?.field === "to" ? [...p.to, ...p.cc].map((a) => `${a.name ?? ""} <${a.address}>`).join(", ") : c?.field === "subject" ? p.subject ?? "" : c?.field === "body" ? p.text ?? "" : null)?.toLowerCase();
+  const hay = (c.part === "from" ? `${p.from.name ?? ""} <${p.from.address}>` : c.part === "to" ? [...p.to, ...p.cc].map((a) => `${a.name ?? ""} <${a.address}>`).join(", ") : c.part === "subject" ? p.subject ?? "" : c.part === "body" ? p.text ?? "" : null)?.toLowerCase();
   if (hay === null || hay === undefined || !value)
     return false;
   switch (c.operator) {
     case "contains":
       return hay.includes(value);
     case "is":
-      return hay === value || c.field === "from" && p.from.address.toLowerCase() === value;
+      return hay === value || c.part === "from" && p.from.address.toLowerCase() === value;
     case "begins_with":
       return hay.startsWith(value);
     case "ends_with":
-      return hay.endsWith(value) || c.field === "from" && p.from.address.toLowerCase().endsWith(value);
+      return hay.endsWith(value) || c.part === "from" && p.from.address.toLowerCase().endsWith(value);
     default:
       return false;
   }
@@ -13103,7 +13129,9 @@ async function insertMessage(run, acct, folder, m, p, parts, v, headerOnly) {
       from_address: p.from.address || null,
       from_name: p.from.name ?? null,
       to_addresses: p.to,
+      to_text: p.to.map(written).join(", ") || null,
       cc_addresses: p.cc,
+      cc_text: p.cc.map(written).join(", ") || null,
       reply_to: p.replyTo,
       subject: p.subject,
       body_text: headerOnly ? `(This message's text is over ${MAX_TEXT / 1048576} MiB; open it in your mail server's webmail.)` : p.text,
@@ -13231,7 +13259,7 @@ async function syncAccount(run, acct) {
       throw new Error("The account is inactive.");
     imap = await imapOf(run, acct);
     const folders = await syncFolders(run, imap, acct);
-    const filters = await run.rows(FILTERS, { account_id: acct.id, is_active: true }, { sort: "sort_order", order: "asc" });
+    const filters = await filtersOf(run, acct, folders);
     let more = false;
     for (const f of folders) {
       if (run.spent || run.bytes + imap.bytesIn > BYTE_BUDGET) {
@@ -13272,7 +13300,6 @@ var syncAll = async (_input, host) => {
       await syncAccount(run, acct);
   }
 };
-var addressList = (v) => (Array.isArray(v) ? v : []).map((a) => typeof a === "string" ? { address: a } : a && typeof a === "object" ? a : null).filter((a) => !!a && typeof a.address === "string" && a.address.includes("@")).map((a) => a.name ? { address: a.address.trim(), name: String(a.name) } : { address: a.address.trim() });
 var SAVES_SENT = /(^|\.)(gmail\.com|googlemail\.com|office365\.com|outlook\.com)$/i;
 var send = async (input, host) => {
   const run = new Run(host);
@@ -13297,9 +13324,9 @@ var send = async (input, host) => {
     const name = ident?.display_name ?? acct.display_name;
     if (name)
       from.name = String(name);
-    const to = addressList(draft.to_addresses);
-    const cc = addressList(draft.cc_addresses);
-    const bcc = addressList(draft.bcc_addresses);
+    const to = recipients(draft.to_recipients).to;
+    const cc = recipients(draft.cc_recipients).to;
+    const bcc = recipients(draft.bcc_recipients).to;
     if (!to.length && !cc.length && !bcc.length)
       throw new Error("The draft has no recipient.");
     const attached = Array.isArray(draft.attachments) ? draft.attachments : [];
@@ -13353,7 +13380,7 @@ var send = async (input, host) => {
     }
   }
   try {
-    for (const a of [...addressList(draft.to_addresses), ...addressList(draft.cc_addresses)].slice(0, 20)) {
+    for (const a of [...recipients(draft.to_recipients).to, ...recipients(draft.cc_recipients).to].slice(0, 20)) {
       const [known] = await run.rows(CONTACTS, { email_address: a.address }, { limit: 1 });
       if (!known)
         await run.insert(CONTACTS, { email_address: a.address, display_name: a.name ?? null });

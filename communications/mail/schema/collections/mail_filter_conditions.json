@@ -1,0 +1,115 @@
+{
+  "name": "mail_filter_conditions",
+  "displayName": "Mail filter conditions (all must match)",
+  "translations": {
+    "ro": { "displayName": "Condiții ale filtrelor e-mail (toate trebuie îndeplinite)" },
+    "de": { "displayName": "E-Mail-Filterbedingungen (alle müssen zutreffen)" },
+    "fr": { "displayName": "Conditions des filtres de messagerie (toutes doivent correspondre)" },
+    "es": { "displayName": "Condiciones de los filtros de correo (todas deben cumplirse)" },
+    "it": { "displayName": "Condizioni dei filtri e-mail (devono corrispondere tutte)" },
+    "hu": { "displayName": "E-mail-szűrők feltételei (mindnek teljesülnie kell)" },
+    "nl": { "displayName": "Voorwaarden van e-mailfilters (alle moeten overeenkomen)" },
+    "pl": { "displayName": "Warunki filtrów poczty (wszystkie muszą pasować)" }
+  },
+  "fields": [
+    {
+      "name": "filter_id",
+      "type": "m2o",
+      "label": "Filter",
+      "required": true,
+      "indexed": true,
+      "options": { "related_collection": "mail_filters" },
+      "translations": {
+        "ro": { "label": "Filtru" },
+        "de": { "label": "Filter" },
+        "fr": { "label": "Filtre" },
+        "es": { "label": "Filtro" },
+        "it": { "label": "Filtro" },
+        "hu": { "label": "Szűrő" },
+        "nl": { "label": "Filter" },
+        "pl": { "label": "Filtr" }
+      }
+    },
+    {
+      "name": "position",
+      "type": "integer",
+      "label": "Position",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Position" },
+        "es": { "label": "Posición" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Sorszám" },
+        "nl": { "label": "Positie" },
+        "pl": { "label": "Pozycja" }
+      }
+    },
+    {
+      "name": "part",
+      "type": "enum",
+      "label": "Part of the message",
+      "required": true,
+      "translations": {
+        "en": { "values": { "from": "Sender", "to": "Recipients", "subject": "Subject", "body": "Text", "size": "Size (bytes)" } },
+        "ro": { "label": "Partea mesajului", "values": { "from": "Expeditor", "to": "Destinatari", "subject": "Subiect", "body": "Text", "size": "Dimensiune (octeți)" } },
+        "de": { "label": "Teil der Nachricht", "values": { "from": "Absender", "to": "Empfänger", "subject": "Betreff", "body": "Text", "size": "Größe (Byte)" } },
+        "fr": { "label": "Partie du message", "values": { "from": "Expéditeur", "to": "Destinataires", "subject": "Objet", "body": "Texte", "size": "Taille (octets)" } },
+        "es": { "label": "Parte del mensaje", "values": { "from": "Remitente", "to": "Destinatarios", "subject": "Asunto", "body": "Texto", "size": "Tamaño (bytes)" } },
+        "it": { "label": "Parte del messaggio", "values": { "from": "Mittente", "to": "Destinatari", "subject": "Oggetto", "body": "Testo", "size": "Dimensione (byte)" } },
+        "hu": { "label": "Az üzenet része", "values": { "from": "Feladó", "to": "Címzettek", "subject": "Tárgy", "body": "Szöveg", "size": "Méret (bájt)" } },
+        "nl": { "label": "Deel van het bericht", "values": { "from": "Afzender", "to": "Ontvangers", "subject": "Onderwerp", "body": "Tekst", "size": "Grootte (bytes)" } },
+        "pl": { "label": "Część wiadomości", "values": { "from": "Nadawca", "to": "Odbiorcy", "subject": "Temat", "body": "Treść", "size": "Rozmiar (bajty)" } }
+      },
+      "options": { "values": ["from", "to", "subject", "body", "size"] }
+    },
+    {
+      "name": "operator",
+      "type": "enum",
+      "label": "Condition",
+      "required": true,
+      "translations": {
+        "en": { "values": { "contains": "contains", "is": "is", "begins_with": "begins with", "ends_with": "ends with", "greater_than": "is over", "less_than": "is under" } },
+        "ro": { "label": "Condiție", "values": { "contains": "conține", "is": "este", "begins_with": "începe cu", "ends_with": "se termină cu", "greater_than": "este peste", "less_than": "este sub" } },
+        "de": { "label": "Bedingung", "values": { "contains": "enthält", "is": "ist", "begins_with": "beginnt mit", "ends_with": "endet mit", "greater_than": "ist größer als", "less_than": "ist kleiner als" } },
+        "fr": { "label": "Condition", "values": { "contains": "contient", "is": "est", "begins_with": "commence par", "ends_with": "se termine par", "greater_than": "est supérieur à", "less_than": "est inférieur à" } },
+        "es": { "label": "Condición", "values": { "contains": "contiene", "is": "es", "begins_with": "empieza por", "ends_with": "termina en", "greater_than": "es mayor que", "less_than": "es menor que" } },
+        "it": { "label": "Condizione", "values": { "contains": "contiene", "is": "è", "begins_with": "inizia con", "ends_with": "termina con", "greater_than": "è maggiore di", "less_than": "è minore di" } },
+        "hu": { "label": "Feltétel", "values": { "contains": "tartalmazza", "is": "pontosan", "begins_with": "ezzel kezdődik", "ends_with": "erre végződik", "greater_than": "nagyobb mint", "less_than": "kisebb mint" } },
+        "nl": { "label": "Voorwaarde", "values": { "contains": "bevat", "is": "is", "begins_with": "begint met", "ends_with": "eindigt op", "greater_than": "is groter dan", "less_than": "is kleiner dan" } },
+        "pl": { "label": "Warunek", "values": { "contains": "zawiera", "is": "jest równe", "begins_with": "zaczyna się od", "ends_with": "kończy się na", "greater_than": "jest większe niż", "less_than": "jest mniejsze niż" } }
+      },
+      "options": { "values": ["contains", "is", "begins_with", "ends_with", "greater_than", "less_than"] }
+    },
+    {
+      "name": "value",
+      "type": "text",
+      "label": "Value",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Valoare" },
+        "de": { "label": "Wert" },
+        "fr": { "label": "Valeur" },
+        "es": { "label": "Valor" },
+        "it": { "label": "Valore" },
+        "hu": { "label": "Érték" },
+        "nl": { "label": "Waarde" },
+        "pl": { "label": "Wartość" }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "mail_filter_conditions_filter_id",
+      "type": "m2o",
+      "field": "filter_id",
+      "target": "mail_filters",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

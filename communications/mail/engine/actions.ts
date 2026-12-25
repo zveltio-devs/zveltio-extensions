@@ -1,5 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
-import { ACCOUNTS, ATTACHMENTS, DRAFTS, FOLDERS, MESSAGES, STALE_MS } from './mail.js';
+import { ACCOUNTS, ATTACHMENTS, DRAFTS, FOLDERS, IDENTITIES, MESSAGES, recipients, SIGNATURES, STALE_MS, written } from './mail.js';
 
 // The engine runs every action as the caller, through the data API, in the
 // request's transaction: what the caller cannot read, an action cannot find.
@@ -55,10 +55,10 @@ const send: ExtensionAction = async (input, host) => {
   if (d.send_status !== 'draft' && d.send_status !== 'failed') {
     throw new ActionRefusal(409, 'draft_sending', 'This draft is already being sent.');
   }
-  const count = (v: unknown) => (Array.isArray(v) ? v.length : 0);
-  if (!count(d.to_addresses) && !count(d.cc_addresses) && !count(d.bcc_addresses)) {
-    throw new ActionRefusal(422, 'no_recipient', 'Add at least one recipient.');
-  }
+  const lists = [d.to_recipients, d.cc_recipients, d.bcc_recipients].map(recipients);
+  const bad = lists.flatMap((l) => l.bad);
+  if (bad.length) throw new ActionRefusal(422, 'bad_recipient', `Not an e-mail address: ${bad.join(', ')}.`);
+  if (!lists.some((l) => l.to.length)) throw new ActionRefusal(422, 'no_recipient', 'Add at least one recipient.');
   await account(host, String(d.account_id));
   await host.collections.update(DRAFTS, d.id, { send_status: 'queued', send_error: null }, { expect: { send_status: [String(d.send_status)] } });
   // Attachments are files the caller hands this send in `$files.read` (ADR
@@ -112,10 +112,26 @@ const openAttachment: ExtensionAction = async (input, host) => {
 /** The compose view of a draft (ADR 0042: an action's result may open a view). */
 const compose = (draft: Row) => ({ view: 'mail.compose', params: { draft_id: String(draft.id) } });
 
-/** A new, empty draft of an account. */
+/**
+ * How a draft of an account starts: from the account's default identity, with
+ * that identity's signature, or the default signature when it names none.
+ */
+async function start(host: Host, accountId: string): Promise<{ identity: Row; signature: string }> {
+  const first = async (coll: string, filter: Row) =>
+    ((await host.collections.list(coll, { filter, limit: 1 })) as { records?: Row[] }).records?.[0];
+  const identity = await first(IDENTITIES, { account_id: { eq: accountId }, is_default: { eq: true } });
+  const sig = identity?.signature_id
+    ? ((await host.collections.read(SIGNATURES, String(identity.signature_id))) as Row | null)
+    : await first(SIGNATURES, { is_default: { eq: true } });
+  const html = sig?.body_html ? String(sig.body_html) : sig?.body_text ? `<p>${escape(sig.body_text).replace(/\r?\n/g, '<br>')}</p>` : '';
+  return { identity: identity ? { identity_id: identity.id } : {}, signature: html };
+}
+
+/** A new draft of an account, empty but for its signature. */
 const newDraft: ExtensionAction = async (input, host) => {
   const a = await account(host, (input as { account_id: string }).account_id);
-  return compose(await host.collections.insert(DRAFTS, { account_id: a.id }));
+  const { identity, signature } = await start(host, String(a.id));
+  return compose(await host.collections.insert(DRAFTS, { account_id: a.id, ...identity, ...(signature ? { body_html: `<p></p>${signature}` } : {}) }));
 };
 
 const escape = (v: unknown) =>
@@ -126,7 +142,7 @@ const who = (m: Row) => (m.from_name ? `${m.from_name} <${m.from_address}>` : St
 
 /**
  * A reply, a reply to all, or a forward of a message, as a new draft: its
- * recipients, subject, threading headers and the quoted message; a forward
+ * recipients, subject, threading headers, signature and the quoted message; a forward
  * carries the attachments already downloaded. Answers the draft's compose view.
  */
 const reply: ExtensionAction = async (input, host) => {
@@ -137,13 +153,15 @@ const reply: ExtensionAction = async (input, host) => {
   const forward = mode === 'forward';
   const subject = String(m.subject ?? '');
   const quoted = m.body_html ? String(m.body_html) : `<pre>${escape(m.body_text)}</pre>`;
+  const { identity, signature } = await start(host, String(a.id));
   const draft: Row = {
     account_id: a.id,
+    ...identity,
     original_message_id: m.id,
     subject: (forward ? /^fwd?:/i : /^re:/i).test(subject) ? subject : `${forward ? 'Fwd' : 'Re'}: ${subject}`,
     body_html: forward
-      ? `<p></p><p>---------- Forwarded message ----------<br>From: ${escape(who(m))}<br>Date: ${escape(m.received_at)}<br>Subject: ${escape(subject)}</p>${quoted}`
-      : `<p></p><p>${escape(who(m))} wrote:</p><blockquote>${quoted}</blockquote>`,
+      ? `<p></p>${signature}<p>---------- Forwarded message ----------<br>From: ${escape(who(m))}<br>Date: ${escape(m.received_at)}<br>Subject: ${escape(subject)}</p>${quoted}`
+      : `<p></p>${signature}<p>${escape(who(m))} wrote:</p><blockquote>${quoted}</blockquote>`,
   };
   if (forward) {
     const { records } = (await host.collections.list(ATTACHMENTS, { filter: { message_id: { eq: m.id } }, limit: 100 })) as { records?: Row[] };
@@ -152,13 +170,13 @@ const reply: ExtensionAction = async (input, host) => {
   } else {
     const own = String(a.email_address ?? '').toLowerCase();
     const to = m.reply_to ? [{ address: String(m.reply_to) }] : m.from_address ? [{ address: String(m.from_address), ...(m.from_name ? { name: String(m.from_name) } : {}) }] : [];
-    draft.to_addresses = to;
+    draft.to_recipients = to.map(written);
     if (mode === 'reply_all') {
       const seen = new Set([own, ...to.map((x) => x.address.toLowerCase())]);
-      draft.cc_addresses = [...addresses(m.to_addresses), ...addresses(m.cc_addresses)].filter((x) => {
+      draft.cc_recipients = [...addresses(m.to_addresses), ...addresses(m.cc_addresses)].filter((x) => {
         const k = x.address.toLowerCase();
         return !seen.has(k) && !!seen.add(k);
-      });
+      }).map(written);
     }
     draft.in_reply_to = m.message_id ?? null;
     draft.references_header = [m.references_header, m.message_id].filter(Boolean).join(' ') || null;

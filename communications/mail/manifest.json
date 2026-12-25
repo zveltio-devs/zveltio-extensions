@@ -3,7 +3,7 @@
   "displayName": "Mail Client",
   "category": "communications",
   "description": "IMAP/SMTP mail client: accounts, folders, messages, drafts, identities, signatures, filters and contacts as collections; syncing and sending run as jobs that reach only the mail servers an operator binds to the \"mail\" slot.",
-  "version": "2.3.7",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.126",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-mail",
@@ -25,21 +25,33 @@
       },
       {
         "path": "/admin/mail/inbox",
-        "label": "Inbox",
+        "label": "communications.mail.inbox",
         "icon": "Inbox",
         "schema": "schemas/inbox.json"
       },
       {
         "path": "/admin/mail/compose",
-        "label": "Compose",
+        "label": "communications.mail.ui.newMessage",
         "icon": "PenLine",
         "schema": "schemas/compose.json"
       },
       {
         "path": "/admin/mail/thread",
-        "label": "Conversation",
+        "label": "communications.mail.ui.thread",
         "icon": "MessagesSquare",
         "schema": "schemas/thread.json"
+      },
+      {
+        "path": "/admin/mail/filters/new",
+        "label": "communications.mail.ui.newFilter",
+        "icon": "Filter",
+        "schema": "schemas/filter-new.json"
+      },
+      {
+        "path": "/admin/mail/filters/:id",
+        "label": "communications.mail.ui.filter",
+        "icon": "Filter",
+        "schema": "schemas/filter.json"
       }
     ],
     "navGroup": "communications"
@@ -65,6 +77,7 @@
     "mail_identities",
     "mail_signatures",
     "mail_filters",
+    "mail_filter_conditions",
     "mail_contacts"
   ],
   "actions": [
@@ -202,7 +215,9 @@
         }
       },
       "reads": [
-        "mail_accounts"
+        "mail_accounts",
+        "mail_identities",
+        "mail_signatures"
       ],
       "writes": [
         "mail_drafts"
@@ -239,7 +254,9 @@
       "reads": [
         "mail_messages",
         "mail_accounts",
-        "mail_attachments"
+        "mail_attachments",
+        "mail_identities",
+        "mail_signatures"
       ],
       "writes": [
         "mail_drafts"
@@ -310,7 +327,8 @@
           },
           "folder_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "communications.mail.ui.folder"
           }
         }
       },
@@ -477,7 +495,8 @@
         "mail_accounts",
         "mail_folders",
         "mail_messages",
-        "mail_filters"
+        "mail_filters",
+        "mail_filter_conditions"
       ],
       "writes": [
         "mail_accounts",
@@ -507,7 +526,8 @@
         "mail_accounts",
         "mail_folders",
         "mail_messages",
-        "mail_filters"
+        "mail_filters",
+        "mail_filter_conditions"
       ],
       "writes": [
         "mail_accounts",
@@ -679,9 +699,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "380f2fd49fcf87906c2891e11ac34fdbe31213e6584e159222f1a4a9fd837aec",
-    "sourceSha256": "d63eada97c188c46896f0a56c2a990ea080efb9d55860b2fea97219202fa24c7",
-    "schemaSha256": "42bef4d28288da87e9bd47d3d7d18056ba1d3b2246d3ad8a1f0603d9e5c1f034",
-    "jobsSha256": "e0e79757630211b7743fc8f721dd887506319ccef9973d647d700020027604c4"
+    "engineSha256": "8c3cca316fa2ffe8d9b496d134b6ec3bb195e2a9bc35e7b8574f2a1ea0db955e",
+    "sourceSha256": "b3ec01afec84c65b6a3093d0fc2ad359529a16d6ed3ef313bfca65f1a6818cd1",
+    "schemaSha256": "6241f5a1fd9340db304d8e7f4c595710f28f1c7f3e91d55a517f65cb5a164a57",
+    "jobsSha256": "34e7111283ec6dbd2773012dda19643dc13b22e93c6a927f16e6a28c5a907ed9"
   }
 }

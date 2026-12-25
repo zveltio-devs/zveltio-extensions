@@ -47,8 +47,8 @@
       }
     },
     {
-      "name": "to_addresses",
-      "type": "json",
+      "name": "to_recipients",
+      "type": "tags",
       "label": "To",
       "translations": {
         "ro": { "label": "Către" },
@@ -62,8 +62,8 @@
       }
     },
     {
-      "name": "cc_addresses",
-      "type": "json",
+      "name": "cc_recipients",
+      "type": "tags",
       "label": "Cc",
       "translations": {
         "ro": { "label": "Cc" },
@@ -77,8 +77,8 @@
       }
     },
     {
-      "name": "bcc_addresses",
-      "type": "json",
+      "name": "bcc_recipients",
+      "type": "tags",
       "label": "Bcc",
       "translations": {
         "ro": { "label": "Bcc" },
@@ -90,6 +90,54 @@
         "nl": { "label": "Bcc" },
         "pl": { "label": "UDW" }
       }
+    },
+    {
+      "name": "to_addresses",
+      "type": "json",
+      "label": "To (before 3.0)",
+      "translations": {
+        "ro": { "label": "Către (înainte de 3.0)" },
+        "de": { "label": "An (vor 3.0)" },
+        "fr": { "label": "À (avant 3.0)" },
+        "es": { "label": "Para (antes de 3.0)" },
+        "it": { "label": "A (prima della 3.0)" },
+        "hu": { "label": "Címzett (3.0 előtt)" },
+        "nl": { "label": "Aan (vóór 3.0)" },
+        "pl": { "label": "Do (przed 3.0)" }
+      },
+      "writtenBy": "actions"
+    },
+    {
+      "name": "cc_addresses",
+      "type": "json",
+      "label": "Cc (before 3.0)",
+      "translations": {
+        "ro": { "label": "Cc (înainte de 3.0)" },
+        "de": { "label": "Cc (vor 3.0)" },
+        "fr": { "label": "Cc (avant 3.0)" },
+        "es": { "label": "Cc (antes de 3.0)" },
+        "it": { "label": "Cc (prima della 3.0)" },
+        "hu": { "label": "Másolat (3.0 előtt)" },
+        "nl": { "label": "Cc (vóór 3.0)" },
+        "pl": { "label": "DW (przed 3.0)" }
+      },
+      "writtenBy": "actions"
+    },
+    {
+      "name": "bcc_addresses",
+      "type": "json",
+      "label": "Bcc (before 3.0)",
+      "translations": {
+        "ro": { "label": "Bcc (înainte de 3.0)" },
+        "de": { "label": "BCC (vor 3.0)" },
+        "fr": { "label": "Cci (avant 3.0)" },
+        "es": { "label": "Cco (antes de 3.0)" },
+        "it": { "label": "Ccn (prima della 3.0)" },
+        "hu": { "label": "Titkos másolat (3.0 előtt)" },
+        "nl": { "label": "Bcc (vóór 3.0)" },
+        "pl": { "label": "UDW (przed 3.0)" }
+      },
+      "writtenBy": "actions"
     },
     {
       "name": "subject",

@@ -9,7 +9,7 @@ import type { ExtensionJob, JobHost, JobTcpStream } from '@zveltio/sdk/extension
 import { Imap, encodeMailbox, type Fetched, type Folder } from './lib/imap.js';
 import { sendMail, SmtpError } from './lib/smtp.js';
 import { buildMessage, decodeTransfer, htmlText, parseListed, partText, splitParts, type Address, type Parsed, type PartRef } from './lib/mime.js';
-import { ACCOUNTS, ATTACHMENTS, CONTACTS, DRAFTS, FILTERS, FOLDERS, IDENTITIES, MESSAGES, SLOT, STALE_MS } from './mail.js';
+import { ACCOUNTS, ATTACHMENTS, CONDITIONS, CONTACTS, DRAFTS, FILTERS, FOLDERS, IDENTITIES, MESSAGES, recipients, SLOT, STALE_MS, written } from './mail.js';
 
 type Row = Record<string, any>;
 
@@ -127,6 +127,12 @@ async function syncFolders(run: Run, imap: Imap, acct: Row): Promise<Row[]> {
 
 // ── Filters ──────────────────────────────────────────────────────────────────
 
+/** A `mail_filters` record, with its conditions and the path its `move_to_id` names. */
+export interface Filter extends Row {
+  conditions: Row[];
+  moveTo?: string;
+}
+
 interface Verdict {
   read?: boolean;
   star?: boolean;
@@ -134,39 +140,46 @@ interface Verdict {
   delete?: boolean;
 }
 
-/** What the account's active filters decide for a new message (`mail_filters`, in `sort_order`). */
-export function judge(filters: Row[], p: Parsed, size: number): Verdict {
+/** What the account's active filters decide for a new message (`mail_filters` with their `conditions`, in `sort_order`). */
+export function judge(filters: Filter[], p: Parsed, size: number): Verdict {
   const v: Verdict = {};
   for (const f of filters) {
-    const conds = Array.isArray(f.conditions) ? (f.conditions as Row[]) : [];
-    const acts = Array.isArray(f.actions) ? (f.actions as Row[]) : [];
-    if (!conds.length || !conds.every((c) => matches(c, p, size))) continue;
-    for (const a of acts) {
-      if (a?.type === 'mark_read') v.read = true;
-      else if (a?.type === 'mark_starred') v.star = true;
-      else if (a?.type === 'move' && typeof a.folder === 'string' && a.folder) v.moveTo = a.folder;
-      else if (a?.type === 'delete') v.delete = true;
-      else if (a?.type === 'stop') return v;
-    }
+    if (!f.conditions.length || !f.conditions.every((c) => matches(c, p, size))) continue;
+    if (f.mark_read) v.read = true;
+    if (f.mark_starred) v.star = true;
+    if (f.moveTo) v.moveTo = f.moveTo;
+    if (f.delete_message) v.delete = true;
+    if (f.stop_after) return v;
   }
   return v;
 }
 
+/** The account's active filters, each with its conditions and the path of the folder it moves to. */
+async function filtersOf(run: Run, acct: Row, folders: Row[]): Promise<Filter[]> {
+  const filters = await run.rows(FILTERS, { account_id: acct.id, is_active: true }, { sort: 'sort_order', order: 'asc' });
+  const paths = new Map(folders.map((f) => [f.id, String(f.path)]));
+  const out: Filter[] = [];
+  for (const f of filters) {
+    out.push({ ...f, conditions: await run.rows(CONDITIONS, { filter_id: f.id }), moveTo: paths.get(f.move_to_id) });
+  }
+  return out;
+}
+
 function matches(c: Row, p: Parsed, size: number): boolean {
-  const value = String(c?.value ?? '').toLowerCase();
-  if (c?.field === 'size') {
+  const value = String(c.value ?? '').toLowerCase();
+  if (c.part === 'size') {
     const n = Number(c.value);
     if (!Number.isFinite(n)) return false;
     return c.operator === 'greater_than' ? size > n : c.operator === 'less_than' ? size < n : false;
   }
   const hay = (
-    c?.field === 'from'
+    c.part === 'from'
       ? `${p.from.name ?? ''} <${p.from.address}>`
-      : c?.field === 'to'
+      : c.part === 'to'
         ? [...p.to, ...p.cc].map((a) => `${a.name ?? ''} <${a.address}>`).join(', ')
-        : c?.field === 'subject'
+        : c.part === 'subject'
           ? (p.subject ?? '')
-          : c?.field === 'body'
+          : c.part === 'body'
             ? (p.text ?? '')
             : null
   )?.toLowerCase();
@@ -175,11 +188,11 @@ function matches(c: Row, p: Parsed, size: number): boolean {
     case 'contains':
       return hay.includes(value);
     case 'is':
-      return hay === value || (c.field === 'from' && p.from.address.toLowerCase() === value);
+      return hay === value || (c.part === 'from' && p.from.address.toLowerCase() === value);
     case 'begins_with':
       return hay.startsWith(value);
     case 'ends_with':
-      return hay.endsWith(value) || (c.field === 'from' && p.from.address.toLowerCase().endsWith(value));
+      return hay.endsWith(value) || (c.part === 'from' && p.from.address.toLowerCase().endsWith(value));
     default:
       return false;
   }
@@ -213,7 +226,9 @@ async function insertMessage(run: Run, acct: Row, folder: Row, m: Fetched, p: Pa
       from_address: p.from.address || null,
       from_name: p.from.name ?? null,
       to_addresses: p.to,
+      to_text: p.to.map(written).join(', ') || null,
       cc_addresses: p.cc,
+      cc_text: p.cc.map(written).join(', ') || null,
       reply_to: p.replyTo,
       subject: p.subject,
       body_text: headerOnly ? `(This message's text is over ${MAX_TEXT / 1048576} MiB; open it in your mail server's webmail.)` : p.text,
@@ -257,7 +272,7 @@ async function insertMessage(run: Run, acct: Row, folder: Row, m: Fetched, p: Pa
  * deletions of the newest local messages, then import what arrived. Answers
  * whether work was left for the next run.
  */
-async function syncFolder(run: Run, imap: Imap, acct: Row, folder: Row, filters: Row[]): Promise<boolean> {
+async function syncFolder(run: Run, imap: Imap, acct: Row, folder: Row, filters: Filter[]): Promise<boolean> {
   const sel = await imap.select(String(folder.path));
   const validity = String(sel.uidValidity);
   let lastUid = Number(folder.last_uid) || 0;
@@ -353,7 +368,7 @@ async function syncAccount(run: Run, acct: Row): Promise<void> {
     if (!acct.is_active) throw new Error('The account is inactive.');
     imap = await imapOf(run, acct);
     const folders = await syncFolders(run, imap, acct);
-    const filters = (await run.rows(FILTERS, { account_id: acct.id, is_active: true }, { sort: 'sort_order', order: 'asc' }));
+    const filters = await filtersOf(run, acct, folders);
     let more = false;
     for (const f of folders) {
       if (run.spent || run.bytes + imap.bytesIn > BYTE_BUDGET) {
@@ -408,12 +423,6 @@ const syncAll: ExtensionJob = async (_input, host) => {
   }
 };
 
-const addressList = (v: unknown): Address[] =>
-  (Array.isArray(v) ? v : [])
-    .map((a) => (typeof a === 'string' ? { address: a } : a && typeof a === 'object' ? (a as Address) : null))
-    .filter((a): a is Address => !!a && typeof a.address === 'string' && a.address.includes('@'))
-    .map((a) => (a.name ? { address: a.address.trim(), name: String(a.name) } : { address: a.address.trim() }));
-
 /** Hosts whose SMTP files the sent copy itself; appending would keep it twice. */
 const SAVES_SENT = /(^|\.)(gmail\.com|googlemail\.com|office365\.com|outlook\.com)$/i;
 
@@ -437,9 +446,9 @@ const send: ExtensionJob = async (input, host) => {
     const from: Address = { address: String(ident?.email_address ?? acct.email_address) };
     const name = ident?.display_name ?? acct.display_name;
     if (name) from.name = String(name);
-    const to = addressList(draft.to_addresses);
-    const cc = addressList(draft.cc_addresses);
-    const bcc = addressList(draft.bcc_addresses);
+    const to = recipients(draft.to_recipients).to;
+    const cc = recipients(draft.cc_recipients).to;
+    const bcc = recipients(draft.bcc_recipients).to;
     if (!to.length && !cc.length && !bcc.length) throw new Error('The draft has no recipient.');
 
     // The files its user handed this send in `$files.read` (ADR 0032), and no others.
@@ -509,7 +518,7 @@ const send: ExtensionJob = async (input, host) => {
     }
   }
   try {
-    for (const a of [...addressList(draft.to_addresses), ...addressList(draft.cc_addresses)].slice(0, 20)) {
+    for (const a of [...recipients(draft.to_recipients).to, ...recipients(draft.cc_recipients).to].slice(0, 20)) {
       const [known] = await run.rows(CONTACTS, { email_address: a.address }, { limit: 1 });
       if (!known) await run.insert(CONTACTS, { email_address: a.address, display_name: a.name ?? null });
     }

@@ -158,8 +158,8 @@
       }
     },
     {
-      "name": "to_addresses",
-      "type": "json",
+      "name": "to_text",
+      "type": "textarea",
       "label": "To",
       "translations": {
         "ro": { "label": "Către" },
@@ -173,8 +173,8 @@
       }
     },
     {
-      "name": "cc_addresses",
-      "type": "json",
+      "name": "cc_text",
+      "type": "textarea",
       "label": "Cc",
       "translations": {
         "ro": { "label": "Cc" },
@@ -185,6 +185,36 @@
         "hu": { "label": "Másolat" },
         "nl": { "label": "Cc" },
         "pl": { "label": "DW" }
+      }
+    },
+    {
+      "name": "to_addresses",
+      "type": "json",
+      "label": "To (list)",
+      "translations": {
+        "ro": { "label": "Către (listă)" },
+        "de": { "label": "An (Liste)" },
+        "fr": { "label": "À (liste)" },
+        "es": { "label": "Para (lista)" },
+        "it": { "label": "A (elenco)" },
+        "hu": { "label": "Címzett (lista)" },
+        "nl": { "label": "Aan (lijst)" },
+        "pl": { "label": "Do (lista)" }
+      }
+    },
+    {
+      "name": "cc_addresses",
+      "type": "json",
+      "label": "Cc (list)",
+      "translations": {
+        "ro": { "label": "Cc (listă)" },
+        "de": { "label": "Cc (Liste)" },
+        "fr": { "label": "Cc (liste)" },
+        "es": { "label": "Cc (lista)" },
+        "it": { "label": "Cc (elenco)" },
+        "hu": { "label": "Másolat (lista)" },
+        "nl": { "label": "Cc (lijst)" },
+        "pl": { "label": "DW (lista)" }
       }
     },
     {
@@ -414,5 +444,13 @@
       "metadata": {}
     }
   ],
-  "indexes": [{ "fields": ["folder_id", "uid"], "unique": true }]
+  "indexes": [
+    {
+      "fields": [
+        "folder_id",
+        "uid"
+      ],
+      "unique": true
+    }
+  ]
 }

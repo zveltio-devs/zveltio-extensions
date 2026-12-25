@@ -113,6 +113,10 @@
           "label": "common.col.name"
         },
         {
+          "field": "account_id",
+          "label": "communications.mail.ui.account"
+        },
+        {
           "field": "sort_order",
           "label": "communications.mail.form.sortOrder"
         },
@@ -122,9 +126,24 @@
         }
       ],
       "sort": "sort_order",
-      "edit": true,
       "delete": true,
-      "create": true
+      "actions": [
+        {
+          "navigate": "mail.filterNew",
+          "label": "communications.mail.ui.newFilter"
+        }
+      ],
+      "rowActions": [
+        {
+          "navigate": "mail.filter",
+          "label": "common.edit",
+          "params": {
+            "id": {
+              "$record": "id"
+            }
+          }
+        }
+      ]
     },
     {
       "type": "list",

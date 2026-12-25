@@ -19,9 +19,9 @@ function host(rows: Row[], handed = false) {
     inserted,
     collections: {
       read: async (_c: string, id: string) => rows.find((r) => r.id === id) ?? null,
-      // The data API's `{ field: { eq } }` filter, which is all these actions ask.
-      list: async (_c: string, q: { filter?: Record<string, { eq: unknown }> }) => ({
-        records: rows.filter((r) => Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v.eq)),
+      // A row with `in` belongs to that collection alone. The data API's `{ field: { eq } }` filter, which is all these actions ask.
+      list: async (c: string, q: { filter?: Record<string, { eq: unknown }> }) => ({
+        records: rows.filter((r) => (r.in ?? c) === c && Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v.eq)),
       }),
       insert: async (collection: string, data: Row) => {
         inserted.push({ collection, data });
@@ -72,7 +72,7 @@ describe('sync', () => {
 });
 
 describe('send', () => {
-  const draft = { id: 'd1', account_id: 'a1', send_status: 'draft', to_addresses: [{ address: 'x@y.test' }] };
+  const draft = { id: 'd1', account_id: 'a1', send_status: 'draft', to_recipients: ['x@y.test'] };
   it('queues a draft with a recipient', async () => {
     const h = host([acct, draft]);
     await run('send', { draft_id: 'd1' }, h);
@@ -88,7 +88,8 @@ describe('send', () => {
   });
   it('refuses a draft already sending, one without recipients, and one on an inactive account', async () => {
     await expect(run('send', { draft_id: 'd1' }, host([acct, { ...draft, send_status: 'sending' }]))).rejects.toMatchObject({ status: 409 });
-    await expect(run('send', { draft_id: 'd1' }, host([acct, { ...draft, to_addresses: [] }]))).rejects.toMatchObject({ status: 422 });
+    await expect(run('send', { draft_id: 'd1' }, host([acct, { ...draft, to_recipients: [] }]))).rejects.toMatchObject({ status: 422, code: 'no_recipient' });
+    await expect(run('send', { draft_id: 'd1' }, host([acct, { ...draft, cc_recipients: ['Ana Pop', 'Bo <bo@y.test>'] }]))).rejects.toMatchObject({ status: 422, message: 'Not an e-mail address: Ana Pop.' });
     await expect(run('send', { draft_id: 'd1' }, host([{ ...acct, is_active: false }, draft]))).rejects.toMatchObject({ status: 409 });
   });
 });
@@ -185,6 +186,22 @@ describe('compose (ADR 0042 slice 5: an action answers a view)', () => {
     await expect(run('newDraft', { account_id: 'zz' }, host([]))).rejects.toMatchObject({ status: 404 });
   });
 
+  it('a draft starts from the default identity of its account, with its signature', async () => {
+    const who = { id: 'i1', in: 'mail_identities', account_id: 'a1', is_default: true, signature_id: 's2' };
+    const plain = { id: 's1', in: 'mail_signatures', is_default: true, body_text: 'Me & co\nTel. 1' };
+    const own = { id: 's2', in: 'mail_signatures', is_default: false, body_html: '<p>Work</p>' };
+    const h = host([mailAcct, msg, who, plain, own]);
+    await run('newDraft', { account_id: 'a1' }, h);
+    await run('reply', { message_id: 'm1', mode: 'reply' }, h);
+    expect(h.inserted[0]!.data).toEqual({ account_id: 'a1', identity_id: 'i1', body_html: '<p></p><p>Work</p>' });
+    expect(h.inserted[1]!.data).toMatchObject({ identity_id: 'i1' });
+    expect(h.inserted[1]!.data.body_html).toStartWith('<p></p><p>Work</p><p>');
+    // No identity names one: the default signature.
+    const d = host([mailAcct, plain]);
+    await run('newDraft', { account_id: 'a1' }, d);
+    expect(d.inserted[0]!.data).toEqual({ account_id: 'a1', body_html: '<p></p><p>Me &amp; co<br>Tel. 1</p>' });
+  });
+
   it('reply answers the sender, threads the draft and quotes the message', async () => {
     const h = host([mailAcct, msg]);
     expect(await run('reply', { message_id: 'm1', mode: 'reply' }, h)).toEqual(compose('new1'));
@@ -193,22 +210,22 @@ describe('compose (ADR 0042 slice 5: an action answers a view)', () => {
       account_id: 'a1',
       original_message_id: 'm1',
       subject: 'Re: Plan',
-      to_addresses: [{ address: 'ana@x.test', name: 'Ana' }],
+      to_recipients: ['Ana <ana@x.test>'],
       in_reply_to: '<m1@x.test>',
       references_header: '<root@x.test> <m1@x.test>',
     });
     expect(d.body_html).toContain('<blockquote><p>Hello</p></blockquote>');
-    expect(d.cc_addresses).toBeUndefined();
+    expect(d.cc_recipients).toBeUndefined();
   });
 
   it('reply to all copies everyone else once, never the account itself', async () => {
     const h = host([mailAcct, msg]);
     await run('reply', { message_id: 'm1', mode: 'reply_all' }, h);
-    expect(h.inserted[0]!.data.cc_addresses).toEqual([{ address: 'bob@x.test', name: 'Bob' }, { address: 'cy@x.test' }]);
+    expect(h.inserted[0]!.data.cc_recipients).toEqual(['Bob <bob@x.test>', 'cy@x.test']);
     // An existing prefix is not doubled; a reply-to wins over the sender.
     const again = host([mailAcct, { ...msg, subject: 'RE: Plan', reply_to: 'list@x.test' }]);
     await run('reply', { message_id: 'm1', mode: 'reply' }, again);
-    expect(again.inserted[0]!.data).toMatchObject({ subject: 'RE: Plan', to_addresses: [{ address: 'list@x.test' }] });
+    expect(again.inserted[0]!.data).toMatchObject({ subject: 'RE: Plan', to_recipients: ['list@x.test'] });
   });
 
   it('forward carries the downloaded attachments and escapes the headers it quotes', async () => {
@@ -224,7 +241,7 @@ describe('compose (ADR 0042 slice 5: an action answers a view)', () => {
     expect(d.subject).toBe('Fwd: Plan');
     expect(d.attachments).toEqual([{ id: 'f1', name: 'a.pdf', size: 3, type: 'application/pdf' }]);
     expect(d.body_html).toContain('&lt;b&gt;Ana&lt;/b&gt;');
-    expect(d.to_addresses).toBeUndefined();
+    expect(d.to_recipients).toBeUndefined();
     await expect(run('reply', { message_id: 'zz', mode: 'reply' }, h)).rejects.toMatchObject({ status: 404 });
   });
 

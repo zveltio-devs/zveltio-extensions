@@ -13,15 +13,15 @@
       "label": "common.col.from"
     },
     {
-      "field": "to_addresses",
+      "field": "to_recipients",
       "label": "common.col.to"
     },
     {
-      "field": "cc_addresses",
+      "field": "cc_recipients",
       "label": "common.col.cc"
     },
     {
-      "field": "bcc_addresses",
+      "field": "bcc_recipients",
       "label": "common.col.bcc"
     },
     {
