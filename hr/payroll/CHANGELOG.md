@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 (2026-12-25)
+
+- fix: what an approved or paid period was computed from can no longer be deleted, nor its payslips edited: the payslip stayed and nothing said why it had that figure. Payslips, adjustments, sick leave, overtime and meal vouchers are written only by the actions (`writtenBy: "actions"`), and so are a period's status and its approval and payment times: a period could be approved with payslips out of date by editing its status
+- feat: `removeAdjustment`, `removeSickLeave`, `removeOvertime` and `removeMealVouchers` take out a row while the period is open or calculated; the Delete buttons of a period use them
+- fix: the adjustment type `other` is gone: no payslip counted it, and no action could record it
+
 ## 2.2.2 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

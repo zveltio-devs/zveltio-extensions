@@ -47,6 +47,7 @@
     {
       "name": "status",
       "type": "enum",
+      "writtenBy": "actions",
       "label": "Status",
       "required": true,
       "defaultValue": "open",
@@ -81,6 +82,7 @@
     {
       "name": "approved_at",
       "type": "datetime",
+      "writtenBy": "actions",
       "label": "Approved on",
       "translations": {
         "ro": { "label": "Aprobat la" },
@@ -96,6 +98,7 @@
     {
       "name": "paid_at",
       "type": "datetime",
+      "writtenBy": "actions",
       "label": "Paid on",
       "translations": {
         "ro": { "label": "Plătită la" },

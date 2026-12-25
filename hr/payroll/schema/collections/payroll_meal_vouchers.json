@@ -11,6 +11,7 @@
     "nl": { "displayName": "Maaltijdbonnen" },
     "pl": { "displayName": "Bony żywieniowe" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "period_id",
