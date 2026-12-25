@@ -33,17 +33,30 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
 var PER = "payroll_periods";
 var ENT = "payroll_entries";
 var PAGE = 500;
-var RO_RATES = {
-  cas_employee: 0.25,
-  cass_employee: 0.1,
-  income_tax: 0.1,
-  cas_employer: 0.04,
-  cam_employer: 0.0225,
-  personal_deduction_base: 500
-};
+var FIGURES = [
+  "minimum_wage",
+  "cas_employee",
+  "cass_employee",
+  "income_tax",
+  "cas_employer",
+  "cam_employer",
+  "sick_leave_rate",
+  "personal_deduction_base",
+  "deduction_percent_1",
+  "deduction_percent_2",
+  "deduction_percent_3",
+  "deduction_percent_4",
+  "deduction_income_limit",
+  "deduction_step",
+  "deduction_step_percent",
+  "deduction_young_age",
+  "deduction_young_percent",
+  "deduction_child_amount"
+];
 var WORKING_DAYS = 21.75;
 var n = (v) => Number(v ?? 0);
 var cents = (v) => Math.round(v * 100) / 100;
+var day = (v) => String(v ?? "").slice(0, 10);
 async function load(host, collection, id, what) {
   const row = await host.collections.read(collection, id);
   if (!row)
@@ -60,17 +73,49 @@ async function all(host, collection, filter) {
       return out;
   }
 }
-async function loadRates(host) {
-  const res = await host.collections.list("payroll_rates", { sort: "updated_at", order: "desc", limit: 1, count: "none" });
+async function ratesOn(host, on) {
+  const res = await host.collections.list("payroll_rates", {
+    filter: { valid_from: { lte: on } },
+    sort: "valid_from",
+    order: "desc",
+    limit: 1,
+    count: "none"
+  });
   const r = (res.records ?? [])[0];
   if (!r)
-    return RO_RATES;
-  return Object.fromEntries(Object.keys(RO_RATES).map((k) => [k, n(r[k])]));
+    throw new ActionRefusal(409, "no_rates", `No payroll rates are in force on ${on}. Add them under Payroll rates.`);
+  return {
+    ...Object.fromEntries(FIGURES.map((k) => [k, n(r[k])])),
+    meal_vouchers_cass: r.meal_vouchers_cass === true,
+    meal_vouchers_income_tax: r.meal_vouchers_income_tax === true
+  };
 }
-function computeRO(input, rates = RO_RATES) {
+var firstDay = (p) => `${p.year}-${String(p.month).padStart(2, "0")}-01`;
+var periodRates = (host, p) => ratesOn(host, firstDay(p));
+function personalDeduction(income, person, rates) {
+  if (person.main_workplace === false)
+    return { basic_deduction: 0, extra_deduction: 0 };
+  const above = Math.max(0, cents(income - rates.minimum_wage));
+  const within = above <= rates.deduction_income_limit;
+  const scale = [
+    rates.personal_deduction_base,
+    rates.deduction_percent_1,
+    rates.deduction_percent_2,
+    rates.deduction_percent_3,
+    rates.deduction_percent_4
+  ];
+  const percent = scale[Math.min(person.dependents ?? 0, 4)] - Math.ceil(above / rates.deduction_step) * rates.deduction_step_percent;
+  const young = within && person.age != null && person.age < rates.deduction_young_age ? rates.deduction_young_percent : 0;
+  const ofWage = (p) => Math.round(cents(rates.minimum_wage * p / 100));
+  return {
+    basic_deduction: within ? ofWage(Math.max(0, percent)) : 0,
+    extra_deduction: ofWage(young) + (person.school_children ?? 0) * rates.deduction_child_amount
+  };
+}
+var yearsBetween = (from, to) => Number(to.slice(0, 4)) - Number(from.slice(0, 4)) - (to.slice(5) < from.slice(5) ? 1 : 0);
+function computeRO(input, rates) {
   const {
     gross,
-    personal_deduction = rates.personal_deduction_base,
     sick_leave_amount = 0,
     meal_vouchers = 0,
     overtime_amount = 0,
@@ -79,17 +124,26 @@ function computeRO(input, rates = RO_RATES) {
     deductions = 0
   } = input;
   const total_gross = gross + overtime_amount + night_shift_bonus + taxable_bonuses;
-  const cas_employee = total_gross * rates.cas_employee;
-  const cass_employee = total_gross * rates.cass_employee;
-  const taxable_income = Math.max(0, total_gross - cas_employee - cass_employee - personal_deduction);
-  const income_tax = taxable_income * rates.income_tax;
+  const income = total_gross + (rates.meal_vouchers_income_tax ? meal_vouchers : 0);
+  const { basic_deduction: basic, extra_deduction: extra } = personalDeduction(income, input, rates);
+  const personal_deduction = input.personal_deduction ?? basic + extra;
+  const pct = (base, rate) => base * rate / 100;
+  const cas_employee = pct(total_gross, rates.cas_employee);
+  const cass_salary = pct(total_gross, rates.cass_employee);
+  const cass_vouchers = rates.meal_vouchers_cass ? pct(meal_vouchers, rates.cass_employee) : 0;
+  const cass_employee = cass_salary + cass_vouchers;
+  const taxed_vouchers = rates.meal_vouchers_income_tax ? meal_vouchers - cass_vouchers : 0;
+  const taxable_income = Math.max(0, total_gross - cas_employee - cass_salary + taxed_vouchers - personal_deduction);
+  const income_tax = pct(taxable_income, rates.income_tax);
   const net_salary = total_gross - cas_employee - cass_employee - income_tax + meal_vouchers + sick_leave_amount - deductions;
-  const cas_employer = total_gross * rates.cas_employer;
-  const cam = total_gross * rates.cam_employer;
+  const cas_employer = pct(total_gross, rates.cas_employer);
+  const cam = pct(total_gross, rates.cam_employer);
   return {
     gross_salary: gross,
     cas_employee: cents(cas_employee),
     cass_employee: cents(cass_employee),
+    basic_deduction: basic,
+    extra_deduction: extra,
     personal_deduction,
     taxable_income: cents(taxable_income),
     income_tax: cents(income_tax),
@@ -111,7 +165,11 @@ async function terms(host, emp) {
     hire_date: c?.start_date ?? emp.hire_date ?? "",
     end_date: c?.end_date ?? emp.end_date ?? "",
     contract_type: c?.contract_type ?? "",
-    position_id: c?.position_id ?? emp.position_id ?? ""
+    position_id: c?.position_id ?? emp.position_id ?? "",
+    main_workplace: emp.main_workplace !== false,
+    dependents: n(emp.dependents),
+    school_children: n(emp.school_children),
+    birth_date: day(emp.birth_date)
   };
 }
 async function subjects(host) {
@@ -138,7 +196,7 @@ var sum = (rows, k) => rows.reduce((s, r) => s + n(r[k]), 0);
 var generatePayroll = async (input, host) => {
   const { period_id } = input;
   const p = await openPeriod(host, period_id);
-  const rates = await loadRates(host);
+  const rates = await periodRates(host, p);
   const of = async (c) => all(host, c, { period_id });
   const [sick, vouchers, overtime, existing] = await Promise.all([
     of("payroll_sick_leave"),
@@ -167,16 +225,25 @@ var generatePayroll = async (input, host) => {
       deductions: cents(sum(adjs.filter((a) => a.type === "deduction" || a.type === "advance"), "amount"))
     };
     const gross = cents(Math.max(0, emp.salary - emp.salary / WORKING_DAYS * figures.sick_leave_days));
-    const calc = computeRO({ gross, ...figures, meal_vouchers: figures.meal_vouchers_amount }, rates);
+    const person = {
+      main_workplace: emp.main_workplace,
+      dependents: emp.dependents,
+      school_children: emp.school_children,
+      age: emp.birth_date ? yearsBetween(emp.birth_date, firstDay(p)) : null
+    };
+    const calc = computeRO({ gross, ...figures, ...person, meal_vouchers: figures.meal_vouchers_amount }, rates);
     const row = {
       ...figures,
       ...calc,
       employee_name: emp.employee_name,
+      dependents: emp.dependents,
       cas_employee_rate: rates.cas_employee,
       cass_employee_rate: rates.cass_employee,
       income_tax_rate: rates.income_tax,
       cas_employer_rate: rates.cas_employer,
-      cam_rate: rates.cam_employer
+      cam_rate: rates.cam_employer,
+      meal_vouchers_cass: rates.meal_vouchers_cass,
+      meal_vouchers_income_tax: rates.meal_vouchers_income_tax
     };
     if (entry)
       await host.collections.update(ENT, entry.id, row, { expect: { status: ["draft"] } });
@@ -203,9 +270,9 @@ var payPeriod = async (input, host) => advance(host, input.id, "approved", "clos
 ]);
 var recordSickLeave = async (input, host) => {
   const d = input;
-  await openPeriod(host, d.period_id);
+  const rates = await periodRates(host, await openPeriod(host, d.period_id));
   const t = await termsOf(host, d.employee_id);
-  return host.collections.insert("payroll_sick_leave", { ...d, amount: cents(t.salary / WORKING_DAYS * d.days * 0.75) });
+  return host.collections.insert("payroll_sick_leave", { ...d, amount: cents(t.salary / WORKING_DAYS * d.days * rates.sick_leave_rate / 100) });
 };
 var recordOvertime = async (input, host) => {
   const d = input;
@@ -215,7 +282,6 @@ var recordOvertime = async (input, host) => {
   const hourly = t.salary / (t.weekly_hours * 52 / 12);
   return host.collections.insert("payroll_overtime", { ...d, rate_multiplier: mult, amount: cents(hourly * d.hours * mult) });
 };
-var day = (v) => String(v ?? "").slice(0, 10);
 var xml = (v) => String(v ?? "").replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 var exportD112 = async (input, host) => {
   const { period_id } = input;
@@ -268,8 +334,8 @@ var exportRevisal = async (_input, host) => {
   return host.collections.insert("payroll_exports", { type: "revisal", file_content });
 };
 var simulate = async (input, host) => {
-  const d = input;
-  const rates = await loadRates(host);
+  const { date, ...d } = input;
+  const rates = await ratesOn(host, date ?? new Date().toISOString().slice(0, 10));
   return { ...computeRO({ ...d, gross: d.gross_salary }, rates), rates };
 };
 var payrollActions = {

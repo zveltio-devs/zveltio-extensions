@@ -1,0 +1,21 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "payroll.newPeriod",
+  "title": "hr.payroll.ui.new_payroll_period",
+  "type": "form",
+  "collection": "payroll_periods",
+  "fields": [
+    {
+      "field": "year",
+      "label": "payroll.form.year"
+    },
+    {
+      "field": "month",
+      "label": "payroll.form.month"
+    },
+    {
+      "field": "notes",
+      "label": "payroll.form.notes"
+    }
+  ]
+}

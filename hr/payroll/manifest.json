@@ -3,7 +3,7 @@
   "displayName": "Payroll RO",
   "category": "hr",
   "description": "Romanian payroll: CAS, CASS, income tax calculations, meal vouchers and Revisal XML export",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "zveltioMinVersion": "3.0.0-beta.92",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-payroll",
@@ -17,7 +17,7 @@
   "dependencies": [
     {
       "name": "hr/employees",
-      "minVersion": "2.0.0"
+      "minVersion": "2.4.0"
     }
   ],
   "contributes": {
@@ -33,6 +33,24 @@
         "label": "Payroll RO",
         "icon": "Wallet",
         "schema": "schemas/payroll.json"
+      },
+      {
+        "path": "/admin/hr/payroll/period",
+        "label": "hr.payroll.ui.new_payroll_period",
+        "icon": "FilePlus",
+        "schema": "schemas/period-new.json"
+      },
+      {
+        "path": "/admin/hr/payroll/rates/new",
+        "label": "hr.payroll.rates.new",
+        "icon": "FilePlus",
+        "schema": "schemas/rates-new.json"
+      },
+      {
+        "path": "/admin/hr/payroll/rates/edit",
+        "label": "hr.payroll.rates.title",
+        "icon": "Percent",
+        "schema": "schemas/rates-edit.json"
       }
     ]
   },
@@ -44,9 +62,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "18740ee074909c6efdece253eb5c6cea25cf67020166091cd05000e3a7aeccf0",
-    "sourceSha256": "0184e98214bba678fa11975d408661c468bb20a4940062c0765654aeecec5ec9",
-    "schemaSha256": "fe8d87838131d76920f23ee479f8de5073761e3697e9164bea50995c05e5bec2"
+    "engineSha256": "fca997c93c3dfab7491debcb8a3ab4392c526373615358bbbb536b511507a9f5",
+    "sourceSha256": "c765acd9d7167cd31edd3babb4d67f62146ad6c899117adabe69c6f00f416bd6",
+    "schemaSha256": "08032d1845afab52720f3212a5e8d598929e983c268c82d0a524c26b1a811a35"
   },
   "collections": [
     "payroll_rates",
@@ -191,7 +209,8 @@
       "reads": [
         "employees",
         "employment_contracts",
-        "payroll_periods"
+        "payroll_periods",
+        "payroll_rates"
       ],
       "writes": [
         "payroll_sick_leave"
@@ -336,6 +355,22 @@
           "personal_deduction": {
             "type": "number",
             "minimum": 0
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "dependents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "school_children": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 15
           }
         }
       },

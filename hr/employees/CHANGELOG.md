@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 (2026-12-25)
+
+- feat: an employee's row opens what the personal deduction depends on: whether this is their main workplace, the date of birth, the persons in their care (`dependents`) and the children in school for whom they claim the deduction (`school_children`). `hr/payroll` 2.1.0 reads them
+
 ## 2.3.0 (2026-12-24)
 
 - feat: contracts, reviews, review cycles, emergency contacts, departments and positions have their own tabs in Studio. Contracts can be signed, amended, suspended, resumed and ended there, and reviews submitted and acknowledged; until now those actions existed only in the API
