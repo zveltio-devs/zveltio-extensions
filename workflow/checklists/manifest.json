@@ -3,12 +3,13 @@
   "displayName": "Checklists",
   "category": "workflow",
   "description": "Deprecated: use forms 3.0.0, which attaches checklists to records. Attach reusable checklists to any collection record",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-checklists",
   "permissions": [
-    "data:write"
+    "data:write",
+    "data:system"
   ],
   "i18nPrefixes": [
     "workflow.checklists"
@@ -32,6 +33,12 @@
         "label": "workflow.checklists.col.template",
         "icon": "ClipboardList",
         "schema": "schemas/template.json"
+      },
+      {
+        "path": "/admin/checklists/schemes/:id",
+        "label": "workflow.checklists.scheme",
+        "icon": "Percent",
+        "schema": "schemas/scheme.json"
       }
     ],
     "navGroup": "other"
@@ -314,6 +321,46 @@
       ]
     },
     {
+      "name": "setItemWeight",
+      "permission": {
+        "resource": "checklist_scheme_weights",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "template_item_id",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "template_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "title": "workflow.checklists.weight"
+          }
+        }
+      },
+      "reads": [
+        "checklist_scoring_schemes",
+        "checklist_template_items",
+        "checklist_scheme_weights"
+      ],
+      "writes": [
+        "checklist_scoring_schemes",
+        "checklist_scheme_weights"
+      ]
+    },
+    {
       "name": "runDueRecurrences",
       "permission": {
         "resource": "checklist_recurrences",
@@ -337,9 +384,34 @@
       ]
     }
   ],
+  "jobs": [
+    {
+      "name": "recurrences",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "checklist_recurrences",
+        "checklist_templates",
+        "checklist_template_items"
+      ],
+      "writes": [
+        "checklist_recurrences",
+        "checklists",
+        "checklist_items"
+      ],
+      "schedule": "*/10 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
+    }
+  ],
   "integrity": {
-    "engineSha256": "83bd84416ad1655485882bda0c36be96c1a38134606e976a963762ebf654e84e",
-    "sourceSha256": "d3f9503232adfad282287a7ea342a537876aa210d9b1fe985b1205409e71154b",
-    "schemaSha256": "8bbae945205aae6204408dde8f3e4fbb13d1d4d0c75feddca1bed8f0e65ee124"
+    "engineSha256": "35ba8d76c597641d9331537dbfb2e72ea58ff755407923f8629d2e08e0e7916f",
+    "sourceSha256": "ed4274121b4bbe1dbc6735dd4852c19a4ab9e45eb537c756f41ef5c3bde02bdb",
+    "schemaSha256": "8bbae945205aae6204408dde8f3e4fbb13d1d4d0c75feddca1bed8f0e65ee124",
+    "jobsSha256": "6f3e21e1aff542d28dd672943b4c8bfacb4c0a28f91959fdfbae1f21938e2933"
   }
 }

@@ -12,8 +12,10 @@
   "workflow.checklists.col.template": "Sablon",
   "workflow.checklists.confirmDelete": "Törli ezt az ellenőrzőlistát?",
   "workflow.checklists.pageSubtitle": "Templates and recent activity",
+  "workflow.checklists.scheme": "Pontozási séma",
   "workflow.checklists.schemes": "Pontozási sémák",
   "workflow.checklists.scores": "Pontszámok",
+  "workflow.checklists.setWeight": "Súly megadása",
   "workflow.checklists.tab.instances": "Tevékenység",
   "workflow.checklists.tab.items": "Cikkek",
   "workflow.checklists.tab.recurrences": "Ismétlődések",
@@ -23,5 +25,7 @@
   "workflow.checklists.ui.daily": "Daily",
   "workflow.checklists.ui.monthly": "Monthly",
   "workflow.checklists.ui.quarterly": "Quarterly",
-  "workflow.checklists.ui.weekly": "Weekly"
+  "workflow.checklists.ui.weekly": "Weekly",
+  "workflow.checklists.weight": "Súly (0 kiveszi a tételt)",
+  "workflow.checklists.weights": "Súlyok"
 }

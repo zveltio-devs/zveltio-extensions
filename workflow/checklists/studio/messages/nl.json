@@ -12,8 +12,10 @@
   "workflow.checklists.col.template": "Sjabloon",
   "workflow.checklists.confirmDelete": "Deze checklist verwijderen?",
   "workflow.checklists.pageSubtitle": "Templates and recent activity",
+  "workflow.checklists.scheme": "Scoreschema",
   "workflow.checklists.schemes": "Scoreschema's",
   "workflow.checklists.scores": "Scores",
+  "workflow.checklists.setWeight": "Gewicht instellen",
   "workflow.checklists.tab.instances": "Activiteit",
   "workflow.checklists.tab.items": "Artikelen",
   "workflow.checklists.tab.recurrences": "Herhalingen",
@@ -23,5 +25,7 @@
   "workflow.checklists.ui.daily": "Daily",
   "workflow.checklists.ui.monthly": "Monthly",
   "workflow.checklists.ui.quarterly": "Quarterly",
-  "workflow.checklists.ui.weekly": "Weekly"
+  "workflow.checklists.ui.weekly": "Weekly",
+  "workflow.checklists.weight": "Gewicht (0 haalt het item eruit)",
+  "workflow.checklists.weights": "Gewichten"
 }

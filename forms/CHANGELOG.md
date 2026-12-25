@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-25)
+
+- feat: recurring forms are attached by themselves, every ten minutes, once their next run is due. Until now nothing ran a schedule unless someone called `runDueRecurrences`. Needs the `data:system` capability, which an administrator approves. A schedule that was due starts on the first run after the update: one response, however many runs were missed
+
 ## 3.0.3 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

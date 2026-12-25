@@ -3,6 +3,7 @@
 // tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from "bun:test";
 import { ActionRefusal } from "@zveltio/sdk/extension";
+import jobs from "./jobs";
 import { checklistsActions as a, nextRun, weightedScore } from "./actions";
 
 type Row = Record<string, unknown>;
@@ -170,7 +171,40 @@ describe("setSchemeWeights", () => {
 	});
 });
 
+describe("setItemWeight", () => {
+	it("gives, changes and takes out one item's weight, and refuses another template's item", async () => {
+		const { host, rows, req, opt, scheme } = await setup();
+		const set = (template_item_id: unknown, weight: number) =>
+			a.setItemWeight({ id: scheme.id, template_item_id, weight }, host as never);
+		const weights = () => rows("checklist_scheme_weights").map((w) => [w.template_item_id, w.weight]);
+		await set(req.id, 3);
+		await set(opt.id, 1);
+		await set(opt.id, 2);
+		expect(weights()).toEqual([[req.id, 3], [opt.id, 2]]);
+		await set(req.id, 0);
+		expect(weights()).toEqual([[opt.id, 2]]);
+		const other = await host.collections.insert("checklist_template_items", { template_id: "other", label: "x" });
+		await refusal(set(other.id, 1), "item_not_in_template");
+	});
+});
+
 describe("runDueRecurrences", () => {
+	it("runs from the clock, and leaves the rest to the next run once it has written enough", async () => {
+		const { host, rows, t } = await setup();
+		for (let i = 0; i < 80; i++)
+			await host.collections.insert("checklist_recurrences", {
+				template_id: t.id, collection: "vehicles", record_id: REC, frequency: "daily",
+				next_run_at: new Date(Date.now() - 1000).toISOString(),
+			});
+		await jobs.recurrences({}, host as never);
+		const first = rows("checklists").length;
+		expect(first).toBeGreaterThan(50);
+		expect(first).toBeLessThan(80);
+		await jobs.recurrences({}, host as never);
+		expect(rows("checklists")).toHaveLength(80);
+	});
+
+
 	it("creates one linked checklist per due schedule and moves it past now", async () => {
 		const { host, rows, t, req } = await setup();
 		await host.collections.insert("checklist_recurrences", {
