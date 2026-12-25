@@ -1,13 +1,25 @@
 {
   "name": "gdpr_consent_records",
   "writtenBy": "actions",
-  "rowRules": [{ "role": "tenant_member", "field": "created_by", "op": "eq", "value": "user_id" }],
+  "rowRules": [
+    {
+      "role": "tenant_member",
+      "field": "created_by",
+      "op": "eq",
+      "value": "user_id"
+    }
+  ],
   "fields": [
     {
       "name": "purpose",
       "type": "text",
       "required": true,
       "indexed": true
+    },
+    {
+      "name": "subject",
+      "type": "text",
+      "description": "The person it is about, when it was recorded for them; empty when they did it themselves (created_by)."
     },
     {
       "name": "processing_activity_id",

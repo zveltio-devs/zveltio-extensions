@@ -3,7 +3,7 @@
   "displayName": "GDPR Compliance",
   "category": "compliance",
   "description": "GDPR register: consents, data-subject requests, processing activities, breaches",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "zveltioMinVersion": "3.0.0-beta.115",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-gdpr",
@@ -60,23 +60,33 @@
           "purpose": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 500
+            "maxLength": 500,
+            "title": "compliance.gdpr.col.purpose"
           },
           "granted": {
             "type": "boolean"
           },
           "processing_activity_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "compliance.gdpr.col.activity"
           },
           "source": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "title": "compliance.gdpr.in.source"
           },
           "expires_at": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "common.col.validUntil"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "title": "compliance.gdpr.col.person"
           }
         }
       },
@@ -133,11 +143,19 @@
               "rectification",
               "restriction",
               "objection"
-            ]
+            ],
+            "title": "common.col.type"
           },
           "description": {
             "type": "string",
-            "maxLength": 5000
+            "maxLength": 5000,
+            "title": "common.col.description"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "title": "compliance.gdpr.col.person"
           }
         }
       },
@@ -175,7 +193,8 @@
           },
           "notes": {
             "type": "string",
-            "maxLength": 5000
+            "maxLength": 5000,
+            "title": "common.col.notes"
           }
         }
       },
@@ -189,8 +208,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "7161c42aaa45dfb9af571961ab110b263ed70f041255e7580154c8b5b2a4c536",
-    "sourceSha256": "90e645a03d8db985bd51f11b8e968840e051283f21d6040148618816a73c1fa2",
-    "schemaSha256": "a74f264bd938282e3d250552df6f523856348a97c1dde3bf792dbc915ff2f673"
+    "engineSha256": "0f94f8c6da9a457fcfe83c9221957b38cca98ea0cdf00c28e44bba1a67f6fa4b",
+    "sourceSha256": "b8764bf1f8a23172cfa4935b83aee8386a35fdcd1006a74e3f001ac7df8b96fc",
+    "schemaSha256": "35187ea4bfc7cf2bc73559aa0dc0a42fe3b6d6389533e814514eeeeb4ec7ab36"
   }
 }

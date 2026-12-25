@@ -73,6 +73,7 @@ var giveConsent = async (input, host) => {
   const d = input;
   return host.collections.insert(CONSENTS, {
     purpose: d.purpose,
+    subject: d.subject ?? null,
     granted: d.granted,
     processing_activity_id: d.processing_activity_id ?? null,
     source: d.source ?? "web",
@@ -96,6 +97,7 @@ var submitRequest = async (input, host) => {
   due.setUTCDate(due.getUTCDate() + RESPONSE_DAYS);
   return host.collections.insert(REQUESTS, {
     request_type: d.request_type,
+    subject: d.subject ?? null,
     description: d.description ?? null,
     status: "pending",
     due_date: due.toISOString().slice(0, 10)
@@ -107,6 +109,9 @@ var setRequestStatus = async (input, host) => {
   const from = String(request.status);
   if (!NEXT[from]?.includes(d.status)) {
     throw new ActionRefusal(409, "invalid_transition", `A ${from} request cannot become ${d.status}.`);
+  }
+  if (d.status === "rejected" && !d.notes?.trim()) {
+    throw new ActionRefusal(400, "reason_required", "A rejected request records the reason (GDPR Art. 12(4)).");
   }
   const updated = await move(host, REQUESTS, d.id, "status", from, {
     status: d.status,

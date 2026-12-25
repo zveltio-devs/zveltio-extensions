@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0
+
+- feat: the register is kept from Studio: a request and a consent are recorded, a consent is withdrawn, breaches and processing activities are added and edited. The page only listed them; everything had to be written through the API
+- feat: a request and a consent name the person concerned (`subject`), for what staff record from a letter, a mail or a call
+- feat: a request's due date shows in the list, and the notes of a decision are asked for
+- fix: a request rejected without a reason was accepted; it is refused, 400 `reason_required` (Art. 12(4))
+- fix: a processing activity that is no longer active vanished from Studio; it is listed, behind a filter
+
 ## 4.0.0 (2026-12-15)
 
 - feat!: `GET /ext/compliance/gdpr/export-my-data` is removed; the extension mounts no route and can load as a worker (ADR 0062 step 5). What kept it inline: the route read the engine's tables about the subject through `ctx.internals.exportUserData` (`auth:users`), which an isolated extension cannot hold. Now the engine answers Art. 15 itself, `GET /api/me/export` (engine 3.0.0-beta.147), and the caller's own consents and requests are data-API reads filtered on `created_by` (README). The `auth:users` permission is gone.

@@ -77,6 +77,20 @@ describe('subject requests', () => {
     ]);
   });
 
+  it('names the person staff record it for, and refuses a rejection without a reason', async () => {
+    const { host, rows } = fakeHost();
+    const r = (await a.submitRequest({ request_type: 'access', subject: 'Ana Pop' }, host)) as Row;
+    expect(r.subject).toBe('Ana Pop');
+    for (const notes of [undefined, '  ']) {
+      await expect(a.setRequestStatus({ id: r.id, status: 'rejected', notes }, host)).rejects.toMatchObject({ code: 'reason_required' });
+    }
+    expect(rows('gdpr_request_decisions')).toEqual([]);
+    const done = (await a.setRequestStatus({ id: r.id, status: 'rejected', notes: 'No such person here.' }, host)) as Row;
+    expect(done.status).toBe('rejected');
+    const c = (await a.giveConsent({ purpose: 'newsletter', granted: true, subject: 'Ana Pop' }, host)) as Row;
+    expect(c.subject).toBe('Ana Pop');
+  });
+
   it('refuses a change out of a closed request, and to the same status', async () => {
     const { host, rows } = fakeHost({
       gdpr_subject_requests: [
