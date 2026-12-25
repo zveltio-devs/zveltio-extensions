@@ -5,10 +5,37 @@
   "type": "form",
   "action": "create",
   "fields": [
-    { "field": "type", "label": "compliance.ro.documents.ui.tip_document" },
-    { "field": "number", "label": "compliance.ro.documents.ui.num_auto" },
-    { "field": "date", "label": "compliance.ro.documents.ui.data" },
-    { "field": "title", "label": "compliance.ro.documents.ui.titlu" },
-    { "field": "parties", "label": "compliance.ro.documents.ui.parties" }
+    {
+      "field": "type",
+      "label": "compliance.ro.documents.ui.tip_document"
+    },
+    {
+      "field": "number",
+      "label": "compliance.ro.documents.ui.num_auto"
+    },
+    {
+      "field": "date",
+      "label": "compliance.ro.documents.ui.data"
+    },
+    {
+      "field": "title",
+      "label": "compliance.ro.documents.ui.titlu"
+    },
+    {
+      "field": "category",
+      "label": "compliance.ro.documents.field.category"
+    },
+    {
+      "field": "content",
+      "label": "compliance.ro.documents.field.content"
+    },
+    {
+      "field": "internal_notes",
+      "label": "compliance.ro.documents.field.internalNotes"
+    },
+    {
+      "field": "parties",
+      "label": "compliance.ro.documents.ui.parties"
+    }
   ]
 }

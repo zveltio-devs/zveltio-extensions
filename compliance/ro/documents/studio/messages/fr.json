@@ -29,5 +29,21 @@
   "compliance.ro.documents.ui.parties": "Parties concernées",
   "compliance.ro.documents.ui.rol": "Role",
   "compliance.ro.documents.ui.tip_document": "Type de document",
-  "compliance.ro.documents.ui.titlu": "Titre"
+  "compliance.ro.documents.ui.titlu": "Titre",
+  "compliance.ro.documents.document": "Document",
+  "compliance.ro.documents.btn.sign": "Signer",
+  "compliance.ro.documents.btn.editDetails": "Modifier les données",
+  "compliance.ro.documents.btn.editText": "Remplacer le texte",
+  "compliance.ro.documents.btn.restore": "Rétablir cette version",
+  "compliance.ro.documents.confirmRestore": "Rétablir le texte de cette version ? Le texte actuel est conservé comme version.",
+  "compliance.ro.documents.versions": "Versions antérieures",
+  "compliance.ro.documents.signatures": "Signatures",
+  "compliance.ro.documents.attachments": "Pièces jointes",
+  "compliance.ro.documents.series": "Séries de numéros",
+  "compliance.ro.documents.signedBy": "Signé par",
+  "compliance.ro.documents.savedAt": "Conservée le",
+  "compliance.ro.documents.field.category": "Catégorie",
+  "compliance.ro.documents.field.content": "Texte",
+  "compliance.ro.documents.field.internalNotes": "Notes internes",
+  "compliance.ro.documents.field.changeNote": "Ce qui a changé"
 }

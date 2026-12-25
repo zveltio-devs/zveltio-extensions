@@ -1,0 +1,247 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "ro-documents.document",
+  "title": "compliance.ro.documents.document",
+  "type": "detail",
+  "collection": "ro_documents",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "label": "common.col.status",
+      "display": "badge",
+      "tones": {
+        "draft": "warning",
+        "signed": "success",
+        "archived": "muted"
+      }
+    },
+    "type",
+    "date",
+    "title",
+    "category",
+    "version_number",
+    "signed_at",
+    "archived_at",
+    "content",
+    "internal_notes",
+    "file_url"
+  ],
+  "actions": [
+    {
+      "action": "edit",
+      "label": "compliance.ro.documents.btn.editDetails",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "title",
+        "category",
+        "internal_notes",
+        "change_note"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "edit",
+      "label": "compliance.ro.documents.btn.editText",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "content",
+        "change_note"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "sign",
+      "label": "compliance.ro.documents.btn.sign",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "compliance.ro.documents.confirmSign",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "archive",
+      "label": "compliance.ro.documents.btn.archive",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "compliance.ro.documents.confirmArchive",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "signed"
+        }
+      ]
+    },
+    {
+      "action": "remove",
+      "label": "common.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "compliance.ro.documents.confirmDelete",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "compliance.ro.documents.ui.parties",
+      "type": "list",
+      "collection": "ro_document_parties",
+      "filter": [
+        {
+          "field": "document_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "name",
+        {
+          "field": "cui",
+          "display": "mono"
+        },
+        "role"
+      ],
+      "sort": "position"
+    },
+    {
+      "title": "compliance.ro.documents.attachments",
+      "type": "list",
+      "collection": "ro_document_attachments",
+      "filter": [
+        {
+          "field": "document_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "title",
+        "file",
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        }
+      ],
+      "sort": "-created_at",
+      "create": true,
+      "delete": true
+    },
+    {
+      "title": "compliance.ro.documents.signatures",
+      "type": "list",
+      "collection": "ro_document_signatures",
+      "filter": [
+        {
+          "field": "document_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "signed_version",
+        {
+          "field": "created_by",
+          "label": "compliance.ro.documents.signedBy"
+        },
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        }
+      ],
+      "sort": "-created_at"
+    },
+    {
+      "title": "compliance.ro.documents.versions",
+      "type": "list",
+      "collection": "ro_document_versions",
+      "filter": [
+        {
+          "field": "document_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "version",
+        "content",
+        "change_note",
+        {
+          "field": "created_at",
+          "label": "compliance.ro.documents.savedAt"
+        }
+      ],
+      "sort": "-version",
+      "rowActions": [
+        {
+          "action": "restore",
+          "label": "compliance.ro.documents.btn.restore",
+          "input": {
+            "id": {
+              "$record": "document_id"
+            },
+            "version": {
+              "$record": "version"
+            }
+          },
+          "confirm": "compliance.ro.documents.confirmRestore"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "name": "ro_document_parties",
+  "displayName": "Document parties",
+  "translations": {
+    "ro": { "displayName": "Părțile documentului" },
+    "de": { "displayName": "Vertragsparteien" },
+    "fr": { "displayName": "Parties du document" },
+    "es": { "displayName": "Partes del documento" },
+    "it": { "displayName": "Parti del documento" },
+    "hu": { "displayName": "A dokumentum felei" },
+    "nl": { "displayName": "Documentpartijen" },
+    "pl": { "displayName": "Strony dokumentu" }
+  },
+  "writtenBy": "actions",
+  "relations": [
+    {
+      "name": "ro_document_parties_document_id",
+      "type": "m2o",
+      "field": "document_id",
+      "target": "ro_documents",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "fields": [
+    {
+      "name": "document_id",
+      "type": "m2o",
+      "label": "Document",
+      "required": true,
+      "indexed": true,
+      "options": { "related_collection": "ro_documents" },
+      "translations": {
+        "ro": { "label": "Document" },
+        "de": { "label": "Dokument" },
+        "fr": { "label": "Document" },
+        "es": { "label": "Documento" },
+        "it": { "label": "Documento" },
+        "hu": { "label": "Dokumentum" },
+        "nl": { "label": "Document" },
+        "pl": { "label": "Dokument" }
+      }
+    },
+    {
+      "name": "position",
+      "type": "integer",
+      "label": "Position",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Position" },
+        "es": { "label": "Posición" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Sorszám" },
+        "nl": { "label": "Positie" },
+        "pl": { "label": "Pozycja" }
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Denumire" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "cui",
+      "type": "text",
+      "label": "Tax ID",
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "Steuernummer" },
+        "fr": { "label": "N° fiscal" },
+        "es": { "label": "NIF" },
+        "it": { "label": "Partita IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Fiscaal nummer" },
+        "pl": { "label": "NIP" }
+      }
+    },
+    {
+      "name": "role",
+      "type": "text",
+      "label": "Role",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Rol" },
+        "de": { "label": "Rolle" },
+        "fr": { "label": "Rôle" },
+        "es": { "label": "Rol" },
+        "it": { "label": "Ruolo" },
+        "hu": { "label": "Szerep" },
+        "nl": { "label": "Rol" },
+        "pl": { "label": "Rola" }
+      }
+    }
+  ]
+}

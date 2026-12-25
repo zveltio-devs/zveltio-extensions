@@ -29,5 +29,21 @@
   "compliance.ro.documents.ui.parties": "Betrokken partijen",
   "compliance.ro.documents.ui.rol": "Role",
   "compliance.ro.documents.ui.tip_document": "Documenttype",
-  "compliance.ro.documents.ui.titlu": "Titel"
+  "compliance.ro.documents.ui.titlu": "Titel",
+  "compliance.ro.documents.document": "Document",
+  "compliance.ro.documents.btn.sign": "Ondertekenen",
+  "compliance.ro.documents.btn.editDetails": "Gegevens wijzigen",
+  "compliance.ro.documents.btn.editText": "Tekst vervangen",
+  "compliance.ro.documents.btn.restore": "Deze versie herstellen",
+  "compliance.ro.documents.confirmRestore": "De tekst van deze versie terugzetten? De huidige tekst blijft als versie bewaard.",
+  "compliance.ro.documents.versions": "Eerdere versies",
+  "compliance.ro.documents.signatures": "Handtekeningen",
+  "compliance.ro.documents.attachments": "Bijlagen",
+  "compliance.ro.documents.series": "Nummerreeksen",
+  "compliance.ro.documents.signedBy": "Ondertekend door",
+  "compliance.ro.documents.savedAt": "Bewaard op",
+  "compliance.ro.documents.field.category": "Categorie",
+  "compliance.ro.documents.field.content": "Tekst",
+  "compliance.ro.documents.field.internalNotes": "Interne notities",
+  "compliance.ro.documents.field.changeNote": "Wat is gewijzigd"
 }

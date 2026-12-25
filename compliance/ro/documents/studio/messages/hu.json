@@ -29,5 +29,21 @@
   "compliance.ro.documents.ui.parties": "Érintett felek",
   "compliance.ro.documents.ui.rol": "Role",
   "compliance.ro.documents.ui.tip_document": "Dokumentum típusa",
-  "compliance.ro.documents.ui.titlu": "Cím"
+  "compliance.ro.documents.ui.titlu": "Cím",
+  "compliance.ro.documents.document": "Dokumentum",
+  "compliance.ro.documents.btn.sign": "Aláírás",
+  "compliance.ro.documents.btn.editDetails": "Adatok módosítása",
+  "compliance.ro.documents.btn.editText": "Szöveg cseréje",
+  "compliance.ro.documents.btn.restore": "E változat visszaállítása",
+  "compliance.ro.documents.confirmRestore": "Visszaállítja e változat szövegét? A jelenlegi szöveg változatként megmarad.",
+  "compliance.ro.documents.versions": "Korábbi változatok",
+  "compliance.ro.documents.signatures": "Aláírások",
+  "compliance.ro.documents.attachments": "Mellékletek",
+  "compliance.ro.documents.series": "Számsorozatok",
+  "compliance.ro.documents.signedBy": "Aláírta",
+  "compliance.ro.documents.savedAt": "Megőrizve ekkor",
+  "compliance.ro.documents.field.category": "Kategória",
+  "compliance.ro.documents.field.content": "Szöveg",
+  "compliance.ro.documents.field.internalNotes": "Belső megjegyzések",
+  "compliance.ro.documents.field.changeNote": "Mi változott"
 }
