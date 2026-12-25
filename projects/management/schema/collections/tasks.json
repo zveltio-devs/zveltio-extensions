@@ -1,100 +1,257 @@
 {
   "name": "tasks",
+  "displayName": "Tasks",
+  "translations": {
+    "ro": { "displayName": "Sarcini" },
+    "de": { "displayName": "Aufgaben" },
+    "fr": { "displayName": "Tâches" },
+    "es": { "displayName": "Tareas" },
+    "it": { "displayName": "Attività" },
+    "hu": { "displayName": "Feladatok" },
+    "nl": { "displayName": "Taken" },
+    "pl": { "displayName": "Zadania" }
+  },
   "fields": [
     {
       "name": "project_id",
       "type": "m2o",
+      "label": "Project",
       "required": true,
-      "options": {
-        "related_collection": "projects"
+      "options": { "related_collection": "projects" },
+      "translations": {
+        "ro": { "label": "Proiect" },
+        "de": { "label": "Projekt" },
+        "fr": { "label": "Projet" },
+        "es": { "label": "Proyecto" },
+        "it": { "label": "Progetto" },
+        "hu": { "label": "Projekt" },
+        "nl": { "label": "Project" },
+        "pl": { "label": "Projekt" }
       }
     },
     {
       "name": "milestone_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "milestones"
+      "label": "Milestone",
+      "options": { "related_collection": "milestones" },
+      "translations": {
+        "ro": { "label": "Etapă" },
+        "de": { "label": "Meilenstein" },
+        "fr": { "label": "Jalon" },
+        "es": { "label": "Hito" },
+        "it": { "label": "Traguardo" },
+        "hu": { "label": "Mérföldkő" },
+        "nl": { "label": "Mijlpaal" },
+        "pl": { "label": "Kamień milowy" }
       }
     },
     {
       "name": "parent_task_id",
       "type": "m2o",
-      "options": {
-        "related_collection": "tasks"
+      "label": "Part of task",
+      "options": { "related_collection": "tasks" },
+      "translations": {
+        "ro": { "label": "Face parte din sarcina" },
+        "de": { "label": "Teil der Aufgabe" },
+        "fr": { "label": "Fait partie de la tâche" },
+        "es": { "label": "Parte de la tarea" },
+        "it": { "label": "Parte dell'attività" },
+        "hu": { "label": "Szülő feladat" },
+        "nl": { "label": "Onderdeel van taak" },
+        "pl": { "label": "Część zadania" }
       }
     },
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "todo",
-      "options": {
-        "values": [
-          "todo",
-          "in_progress",
-          "in_review",
-          "done",
-          "blocked"
-        ]
+      "options": { "values": ["todo", "in_progress", "in_review", "done", "blocked"] },
+      "translations": {
+        "en": { "values": { "todo": "To do", "in_progress": "In progress", "in_review": "In review", "done": "Done", "blocked": "Blocked" } },
+        "ro": { "label": "Stare", "values": { "todo": "De făcut", "in_progress": "În lucru", "in_review": "În verificare", "done": "Gata", "blocked": "Blocat" } },
+        "de": { "label": "Status", "values": { "todo": "Zu erledigen", "in_progress": "In Arbeit", "in_review": "In Prüfung", "done": "Erledigt", "blocked": "Blockiert" } },
+        "fr": { "label": "Statut", "values": { "todo": "À faire", "in_progress": "En cours", "in_review": "En revue", "done": "Terminé", "blocked": "Bloqué" } },
+        "es": { "label": "Estado", "values": { "todo": "Por hacer", "in_progress": "En curso", "in_review": "En revisión", "done": "Hecho", "blocked": "Bloqueado" } },
+        "it": { "label": "Stato", "values": { "todo": "Da fare", "in_progress": "In corso", "in_review": "In revisione", "done": "Completato", "blocked": "Bloccato" } },
+        "hu": { "label": "Állapot", "values": { "todo": "Teendő", "in_progress": "Folyamatban", "in_review": "Ellenőrzés alatt", "done": "Kész", "blocked": "Elakadt" } },
+        "nl": { "label": "Status", "values": { "todo": "Te doen", "in_progress": "Bezig", "in_review": "In beoordeling", "done": "Klaar", "blocked": "Geblokkeerd" } },
+        "pl": { "label": "Status", "values": { "todo": "Do zrobienia", "in_progress": "W toku", "in_review": "W weryfikacji", "done": "Gotowe", "blocked": "Zablokowane" } }
       }
     },
     {
       "name": "priority",
       "type": "enum",
+      "label": "Priority",
       "required": true,
       "defaultValue": "medium",
-      "options": {
-        "values": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ]
+      "options": { "values": ["low", "medium", "high", "critical"] },
+      "translations": {
+        "en": { "values": { "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" } },
+        "ro": { "label": "Prioritate", "values": { "low": "Scăzută", "medium": "Medie", "high": "Ridicată", "critical": "Critică" } },
+        "de": { "label": "Priorität", "values": { "low": "Niedrig", "medium": "Mittel", "high": "Hoch", "critical": "Kritisch" } },
+        "fr": { "label": "Priorité", "values": { "low": "Basse", "medium": "Moyenne", "high": "Haute", "critical": "Critique" } },
+        "es": { "label": "Prioridad", "values": { "low": "Baja", "medium": "Media", "high": "Alta", "critical": "Crítica" } },
+        "it": { "label": "Priorità", "values": { "low": "Bassa", "medium": "Media", "high": "Alta", "critical": "Critica" } },
+        "hu": { "label": "Prioritás", "values": { "low": "Alacsony", "medium": "Közepes", "high": "Magas", "critical": "Kritikus" } },
+        "nl": { "label": "Prioriteit", "values": { "low": "Laag", "medium": "Gemiddeld", "high": "Hoog", "critical": "Kritiek" } },
+        "pl": { "label": "Priorytet", "values": { "low": "Niski", "medium": "Średni", "high": "Wysoki", "critical": "Krytyczny" } }
       }
     },
     {
       "name": "assignee_id",
       "type": "text",
-      "indexed": true
+      "label": "Assignee ID",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "ID responsabil" },
+        "de": { "label": "ID der zuständigen Person" },
+        "fr": { "label": "ID du responsable" },
+        "es": { "label": "ID del responsable" },
+        "it": { "label": "ID dell'assegnatario" },
+        "hu": { "label": "Felelős azonosítója" },
+        "nl": { "label": "ID van verantwoordelijke" },
+        "pl": { "label": "ID osoby odpowiedzialnej" }
+      }
     },
     {
       "name": "start_date",
-      "type": "date"
+      "type": "date",
+      "label": "Start date",
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
     },
     {
       "name": "due_date",
-      "type": "date"
+      "type": "date",
+      "label": "Due date",
+      "translations": {
+        "ro": { "label": "Termen" },
+        "de": { "label": "Fällig am" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Fecha límite" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Határidő" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "estimated_hours",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Estimated hours",
+      "translations": {
+        "ro": { "label": "Ore estimate" },
+        "de": { "label": "Geschätzte Stunden" },
+        "fr": { "label": "Heures estimées" },
+        "es": { "label": "Horas estimadas" },
+        "it": { "label": "Ore stimate" },
+        "hu": { "label": "Becsült óraszám" },
+        "nl": { "label": "Geschatte uren" },
+        "pl": { "label": "Szacowane godziny" }
+      }
     },
     {
       "name": "actual_hours",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Hours worked",
+      "translations": {
+        "ro": { "label": "Ore lucrate" },
+        "de": { "label": "Geleistete Stunden" },
+        "fr": { "label": "Heures travaillées" },
+        "es": { "label": "Horas trabajadas" },
+        "it": { "label": "Ore lavorate" },
+        "hu": { "label": "Ledolgozott órák" },
+        "nl": { "label": "Gewerkte uren" },
+        "pl": { "label": "Przepracowane godziny" }
+      }
     },
     {
       "name": "story_points",
-      "type": "integer"
+      "type": "integer",
+      "label": "Story points",
+      "translations": {
+        "ro": { "label": "Puncte de efort" },
+        "de": { "label": "Story Points" },
+        "fr": { "label": "Points d'effort" },
+        "es": { "label": "Puntos de historia" },
+        "it": { "label": "Story point" },
+        "hu": { "label": "Story pontok" },
+        "nl": { "label": "Storypoints" },
+        "pl": { "label": "Story pointy" }
+      }
     },
     {
       "name": "tags",
-      "type": "tags"
+      "type": "tags",
+      "label": "Tags",
+      "translations": {
+        "ro": { "label": "Etichete" },
+        "de": { "label": "Schlagwörter" },
+        "fr": { "label": "Étiquettes" },
+        "es": { "label": "Etiquetas" },
+        "it": { "label": "Etichette" },
+        "hu": { "label": "Címkék" },
+        "nl": { "label": "Labels" },
+        "pl": { "label": "Tagi" }
+      }
     },
     {
       "name": "sort_order",
       "type": "integer",
-      "defaultValue": 0
+      "label": "Order",
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ordine" },
+        "de": { "label": "Reihenfolge" },
+        "fr": { "label": "Ordre" },
+        "es": { "label": "Orden" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Sorrend" },
+        "nl": { "label": "Volgorde" },
+        "pl": { "label": "Kolejność" }
+      }
     }
   ],
   "relations": [

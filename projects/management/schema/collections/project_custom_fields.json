@@ -1,43 +1,99 @@
 {
   "name": "project_custom_fields",
+  "displayName": "Project fields",
+  "translations": {
+    "ro": { "displayName": "Câmpuri ale proiectului" },
+    "de": { "displayName": "Projektfelder" },
+    "fr": { "displayName": "Champs du projet" },
+    "es": { "displayName": "Campos del proyecto" },
+    "it": { "displayName": "Campi del progetto" },
+    "hu": { "displayName": "Projektmezők" },
+    "nl": { "displayName": "Projectvelden" },
+    "pl": { "displayName": "Pola projektu" }
+  },
   "fields": [
     {
       "name": "project_id",
       "type": "m2o",
+      "label": "Project",
       "required": true,
-      "options": {
-        "related_collection": "projects"
+      "options": { "related_collection": "projects" },
+      "translations": {
+        "ro": { "label": "Proiect" },
+        "de": { "label": "Projekt" },
+        "fr": { "label": "Projet" },
+        "es": { "label": "Proyecto" },
+        "it": { "label": "Progetto" },
+        "hu": { "label": "Projekt" },
+        "nl": { "label": "Project" },
+        "pl": { "label": "Projekt" }
       }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "field_type",
       "type": "enum",
+      "label": "Field type",
       "required": true,
       "defaultValue": "text",
-      "options": {
-        "values": [
-          "text",
-          "number",
-          "date",
-          "select",
-          "boolean",
-          "url"
-        ]
+      "options": { "values": ["text", "number", "date", "select", "boolean", "url"] },
+      "translations": {
+        "en": { "values": { "text": "Text", "number": "Number", "date": "Date", "select": "Choice", "boolean": "Yes / no", "url": "Link" } },
+        "ro": { "label": "Tipul câmpului", "values": { "text": "Text", "number": "Număr", "date": "Dată", "select": "Listă de opțiuni", "boolean": "Da / nu", "url": "Link" } },
+        "de": { "label": "Feldtyp", "values": { "text": "Text", "number": "Zahl", "date": "Datum", "select": "Auswahl", "boolean": "Ja / nein", "url": "Link" } },
+        "fr": { "label": "Type de champ", "values": { "text": "Texte", "number": "Nombre", "date": "Date", "select": "Choix", "boolean": "Oui / non", "url": "Lien" } },
+        "es": { "label": "Tipo de campo", "values": { "text": "Texto", "number": "Número", "date": "Fecha", "select": "Opción", "boolean": "Sí / no", "url": "Enlace" } },
+        "it": { "label": "Tipo di campo", "values": { "text": "Testo", "number": "Numero", "date": "Data", "select": "Scelta", "boolean": "Sì / no", "url": "Link" } },
+        "hu": { "label": "Mezőtípus", "values": { "text": "Szöveg", "number": "Szám", "date": "Dátum", "select": "Választás", "boolean": "Igen / nem", "url": "Hivatkozás" } },
+        "nl": { "label": "Veldtype", "values": { "text": "Tekst", "number": "Getal", "date": "Datum", "select": "Keuze", "boolean": "Ja / nee", "url": "Link" } },
+        "pl": { "label": "Typ pola", "values": { "text": "Tekst", "number": "Liczba", "date": "Data", "select": "Wybór", "boolean": "Tak / nie", "url": "Link" } }
       }
     },
     {
       "name": "options",
-      "type": "json"
+      "type": "json",
+      "label": "Options",
+      "translations": {
+        "ro": { "label": "Opțiuni" },
+        "de": { "label": "Optionen" },
+        "fr": { "label": "Options" },
+        "es": { "label": "Opciones" },
+        "it": { "label": "Opzioni" },
+        "hu": { "label": "Lehetőségek" },
+        "nl": { "label": "Opties" },
+        "pl": { "label": "Opcje" }
+      }
     },
     {
       "name": "is_required",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Required",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Obligatoriu" },
+        "de": { "label": "Pflichtfeld" },
+        "fr": { "label": "Obligatoire" },
+        "es": { "label": "Obligatorio" },
+        "it": { "label": "Obbligatorio" },
+        "hu": { "label": "Kötelező" },
+        "nl": { "label": "Verplicht" },
+        "pl": { "label": "Wymagane" }
+      }
     }
   ],
   "relations": [
@@ -52,13 +108,5 @@
       "metadata": {}
     }
   ],
-  "indexes": [
-    {
-      "fields": [
-        "project_id",
-        "name"
-      ],
-      "unique": true
-    }
-  ]
+  "indexes": [{ "fields": ["project_id", "name"], "unique": true }]
 }

@@ -1,0 +1,160 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "projects.task",
+  "title": "projects.management.task",
+  "type": "detail",
+  "collection": "tasks",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "title",
+    "project_id",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "todo": "muted",
+        "in_progress": "info",
+        "in_review": "warning",
+        "done": "success",
+        "blocked": "danger"
+      }
+    },
+    {
+      "field": "priority",
+      "display": "badge",
+      "tones": {
+        "low": "muted",
+        "medium": "info",
+        "high": "warning",
+        "critical": "danger"
+      }
+    },
+    "description",
+    "milestone_id",
+    "parent_task_id",
+    "start_date",
+    "due_date",
+    "estimated_hours",
+    "actual_hours",
+    "story_points",
+    "tags"
+  ],
+  "panels": [
+    {
+      "title": "projects.management.subtasks",
+      "type": "list",
+      "collection": "subtasks",
+      "filter": [
+        {
+          "field": "task_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "title",
+        {
+          "field": "is_completed",
+          "display": "flag"
+        }
+      ],
+      "sort": "created_at",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "projects.management.comments",
+      "type": "list",
+      "collection": "task_comments",
+      "filter": [
+        {
+          "field": "task_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "content"
+      ],
+      "sort": "created_at",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "projects.management.dependencies",
+      "type": "list",
+      "collection": "task_dependencies",
+      "filter": [
+        {
+          "field": "task_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "depends_on_id",
+        "type"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "projects.management.values",
+      "type": "list",
+      "collection": "task_custom_values",
+      "filter": [
+        {
+          "field": "task_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "field_id",
+        "value"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "projects.management.files",
+      "type": "list",
+      "collection": "task_attachments",
+      "filter": [
+        {
+          "field": "task_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "name",
+        "file_url"
+      ],
+      "sort": "-created_at",
+      "create": true,
+      "edit": true,
+      "delete": true
+    }
+  ]
+}

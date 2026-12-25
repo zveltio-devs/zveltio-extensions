@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 (2026-12-25)
+
+- feat: a project has its own page: tasks, milestones, members, its own fields and files, each added, changed and deleted there; a task's page adds subtasks, comments, dependencies, field values and files. Until now only projects and tasks had a form, and a project could not be changed after it was created
+- feat: projects and tasks can be edited, filtered by status and searched
+- feat: every field, status, priority and role is named in the user's language, in forms, lists and filters (the collections carry their labels)
+- chore: the view of the Projects page is `zveltio.view/2`; messages nothing used are gone
+
 ## 2.1.2 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

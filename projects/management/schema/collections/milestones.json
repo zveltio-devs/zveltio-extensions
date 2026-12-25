@@ -1,32 +1,96 @@
 {
   "name": "milestones",
+  "displayName": "Milestones",
+  "translations": {
+    "ro": { "displayName": "Etape" },
+    "de": { "displayName": "Meilensteine" },
+    "fr": { "displayName": "Jalons" },
+    "es": { "displayName": "Hitos" },
+    "it": { "displayName": "Traguardi" },
+    "hu": { "displayName": "Mérföldkövek" },
+    "nl": { "displayName": "Mijlpalen" },
+    "pl": { "displayName": "Kamienie milowe" }
+  },
   "fields": [
     {
       "name": "project_id",
       "type": "m2o",
+      "label": "Project",
       "required": true,
-      "options": {
-        "related_collection": "projects"
+      "options": { "related_collection": "projects" },
+      "translations": {
+        "ro": { "label": "Proiect" },
+        "de": { "label": "Projekt" },
+        "fr": { "label": "Projet" },
+        "es": { "label": "Proyecto" },
+        "it": { "label": "Progetto" },
+        "hu": { "label": "Projekt" },
+        "nl": { "label": "Project" },
+        "pl": { "label": "Projekt" }
       }
     },
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "due_date",
       "type": "date",
-      "required": true
+      "label": "Due date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Termen" },
+        "de": { "label": "Fällig am" },
+        "fr": { "label": "Échéance" },
+        "es": { "label": "Fecha límite" },
+        "it": { "label": "Scadenza" },
+        "hu": { "label": "Határidő" },
+        "nl": { "label": "Vervaldatum" },
+        "pl": { "label": "Termin" }
+      }
     },
     {
       "name": "is_completed",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Done",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Gata" },
+        "de": { "label": "Erledigt" },
+        "fr": { "label": "Terminé" },
+        "es": { "label": "Hecho" },
+        "it": { "label": "Completato" },
+        "hu": { "label": "Kész" },
+        "nl": { "label": "Klaar" },
+        "pl": { "label": "Gotowe" }
+      }
     }
   ],
   "relations": [

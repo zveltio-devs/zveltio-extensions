@@ -1,89 +1,216 @@
 {
   "name": "projects",
+  "displayName": "Projects",
+  "translations": {
+    "ro": { "displayName": "Proiecte" },
+    "de": { "displayName": "Projekte" },
+    "fr": { "displayName": "Projets" },
+    "es": { "displayName": "Proyectos" },
+    "it": { "displayName": "Progetti" },
+    "hu": { "displayName": "Projektek" },
+    "nl": { "displayName": "Projecten" },
+    "pl": { "displayName": "Projekty" }
+  },
   "fields": [
     {
       "name": "name",
       "type": "text",
-      "required": true
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
     },
     {
       "name": "description",
-      "type": "textarea"
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
     },
     {
       "name": "client_id",
-      "type": "text"
+      "type": "text",
+      "label": "Client ID",
+      "translations": {
+        "ro": { "label": "ID client" },
+        "de": { "label": "Kunden-ID" },
+        "fr": { "label": "ID du client" },
+        "es": { "label": "ID del cliente" },
+        "it": { "label": "ID cliente" },
+        "hu": { "label": "Ügyfél-azonosító" },
+        "nl": { "label": "Klant-ID" },
+        "pl": { "label": "ID klienta" }
+      }
     },
     {
       "name": "client_type",
-      "type": "text"
+      "type": "text",
+      "label": "Client type",
+      "translations": {
+        "ro": { "label": "Tip de client" },
+        "de": { "label": "Kundentyp" },
+        "fr": { "label": "Type de client" },
+        "es": { "label": "Tipo de cliente" },
+        "it": { "label": "Tipo di cliente" },
+        "hu": { "label": "Ügyféltípus" },
+        "nl": { "label": "Klanttype" },
+        "pl": { "label": "Typ klienta" }
+      }
     },
     {
       "name": "status",
       "type": "enum",
+      "label": "Status",
       "required": true,
       "indexed": true,
       "defaultValue": "planning",
-      "options": {
-        "values": [
-          "planning",
-          "active",
-          "on_hold",
-          "completed",
-          "cancelled"
-        ]
+      "options": { "values": ["planning", "active", "on_hold", "completed", "cancelled"] },
+      "translations": {
+        "en": { "values": { "planning": "Planning", "active": "Active", "on_hold": "On hold", "completed": "Completed", "cancelled": "Cancelled" } },
+        "ro": { "label": "Stare", "values": { "planning": "Planificare", "active": "Activ", "on_hold": "În așteptare", "completed": "Finalizat", "cancelled": "Anulat" } },
+        "de": { "label": "Status", "values": { "planning": "In Planung", "active": "Aktiv", "on_hold": "Pausiert", "completed": "Abgeschlossen", "cancelled": "Storniert" } },
+        "fr": { "label": "Statut", "values": { "planning": "En préparation", "active": "Actif", "on_hold": "En pause", "completed": "Terminé", "cancelled": "Annulé" } },
+        "es": { "label": "Estado", "values": { "planning": "En planificación", "active": "Activo", "on_hold": "En pausa", "completed": "Completado", "cancelled": "Cancelado" } },
+        "it": { "label": "Stato", "values": { "planning": "In pianificazione", "active": "Attivo", "on_hold": "In sospeso", "completed": "Completato", "cancelled": "Annullato" } },
+        "hu": { "label": "Állapot", "values": { "planning": "Tervezés alatt", "active": "Aktív", "on_hold": "Szünetel", "completed": "Befejezett", "cancelled": "Törölve" } },
+        "nl": { "label": "Status", "values": { "planning": "In planning", "active": "Actief", "on_hold": "In de wacht", "completed": "Voltooid", "cancelled": "Geannuleerd" } },
+        "pl": { "label": "Status", "values": { "planning": "Planowany", "active": "Aktywny", "on_hold": "Wstrzymany", "completed": "Zakończony", "cancelled": "Anulowany" } }
       }
     },
     {
       "name": "priority",
       "type": "enum",
+      "label": "Priority",
       "required": true,
       "defaultValue": "medium",
-      "options": {
-        "values": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ]
+      "options": { "values": ["low", "medium", "high", "critical"] },
+      "translations": {
+        "en": { "values": { "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical" } },
+        "ro": { "label": "Prioritate", "values": { "low": "Scăzută", "medium": "Medie", "high": "Ridicată", "critical": "Critică" } },
+        "de": { "label": "Priorität", "values": { "low": "Niedrig", "medium": "Mittel", "high": "Hoch", "critical": "Kritisch" } },
+        "fr": { "label": "Priorité", "values": { "low": "Basse", "medium": "Moyenne", "high": "Haute", "critical": "Critique" } },
+        "es": { "label": "Prioridad", "values": { "low": "Baja", "medium": "Media", "high": "Alta", "critical": "Crítica" } },
+        "it": { "label": "Priorità", "values": { "low": "Bassa", "medium": "Media", "high": "Alta", "critical": "Critica" } },
+        "hu": { "label": "Prioritás", "values": { "low": "Alacsony", "medium": "Közepes", "high": "Magas", "critical": "Kritikus" } },
+        "nl": { "label": "Prioriteit", "values": { "low": "Laag", "medium": "Gemiddeld", "high": "Hoog", "critical": "Kritiek" } },
+        "pl": { "label": "Priorytet", "values": { "low": "Niski", "medium": "Średni", "high": "Wysoki", "critical": "Krytyczny" } }
       }
     },
     {
       "name": "start_date",
-      "type": "date"
+      "type": "date",
+      "label": "Start date",
+      "translations": {
+        "ro": { "label": "Data de început" },
+        "de": { "label": "Startdatum" },
+        "fr": { "label": "Date de début" },
+        "es": { "label": "Fecha de inicio" },
+        "it": { "label": "Data di inizio" },
+        "hu": { "label": "Kezdő dátum" },
+        "nl": { "label": "Startdatum" },
+        "pl": { "label": "Data rozpoczęcia" }
+      }
     },
     {
       "name": "end_date",
-      "type": "date"
+      "type": "date",
+      "label": "End date",
+      "translations": {
+        "ro": { "label": "Data de sfârșit" },
+        "de": { "label": "Enddatum" },
+        "fr": { "label": "Date de fin" },
+        "es": { "label": "Fecha de fin" },
+        "it": { "label": "Data di fine" },
+        "hu": { "label": "Záró dátum" },
+        "nl": { "label": "Einddatum" },
+        "pl": { "label": "Data zakończenia" }
+      }
     },
     {
       "name": "budget",
-      "type": "decimal"
+      "type": "decimal",
+      "label": "Budget",
+      "translations": {
+        "ro": { "label": "Buget" },
+        "de": { "label": "Budget" },
+        "fr": { "label": "Budget" },
+        "es": { "label": "Presupuesto" },
+        "it": { "label": "Budget" },
+        "hu": { "label": "Költségkeret" },
+        "nl": { "label": "Budget" },
+        "pl": { "label": "Budżet" }
+      }
     },
     {
       "name": "currency",
       "type": "text",
-      "defaultValue": "RON"
+      "label": "Currency",
+      "defaultValue": "RON",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
     },
     {
       "name": "progress_percent",
       "type": "integer",
-      "defaultValue": 0
+      "label": "Progress (%)",
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Progres (%)" },
+        "de": { "label": "Fortschritt (%)" },
+        "fr": { "label": "Avancement (%)" },
+        "es": { "label": "Progreso (%)" },
+        "it": { "label": "Avanzamento (%)" },
+        "hu": { "label": "Előrehaladás (%)" },
+        "nl": { "label": "Voortgang (%)" },
+        "pl": { "label": "Postęp (%)" }
+      }
     },
     {
       "name": "color",
       "type": "color",
-      "defaultValue": "#069494"
+      "label": "Colour",
+      "defaultValue": "#069494",
+      "translations": {
+        "ro": { "label": "Culoare" },
+        "de": { "label": "Farbe" },
+        "fr": { "label": "Couleur" },
+        "es": { "label": "Color" },
+        "it": { "label": "Colore" },
+        "hu": { "label": "Szín" },
+        "nl": { "label": "Kleur" },
+        "pl": { "label": "Kolor" }
+      }
     }
   ],
   "validation": [
     {
       "field": "progress_percent",
       "rule": "range",
-      "config": {
-        "min": 0,
-        "max": 100
-      },
+      "config": { "min": 0, "max": 100 },
       "message": "Progress must be between 0 and 100."
     }
   ]

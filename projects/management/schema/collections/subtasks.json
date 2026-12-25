@@ -1,27 +1,80 @@
 {
   "name": "subtasks",
+  "displayName": "Subtasks",
+  "translations": {
+    "ro": { "displayName": "Subsarcini" },
+    "de": { "displayName": "Teilaufgaben" },
+    "fr": { "displayName": "Sous-tâches" },
+    "es": { "displayName": "Subtareas" },
+    "it": { "displayName": "Sottoattività" },
+    "hu": { "displayName": "Részfeladatok" },
+    "nl": { "displayName": "Subtaken" },
+    "pl": { "displayName": "Podzadania" }
+  },
   "fields": [
     {
       "name": "task_id",
       "type": "m2o",
+      "label": "Task",
       "required": true,
-      "options": {
-        "related_collection": "tasks"
+      "options": { "related_collection": "tasks" },
+      "translations": {
+        "ro": { "label": "Sarcină" },
+        "de": { "label": "Aufgabe" },
+        "fr": { "label": "Tâche" },
+        "es": { "label": "Tarea" },
+        "it": { "label": "Attività" },
+        "hu": { "label": "Feladat" },
+        "nl": { "label": "Taak" },
+        "pl": { "label": "Zadanie" }
       }
     },
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Titlu" },
+        "de": { "label": "Titel" },
+        "fr": { "label": "Titre" },
+        "es": { "label": "Título" },
+        "it": { "label": "Titolo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Titel" },
+        "pl": { "label": "Tytuł" }
+      }
     },
     {
       "name": "is_completed",
       "type": "boolean",
-      "defaultValue": false
+      "label": "Done",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Gata" },
+        "de": { "label": "Erledigt" },
+        "fr": { "label": "Terminé" },
+        "es": { "label": "Hecho" },
+        "it": { "label": "Completato" },
+        "hu": { "label": "Kész" },
+        "nl": { "label": "Klaar" },
+        "pl": { "label": "Gotowe" }
+      }
     },
     {
       "name": "assignee_id",
-      "type": "text"
+      "type": "text",
+      "label": "Assignee ID",
+      "translations": {
+        "ro": { "label": "ID responsabil" },
+        "de": { "label": "ID der zuständigen Person" },
+        "fr": { "label": "ID du responsable" },
+        "es": { "label": "ID del responsable" },
+        "it": { "label": "ID dell'assegnatario" },
+        "hu": { "label": "Felelős azonosítója" },
+        "nl": { "label": "ID van verantwoordelijke" },
+        "pl": { "label": "ID osoby odpowiedzialnej" }
+      }
     }
   ],
   "relations": [
