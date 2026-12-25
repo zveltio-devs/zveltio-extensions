@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { assetsActions as a, schedule } from './actions';
+import jobs from './jobs';
 
 type Row = Record<string, unknown>;
 
@@ -21,7 +22,11 @@ function fakeHost() {
   let seq = 0;
   const rows = (c: string) => (tables[c] ??= []);
   const match = (r: Row, filter: Row = {}) =>
-    Object.entries(filter).every(([k, v]) => (v && typeof v === 'object' ? String(r[k]) <= String((v as { lte: string }).lte) : r[k] === v));
+    Object.entries(filter).every(([k, v]) => {
+      if (!v || typeof v !== 'object') return r[k] === v;
+      const { lte, lt } = v as { lte?: string; lt?: string };
+      return r[k] != null && (lt === undefined ? String(r[k]) <= String(lte) : String(r[k]) < lt);
+    });
   const host = {
     timezone: 'UTC',
     enqueue: async () => '',
@@ -36,11 +41,11 @@ function fakeHost() {
         const r = rows(c).find((x) => x.id === id);
         return r ? out(r) : null;
       },
-      list: async (c: string, q: { filter?: Row; sort?: string; limit: number; page: number }) => ({
+      list: async (c: string, q: { filter?: Row; sort?: string; limit: number; page?: number }) => ({
         records: rows(c)
           .filter((r) => match(r, q.filter))
           .sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])))
-          .slice((q.page - 1) * q.limit, q.page * q.limit)
+          .slice(((q.page ?? 1) - 1) * q.limit, (q.page ?? 1) * q.limit)
           .map(out),
       }),
       insert: async (c: string, data: Row) => {
@@ -188,5 +193,18 @@ describe('assets', () => {
       { account_id: 'f', debit: 0, credit: 1000, description: 'Asset at cost' },
     ]);
     expect(rows('assets')[0]).toMatchObject({ status: 'disposed', disposal_entry_id: 'je-3' });
+  });
+});
+
+describe('the hourly job', () => {
+  it('marks scheduled maintenance whose date has passed, and no other', async () => {
+    const { host, rows } = fakeHost();
+    const add = (status: string, scheduled_date: string | null) => host.collections.insert('asset_maintenance', { status, scheduled_date });
+    await add('scheduled', '2020-01-31');
+    await add('scheduled', '2999-01-31');
+    await add('scheduled', null);
+    await add('completed', '2020-01-31');
+    await jobs.maintenance({}, host as never);
+    expect(rows('asset_maintenance').map((m) => m.status)).toEqual(['overdue', 'scheduled', 'scheduled', 'completed']);
   });
 });

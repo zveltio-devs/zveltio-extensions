@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.0 (2026-12-26)
+
+- feat: a sent quote becomes expired by itself, within the hour, once its validity date has passed. The status existed and nothing set it
+- feat: an expired quote may be sent again, with a new validity date, or accepted late
+- fix: a quote created with `status: "draft"` written out is accepted. Only one that left the status to its default was
+
 ## 2.4.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `createQuote.notes`, `createQuote.terms`, `createQuote.footer_notes`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

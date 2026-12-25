@@ -384,13 +384,24 @@ const recordPayment: ExtensionAction = async (input, host) => {
   return { payment, invoice };
 };
 
-/** Sent invoices past their due date become overdue. */
-const markOverdue: ExtensionAction = async (_input, host) => {
-  const today = todayIn(host.timezone);
-  const late = (await all(host, I, { status: 'sent' })).filter((r) => day(r.due_date) < today);
+/**
+ * Sent invoices past their due date become overdue, the longest due first. The
+ * engine runs it every hour (`jobs.ts`); as an action it is the same, now.
+ */
+export async function passDue(host: Pick<Host, 'collections' | 'timezone'>) {
+  const late = records(
+    await host.collections.list(I, {
+      filter: { status: 'sent', due_date: { lt: todayIn(host.timezone) } },
+      sort: 'due_date',
+      limit: PAGE,
+      count: 'none',
+    }),
+  );
   for (const r of late) await host.collections.update(I, String(r.id), { status: 'overdue' }, { expect: { status: ['sent'] } });
   return { marked: late.length };
-};
+}
+
+const markOverdue: ExtensionAction = (_input, host) => passDue(host);
 
 /**
  * A proforma requests payment and records no supply. Converting copies it into

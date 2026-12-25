@@ -383,9 +383,9 @@
       "field": "status",
       "rule": "transition",
       "config": {
-        "expression": "value == previous || (previous == 'draft' && value in ['sent', 'expired']) || (previous == 'sent' && value in ['accepted', 'rejected', 'expired'])"
+        "expression": "previous == null ? value == null || value == 'draft' : value == previous || (previous == 'draft' && value in ['sent', 'expired']) || (previous == 'sent' && value in ['accepted', 'rejected', 'expired']) || (previous == 'expired' && value in ['sent', 'accepted'])"
       },
-      "message": "A quote goes draft, sent, then accepted, rejected or expired, and stays there."
+      "message": "A quote goes draft, sent, then accepted, rejected or expired. An expired quote may be sent again or accepted late; an accepted or rejected one stays so."
     }
   ]
 }
