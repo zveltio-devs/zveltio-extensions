@@ -5,6 +5,7 @@
 // what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
+import { readActionResult } from '@zveltio/sdk/view';
 import { inventoryActions as a } from './actions';
 
 type Row = Record<string, unknown>;
@@ -227,6 +228,12 @@ describe('reports', () => {
     const v = (await a.valuation({}, host)) as { data: Row[]; total_value: number };
     expect([v.data.map((r) => r.sku), v.total_value]).toEqual([['K', 'L'], 16]);
 
+    expect(await a.stockValue({}, host)).toBe(16);
+    expect(await a.stockValue({ product_id: low }, host)).toBe(4);
+    const shown = (await a.showLowStock({}, host)) as { view: { filter: Row[] } };
+    expect(shown.view.filter[0].value).toEqual([low]);
+    expect(readActionResult(shown).kind).toBe('view');
+
     const today = new Date().toISOString().slice(0, 10);
     const soon = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
     const late = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
@@ -235,5 +242,6 @@ describe('reports', () => {
       await c.insert('product_batches', { batch_number: n, expiry_date: d, quantity: q });
     }
     expect(((await a.expiringBatches({}, host)) as Row[]).map((b) => b.batch_number)).toEqual(['soon']);
+    expect(readActionResult(await a.showExpiring({ days: 5 }, host))).toMatchObject({ kind: 'view', view: { filter: [{ value: soon }, { value: 0 }] } });
   });
 });

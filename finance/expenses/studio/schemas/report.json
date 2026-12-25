@@ -412,8 +412,7 @@
           "display": "flag"
         },
         {
-          "field": "partial_day",
-          "display": "flag"
+          "field": "day_percent"
         }
       ],
       "actions": [
@@ -430,8 +429,8 @@
             "destination",
             "rate",
             "meals_deducted",
-            "is_abroad",
-            "partial_day"
+            "day_percent",
+            "is_abroad"
           ],
           "when": [
             {

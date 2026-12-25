@@ -149,6 +149,11 @@ describe('a draft is edited only while it is a draft', () => {
     await a.addPerDiem({ report_id, rate: 50, meals_deducted: 10, is_abroad: true }, host);
     expect(rows('expense_reports')[0]).toMatchObject({ claimant: 'Ana Pop', total_amount: 550, mileage_total: 80, per_diem_total: 40, grand_total: 270 });
     expect(rows('per_diem_entries')[0]).toMatchObject({ currency: 'RON', is_domestic: false });
+    // Half a day of 35 is 17.5, less a meal of 7.5; the meals are held to what the day pays.
+    await refusal(a.addPerDiem({ report_id, rate: 35, day_percent: 50, meals_deducted: 20 }, host), 'meals_exceed_rate');
+    await a.addPerDiem({ report_id, rate: 35, day_percent: 50, meals_deducted: 7.5 }, host);
+    expect(rows('expense_reports')[0]).toMatchObject({ per_diem_total: 50, grand_total: 280 });
+    expect(rows('per_diem_entries').map((e) => e.partial_day)).toEqual([false, true]);
     await refusal(a.updateDraft({ id: report_id, currency: 'EUR' }, host), 'report_has_entries');
     expect(await a.updateDraft({ id: report_id, currency: 'RON', title: 'Viena' }, host)).toMatchObject({ title: 'Viena' });
   });

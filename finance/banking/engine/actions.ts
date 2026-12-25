@@ -72,8 +72,15 @@ type TxIn = {
 	counterparty_name?: string | null;
 };
 
-/** The first active rule that matches names the category; account rules and global ones, highest priority first. */
-export function categorize(rules: Row[], tx: Row): string | null {
+/**
+ * What the first active rule that matches gives a transaction: its category,
+ * and its type where the rule sets one. Account rules and global ones, highest
+ * priority first.
+ */
+export function categorize(
+	rules: Row[],
+	tx: Row,
+): { category: string; type?: string } | null {
 	const sorted = [...rules]
 		.filter((r) => r.is_active !== false)
 		.sort(
@@ -113,7 +120,11 @@ export function categorize(rules: Row[], tx: Row): string | null {
 				hit = Number.parseFloat(field) < Number.parseFloat(raw);
 				break;
 		}
-		if (hit) return String(rule.category);
+		if (hit)
+			return {
+				category: String(rule.category),
+				...(rule.type_override ? { type: String(rule.type_override) } : {}),
+			};
 	}
 	return null;
 }
@@ -194,18 +205,18 @@ async function importRows(
 			count: "none",
 		});
 		if (((seen.records as Row[]) ?? []).length) continue;
-		const category = categorize(rules, t);
+		const ruled = categorize(rules, t);
 		await host.collections.insert(T, {
 			account_id: accountId,
 			import_id: imp.id,
 			date: t.date,
-			type: t.type,
+			type: ruled?.type ?? t.type,
 			amount: t.amount,
 			description: t.description,
 			reference: t.reference ?? null,
 			counterparty_name: t.counterparty_name ?? null,
-			category,
-			auto_categorized: Boolean(category),
+			category: ruled?.category ?? null,
+			auto_categorized: Boolean(ruled),
 			import_hash: hash,
 		});
 		imported++;
@@ -226,18 +237,20 @@ async function importRows(
 const addTransaction: ExtensionAction = async (input, host) => {
 	const d = input as TxIn & { account_id: string; category?: string };
 	await lockAccount(host, d.account_id);
-	const category =
-		d.category ?? categorize(await rulesFor(host, d.account_id), d);
+	// A category typed by hand is the user's own reading of the line: no rule is asked.
+	const ruled = d.category
+		? null
+		: categorize(await rulesFor(host, d.account_id), d);
 	const tx = await host.collections.insert(T, {
 		account_id: d.account_id,
 		date: d.date,
-		type: d.type,
+		type: ruled?.type ?? d.type,
 		amount: d.amount,
 		description: d.description,
 		reference: d.reference ?? null,
 		counterparty_name: d.counterparty_name ?? null,
-		category,
-		auto_categorized: !d.category && Boolean(category),
+		category: d.category ?? ruled?.category ?? null,
+		auto_categorized: Boolean(ruled),
 	});
 	await settleBalance(host, d.account_id);
 	return tx;
@@ -315,21 +328,27 @@ const importMT940: ExtensionAction = async (input, host) => {
 
 const recategorize: ExtensionAction = async (input, host) => {
 	const d = input as { account_id: string };
+	await lockAccount(host, d.account_id);
 	const rules = await rulesFor(host, d.account_id);
 	let updated = 0;
+	let turned = false;
 	for (const tx of await all(host, T, {
 		account_id: d.account_id,
 		is_reconciled: false,
 	})) {
-		const category = categorize(rules, tx);
-		if (category && category !== tx.category) {
-			await host.collections.update(T, String(tx.id), {
-				category,
-				auto_categorized: true,
-			});
-			updated++;
-		}
+		const ruled = categorize(rules, tx);
+		if (!ruled) continue;
+		const type = ruled.type ?? tx.type;
+		if (ruled.category === tx.category && type === tx.type) continue;
+		await host.collections.update(T, String(tx.id), {
+			category: ruled.category,
+			type,
+			auto_categorized: true,
+		});
+		turned ||= type !== tx.type;
+		updated++;
 	}
+	if (turned) await settleBalance(host, d.account_id);
 	return { updated };
 };
 

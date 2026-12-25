@@ -328,6 +328,10 @@ const receiveLine: ExtensionAction = async (input, host) => {
   return receivePurchaseOrder({ id: row.po_id, received_date, lines: [line] }, host);
 };
 
+/** The most products `showLowStock` lists. */
+const SHOWN = 200;
+const NONE = '00000000-0000-0000-0000-000000000000';
+
 /** What each active product holds across all warehouses. */
 async function holdings(host: Host) {
   const held = new Map<string, number>();
@@ -343,26 +347,84 @@ const lowStock: ExtensionAction = async (_input, host) =>
     .sort((a, b) => a.total_stock - Number(a.product.reorder_point) - (b.total_stock - Number(b.product.reorder_point)))
     .map(({ product, total_stock }) => ({ ...product, total_stock }));
 
-/** Stock on hand at average cost (cost price where never received at a cost), most valuable first. */
+/** Studio's screen of `lowStock`: the products themselves, each opening its page. */
+const showLowStock: ExtensionAction = async (input, host) => {
+  const low = (await lowStock(input, host)) as Row[];
+  return {
+    view: {
+      type: 'list',
+      collection: 'products',
+      title: 'inventory.lowStock',
+      // The ids go in a query address, so the furthest below only. With none, an id no record has: an empty list, not every product.
+      filter: [{ field: 'id', op: 'in', value: low.length ? low.slice(0, SHOWN).map((p) => String(p.id)) : [NONE] }],
+      fields: [{ field: 'sku', display: 'mono' }, 'name', 'reorder_point', 'reorder_qty'],
+      sort: 'name',
+      open: 'inventory.product',
+    },
+  };
+};
+
+/** A product's unit cost: its average, or its cost price where never received at a cost. */
+const unitCost = (p: Row) => Number(p.avg_cost == null ? p.cost_price : p.avg_cost);
+
+/** Stock on hand at average cost, most valuable first. */
 const valuation: ExtensionAction = async (_input, host) => {
   const rows = (await holdings(host))
-    .map(({ product: p, total_stock }) => {
-      const cost = p.avg_cost == null ? Number(p.cost_price) : Number(p.avg_cost);
-      return { id: p.id, name: p.name, sku: p.sku, avg_cost: cost, total_qty: total_stock, inventory_value: round2(total_stock * cost) };
-    })
+    .map(({ product: p, total_stock }) => ({
+      id: p.id,
+      name: p.name,
+      sku: p.sku,
+      avg_cost: unitCost(p),
+      total_qty: total_stock,
+      inventory_value: round2(total_stock * unitCost(p)),
+    }))
     .sort((a, b) => b.inventory_value - a.inventory_value);
   return { data: rows, total_value: round2(rows.reduce((s, r) => s + r.inventory_value, 0)) };
 };
 
-/** Batches still holding stock that expire within `days` (30 by default), soonest first. */
-const expiringBatches: ExtensionAction = async (input, host) => {
+/** What the stock is worth at average cost: one product's, or every active product's. */
+const stockValue: ExtensionAction = async (input, host) => {
+  const { product_id } = input as { product_id?: string };
+  if (!product_id) return ((await valuation({}, host)) as { total_value: number }).total_value;
+  const p = await load(host, 'products', product_id, 'product');
+  const held = (await all(host, LEVELS, { product_id })).reduce((s, l) => s + Number(l.quantity), 0);
+  return round2(qty(held) * unitCost(p));
+};
+
+/** The first and last day of the next `days` (30 by default), in the organization's zone. */
+function window(input: unknown, host: Host): [string, string] {
   const today = todayIn(host.timezone);
   const until = new Date(`${today}T00:00:00Z`);
   until.setUTCDate(until.getUTCDate() + ((input as { days?: number }).days ?? 30));
+  return [today, until.toISOString().slice(0, 10)];
+}
+
+/** Batches still holding stock that expire within `days`, soonest first. */
+const expiringBatches: ExtensionAction = async (input, host) => {
+  const [today, until] = window(input, host);
   // One operator per field reaches the data API, so the lower bound is applied here.
-  return (await all(host, 'product_batches', { expiry_date: { lte: until.toISOString().slice(0, 10) } }))
+  return (await all(host, 'product_batches', { expiry_date: { lte: until } }))
     .filter((b) => day(b.expiry_date) >= today && Number(b.quantity) > 0)
     .sort((a, b) => day(a.expiry_date).localeCompare(day(b.expiry_date)));
+};
+
+/** Studio's screen of what expires within `days`, with what already expired and is still in stock. */
+const showExpiring: ExtensionAction = async (input, host) => {
+  const [today, until] = window(input, host);
+  return {
+    view: {
+      type: 'list',
+      collection: 'product_batches',
+      title: 'inventory.expiring',
+      filter: [
+        { field: 'expiry_date', op: 'lte', value: until },
+        { field: 'quantity', op: 'gt', value: 0 },
+      ],
+      fields: ['product_id', 'warehouse_id', { field: 'batch_number', display: 'mono' }, 'quantity', 'expiry_date'],
+      sort: 'expiry_date',
+      emphasisWhen: [{ field: 'expiry_date', op: 'lt', value: today }],
+    },
+  };
 };
 
 export const inventoryActions: Record<string, ExtensionAction> = {
@@ -373,6 +435,9 @@ export const inventoryActions: Record<string, ExtensionAction> = {
   receivePurchaseOrder,
   receiveLine,
   lowStock,
+  showLowStock,
   valuation,
+  stockValue,
   expiringBatches,
+  showExpiring,
 };

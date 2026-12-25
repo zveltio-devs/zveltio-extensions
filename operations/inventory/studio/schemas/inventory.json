@@ -39,7 +39,13 @@
       "search": true,
       "create": true,
       "edit": true,
-      "open": "inventory.product"
+      "open": "inventory.product",
+      "actions": [
+        {
+          "action": "showLowStock",
+          "label": "inventory.lowStock"
+        }
+      ]
     },
     {
       "type": "list",
@@ -111,6 +117,14 @@
           "display": "mono"
         }
       ]
+    },
+    {
+      "type": "stat",
+      "title": "inventory.tab.value",
+      "format": "money",
+      "source": {
+        "action": "stockValue"
+      }
     },
     {
       "type": "list",
@@ -211,7 +225,16 @@
         }
       ],
       "sort": "expiry_date",
-      "search": true
+      "search": true,
+      "actions": [
+        {
+          "action": "showExpiring",
+          "label": "inventory.expiring",
+          "prompt": [
+            "days"
+          ]
+        }
+      ]
     },
     {
       "type": "split",

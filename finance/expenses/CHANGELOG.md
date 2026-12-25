@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-25)
+
+- feat: a partial day pays a share of the per diem: `addPerDiem` takes `day_percent` (1 to 100, the whole day when empty), and the report's totals count it. It replaces the `partial_day` input, which changed no amount; the entry's `partial_day` is now set from it
+
 ## 3.0.4 (2026-12-25)
 
 - fix: a report's per diem list shows which days were partial; the form asked and nothing showed it

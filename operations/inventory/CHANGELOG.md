@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 (2026-12-25)
+
+- feat: three reports that only the API gave are in Studio: the products below their reorder point, the batches expired or expiring within a number of days, and what the stock is worth, in total and on a product's page (`showLowStock`, `showExpiring`, `stockValue`)
+
 ## 2.5.3 (2026-12-25)
 
 - fix: the stock lists no longer show a reserved quantity: nothing reserves stock, so it always read 0

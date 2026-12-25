@@ -44,6 +44,7 @@ var ENTRIES = ["expenses", "mileage_entries", "per_diem_entries"];
 var PAGE = 500;
 var n = (v) => Number(v ?? 0);
 var round2 = (x) => Math.round(x * 100) / 100;
+var dayRate = (p) => round2(n(p.rate) * n(p.day_percent ?? 100) / 100);
 async function load(host, id) {
   const row = await host.collections.read(R, id);
   if (!row)
@@ -67,7 +68,7 @@ async function totals(host, reportId) {
   const total_amount = sum(expenses, value);
   const owed = sum(expenses.filter((e) => e.is_reimbursable !== false), value);
   const mileage_total = sum(await entries(host, "mileage_entries", reportId), (m) => n(m.distance_km) * n(m.rate_per_km));
-  const per_diem_total = sum(await entries(host, "per_diem_entries", reportId), (p) => n(p.rate) - n(p.meals_deducted));
+  const per_diem_total = sum(await entries(host, "per_diem_entries", reportId), (p) => dayRate(p) - n(p.meals_deducted));
   return { total_amount, mileage_total, per_diem_total, grand_total: round2(owed + mileage_total + per_diem_total) };
 }
 async function holdDraft(host, id, change = {}) {
@@ -126,10 +127,11 @@ var addMileage = async (input, host) => {
 };
 var addPerDiem = async (input, host) => {
   const { is_abroad, ...d } = input;
-  if (n(d.meals_deducted) > d.rate)
+  const day_percent = d.day_percent ?? 100;
+  if (n(d.meals_deducted) > dayRate({ ...d, day_percent }))
     throw new ActionRefusal(400, "meals_exceed_rate", "The meals deducted are at most the per diem.");
   const r = await holdDraft(host, d.report_id);
-  return add(host, "per_diem_entries", { ...d, currency: r.currency, is_domestic: !is_abroad });
+  return add(host, "per_diem_entries", { ...d, day_percent, partial_day: day_percent < 100, currency: r.currency, is_domestic: !is_abroad });
 };
 var removeEntry = async (input, host) => {
   const { id, collection } = input;

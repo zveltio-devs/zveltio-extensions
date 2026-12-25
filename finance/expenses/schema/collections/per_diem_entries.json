@@ -114,6 +114,22 @@
       }
     },
     {
+      "name": "day_percent",
+      "type": "integer",
+      "label": "Share paid (%)",
+      "defaultValue": 100,
+      "translations": {
+        "ro": { "label": "Cât se plătește (%)" },
+        "de": { "label": "Bezahlter Anteil (%)" },
+        "fr": { "label": "Part payée (%)" },
+        "es": { "label": "Parte pagada (%)" },
+        "it": { "label": "Quota pagata (%)" },
+        "hu": { "label": "Fizetett rész (%)" },
+        "nl": { "label": "Betaald deel (%)" },
+        "pl": { "label": "Część wypłacana (%)" }
+      }
+    },
+    {
       "name": "partial_day",
       "type": "boolean",
       "label": "Part of a day",
@@ -161,6 +177,8 @@
     }
   ],
   "validation": [
+    { "field": "day_percent", "rule": "min", "config": { "value": 1 }, "message": "A partial day is paid at least 1% of the rate." },
+    { "field": "day_percent", "rule": "max", "config": { "value": 100 }, "message": "A day is paid at most 100% of the rate." },
     { "field": "rate", "rule": "min", "config": { "value": 0.01 }, "message": "A per diem rate is positive." },
     {
       "field": "meals_deducted",

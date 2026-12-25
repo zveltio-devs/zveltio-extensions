@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 (2026-12-25)
+
+- fix: a bank rule's "type to set" is applied: a transaction it matches is recorded, imported or categorised again as the credit or debit the rule names, and the balance follows. The setting was saved and ignored
+
 ## 2.5.1 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language
