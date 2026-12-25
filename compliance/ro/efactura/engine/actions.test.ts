@@ -63,16 +63,29 @@ const draft = (extra: Row = {}): Row => ({
   buyer_address: 'Str. Mică 2',
   buyer_city: 'Sector 3',
   buyer_county: 'București',
-  lines: [{ description: 'Work', quantity: 2, unit: 'H87', unit_price: 50, vat_rate: 19, vat_amount: 19, line_total: 119 }],
   subtotal: '100.00',
   vat_total: '19.00',
   total: '119.00',
   ...extra,
 });
 
+const work = (extra: Row = {}): Row => ({
+  id: 'l1',
+  invoice_id: 'i1',
+  position: 0,
+  description: 'Work',
+  quantity: '2',
+  unit: 'H87',
+  unit_price: '50',
+  vat_rate: '19',
+  vat_amount: '19.00',
+  line_total: '119.00',
+  ...extra,
+});
+
 describe('generateXml', () => {
   it('writes the UBL into one file row and marks the invoice', async () => {
-    const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [] };
+    const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [], efactura_lines: [work()] };
     const { host } = fakeHost(t);
     await A.generateXml({ id: 'i1' }, host);
     await A.generateXml({ id: 'i1' }, host);
@@ -84,7 +97,7 @@ describe('generateXml', () => {
 
   it('names what ANAF would refuse in the addresses, and writes no XML', async () => {
     const refused = async (extra: Row) => {
-      const t: Record<string, Row[]> = { efactura_invoices: [draft(extra)], efactura_files: [] };
+      const t: Record<string, Row[]> = { efactura_invoices: [draft(extra)], efactura_files: [], efactura_lines: [work()] };
       const err = await A.generateXml({ id: 'i1' }, fakeHost(t).host).then(() => null, (e) => e);
       expect(t.efactura_files).toHaveLength(0);
       expect(err).toMatchObject({ code: 'address_incomplete' });
@@ -99,7 +112,7 @@ describe('generateXml', () => {
   it('a buyer abroad needs no county', async () => {
     const t: Record<string, Row[]> = {
       efactura_invoices: [draft({ buyer_city: 'Wien', buyer_county: null, buyer_country: 'AT' })],
-      efactura_files: [],
+      efactura_files: [], efactura_lines: [work()],
     };
     await A.generateXml({ id: 'i1' }, fakeHost(t).host);
     expect(t.efactura_files[0].xml).toContain('<cbc:CityName>Wien</cbc:CityName>');
@@ -109,22 +122,23 @@ describe('generateXml', () => {
     const t: Record<string, Row[]> = {
       efactura_invoices: [draft({ status: 'xml_generated' })],
       efactura_files: [{ id: 'f1', invoice_id: 'i1', xml: '<old/>', pdf: 'JVBERi0=' }],
+      efactura_lines: [work()],
     };
     await A.generateXml({ id: 'i1' }, fakeHost(t).host);
     expect(t.efactura_files[0].pdf).toBeNull();
   });
 
   it('refuses a filed invoice and one without lines', async () => {
-    const filed = { efactura_invoices: [draft({ status: 'submitted' })], efactura_files: [] };
+    const filed = { efactura_invoices: [draft({ status: 'submitted' })], efactura_files: [], efactura_lines: [work()] };
     await expect(A.generateXml({ id: 'i1' }, fakeHost(filed).host)).rejects.toMatchObject({ code: 'already_submitted' });
-    const empty = { efactura_invoices: [draft({ lines: [] })], efactura_files: [] };
+    const empty = { efactura_invoices: [draft()], efactura_files: [] };
     await expect(A.generateXml({ id: 'i1' }, fakeHost(empty).host)).rejects.toMatchObject({ code: 'no_lines' });
   });
 });
 
 describe('submit', () => {
   it('claims xml_generated as submitting and queues one upload', async () => {
-    const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [] };
+    const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [], efactura_lines: [work()] };
     const { host, queued } = fakeHost(t);
     await A.generateXml({ id: 'i1' }, host);
     await A.submit({ id: 'i1' }, host);
@@ -136,7 +150,7 @@ describe('submit', () => {
   });
 
   it('refuses an invoice edited since its XML was generated', async () => {
-    const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [] };
+    const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [], efactura_lines: [work()] };
     const { host, queued } = fakeHost(t);
     await A.generateXml({ id: 'i1' }, host);
     t.efactura_invoices[0].buyer_name = 'Someone else';
@@ -145,7 +159,7 @@ describe('submit', () => {
   });
 
   it('a rejected (nok) invoice is corrected and generated again', async () => {
-    const t: Record<string, Row[]> = { efactura_invoices: [draft({ status: 'rejected' })], efactura_files: [] };
+    const t: Record<string, Row[]> = { efactura_invoices: [draft({ status: 'rejected' })], efactura_files: [], efactura_lines: [work()] };
     await A.generateXml({ id: 'i1' }, fakeHost(t).host);
     expect(t.efactura_invoices[0].status).toBe('xml_generated');
   });
@@ -159,7 +173,7 @@ describe('submit', () => {
 
 describe('storno', () => {
   it('a negated draft naming the original, once', async () => {
-    const t: Record<string, Row[]> = { efactura_invoices: [draft({ status: 'accepted' })] };
+    const t: Record<string, Row[]> = { efactura_invoices: [draft({ status: 'accepted' })], efactura_lines: [work()] };
     const { host } = fakeHost(t);
     const s = (await A.storno({ id: 'i1', reason: 'wrong buyer' }, host)) as Row;
     expect(s).toMatchObject({
@@ -169,7 +183,7 @@ describe('storno', () => {
       total: -119,
       buyer_name: 'Buyer & Co',
     });
-    expect(s.lines[0]).toMatchObject({ quantity: -2, vat_amount: -19, line_total: -119, unit_price: 50 });
+    expect(t.efactura_lines[1]).toMatchObject({ invoice_id: s.id, quantity: -2, vat_amount: -19, line_total: -119, unit_price: 50 });
     expect(s.invoice_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await expect(A.storno({ id: 'i1', reason: 'again' }, host)).rejects.toMatchObject({ code: 'storno_exists' });
   });
@@ -215,10 +229,11 @@ describe('fromInvoice', () => {
       buyer_cui: '14399840',
       total: 119,
     });
-    expect(d.lines).toEqual([
-      { description: 'Work', quantity: 2, unit: 'H87', unit_price: 50, vat_rate: 19, vat_amount: 19, line_total: 119 },
+    expect(t.efactura_lines).toEqual([
+      { id: expect.any(String), invoice_id: d.id, position: 0, description: 'Work', quantity: 2, unit: 'H87', unit_price: 50, vat_rate: 19, vat_amount: 19, line_total: 119 },
     ]);
     expect(await A.fromInvoice({ invoice_id: 'v1' }, host)).toBe(d);
+    expect(await A.fromInvoice({ number: ' FCT-0007 ' }, host)).toBe(d);
     expect(t.efactura_invoices).toHaveLength(1);
   });
 
@@ -239,6 +254,9 @@ describe('fromInvoice', () => {
     await expect(A.fromInvoice({ invoice_id: 'v1' }, fakeHost({ efactura_invoices: [] }).host)).rejects.toMatchObject({
       code: 'invoicing_not_installed',
     });
+    const none = { invoices: [issued], efactura_invoices: [] };
+    await expect(A.fromInvoice({ number: 'X-1' }, fakeHost(none).host)).rejects.toMatchObject({ code: 'invoice_not_found' });
+    await expect(A.fromInvoice({}, fakeHost(none).host)).rejects.toMatchObject({ code: 'invoice_needed' });
   });
 });
 
@@ -283,13 +301,17 @@ describe('startSignIn / finishSignIn', () => {
 
 describe('createInvoice', () => {
   it('computes each line and the sums from what was typed, gross line totals', async () => {
-    const { host } = fakeHost({ efactura_invoices: [] });
+    const t: Record<string, Row[]> = { efactura_invoices: [] };
+    const { host } = fakeHost(t);
     const row = (await A.createInvoice(
       {
         invoice_number: 'F-9',
         invoice_date: '2026-11-20',
         seller_name: 'S',
         seller_cui: '1',
+        seller_address: 'A',
+        seller_city: 'Cluj',
+        seller_county: 'CJ',
         buyer_name: 'B',
         lines: [
           { description: 'Work', quantity: 2, unit_price: 50, vat_rate: 19 },
@@ -298,12 +320,53 @@ describe('createInvoice', () => {
       },
       host,
     )) as Row;
-    expect(row.lines).toEqual([
-      { description: 'Work', quantity: 2, unit: 'H87', unit_price: 50, vat_rate: 19, vat_amount: 19, line_total: 119 },
-      { description: 'Book', quantity: 1, unit: 'H87', unit_price: 10.05, vat_rate: 5, vat_amount: 0.5, line_total: 10.55 },
+    const at = (position: number) => ({ id: expect.any(String), invoice_id: row.id, position });
+    expect(t.efactura_lines).toEqual([
+      { ...at(0), description: 'Work', quantity: 2, unit: 'H87', unit_price: 50, vat_rate: 19, vat_amount: 19, line_total: 119 },
+      { ...at(1), description: 'Book', quantity: 1, unit: 'H87', unit_price: 10.05, vat_rate: 5, vat_amount: 0.5, line_total: 10.55 },
     ]);
     expect([row.subtotal, row.vat_total, row.total]).toEqual([110.05, 19.5, 129.55]);
     expect(row.invoice_number).toBe('F-9');
+  });
+
+  it('takes a seller left out from the settings, and says what neither has', async () => {
+    const input = { invoice_number: 'F-9', invoice_date: '2026-11-20', buyer_name: 'B', lines: [{ description: 'x', unit_price: 1 }] };
+    const saved = { id: 's1', seller_name: 'Seller SRL', seller_cif: '18547290', seller_address: 'A', seller_city: 'Cluj', seller_county: 'CJ' };
+    const row = (await A.createInvoice({ ...input }, fakeHost({ efactura_settings: [saved] }).host)) as Row;
+    expect(row).toMatchObject({ seller_name: 'Seller SRL', seller_cui: '18547290', seller_county: 'CJ' });
+    await expect(
+      A.createInvoice({ ...input }, fakeHost({ efactura_settings: [{ ...saved, seller_city: null }] }).host),
+    ).rejects.toMatchObject({ code: 'seller_missing', message: expect.stringContaining('seller_city') });
+  });
+});
+
+describe('computeTotals', () => {
+  it('computes an edited or added line and the sums again, and leaves a rounding cent alone', async () => {
+    const t: Record<string, Row[]> = {
+      efactura_invoices: [draft()],
+      efactura_lines: [
+        work({ quantity: '3' }),
+        work({ id: 'l2', position: 1, description: 'New', quantity: '1', unit_price: '10', vat_amount: null, line_total: null }),
+        work({ id: 'l3', position: 2, quantity: '1', unit_price: '0.55', vat_rate: '19', vat_amount: '0.11', line_total: '0.66' }),
+      ],
+    };
+    expect(await A.computeTotals({ id: 'i1' }, fakeHost(t).host)).toEqual({ subtotal: 160.55, vat_total: 30.51, total: 191.06 });
+    expect(t.efactura_lines.map((l) => Number(l.line_total))).toEqual([178.5, 11.9, 0.66]);
+    expect(t.efactura_invoices[0]).toMatchObject({ subtotal: 160.55, vat_total: 30.51, total: 191.06 });
+  });
+
+  it('refuses an invoice that went to ANAF', async () => {
+    const t = { efactura_invoices: [draft({ status: 'accepted' })], efactura_lines: [work({ quantity: '9' })] };
+    await expect(A.computeTotals({ id: 'i1' }, fakeHost(t).host)).rejects.toMatchObject({ code: 'already_submitted' });
+  });
+
+  it('an XML generated after a line changed carries the new sums', async () => {
+    const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [], efactura_lines: [work({ quantity: '4' })] };
+    const { host } = fakeHost(t);
+    await A.generateXml({ id: 'i1' }, host);
+    expect(t.efactura_files[0].xml).toContain('<cbc:PayableAmount currencyID="RON">238.00</cbc:PayableAmount>');
+    t.efactura_lines[0].description = 'Other work';
+    await expect(A.submit({ id: 'i1' }, host)).rejects.toMatchObject({ code: 'changed_since_xml' });
   });
 });
 

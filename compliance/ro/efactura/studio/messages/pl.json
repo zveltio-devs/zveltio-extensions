@@ -1,7 +1,7 @@
 {
   "compliance.ro.efactura.btn.addLine": "Add line",
   "compliance.ro.efactura.btn.createInvoice": "Utwórz fakturę",
-  "compliance.ro.efactura.btn.generateXml": "XML",
+  "compliance.ro.efactura.btn.generateXml": "Utwórz XML",
   "compliance.ro.efactura.btn.newInvoice": "Nowa faktura",
   "compliance.ro.efactura.col.anafIndex": "Indeks ANAF",
   "compliance.ro.efactura.col.buyer": "Kupujący",
@@ -66,8 +66,8 @@
   "compliance.ro.efactura.btn.checkStatus": "Sprawdź stan w ANAF",
   "compliance.ro.efactura.btn.connect": "Połącz z ANAF",
   "compliance.ro.efactura.btn.fetchArchive": "Pobierz archiwum",
-  "compliance.ro.efactura.btn.pdf": "PDF",
-  "compliance.ro.efactura.btn.xml": "XML",
+  "compliance.ro.efactura.btn.pdf": "Pobierz PDF",
+  "compliance.ro.efactura.btn.xml": "Pobierz XML",
   "compliance.ro.efactura.btn.renderPdf": "Utwórz PDF",
   "compliance.ro.efactura.btn.storno": "Storno",
   "compliance.ro.efactura.btn.syncMessages": "Pobierz wiadomości ANAF",
@@ -83,5 +83,15 @@
   "compliance.ro.efactura.tab.invoices": "Faktury",
   "compliance.ro.efactura.tab.messages": "Wiadomości ANAF",
   "compliance.ro.efactura.ui.storno_reason": "Storno reason",
-  "compliance.ro.efactura.btn.finishSignIn": "Zakończ łączenie"
+  "compliance.ro.efactura.btn.finishSignIn": "Zakończ łączenie",
+  "compliance.ro.efactura.invoice": "e-Factura",
+  "compliance.ro.efactura.btn.edit": "Edytuj e-Factura",
+  "compliance.ro.efactura.btn.saveAndGenerate": "Zapisz i utwórz XML",
+  "compliance.ro.efactura.btn.fromInvoice": "Z wystawionej faktury",
+  "compliance.ro.efactura.form.issuedNumber": "Numer wystawionej faktury",
+  "compliance.ro.efactura.section.invoice": "Faktura",
+  "compliance.ro.efactura.section.sellerSaved": "Sprzedawca (puste: zapisany przy połączeniu z ANAF)",
+  "compliance.ro.efactura.section.stornos": "Storno",
+  "compliance.ro.efactura.form.sellerRegCom": "Nr rejestru sprzedawcy",
+  "compliance.ro.efactura.form.sellerBank": "Bank sprzedawcy"
 }

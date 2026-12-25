@@ -15,6 +15,7 @@ export const ANAF_HELLO = 'https://api.anaf.ro/TestOauth/jaxrs/hello?name=zvelti
 export const anafApi = (env: unknown) => `https://api.anaf.ro/${env === 'prod' ? 'prod' : 'test'}/FCTEL/rest`;
 
 export const INVOICES = 'efactura_invoices';
+export const LINES = 'efactura_lines';
 export const FILES = 'efactura_files';
 export const MESSAGES = 'efactura_messages';
 export const SETTINGS = 'efactura_settings';

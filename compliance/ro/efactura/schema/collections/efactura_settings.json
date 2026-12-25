@@ -68,6 +68,111 @@
       }
     },
     {
+      "name": "seller_name",
+      "type": "text",
+      "label": "Seller",
+      "translations": {
+        "ro": { "label": "Vânzător" },
+        "de": { "label": "Verkäufer" },
+        "fr": { "label": "Vendeur" },
+        "es": { "label": "Vendedor" },
+        "it": { "label": "Venditore" },
+        "hu": { "label": "Eladó" },
+        "nl": { "label": "Verkoper" },
+        "pl": { "label": "Sprzedawca" }
+      }
+    },
+    {
+      "name": "seller_reg_com",
+      "type": "text",
+      "label": "Seller's registration no.",
+      "translations": {
+        "ro": { "label": "Nr. registru vânzător" },
+        "de": { "label": "Registernr. des Verkäufers" },
+        "fr": { "label": "N° registre du vendeur" },
+        "es": { "label": "N.º registro del vendedor" },
+        "it": { "label": "N. registro del venditore" },
+        "hu": { "label": "Eladó cégjegyzékszáma" },
+        "nl": { "label": "Registratienr. verkoper" },
+        "pl": { "label": "Nr rejestru sprzedawcy" }
+      }
+    },
+    {
+      "name": "seller_address",
+      "type": "text",
+      "label": "Seller's address",
+      "translations": {
+        "ro": { "label": "Adresa vânzătorului" },
+        "de": { "label": "Adresse des Verkäufers" },
+        "fr": { "label": "Adresse du vendeur" },
+        "es": { "label": "Dirección del vendedor" },
+        "it": { "label": "Indirizzo del venditore" },
+        "hu": { "label": "Eladó címe" },
+        "nl": { "label": "Adres verkoper" },
+        "pl": { "label": "Adres sprzedawcy" }
+      }
+    },
+    {
+      "name": "seller_city",
+      "type": "text",
+      "label": "Seller's city",
+      "translations": {
+        "ro": { "label": "Localitatea vânzătorului" },
+        "de": { "label": "Ort des Verkäufers" },
+        "fr": { "label": "Ville du vendeur" },
+        "es": { "label": "Ciudad del vendedor" },
+        "it": { "label": "Città del venditore" },
+        "hu": { "label": "Eladó települése" },
+        "nl": { "label": "Plaats verkoper" },
+        "pl": { "label": "Miasto sprzedawcy" }
+      }
+    },
+    {
+      "name": "seller_county",
+      "type": "text",
+      "label": "Seller's county",
+      "translations": {
+        "ro": { "label": "Județul vânzătorului" },
+        "de": { "label": "Kreis des Verkäufers" },
+        "fr": { "label": "Département du vendeur" },
+        "es": { "label": "Provincia del vendedor" },
+        "it": { "label": "Provincia del venditore" },
+        "hu": { "label": "Eladó megyéje" },
+        "nl": { "label": "Provincie verkoper" },
+        "pl": { "label": "Województwo sprzedawcy" }
+      }
+    },
+    {
+      "name": "seller_iban",
+      "type": "text",
+      "label": "Seller's IBAN",
+      "translations": {
+        "ro": { "label": "IBAN vânzător" },
+        "de": { "label": "IBAN des Verkäufers" },
+        "fr": { "label": "IBAN du vendeur" },
+        "es": { "label": "IBAN del vendedor" },
+        "it": { "label": "IBAN del venditore" },
+        "hu": { "label": "Eladó IBAN-ja" },
+        "nl": { "label": "IBAN verkoper" },
+        "pl": { "label": "IBAN sprzedawcy" }
+      }
+    },
+    {
+      "name": "seller_bank",
+      "type": "text",
+      "label": "Seller's bank",
+      "translations": {
+        "ro": { "label": "Banca vânzătorului" },
+        "de": { "label": "Bank des Verkäufers" },
+        "fr": { "label": "Banque du vendeur" },
+        "es": { "label": "Banco del vendedor" },
+        "it": { "label": "Banca del venditore" },
+        "hu": { "label": "Eladó bankja" },
+        "nl": { "label": "Bank verkoper" },
+        "pl": { "label": "Bank sprzedawcy" }
+      }
+    },
+    {
       "name": "client_id",
       "type": "text",
       "label": "Client ID",

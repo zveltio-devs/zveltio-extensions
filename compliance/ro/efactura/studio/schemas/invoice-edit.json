@@ -1,0 +1,78 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "efactura.edit",
+  "title": "compliance.ro.efactura.btn.edit",
+  "type": "form",
+  "collection": "efactura_invoices",
+  "record": {
+    "$param": "id"
+  },
+  "sections": [
+    {
+      "title": "compliance.ro.efactura.section.invoice",
+      "fields": [
+        "invoice_number",
+        "invoice_date",
+        "due_date",
+        "currency"
+      ]
+    },
+    {
+      "title": "compliance.ro.efactura.section.buyer",
+      "fields": [
+        "buyer_name",
+        "buyer_cui",
+        "buyer_address",
+        "buyer_city",
+        "buyer_county",
+        "buyer_country"
+      ]
+    },
+    {
+      "title": "compliance.ro.efactura.section.seller",
+      "fields": [
+        "seller_name",
+        "seller_cui",
+        "seller_reg_com",
+        "seller_address",
+        "seller_city",
+        "seller_county",
+        "seller_iban",
+        "seller_bank"
+      ]
+    }
+  ],
+  "lines": {
+    "collection": "efactura_lines",
+    "fk": "invoice_id",
+    "order": "position",
+    "fields": [
+      "description",
+      "quantity",
+      "unit",
+      "unit_price",
+      "vat_rate"
+    ]
+  },
+  "submit": [
+    {
+      "action": "computeTotals",
+      "label": "common.save",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    },
+    {
+      "action": "generateXml",
+      "label": "compliance.ro.efactura.btn.saveAndGenerate",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    }
+  ]
+}

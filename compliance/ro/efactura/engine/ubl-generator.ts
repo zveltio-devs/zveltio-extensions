@@ -251,7 +251,7 @@ export function generateUBLXML(invoice: InvoiceData): string {
   for (const line of lines) {
     if (!vatGroups[line.vat_rate]) vatGroups[line.vat_rate] = { taxable: 0, vat: 0 };
     vatGroups[line.vat_rate].taxable += line.line_total - line.vat_amount;
-    vatGroups[line.vat_rate].vat += line.vat_amount;
+    vatGroups[line.vat_rate].vat += Number(line.vat_amount);
   }
 
   const taxSubtotals = Object.entries(vatGroups)

@@ -32,6 +32,7 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
 // engine/anaf.ts
 var ANAF_IDP = "https://logincert.anaf.ro/anaf-oauth2/v1";
 var INVOICES = "efactura_invoices";
+var LINES = "efactura_lines";
 var FILES = "efactura_files";
 var MESSAGES = "efactura_messages";
 var SETTINGS = "efactura_settings";
@@ -224,7 +225,7 @@ function generateUBLXML(invoice) {
     if (!vatGroups[line.vat_rate])
       vatGroups[line.vat_rate] = { taxable: 0, vat: 0 };
     vatGroups[line.vat_rate].taxable += line.line_total - line.vat_amount;
-    vatGroups[line.vat_rate].vat += line.vat_amount;
+    vatGroups[line.vat_rate].vat += Number(line.vat_amount);
   }
   const taxSubtotals = Object.entries(vatGroups).map(([rate, amounts]) => `
       <cac:TaxSubtotal>
@@ -327,6 +328,7 @@ var num = (v) => {
   return Number.isFinite(n) ? n : 0;
 };
 var day = (v) => String(v ?? "").slice(0, 10);
+var round2 = (n) => Math.round(n * 100) / 100;
 var opt = (v) => v === null || v === undefined || v === "" ? undefined : String(v);
 async function invoice(host, id) {
   const inv = await host.collections.read(INVOICES, id);
@@ -338,27 +340,65 @@ async function fileOf(host, invoiceId) {
   const { records } = await host.collections.list(FILES, { filter: { invoice_id: invoiceId }, limit: 1, count: "none" });
   return records[0] ?? null;
 }
-function lines(inv) {
-  const raw = inv.lines;
-  if (!Array.isArray(raw) || raw.length === 0) {
-    throw new ActionRefusal(422, "no_lines", "An invoice needs at least one line.");
+async function linesOf(host, invoiceId) {
+  const all = [];
+  for (let page = 1;; page++) {
+    const { records } = await host.collections.list(LINES, {
+      filter: { invoice_id: invoiceId },
+      sort: "position",
+      limit: 500,
+      page,
+      count: "none"
+    });
+    all.push(...records);
+    if (records.length < 500)
+      return all;
   }
-  return raw.map((l, i) => {
-    if (!l || typeof l !== "object" || !String(l.description ?? "").trim()) {
-      throw new ActionRefusal(422, "line_invalid", `Line ${i + 1} has no description.`);
-    }
-    return {
-      description: String(l.description),
-      quantity: num(l.quantity),
-      unit: String(l.unit || "H87"),
-      unit_price: num(l.unit_price),
-      vat_rate: num(l.vat_rate),
-      vat_amount: num(l.vat_amount),
-      line_total: num(l.line_total)
-    };
-  });
 }
-function toInvoiceData(inv) {
+function amounts(l) {
+  const net = round2(num(l.quantity) * num(l.unit_price));
+  const vat_amount = round2(net * num(l.vat_rate) / 100);
+  return { vat_amount, line_total: round2(net + vat_amount) };
+}
+function sums(ls) {
+  const vat_total = round2(ls.reduce((s, l) => s + num(l.vat_amount), 0));
+  const total = round2(ls.reduce((s, l) => s + num(l.line_total), 0));
+  return { subtotal: round2(total - vat_total), vat_total, total };
+}
+var differs = (a, b) => a === null || a === undefined || Math.abs(num(a) - b) > 0.011;
+async function settle(host, inv) {
+  const ls = await linesOf(host, inv.id);
+  for (const l of ls) {
+    const a = amounts(l);
+    if (!differs(l.vat_amount, a.vat_amount) && !differs(l.line_total, a.line_total))
+      continue;
+    await host.collections.update(LINES, l.id, a);
+    Object.assign(l, a);
+  }
+  const now = sums(ls);
+  if (round2(num(inv.subtotal)) !== now.subtotal || round2(num(inv.vat_total)) !== now.vat_total || round2(num(inv.total)) !== now.total) {
+    await host.collections.update(INVOICES, String(inv.id), now, { expect: { status: EDITABLE } });
+  }
+  return { lines: ls, sums: now };
+}
+async function insertLines(host, invoiceId, ls) {
+  for (const [position, l] of ls.entries())
+    await host.collections.insert(LINES, { invoice_id: invoiceId, position, ...l });
+}
+function xmlLines(ls) {
+  if (ls.length === 0)
+    throw new ActionRefusal(422, "no_lines", "An invoice needs at least one line.");
+  return ls.map((l) => ({
+    description: String(l.description),
+    quantity: num(l.quantity),
+    unit: String(l.unit || "H87"),
+    unit_price: num(l.unit_price),
+    vat_rate: num(l.vat_rate),
+    vat_amount: num(l.vat_amount),
+    line_total: num(l.line_total)
+  }));
+}
+function toInvoiceData(inv, ls) {
   return {
     invoice_number: String(inv.invoice_number),
     invoice_date: day(inv.invoice_date),
@@ -379,7 +419,7 @@ function toInvoiceData(inv) {
     buyer_city: opt(inv.buyer_city),
     buyer_county: opt(inv.buyer_county),
     buyer_country: opt(inv.buyer_country),
-    lines: lines(inv),
+    lines: xmlLines(ls),
     subtotal: num(inv.subtotal),
     vat_total: num(inv.vat_total),
     total: num(inv.total)
@@ -392,7 +432,8 @@ var generateXml = async (input, host) => {
   if (!EDITABLE.includes(inv.status)) {
     throw new ActionRefusal(409, "already_submitted", "This invoice went to ANAF; its XML is the one filed.");
   }
-  const data = toInvoiceData(inv);
+  const now = await settle(host, inv);
+  const data = toInvoiceData({ ...inv, ...now.sums }, now.lines);
   const problems = addressProblems(data);
   if (problems.length)
     throw new ActionRefusal(422, "address_incomplete", `ANAF would refuse this invoice: ${problems.join("; ")}.`);
@@ -404,6 +445,14 @@ var generateXml = async (input, host) => {
     await host.collections.insert(FILES, { invoice_id: id, xml });
   return host.collections.update(INVOICES, id, { status: "xml_generated" }, { expect: { status: EDITABLE } });
 };
+var computeTotals = async (input, host) => {
+  const { id } = input;
+  const inv = await invoice(host, id);
+  if (!EDITABLE.includes(inv.status)) {
+    throw new ActionRefusal(409, "already_submitted", "This invoice went to ANAF; it is corrected by a storno.");
+  }
+  return (await settle(host, inv)).sums;
+};
 var submit = async (input, host) => {
   const { id } = input;
   const inv = await invoice(host, id);
@@ -411,7 +460,7 @@ var submit = async (input, host) => {
     throw new ActionRefusal(409, "not_ready", "Generate the XML first; an invoice is sent once.");
   }
   const file = await fileOf(host, id);
-  if (!file?.xml || file.xml !== generateUBLXML(toInvoiceData(inv))) {
+  if (!file?.xml || file.xml !== generateUBLXML(toInvoiceData(inv, await linesOf(host, id)))) {
     throw new ActionRefusal(409, "changed_since_xml", "The invoice changed since its XML was generated; generate it again.");
   }
   const claimed = await host.collections.update(INVOICES, id, { status: "submitting", anaf_response: null }, { expect: { status: ["xml_generated"] } });
@@ -459,35 +508,32 @@ var storno = async (input, host) => {
     "buyer_county",
     "buyer_country"
   ];
-  return host.collections.insert(INVOICES, {
+  const ls = xmlLines(await linesOf(host, id)).map((l) => ({
+    ...l,
+    quantity: -l.quantity,
+    vat_amount: -l.vat_amount,
+    line_total: -l.line_total
+  }));
+  const reversed = await host.collections.insert(INVOICES, {
     ...Object.fromEntries(keep.map((k) => [k, o[k]])),
     invoice_number: `STORNO-${o.invoice_number}`,
     invoice_date: new Date().toLocaleDateString("sv-SE", { timeZone: host.timezone }),
-    lines: lines(o).map((l) => ({
-      ...l,
-      quantity: -l.quantity,
-      vat_amount: -l.vat_amount,
-      line_total: -l.line_total
-    })),
     subtotal: -num(o.subtotal),
     vat_total: -num(o.vat_total),
     total: -num(o.total),
     storno_of: id,
     storno_reason: reason
   });
+  await insertLines(host, reversed.id, ls);
+  return reversed;
 };
 var fromInvoice = async (input, host) => {
-  const { invoice_id } = input;
-  const done = await host.collections.list(INVOICES, {
-    filter: { source_invoice_id: invoice_id },
-    limit: 1,
-    count: "none"
-  });
-  if (done.records[0])
-    return done.records[0];
+  const { invoice_id, number } = input;
+  if (!invoice_id && !number?.trim())
+    throw new ActionRefusal(422, "invoice_needed", "Say which invoice: its number.");
   let src;
   try {
-    src = await host.collections.read("invoices", invoice_id);
+    src = invoice_id ? await host.collections.read("invoices", invoice_id) : (await host.collections.list("invoices", { filter: { number: number?.trim() }, limit: 1, count: "none" })).records[0] ?? null;
   } catch (err) {
     if (err.status === 404) {
       throw new ActionRefusal(404, "invoicing_not_installed", "finance/invoicing is not installed.");
@@ -496,6 +542,9 @@ var fromInvoice = async (input, host) => {
   }
   if (!src)
     throw new ActionRefusal(404, "invoice_not_found", "No such invoice.");
+  const done = await host.collections.list(INVOICES, { filter: { source_invoice_id: src.id }, limit: 1, count: "none" });
+  if (done.records[0])
+    return done.records[0];
   if (!src.number)
     throw new ActionRefusal(409, "invoice_not_issued", "A draft invoice has no number yet; send it first.");
   if (src.status === "cancelled")
@@ -512,7 +561,7 @@ var fromInvoice = async (input, host) => {
   const ls = [];
   for (let page = 1;; page++) {
     const res = await host.collections.list("invoice_lines", {
-      filter: { invoice_id },
+      filter: { invoice_id: src.id },
       sort: "sort_order",
       limit: 500,
       page,
@@ -522,8 +571,8 @@ var fromInvoice = async (input, host) => {
     if (res.records.length < 500)
       break;
   }
-  return host.collections.insert(INVOICES, {
-    source_invoice_id: invoice_id,
+  const drafted = await host.collections.insert(INVOICES, {
+    source_invoice_id: src.id,
     invoice_number: String(src.number),
     invoice_date: day(src.issue_date),
     due_date: src.due_date ? day(src.due_date) : null,
@@ -543,22 +592,20 @@ var fromInvoice = async (input, host) => {
     buyer_city: src.client_city ?? null,
     buyer_county: src.client_county ?? null,
     buyer_country: src.client_country || "RO",
-    lines: ls.map((l) => {
-      const net = num(l.unit_price) * num(l.quantity);
-      return {
-        description: l.description,
-        quantity: num(l.quantity),
-        unit: l.unit || "H87",
-        unit_price: num(l.unit_price),
-        vat_rate: num(l.tax_rate),
-        vat_amount: Math.round((num(l.total) - net) * 100) / 100,
-        line_total: num(l.total)
-      };
-    }),
     subtotal: num(src.subtotal),
     vat_total: num(src.tax_amount),
     total: num(src.total)
   });
+  await insertLines(host, drafted.id, ls.map((l) => ({
+    description: String(l.description),
+    quantity: num(l.quantity),
+    unit: String(l.unit || "H87"),
+    unit_price: num(l.unit_price),
+    vat_rate: num(l.tax_rate),
+    vat_amount: round2(num(l.total) - num(l.unit_price) * num(l.quantity)),
+    line_total: num(l.total)
+  })));
+  return drafted;
 };
 var verify = async (input, host) => {
   const { id } = input;
@@ -616,27 +663,41 @@ var downloadMessage = async (input, host) => {
     throw new ActionRefusal(404, "message_not_found", "No such message.");
   return { job: await host.enqueue("downloadMessage", { id }) };
 };
-var round2 = (n) => Math.round(n * 100) / 100;
+var SELLER = {
+  seller_name: "seller_name",
+  seller_cui: "seller_cif",
+  seller_reg_com: "seller_reg_com",
+  seller_address: "seller_address",
+  seller_city: "seller_city",
+  seller_county: "seller_county",
+  seller_iban: "seller_iban",
+  seller_bank: "seller_bank"
+};
+var SELLER_NEEDED = ["seller_name", "seller_cui", "seller_address", "seller_city", "seller_county"];
 var createInvoice = async (input, host) => {
   const { lines: typed, ...head } = input;
+  if (SELLER_NEEDED.some((f) => !head[f])) {
+    const saved = (await host.collections.list(SETTINGS, { limit: 1, count: "none" })).records[0] ?? {};
+    for (const [field, from] of Object.entries(SELLER))
+      head[field] ||= saved[from] ?? undefined;
+    const missing = SELLER_NEEDED.filter((f) => !head[f]);
+    if (missing.length) {
+      throw new ActionRefusal(422, "seller_missing", `Fill in the seller here, or once in the ANAF connection's settings: ${missing.join(", ")}.`);
+    }
+  }
   const ls = typed.map((l) => {
-    const quantity = num(l.quantity ?? 1);
-    const vat_rate = num(l.vat_rate);
-    const net = round2(quantity * num(l.unit_price));
-    const vat_amount = round2(net * vat_rate / 100);
-    return {
+    const line = {
       description: String(l.description),
-      quantity,
+      quantity: num(l.quantity ?? 1),
       unit: String(l.unit || "H87"),
       unit_price: num(l.unit_price),
-      vat_rate,
-      vat_amount,
-      line_total: round2(net + vat_amount)
+      vat_rate: num(l.vat_rate)
     };
+    return { ...line, ...amounts(line) };
   });
-  const vat_total = round2(ls.reduce((s, l) => s + l.vat_amount, 0));
-  const total = round2(ls.reduce((s, l) => s + l.line_total, 0));
-  return host.collections.insert(INVOICES, { ...head, lines: ls, subtotal: round2(total - vat_total), vat_total, total });
+  const inv = await host.collections.insert(INVOICES, { ...head, ...sums(ls) });
+  await insertLines(host, inv.id, ls);
+  return inv;
 };
 var deleteDraft = async (input, host) => {
   const { id } = input;
@@ -677,6 +738,7 @@ var messageArchive = async (input, host) => {
 };
 var efacturaActions = {
   createInvoice,
+  computeTotals,
   deleteDraft,
   download,
   messageArchive,

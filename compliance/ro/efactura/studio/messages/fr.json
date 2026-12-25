@@ -1,7 +1,7 @@
 {
   "compliance.ro.efactura.btn.addLine": "Add line",
   "compliance.ro.efactura.btn.createInvoice": "Créer une facture",
-  "compliance.ro.efactura.btn.generateXml": "XML",
+  "compliance.ro.efactura.btn.generateXml": "Générer le XML",
   "compliance.ro.efactura.btn.newInvoice": "Nouvelle facture",
   "compliance.ro.efactura.col.anafIndex": "Indice ANAF",
   "compliance.ro.efactura.col.buyer": "Acheteur",
@@ -66,8 +66,8 @@
   "compliance.ro.efactura.btn.checkStatus": "Vérifier l’état ANAF",
   "compliance.ro.efactura.btn.connect": "Se connecter à ANAF",
   "compliance.ro.efactura.btn.fetchArchive": "Récupérer l’archive",
-  "compliance.ro.efactura.btn.pdf": "PDF",
-  "compliance.ro.efactura.btn.xml": "XML",
+  "compliance.ro.efactura.btn.pdf": "Télécharger le PDF",
+  "compliance.ro.efactura.btn.xml": "Télécharger le XML",
   "compliance.ro.efactura.btn.renderPdf": "Générer le PDF",
   "compliance.ro.efactura.btn.storno": "Facture d’annulation",
   "compliance.ro.efactura.btn.syncMessages": "Récupérer les messages ANAF",
@@ -83,5 +83,15 @@
   "compliance.ro.efactura.tab.invoices": "Factures",
   "compliance.ro.efactura.tab.messages": "Messages ANAF",
   "compliance.ro.efactura.ui.storno_reason": "Storno reason",
-  "compliance.ro.efactura.btn.finishSignIn": "Terminer la connexion"
+  "compliance.ro.efactura.btn.finishSignIn": "Terminer la connexion",
+  "compliance.ro.efactura.invoice": "e-Factura",
+  "compliance.ro.efactura.btn.edit": "Modifier l’e-Factura",
+  "compliance.ro.efactura.btn.saveAndGenerate": "Enregistrer et générer le XML",
+  "compliance.ro.efactura.btn.fromInvoice": "Depuis une facture émise",
+  "compliance.ro.efactura.form.issuedNumber": "Numéro de la facture émise",
+  "compliance.ro.efactura.section.invoice": "Facture",
+  "compliance.ro.efactura.section.sellerSaved": "Vendeur (vide : celui enregistré avec la connexion ANAF)",
+  "compliance.ro.efactura.section.stornos": "Storno",
+  "compliance.ro.efactura.form.sellerRegCom": "N° registre du vendeur",
+  "compliance.ro.efactura.form.sellerBank": "Banque du vendeur"
 }

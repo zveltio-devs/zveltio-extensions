@@ -1,0 +1,177 @@
+{
+  "name": "efactura_lines",
+  "displayName": "e-Factura lines",
+  "translations": {
+    "ro": { "displayName": "Linii e-Factura" },
+    "de": { "displayName": "e-Factura-Positionen" },
+    "fr": { "displayName": "Lignes e-Factura" },
+    "es": { "displayName": "Líneas e-Factura" },
+    "it": { "displayName": "Righe e-Factura" },
+    "hu": { "displayName": "e-Factura tételek" },
+    "nl": { "displayName": "e-Factura-regels" },
+    "pl": { "displayName": "Pozycje e-Factura" }
+  },
+  "relations": [
+    {
+      "name": "efactura_lines_invoice_id",
+      "type": "m2o",
+      "field": "invoice_id",
+      "target": "efactura_invoices",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "fields": [
+    {
+      "name": "invoice_id",
+      "type": "m2o",
+      "label": "Invoice",
+      "required": true,
+      "indexed": true,
+      "options": { "related_collection": "efactura_invoices" },
+      "translations": {
+        "ro": { "label": "Factură" },
+        "de": { "label": "Rechnung" },
+        "fr": { "label": "Facture" },
+        "es": { "label": "Factura" },
+        "it": { "label": "Fattura" },
+        "hu": { "label": "Számla" },
+        "nl": { "label": "Factuur" },
+        "pl": { "label": "Faktura" }
+      }
+    },
+    {
+      "name": "position",
+      "type": "integer",
+      "label": "Position",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Position" },
+        "es": { "label": "Posición" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Sorszám" },
+        "nl": { "label": "Positie" },
+        "pl": { "label": "Pozycja" }
+      }
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Descriere" },
+        "de": { "label": "Beschreibung" },
+        "fr": { "label": "Description" },
+        "es": { "label": "Descripción" },
+        "it": { "label": "Descrizione" },
+        "hu": { "label": "Leírás" },
+        "nl": { "label": "Omschrijving" },
+        "pl": { "label": "Opis" }
+      }
+    },
+    {
+      "name": "quantity",
+      "type": "decimal",
+      "label": "Quantity",
+      "required": true,
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Cantitate" },
+        "de": { "label": "Menge" },
+        "fr": { "label": "Quantité" },
+        "es": { "label": "Cantidad" },
+        "it": { "label": "Quantità" },
+        "hu": { "label": "Mennyiség" },
+        "nl": { "label": "Hoeveelheid" },
+        "pl": { "label": "Ilość" }
+      }
+    },
+    {
+      "name": "unit",
+      "type": "text",
+      "label": "Unit",
+      "required": true,
+      "defaultValue": "buc",
+      "translations": {
+        "ro": { "label": "UM" },
+        "de": { "label": "Einheit" },
+        "fr": { "label": "Unité" },
+        "es": { "label": "Unidad" },
+        "it": { "label": "Unità" },
+        "hu": { "label": "Egység" },
+        "nl": { "label": "Eenheid" },
+        "pl": { "label": "Jednostka" }
+      }
+    },
+    {
+      "name": "unit_price",
+      "type": "decimal",
+      "label": "Unit price",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Preț unitar" },
+        "de": { "label": "Einzelpreis" },
+        "fr": { "label": "Prix unitaire" },
+        "es": { "label": "Precio unitario" },
+        "it": { "label": "Prezzo unitario" },
+        "hu": { "label": "Egységár" },
+        "nl": { "label": "Eenheidsprijs" },
+        "pl": { "label": "Cena jednostkowa" }
+      }
+    },
+    {
+      "name": "vat_rate",
+      "type": "decimal",
+      "label": "VAT %",
+      "required": true,
+      "translations": {
+        "ro": { "label": "TVA %" },
+        "de": { "label": "MwSt. %" },
+        "fr": { "label": "TVA %" },
+        "es": { "label": "IVA %" },
+        "it": { "label": "IVA %" },
+        "hu": { "label": "ÁFA %" },
+        "nl": { "label": "Btw %" },
+        "pl": { "label": "VAT %" }
+      }
+    },
+    {
+      "name": "vat_amount",
+      "type": "decimal",
+      "label": "VAT",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "TVA" },
+        "de": { "label": "MwSt." },
+        "fr": { "label": "TVA" },
+        "es": { "label": "IVA" },
+        "it": { "label": "IVA" },
+        "hu": { "label": "ÁFA" },
+        "nl": { "label": "Btw" },
+        "pl": { "label": "VAT" }
+      }
+    },
+    {
+      "name": "line_total",
+      "type": "decimal",
+      "label": "Total",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Total" },
+        "de": { "label": "Gesamt" },
+        "fr": { "label": "Total" },
+        "es": { "label": "Total" },
+        "it": { "label": "Totale" },
+        "hu": { "label": "Összesen" },
+        "nl": { "label": "Totaal" },
+        "pl": { "label": "Razem" }
+      }
+    }
+  ]
+}

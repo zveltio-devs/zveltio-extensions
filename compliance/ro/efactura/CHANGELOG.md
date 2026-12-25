@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0.0 (2026-12-25)
+
+- feat: an e-Factura has a page: its parties, its lines, its sums, ANAF's answer in full and its storno; the list had no way to read a line or why ANAF refused
+- feat: a draft, or an invoice ANAF refused, is corrected in a form with a table of lines; the lines could only be changed as raw JSON, with the sums computed by hand
+- feat!: the lines are records of `efactura_lines`; `efactura_invoices.lines` is no longer read or written, and the sums (`subtotal`, `vat_total`, `total`) are written only by the actions. `computeTotals` computes them again, and `generateXml` does it before writing the XML
+- feat: the e-Factura of an issued invoice is drafted from Studio by the invoice's number (`fromInvoice` takes `number` or `invoice_id`)
+- feat: the seller is saved once on the ANAF connection page, which the invoice list now opens and which has a save button of its own, and used for every invoice entered by hand that names none
+- fix: the button that generates the XML and the one that downloads it had the same name
+
 ## 4.0.9 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

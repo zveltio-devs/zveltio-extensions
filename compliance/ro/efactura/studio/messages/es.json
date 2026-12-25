@@ -1,7 +1,7 @@
 {
   "compliance.ro.efactura.btn.addLine": "Add line",
   "compliance.ro.efactura.btn.createInvoice": "Crear factura",
-  "compliance.ro.efactura.btn.generateXml": "XML",
+  "compliance.ro.efactura.btn.generateXml": "Generar XML",
   "compliance.ro.efactura.btn.newInvoice": "Nueva factura",
   "compliance.ro.efactura.col.anafIndex": "Índice ANAF",
   "compliance.ro.efactura.col.buyer": "Comprador",
@@ -66,8 +66,8 @@
   "compliance.ro.efactura.btn.checkStatus": "Comprobar estado ANAF",
   "compliance.ro.efactura.btn.connect": "Conectar con ANAF",
   "compliance.ro.efactura.btn.fetchArchive": "Obtener archivo",
-  "compliance.ro.efactura.btn.pdf": "PDF",
-  "compliance.ro.efactura.btn.xml": "XML",
+  "compliance.ro.efactura.btn.pdf": "Descargar PDF",
+  "compliance.ro.efactura.btn.xml": "Descargar XML",
   "compliance.ro.efactura.btn.renderPdf": "Generar PDF",
   "compliance.ro.efactura.btn.storno": "Factura de anulación",
   "compliance.ro.efactura.btn.syncMessages": "Obtener mensajes de ANAF",
@@ -83,5 +83,15 @@
   "compliance.ro.efactura.tab.invoices": "Facturas",
   "compliance.ro.efactura.tab.messages": "Mensajes de ANAF",
   "compliance.ro.efactura.ui.storno_reason": "Storno reason",
-  "compliance.ro.efactura.btn.finishSignIn": "Terminar la conexión"
+  "compliance.ro.efactura.btn.finishSignIn": "Terminar la conexión",
+  "compliance.ro.efactura.invoice": "e-Factura",
+  "compliance.ro.efactura.btn.edit": "Editar la e-Factura",
+  "compliance.ro.efactura.btn.saveAndGenerate": "Guardar y generar XML",
+  "compliance.ro.efactura.btn.fromInvoice": "Desde una factura emitida",
+  "compliance.ro.efactura.form.issuedNumber": "Número de la factura emitida",
+  "compliance.ro.efactura.section.invoice": "Factura",
+  "compliance.ro.efactura.section.sellerSaved": "Vendedor (vacío: el guardado con la conexión ANAF)",
+  "compliance.ro.efactura.section.stornos": "Storno",
+  "compliance.ro.efactura.form.sellerRegCom": "N.º registro del vendedor",
+  "compliance.ro.efactura.form.sellerBank": "Banco del vendedor"
 }

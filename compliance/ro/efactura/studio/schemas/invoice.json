@@ -1,0 +1,356 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "efactura.invoice",
+  "title": "compliance.ro.efactura.invoice",
+  "type": "detail",
+  "collection": "efactura_invoices",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "invoice_number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "label": "common.col.status",
+      "display": "badge",
+      "tones": {
+        "draft": "warning",
+        "xml_generated": "info",
+        "submitting": "muted",
+        "submitted": "info",
+        "accepted": "success",
+        "rejected": "danger"
+      }
+    },
+    "invoice_date",
+    "due_date",
+    "buyer_name",
+    {
+      "field": "buyer_cui",
+      "display": "mono"
+    },
+    "buyer_address",
+    "buyer_city",
+    "buyer_county",
+    "buyer_country",
+    "seller_name",
+    {
+      "field": "seller_cui",
+      "display": "mono"
+    },
+    "seller_reg_com",
+    "seller_address",
+    "seller_city",
+    "seller_county",
+    "seller_iban",
+    "seller_bank",
+    "subtotal",
+    "vat_total",
+    "total",
+    "currency",
+    {
+      "field": "anaf_index",
+      "display": "mono"
+    },
+    {
+      "field": "anaf_state",
+      "display": "mono"
+    },
+    "submitted_at",
+    "anaf_response",
+    "storno_of",
+    "storno_reason"
+  ],
+  "actions": [
+    {
+      "navigate": "efactura.edit",
+      "params": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "label": "common.edit",
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "draft",
+            "xml_generated",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "generateXml",
+      "label": "compliance.ro.efactura.btn.generateXml",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "draft",
+            "xml_generated",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "download",
+      "label": "compliance.ro.efactura.btn.xml",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "document": "xml"
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "xml_generated",
+            "submitting",
+            "submitted",
+            "accepted",
+            "rejected"
+          ]
+        }
+      ],
+      "files": {
+        "write": {
+          "name": "efactura.xml",
+          "maxBytes": 10485760
+        }
+      }
+    },
+    {
+      "action": "submit",
+      "label": "common.send",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "compliance.ro.efactura.confirmSend",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "xml_generated"
+        }
+      ]
+    },
+    {
+      "action": "checkStatus",
+      "label": "compliance.ro.efactura.btn.checkStatus",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "submitted",
+            "accepted",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "renderPdf",
+      "label": "compliance.ro.efactura.btn.renderPdf",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "xml_generated",
+            "submitting",
+            "submitted",
+            "accepted",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "download",
+      "label": "compliance.ro.efactura.btn.pdf",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "document": "pdf"
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "xml_generated",
+            "submitting",
+            "submitted",
+            "accepted",
+            "rejected"
+          ]
+        }
+      ],
+      "files": {
+        "write": {
+          "name": "efactura.pdf",
+          "maxBytes": 33554432
+        }
+      }
+    },
+    {
+      "action": "download",
+      "label": "compliance.ro.efactura.btn.archive",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "document": "archive"
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "accepted",
+            "rejected"
+          ]
+        }
+      ],
+      "files": {
+        "write": {
+          "name": "anaf.zip",
+          "maxBytes": 33554432
+        }
+      }
+    },
+    {
+      "action": "storno",
+      "label": "compliance.ro.efactura.btn.storno",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "submitted",
+            "accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "deleteDraft",
+      "label": "common.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "compliance.ro.efactura.confirmDelete",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "compliance.ro.efactura.section.lines",
+      "type": "list",
+      "collection": "efactura_lines",
+      "filter": [
+        {
+          "field": "invoice_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "description",
+        "quantity",
+        "unit",
+        "unit_price",
+        "vat_rate",
+        "vat_amount",
+        "line_total"
+      ],
+      "sort": "position"
+    },
+    {
+      "title": "compliance.ro.efactura.section.stornos",
+      "type": "list",
+      "collection": "efactura_invoices",
+      "filter": [
+        {
+          "field": "storno_of",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "invoice_number",
+          "display": "mono"
+        },
+        "invoice_date",
+        "total",
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "draft": "warning",
+            "xml_generated": "info",
+            "submitting": "muted",
+            "submitted": "info",
+            "accepted": "success",
+            "rejected": "danger"
+          }
+        },
+        "storno_reason"
+      ],
+      "sort": "-invoice_date",
+      "open": "efactura.invoice"
+    }
+  ]
+}

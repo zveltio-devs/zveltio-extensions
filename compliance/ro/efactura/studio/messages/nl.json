@@ -1,7 +1,7 @@
 {
   "compliance.ro.efactura.btn.addLine": "Add line",
   "compliance.ro.efactura.btn.createInvoice": "Factuur aanmaken",
-  "compliance.ro.efactura.btn.generateXml": "XML",
+  "compliance.ro.efactura.btn.generateXml": "XML maken",
   "compliance.ro.efactura.btn.newInvoice": "Nieuwe factuur",
   "compliance.ro.efactura.col.anafIndex": "ANAF-index",
   "compliance.ro.efactura.col.buyer": "Koper",
@@ -66,8 +66,8 @@
   "compliance.ro.efactura.btn.checkStatus": "ANAF-status controleren",
   "compliance.ro.efactura.btn.connect": "Verbinden met ANAF",
   "compliance.ro.efactura.btn.fetchArchive": "Archief ophalen",
-  "compliance.ro.efactura.btn.pdf": "PDF",
-  "compliance.ro.efactura.btn.xml": "XML",
+  "compliance.ro.efactura.btn.pdf": "PDF downloaden",
+  "compliance.ro.efactura.btn.xml": "XML downloaden",
   "compliance.ro.efactura.btn.renderPdf": "PDF maken",
   "compliance.ro.efactura.btn.storno": "Stornofactuur",
   "compliance.ro.efactura.btn.syncMessages": "ANAF-berichten ophalen",
@@ -83,5 +83,15 @@
   "compliance.ro.efactura.tab.invoices": "Facturen",
   "compliance.ro.efactura.tab.messages": "ANAF-berichten",
   "compliance.ro.efactura.ui.storno_reason": "Storno reason",
-  "compliance.ro.efactura.btn.finishSignIn": "Verbinding voltooien"
+  "compliance.ro.efactura.btn.finishSignIn": "Verbinding voltooien",
+  "compliance.ro.efactura.invoice": "e-Factura",
+  "compliance.ro.efactura.btn.edit": "e-Factura bewerken",
+  "compliance.ro.efactura.btn.saveAndGenerate": "Opslaan en XML maken",
+  "compliance.ro.efactura.btn.fromInvoice": "Van een uitgegeven factuur",
+  "compliance.ro.efactura.form.issuedNumber": "Nummer van de uitgegeven factuur",
+  "compliance.ro.efactura.section.invoice": "Factuur",
+  "compliance.ro.efactura.section.sellerSaved": "Verkoper (leeg: die bij de ANAF-verbinding is opgeslagen)",
+  "compliance.ro.efactura.section.stornos": "Storno",
+  "compliance.ro.efactura.form.sellerRegCom": "Registratienr. verkoper",
+  "compliance.ro.efactura.form.sellerBank": "Bank verkoper"
 }
