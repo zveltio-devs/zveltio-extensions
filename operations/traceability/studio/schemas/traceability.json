@@ -1,1395 +1,633 @@
 {
-  "sduiSchema": 1,
-  "title": "operations.traceability.title",
-  "subtitle": "operations.traceability.subtitle",
-  "newLabel": "common.new",
-  "pageActions": [
+  "spec": "zveltio.view/2",
+  "title": "operations.traceability.heading",
+  "type": "tabs",
+  "items": [
     {
-      "id": "openScanner",
-      "kind": "navigate",
-      "icon": "ScanSearch",
-      "label": "operations.traceability.action.openScanner",
-      "href": "/traceability/scan"
-    },
-    {
-      "id": "reports",
-      "kind": "navigate",
-      "icon": "FileSpreadsheet",
-      "label": "operations.traceability.action.reports",
-      "href": "/traceability/reports"
-    }
-  ],
-  "resources": [
-    {
-      "id": "suppliers",
-      "label": "operations.traceability.tab.suppliers",
-      "icon": "Truck",
-      "dataSource": "/api/data/trace_suppliers?sort=name&order=asc&limit=500",
-      "dataPath": "records",
-      "search": {
-        "param": "search",
-        "placeholder": "common.search"
-      },
-      "columns": [
+      "type": "list",
+      "title": "operations.traceability.tab.lots",
+      "collection": "trace_lots",
+      "fields": [
         {
-          "key": "name",
-          "label": "operations.traceability.form.supplier"
+          "field": "lot_number",
+          "display": "mono"
         },
+        "item_id",
+        "lot_type",
         {
-          "key": "cui",
-          "label": "operations.traceability.col.cui",
-          "type": "mono"
-        },
-        {
-          "key": "email",
-          "label": "common.col.email"
-        },
-        {
-          "key": "is_active",
-          "label": "common.col.active",
-          "type": "boolean"
-        }
-      ],
-      "rowActions": [
-        {
-          "id": "edit",
-          "kind": "edit",
-          "label": "common.edit"
-        }
-      ],
-      "form": {
-        "endpoint": "/api/data/trace_suppliers",
-        "fields": [
-          {
-            "name": "name",
-            "label": "operations.traceability.form.supplier",
-            "required": true,
-            "colSpan": 2
-          },
-          {
-            "name": "cui",
-            "label": "operations.traceability.col.cui",
-            "colSpan": 1
-          },
-          {
-            "name": "contact_person",
-            "label": "operations.traceability.col.contact",
-            "colSpan": 1
-          },
-          {
-            "name": "phone",
-            "label": "common.col.phone",
-            "colSpan": 1
-          },
-          {
-            "name": "email",
-            "label": "common.col.email",
-            "type": "email",
-            "colSpan": 1
-          },
-          {
-            "name": "address",
-            "label": "common.col.address",
-            "colSpan": 2
-          },
-          {
-            "name": "is_active",
-            "label": "common.col.active",
-            "type": "boolean",
-            "default": true,
-            "colSpan": 2
-          }
-        ]
-      }
-    },
-    {
-      "id": "items",
-      "label": "operations.traceability.tab.items",
-      "icon": "Package",
-      "dataSource": "/api/data/trace_items?sort=name&order=asc&limit=500",
-      "dataPath": "records",
-      "search": {
-        "param": "search",
-        "placeholder": "common.search"
-      },
-      "columns": [
-        {
-          "key": "code",
-          "label": "operations.traceability.col.code",
-          "type": "mono"
-        },
-        {
-          "key": "name",
-          "label": "operations.traceability.form.product"
-        },
-        {
-          "key": "type",
-          "label": "common.col.type",
-          "type": "badge"
-        },
-        {
-          "key": "default_unit",
-          "label": "operations.traceability.form.unit"
-        }
-      ],
-      "rowActions": [
-        {
-          "id": "edit",
-          "kind": "edit",
-          "label": "common.edit"
-        }
-      ],
-      "form": {
-        "endpoint": "/api/data/trace_items",
-        "fields": [
-          {
-            "name": "code",
-            "label": "operations.traceability.col.code",
-            "required": true,
-            "mono": true,
-            "colSpan": 1
-          },
-          {
-            "name": "name",
-            "label": "operations.traceability.form.product",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "type",
-            "label": "common.col.type",
-            "type": "select",
-            "required": true,
-            "colSpan": 1,
-            "options": [
-              {
-                "value": "raw",
-                "label": "raw"
-              },
-              {
-                "value": "semi",
-                "label": "semi"
-              },
-              {
-                "value": "finished",
-                "label": "finished"
-              }
-            ]
-          },
-          {
-            "name": "default_unit",
-            "label": "operations.traceability.form.unit",
-            "type": "select",
-            "required": true,
-            "colSpan": 1,
-            "options": [
-              {
-                "value": "kg"
-              },
-              {
-                "value": "g"
-              },
-              {
-                "value": "l"
-              },
-              {
-                "value": "ml"
-              },
-              {
-                "value": "buc"
-              },
-              {
-                "value": "cutie"
-              },
-              {
-                "value": "sac"
-              },
-              {
-                "value": "palet"
-              }
-            ]
-          },
-          {
-            "name": "shelf_life_days",
-            "label": "operations.traceability.col.shelfLife",
-            "type": "number",
-            "colSpan": 1
-          },
-          {
-            "name": "gtin",
-            "label": "operations.traceability.col.gtin",
-            "colSpan": 1
-          },
-          {
-            "name": "allergens",
-            "label": "operations.traceability.col.allergens",
-            "type": "json",
-            "default": "[]",
-            "colSpan": 2
-          }
-        ]
-      }
-    },
-    {
-      "id": "locations",
-      "label": "operations.traceability.tab.locations",
-      "icon": "MapPin",
-      "dataSource": "/api/data/trace_locations?sort=warehouse&order=asc&limit=500",
-      "dataPath": "records",
-      "columns": [
-        {
-          "key": "warehouse",
-          "label": "operations.traceability.form.location"
-        },
-        {
-          "key": "row",
-          "label": "operations.traceability.col.row"
-        },
-        {
-          "key": "shelf",
-          "label": "operations.traceability.col.shelf"
-        },
-        {
-          "key": "temperature_zone",
-          "label": "operations.traceability.col.zone",
-          "type": "badge"
-        }
-      ],
-      "rowActions": [
-        {
-          "id": "edit",
-          "kind": "edit",
-          "label": "common.edit"
-        },
-        {
-          "id": "delete",
-          "icon": "Trash2",
-          "variant": "text-error",
-          "label": "common.delete",
-          "method": "DELETE",
-          "endpoint": "/api/data/trace_locations/{id}",
-          "confirm": "ext.confirmDelete"
-        }
-      ],
-      "form": {
-        "endpoint": "/api/data/trace_locations",
-        "fields": [
-          {
-            "name": "warehouse",
-            "label": "operations.traceability.form.location",
-            "required": true,
-            "colSpan": 2
-          },
-          {
-            "name": "row",
-            "label": "operations.traceability.col.row",
-            "colSpan": 1
-          },
-          {
-            "name": "shelf",
-            "label": "operations.traceability.col.shelf",
-            "colSpan": 1
-          },
-          {
-            "name": "temperature_zone",
-            "label": "operations.traceability.col.zone",
-            "type": "select",
-            "colSpan": 2,
-            "options": [
-              {
-                "value": "ambient"
-              },
-              {
-                "value": "chilled"
-              },
-              {
-                "value": "frozen"
-              }
-            ]
-          },
-          {
-            "name": "description",
-            "label": "common.col.description",
-            "type": "textarea",
-            "colSpan": 2
-          }
-        ]
-      }
-    },
-    {
-      "id": "lots",
-      "label": "operations.traceability.tab.lots",
-      "icon": "Package",
-      "dataSource": "/api/data/trace_lots?expand=item_id,supplier_id&sort=created_at&order=desc",
-      "dataPath": "records",
-      "columns": [
-        {
-          "key": "lot_number",
-          "label": "operations.traceability.col.lot",
-          "type": "mono"
-        },
-        {
-          "key": "item_id_expanded.name",
-          "label": "operations.traceability.form.product"
-        },
-        {
-          "key": "lot_type",
-          "label": "common.col.type",
-          "type": "badge"
-        },
-        {
-          "key": "status",
-          "label": "common.col.status",
-          "type": "badge",
-          "badge": {
-            "colors": {
-              "quarantine": "badge-warning",
-              "available": "badge-success",
-              "exhausted": "badge-ghost",
-              "recalled": "badge-error"
-            }
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "quarantine": "warning",
+            "available": "success",
+            "exhausted": "muted",
+            "recalled": "danger",
+            "returned": "info"
           }
         },
-        {
-          "key": "quantity_remaining",
-          "label": "operations.traceability.col.qty"
-        },
-        {
-          "key": "unit",
-          "label": "operations.traceability.form.unit"
-        },
-        {
-          "key": "best_before_date",
-          "label": "operations.traceability.col.bbd",
-          "type": "date",
-          "classWhen": [
-            {
-              "field": "best_before_date",
-              "class": "text-error font-semibold"
-            }
-          ]
-        },
-        {
-          "key": "supplier_id_expanded.name",
-          "label": "operations.traceability.form.supplier"
-        }
+        "quantity_remaining",
+        "unit",
+        "best_before_date",
+        "supplier_id"
       ],
+      "sort": "-created_at",
+      "facets": [
+        "status",
+        "lot_type"
+      ],
+      "search": true,
+      "open": "traceability.lot",
       "rowActions": [
         {
-          "id": "open",
-          "kind": "navigate",
-          "href": "/traceability/lots/{id}",
-          "icon": "Package",
-          "label": "operations.traceability.action.details"
-        },
-        {
-          "id": "label",
-          "kind": "navigate",
-          "icon": "Download",
-          "label": "operations.traceability.ui.printeaz_etichet",
-          "href": "/traceability/labels/{id}"
-        },
-        {
-          "id": "release",
-          "icon": "CheckCircle",
+          "action": "releaseLot",
           "label": "operations.traceability.action.release",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/releaseLot",
-          "visibleWhen": {
-            "field": "status",
-            "equals": "quarantine"
-          },
-          "confirm": "operations.traceability.confirmReleaseLot",
-          "body": {
-            "id": "{id}"
-          }
-        },
-        {
-          "id": "status",
-          "label": "operations.traceability.action.setStatus",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/setLotStatus",
-          "body": {
-            "id": "{id}"
-          },
-          "prompt": {
-            "fields": [
-              {
-                "name": "status",
-                "label": "common.col.status",
-                "type": "select",
-                "required": true,
-                "options": [
-                  {
-                    "value": "quarantine",
-                    "label": "operations.traceability.status.quarantine"
-                  },
-                  {
-                    "value": "available",
-                    "label": "operations.traceability.status.available"
-                  },
-                  {
-                    "value": "exhausted",
-                    "label": "operations.traceability.status.exhausted"
-                  },
-                  {
-                    "value": "recalled",
-                    "label": "operations.traceability.status.recalled"
-                  },
-                  {
-                    "value": "returned",
-                    "label": "operations.traceability.status.returned"
-                  }
-                ]
-              },
-              {
-                "name": "notes",
-                "label": "common.col.notes",
-                "type": "textarea"
-              }
-            ]
-          }
-        }
-      ],
-      "form": {
-        "endpoint": "/ext/operations/traceability/actions/receiveLot",
-        "fields": [
-          {
-            "name": "gs1_scan",
-            "label": "operations.traceability.form.gs1Scan",
-            "colSpan": 2,
-            "placeholder": "operations.traceability.form.gs1Placeholder",
-            "lookup": {
-              "label": "operations.traceability.action.parseGs1",
-              "endpoint": "/ext/operations/traceability/actions/parseGs1",
-              "body": {
-                "raw": "{gs1_scan}"
-              },
-              "map": {
-                "supplier_lot_ref": "result.supplier_lot_ref",
-                "best_before_date": "result.best_before_date",
-                "gtin_scanned": "result.gtin"
-              }
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
             }
           },
-          {
-            "name": "item_id",
-            "label": "operations.traceability.form.product",
-            "type": "relation",
-            "required": true,
-            "colSpan": 1,
-            "relation": {
-              "dataSource": "/api/data/trace_items?is_active[eq]=true&sort=name&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": [
-                "code",
-                "name"
+          "prompt": [
+            "notes"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "quarantine"
               ]
-            }
-          },
-          {
-            "name": "lot_type",
-            "label": "common.col.type",
-            "type": "select",
-            "default": "inbound",
-            "colSpan": 1,
-            "options": [
-              {
-                "value": "inbound"
-              },
-              {
-                "value": "internal"
-              },
-              {
-                "value": "outbound"
-              }
-            ]
-          },
-          {
-            "name": "quantity_initial",
-            "label": "operations.traceability.col.qty",
-            "type": "number",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "unit",
-            "label": "operations.traceability.form.unit",
-            "type": "select",
-            "required": true,
-            "colSpan": 1,
-            "options": [
-              {
-                "value": "kg"
-              },
-              {
-                "value": "g"
-              },
-              {
-                "value": "l"
-              },
-              {
-                "value": "ml"
-              },
-              {
-                "value": "buc"
-              },
-              {
-                "value": "cutie"
-              },
-              {
-                "value": "sac"
-              },
-              {
-                "value": "palet"
-              }
-            ]
-          },
-          {
-            "name": "supplier_id",
-            "label": "operations.traceability.form.supplier",
-            "type": "relation",
-            "colSpan": 1,
-            "relation": {
-              "dataSource": "/api/data/trace_suppliers?is_active[eq]=true&sort=name&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": "name"
-            }
-          },
-          {
-            "name": "location_id",
-            "label": "operations.traceability.form.location",
-            "type": "relation",
-            "colSpan": 1,
-            "relation": {
-              "dataSource": "/api/data/trace_locations?sort=warehouse&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": [
-                "warehouse",
-                "row",
-                "shelf"
-              ]
-            }
-          },
-          {
-            "name": "best_before_date",
-            "label": "operations.traceability.col.bbd",
-            "type": "date",
-            "colSpan": 1
-          },
-          {
-            "name": "reception_date",
-            "label": "operations.traceability.col.reception",
-            "type": "date",
-            "colSpan": 1
-          },
-          {
-            "name": "invoice_ref",
-            "label": "operations.traceability.col.invoice",
-            "colSpan": 1
-          },
-          {
-            "name": "supplier_lot_ref",
-            "label": "operations.traceability.col.supplierLot",
-            "colSpan": 1
-          },
-          {
-            "name": "production_date",
-            "label": "operations.traceability.col.productionDate",
-            "type": "date",
-            "colSpan": 1
-          },
-          {
-            "name": "sscc",
-            "label": "operations.traceability.col.sscc",
-            "mono": true,
-            "colSpan": 1
-          },
-          {
-            "name": "gtin_scanned",
-            "label": "operations.traceability.col.gtin",
-            "mono": true,
-            "colSpan": 1
-          },
-          {
-            "name": "notes",
-            "label": "common.col.notes",
-            "type": "textarea",
-            "colSpan": 2
-          }
-        ]
-      },
-      "filters": [
-        {
-          "param": "status[eq]",
-          "options": [
-            {
-              "value": "all",
-              "label": "common.filter.all"
-            },
-            {
-              "value": "quarantine",
-              "label": "operations.traceability.status.quarantine"
-            },
-            {
-              "value": "available",
-              "label": "operations.traceability.status.available"
-            },
-            {
-              "value": "exhausted",
-              "label": "operations.traceability.status.exhausted"
-            },
-            {
-              "value": "recalled",
-              "label": "operations.traceability.status.recalled"
             }
           ]
+        },
+        {
+          "action": "labels",
+          "label": "operations.traceability.ui.printeaz_etichet",
+          "input": {
+            "lot_ids": [
+              {
+                "$record": "id"
+              }
+            ]
+          },
+          "files": {
+            "write": {
+              "name": "eticheta.pdf",
+              "maxBytes": 4194304
+            }
+          }
         }
       ],
-      "pagination": {
-        "limit": 50
-      },
-      "readOnlyReason": "a lot is received, released and drawn from only through the actions, so its stock and its trail stay one record."
-    },
-    {
-      "id": "production",
-      "label": "operations.traceability.tab.production",
-      "icon": "Factory",
-      "dataSource": "/api/data/trace_production_orders?expand=output_lot_id&sort=created_at&order=desc",
-      "dataPath": "records",
-      "columns": [
+      "actions": [
         {
-          "key": "order_number",
-          "label": "operations.traceability.col.order",
-          "type": "mono"
-        },
-        {
-          "key": "output_lot_id_expanded.lot_number",
-          "label": "operations.traceability.col.lot",
-          "type": "mono"
-        },
-        {
-          "key": "status",
-          "label": "common.col.status",
-          "type": "badge",
-          "badge": {
-            "colors": {
-              "draft": "badge-ghost",
-              "in_progress": "badge-warning",
-              "completed": "badge-success"
-            }
+          "action": "receiveLot",
+          "label": "operations.traceability.lots.newReception",
+          "tone": "info",
+          "prompt": [
+            "item_id",
+            "quantity_initial",
+            "unit",
+            "lot_type",
+            "supplier_id",
+            "gs1_scan",
+            "supplier_lot_ref",
+            "best_before_date",
+            "production_date",
+            "reception_date",
+            "invoice_ref",
+            "location_id",
+            "sscc",
+            "gtin_scanned",
+            "notes"
+          ],
+          "pick": {
+            "item_id": "trace_items",
+            "supplier_id": "trace_suppliers",
+            "location_id": "trace_locations"
           }
         },
         {
-          "key": "planned_quantity",
-          "label": "operations.traceability.col.planned"
+          "action": "stockAlerts",
+          "label": "operations.traceability.action.alerts",
+          "prompt": [
+            "days"
+          ]
         },
         {
-          "key": "unit",
-          "label": "operations.traceability.form.unit"
+          "navigate": "traceability.scanner",
+          "label": "operations.traceability.action.openScanner"
         },
         {
-          "key": "started_at",
-          "label": "operations.traceability.col.started",
-          "type": "date"
+          "navigate": "traceability.reports",
+          "label": "operations.traceability.action.reports"
         }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.tab.production",
+      "collection": "trace_production_orders",
+      "fields": [
+        {
+          "field": "order_number",
+          "display": "mono"
+        },
+        "recipe_id",
+        "output_lot_id",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "muted",
+            "in_progress": "warning",
+            "completed": "success",
+            "cancelled": "danger"
+          }
+        },
+        "planned_quantity",
+        "unit",
+        "started_at"
       ],
+      "sort": "-created_at",
+      "facets": [
+        "status"
+      ],
+      "search": true,
+      "open": "traceability.production",
       "rowActions": [
         {
-          "id": "open",
-          "kind": "navigate",
-          "href": "/traceability/production/{id}",
-          "icon": "Factory",
-          "label": "operations.traceability.action.details"
-        },
-        {
-          "id": "start",
-          "icon": "Play",
+          "action": "startProduction",
           "label": "operations.traceability.action.start",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/startProduction",
-          "visibleWhen": {
-            "field": "status",
-            "equals": "draft"
+          "tone": "info",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
           },
-          "body": {
-            "id": "{id}"
-          }
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "draft"
+              ]
+            }
+          ]
         },
         {
-          "id": "consume",
+          "action": "consumeLot",
           "label": "operations.traceability.action.consume",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/consumeLot",
-          "body": {
-            "production_order_id": "{id}"
+          "input": {
+            "production_order_id": {
+              "$record": "id"
+            }
           },
-          "visibleWhen": {
-            "field": "status",
-            "equals": "in_progress"
+          "prompt": [
+            "lot_id",
+            "quantity_used"
+          ],
+          "pick": {
+            "lot_id": "trace_lots"
           },
-          "prompt": {
-            "fields": [
-              {
-                "name": "lot_id",
-                "label": "operations.traceability.col.lot",
-                "type": "relation",
-                "required": true,
-                "relation": {
-                  "dataSource": "/api/data/trace_lots?status[eq]=available&expand=item_id&sort=lot_number&order=asc&limit=500",
-                  "dataPath": "records",
-                  "valueKey": "id",
-                  "labelKey": [
-                    "lot_number",
-                    "item_id_expanded.name"
-                  ]
-                }
-              },
-              {
-                "name": "quantity_used",
-                "label": "operations.traceability.col.qty",
-                "type": "number",
-                "required": true
-              }
-            ]
-          }
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "in_progress"
+              ]
+            }
+          ]
         },
         {
-          "id": "haccp",
+          "action": "recordHaccp",
           "label": "operations.traceability.action.haccp",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/recordHaccp",
-          "body": {
-            "production_order_id": "{id}"
+          "input": {
+            "production_order_id": {
+              "$record": "id"
+            }
           },
-          "visibleWhen": {
-            "field": "status",
-            "equals": "in_progress"
-          },
-          "prompt": {
-            "fields": [
-              {
-                "name": "ccp",
-                "label": "operations.traceability.col.ccp",
-                "required": true
-              },
-              {
-                "name": "value",
-                "label": "operations.traceability.col.value",
-                "type": "number",
-                "required": true
-              },
-              {
-                "name": "unit",
-                "label": "operations.traceability.col.unit",
-                "required": true
-              },
-              {
-                "name": "limit_min",
-                "label": "operations.traceability.col.limitMin",
-                "type": "number"
-              },
-              {
-                "name": "limit_max",
-                "label": "operations.traceability.col.limitMax",
-                "type": "number"
-              },
-              {
-                "name": "ok",
-                "label": "operations.traceability.col.ok",
-                "type": "boolean",
-                "required": true
-              }
-            ]
-          }
+          "prompt": [
+            "ccp",
+            "value",
+            "unit",
+            "limit_min",
+            "limit_max",
+            "ok"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "in_progress"
+              ]
+            }
+          ]
         },
         {
-          "id": "complete",
-          "icon": "CheckCircle",
+          "action": "completeProduction",
           "label": "operations.traceability.action.complete",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/completeProduction",
-          "visibleWhen": {
-            "field": "status",
-            "equals": "in_progress"
-          },
-          "prompt": {
-            "title": "operations.traceability.action.complete",
-            "fields": [
-              {
-                "name": "actual_quantity",
-                "label": "operations.traceability.col.actual",
-                "type": "number",
-                "required": true
-              }
-            ]
-          },
-          "body": {
-            "id": "{id}"
-          }
-        }
-      ],
-      "form": {
-        "endpoint": "/ext/operations/traceability/actions/createProductionOrder",
-        "fields": [
-          {
-            "name": "recipe_id",
-            "label": "operations.traceability.form.recipe",
-            "type": "relation",
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/data/trace_recipes?is_active[eq]=true&sort=name&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": "name"
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
             }
           },
-          {
-            "name": "output_item_id",
-            "label": "operations.traceability.form.product",
-            "type": "relation",
-            "required": true,
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/data/trace_items?is_active[eq]=true&sort=name&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": [
-                "code",
-                "name"
+          "prompt": [
+            "actual_quantity"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "in_progress"
               ]
-            }
-          },
-          {
-            "name": "planned_quantity",
-            "label": "operations.traceability.col.planned",
-            "type": "number",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "unit",
-            "label": "operations.traceability.form.unit",
-            "type": "select",
-            "required": true,
-            "colSpan": 1,
-            "options": [
-              {
-                "value": "kg"
-              },
-              {
-                "value": "g"
-              },
-              {
-                "value": "l"
-              },
-              {
-                "value": "ml"
-              },
-              {
-                "value": "buc"
-              },
-              {
-                "value": "cutie"
-              },
-              {
-                "value": "sac"
-              },
-              {
-                "value": "palet"
-              }
-            ]
-          },
-          {
-            "name": "notes",
-            "label": "common.col.notes",
-            "type": "textarea",
-            "colSpan": 2
-          }
-        ]
-      },
-      "filters": [
-        {
-          "param": "status[eq]",
-          "options": [
-            {
-              "value": "all",
-              "label": "common.filter.all"
-            },
-            {
-              "value": "draft",
-              "label": "operations.traceability.status.draft"
-            },
-            {
-              "value": "in_progress",
-              "label": "operations.traceability.status.inProgress"
-            },
-            {
-              "value": "completed",
-              "label": "operations.traceability.status.completed"
             }
           ]
         }
       ],
-      "readOnlyReason": "an order is created, started, fed and completed only through the actions, so its output lot follows it."
+      "actions": [
+        {
+          "action": "createProductionOrder",
+          "label": "operations.traceability.production.newOrder",
+          "tone": "info",
+          "prompt": [
+            "recipe_id",
+            "output_item_id",
+            "planned_quantity",
+            "unit",
+            "notes"
+          ],
+          "pick": {
+            "recipe_id": "trace_recipes",
+            "output_item_id": "trace_items"
+          }
+        }
+      ]
     },
     {
-      "id": "dispatches",
-      "label": "operations.traceability.tab.dispatches",
-      "icon": "Truck",
-      "dataSource": "/api/data/trace_dispatches?expand=lot_id&sort=created_at&order=desc",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "title": "operations.traceability.tab.dispatches",
+      "collection": "trace_dispatches",
+      "fields": [
+        "invoice_number",
+        "customer_name",
+        "lot_id",
+        "item_name_from_invoice",
+        "quantity_invoiced",
+        "quantity_dispatched",
+        "unit",
         {
-          "key": "invoice_number",
-          "label": "operations.traceability.col.invoice",
-          "type": "mono"
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "confirmed": "success",
+            "cancelled": "danger"
+          }
         },
         {
-          "key": "customer_name",
-          "label": "operations.traceability.col.customer"
-        },
-        {
-          "key": "lot_id_expanded.lot_number",
-          "label": "operations.traceability.col.lot",
-          "type": "mono"
-        },
-        {
-          "key": "item_name_from_invoice",
-          "label": "operations.traceability.form.product"
-        },
-        {
-          "key": "quantity_invoiced",
-          "label": "operations.traceability.col.qty"
-        },
-        {
-          "key": "status",
-          "label": "common.col.status",
-          "type": "badge"
-        },
-        {
-          "key": "created_at",
-          "label": "common.col.date",
-          "type": "date"
+          "field": "created_at",
+          "label": "common.col.date"
         }
       ],
+      "sort": "-created_at",
+      "facets": [
+        "status"
+      ],
+      "search": true,
       "rowActions": [
         {
-          "id": "assign",
+          "action": "assignDispatchLot",
           "label": "operations.traceability.action.assignLot",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/assignDispatchLot",
-          "visibleWhen": {
-            "field": "status",
-            "equals": "pending"
+          "input": {
+            "id": {
+              "$record": "id"
+            }
           },
-          "prompt": {
-            "fields": [
-              {
-                "name": "lot_id",
-                "label": "operations.traceability.col.lot",
-                "type": "relation",
-                "required": true,
-                "relation": {
-                  "dataSource": "/api/data/trace_lots?status[eq]=available&expand=item_id&sort=lot_number&order=asc&limit=500",
-                  "dataPath": "records",
-                  "valueKey": "id",
-                  "labelKey": [
-                    "lot_number",
-                    "item_id_expanded.name"
-                  ]
-                }
-              }
-            ]
+          "prompt": [
+            "lot_id"
+          ],
+          "pick": {
+            "lot_id": "trace_lots"
           },
-          "body": {
-            "id": "{id}"
-          }
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending"
+              ]
+            }
+          ]
         },
         {
-          "id": "confirm",
-          "icon": "CheckCircle",
+          "action": "confirmDispatch",
           "label": "operations.traceability.action.confirm",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/confirmDispatch",
-          "prompt": {
-            "fields": [
-              {
-                "name": "quantity_dispatched",
-                "label": "operations.traceability.col.qty",
-                "type": "number",
-                "required": true
-              }
-            ]
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
           },
-          "visibleWhen": {
-            "field": "status",
-            "equals": "pending"
-          },
-          "body": {
-            "id": "{id}"
-          }
+          "prompt": [
+            "quantity_dispatched",
+            "notes"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending"
+              ]
+            }
+          ]
         },
         {
-          "id": "cancel",
-          "icon": "XCircle",
-          "variant": "text-error",
+          "action": "cancelDispatch",
           "label": "common.cancel",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/cancelDispatch",
-          "prompt": {
-            "fields": [
-              {
-                "name": "notes",
-                "label": "common.col.notes",
-                "type": "textarea"
-              }
-            ]
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
           },
-          "visibleWhen": {
-            "field": "status",
-            "equals": "pending"
-          },
-          "body": {
-            "id": "{id}"
-          }
-        }
-      ],
-      "filters": [
-        {
-          "param": "status[eq]",
-          "options": [
+          "prompt": [
+            "notes"
+          ],
+          "when": [
             {
-              "value": "all",
-              "label": "common.filter.all"
-            },
-            {
-              "value": "pending",
-              "label": "operations.traceability.status.pending"
-            },
-            {
-              "value": "confirmed",
-              "label": "operations.traceability.status.confirmed"
-            },
-            {
-              "value": "cancelled",
-              "label": "operations.traceability.status.cancelled"
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending"
+              ]
             }
           ]
         }
       ],
-      "form": {
-        "endpoint": "/ext/operations/traceability/actions/directDispatch",
-        "fields": [
-          {
-            "name": "lot_id",
-            "label": "operations.traceability.col.lot",
-            "type": "relation",
-            "required": true,
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/data/trace_lots?status[eq]=available&expand=item_id&sort=lot_number&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": [
-                "lot_number",
-                "item_id_expanded.name"
-              ]
-            }
-          },
-          {
-            "name": "customer_name",
-            "label": "operations.traceability.form.customer",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "invoice_number",
-            "label": "operations.traceability.col.invoice"
-          },
-          {
-            "name": "quantity_dispatched",
-            "label": "operations.traceability.col.qty",
-            "type": "number",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "notes",
-            "label": "common.col.notes",
-            "type": "textarea",
-            "colSpan": 2
+      "actions": [
+        {
+          "action": "directDispatch",
+          "label": "operations.traceability.scanner.tab.directDispatch",
+          "tone": "info",
+          "prompt": [
+            "lot_id",
+            "quantity_dispatched",
+            "customer_name",
+            "invoice_number",
+            "notes"
+          ],
+          "pick": {
+            "lot_id": "trace_lots"
           }
-        ]
-      }
+        },
+        {
+          "action": "importInvoice",
+          "label": "operations.traceability.action.importInvoice",
+          "prompt": [
+            "invoice_id"
+          ],
+          "pick": {
+            "invoice_id": "invoices"
+          }
+        }
+      ]
     },
     {
-      "id": "recalls",
-      "label": "operations.traceability.tab.recalls",
-      "icon": "AlertTriangle",
-      "dataSource": "/api/data/trace_recalls?expand=lot_id&sort=created_at&order=desc",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "title": "operations.traceability.tab.recalls",
+      "collection": "trace_recalls",
+      "fields": [
+        "lot_id",
+        "scope",
         {
-          "key": "lot_id_expanded.lot_number",
-          "label": "operations.traceability.col.lot",
-          "type": "mono"
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "active": "danger",
+            "resolved": "success",
+            "cancelled": "muted"
+          }
         },
+        "reason",
         {
-          "key": "scope",
-          "label": "operations.traceability.col.scope",
-          "type": "badge"
+          "field": "created_at",
+          "label": "common.col.date"
         },
-        {
-          "key": "status",
-          "label": "common.col.status",
-          "type": "badge"
-        },
-        {
-          "key": "reason",
-          "label": "common.col.reason"
-        },
-        {
-          "key": "created_at",
-          "label": "common.col.created",
-          "type": "date"
-        }
+        "resolved_at",
+        "resolution_notes"
+      ],
+      "sort": "-created_at",
+      "facets": [
+        "status"
       ],
       "rowActions": [
         {
-          "id": "resolve",
-          "icon": "CheckCircle",
-          "label": "operations.traceability.action.resolve",
-          "method": "POST",
-          "endpoint": "/ext/operations/traceability/actions/resolveRecall",
-          "visibleWhen": {
-            "field": "status",
-            "equals": "active"
-          },
-          "prompt": {
-            "fields": [
-              {
-                "name": "resolution_notes",
-                "label": "common.col.notes",
-                "type": "textarea",
-                "required": true
-              }
-            ]
-          },
-          "body": {
-            "id": "{id}"
+          "action": "traceLot",
+          "label": "operations.traceability.lot.tab.tree",
+          "input": {
+            "lot_id": {
+              "$record": "lot_id"
+            }
           }
-        }
-      ],
-      "form": {
-        "endpoint": "/ext/operations/traceability/actions/initiateRecall",
-        "fields": [
-          {
-            "name": "lot_id",
-            "label": "operations.traceability.col.lot",
-            "type": "relation",
-            "required": true,
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/data/trace_lots?expand=item_id&sort=created_at&order=desc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": [
-                "lot_number",
-                "item_id_expanded.name"
-              ]
+        },
+        {
+          "action": "resolveRecall",
+          "label": "operations.traceability.action.resolve",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
             }
           },
-          {
-            "name": "scope",
-            "label": "operations.traceability.col.scope",
-            "type": "select",
-            "required": true,
-            "colSpan": 2,
-            "options": [
-              {
-                "value": "internal",
-                "label": "operations.traceability.scope.internal"
-              },
-              {
-                "value": "market_withdrawal",
-                "label": "operations.traceability.scope.market"
-              },
-              {
-                "value": "consumer_recall",
-                "label": "operations.traceability.scope.consumer"
-              }
-            ]
-          },
-          {
-            "name": "reason",
-            "label": "common.col.reason",
-            "type": "textarea",
-            "required": true,
-            "colSpan": 2
-          }
-        ]
-      },
-      "filters": [
-        {
-          "param": "status[eq]",
-          "options": [
+          "prompt": [
+            "resolution_notes"
+          ],
+          "when": [
             {
-              "value": "all",
-              "label": "common.filter.all"
-            },
-            {
-              "value": "active",
-              "label": "operations.traceability.status.active"
-            },
-            {
-              "value": "resolved",
-              "label": "operations.traceability.status.resolved"
+              "field": "status",
+              "op": "in",
+              "value": [
+                "active"
+              ]
             }
           ]
         }
-      ]
-    },
-    {
-      "id": "receptionLog",
-      "label": "operations.traceability.report.reception",
-      "icon": "FileText",
-      "dataSource": "/api/data/trace_movements?type[eq]=reception&expand=lot_id,to_location_id&sort=created_at&order=desc&limit=500",
-      "dataPath": "records",
-      "columns": [
+      ],
+      "actions": [
         {
-          "key": "created_at",
-          "label": "common.col.date",
-          "type": "date"
-        },
-        {
-          "key": "lot_id_expanded.lot_number",
-          "label": "operations.traceability.col.lot",
-          "type": "mono"
-        },
-        {
-          "key": "quantity",
-          "label": "operations.traceability.col.qty"
-        },
-        {
-          "key": "unit",
-          "label": "operations.traceability.col.unit"
-        },
-        {
-          "key": "to_location_id_expanded.warehouse",
-          "label": "operations.traceability.col.warehouse"
-        },
-        {
-          "key": "reference_number",
-          "label": "operations.traceability.col.reference",
-          "type": "mono"
+          "action": "initiateRecall",
+          "label": "operations.traceability.action.initiateRecall",
+          "tone": "danger",
+          "prompt": [
+            "lot_id",
+            "scope",
+            "reason"
+          ],
+          "pick": {
+            "lot_id": "trace_lots"
+          },
+          "confirm": "operations.traceability.confirmRecall"
         }
       ]
     },
     {
-      "id": "stockSnapshot",
-      "label": "operations.traceability.report.stock",
-      "icon": "FileText",
-      "dataSource": "/api/data/trace_lots?status[eq]=available&expand=item_id,location_id&sort=best_before_date&order=asc&limit=500",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "title": "operations.traceability.tab.items",
+      "collection": "trace_items",
+      "fields": [
         {
-          "key": "item_id_expanded.name",
-          "label": "operations.traceability.form.product"
+          "field": "code",
+          "display": "mono"
         },
+        "name",
+        "type",
+        "default_unit",
+        "shelf_life_days",
+        "min_stock_alert",
         {
-          "key": "lot_number",
-          "label": "operations.traceability.col.lot",
-          "type": "mono"
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "name",
+      "facets": [
+        "type"
+      ],
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.tab.recipes",
+      "collection": "trace_recipes",
+      "fields": [
+        "name",
+        "version",
+        "output_item_id",
+        "output_quantity",
+        "output_unit",
+        {
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "name",
+      "search": true,
+      "open": "traceability.recipe",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.tab.suppliers",
+      "collection": "trace_suppliers",
+      "fields": [
+        "name",
+        {
+          "field": "cui",
+          "display": "mono"
         },
+        "contact_person",
+        "phone",
+        "email",
         {
-          "key": "quantity_remaining",
-          "label": "operations.traceability.col.qty"
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "name",
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.tab.locations",
+      "collection": "trace_locations",
+      "fields": [
+        "warehouse",
+        "row",
+        "shelf",
+        "temperature_zone"
+      ],
+      "sort": "warehouse",
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.report.reception",
+      "collection": "trace_movements",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
         },
+        "lot_id",
+        "quantity",
+        "unit",
+        "to_location_id",
         {
-          "key": "unit",
-          "label": "operations.traceability.col.unit"
-        },
+          "field": "reference_number",
+          "display": "mono"
+        }
+      ],
+      "sort": "-created_at",
+      "filter": [
         {
-          "key": "best_before_date",
-          "label": "operations.traceability.col.bbd",
-          "type": "date"
-        },
-        {
-          "key": "location_id_expanded.warehouse",
-          "label": "operations.traceability.col.warehouse"
+          "field": "type",
+          "op": "eq",
+          "value": "reception"
         }
       ]
     },
     {
-      "id": "consumptionLog",
-      "label": "operations.traceability.report.consumption",
-      "icon": "FileText",
-      "dataSource": "/api/data/trace_lot_consumptions?expand=lot_id,production_order_id&sort=created_at&order=desc&limit=500",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "title": "operations.traceability.report.consumption",
+      "collection": "trace_lot_consumptions",
+      "fields": [
         {
-          "key": "created_at",
-          "label": "common.col.date",
-          "type": "date"
+          "field": "created_at",
+          "label": "common.col.date"
         },
-        {
-          "key": "production_order_id_expanded.order_number",
-          "label": "operations.traceability.col.order",
-          "type": "mono"
-        },
-        {
-          "key": "lot_id_expanded.lot_number",
-          "label": "operations.traceability.col.lot",
-          "type": "mono"
-        },
-        {
-          "key": "quantity_used",
-          "label": "operations.traceability.col.qty"
-        },
-        {
-          "key": "unit",
-          "label": "operations.traceability.col.unit"
-        }
-      ]
+        "production_order_id",
+        "lot_id",
+        "quantity_used",
+        "unit"
+      ],
+      "sort": "-created_at"
     },
     {
-      "id": "haccpLog",
-      "label": "operations.traceability.report.haccp",
-      "icon": "FileText",
-      "dataSource": "/api/data/trace_haccp_checks?expand=production_order_id&sort=checked_at&order=desc&limit=500",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "title": "operations.traceability.report.haccp",
+      "collection": "trace_haccp_checks",
+      "fields": [
+        "checked_at",
+        "production_order_id",
+        "ccp",
+        "value",
+        "unit",
+        "limit_min",
+        "limit_max",
         {
-          "key": "checked_at",
-          "label": "common.col.date",
-          "type": "date"
-        },
-        {
-          "key": "production_order_id_expanded.order_number",
-          "label": "operations.traceability.col.order",
-          "type": "mono"
-        },
-        {
-          "key": "ccp",
-          "label": "operations.traceability.col.ccp"
-        },
-        {
-          "key": "value",
-          "label": "operations.traceability.col.value"
-        },
-        {
-          "key": "unit",
-          "label": "operations.traceability.col.unit"
-        },
-        {
-          "key": "ok",
-          "label": "operations.traceability.col.ok",
-          "type": "boolean"
+          "field": "ok",
+          "display": "flag"
         }
+      ],
+      "sort": "-checked_at",
+      "facets": [
+        "ok"
       ]
     }
   ]

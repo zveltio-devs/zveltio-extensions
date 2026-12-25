@@ -5,6 +5,7 @@
 // tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
+import { readActionResult } from '@zveltio/sdk/view';
 import { buildReport, REPORT_COLUMNS, traceabilityActions as a } from './actions';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -182,6 +183,25 @@ describe('production', () => {
     await refusal(a.completeProduction({ id: id(order), actual_quantity: 1 }, t.host), 'order_not_in_progress');
   });
 
+  it('makes what the recipe says, and a cancelled order leaves no lot waiting', async () => {
+    const t = fakeHost();
+    const { item, lot } = await stocked(t, 5);
+    const recipe = id(await t.c.insert('trace_recipes', { name: 'Pâine', output_item_id: item, output_unit: 'buc', output_quantity: 1 }));
+    await refusal(a.createProductionOrder({ planned_quantity: 4 }, t.host), 'no_output');
+    await refusal(a.createProductionOrder({ planned_quantity: 4, recipe_id: 'nope' }, t.host), 'recipe_not_found');
+    const order = (await a.createProductionOrder({ planned_quantity: 4, recipe_id: recipe }, t.host)) as Row;
+    const output = () => t.rows('trace_lots').find((l) => l.id === order.output_lot_id)!;
+    expect([order.unit, output().unit, output().item_id]).toEqual(['buc', 'buc', item]);
+    await a.startProduction({ id: id(order) }, t.host);
+    await a.consumeLot({ production_order_id: id(order), lot_id: lot, quantity_used: 2 }, t.host);
+    await a.cancelProduction({ id: id(order), notes: 'Oven broke' }, t.host);
+    expect(t.rows('trace_production_orders')[0]).toMatchObject({ status: 'cancelled', notes: 'Oven broke' });
+    expect(output()).toMatchObject({ status: 'exhausted', quantity_remaining: 0 });
+    // What went into the oven is gone all the same.
+    expect(t.rows('trace_lots').find((l) => l.id === lot)!.quantity_remaining).toBe(3);
+    await refusal(a.cancelProduction({ id: id(order) }, t.host), 'order_closed');
+  });
+
   it('reads the lot again when another scan took from it first', async () => {
     const t = fakeHost();
     const { item, lot } = await stocked(t, 3);
@@ -230,6 +250,21 @@ describe('tracing, recalls and dispatches', () => {
       [lot, false],
       [lot, false],
     ]);
+  });
+
+  it('shows a lot both ways, and what needs attention, as views', async () => {
+    const { t, lot, finished } = await chain();
+    type Shown = { view: { items: { collection: string; filter: { value: string[] }[] }[] } };
+    const ids = (r: unknown) => (r as Shown).view.items.map((v) => v.filter[0]!.value);
+    const dispatch = String(t.rows('trace_dispatches')[0]!.id);
+    expect(ids(await a.traceLot({ lot_id: lot }, t.host))).toEqual([[], [finished], [dispatch]]);
+    expect(ids(await a.traceLot({ lot_id: finished }, t.host))).toEqual([[lot], [], [dispatch]]);
+    expect(readActionResult(await a.traceLot({ lot_id: lot }, t.host)).kind).toBe('view');
+    t.rows('trace_lots').find((l) => l.id === lot)!.best_before_date = today();
+    t.rows('trace_items')[0]!.min_stock_alert = '50';
+    const alerts = await a.stockAlerts({ days: 3 }, t.host);
+    expect(ids(alerts)).toEqual([[lot], [String(t.rows('trace_items')[0]!.id)]]);
+    expect(readActionResult(alerts).kind).toBe('view');
   });
 
   it('a finished lot is dated from the shelf life of its item', async () => {

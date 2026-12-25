@@ -219,18 +219,25 @@ const lowStock: ExtensionAction = async (_input, host) => {
 
 // ── Production ──────────────────────────────────────────────────────────────
 
-/** An order and the internal lot it will produce, in quarantine until the order completes. */
+/**
+ * An order and the internal lot it will produce, in quarantine until the order
+ * completes. A recipe says what it makes and in which unit, unless the caller does.
+ */
 const createProductionOrder: ExtensionAction = async (input, host) => {
-  const d = input as { output_item_id: string; planned_quantity: number; unit: string; recipe_id?: string; notes?: string };
+  const d = input as { output_item_id?: string; planned_quantity: number; unit?: string; recipe_id?: string; notes?: string };
   const q = positive(d.planned_quantity);
+  const recipe = d.recipe_id ? await load(host, 'trace_recipes', d.recipe_id, 'recipe') : null;
+  const item = d.output_item_id ?? recipe?.output_item_id;
+  const unit = d.unit ?? recipe?.output_unit;
+  if (!item || !unit) throw new ActionRefusal(400, 'no_output', 'Pick a recipe, or the item and its unit.');
   const lot = await host.collections.insert(LOTS, {
-    item_id: d.output_item_id,
+    item_id: item,
     lot_type: 'internal',
     lot_number: stamp(host, 'INT'),
     status: 'quarantine',
     quantity_initial: q,
     quantity_remaining: q,
-    unit: d.unit,
+    unit,
   });
   return host.collections.insert(ORDERS, {
     order_number: stamp(host, 'PO'),
@@ -238,7 +245,7 @@ const createProductionOrder: ExtensionAction = async (input, host) => {
     output_lot_id: lot.id,
     status: 'draft',
     planned_quantity: q,
-    unit: d.unit,
+    unit,
     notes: d.notes ?? null,
   });
 };
@@ -283,6 +290,26 @@ const consumeLot: ExtensionAction = async (input, host) => {
     reference_number: order.order_number,
   });
   return consumption;
+};
+
+/**
+ * An order that will not finish. What it consumed stays consumed: the
+ * consumptions say where those lots went. Its own lot never held anything.
+ */
+const cancelProduction: ExtensionAction = async (input, host) => {
+  const d = input as { id: string; notes?: string };
+  const order = await load(host, ORDERS, d.id, 'order');
+  if (order.status !== 'draft' && order.status !== 'in_progress') {
+    throw new ActionRefusal(409, 'order_closed', `The order is ${order.status}.`);
+  }
+  const done = await move(host, ORDERS, d.id, 'status', order.status, { status: 'cancelled', notes: d.notes ?? order.notes ?? null }, 'order_busy');
+  const lot = await load(host, LOTS, String(order.output_lot_id), 'lot');
+  // A lot recalled or already set aside keeps its status and its record.
+  if (lot.status === 'quarantine') {
+    await move(host, LOTS, String(lot.id), 'status', 'quarantine', { status: 'exhausted', quantity_remaining: 0 }, 'lot_busy');
+    await host.collections.insert(DECISIONS, { lot_id: lot.id, from_status: 'quarantine', to_status: 'exhausted', notes: `${order.order_number}: cancelled` });
+  }
+  return done;
 };
 
 type Check = { ccp: string; value: number; unit: string; limit_min?: number; limit_max?: number; ok: boolean; checked_at?: string };
@@ -462,6 +489,81 @@ const traceUpstream: ExtensionAction = async (input, host) => {
     };
   };
   return node(lot_id);
+};
+
+/** The most records one computed list names: its address must fit in a request. */
+const SHOWN = 300;
+const LABEL = 'operations.traceability.';
+const named = (ids: unknown[]) => {
+  // A list cut short would read as the whole reach of a recall.
+  if (ids.length > SHOWN) throw new ActionRefusal(409, 'too_many_to_show', `${ids.length} records are more than the ${SHOWN} one screen can list; use the reports or the API.`);
+  return [{ field: 'id', op: 'in' as const, value: ids.map(String) }];
+};
+
+/** The lots behind a lot, at any depth, without the lot itself. */
+const sources = (node: Row): string[] => ((node.inputs as Row[]) ?? []).flatMap((x) => [String(x.lot_id), ...sources(x)]);
+
+/**
+ * Both directions of a lot on one screen (ADR 0042 decision 4: an action may
+ * answer with a view): what it was made from, what was made from it, and which
+ * customers received any of it. This is what a recall would reach.
+ */
+const traceLot: ExtensionAction = async (input, host) => {
+  const { lot_id } = input as { lot_id: string };
+  const up = [...new Set(sources((await traceUpstream({ lot_id }, host)) as Row))];
+  const down = await downstream(host, lot_id);
+  const lots = (title: string, ids: unknown[]) => ({
+    type: 'list',
+    title: LABEL + title,
+    collection: LOTS,
+    filter: named(ids),
+    fields: ['lot_number', 'item_id', 'lot_type', 'status', 'quantity_remaining', 'unit', 'best_before_date', 'supplier_id', 'supplier_lot_ref'],
+  });
+  return {
+    view: {
+      type: 'tabs',
+      items: [
+        lots('trace.sources', up),
+        lots('trace.made', [...new Set(down.affected_lots.map((l) => l.output_lot_id))]),
+        {
+          type: 'list',
+          title: `${LABEL}trace.customers`,
+          collection: DISPATCHES,
+          filter: named(down.affected_customers.map((c) => c.id)),
+          fields: ['customer_name', 'lot_id', 'quantity_dispatched', 'unit', 'invoice_number', 'confirmed_at'],
+        },
+      ],
+    },
+  };
+};
+
+/** What needs attention: lots that expire within `days`, and items at or under their alert level. */
+const stockAlerts: ExtensionAction = async (input, host) => {
+  const lots = (await expiringLots(input, host)) as Row[];
+  const items = (await lowStock({}, host)) as Row[];
+  return {
+    view: {
+      type: 'tabs',
+      items: [
+        {
+          type: 'list',
+          title: `${LABEL}alerts.expiring`,
+          collection: LOTS,
+          filter: named(lots.map((l) => l.id)),
+          sort: 'best_before_date',
+          fields: ['lot_number', 'item_id', 'best_before_date', 'quantity_remaining', 'unit', 'location_id'],
+        },
+        {
+          type: 'list',
+          title: `${LABEL}alerts.low`,
+          collection: 'trace_items',
+          filter: named(items.map((i) => i.id)),
+          sort: 'name',
+          fields: ['code', 'name', 'min_stock_alert', 'default_unit'],
+        },
+      ],
+    },
+  };
 };
 
 /** The lot and everything made from it are recalled; the recall row is the decision. */
@@ -892,8 +994,11 @@ export const traceabilityActions: Record<string, ExtensionAction> = {
   consumeLot,
   recordHaccp,
   completeProduction,
+  cancelProduction,
   simulateRecall,
   traceUpstream,
+  traceLot,
+  stockAlerts,
   initiateRecall,
   resolveRecall,
   confirmDispatch,

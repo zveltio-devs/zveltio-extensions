@@ -1,124 +1,289 @@
 {
-  "sduiSchema": 1,
-  "title": "operations.traceability.lots.title",
-  "resources": [
+  "spec": "zveltio.view/2",
+  "id": "traceability.lot",
+  "title": "operations.traceability.lot",
+  "type": "detail",
+  "collection": "trace_lots",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
     {
-      "id": "lotDetail",
-      "layout": "detail",
-      "detail": {
-        "loadEndpoint": "/api/data/trace_lots?id[eq]={id}&expand=item_id,supplier_id,location_id&limit=1",
-        "loadPath": "records.0",
-        "titleKey": "lot_number",
-        "subtitleKey": "item_id_expanded.name",
-        "badgeKey": "status",
-        "badge": {
-          "colors": {
-            "available": "badge-success",
-            "quarantine": "badge-warning",
-            "exhausted": "badge-neutral",
-            "recalled": "badge-error",
-            "returned": "badge-info"
-          }
-        },
-        "backHref": "/traceability",
-        "backLabel": "operations.traceability.btn.back",
-        "actions": [
+      "field": "lot_number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "quarantine": "warning",
+        "available": "success",
+        "exhausted": "muted",
+        "recalled": "danger",
+        "returned": "info"
+      }
+    },
+    "item_id",
+    "lot_type",
+    "quantity_initial",
+    "quantity_remaining",
+    "unit",
+    "best_before_date",
+    "production_date",
+    "reception_date",
+    "supplier_id",
+    "supplier_lot_ref",
+    "invoice_ref",
+    "location_id",
+    "location_notes",
+    {
+      "field": "sscc",
+      "display": "mono"
+    },
+    {
+      "field": "gtin_scanned",
+      "display": "mono"
+    },
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "traceLot",
+      "label": "operations.traceability.lot.tab.tree",
+      "input": {
+        "lot_id": {
+          "$record": "id"
+        }
+      }
+    },
+    {
+      "action": "labels",
+      "label": "operations.traceability.ui.printeaz_etichet",
+      "input": {
+        "lot_ids": [
           {
-            "id": "label",
-            "kind": "navigate",
-            "label": "operations.traceability.ui.printeaz_etichet",
-            "href": "/traceability/labels/{id}"
-          }
-        ],
-        "panels": [
-          {
-            "id": "info",
-            "label": "operations.traceability.lot.tab.info",
-            "kind": "fields",
-            "fields": [
-              {
-                "key": "item_id_expanded.name",
-                "label": "operations.traceability.form.product"
-              },
-              {
-                "key": "quantity_remaining",
-                "label": "operations.traceability.col.qty"
-              },
-              {
-                "key": "unit",
-                "label": "operations.traceability.form.unit"
-              },
-              {
-                "key": "supplier_id_expanded.name",
-                "label": "operations.traceability.form.supplier"
-              },
-              {
-                "key": "location_id_expanded.warehouse",
-                "label": "operations.traceability.form.location"
-              },
-              {
-                "key": "best_before_date",
-                "label": "operations.traceability.col.bbd",
-                "type": "date"
-              },
-              {
-                "key": "reception_date",
-                "label": "operations.traceability.col.reception",
-                "type": "date"
-              },
-              {
-                "key": "supplier_lot_ref",
-                "label": "operations.traceability.col.supplierLot",
-                "type": "mono"
-              },
-              {
-                "key": "invoice_ref",
-                "label": "operations.traceability.col.invoice"
-              },
-              {
-                "key": "notes",
-                "label": "common.col.notes"
-              }
-            ]
-          },
-          {
-            "id": "timeline",
-            "label": "operations.traceability.lot.tab.timeline",
-            "kind": "table",
-            "dataSource": "/api/data/trace_movements?lot_id[eq]={id}&expand=from_location_id,to_location_id&sort=created_at&order=asc&limit=500",
-            "dataPath": "records",
-            "columns": [
-              {
-                "key": "created_at",
-                "label": "common.col.created",
-                "type": "date"
-              },
-              {
-                "key": "type",
-                "label": "common.col.type",
-                "type": "badge"
-              },
-              {
-                "key": "quantity",
-                "label": "operations.traceability.col.qty"
-              },
-              {
-                "key": "unit",
-                "label": "operations.traceability.form.unit"
-              },
-              {
-                "key": "reference_type",
-                "label": "operations.traceability.col.ref"
-              },
-              {
-                "key": "reference_number",
-                "label": "operations.traceability.col.refNo",
-                "type": "mono"
-              }
-            ]
+            "$record": "id"
           }
         ]
+      },
+      "files": {
+        "write": {
+          "name": "eticheta.pdf",
+          "maxBytes": 4194304
+        }
       }
+    },
+    {
+      "action": "releaseLot",
+      "label": "operations.traceability.action.release",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "quarantine"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "setLotStatus",
+      "label": "operations.traceability.action.to_quarantine",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "status": "quarantine"
+      },
+      "prompt": [
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "available",
+            "exhausted",
+            "recalled",
+            "returned"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "setLotStatus",
+      "label": "operations.traceability.action.to_returned",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "status": "returned"
+      },
+      "prompt": [
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "quarantine",
+            "available",
+            "exhausted",
+            "recalled"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "setLotStatus",
+      "label": "operations.traceability.action.to_exhausted",
+      "input": {
+        "id": {
+          "$record": "id"
+        },
+        "status": "exhausted"
+      },
+      "prompt": [
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "quarantine",
+            "available",
+            "recalled",
+            "returned"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "initiateRecall",
+      "label": "operations.traceability.action.initiateRecall",
+      "tone": "danger",
+      "input": {
+        "lot_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "scope",
+        "reason"
+      ],
+      "confirm": "operations.traceability.confirmRecall",
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "quarantine",
+            "available",
+            "exhausted",
+            "returned"
+          ]
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "title": "operations.traceability.lot.tab.timeline",
+      "collection": "trace_movements",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "type",
+        "quantity",
+        "unit",
+        "from_location_id",
+        "to_location_id",
+        {
+          "field": "reference_number",
+          "display": "mono"
+        },
+        "notes"
+      ],
+      "sort": "created_at",
+      "filter": [
+        {
+          "field": "lot_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.lot.decisions",
+      "collection": "trace_lot_decisions",
+      "fields": [
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        "from_status",
+        "to_status",
+        "notes"
+      ],
+      "sort": "created_at",
+      "filter": [
+        {
+          "field": "lot_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.traceability.tab.dispatches",
+      "collection": "trace_dispatches",
+      "fields": [
+        "customer_name",
+        "quantity_dispatched",
+        "unit",
+        "invoice_number",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "confirmed": "success",
+            "cancelled": "danger"
+          }
+        },
+        "confirmed_at"
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "lot_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
     }
   ]
 }
