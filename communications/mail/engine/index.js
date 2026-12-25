@@ -35,7 +35,29 @@ var FOLDERS = "mail_folders";
 var MESSAGES = "mail_messages";
 var ATTACHMENTS = "mail_attachments";
 var DRAFTS = "mail_drafts";
+var IDENTITIES = "mail_identities";
+var SIGNATURES = "mail_signatures";
 var STALE_MS = 15 * 60000;
+var written = (a) => {
+  const name = (a.name ?? "").replace(/[,;<>"]/g, " ").replace(/\s+/g, " ").trim();
+  return name ? `${name} <${a.address}>` : a.address;
+};
+function recipients(v) {
+  const to = [];
+  const bad = [];
+  for (const text of (Array.isArray(v) ? v : []).flatMap((x) => String(x).split(/[,;]/)).map((x) => x.trim())) {
+    if (!text)
+      continue;
+    const m = text.match(/^(?:([^<>]*)<\s*([^<>\s@]+@[^<>\s@]+)\s*>|([^<>\s@]+@[^<>\s@]+))$/);
+    if (!m) {
+      bad.push(text);
+      continue;
+    }
+    const name = m[1]?.replaceAll('"', "").trim();
+    to.push({ address: m[2] ?? m[3], ...name ? { name } : {} });
+  }
+  return { to, bad };
+}
 
 // engine/actions.ts
 async function account(host, id) {
@@ -83,10 +105,12 @@ var send = async (input, host) => {
   if (d.send_status !== "draft" && d.send_status !== "failed") {
     throw new ActionRefusal(409, "draft_sending", "This draft is already being sent.");
   }
-  const count = (v) => Array.isArray(v) ? v.length : 0;
-  if (!count(d.to_addresses) && !count(d.cc_addresses) && !count(d.bcc_addresses)) {
+  const lists = [d.to_recipients, d.cc_recipients, d.bcc_recipients].map(recipients);
+  const bad = lists.flatMap((l) => l.bad);
+  if (bad.length)
+    throw new ActionRefusal(422, "bad_recipient", `Not an e-mail address: ${bad.join(", ")}.`);
+  if (!lists.some((l) => l.to.length))
     throw new ActionRefusal(422, "no_recipient", "Add at least one recipient.");
-  }
   await account(host, String(d.account_id));
   await host.collections.update(DRAFTS, d.id, { send_status: "queued", send_error: null }, { expect: { send_status: [String(d.send_status)] } });
   const attached = Array.isArray(d.attachments) && d.attachments.length > 0;
@@ -130,9 +154,17 @@ var openAttachment = async (input, host) => {
   return { file: String(a.file_id) };
 };
 var compose = (draft) => ({ view: "mail.compose", params: { draft_id: String(draft.id) } });
+async function start(host, accountId) {
+  const first = async (coll, filter) => (await host.collections.list(coll, { filter, limit: 1 })).records?.[0];
+  const identity = await first(IDENTITIES, { account_id: { eq: accountId }, is_default: { eq: true } });
+  const sig = identity?.signature_id ? await host.collections.read(SIGNATURES, String(identity.signature_id)) : await first(SIGNATURES, { is_default: { eq: true } });
+  const html = sig?.body_html ? String(sig.body_html) : sig?.body_text ? `<p>${escape(sig.body_text).replace(/\r?\n/g, "<br>")}</p>` : "";
+  return { identity: identity ? { identity_id: identity.id } : {}, signature: html };
+}
 var newDraft = async (input, host) => {
   const a = await account(host, input.account_id);
-  return compose(await host.collections.insert(DRAFTS, { account_id: a.id }));
+  const { identity, signature } = await start(host, String(a.id));
+  return compose(await host.collections.insert(DRAFTS, { account_id: a.id, ...identity, ...signature ? { body_html: `<p></p>${signature}` } : {} }));
 };
 var escape = (v) => String(v ?? "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" })[c]);
 var addresses = (v) => (Array.isArray(v) ? v : []).filter((a) => !!a && typeof a.address === "string");
@@ -146,11 +178,13 @@ var reply = async (input, host) => {
   const forward = mode === "forward";
   const subject = String(m.subject ?? "");
   const quoted = m.body_html ? String(m.body_html) : `<pre>${escape(m.body_text)}</pre>`;
+  const { identity, signature } = await start(host, String(a.id));
   const draft = {
     account_id: a.id,
+    ...identity,
     original_message_id: m.id,
     subject: (forward ? /^fwd?:/i : /^re:/i).test(subject) ? subject : `${forward ? "Fwd" : "Re"}: ${subject}`,
-    body_html: forward ? `<p></p><p>---------- Forwarded message ----------<br>From: ${escape(who(m))}<br>Date: ${escape(m.received_at)}<br>Subject: ${escape(subject)}</p>${quoted}` : `<p></p><p>${escape(who(m))} wrote:</p><blockquote>${quoted}</blockquote>`
+    body_html: forward ? `<p></p>${signature}<p>---------- Forwarded message ----------<br>From: ${escape(who(m))}<br>Date: ${escape(m.received_at)}<br>Subject: ${escape(subject)}</p>${quoted}` : `<p></p>${signature}<p>${escape(who(m))} wrote:</p><blockquote>${quoted}</blockquote>`
   };
   if (forward) {
     const { records } = await host.collections.list(ATTACHMENTS, { filter: { message_id: { eq: m.id } }, limit: 100 });
@@ -160,13 +194,13 @@ var reply = async (input, host) => {
   } else {
     const own = String(a.email_address ?? "").toLowerCase();
     const to = m.reply_to ? [{ address: String(m.reply_to) }] : m.from_address ? [{ address: String(m.from_address), ...m.from_name ? { name: String(m.from_name) } : {} }] : [];
-    draft.to_addresses = to;
+    draft.to_recipients = to.map(written);
     if (mode === "reply_all") {
       const seen = new Set([own, ...to.map((x) => x.address.toLowerCase())]);
-      draft.cc_addresses = [...addresses(m.to_addresses), ...addresses(m.cc_addresses)].filter((x) => {
+      draft.cc_recipients = [...addresses(m.to_addresses), ...addresses(m.cc_addresses)].filter((x) => {
         const k = x.address.toLowerCase();
         return !seen.has(k) && !!seen.add(k);
-      });
+      }).map(written);
     }
     draft.in_reply_to = m.message_id ?? null;
     draft.references_header = [m.references_header, m.message_id].filter(Boolean).join(" ") || null;

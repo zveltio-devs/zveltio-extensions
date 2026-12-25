@@ -102,11 +102,11 @@
           "label": "common.col.from"
         },
         {
-          "field": "to_addresses",
+          "field": "to_text",
           "label": "common.col.to"
         },
         {
-          "field": "cc_addresses",
+          "field": "cc_text",
           "label": "common.col.cc"
         },
         {

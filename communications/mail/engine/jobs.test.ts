@@ -12,6 +12,7 @@ import type { JobTcpStream } from '@zveltio/sdk/extension';
 import { Imap } from './lib/imap.js';
 import { folderType, judge, threadOf } from './jobs.js';
 import { htmlText, parseMessage } from './lib/mime.js';
+import { recipients, written } from './mail.js';
 
 // biome-ignore lint/suspicious/noExplicitAny: engine modules imported by path
 type Any = any;
@@ -279,7 +280,8 @@ describe('sync', () => {
   it('imports folders and messages, sanitized, with filters applied, then reconciles', async () => {
     const w = world([`127.0.0.1:${srv.port}`]);
     const acct = account(w, srv.port);
-    w.put('mail_filters', { account_id: acct.id, is_active: true, sort_order: 0, conditions: [{ field: 'subject', operator: 'contains', value: 'invoice' }], actions: [{ type: 'mark_starred' }] });
+    const filter = w.put('mail_filters', { account_id: acct.id, is_active: true, sort_order: 0, mark_starred: true });
+    w.put('mail_filter_conditions', { filter_id: filter.id, part: 'subject', operator: 'contains', value: 'invoice' });
     await w.run('sync', { account_id: acct.id });
 
     const a = w.table('mail_accounts').get(acct.id)!;
@@ -405,8 +407,8 @@ describe('send', () => {
       w.files.set(file.id, file);
       const d = w.put('mail_drafts', {
         account_id: acct.id,
-        to_addresses: [{ address: 'ana@x.test', name: 'Ana' }],
-        bcc_addresses: ['hidden@x.test'],
+        to_recipients: ['Ana <ana@x.test>'],
+        bcc_recipients: ['hidden@x.test'],
         subject: 'Bună',
         body_text: 'Salut\n.punct',
         body_html: '<p>Salut</p>',
@@ -440,7 +442,7 @@ describe('send', () => {
     try {
       const w = world([`127.0.0.1:${smtp.port}`]);
       const acct = account(w, 1, smtp.port);
-      const d = w.put('mail_drafts', { account_id: acct.id, to_addresses: [{ address: 'bad@x.test' }], subject: 's', body_text: 't', attachments: [], priority: 'normal', send_status: 'queued' });
+      const d = w.put('mail_drafts', { account_id: acct.id, to_recipients: ['bad@x.test'], subject: 's', body_text: 't', attachments: [], priority: 'normal', send_status: 'queued' });
       await w.run('send', { draft_id: d.id });
       expect(w.table('mail_drafts').get(d.id)).toMatchObject({ send_status: 'failed', send_error: expect.stringContaining('550') });
     } finally {
@@ -455,7 +457,7 @@ describe('send', () => {
         const w = world([`127.0.0.1:${smtp.port}`]);
         const acct = account(w, 1, smtp.port);
         const id = crypto.randomUUID();
-        const d = w.put('mail_drafts', { account_id: acct.id, to_addresses: ['a@x.test'], attachments: [{ file_id: id, filename: 'x.pdf' }], send_status: 'queued' });
+        const d = w.put('mail_drafts', { account_id: acct.id, to_recipients: ['a@x.test'], attachments: [{ file_id: id, filename: 'x.pdf' }], send_status: 'queued' });
         await w.run('send', { draft_id: d.id }, { id: crypto.randomUUID(), read: handed ? [id] : [] });
         expect(w.connects).toEqual([]);
         expect(w.table('mail_drafts').get(d.id)).toMatchObject({ send_status: 'failed', send_error: expect.stringContaining(`x.pdf ${why}`) });
@@ -470,7 +472,7 @@ describe('send', () => {
     try {
       const w = world([`127.0.0.1:${smtp.port}`]);
       const acct = account(w, 1, smtp.port);
-      const d = w.put('mail_drafts', { account_id: acct.id, to_addresses: ['a@x.test'], attachments: [], send_status: 'draft' });
+      const d = w.put('mail_drafts', { account_id: acct.id, to_recipients: ['a@x.test'], attachments: [], send_status: 'draft' });
       await w.run('send', { draft_id: d.id });
       expect(w.connects).toEqual([]);
       expect(w.table('mail_drafts').get(d.id)!.send_status).toBe('draft');
@@ -583,20 +585,30 @@ describe('filters and folder types', () => {
   const p = { from: { address: 'news@shop.test', name: 'Shop' }, to: [{ address: 'me@x.test' }], cc: [], subject: 'Weekly deals', text: 'buy' } as Any;
   it('applies matching rules in order and stops at stop', () => {
     const rules = [
-      { conditions: [{ field: 'from', operator: 'ends_with', value: '@shop.test' }], actions: [{ type: 'mark_read' }, { type: 'stop' }] },
-      { conditions: [{ field: 'subject', operator: 'contains', value: 'deals' }], actions: [{ type: 'delete' }] },
+      { conditions: [{ part: 'from', operator: 'ends_with', value: '@shop.test' }], mark_read: true, stop_after: true },
+      { conditions: [{ part: 'subject', operator: 'contains', value: 'deals' }], delete_message: true },
     ];
     expect(judge(rules, p, 10)).toEqual({ read: true });
     expect(judge(rules.slice(1), p, 10)).toEqual({ delete: true });
-    expect(judge([{ conditions: [{ field: 'size', operator: 'greater_than', value: '100' }], actions: [{ type: 'move', folder: 'Big' }] }], p, 101)).toEqual({ moveTo: 'Big' });
-    expect(judge([{ conditions: [], actions: [{ type: 'delete' }] }], p, 1)).toEqual({});
-    expect(judge([{ conditions: 'nonsense', actions: 7 }], p, 1)).toEqual({});
+    expect(judge([{ conditions: [{ part: 'size', operator: 'greater_than', value: '100' }], moveTo: 'Big' }], p, 101)).toEqual({ moveTo: 'Big' });
+    expect(judge([{ conditions: [], delete_message: true }], p, 1)).toEqual({});
   });
   it('types folders by SPECIAL-USE, else by name', () => {
     expect(folderType({ path: 'INBOX', name: 'INBOX', flags: [] })).toBe('inbox');
     expect(folderType({ path: 'x', name: 'Whatever', flags: ['\\Junk'] })).toBe('spam');
     expect(folderType({ path: 'INBOX.Sent Items', name: 'Sent Items', flags: [] })).toBe('sent');
     expect(folderType({ path: 'Projects', name: 'Projects', flags: [] })).toBe('other');
+  });
+});
+
+describe('recipients', () => {
+  it('reads names, plain addresses and semicolons, and says what is no address', () => {
+    expect(recipients(['Ana Pop <ana@x.test>', 'b@x.test; "C D" <c@x.test>', ' ', 'nobody', 'a b@x.test'])).toEqual({
+      to: [{ address: 'ana@x.test', name: 'Ana Pop' }, { address: 'b@x.test' }, { address: 'c@x.test', name: 'C D' }],
+      bad: ['nobody', 'a b@x.test'],
+    });
+    expect(recipients(null)).toEqual({ to: [], bad: [] });
+    expect(recipients([written({ address: 'p@x.test', name: 'Pop, Ana <x>' })]).to).toEqual([{ address: 'p@x.test', name: 'Pop Ana x' }]);
   });
 });
 

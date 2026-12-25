@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- **Breaking:** a draft's recipients are the fields `to_recipients`, `cc_recipients` and `bcc_recipients`: addresses separated by commas, each `Name <address>` or the address alone. The form asked for a JSON list before. `to_addresses`, `cc_addresses` and `bcc_addresses` of a draft are no longer read; a draft left unsent needs its recipients entered again. `send` refuses text that is no e-mail address and says which; it used to leave it out of the message without a word
+- **Breaking:** a filter's conditions are records (`mail_filter_conditions`: a part of the message, a condition and a value) and what it does are its own fields: mark as read, star, move to a folder picked from the list, delete, skip the filters after it. `mail_filters.conditions` and `actions`, two JSON texts typed by hand, are no longer read: enter existing filters again
+- feat: a filter has a page of its own, with its conditions as a table
+- feat: selected messages are moved to another folder from the inbox (`moveMessages` had no button)
+- feat: a new message, a reply and a forward start from the account's default identity, with that identity's signature, else the default signature. Signatures were saved and never used
+- fix: To and Cc of a received message are shown as names and addresses (`to_text`, `cc_text`), not as JSON. Messages synchronised before this version show them empty; the lists are still in `to_addresses` and `cc_addresses`
+
 ## 2.3.7 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

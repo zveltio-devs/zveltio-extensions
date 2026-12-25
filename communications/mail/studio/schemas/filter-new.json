@@ -1,0 +1,38 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "mail.filterNew",
+  "title": "communications.mail.ui.newFilter",
+  "type": "form",
+  "collection": "mail_filters",
+  "sections": [
+    {
+      "title": "communications.mail.ui.filter",
+      "fields": [
+        "name",
+        "account_id",
+        "sort_order",
+        "is_active"
+      ]
+    },
+    {
+      "title": "communications.mail.ui.filterActions",
+      "fields": [
+        "mark_read",
+        "mark_starred",
+        "move_to_id",
+        "delete_message",
+        "stop_after"
+      ]
+    }
+  ],
+  "lines": {
+    "collection": "mail_filter_conditions",
+    "fk": "filter_id",
+    "order": "position",
+    "fields": [
+      "part",
+      "operator",
+      "value"
+    ]
+  }
+}
