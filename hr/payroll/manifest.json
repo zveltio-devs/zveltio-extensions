@@ -64,7 +64,7 @@
   "integrity": {
     "engineSha256": "837e3a8c9ab7a7699bf8572b3b96629fdad89b5997db5f33a215d5710cb6da6a",
     "sourceSha256": "bc7cb88b64adf1b189161ca6ed5fc99f1eca73691e3c3620b21084ac7c341804",
-    "schemaSha256": "eed8e8b99296cc50725d934894abfbb47f78c7461145cfee0cc38cc6f3655ceb"
+    "schemaSha256": "08032d1845afab52720f3212a5e8d598929e983c268c82d0a524c26b1a811a35"
   },
   "collections": [
     "payroll_rates",

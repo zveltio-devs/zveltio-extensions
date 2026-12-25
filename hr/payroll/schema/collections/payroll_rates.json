@@ -4,6 +4,7 @@
     {
       "name": "valid_from",
       "type": "date",
+      "required": true,
       "unique": true
     },
     {
@@ -128,12 +129,6 @@
     }
   ],
   "validation": [
-    {
-      "field": "valid_from",
-      "rule": "required",
-      "config": {},
-      "message": "Say from which day these rates apply."
-    },
     {
       "field": "cas_employee",
       "rule": "range",

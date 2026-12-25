@@ -104,7 +104,6 @@ d(`${NAME}: declared collections`, () => {
       'payroll_rates.minimum_wage:min',
       'payroll_rates.personal_deduction_base:range',
       'payroll_rates.sick_leave_rate:range',
-      'payroll_rates.valid_from:required',
       'payroll_sick_leave.amount:min',
       'payroll_sick_leave.days:min',
     ]);
