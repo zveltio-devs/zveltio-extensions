@@ -57,6 +57,11 @@ describe('loadPage', () => {
     expect(out?.popups.map((p) => p.id)).toEqual(['y']);
   });
 
+  test('a display name left blank falls back to the name of the site', async () => {
+    const f = api({ page_publications: [pub({})], page_sites: [{ ...site, site_name: '' }] });
+    expect((await loadPage(f, 'about'))?.site?.name).toBe('Shop');
+  });
+
   test('a record page needs its record, and a plain page refuses a key', async () => {
     const f = api({
       page_publications: [pub({ slug: 'product', content: { record_collection: 'products', record_field: 'sku', blocks: [] } }), pub({})],
