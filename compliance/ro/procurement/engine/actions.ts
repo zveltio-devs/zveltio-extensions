@@ -271,6 +271,27 @@ const spendingReport: ExtensionAction = async (input, host) => {
   return { rows, totals: { year } };
 };
 
+/** Contracts one run expires at most: a job makes at most 1,000 data API calls. */
+const MAX_EXPIRED = 500;
+
+/**
+ * Active contracts whose end date has passed become expired; one that renews
+ * by itself stays active. The engine runs it every hour (`jobs.ts`).
+ */
+export async function expireContracts(host: Pick<Host, 'collections' | 'timezone'>) {
+  const res = await host.collections.list('procurement_contracts', {
+    filter: { status: 'active', auto_renew: false, end_date: { lt: todayIn(host.timezone) } },
+    sort: 'end_date',
+    limit: MAX_EXPIRED,
+    count: 'none',
+  });
+  const late = (res.records as Row[]) ?? [];
+  for (const c of late) {
+    await host.collections.update('procurement_contracts', String(c.id), { status: 'expired' }, { expect: { status: ['active'] } });
+  }
+  return { expired: late.length };
+}
+
 export const procurementActions: Record<string, ExtensionAction> = {
   createOrder,
   deleteDraft,

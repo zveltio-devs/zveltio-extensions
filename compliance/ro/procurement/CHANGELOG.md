@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1.0 (2026-12-26)
+
+- feat: an active contract becomes expired by itself, within the hour, once its end date has passed; one that renews by itself stays active. The status existed and nothing set it
+- feat: an expired contract may be made active again, with a new end date
+
 ## 4.0.0 (2026-12-25)
 
 - feat: a Spending tab draws a year's approved and received orders by category, by month and by supplier

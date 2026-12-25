@@ -261,9 +261,9 @@
       "field": "status",
       "rule": "transition",
       "config": {
-        "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'active', 'cancelled'] : previous == 'active' ? value in ['active', 'expired', 'terminated'] : value == previous"
+        "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'active', 'cancelled'] : previous == 'active' ? value in ['active', 'expired', 'terminated'] : previous == 'expired' ? value in ['expired', 'active'] : value == previous"
       },
-      "message": "A contract starts as a draft, is activated or cancelled, and an active contract expires or is terminated; cancelled, expired and terminated are final."
+      "message": "A contract starts as a draft, is activated or cancelled, and an active contract expires or is terminated, and an expired one is active again once it is extended; cancelled and terminated are final."
     },
     {
       "field": "value",

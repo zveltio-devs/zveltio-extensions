@@ -3,12 +3,13 @@
   "displayName": "Achiziții publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier registry, budget tracking",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-procurement",
   "permissions": [
-    "data:write"
+    "data:write",
+    "data:system"
   ],
   "i18nPrefixes": [
     "compliance.ro.procurement"
@@ -80,8 +81,9 @@
   },
   "integrity": {
     "engineSha256": "5acc7c336ca91f730879a55084604a043ac684c17b9aa1abc51e74f33c347b14",
-    "sourceSha256": "c8cf3e2653e0015ab319c0b68ad09d09f154ed61e22c22691ef81a6ab8ef4d66",
-    "schemaSha256": "36a340e5ea6b0d9d61996b0a53d9f2b80e49d5cb9616f5a34e40b080ddc834f2"
+    "sourceSha256": "41b93157282d3a160290c2f5537fa35640db11a08243f7e4b1cb0101a78b90dd",
+    "schemaSha256": "716b3b67a6f435e6c531018948420c04ab66b875440b2c9585fe2528ace09932",
+    "jobsSha256": "84373e91805c21771dfa1bca22466845c94e57e64fcef4d21201904b0fe8d308"
   },
   "collections": [
     "procurement_suppliers",
@@ -618,6 +620,26 @@
         "procurement_orders"
       ],
       "writes": []
+    }
+  ],
+  "jobs": [
+    {
+      "name": "contracts",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "procurement_contracts"
+      ],
+      "writes": [
+        "procurement_contracts"
+      ],
+      "schedule": "15 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
     }
   ]
 }
