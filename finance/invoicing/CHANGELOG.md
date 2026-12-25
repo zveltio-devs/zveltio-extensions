@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.2 (2026-12-24)
+
+- fix: the next invoice of a recurring one is issued one interval after it, due in as many days. It was issued the day after the due date, so a monthly invoice with 10 days to pay came back after 11 days, and one of 31 October skipped November
+- fix: `generateNext` answers 409 `already_generated` when the next invoice exists; each call made another one. `invoices.generated_from_id` says which invoice it follows, and a deleted or cancelled next can be made again
+
 ## 2.6.1 (2026-12-24)
 
 - fix: a line with no VAT rate takes 21%, Romania's standard rate since 1 August 2025, not 19%; the collection defaults too. Rows already written keep their rate

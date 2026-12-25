@@ -22,6 +22,7 @@ function fakeHost() {
       if (cond === null || typeof cond !== 'object') return r[k] === cond;
       const [op, v] = Object.entries(cond)[0] as [string, unknown];
       if (op === 'in') return (v as unknown[]).includes(r[k]);
+      if (op === 'neq') return r[k] !== v;
       throw new Error(`op ${op}`);
     });
   const host = {
@@ -283,15 +284,16 @@ describe('documents from documents', () => {
 
   it('a recurring invoice generates the next period in its own series', async () => {
     const { host } = await setup();
-    const inv = (await a.createInvoice({ ...BASE, series: 'OLD', recurring_interval: 'quarterly' }, host as never)) as Row;
+    const inv = (await a.createInvoice({ ...BASE, series: 'OLD', issue_date: '2026-11-01', due_date: '2026-11-30', recurring_interval: 'quarterly' }, host as never)) as Row;
     await refusal(a.generateNext({ id: inv.id }, host as never), 'invoice_not_issued');
     await a.sendInvoice({ id: inv.id }, host as never);
     const next = (await a.generateNext({ id: inv.id }, host as never)) as Row;
-    expect(next).toMatchObject({ series: 'OLD', issue_date: '2026-12-01', due_date: '2027-03-01', status: 'draft' });
+    expect(next).toMatchObject({ series: 'OLD', issue_date: '2027-02-01', due_date: '2027-03-02', status: 'draft', generated_from_id: inv.id });
+    await refusal(a.generateNext({ id: inv.id }, host as never), 'already_generated');
     expect(((await a.sendInvoice({ id: next.id }, host as never)) as Row).number).toBe('OLD-02');
-    const jan = (await a.createInvoice({ ...BASE, issue_date: '2027-01-01', due_date: '2027-01-30', recurring_interval: 'monthly' }, host as never)) as Row;
+    const jan = (await a.createInvoice({ ...BASE, issue_date: '2027-01-31', due_date: '2027-02-10', recurring_interval: 'monthly' }, host as never)) as Row;
     await host.collections.update('invoices', String(jan.id), { status: 'sent' });
-    expect(await a.generateNext({ id: jan.id }, host as never)).toMatchObject({ issue_date: '2027-01-31', due_date: '2027-02-28' });
+    expect(await a.generateNext({ id: jan.id }, host as never)).toMatchObject({ issue_date: '2027-02-28', due_date: '2027-03-10' });
     const once = (await a.createInvoice(BASE, host as never)) as Row;
     await refusal(a.generateNext({ id: once.id }, host as never), 'not_recurring');
   });

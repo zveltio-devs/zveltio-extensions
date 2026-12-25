@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 (2026-12-24)
+
+- fix: a payslip no longer pays the days on sick leave twice. The indemnity was added to a full month's salary; the salary now leaves out `salary / 21.75` for each of those working days
+- fix: the Revisal export writes dates as `2026-01-05`, not as a timestamp, the job position's id under `FunctieId` (it was the contract's id) and the contract type under `ContractTip` (it was the salary period)
+
 ## 2.0.1 (2026-12-24)
 
 - fix(i18n): messages that were still English in the other languages are translated

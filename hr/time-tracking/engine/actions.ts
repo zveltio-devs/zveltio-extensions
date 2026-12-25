@@ -47,17 +47,14 @@ const logTime: ExtensionAction = async (input, host) =>
 const startTimer: ExtensionAction = async (input, host) => {
 	const d = input as Row & { employee_id: string; project_id: string };
 	await load(host, P, d.project_id, "project");
-	const data = {
-		task_description: "",
-		is_billable: true,
-		notes: null,
+	// Restarted is a new timer, not an edit: what is not given falls back to the
+	// collection's default, and the data API refuses an empty `task_description`.
+	const running = await timerOf(host, d.employee_id);
+	if (running) await host.collections.delete(T, running.id as string);
+	return host.collections.insert(T, {
 		...d,
 		started_at: new Date().toISOString(),
-	};
-	const running = await timerOf(host, d.employee_id);
-	return running
-		? host.collections.update(T, running.id as string, data)
-		: host.collections.insert(T, data);
+	});
 };
 
 /** The running timer becomes a time entry for today; under a minute it is discarded. */
@@ -79,7 +76,7 @@ const stopTimer: ExtensionAction = async (input, host) => {
 	return insertEntry(host, {
 		employee_id,
 		project_id: t.project_id as string,
-		task_description: t.task_description,
+		...(t.task_description ? { task_description: t.task_description } : {}),
 		is_billable: t.is_billable,
 		notes: t.notes ?? null,
 		date: end.toISOString().slice(0, 10),

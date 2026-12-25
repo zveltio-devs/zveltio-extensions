@@ -3,7 +3,7 @@
   "displayName": "Time Tracking",
   "category": "hr",
   "description": "Timesheets, project-based time logging and billable hours",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-time-tracking",
@@ -44,8 +44,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "b7c396ebe91811e97758d44036d1493137728f6802810c631746db7562cca356",
-    "sourceSha256": "10b9308c5b43848599d56dd39a2efbeea06e6f0b0c1ad0faf70bebdc9ce73558",
+    "engineSha256": "6a715fbfc972a54c1c85c6bf6fa41f6fb6510b73e7aa6f853122533d4b8d1c81",
+    "sourceSha256": "0f584464a8e78d8c18e0a9edb0d4c5de94459e33d935e9f8da745fdb01c03d6b",
     "schemaSha256": "9939f71ca744e78fb13d7f3c9faac95dad41a9d1164d57a9c8fbbafc0b59d2e3"
   },
   "collections": [

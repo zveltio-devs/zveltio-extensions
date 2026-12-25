@@ -88,8 +88,8 @@ describe('checkout', () => {
     )) as Row;
     const o2 = (await a.checkout({ ...buyer, lines: [{ product_id: p.id, quantity: 1 }] }, host)) as Row;
     expect([o1.order_number, o2.order_number, o1.currency]).toEqual(['ORD-000001', 'ORD-000002', 'RON']);
-    // 2×10 + 12 = 32; 10% off = 3.2; tax 10% of 32 = 3.2; +15 shipping.
-    expect([o1.subtotal, o1.discount, o1.tax_amount, o1.shipping_cost, o1.total, o1.shipping_zone_id]).toEqual(['32', '3.2', '3.2', '15', '47', zone.id]);
+    // 2×10 + 12 = 32; 10% off = 3.2; tax 10% of what is left = 1.8 + 1.08; +15 shipping.
+    expect([o1.subtotal, o1.discount, o1.tax_amount, o1.shipping_cost, o1.total, o1.shipping_zone_id]).toEqual(['32', '3.2', '2.88', '15', '46.68', zone.id]);
     expect(rows('ec_order_items').map((i) => [i.sku, i.unit_price, i.total])).toEqual([
       ['MUG', 10, 20],
       ['MUG-R', 12, 12],

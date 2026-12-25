@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -38,6 +41,7 @@ var RO_RATES = {
   cam_employer: 0.0225,
   personal_deduction_base: 500
 };
+var WORKING_DAYS = 21.75;
 var n = (v) => Number(v ?? 0);
 var cents = (v) => Math.round(v * 100) / 100;
 async function load(host, collection, id, what) {
@@ -106,7 +110,8 @@ async function terms(host, emp) {
     national_id: emp.national_id ?? "",
     hire_date: c?.start_date ?? emp.hire_date ?? "",
     end_date: c?.end_date ?? emp.end_date ?? "",
-    contract_id: c?.id ?? ""
+    contract_type: c?.contract_type ?? "",
+    position_id: c?.position_id ?? emp.position_id ?? ""
   };
 }
 async function subjects(host) {
@@ -161,7 +166,8 @@ var generatePayroll = async (input, host) => {
       taxable_bonuses: cents(sum(adjs.filter((a) => a.type === "bonus"), "amount")),
       deductions: cents(sum(adjs.filter((a) => a.type === "deduction" || a.type === "advance"), "amount"))
     };
-    const calc = computeRO({ gross: emp.salary, ...figures, meal_vouchers: figures.meal_vouchers_amount }, rates);
+    const gross = cents(Math.max(0, emp.salary - emp.salary / WORKING_DAYS * figures.sick_leave_days));
+    const calc = computeRO({ gross, ...figures, meal_vouchers: figures.meal_vouchers_amount }, rates);
     const row = {
       ...figures,
       ...calc,
@@ -199,7 +205,7 @@ var recordSickLeave = async (input, host) => {
   const d = input;
   await openPeriod(host, d.period_id);
   const t = await termsOf(host, d.employee_id);
-  return host.collections.insert("payroll_sick_leave", { ...d, amount: cents(t.salary / 21.75 * d.days * 0.75) });
+  return host.collections.insert("payroll_sick_leave", { ...d, amount: cents(t.salary / WORKING_DAYS * d.days * 0.75) });
 };
 var recordOvertime = async (input, host) => {
   const d = input;
@@ -209,6 +215,7 @@ var recordOvertime = async (input, host) => {
   const hourly = t.salary / (t.weekly_hours * 52 / 12);
   return host.collections.insert("payroll_overtime", { ...d, rate_multiplier: mult, amount: cents(hourly * d.hours * mult) });
 };
+var day = (v) => String(v ?? "").slice(0, 10);
 var xml = (v) => String(v ?? "").replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 var exportD112 = async (input, host) => {
   const { period_id } = input;
@@ -254,7 +261,7 @@ var exportRevisal = async (_input, host) => {
     const cut = e.employee_name.lastIndexOf(" ");
     const first = cut === -1 ? e.employee_name : e.employee_name.slice(0, cut);
     const last = cut === -1 ? "" : e.employee_name.slice(cut + 1);
-    return [e.national_id, last, first, e.hire_date, e.contract_id, e.salary, e.salary_period, e.end_date].map(csv).join(",");
+    return [e.national_id, last, first, day(e.hire_date), e.position_id, e.salary, e.contract_type, day(e.end_date)].map(csv).join(",");
   });
   const file_content = ["CNP,Nume,Prenume,DataAngajare,FunctieId,Salariu,ContractTip,DataSfarsit", ...rows].join(`
 `);

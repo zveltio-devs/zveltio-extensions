@@ -358,13 +358,19 @@ var generateNext = async (input, host) => {
   if (i.status === "draft" || i.status === "cancelled") {
     throw new ActionRefusal(409, "invoice_not_issued", "Only an issued invoice generates the next one.");
   }
-  const issue = addDays(day(i.due_date), 1);
+  await host.collections.update(I, id, { status: i.status }, { expect: { status: [String(i.status)] } });
+  const next = records(await host.collections.list(I, { filter: { generated_from_id: id, status: { neq: "cancelled" } }, limit: 1, count: "none" }))[0];
+  if (next)
+    throw new ActionRefusal(409, "already_generated", `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}.`);
+  const issue = addMonths(day(i.issue_date), months);
+  const term = Math.round((Date.parse(day(i.due_date)) - Date.parse(day(i.issue_date))) / 86400000);
   const inv = await host.collections.insert(I, {
     ...pick(i, [...PARTY, ...AMOUNTS, "recurring_interval"]),
     series: i.series ?? null,
     doc_type: i.doc_type,
     issue_date: issue,
-    due_date: addMonths(issue, months)
+    due_date: addDays(issue, term),
+    generated_from_id: id
   });
   await copyLines(host, id, String(inv.id));
   return inv;

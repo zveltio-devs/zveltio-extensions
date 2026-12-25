@@ -385,7 +385,11 @@ const convertProforma: ExtensionAction = async (input, host) => {
   return inv;
 };
 
-/** The next invoice of a recurring one: same client, lines and series, the next period. */
+/**
+ * The next invoice of a recurring one: same client, lines and series, issued one
+ * interval after it and due in as many days. Each invoice has one next: a second
+ * call is refused, unless that next was deleted or cancelled.
+ */
 const generateNext: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
   const i = await load(host, I, id, 'invoice');
@@ -394,13 +398,19 @@ const generateNext: ExtensionAction = async (input, host) => {
   if (i.status === 'draft' || i.status === 'cancelled') {
     throw new ActionRefusal(409, 'invoice_not_issued', 'Only an issued invoice generates the next one.');
   }
-  const issue = addDays(day(i.due_date), 1);
+  // Writing the row takes its lock, so two calls at once cannot both find no next invoice.
+  await host.collections.update(I, id, { status: i.status }, { expect: { status: [String(i.status)] } });
+  const next = records(await host.collections.list(I, { filter: { generated_from_id: id, status: { neq: 'cancelled' } }, limit: 1, count: 'none' }))[0];
+  if (next) throw new ActionRefusal(409, 'already_generated', `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}.`);
+  const issue = addMonths(day(i.issue_date), months);
+  const term = Math.round((Date.parse(day(i.due_date)) - Date.parse(day(i.issue_date))) / 86_400_000);
   const inv = await host.collections.insert(I, {
     ...pick(i, [...PARTY, ...AMOUNTS, 'recurring_interval']),
     series: i.series ?? null,
     doc_type: i.doc_type,
     issue_date: issue,
-    due_date: addMonths(issue, months),
+    due_date: addDays(issue, term),
+    generated_from_id: id,
   });
   await copyLines(host, id, String(inv.id));
   return inv;

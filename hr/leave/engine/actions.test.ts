@@ -162,6 +162,6 @@ describe('hr/leave actions', () => {
     expect(await a.carryOver({ from_year: 2026 }, host)).toEqual({ processed: 1 });
     const next = rows('leave_balances').filter((b) => b.year === 2027);
     expect(next).toHaveLength(1);
-    expect(next[0]).toMatchObject({ carried_over_days: 5, carryover_expires_at: '2027-04-01' });
+    expect(next[0]).toMatchObject({ allocated_days: 21, carried_over_days: 5, carryover_expires_at: '2027-04-01' });
   });
 });
