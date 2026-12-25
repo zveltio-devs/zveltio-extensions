@@ -3,7 +3,7 @@
   "displayName": "Quotes & Proposals",
   "category": "finance",
   "description": "Quotes and proposals linked to CRM contacts, converted into invoices",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quotes",
@@ -138,25 +138,30 @@
               "properties": {
                 "description": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "common.col.description"
                 },
                 "quantity": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "title": "common.col.quantity"
                 },
                 "unit_price": {
                   "type": "number",
-                  "minimum": 0
+                  "minimum": 0,
+                  "title": "common.col.price"
                 },
                 "tax_rate": {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 100,
+                  "title": "common.col.vat"
                 },
                 "discount": {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 100,
+                  "title": "quotes.form.discount"
                 },
                 "sort_order": {
                   "type": "integer"
@@ -199,7 +204,8 @@
             "type": "string"
           },
           "client_tax_id": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.taxId"
           },
           "exchange_rate": {
             "type": "number",

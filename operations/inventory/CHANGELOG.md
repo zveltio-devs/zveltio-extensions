@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 2.4.0 (2026-12-24)
 
 - feat: purchase orders are run from Studio: New purchase order (a form with lines), mark as sent, receive one line or everything outstanding, cancel. The tab shows the lines of the chosen order

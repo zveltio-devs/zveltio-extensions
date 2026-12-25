@@ -3,7 +3,7 @@
   "displayName": "Helpdesk",
   "category": "projects",
   "description": "Support ticket management with SLA timers, priorities, assignments and message threads",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-helpdesk",
@@ -69,15 +69,18 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 500
+            "maxLength": 500,
+            "title": "common.col.title"
           },
           "description": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.description"
           },
           "requester_email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "title": "projects.helpdesk.ui.requester_email"
           },
           "requester_name": {
             "type": "string",
@@ -90,11 +93,13 @@
               "medium",
               "high",
               "critical"
-            ]
+            ],
+            "title": "common.col.priority"
           },
           "category_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "common.col.category"
           },
           "channel": {
             "type": "string",
@@ -147,7 +152,8 @@
           },
           "content": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.message"
           },
           "is_internal": {
             "type": "boolean"

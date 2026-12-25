@@ -69,6 +69,7 @@
   "inventory.unit.other": "Autre",
   "inventory.unit.piece": "Pièce",
   "operations.inventory.empty": "Aucune donnée pour l'instant.",
+  "operations.inventory.input.reference": "Référence",
   "operations.inventory.subtitle": "Entrepôts, SKU, mouvements de stock, alertes de réapprovisionnement et prise en charge des codes-barres",
   "operations.inventory.title": "Inventaire"
 }

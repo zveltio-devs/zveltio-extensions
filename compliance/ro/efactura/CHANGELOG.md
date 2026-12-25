@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.8 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 4.0.7 (2026-12-24)
 
 - fix: an invoice entered by hand can be accepted by ANAF. The form did not ask for the city and county of the seller and the buyer, which ANAF requires, so every such invoice was refused after the upload. `createInvoice` takes `seller_city`, `seller_county`, `buyer_city`, `buyer_county` and `buyer_country`; both addresses and cities and the seller's county are required

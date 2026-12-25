@@ -3,7 +3,7 @@
   "displayName": "Approval Workflows",
   "category": "workflow",
   "description": "Multi-step approval workflows for any collection",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-approvals",
@@ -63,15 +63,18 @@
         "properties": {
           "workflow_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "workflow.approvals.col.workflow"
           },
           "collection": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.collection"
           },
           "record_id": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "workflow.approvals.col.record"
           },
           "metadata": {
             "type": "object"
@@ -121,7 +124,8 @@
             ]
           },
           "comment": {
-            "type": "string"
+            "type": "string",
+            "title": "workflow.approvals.comment"
           }
         }
       },

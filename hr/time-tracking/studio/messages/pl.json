@@ -14,6 +14,7 @@
   "hr.time-tracking.empty.projects": "Brak projektów",
   "hr.time-tracking.form.billableProject": "Projekt rozliczalny",
   "hr.time-tracking.form.currency": "Waluta",
+  "hr.time-tracking.input.task_description": "Nad czym pracujesz",
   "hr.time-tracking.subtitle": "Śledź czas w projektach i u klientów",
   "hr.time-tracking.tab.entries": "Wpisy",
   "hr.time-tracking.tab.projects": "Projekty",

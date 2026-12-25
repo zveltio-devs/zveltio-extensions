@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-24)
+
+- fix(i18n): what a button or a form asks for is named in the user's language, not by the input's English name
+
 ## 2.4.0 (2026-12-24)
 
 - feat: the Transactions tab adds a transaction, imports an MT940 statement from its file and applies the category rules again. Category rules, imports and cash flow have tabs of their own

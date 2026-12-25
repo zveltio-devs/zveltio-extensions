@@ -3,7 +3,7 @@
   "displayName": "Data Migrators",
   "category": "integrations",
   "description": "Import your data from HubSpot, Notion and Airtable into Zveltio collections, through the data API as the importing user",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "zveltioMinVersion": "3.0.0-beta.121",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-migrators",
@@ -89,12 +89,14 @@
           "object": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 300
+            "maxLength": 300,
+            "title": "integrations.migrators.col.object"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 1000,
+            "title": "integrations.migrators.field.limit"
           }
         }
       },
@@ -129,7 +131,8 @@
           "target_collection": {
             "type": "string",
             "pattern": "^(zvd_)?[a-z_][a-z0-9_]*$",
-            "maxLength": 63
+            "maxLength": 63,
+            "title": "integrations.migrators.field.target"
           },
           "mapping": {
             "type": "object",

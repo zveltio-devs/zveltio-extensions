@@ -238,6 +238,7 @@
   "operations.traceability.col.reference": "Referenz",
   "operations.traceability.col.unit": "Einheit",
   "operations.traceability.col.warehouse": "Lager",
+  "operations.traceability.input.id": "Lieferung",
   "operations.traceability.status.returned": "Zurückgegeben",
   "operations.traceability.scanner.title": "Scanner für die Fertigung",
   "operations.traceability.scanner.tab.scan": "Charge suchen",
