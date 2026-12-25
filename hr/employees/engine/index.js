@@ -17,6 +17,9 @@ class ActionRefusal extends Error {
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
+  "files",
+  "health",
+  "metrics",
   "admin",
   "app",
   "auth",
@@ -132,19 +135,28 @@ var signContract = async (input, host) => {
   return contract;
 };
 var amendContract = async (input, host) => {
-  const { id, changes, ...d } = input;
+  const { id, amendment_number, effective_date, reason, signed_at, ...changes } = input;
+  if (!Object.keys(changes).length)
+    throw new ActionRefusal(400, "nothing_changed", "An amendment changes at least one term of the contract.");
   const contract = await load(host, K, id, "contract");
   if (contract.status === "ended")
     throw new ActionRefusal(409, "contract_ended", "An ended contract cannot be amended.");
-  await host.collections.insert("contract_amendments", { contract_id: id, changes, ...d });
+  await host.collections.insert("contract_amendments", {
+    contract_id: id,
+    amendment_number,
+    effective_date,
+    changes,
+    ...reason && { reason },
+    ...signed_at !== undefined && { signed_at }
+  });
   const updated = await host.collections.update(K, id, changes, { expect: { status: [contract.status] } });
   if (changes.salary !== undefined) {
     await host.collections.insert("salary_history", {
       employee_id: contract.employee_id,
-      effective_date: d.effective_date,
+      effective_date,
       salary: changes.salary,
       currency: changes.currency ?? contract.currency,
-      reason: `Amendment ${d.amendment_number}${d.reason ? ` \u2014 ${d.reason}` : ""}`
+      reason: `Amendment ${amendment_number}${reason ? ` \u2014 ${reason}` : ""}`
     });
   }
   await project(host, updated);
@@ -160,10 +172,13 @@ var suspendContract = async (input, host) => {
 };
 var resumeContract = async (input, host) => {
   const { id, end_date } = input;
-  const open = await records(host, "contract_suspensions", { contract_id: id, end_date: { null: true } }, 1);
-  if (!open.length)
+  const contract = await load(host, K, id, "contract");
+  if (contract.status !== "suspended")
     throw new ActionRefusal(409, "contract_not_suspended", "This contract is not suspended.");
-  await host.collections.update("contract_suspensions", open[0].id, { end_date });
+  const page = await host.collections.list("contract_suspensions", { filter: { contract_id: id }, sort: "created_at", order: "desc", limit: 1, count: "none" });
+  const [last] = page.records ?? [];
+  if (last)
+    await host.collections.update("contract_suspensions", last.id, { end_date });
   return host.collections.update(K, id, { status: "active" }, { expect: { status: ["suspended"] } });
 };
 var endContract = async (input, host) => {

@@ -1,0 +1,66 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "employees.contract",
+  "title": "hr.employees.contract.new",
+  "type": "form",
+  "action": "signContract",
+  "pick": {
+    "employee_id": "employees",
+    "position_id": "job_positions",
+    "department_id": "departments"
+  },
+  "fields": [
+    {
+      "field": "employee_id",
+      "label": "common.col.employee"
+    },
+    {
+      "field": "contract_number",
+      "label": "common.col.number"
+    },
+    {
+      "field": "contract_type",
+      "label": "hr.employees.contract.type"
+    },
+    {
+      "field": "start_date",
+      "label": "common.col.start"
+    },
+    {
+      "field": "end_date",
+      "label": "common.col.end"
+    },
+    {
+      "field": "probation_end_date",
+      "label": "hr.employees.contract.probationEnd"
+    },
+    {
+      "field": "signed_at",
+      "label": "hr.employees.contract.signedAt"
+    },
+    {
+      "field": "salary",
+      "label": "hr.employees.form.salary"
+    },
+    {
+      "field": "salary_period",
+      "label": "hr.employees.contract.salaryPeriod"
+    },
+    {
+      "field": "currency",
+      "label": "common.col.currency"
+    },
+    {
+      "field": "weekly_hours",
+      "label": "hr.employees.contract.weeklyHours"
+    },
+    {
+      "field": "position_id",
+      "label": "common.col.position"
+    },
+    {
+      "field": "department_id",
+      "label": "common.col.department"
+    }
+  ]
+}

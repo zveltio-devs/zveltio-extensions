@@ -135,14 +135,17 @@ describe('hr/employees actions', () => {
     expect(rows('employees')[0]).toMatchObject({ salary: 7000, hire_date: '2026-02-01' });
     await refusal(a.signContract({ ...sign, contract_number: 'C-2' }, host), 'contract_live');
 
-    await a.amendContract({ id: contract.id, amendment_number: 'A-1', effective_date: '2026-05-01', changes: { salary: 8000 } }, host);
+    await refusal(a.amendContract({ id: contract.id, amendment_number: 'A-0', effective_date: '2026-05-01', reason: 'x' }, host), 'nothing_changed');
+    await a.amendContract({ id: contract.id, amendment_number: 'A-1', effective_date: '2026-05-01', salary: 8000 }, host);
     expect(rows('employees')[0].salary).toBe(8000);
+    expect(rows('contract_amendments')).toHaveLength(1);
+    expect(rows('contract_amendments')[0]).toMatchObject({ amendment_number: 'A-1', changes: { salary: 8000 } });
     expect(rows('salary_history').at(-1)).toMatchObject({ salary: 8000, reason: 'Amendment A-1' });
 
     await a.endContract({ id: contract.id, ended_at: '2026-09-30' }, host);
     expect(rows('employment_contracts')[0]).toMatchObject({ status: 'ended', end_date: '2026-09-30' });
     expect(rows('employees')[0]).toMatchObject({ status: 'terminated', end_date: '2026-09-30' });
-    await refusal(a.amendContract({ id: contract.id, amendment_number: 'A-2', effective_date: '2026-10-01', changes: { salary: 1 } }, host), 'contract_ended');
+    await refusal(a.amendContract({ id: contract.id, amendment_number: 'A-2', effective_date: '2026-10-01', salary: 1 }, host), 'contract_ended');
 
     // A new contract brings a terminated employee back.
     await a.signContract({ ...sign, contract_number: 'C-2', start_date: '2026-10-01' }, host);
@@ -159,5 +162,11 @@ describe('hr/employees actions', () => {
     await a.resumeContract({ id: contract.id, end_date: '2026-04-01' }, host);
     expect(rows('employment_contracts')[0].status).toBe('active');
     expect(rows('contract_suspensions')[0].end_date).toBe('2026-04-01');
+
+    // A planned end does not keep the contract suspended, and only the latest suspension changes.
+    await a.suspendContract({ id: contract.id, start_date: '2026-05-01', end_date: '2026-06-01' }, host);
+    await a.resumeContract({ id: contract.id, end_date: '2026-05-15' }, host);
+    expect(rows('employment_contracts')[0].status).toBe('active');
+    expect(rows('contract_suspensions').map((s) => s.end_date)).toEqual(['2026-04-01', '2026-05-15']);
   });
 });

@@ -160,18 +160,26 @@ const signContract: ExtensionAction = async (input, host) => {
 
 /** An amendment changes the contract from its date; a new salary is also a history row. */
 const amendContract: ExtensionAction = async (input, host) => {
-  const { id, changes, ...d } = input as Row & { id: string; changes: Row; amendment_number: string; effective_date: string; reason?: string };
+  const { id, amendment_number, effective_date, reason, signed_at, ...changes } = input as Row & { id: string; amendment_number: string; effective_date: string; reason?: string };
+  if (!Object.keys(changes).length) throw new ActionRefusal(400, 'nothing_changed', 'An amendment changes at least one term of the contract.');
   const contract = await load(host, K, id, 'contract');
   if (contract.status === 'ended') throw new ActionRefusal(409, 'contract_ended', 'An ended contract cannot be amended.');
-  await host.collections.insert('contract_amendments', { contract_id: id, changes, ...d });
+  await host.collections.insert('contract_amendments', {
+    contract_id: id,
+    amendment_number,
+    effective_date,
+    changes,
+    ...(reason && { reason }),
+    ...(signed_at !== undefined && { signed_at }),
+  });
   const updated = await host.collections.update(K, id, changes, { expect: { status: [contract.status as string] } });
   if (changes.salary !== undefined) {
     await host.collections.insert('salary_history', {
       employee_id: contract.employee_id,
-      effective_date: d.effective_date,
+      effective_date,
       salary: changes.salary,
       currency: changes.currency ?? contract.currency,
-      reason: `Amendment ${d.amendment_number}${d.reason ? ` — ${d.reason}` : ''}`,
+      reason: `Amendment ${amendment_number}${reason ? ` — ${reason}` : ''}`,
     });
   }
   await project(host, updated);
@@ -188,9 +196,12 @@ const suspendContract: ExtensionAction = async (input, host) => {
 
 const resumeContract: ExtensionAction = async (input, host) => {
   const { id, end_date } = input as { id: string; end_date: string };
-  const open = await records(host, 'contract_suspensions', { contract_id: id, end_date: { null: true } }, 1);
-  if (!open.length) throw new ActionRefusal(409, 'contract_not_suspended', 'This contract is not suspended.');
-  await host.collections.update('contract_suspensions', open[0].id as string, { end_date });
+  const contract = await load(host, K, id, 'contract');
+  if (contract.status !== 'suspended') throw new ActionRefusal(409, 'contract_not_suspended', 'This contract is not suspended.');
+  // The latest one is the one in force; it may already carry a planned end, which the real one replaces.
+  const page = await host.collections.list('contract_suspensions', { filter: { contract_id: id }, sort: 'created_at', order: 'desc', limit: 1, count: 'none' });
+  const [last] = (page.records as Row[]) ?? [];
+  if (last) await host.collections.update('contract_suspensions', last.id as string, { end_date });
   return host.collections.update(K, id, { status: 'active' }, { expect: { status: ['suspended'] } });
 };
 

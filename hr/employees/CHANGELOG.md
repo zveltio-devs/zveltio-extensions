@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0 (2026-12-24)
+
+- feat: contracts, reviews, review cycles, emergency contacts, departments and positions have their own tabs in Studio. Contracts can be signed, amended, suspended, resumed and ended there, and reviews submitted and acknowledged; until now those actions existed only in the API
+- feat: an employee's row sets the salary and adds an emergency contact
+- fix: the employee list shows the last name too
+- fix: a contract suspended with a planned end date can be resumed; it was refused as not suspended, for good
+- feat!: `amendContract` takes the changed terms as inputs of their own (`salary`, `currency`, `weekly_hours`, `position_id`, `department_id`, `end_date`), not inside a `changes` object, so a form can ask for them. An amendment that changes nothing is refused (400 `nothing_changed`)
+
 ## 2.2.1 (2026-12-24)
 
 - fix: hiring picks the department and the position from the list instead of asking for their ids
