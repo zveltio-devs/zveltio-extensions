@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet",
-  "version": "2.4.0",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -496,11 +496,13 @@
         "properties": {
           "fiscal_year_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "finance.accounting.col.fiscalYear"
           },
           "as_of": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "finance.accounting.report.asOf"
           }
         }
       },
@@ -524,15 +526,18 @@
         "properties": {
           "from": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "common.col.from"
           },
           "to": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "finance.accounting.report.to"
           },
           "cost_center_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "finance.accounting.col.costCenter"
           }
         }
       },
@@ -556,7 +561,8 @@
         "properties": {
           "as_of": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "finance.accounting.report.asOf"
           }
         }
       },
@@ -582,7 +588,8 @@
         "properties": {
           "fiscal_year_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "finance.accounting.col.fiscalYear"
           }
         }
       },
@@ -616,7 +623,7 @@
           "period_to": {
             "type": "string",
             "format": "date",
-            "title": "common.col.to"
+            "title": "finance.accounting.report.to"
           }
         }
       },
@@ -631,8 +638,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "b6c7ec39c41f02a7ab5f516bb0c8ff1c9c950db9ac8b928cbd49f8290d101515",
-    "sourceSha256": "bdade0e571d24ff76fc25889419d0af2feb3b821d999f2c92d8e751e862dff6c",
+    "engineSha256": "0625ff33d00e0bb88d17a6db2349145c0b2c564afaa049260e1124244496cd07",
+    "sourceSha256": "077a1f386bd952b9c4d776da9594f6abe9e4c36a5eae538755f4b1570b34e11e",
     "schemaSha256": "8e22807e7ebdabbf2facc57ee4c0ba7c06297c760ba5e8ed39a475411fb2a70c"
   }
 }

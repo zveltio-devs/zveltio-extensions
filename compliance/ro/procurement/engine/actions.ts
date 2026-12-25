@@ -239,11 +239,11 @@ const budgetReport: ExtensionAction = async (input, host) => {
 };
 
 /**
- * A year's approved and received orders, summed by category, by month and by
+ * A year's approved and received orders, summed `by` category, month or
  * supplier (the 20 largest). Sums are per currency: RON and EUR are not added.
  */
 const spendingReport: ExtensionAction = async (input, host) => {
-  const d = input as { year?: number; supplier_id?: string };
+  const d = input as { by: 'category' | 'month' | 'supplier'; year?: number; supplier_id?: string };
   const year = d.year ?? Number(todayIn(host.timezone).slice(0, 4));
   const orders = await all(host, O, {
     status: { in: SPENT },
@@ -263,12 +263,12 @@ const spendingReport: ExtensionAction = async (input, host) => {
     return [...m.values()].map((g): Row & { total: number } => ({ ...g, total: money(g.total) }));
   };
   const byTotal = (x: { total: number }, y: { total: number }) => y.total - x.total;
-  return {
-    year,
-    by_category: group((o) => ({ category: o.category ?? null })).sort(byTotal),
-    by_month: group((o) => ({ month: String(o.date).slice(0, 7) })).sort((x, y) => String(x.month).localeCompare(String(y.month))),
-    by_supplier: group((o) => ({ supplier_name: o.supplier_name, supplier_cui: o.supplier_cui })).sort(byTotal).slice(0, 20),
-  };
+  const rows = {
+    category: () => group((o) => ({ category: o.category ?? null })).sort(byTotal),
+    month: () => group((o) => ({ month: String(o.date).slice(0, 7) })).sort((x, y) => String(x.month).localeCompare(String(y.month))),
+    supplier: () => group((o) => ({ supplier_name: o.supplier_name, supplier_cui: o.supplier_cui })).sort(byTotal).slice(0, 20),
+  }[d.by]();
+  return { rows, totals: { year } };
 };
 
 export const procurementActions: Record<string, ExtensionAction> = {

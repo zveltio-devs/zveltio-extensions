@@ -280,12 +280,18 @@ var CREDIT_NORMAL = new Set(["liability", "equity", "revenue"]);
 var trialBalance = async (input, host) => {
   const q = input;
   const sums = byAccount(await bookedLines(host, { to: q.as_of, fiscal_year_id: q.fiscal_year_id }));
+  let debit = 0;
+  let credit = 0;
   const rows = (await accounts(host)).filter((a) => a.is_active !== false || sums.has(a.id)).sort((a, b) => String(a.code).localeCompare(String(b.code))).map((a) => {
     const t = sums.get(a.id) ?? { debit: 0, credit: 0 };
+    debit += t.debit;
+    credit += t.credit;
     return { id: a.id, code: a.code, name: a.name, type: a.type, total_debit: money(t.debit), total_credit: money(t.credit), balance: money(t.debit - t.credit) };
   });
-  return { data: rows };
+  return { rows, totals: { total_debit: money(debit), total_credit: money(credit), balance: money(debit - credit) } };
 };
+var SECTIONS = ["asset", "liability", "equity", "revenue", "expense"];
+var bySection = (a, b) => SECTIONS.indexOf(a.type) - SECTIONS.indexOf(b.type) || String(a.code).localeCompare(String(b.code));
 var profitAndLoss = async (input, host) => {
   const q = input;
   const today = todayIn(host.timezone);
@@ -297,7 +303,7 @@ var profitAndLoss = async (input, host) => {
   const sums = byAccount(lines);
   let revenue = 0;
   let expenses = 0;
-  const breakdown = (await accounts(host)).filter((a) => (a.type === "revenue" || a.type === "expense") && sums.has(a.id)).sort((a, b) => String(a.type).localeCompare(String(b.type)) || String(a.code).localeCompare(String(b.code))).map((a) => {
+  const rows = (await accounts(host)).filter((a) => (a.type === "revenue" || a.type === "expense") && sums.has(a.id)).sort(bySection).map((a) => {
     const t = sums.get(a.id);
     const amount = a.type === "expense" ? t.debit - t.credit : t.credit - t.debit;
     if (a.type === "expense")
@@ -306,7 +312,7 @@ var profitAndLoss = async (input, host) => {
       revenue += amount;
     return { code: a.code, name: a.name, type: a.type, amount: money(amount) };
   });
-  return { data: { from, to, revenue: money(revenue), expenses: money(expenses), net: money(revenue - expenses), breakdown } };
+  return { rows, totals: { from, to, revenue: money(revenue), expenses: money(expenses), net: money(revenue - expenses) } };
 };
 var balanceSheet = async (input, host) => {
   const { as_of } = input;
@@ -321,10 +327,10 @@ var balanceSheet = async (input, host) => {
   const assets = total("asset");
   const liabilities = -total("liability");
   const equity = -total("equity") + result;
-  const data = all.filter((a) => ["asset", "liability", "equity"].includes(a.type) && (a.is_active !== false || sums.has(a.id))).sort((a, b) => String(a.type).localeCompare(String(b.type)) || String(a.code).localeCompare(String(b.code))).map((a) => ({ type: a.type, code: a.code, name: a.name, balance: money(bal(a)) }));
+  const rows = all.filter((a) => ["asset", "liability", "equity"].includes(a.type) && (a.is_active !== false || sums.has(a.id))).sort(bySection).map((a) => ({ type: a.type, code: a.code, name: a.name, balance: money(CREDIT_NORMAL.has(a.type) ? 0 - bal(a) : bal(a)) }));
   const difference = assets - (liabilities + equity);
   return {
-    data,
+    rows,
     totals: {
       assets: money(assets),
       liabilities: money(liabilities),
@@ -340,14 +346,14 @@ var budgetVsActual = async (input, host) => {
   const { fiscal_year_id } = input;
   const lines = await bookedLines(host, { fiscal_year_id });
   const byId = new Map((await accounts(host)).map((a) => [a.id, a]));
-  const data = (await all(host, "budgets", { fiscal_year_id })).map((b) => {
+  const rows = (await all(host, "budgets", { fiscal_year_id })).map((b) => {
     const month = b.month == null ? null : Number(b.month);
     const actual = lines.filter((l) => l.account_id === b.account_id && (month === null || Number(l.date.slice(5, 7)) === month)).reduce((s, l) => s + cents(l.debit) - cents(l.credit), 0);
     const a = byId.get(b.account_id);
     const sign = CREDIT_NORMAL.has(a?.type) ? -1 : 1;
-    return { account_id: b.account_id, code: a?.code, name: a?.name, type: a?.type, month, budget: Number(b.amount), actual: money(sign * actual) };
+    return { account_id: b.account_id, code: a?.code, name: a?.name, type: a?.type, month, budget: Number(b.amount), actual: money(sign * actual), difference: money(cents(b.amount) - sign * actual) };
   }).sort((x, y) => String(x.code).localeCompare(String(y.code)) || (x.month ?? 0) - (y.month ?? 0));
-  return { data };
+  return { rows };
 };
 var xml = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
 var generateD300 = async (input, host) => {

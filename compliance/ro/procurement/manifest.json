@@ -3,7 +3,7 @@
   "displayName": "Achiziții publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier registry, budget tracking",
-  "version": "3.0.2",
+  "version": "4.0.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-procurement",
@@ -79,8 +79,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "1ae6c3ed07cdef2cd7f409efbd925be6080c17f14f75c699f3fc148c7dd2d50c",
-    "sourceSha256": "c010c5b0017aa853958c960d1c74d0f4ba2f009a4e46786a1afd92e276107cd4",
+    "engineSha256": "5acc7c336ca91f730879a55084604a043ac684c17b9aa1abc51e74f33c347b14",
+    "sourceSha256": "c8cf3e2653e0015ab319c0b68ad09d09f154ed61e22c22691ef81a6ab8ef4d66",
     "schemaSha256": "36a340e5ea6b0d9d61996b0a53d9f2b80e49d5cb9616f5a34e40b080ddc834f2"
   },
   "collections": [
@@ -589,12 +589,24 @@
       },
       "input": {
         "type": "object",
+        "required": [
+          "by"
+        ],
         "additionalProperties": false,
         "properties": {
+          "by": {
+            "type": "string",
+            "enum": [
+              "category",
+              "month",
+              "supplier"
+            ]
+          },
           "year": {
             "type": "integer",
             "minimum": 2000,
-            "maximum": 2100
+            "maximum": 2100,
+            "title": "common.col.year"
           },
           "supplier_id": {
             "type": "string",

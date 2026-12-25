@@ -270,6 +270,220 @@
       ]
     },
     {
+      "type": "tabs",
+      "title": "finance.accounting.report.title",
+      "items": [
+        {
+          "type": "report",
+          "title": "accounting.tab.trialBalance",
+          "action": "trialBalance",
+          "prompt": [
+            "as_of",
+            "fiscal_year_id"
+          ],
+          "pick": {
+            "fiscal_year_id": "fiscal_years"
+          },
+          "columns": [
+            {
+              "field": "code",
+              "collection": "accounts"
+            },
+            {
+              "field": "name",
+              "collection": "accounts"
+            },
+            {
+              "field": "type",
+              "collection": "accounts"
+            },
+            {
+              "field": "total_debit",
+              "label": "accounting.col.debit",
+              "format": "money"
+            },
+            {
+              "field": "total_credit",
+              "label": "accounting.col.credit",
+              "format": "money"
+            },
+            {
+              "field": "balance",
+              "label": "accounting.col.balance",
+              "format": "money"
+            }
+          ],
+          "summary": [
+            {
+              "field": "total_debit",
+              "label": "accounting.col.debit",
+              "format": "money"
+            },
+            {
+              "field": "total_credit",
+              "label": "accounting.col.credit",
+              "format": "money"
+            }
+          ]
+        },
+        {
+          "type": "report",
+          "title": "finance.accounting.report.profitAndLoss",
+          "action": "profitAndLoss",
+          "prompt": [
+            "from",
+            "to",
+            "cost_center_id"
+          ],
+          "pick": {
+            "cost_center_id": "cost_centers"
+          },
+          "columns": [
+            {
+              "field": "type",
+              "collection": "accounts"
+            },
+            {
+              "field": "code",
+              "collection": "accounts"
+            },
+            {
+              "field": "name",
+              "collection": "accounts"
+            },
+            {
+              "field": "amount",
+              "label": "common.col.amount",
+              "format": "money"
+            }
+          ],
+          "groupBy": "type",
+          "summary": [
+            {
+              "field": "from",
+              "label": "common.col.from",
+              "format": "date"
+            },
+            {
+              "field": "to",
+              "label": "finance.accounting.report.to",
+              "format": "date"
+            },
+            {
+              "field": "revenue",
+              "label": "finance.accounting.report.revenue",
+              "format": "money"
+            },
+            {
+              "field": "expenses",
+              "label": "finance.accounting.report.expenses",
+              "format": "money"
+            },
+            {
+              "field": "net",
+              "label": "finance.accounting.report.net",
+              "format": "money"
+            }
+          ]
+        },
+        {
+          "type": "report",
+          "title": "accounting.tab.balanceSheet",
+          "action": "balanceSheet",
+          "prompt": [
+            "as_of"
+          ],
+          "columns": [
+            {
+              "field": "type",
+              "collection": "accounts"
+            },
+            {
+              "field": "code",
+              "collection": "accounts"
+            },
+            {
+              "field": "name",
+              "collection": "accounts"
+            },
+            {
+              "field": "balance",
+              "label": "accounting.col.balance",
+              "format": "money"
+            }
+          ],
+          "groupBy": "type",
+          "summary": [
+            {
+              "field": "assets",
+              "label": "finance.accounting.report.assets",
+              "format": "money"
+            },
+            {
+              "field": "liabilities",
+              "label": "finance.accounting.report.liabilities",
+              "format": "money"
+            },
+            {
+              "field": "equity",
+              "label": "finance.accounting.report.equity",
+              "format": "money"
+            },
+            {
+              "field": "period_result",
+              "label": "finance.accounting.report.periodResult",
+              "format": "money"
+            },
+            {
+              "field": "difference",
+              "label": "finance.accounting.report.difference",
+              "format": "money"
+            }
+          ]
+        },
+        {
+          "type": "report",
+          "title": "finance.accounting.report.budgetVsActual",
+          "action": "budgetVsActual",
+          "prompt": [
+            "fiscal_year_id"
+          ],
+          "pick": {
+            "fiscal_year_id": "fiscal_years"
+          },
+          "columns": [
+            {
+              "field": "code",
+              "collection": "accounts"
+            },
+            {
+              "field": "name",
+              "collection": "accounts"
+            },
+            {
+              "field": "month",
+              "collection": "budgets"
+            },
+            {
+              "field": "budget",
+              "label": "finance.accounting.report.budget",
+              "format": "money"
+            },
+            {
+              "field": "actual",
+              "label": "finance.accounting.report.actual",
+              "format": "money"
+            },
+            {
+              "field": "difference",
+              "label": "finance.accounting.report.difference",
+              "format": "money"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "type": "list",
       "collection": "accounts",
       "title": "finance.accounting.tab.accounts",
@@ -432,7 +646,7 @@
         },
         {
           "field": "to_currency",
-          "label": "common.col.to"
+          "label": "finance.accounting.report.to"
         },
         {
           "field": "rate",
@@ -463,7 +677,7 @@
         },
         {
           "field": "period_to",
-          "label": "common.col.to"
+          "label": "finance.accounting.report.to"
         },
         {
           "field": "status",

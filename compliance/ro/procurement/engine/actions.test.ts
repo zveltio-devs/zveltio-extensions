@@ -187,13 +187,13 @@ describe('compliance/ro/procurement actions', () => {
       await run('approveOrder', { id: o.id }, host);
     }
     await order(); // draft
-    const r = (await run('spendingReport', { year: 2026 }, host)) as unknown as Record<string, Row[]>;
-    expect(r.by_month).toEqual([
+    const by = async (by: string) => ((await run('spendingReport', { by, year: 2026 }, host)) as unknown as { rows: Row[] }).rows;
+    expect(await by('month')).toEqual([
       { month: '2026-03', currency: 'RON', total: 73.44, count: 2 },
       { month: '2026-03', currency: 'EUR', total: 36.72, count: 1 },
     ]);
-    expect(r.by_category).toHaveLength(3);
-    expect(r.by_supplier).toEqual([
+    expect(await by('category')).toHaveLength(3);
+    expect(await by('supplier')).toEqual([
       { supplier_name: 'Furnizor SRL', supplier_cui: 'RO123', currency: 'RON', total: 73.44, count: 2 },
       { supplier_name: 'Furnizor SRL', supplier_cui: 'RO123', currency: 'EUR', total: 36.72, count: 1 },
     ]);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- feat: a Reports tab draws the trial balance, the profit and loss, the balance sheet, and budget beside actual
+- feat!: `trialBalance`, `profitAndLoss`, `balanceSheet` and `budgetVsActual` answer `{ rows, totals }` (they answered `{ data }`); the trial balance answers its column totals, a budget line its difference
+- fix: a balance sheet lists assets, then liabilities, then equity, each account on its normal side; the accounts of liabilities and equity came out negative
+
 ## 2.4.0 (2026-12-25)
 
 - feat: editing a draft entry opens with its date, description and reference; the reference may be emptied
