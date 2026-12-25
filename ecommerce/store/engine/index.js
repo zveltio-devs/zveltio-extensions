@@ -173,6 +173,11 @@ var checkout = async (input, host) => {
     if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
       throw new ActionRefusal(404, "shipping_rate_not_found", "No such shipping rate.");
     }
+    const country = String(d.shipping_address?.country ?? "").trim().toLowerCase();
+    const countries = (zone.countries ?? []).map((c) => c.trim().toLowerCase()).filter(Boolean);
+    if (country && countries.length && !countries.includes(country)) {
+      throw new ActionRefusal(409, "shipping_zone_country", `${rate.name} does not ship to ${String(d.shipping_address?.country)}.`);
+    }
     if (rate.type === "weight") {
       const weight = lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0);
       if (rate.min_weight != null && weight < n(rate.min_weight) || rate.max_weight != null && weight > n(rate.max_weight)) {

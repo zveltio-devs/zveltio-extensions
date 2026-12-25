@@ -148,6 +148,17 @@ describe('an order after checkout', () => {
     await refusal(a.checkout({ ...buyer, lines: [{ product_id: 'NOPE', quantity: 1 }] }, host), 'product_not_found');
   });
 
+  it('ships only to the countries its zone lists', async () => {
+    const { host, seed } = fakeHost();
+    await seed('ec_products', { name: 'Mug', sku: 'MUG', price: 10, tax_rate: 0, stock_qty: 9 });
+    const zone = await seed('ec_shipping_zones', { is_active: true, countries: ['RO', 'BG'] });
+    const rate = await seed('ec_shipping_rates', { zone_id: zone.id, name: 'Near', type: 'flat', price: 9, is_active: true });
+    const order = (country?: string) => a.checkout({ ...buyer, shipping_rate_id: rate.id, shipping_address: { country }, lines: [{ product_id: 'MUG', quantity: 1 }] }, host);
+    await order('ro');
+    await order();
+    await refusal(order('DE'), 'shipping_zone_country');
+  });
+
   it('moves forward a step at a time, and cancelling gives back stock and coupon once', async () => {
     const { host, rows, seed } = fakeHost();
     const p = await seed('ec_products', { name: 'Mug', sku: 'MUG', price: 10, stock_qty: 5 });

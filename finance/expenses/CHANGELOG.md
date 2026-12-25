@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.4 (2026-12-25)
+
+- fix: a report's per diem list shows which days were partial; the form asked and nothing showed it
+
 ## 3.0.3 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `createReport.notes`, `updateDraft.notes`, `addMileage.purpose`, `reject.reason`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

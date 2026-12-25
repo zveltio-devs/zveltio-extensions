@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-25)
+
+- fix: a shipping zone's countries count. `checkout` took a rate for any address; it refuses one whose zone lists countries and not the address's `country`
+
 ## 3.0.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `checkout.notes`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

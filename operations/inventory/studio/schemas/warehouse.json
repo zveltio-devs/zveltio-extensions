@@ -29,8 +29,7 @@
       ],
       "fields": [
         "product_id",
-        "quantity",
-        "reserved_qty"
+        "quantity"
       ],
       "sort": "-quantity"
     },

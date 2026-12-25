@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.3 (2026-12-25)
+
+- fix: the stock lists no longer show a reserved quantity: nothing reserves stock, so it always read 0
+
 ## 2.5.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `moveStock.note`, `createPurchaseOrder.notes`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

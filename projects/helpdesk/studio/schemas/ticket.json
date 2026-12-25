@@ -57,6 +57,10 @@
       "label": "common.col.created"
     },
     {
+      "field": "response_due_at",
+      "label": "projects.helpdesk.col.responseDue"
+    },
+    {
       "field": "first_response_at",
       "label": "projects.helpdesk.col.firstResponse"
     },

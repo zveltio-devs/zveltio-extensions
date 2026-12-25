@@ -410,6 +410,10 @@
           "field": "is_domestic",
           "label": "finance.expenses.col.domestic",
           "display": "flag"
+        },
+        {
+          "field": "partial_day",
+          "display": "flag"
         }
       ],
       "actions": [

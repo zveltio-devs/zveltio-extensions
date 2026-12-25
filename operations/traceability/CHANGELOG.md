@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.3 (2026-12-25)
+
+- fix: a production order's page lists what its recipe asks for, beside the lots used; the ingredients were on the recipe's page alone
+
 ## 3.1.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `receiveLot.notes`, `releaseLot.notes`, `setLotStatus.notes`, `createProductionOrder.notes`, `cancelProduction.notes`, `initiateRecall.reason`, `resolveRecall.resolution_notes`, `confirmDispatch.notes`, `cancelDispatch.notes`, `directDispatch.notes`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

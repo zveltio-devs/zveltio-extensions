@@ -293,8 +293,16 @@ const issueInvoice: ExtensionAction = async (input, host) => {
 	// Not yet on an invoice. `{ invoice_id: null }` is `= NULL` in the data API: it matches nothing.
 	const unbilled = { subscriber_id: d.id, invoice_id: { null: true } };
 	const usage = await all(host, U, unbilled);
+	// The plan's price covers `max_usage` units of the period; only what is over it is billed, the oldest units being the covered ones.
+	let covered = n(plan.max_usage);
 	const usageAmount = round2(
-		usage.reduce((sum, u) => sum + n(u.quantity) * n(u.unit_price), 0),
+		usage
+			.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+			.reduce((sum, u) => {
+				const free = Math.min(covered, n(u.quantity));
+				covered -= free;
+				return sum + (n(u.quantity) - free) * n(u.unit_price);
+			}, 0),
 	);
 	const changes = await all(host, "plan_changes", unbilled);
 	const prorationAmount = round2(changes.reduce((sum, c) => sum + n(c.proration_amount), 0));
