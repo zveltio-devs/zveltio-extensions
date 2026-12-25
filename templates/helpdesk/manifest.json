@@ -3,8 +3,8 @@
   "displayName": "Help Desk Starter",
   "category": "templates",
   "description": "Starter app: ticket categories, customers, tickets and replies as four collections. Was the built-in Help Desk template.",
-  "version": "1.0.0",
-  "zveltioMinVersion": "3.0.0-beta.112",
+  "version": "1.1.0",
+  "zveltioMinVersion": "3.0.0-beta.141",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-template-helpdesk",
   "i18nPrefixes": [
@@ -42,6 +42,6 @@
   "integrity": {
     "engineSha256": "2dab98f0752ff5fd87232de26a532648e597b6dc736712df88f31979bbb19c6f",
     "sourceSha256": "5af9810c87e6a6a048a7e7cb762d25e7a124b8fdaded34e9d5c13411b89ef340",
-    "schemaSha256": "3eafccf3b353fffa93866567797d0c2a9e709065ffc62d7a99a0916854c45a49"
+    "schemaSha256": "b7f85c61d804da631784bd2c89fd03ab105430bf765da0fa57fdd458cd907bd9"
   }
 }

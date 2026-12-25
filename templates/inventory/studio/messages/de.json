@@ -1,0 +1,7 @@
+{
+  "templates.inventory.tab.inv_locations": "Standorte",
+  "templates.inventory.tab.inv_movements": "Lagerbewegungen",
+  "templates.inventory.tab.inv_products": "Produkte",
+  "templates.inventory.tab.inv_suppliers": "Lieferanten",
+  "templates.inventory.title": "Inventar-Starter"
+}
