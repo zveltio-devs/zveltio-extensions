@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 (2026-12-24)
+
+- feat: the Transactions tab adds a transaction, imports an MT940 statement from its file and applies the category rules again. Category rules, imports and cash flow have tabs of their own
+- feat: `importMT940` takes the statement as a stored file (`file`) or as text (`content`); a Latin-1 file is read too. The extension asks for the new capability `files`
+- fix: a category rule for every account (no account named) never applied on a running engine; only an account's own rules did
+- fix: two identical lines of one statement (two equal card fees on a day) are two transactions. The second was skipped as already imported, and the account's balance was wrong by its amount. Importing the same statement again still adds nothing
+
 ## 2.3.0 (2026-12-24)
 
 - fix: "Pay invoice" picks the invoice from the list instead of asking for its id

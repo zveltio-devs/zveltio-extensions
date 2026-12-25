@@ -32,7 +32,8 @@ function fakeHost() {
 			) => {
 				let out = rows(c).filter((r) =>
 					Object.entries(q.filter ?? {}).every(([k, v]) =>
-						v === null ? r[k] == null : r[k] === v,
+						// The engine's: an empty field is `{ null: true }`; a plain null matches nothing.
+						(v as Row | null)?.null === true ? r[k] == null : v !== null && r[k] === v,
 					),
 				);
 				if (q.sort)
@@ -155,6 +156,47 @@ describe("import", () => {
 			"fees",
 		]);
 		expect(rows("bank_accounts")[0].balance).toBe(1129.5);
+	});
+
+	it("counts two identical lines of one statement as two, and none of them again", async () => {
+		const { host, rows, id } = await setup();
+		const fee = {
+			date: "2026-10-30",
+			type: "debit",
+			amount: 2,
+			description: "Card fee",
+		};
+		const statement = { account_id: id, transactions: [fee, fee] };
+		expect(
+			await a.importTransactions(statement, host as never),
+		).toMatchObject({ imported: 2, skipped: 0 });
+		expect(
+			await a.importTransactions(statement, host as never),
+		).toMatchObject({ imported: 0, skipped: 2 });
+		expect(rows("bank_accounts")[0].balance).toBe(996);
+	});
+
+	it("reads an MT940 statement from its file, Latin-1 too", async () => {
+		const { host, rows, id } = await setup();
+		const bytes = Buffer.from(MT940.replace("Bank fee", "Gebühr"), "latin1");
+		const files = {
+			read: async (f: string) => {
+				expect(f).toBe("f1");
+				return { bytes, name: "octombrie.sta" };
+			},
+		};
+		expect(
+			await a.importMT940({ account_id: id, file: "f1" }, {
+				...host,
+				files,
+			} as never),
+		).toMatchObject({ imported: 2 });
+		expect(rows("bank_imports")[0].filename).toBe("octombrie.sta");
+		expect(rows("bank_transactions")[1].description).toContain("Gebühr");
+		await refusal(
+			a.importMT940({ account_id: id }, host as never),
+			"statement_required",
+		);
 	});
 
 	it("refuses an MT940 statement with a line it cannot read", async () => {
