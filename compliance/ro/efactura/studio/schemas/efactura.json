@@ -55,6 +55,18 @@
         {
           "navigate": "efactura.new",
           "label": "compliance.ro.efactura.btn.newInvoice"
+        },
+        {
+          "action": "fromInvoice",
+          "label": "compliance.ro.efactura.btn.fromInvoice",
+          "input": {},
+          "prompt": [
+            "number"
+          ]
+        },
+        {
+          "navigate": "efactura.connection",
+          "label": "efactura.settings.title"
         }
       ],
       "rowActions": [
@@ -77,35 +89,6 @@
               ]
             }
           ]
-        },
-        {
-          "action": "download",
-          "label": "compliance.ro.efactura.btn.xml",
-          "input": {
-            "id": {
-              "$record": "id"
-            },
-            "document": "xml"
-          },
-          "when": [
-            {
-              "field": "status",
-              "op": "in",
-              "value": [
-                "xml_generated",
-                "submitting",
-                "submitted",
-                "accepted",
-                "rejected"
-              ]
-            }
-          ],
-          "files": {
-            "write": {
-              "name": "efactura.xml",
-              "maxBytes": 10485760
-            }
-          }
         },
         {
           "action": "submit",
@@ -143,126 +126,12 @@
               ]
             }
           ]
-        },
-        {
-          "action": "renderPdf",
-          "label": "compliance.ro.efactura.btn.renderPdf",
-          "input": {
-            "id": {
-              "$record": "id"
-            }
-          },
-          "when": [
-            {
-              "field": "status",
-              "op": "in",
-              "value": [
-                "xml_generated",
-                "submitting",
-                "submitted",
-                "accepted",
-                "rejected"
-              ]
-            }
-          ]
-        },
-        {
-          "action": "download",
-          "label": "compliance.ro.efactura.btn.pdf",
-          "input": {
-            "id": {
-              "$record": "id"
-            },
-            "document": "pdf"
-          },
-          "when": [
-            {
-              "field": "status",
-              "op": "in",
-              "value": [
-                "xml_generated",
-                "submitting",
-                "submitted",
-                "accepted",
-                "rejected"
-              ]
-            }
-          ],
-          "files": {
-            "write": {
-              "name": "efactura.pdf",
-              "maxBytes": 33554432
-            }
-          }
-        },
-        {
-          "action": "download",
-          "label": "compliance.ro.efactura.btn.archive",
-          "input": {
-            "id": {
-              "$record": "id"
-            },
-            "document": "archive"
-          },
-          "when": [
-            {
-              "field": "status",
-              "op": "in",
-              "value": [
-                "accepted",
-                "rejected"
-              ]
-            }
-          ],
-          "files": {
-            "write": {
-              "name": "anaf.zip",
-              "maxBytes": 33554432
-            }
-          }
-        },
-        {
-          "action": "storno",
-          "label": "compliance.ro.efactura.btn.storno",
-          "input": {
-            "id": {
-              "$record": "id"
-            }
-          },
-          "prompt": [
-            "reason"
-          ],
-          "when": [
-            {
-              "field": "status",
-              "op": "in",
-              "value": [
-                "submitted",
-                "accepted"
-              ]
-            }
-          ]
-        },
-        {
-          "action": "deleteDraft",
-          "label": "common.delete",
-          "tone": "danger",
-          "input": {
-            "id": {
-              "$record": "id"
-            }
-          },
-          "confirm": "compliance.ro.efactura.confirmDelete",
-          "when": [
-            {
-              "field": "status",
-              "op": "eq",
-              "value": "draft"
-            }
-          ]
         }
       ],
-      "edit": true
+      "open": "efactura.invoice",
+      "facets": [
+        "status"
+      ]
     },
     {
       "type": "list",

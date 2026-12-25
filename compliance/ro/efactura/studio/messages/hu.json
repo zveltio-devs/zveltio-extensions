@@ -1,7 +1,7 @@
 {
   "compliance.ro.efactura.btn.addLine": "Add line",
   "compliance.ro.efactura.btn.createInvoice": "Számla létrehozása",
-  "compliance.ro.efactura.btn.generateXml": "XML",
+  "compliance.ro.efactura.btn.generateXml": "XML készítése",
   "compliance.ro.efactura.btn.newInvoice": "Új számla",
   "compliance.ro.efactura.col.anafIndex": "ANAF-index",
   "compliance.ro.efactura.col.buyer": "Vevő",
@@ -66,8 +66,8 @@
   "compliance.ro.efactura.btn.checkStatus": "ANAF-állapot ellenőrzése",
   "compliance.ro.efactura.btn.connect": "Csatlakozás az ANAF-hoz",
   "compliance.ro.efactura.btn.fetchArchive": "Archívum lekérése",
-  "compliance.ro.efactura.btn.pdf": "PDF",
-  "compliance.ro.efactura.btn.xml": "XML",
+  "compliance.ro.efactura.btn.pdf": "PDF letöltése",
+  "compliance.ro.efactura.btn.xml": "XML letöltése",
   "compliance.ro.efactura.btn.renderPdf": "PDF készítése",
   "compliance.ro.efactura.btn.storno": "Sztornó",
   "compliance.ro.efactura.btn.syncMessages": "ANAF-üzenetek lekérése",
@@ -83,5 +83,15 @@
   "compliance.ro.efactura.tab.invoices": "Számlák",
   "compliance.ro.efactura.tab.messages": "ANAF-üzenetek",
   "compliance.ro.efactura.ui.storno_reason": "Storno reason",
-  "compliance.ro.efactura.btn.finishSignIn": "Csatlakozás befejezése"
+  "compliance.ro.efactura.btn.finishSignIn": "Csatlakozás befejezése",
+  "compliance.ro.efactura.invoice": "e-Factura",
+  "compliance.ro.efactura.btn.edit": "Az e-Factura szerkesztése",
+  "compliance.ro.efactura.btn.saveAndGenerate": "Mentés és XML készítése",
+  "compliance.ro.efactura.btn.fromInvoice": "Kiállított számlából",
+  "compliance.ro.efactura.form.issuedNumber": "A kiállított számla száma",
+  "compliance.ro.efactura.section.invoice": "Számla",
+  "compliance.ro.efactura.section.sellerSaved": "Eladó (üresen: az ANAF-kapcsolatnál mentett)",
+  "compliance.ro.efactura.section.stornos": "Sztornó",
+  "compliance.ro.efactura.form.sellerRegCom": "Eladó cégjegyzékszáma",
+  "compliance.ro.efactura.form.sellerBank": "Eladó bankja"
 }

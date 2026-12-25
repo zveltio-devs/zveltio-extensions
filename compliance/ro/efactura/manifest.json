@@ -3,7 +3,7 @@
   "displayName": "e-Factura RO",
   "category": "compliance/ro",
   "description": "Romanian e-Invoice (e-Factura): build the UBL XML (CIUS-RO), submit it to ANAF, follow its state and keep ANAF's signed answer",
-  "version": "4.0.9",
+  "version": "5.0.0",
   "zveltioMinVersion": "3.0.0-beta.130",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-efactura",
@@ -29,6 +29,18 @@
         "label": "compliance.ro.efactura.btn.newInvoice",
         "icon": "file-plus",
         "schema": "schemas/invoice-new.json"
+      },
+      {
+        "path": "/admin/compliance/ro/efactura/invoices/:id",
+        "label": "compliance.ro.efactura.invoice",
+        "icon": "receipt",
+        "schema": "schemas/invoice.json"
+      },
+      {
+        "path": "/admin/compliance/ro/efactura/invoices/:id/edit",
+        "label": "compliance.ro.efactura.btn.edit",
+        "icon": "pencil",
+        "schema": "schemas/invoice-edit.json"
       },
       {
         "path": "/admin/compliance/ro/efactura/connection",
@@ -59,6 +71,7 @@
   ],
   "collections": [
     "efactura_invoices",
+    "efactura_lines",
     "efactura_files",
     "efactura_messages",
     "efactura_settings"
@@ -83,11 +96,6 @@
         "required": [
           "invoice_number",
           "invoice_date",
-          "seller_name",
-          "seller_cui",
-          "seller_address",
-          "seller_city",
-          "seller_county",
           "buyer_name",
           "buyer_address",
           "buyer_city",
@@ -206,14 +214,25 @@
                 }
               }
             }
+          },
+          "seller_reg_com": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "seller_bank": {
+            "type": "string",
+            "maxLength": 255
           }
         }
       },
       "reads": [
-        "efactura_invoices"
+        "efactura_invoices",
+        "efactura_lines",
+        "efactura_settings"
       ],
       "writes": [
-        "efactura_invoices"
+        "efactura_invoices",
+        "efactura_lines"
       ]
     },
     {
@@ -243,6 +262,34 @@
       ]
     },
     {
+      "name": "computeTotals",
+      "permission": {
+        "resource": "efactura_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "efactura_invoices",
+        "efactura_lines"
+      ],
+      "writes": [
+        "efactura_invoices",
+        "efactura_lines"
+      ]
+    },
+    {
       "name": "generateXml",
       "permission": {
         "resource": "efactura_invoices",
@@ -263,11 +310,13 @@
       },
       "reads": [
         "efactura_invoices",
-        "efactura_files"
+        "efactura_files",
+        "efactura_lines"
       ],
       "writes": [
         "efactura_invoices",
-        "efactura_files"
+        "efactura_files",
+        "efactura_lines"
       ]
     },
     {
@@ -291,7 +340,8 @@
       },
       "reads": [
         "efactura_invoices",
-        "efactura_files"
+        "efactura_files",
+        "efactura_lines"
       ],
       "writes": [
         "efactura_invoices"
@@ -382,10 +432,12 @@
         }
       },
       "reads": [
-        "efactura_invoices"
+        "efactura_invoices",
+        "efactura_lines"
       ],
       "writes": [
-        "efactura_invoices"
+        "efactura_invoices",
+        "efactura_lines"
       ]
     },
     {
@@ -396,24 +448,29 @@
       },
       "input": {
         "type": "object",
-        "required": [
-          "invoice_id"
-        ],
         "additionalProperties": false,
         "properties": {
           "invoice_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "title": "compliance.ro.efactura.form.issuedNumber"
           }
         }
       },
       "reads": [
         "efactura_invoices",
         "invoices",
-        "invoice_lines"
+        "invoice_lines",
+        "efactura_lines"
       ],
       "writes": [
-        "efactura_invoices"
+        "efactura_invoices",
+        "efactura_lines"
       ]
     },
     {
@@ -840,9 +897,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "25181e6892c510d7092d814395183659e836bbc6cf8a08184424d9659befd75e",
-    "sourceSha256": "9bde3bdb748e305d79770f445b1f83ba0127c7949d1e1ec607048b6b8d4ed519",
-    "schemaSha256": "82a62c37905e39f0028ba4bc8ceb291ccb10ed318b3ca6c0b7aacc8118e8b38d",
+    "engineSha256": "0ee29ff798ca5112f179c66421268496e0a07e116b8bd85e083cedeb32eaf504",
+    "sourceSha256": "0a75bdd6ee4f2b5ceea2efc23804ca3dc35784a5f35df03e51c1fde30f6b1076",
+    "schemaSha256": "d8e4933c2292730994fd0530ab9a6a1e9cb79b7ea85129ffcb9de283c81acf00",
     "jobsSha256": "28e4bc4dd91a11d21702cf30820cbc4676b8595853e4f0f41156c386e9561565"
   }
 }

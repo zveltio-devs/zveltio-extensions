@@ -1,7 +1,7 @@
 {
   "compliance.ro.efactura.btn.addLine": "Add line",
   "compliance.ro.efactura.btn.createInvoice": "Rechnung erstellen",
-  "compliance.ro.efactura.btn.generateXml": "XML",
+  "compliance.ro.efactura.btn.generateXml": "XML erstellen",
   "compliance.ro.efactura.btn.newInvoice": "Neue Rechnung",
   "compliance.ro.efactura.col.anafIndex": "ANAF-Index",
   "compliance.ro.efactura.col.buyer": "Käufer",
@@ -66,8 +66,8 @@
   "compliance.ro.efactura.btn.checkStatus": "ANAF-Status prüfen",
   "compliance.ro.efactura.btn.connect": "Mit ANAF verbinden",
   "compliance.ro.efactura.btn.fetchArchive": "Archiv abrufen",
-  "compliance.ro.efactura.btn.pdf": "PDF",
-  "compliance.ro.efactura.btn.xml": "XML",
+  "compliance.ro.efactura.btn.pdf": "PDF herunterladen",
+  "compliance.ro.efactura.btn.xml": "XML herunterladen",
   "compliance.ro.efactura.btn.renderPdf": "PDF erzeugen",
   "compliance.ro.efactura.btn.storno": "Stornorechnung",
   "compliance.ro.efactura.btn.syncMessages": "ANAF-Nachrichten abrufen",
@@ -83,5 +83,15 @@
   "compliance.ro.efactura.tab.invoices": "Rechnungen",
   "compliance.ro.efactura.tab.messages": "ANAF-Nachrichten",
   "compliance.ro.efactura.ui.storno_reason": "Storno reason",
-  "compliance.ro.efactura.btn.finishSignIn": "Verbindung abschließen"
+  "compliance.ro.efactura.btn.finishSignIn": "Verbindung abschließen",
+  "compliance.ro.efactura.invoice": "e-Factura",
+  "compliance.ro.efactura.btn.edit": "e-Factura bearbeiten",
+  "compliance.ro.efactura.btn.saveAndGenerate": "Speichern und XML erstellen",
+  "compliance.ro.efactura.btn.fromInvoice": "Aus einer gestellten Rechnung",
+  "compliance.ro.efactura.form.issuedNumber": "Nummer der gestellten Rechnung",
+  "compliance.ro.efactura.section.invoice": "Rechnung",
+  "compliance.ro.efactura.section.sellerSaved": "Verkäufer (leer: der bei der ANAF-Verbindung gespeicherte)",
+  "compliance.ro.efactura.section.stornos": "Storno",
+  "compliance.ro.efactura.form.sellerRegCom": "Registernr. des Verkäufers",
+  "compliance.ro.efactura.form.sellerBank": "Bank des Verkäufers"
 }

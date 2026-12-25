@@ -1,7 +1,7 @@
 {
   "compliance.ro.efactura.btn.addLine": "Add line",
   "compliance.ro.efactura.btn.createInvoice": "Creează factură",
-  "compliance.ro.efactura.btn.generateXml": "XML",
+  "compliance.ro.efactura.btn.generateXml": "Generează XML",
   "compliance.ro.efactura.btn.newInvoice": "Factură nouă",
   "compliance.ro.efactura.col.anafIndex": "Index ANAF",
   "compliance.ro.efactura.col.buyer": "Cumpărător",
@@ -66,8 +66,8 @@
   "compliance.ro.efactura.btn.checkStatus": "Verifică starea ANAF",
   "compliance.ro.efactura.btn.connect": "Conectare la ANAF",
   "compliance.ro.efactura.btn.fetchArchive": "Descarcă arhiva",
-  "compliance.ro.efactura.btn.pdf": "PDF",
-  "compliance.ro.efactura.btn.xml": "XML",
+  "compliance.ro.efactura.btn.pdf": "Descarcă PDF",
+  "compliance.ro.efactura.btn.xml": "Descarcă XML",
   "compliance.ro.efactura.btn.renderPdf": "Generează PDF",
   "compliance.ro.efactura.btn.storno": "Stornare",
   "compliance.ro.efactura.btn.syncMessages": "Preia mesajele ANAF",
@@ -83,5 +83,15 @@
   "compliance.ro.efactura.tab.invoices": "Facturi",
   "compliance.ro.efactura.tab.messages": "Mesaje ANAF",
   "compliance.ro.efactura.ui.storno_reason": "Motivul stornării",
-  "compliance.ro.efactura.btn.finishSignIn": "Finalizează conectarea"
+  "compliance.ro.efactura.btn.finishSignIn": "Finalizează conectarea",
+  "compliance.ro.efactura.invoice": "e-Factura",
+  "compliance.ro.efactura.btn.edit": "Editează e-Factura",
+  "compliance.ro.efactura.btn.saveAndGenerate": "Salvează și generează XML",
+  "compliance.ro.efactura.btn.fromInvoice": "Dintr-o factură emisă",
+  "compliance.ro.efactura.form.issuedNumber": "Numărul facturii emise",
+  "compliance.ro.efactura.section.invoice": "Factură",
+  "compliance.ro.efactura.section.sellerSaved": "Vânzător (gol: cel salvat la conexiunea ANAF)",
+  "compliance.ro.efactura.section.stornos": "Storno",
+  "compliance.ro.efactura.form.sellerRegCom": "Nr. registru vânzător",
+  "compliance.ro.efactura.form.sellerBank": "Banca vânzătorului"
 }

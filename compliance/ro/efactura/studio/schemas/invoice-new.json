@@ -4,74 +4,97 @@
   "title": "compliance.ro.efactura.btn.newInvoice",
   "type": "form",
   "action": "createInvoice",
-  "fields": [
+  "sections": [
     {
-      "field": "invoice_number",
-      "label": "common.col.number"
+      "title": "compliance.ro.efactura.section.invoice",
+      "fields": [
+        {
+          "field": "invoice_number",
+          "label": "common.col.number"
+        },
+        {
+          "field": "invoice_date",
+          "label": "common.col.date"
+        },
+        {
+          "field": "due_date",
+          "label": "common.col.dueDate"
+        },
+        {
+          "field": "currency",
+          "label": "common.col.currency"
+        }
+      ]
     },
     {
-      "field": "invoice_date",
-      "label": "common.col.date"
+      "title": "compliance.ro.efactura.section.buyer",
+      "fields": [
+        {
+          "field": "buyer_name",
+          "label": "compliance.ro.efactura.form.buyerName"
+        },
+        {
+          "field": "buyer_cui",
+          "label": "compliance.ro.efactura.form.buyerCui"
+        },
+        {
+          "field": "buyer_address",
+          "label": "compliance.ro.efactura.form.buyerAddress"
+        },
+        {
+          "field": "buyer_city",
+          "label": "compliance.ro.efactura.form.buyerCity"
+        },
+        {
+          "field": "buyer_county",
+          "label": "compliance.ro.efactura.form.buyerCounty"
+        },
+        {
+          "field": "buyer_country",
+          "label": "compliance.ro.efactura.form.buyerCountry"
+        }
+      ]
     },
     {
-      "field": "due_date",
-      "label": "common.col.dueDate"
-    },
-    {
-      "field": "currency",
-      "label": "common.col.currency"
-    },
-    {
-      "field": "seller_name",
-      "label": "compliance.ro.efactura.form.sellerName"
-    },
-    {
-      "field": "seller_cui",
-      "label": "compliance.ro.efactura.form.sellerCui"
-    },
-    {
-      "field": "seller_address",
-      "label": "compliance.ro.efactura.form.sellerAddress"
-    },
-    {
-      "field": "seller_city",
-      "label": "compliance.ro.efactura.form.sellerCity"
-    },
-    {
-      "field": "seller_county",
-      "label": "compliance.ro.efactura.form.sellerCounty"
-    },
-    {
-      "field": "seller_iban",
-      "label": "common.col.iban"
-    },
-    {
-      "field": "buyer_name",
-      "label": "compliance.ro.efactura.form.buyerName"
-    },
-    {
-      "field": "buyer_cui",
-      "label": "compliance.ro.efactura.form.buyerCui"
-    },
-    {
-      "field": "buyer_address",
-      "label": "compliance.ro.efactura.form.buyerAddress"
-    },
-    {
-      "field": "buyer_city",
-      "label": "compliance.ro.efactura.form.buyerCity"
-    },
-    {
-      "field": "buyer_county",
-      "label": "compliance.ro.efactura.form.buyerCounty"
-    },
-    {
-      "field": "buyer_country",
-      "label": "compliance.ro.efactura.form.buyerCountry"
-    },
-    {
-      "field": "lines",
-      "label": "compliance.ro.efactura.section.lines"
+      "title": "compliance.ro.efactura.section.sellerSaved",
+      "fields": [
+        {
+          "field": "seller_name",
+          "label": "compliance.ro.efactura.form.sellerName"
+        },
+        {
+          "field": "seller_cui",
+          "label": "compliance.ro.efactura.form.sellerCui"
+        },
+        {
+          "field": "seller_reg_com",
+          "label": "compliance.ro.efactura.form.sellerRegCom"
+        },
+        {
+          "field": "seller_address",
+          "label": "compliance.ro.efactura.form.sellerAddress"
+        },
+        {
+          "field": "seller_city",
+          "label": "compliance.ro.efactura.form.sellerCity"
+        },
+        {
+          "field": "seller_county",
+          "label": "compliance.ro.efactura.form.sellerCounty"
+        },
+        {
+          "field": "seller_iban",
+          "label": "common.col.iban"
+        },
+        {
+          "field": "seller_bank",
+          "label": "compliance.ro.efactura.form.sellerBank"
+        },
+        {
+          "field": "lines",
+          "label": "compliance.ro.efactura.section.lines"
+        }
+      ]
     }
   ]
 }

@@ -131,7 +131,11 @@ reasons.
 
 ## From here on
 
-With `finance/invoicing` installed, the `fromInvoice` action (`POST /ext/compliance/ro/efactura/actions/fromInvoice` with the `invoice_id`) drafts the e-Factura of an issued invoice; otherwise you fill the invoice in on the **Invoices** tab. You open it, generate
+With `finance/invoicing` installed, **From an issued invoice** on the **Invoices** tab asks for the invoice's number and
+drafts its e-Factura (the `fromInvoice` action, by `number` or `invoice_id`). Otherwise **New invoice** takes it by
+hand; a seller left empty there is the one saved on the ANAF connection page. While an e-Factura is a draft, has its XML
+generated or was refused, **Edit** on its page changes its header and its lines, and saving computes the sums again.
+You open it, generate
 the XML, check it — the check is done by ANAF itself and costs nothing — and then
 you submit it.
 

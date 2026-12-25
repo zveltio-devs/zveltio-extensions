@@ -312,19 +312,18 @@
     {
       "name": "lines",
       "type": "json",
-      "label": "Lines",
-      "required": true,
-      "defaultValue": [],
+      "label": "Lines (before 5.0)",
       "translations": {
-        "ro": { "label": "Linii" },
-        "de": { "label": "Positionen" },
-        "fr": { "label": "Lignes" },
-        "es": { "label": "Líneas" },
-        "it": { "label": "Righe" },
-        "hu": { "label": "Sorok" },
-        "nl": { "label": "Regels" },
-        "pl": { "label": "Pozycje" }
-      }
+        "ro": { "label": "Linii (înainte de 5.0)" },
+        "de": { "label": "Positionen (vor 5.0)" },
+        "fr": { "label": "Lignes (avant 5.0)" },
+        "es": { "label": "Líneas (antes de 5.0)" },
+        "it": { "label": "Righe (prima della 5.0)" },
+        "hu": { "label": "Sorok (5.0 előtt)" },
+        "nl": { "label": "Regels (vóór 5.0)" },
+        "pl": { "label": "Pozycje (przed 5.0)" }
+      },
+      "writtenBy": "actions"
     },
     {
       "name": "subtotal",
@@ -341,7 +340,8 @@
         "hu": { "label": "Részösszeg" },
         "nl": { "label": "Subtotaal" },
         "pl": { "label": "Suma częściowa" }
-      }
+      },
+      "writtenBy": "actions"
     },
     {
       "name": "vat_total",
@@ -358,7 +358,8 @@
         "hu": { "label": "Áfa összesen" },
         "nl": { "label": "Totaal btw" },
         "pl": { "label": "VAT razem" }
-      }
+      },
+      "writtenBy": "actions"
     },
     {
       "name": "total",
@@ -375,7 +376,8 @@
         "hu": { "label": "Összesen" },
         "nl": { "label": "Totaal" },
         "pl": { "label": "Razem" }
-      }
+      },
+      "writtenBy": "actions"
     },
     {
       "name": "status",
@@ -388,7 +390,7 @@
       "options": { "values": ["draft", "xml_generated", "submitting", "submitted", "accepted", "rejected"] },
       "translations": {
         "en": { "values": { "draft": "Draft", "xml_generated": "XML ready", "submitting": "Being sent", "submitted": "Submitted", "accepted": "Accepted", "rejected": "Rejected" } },
-        "ro": { "label": "Status", "values": { "draft": "Ciornă", "xml_generated": "XML generat", "submitting": "Se trimite", "submitted": "Trimis", "accepted": "Acceptată", "rejected": "Respins" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "xml_generated": "XML generat", "submitting": "Se trimite", "submitted": "Trimisă", "accepted": "Acceptată", "rejected": "Respinsă" } },
         "de": { "label": "Status", "values": { "draft": "Entwurf", "xml_generated": "XML erstellt", "submitting": "Wird übermittelt", "submitted": "Eingereicht", "accepted": "Angenommen", "rejected": "Abgelehnt" } },
         "fr": { "label": "Statut", "values": { "draft": "Brouillon", "xml_generated": "XML généré", "submitting": "Envoi en cours", "submitted": "Soumis", "accepted": "Accepté", "rejected": "Refusé" } },
         "es": { "label": "Estado", "values": { "draft": "Borrador", "xml_generated": "XML generado", "submitting": "Enviando", "submitted": "Presentado", "accepted": "Aceptado", "rejected": "Rechazado" } },
@@ -547,7 +549,9 @@
     {
       "field": "currency",
       "rule": "custom",
-      "config": { "expression": "value.matches(\"^[A-Z]{3}$\")" },
+      "config": {
+        "expression": "value.matches(\"^[A-Z]{3}$\")"
+      },
       "message": "An ISO 4217 three-letter currency code, in capitals."
     }
   ]
