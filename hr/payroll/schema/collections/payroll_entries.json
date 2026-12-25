@@ -51,6 +51,18 @@
       "defaultValue": 0
     },
     {
+      "name": "meal_vouchers_cass",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": false
+    },
+    {
+      "name": "meal_vouchers_income_tax",
+      "type": "boolean",
+      "required": true,
+      "defaultValue": false
+    },
+    {
       "name": "gross_salary",
       "type": "decimal",
       "required": true,
@@ -64,6 +76,24 @@
     },
     {
       "name": "cass_employee",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 0
+    },
+    {
+      "name": "dependents",
+      "type": "integer",
+      "required": true,
+      "defaultValue": 0
+    },
+    {
+      "name": "basic_deduction",
+      "type": "decimal",
+      "required": true,
+      "defaultValue": 0
+    },
+    {
+      "name": "extra_deduction",
       "type": "decimal",
       "required": true,
       "defaultValue": 0

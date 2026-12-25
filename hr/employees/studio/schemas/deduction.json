@@ -1,0 +1,38 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "employees.deduction",
+  "title": "hr.employees.deduction.title",
+  "type": "form",
+  "collection": "employees",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "first_name",
+      "label": "hr.employees.form.firstName",
+      "readOnly": true
+    },
+    {
+      "field": "last_name",
+      "label": "hr.employees.form.lastName",
+      "readOnly": true
+    },
+    {
+      "field": "main_workplace",
+      "label": "hr.employees.deduction.mainWorkplace"
+    },
+    {
+      "field": "birth_date",
+      "label": "hr.employees.deduction.birthDate"
+    },
+    {
+      "field": "dependents",
+      "label": "hr.employees.deduction.dependents"
+    },
+    {
+      "field": "school_children",
+      "label": "hr.employees.deduction.schoolChildren"
+    }
+  ]
+}

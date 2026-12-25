@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 (2026-12-25)
+
+- feat: what the law sets is typed in Studio, in the new tab Payroll rates, and each set applies from a date (`payroll_rates.valid_from`). A period is paid at the rates in force on its first day, so a change made for next year leaves this year's payslips as they are; until now the row edited last applied to every period
+- feat: `payroll_rates` also holds the sick leave percentage (`sick_leave_rate`) and whether meal vouchers count for CASS and are taxed; each payslip keeps the values it was computed with
+- feat!: `personal_deduction_base` is the percentage without dependents, no longer an amount. Rates are percentages (`25`, `2.25`), not fractions, here and on the payslips. Without rates in force, `generatePayroll`, `recordSickLeave` and `simulate` answer 409 `no_rates`: figures written in the code are no longer used in silence. A `payroll_rates` row made before this version has no date and holds fractions: delete it before the update, which otherwise stops and changes nothing. `simulate` takes a `date`
+- feat: the personal deduction is computed as art. 77 of the Fiscal Code has it, not one figure for everybody: a percentage of the minimum wage by dependents, which falls as the income rises and ends 2,000 lei above that wage, plus the additional ones for the young and for children in school. The minimum wage, the percentages, the steps, the limit, the age and the amounts are fields of `payroll_rates`; what depends on the person is on the employee (`hr/employees` 2.4.0)
+- fix: a new row starts from today's law: the employer pays no CAS (4% is for particular working conditions only), and meal vouchers owe 10% CASS and 10% income tax.
+- feat: the payroll screen is a view with two tabs, periods with their payslips and the rates; a period offers only the steps its status allows
+- fix: the payslip columns no longer name a rate in their titles ("CAS 25%")
+
 ## 2.0.2 (2026-12-24)
 
 - fix: a payslip no longer pays the days on sick leave twice. The indemnity was added to a full month's salary; the salary now leaves out `salary / 21.75` for each of those working days
