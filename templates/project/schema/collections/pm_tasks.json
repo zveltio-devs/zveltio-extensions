@@ -1,27 +1,135 @@
 {
   "name": "pm_tasks",
   "displayName": "Tasks",
+  "translations": {
+    "ro": {
+      "displayName": "Sarcini"
+    },
+    "de": {
+      "displayName": "Aufgaben"
+    },
+    "fr": {
+      "displayName": "Tâches"
+    },
+    "es": {
+      "displayName": "Tareas"
+    },
+    "it": {
+      "displayName": "Attività"
+    },
+    "hu": {
+      "displayName": "Feladatok"
+    },
+    "nl": {
+      "displayName": "Taken"
+    },
+    "pl": {
+      "displayName": "Zadania"
+    }
+  },
   "fields": [
     {
       "name": "title",
       "type": "text",
-      "required": true
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Titlu"
+        },
+        "de": {
+          "label": "Titel"
+        },
+        "fr": {
+          "label": "Titre"
+        },
+        "es": {
+          "label": "Título"
+        },
+        "it": {
+          "label": "Titolo"
+        },
+        "hu": {
+          "label": "Cím"
+        },
+        "nl": {
+          "label": "Titel"
+        },
+        "pl": {
+          "label": "Tytuł"
+        }
+      }
     },
     {
       "name": "description",
-      "type": "richtext"
+      "type": "richtext",
+      "label": "Description",
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Omschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
     },
     {
       "name": "project",
       "type": "m2o",
+      "label": "Project",
       "required": true,
       "options": {
         "related_collection": "pm_projects"
+      },
+      "translations": {
+        "ro": {
+          "label": "Proiect"
+        },
+        "de": {
+          "label": "Projekt"
+        },
+        "fr": {
+          "label": "Projet"
+        },
+        "es": {
+          "label": "Proyecto"
+        },
+        "it": {
+          "label": "Progetto"
+        },
+        "hu": {
+          "label": "Projekt"
+        },
+        "nl": {
+          "label": "Project"
+        },
+        "pl": {
+          "label": "Projekt"
+        }
       }
     },
     {
       "name": "task_status",
       "type": "enum",
+      "label": "Status",
       "options": {
         "values": [
           "todo",
@@ -30,11 +138,103 @@
           "review",
           "done"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "todo": "To do",
+            "in_progress": "In progress",
+            "blocked": "Blocked",
+            "review": "In review",
+            "done": "Done"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "todo": "De făcut",
+            "in_progress": "În lucru",
+            "blocked": "Blocat",
+            "review": "În verificare",
+            "done": "Gata"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "todo": "Zu erledigen",
+            "in_progress": "In Bearbeitung",
+            "blocked": "Blockiert",
+            "review": "In Prüfung",
+            "done": "Erledigt"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "todo": "À faire",
+            "in_progress": "En cours",
+            "blocked": "Bloqué",
+            "review": "En revue",
+            "done": "Terminé"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "todo": "Por hacer",
+            "in_progress": "En curso",
+            "blocked": "Bloqueado",
+            "review": "En revisión",
+            "done": "Hecho"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "todo": "Da fare",
+            "in_progress": "In corso",
+            "blocked": "Bloccato",
+            "review": "In revisione",
+            "done": "Fatto"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "todo": "Teendő",
+            "in_progress": "Folyamatban",
+            "blocked": "Blokkolva",
+            "review": "Ellenőrzés alatt",
+            "done": "Kész"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "todo": "Te doen",
+            "in_progress": "Bezig",
+            "blocked": "Geblokkeerd",
+            "review": "In review",
+            "done": "Klaar"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "todo": "Do zrobienia",
+            "in_progress": "W toku",
+            "blocked": "Zablokowane",
+            "review": "W weryfikacji",
+            "done": "Gotowe"
+          }
+        }
       }
     },
     {
       "name": "priority",
       "type": "enum",
+      "label": "Priority",
       "options": {
         "values": [
           "low",
@@ -42,19 +242,182 @@
           "high",
           "urgent"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "low": "Low",
+            "medium": "Medium",
+            "high": "High",
+            "urgent": "Urgent"
+          }
+        },
+        "ro": {
+          "label": "Prioritate",
+          "values": {
+            "low": "Scăzută",
+            "medium": "Medie",
+            "high": "Ridicată",
+            "urgent": "Urgentă"
+          }
+        },
+        "de": {
+          "label": "Priorität",
+          "values": {
+            "low": "Niedrig",
+            "medium": "Mittel",
+            "high": "Hoch",
+            "urgent": "Dringend"
+          }
+        },
+        "fr": {
+          "label": "Priorité",
+          "values": {
+            "low": "Basse",
+            "medium": "Moyenne",
+            "high": "Haute",
+            "urgent": "Urgente"
+          }
+        },
+        "es": {
+          "label": "Prioridad",
+          "values": {
+            "low": "Baja",
+            "medium": "Media",
+            "high": "Alta",
+            "urgent": "Urgente"
+          }
+        },
+        "it": {
+          "label": "Priorità",
+          "values": {
+            "low": "Bassa",
+            "medium": "Media",
+            "high": "Alta",
+            "urgent": "Urgente"
+          }
+        },
+        "hu": {
+          "label": "Prioritás",
+          "values": {
+            "low": "Alacsony",
+            "medium": "Közepes",
+            "high": "Magas",
+            "urgent": "Sürgős"
+          }
+        },
+        "nl": {
+          "label": "Prioriteit",
+          "values": {
+            "low": "Laag",
+            "medium": "Gemiddeld",
+            "high": "Hoog",
+            "urgent": "Dringend"
+          }
+        },
+        "pl": {
+          "label": "Priorytet",
+          "values": {
+            "low": "Niski",
+            "medium": "Średni",
+            "high": "Wysoki",
+            "urgent": "Pilny"
+          }
+        }
       }
     },
     {
       "name": "assignee",
-      "type": "text"
+      "type": "text",
+      "label": "Assigned to",
+      "translations": {
+        "ro": {
+          "label": "Responsabil"
+        },
+        "de": {
+          "label": "Zugewiesen an"
+        },
+        "fr": {
+          "label": "Assigné à"
+        },
+        "es": {
+          "label": "Asignado a"
+        },
+        "it": {
+          "label": "Assegnato a"
+        },
+        "hu": {
+          "label": "Felelős"
+        },
+        "nl": {
+          "label": "Toegewezen aan"
+        },
+        "pl": {
+          "label": "Przypisano do"
+        }
+      }
     },
     {
       "name": "due_date",
-      "type": "date"
+      "type": "date",
+      "label": "Due date",
+      "translations": {
+        "ro": {
+          "label": "Scadență"
+        },
+        "de": {
+          "label": "Fälligkeitsdatum"
+        },
+        "fr": {
+          "label": "Échéance"
+        },
+        "es": {
+          "label": "Vencimiento"
+        },
+        "it": {
+          "label": "Scadenza"
+        },
+        "hu": {
+          "label": "Határidő"
+        },
+        "nl": {
+          "label": "Vervaldatum"
+        },
+        "pl": {
+          "label": "Termin"
+        }
+      }
     },
     {
       "name": "estimate_hours",
-      "type": "number"
+      "type": "number",
+      "label": "Estimate (hours)",
+      "translations": {
+        "ro": {
+          "label": "Estimare (ore)"
+        },
+        "de": {
+          "label": "Schätzung (Stunden)"
+        },
+        "fr": {
+          "label": "Estimation (heures)"
+        },
+        "es": {
+          "label": "Estimación (horas)"
+        },
+        "it": {
+          "label": "Stima (ore)"
+        },
+        "hu": {
+          "label": "Becslés (óra)"
+        },
+        "nl": {
+          "label": "Schatting (uren)"
+        },
+        "pl": {
+          "label": "Szacunek (godziny)"
+        }
+      }
     }
   ],
   "relations": [
