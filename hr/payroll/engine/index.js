@@ -125,8 +125,8 @@ function computeRO(input, rates) {
   } = input;
   const total_gross = gross + overtime_amount + night_shift_bonus + taxable_bonuses;
   const income = total_gross + (rates.meal_vouchers_income_tax ? meal_vouchers : 0);
-  const deduction = personalDeduction(income, input, rates);
-  const personal_deduction = input.personal_deduction ?? deduction.basic_deduction + deduction.extra_deduction;
+  const { basic_deduction: basic, extra_deduction: extra } = personalDeduction(income, input, rates);
+  const personal_deduction = input.personal_deduction ?? basic + extra;
   const pct = (base, rate) => base * rate / 100;
   const cas_employee = pct(total_gross, rates.cas_employee);
   const cass_salary = pct(total_gross, rates.cass_employee);
@@ -142,7 +142,8 @@ function computeRO(input, rates) {
     gross_salary: gross,
     cas_employee: cents(cas_employee),
     cass_employee: cents(cass_employee),
-    ...deduction,
+    basic_deduction: basic,
+    extra_deduction: extra,
     personal_deduction,
     taxable_income: cents(taxable_income),
     income_tax: cents(income_tax),

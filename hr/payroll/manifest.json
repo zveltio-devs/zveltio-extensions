@@ -62,8 +62,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "837e3a8c9ab7a7699bf8572b3b96629fdad89b5997db5f33a215d5710cb6da6a",
-    "sourceSha256": "bc7cb88b64adf1b189161ca6ed5fc99f1eca73691e3c3620b21084ac7c341804",
+    "engineSha256": "fca997c93c3dfab7491debcb8a3ab4392c526373615358bbbb536b511507a9f5",
+    "sourceSha256": "c765acd9d7167cd31edd3babb4d67f62146ad6c899117adabe69c6f00f416bd6",
     "schemaSha256": "08032d1845afab52720f3212a5e8d598929e983c268c82d0a524c26b1a811a35"
   },
   "collections": [
