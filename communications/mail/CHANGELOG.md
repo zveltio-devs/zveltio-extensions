@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-25)
+
+- feat: renaming a folder opens with its name
+
 ## 3.0.0 (2026-12-25)
 
 - **Breaking:** a draft's recipients are the fields `to_recipients`, `cc_recipients` and `bcc_recipients`: addresses separated by commas, each `Name <address>` or the address alone. The form asked for a JSON list before. `to_addresses`, `cc_addresses` and `bcc_addresses` of a draft are no longer read; a draft left unsent needs its recipients entered again. `send` refuses text that is no e-mail address and says which; it used to leave it out of the message without a word

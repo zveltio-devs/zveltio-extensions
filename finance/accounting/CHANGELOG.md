@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 (2026-12-25)
+
+- feat: editing a draft entry opens with its date, description and reference; the reference may be emptied
+
 ## 2.3.5 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `createEntry.description`, `updateDraft.description`, `createRecurring.description`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

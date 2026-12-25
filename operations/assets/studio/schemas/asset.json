@@ -110,7 +110,21 @@
           "op": "eq",
           "value": "active"
         }
-      ]
+      ],
+      "prefill": {
+        "depreciation_account_id": {
+          "$record": "depreciation_account_id"
+        },
+        "accumulated_dep_account_id": {
+          "$record": "accumulated_dep_account_id"
+        },
+        "asset_account_id": {
+          "$record": "asset_account_id"
+        },
+        "disposal_loss_account_id": {
+          "$record": "disposal_loss_account_id"
+        }
+      }
     },
     {
       "action": "disposeAsset",

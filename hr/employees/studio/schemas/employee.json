@@ -78,7 +78,15 @@
             "on_leave"
           ]
         }
-      ]
+      ],
+      "prefill": {
+        "salary": {
+          "$record": "salary"
+        },
+        "currency": {
+          "$record": "currency"
+        }
+      }
     },
     {
       "navigate": "employees.deduction",

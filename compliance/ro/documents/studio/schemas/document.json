@@ -54,7 +54,18 @@
           "op": "eq",
           "value": "draft"
         }
-      ]
+      ],
+      "prefill": {
+        "title": {
+          "$record": "title"
+        },
+        "category": {
+          "$record": "category"
+        },
+        "internal_notes": {
+          "$record": "internal_notes"
+        }
+      }
     },
     {
       "action": "edit",
@@ -74,7 +85,12 @@
           "op": "eq",
           "value": "draft"
         }
-      ]
+      ],
+      "prefill": {
+        "content": {
+          "$record": "content"
+        }
+      }
     },
     {
       "action": "sign",

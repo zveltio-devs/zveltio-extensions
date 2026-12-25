@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-25)
+
+- feat: an asset's accounts open with the ones it has, and one may be taken off
+
 ## 3.0.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `createAsset.description`, `disposeAsset.reason`, `transferAsset.reason`, `revalueAsset.notes`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

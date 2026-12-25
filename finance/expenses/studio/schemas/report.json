@@ -173,7 +173,21 @@
           "op": "eq",
           "value": "draft"
         }
-      ]
+      ],
+      "prefill": {
+        "title": {
+          "$record": "title"
+        },
+        "claimant": {
+          "$record": "claimant"
+        },
+        "currency": {
+          "$record": "currency"
+        },
+        "notes": {
+          "$record": "notes"
+        }
+      }
     },
     {
       "action": "deleteDraft",

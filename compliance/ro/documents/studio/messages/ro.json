@@ -33,7 +33,7 @@
   "compliance.ro.documents.document": "Document",
   "compliance.ro.documents.btn.sign": "Semnează",
   "compliance.ro.documents.btn.editDetails": "Modifică datele",
-  "compliance.ro.documents.btn.editText": "Înlocuiește textul",
+  "compliance.ro.documents.btn.editText": "Modifică textul",
   "compliance.ro.documents.btn.restore": "Revino la versiunea aceasta",
   "compliance.ro.documents.confirmRestore": "Revii la textul acestei versiuni? Textul actual se păstrează ca versiune.",
   "compliance.ro.documents.versions": "Versiuni anterioare",
