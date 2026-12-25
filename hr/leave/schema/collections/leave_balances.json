@@ -2,6 +2,7 @@
   "name": "leave_balances",
   "fields": [
     {"name": "employee_id", "type": "uuid", "required": true, "indexed": true},
+    {"name": "employee_name", "type": "text", "description": "The employee's name, as it was when this was recorded."},
     {"name": "leave_type_id", "type": "m2o", "required": true, "options": {"related_collection": "leave_types"}},
     {"name": "year", "type": "integer", "required": true},
     {"name": "allocated_days", "type": "decimal", "required": true, "defaultValue": 0},

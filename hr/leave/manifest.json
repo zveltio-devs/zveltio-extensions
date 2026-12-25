@@ -3,7 +3,7 @@
   "displayName": "Leave Management",
   "category": "hr",
   "description": "Vacation and leave requests with balance tracking and an approval workflow",
-  "version": "2.3.2",
+  "version": "2.4.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-leave",
@@ -43,9 +43,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "8cefbfcbdb4f7f09905d34c303966c5b1651220915af6301404fa714415a29b2",
-    "sourceSha256": "7857b6869491230edc1af7553f295d9decef232bcf84ccf6ee2d4a3fb219db53",
-    "schemaSha256": "a1d1e3f9be251babc337d910127a053da52e4c5918159cff270bad3e8cb1c157"
+    "engineSha256": "98a035e9f7eda906fa8db6baf36c8824827983f9da4d022fd44328dc76ff17ac",
+    "sourceSha256": "7b2d8d06ba1c0330d9abf3d78f522ae161109843c5de08656639700055a28cb1",
+    "schemaSha256": "4f8ad853544c6a1913756f2d9eb3e339ebca906527aac76811c6a794b51cd61c"
   },
   "collections": [
     "leave_types",
@@ -91,14 +91,16 @@
             "title": "common.col.end"
           },
           "is_half_day": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "hr.leave.in.halfDay"
           },
           "half_day_period": {
             "type": "string",
             "enum": [
               "am",
               "pm"
-            ]
+            ],
+            "title": "hr.leave.in.halfDayPeriod"
           },
           "cover_employee_id": {
             "type": "string",
@@ -112,6 +114,7 @@
         }
       },
       "reads": [
+        "employees",
         "leave_requests",
         "leave_types",
         "leave_balances",
@@ -229,7 +232,8 @@
           "year": {
             "type": "integer",
             "minimum": 2000,
-            "maximum": 2100
+            "maximum": 2100,
+            "title": "common.col.year"
           },
           "employee_ids": {
             "type": "array",
@@ -266,7 +270,8 @@
           "from_year": {
             "type": "integer",
             "minimum": 2000,
-            "maximum": 2099
+            "maximum": 2099,
+            "title": "hr.leave.in.fromYear"
           },
           "employee_ids": {
             "type": "array",
@@ -281,7 +286,8 @@
       "reads": [
         "employees",
         "leave_types",
-        "leave_balances"
+        "leave_balances",
+        "leave_requests"
       ],
       "writes": [
         "leave_balances"

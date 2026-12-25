@@ -1,117 +1,252 @@
 {
   "spec": "zveltio.view/2",
   "title": "hr.leave.title",
-  "type": "list",
-  "collection": "leave_requests",
-  "fields": [
+  "type": "tabs",
+  "items": [
     {
-      "field": "leave_type_id",
-      "label": "common.col.leaveType"
-    },
-    {
-      "field": "start_date",
-      "label": "common.col.from"
-    },
-    {
-      "field": "end_date",
-      "label": "common.col.to"
-    },
-    {
-      "field": "working_days",
-      "label": "common.col.days",
-      "display": "mono"
-    },
-    {
-      "field": "status",
-      "label": "common.col.status",
-      "display": "badge",
-      "tones": {
-        "pending": "warning",
-        "approved": "success",
-        "rejected": "danger",
-        "cancelled": "muted"
-      }
-    }
-  ],
-  "sort": "-start_date",
-  "facets": [
-    "status"
-  ],
-  "rowActions": [
-    {
-      "action": "approveRequest",
-      "label": "hr.leave.btn.approve",
-      "tone": "success",
-      "input": {
-        "id": {
-          "$record": "id"
-        }
-      },
-      "when": [
+      "title": "hr.leave.tab.requests",
+      "type": "list",
+      "collection": "leave_requests",
+      "fields": [
+        {
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "leave_type_id",
+          "label": "common.col.leaveType"
+        },
+        {
+          "field": "start_date",
+          "label": "common.col.from"
+        },
+        {
+          "field": "end_date",
+          "label": "common.col.to"
+        },
+        {
+          "field": "working_days",
+          "label": "common.col.days",
+          "display": "mono"
+        },
         {
           "field": "status",
-          "op": "eq",
-          "value": "pending"
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "approved": "success",
+            "rejected": "danger",
+            "cancelled": "muted"
+          }
+        },
+        {
+          "field": "reason",
+          "label": "common.col.reason"
+        },
+        {
+          "field": "rejection_reason",
+          "label": "hr.leave.col.rejection"
         }
-      ]
-    },
-    {
-      "action": "rejectRequest",
-      "label": "hr.leave.btn.reject",
-      "tone": "danger",
-      "input": {
-        "id": {
-          "$record": "id"
-        }
-      },
-      "prompt": [
-        "reason"
       ],
-      "when": [
+      "sort": "-start_date",
+      "facets": [
+        "status"
+      ],
+      "rowActions": [
         {
-          "field": "status",
-          "op": "eq",
-          "value": "pending"
+          "action": "approveRequest",
+          "label": "hr.leave.btn.approve",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "pending"
+            }
+          ]
+        },
+        {
+          "action": "rejectRequest",
+          "label": "hr.leave.btn.reject",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "reason"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "pending"
+            }
+          ]
+        },
+        {
+          "action": "cancelRequest",
+          "label": "hr.leave.btn.cancel",
+          "tone": "warning",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending",
+                "approved"
+              ]
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "action": "requestLeave",
+          "tone": "info",
+          "label": "hr.leave.new",
+          "prompt": [
+            "employee_id",
+            "leave_type_id",
+            "start_date",
+            "end_date",
+            "is_half_day",
+            "half_day_period",
+            "reason"
+          ],
+          "pick": {
+            "employee_id": "employees",
+            "leave_type_id": "leave_types"
+          }
         }
       ]
     },
     {
-      "action": "cancelRequest",
-      "label": "hr.leave.btn.cancel",
-      "tone": "warning",
-      "input": {
-        "id": {
-          "$record": "id"
-        }
-      },
-      "when": [
+      "type": "list",
+      "collection": "leave_balances",
+      "title": "hr.leave.tab.balances",
+      "fields": [
         {
-          "field": "status",
-          "op": "in",
-          "value": [
-            "pending",
-            "approved"
+          "field": "employee_name",
+          "label": "common.col.employee"
+        },
+        {
+          "field": "leave_type_id",
+          "label": "common.col.leaveType"
+        },
+        {
+          "field": "year",
+          "label": "common.col.year"
+        },
+        {
+          "field": "allocated_days",
+          "label": "hr.leave.col.allocated"
+        },
+        {
+          "field": "carried_over_days",
+          "label": "hr.leave.col.carried"
+        },
+        {
+          "field": "carryover_expires_at",
+          "label": "hr.leave.col.carriedUntil"
+        },
+        {
+          "field": "used_days",
+          "label": "hr.leave.col.used"
+        },
+        {
+          "field": "pending_days",
+          "label": "hr.leave.col.pending"
+        }
+      ],
+      "sort": "-year",
+      "edit": true,
+      "actions": [
+        {
+          "action": "initBalances",
+          "tone": "info",
+          "label": "hr.leave.btn.initBalances",
+          "prompt": [
+            "year"
+          ]
+        },
+        {
+          "action": "carryOver",
+          "label": "hr.leave.btn.carryOver",
+          "prompt": [
+            "from_year"
           ]
         }
       ]
-    }
-  ],
-  "actions": [
+    },
     {
-      "action": "requestLeave",
-      "tone": "info",
-      "label": "hr.leave.new",
-      "prompt": [
-        "employee_id",
-        "leave_type_id",
-        "start_date",
-        "end_date",
-        "reason"
+      "type": "list",
+      "collection": "leave_types",
+      "title": "hr.leave.tab.types",
+      "fields": [
+        {
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "code",
+          "label": "common.col.code"
+        },
+        {
+          "field": "days_per_year",
+          "label": "hr.leave.col.daysPerYear"
+        },
+        {
+          "field": "is_paid",
+          "label": "hr.leave.col.paid"
+        },
+        {
+          "field": "requires_approval",
+          "label": "hr.leave.col.requiresApproval"
+        },
+        {
+          "field": "max_carry_days",
+          "label": "hr.leave.col.maxCarry"
+        },
+        {
+          "field": "carryover_expiry_months",
+          "label": "hr.leave.col.carryMonths"
+        }
       ],
-      "pick": {
-        "employee_id": "employees",
-        "leave_type_id": "leave_types"
-      }
+      "sort": "name",
+      "create": true,
+      "edit": true
+    },
+    {
+      "type": "list",
+      "collection": "public_holidays",
+      "title": "hr.leave.tab.holidays",
+      "fields": [
+        {
+          "field": "date",
+          "label": "common.col.date"
+        },
+        {
+          "field": "name",
+          "label": "common.col.name"
+        }
+      ],
+      "sort": "date",
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }
