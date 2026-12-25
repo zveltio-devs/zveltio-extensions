@@ -220,6 +220,28 @@ async function copyLines(host, from, to) {
     });
   }
 }
+var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+async function fromCatalogue(host, l, currency) {
+  if (l.catalogue_item) {
+    const key = l.catalogue_item;
+    const item = UUID.test(key) ? await host.collections.read("catalogue_items", key) : records(await host.collections.list("catalogue_items", { filter: { code: key }, limit: 1, count: "none" }))[0];
+    if (!item || !item.is_active)
+      throw new ActionRefusal(404, "catalogue_item_not_found", `The catalogue has no active item "${key}".`);
+    if (l.unit_price === undefined && item.currency !== currency) {
+      throw new ActionRefusal(409, "catalogue_currency", `${item.name} is priced in ${item.currency}, the invoice is in ${currency}: state the line's price.`);
+    }
+    return {
+      ...l,
+      description: l.description ?? String(item.name),
+      unit: l.unit ?? item.unit,
+      unit_price: l.unit_price ?? n(item.unit_price),
+      tax_rate: l.tax_rate ?? n(item.tax_rate)
+    };
+  }
+  if (!l.description)
+    throw new ActionRefusal(400, "line_empty", "A line has a description or a catalogue item.");
+  return { ...l, description: l.description };
+}
 var createInvoice = async (input, host) => {
   const d = blankless(input);
   const docType = d.doc_type ?? "invoice";
@@ -245,7 +267,10 @@ var createInvoice = async (input, host) => {
   const due = d.due_date ?? addDays(issue, d.due_days ?? 30);
   const disc = d.discount_percent ?? 0;
   const chargesVat = regime === "standard" || regime === "vat_on_collection";
-  const lines = d.lines.map((l, i) => {
+  const named = [];
+  for (const l of d.lines)
+    named.push(await fromCatalogue(host, l, currency));
+  const lines = named.map((l, i) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
     const tax_rate = l.tax_rate ?? d.tax_rate ?? STANDARD_VAT;
@@ -491,17 +516,13 @@ function esc(value) {
     return "";
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-var renderInvoice = async (input, host) => {
-  const { id } = input;
-  const inv = await load(host, I, id, "invoice");
-  const lines = await all(host, L, { invoice_id: id }, "sort_order");
+function documentHtml(inv, lines) {
   const breakdown = Array.isArray(inv.vat_breakdown) ? inv.vat_breakdown : [];
   const cur = esc(inv.currency);
   const money = (v) => `${n(v).toFixed(2)} ${cur}`;
   const regimeNote = inv.vat_regime === "reverse_charge" ? "Taxare invers\u0103 (art. 331 Cod fiscal)" : inv.vat_regime === "vat_on_collection" ? "TVA la \xEEncasare" : inv.vat_regime === "exempt" ? `Scutit de TVA${inv.vat_exemption_reason ? ` \u2014 ${esc(inv.vat_exemption_reason)}` : ""}` : inv.vat_regime === "non_taxable" ? "Opera\u021Biune neimpozabil\u0103" : "";
-  const title = { invoice: "FACTUR\u0102", proforma: "FACTUR\u0102 PROFORM\u0102", delivery_note: "AVIZ DE \xCENSO\u021AIRE A M\u0102RFII" }[String(inv.doc_type)] ?? "FACTUR\u0102";
-  const html = `<!DOCTYPE html><html lang="ro"><head><meta charset="UTF-8">
-<title>${title} ${esc(inv.number)}</title>
+  const title = { invoice: "FACTUR\u0102", proforma: "FACTUR\u0102 PROFORM\u0102", delivery_note: "AVIZ DE \xCENSO\u021AIRE A M\u0102RFII", credit_note: "NOT\u0102 DE CREDIT" }[String(inv.doc_type)] ?? "FACTUR\u0102";
+  return `<!DOCTYPE html><html lang="ro"><head><meta charset="UTF-8">
 <style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:16px}
 th,td{padding:7px 10px;border:1px solid #ddd;text-align:left}
@@ -514,11 +535,11 @@ th{background:#f5f5f5}.total-row{font-weight:bold;background:#fafafa}
 <body>
 <div style="display:flex;justify-content:space-between;align-items:flex-start">
   <div><h1 style="margin:0">${title}</h1>
-    <div style="font-size:16px">Seria ${esc(inv.series)} nr. ${esc(inv.number)}</div></div>
+    <div style="font-size:16px">${inv.number ? `${inv.series ? `Seria ${esc(inv.series)} ` : ""}nr. ${esc(inv.number)}` : "CIORN\u0102, f\u0103r\u0103 num\u0103r"}</div></div>
   <div class="dates">
     <strong>Data emiterii:</strong> ${esc(day(inv.issue_date))}<br>
     ${inv.delivery_date ? `<strong>Data livr\u0103rii:</strong> ${esc(day(inv.delivery_date))}<br>` : ""}
-    <strong>Scaden\u021B\u0103:</strong> ${esc(day(inv.due_date))}
+    ${inv.due_date ? `<strong>Scaden\u021B\u0103:</strong> ${esc(day(inv.due_date))}` : ""}
   </div>
 </div>
 <div class="parties">
@@ -556,14 +577,31 @@ ${breakdown.length > 0 ? `<table class="vat-table">
   <tr><td>Subtotal</td><td class="num">${money(inv.subtotal)}</td></tr>
   ${n(inv.discount_amount) > 0 ? `<tr><td>Reducere (${esc(inv.discount_percent)}%)</td><td class="num">-${money(inv.discount_amount)}</td></tr>` : ""}
   <tr><td>TVA</td><td class="num">${money(inv.tax_amount)}</td></tr>
-  <tr class="total-row"><td>TOTAL DE PLAT\u0102</td><td class="num">${money(inv.total)}</td></tr>
+  <tr class="total-row"><td>${inv.doc_type === "credit_note" ? "TOTAL CREDITAT" : "TOTAL DE PLAT\u0102"}</td><td class="num">${money(inv.total)}</td></tr>
 </table>
 ${inv.exchange_rate ? `<p>Curs valutar: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` la data de ${esc(day(inv.exchange_date))}` : ""}${inv.tax_amount_ron ? ` \xB7 TVA \xEEn lei: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ""}</p>` : ""}
 ${regimeNote ? `<div class="regime">${regimeNote}</div>` : ""}
 ${inv.notes ? `<p><strong>Note:</strong> ${esc(inv.notes)}</p>` : ""}
 ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_notes)}</p>` : ""}
 </body></html>`;
-  return { html };
+}
+async function print(host, doc, lines) {
+  if (!host.pdf || !host.files)
+    throw new Error("This engine gives actions no host.pdf or host.files.");
+  const pdf = await host.pdf.render(documentHtml(doc, lines), { pageSize: "A4", margin: 40 });
+  return { file: (await host.files.put(pdf, { contentType: "application/pdf" })).id };
+}
+var renderInvoice = async (input, host) => {
+  const { id } = input;
+  return print(host, await load(host, I, id, "invoice"), await all(host, L, { invoice_id: id }, "sort_order"));
+};
+var renderCreditNote = async (input, host) => {
+  const { id } = input;
+  const cn = await load(host, CN, id, "credit_note");
+  const original = cn.original_invoice_id ? await host.collections.read(I, String(cn.original_invoice_id)) : null;
+  const parties = original ? pick(original, PARTY) : await seller(host);
+  const reason = [`Motiv: ${cn.reason}`, original?.number && `Corecteaz\u0103 factura ${original.number} din ${day(original.issue_date)}`];
+  return print(host, { ...parties, ...cn, doc_type: "credit_note", notes: reason.filter(Boolean).join(". ") }, await all(host, "credit_note_lines", { credit_note_id: id }, "sort_order"));
 };
 var invoicingActions = {
   saveCompany,
@@ -580,7 +618,8 @@ var invoicingActions = {
   createCreditNote,
   issueCreditNote,
   applyCreditNote,
-  renderInvoice
+  renderInvoice,
+  renderCreditNote
 };
 
 // engine/index.ts

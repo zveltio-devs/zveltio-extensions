@@ -129,5 +129,11 @@
   "invoicing.form.clientCountry": "Country (two letters)",
   "invoicing.form.clientCounty": "County",
   "invoicing.form.issueDate": "Issue date",
-  "invoicing.form.recurring": "Repeats"
+  "invoicing.form.recurring": "Repeats",
+  "invoicing.catalogue": "Products and services",
+  "invoicing.payments": "Payments",
+  "invoicing.reminders": "Reminders",
+  "invoicing.creditNote.one": "Credit note",
+  "invoicing.action.print": "Print (PDF)",
+  "invoicing.action.markOverdue": "Mark overdue"
 }

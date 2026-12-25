@@ -127,5 +127,11 @@
   "invoicing.form.clientCountry": "Țară (două litere)",
   "invoicing.form.clientCounty": "Județ",
   "invoicing.form.issueDate": "Data emiterii",
-  "invoicing.form.recurring": "Se repetă"
+  "invoicing.form.recurring": "Se repetă",
+  "invoicing.catalogue": "Produse și servicii",
+  "invoicing.payments": "Încasări",
+  "invoicing.reminders": "Remindere",
+  "invoicing.creditNote.one": "Notă de credit",
+  "invoicing.action.print": "Tipărește (PDF)",
+  "invoicing.action.markOverdue": "Marchează restanțele"
 }

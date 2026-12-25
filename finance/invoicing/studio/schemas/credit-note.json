@@ -1,0 +1,118 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "invoicing.creditNote",
+  "title": "invoicing.creditNote.one",
+  "type": "detail",
+  "collection": "credit_notes",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "issued": "info",
+        "partially_applied": "warning",
+        "applied": "success"
+      }
+    },
+    "original_invoice_id",
+    "client_name",
+    "client_email",
+    "reason",
+    "issue_date",
+    "subtotal",
+    "tax_amount",
+    "total",
+    "applied_amount",
+    "currency"
+  ],
+  "actions": [
+    {
+      "action": "renderCreditNote",
+      "label": "invoicing.action.print",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "nota-de-credit.pdf",
+          "maxBytes": 8388608
+        }
+      }
+    },
+    {
+      "action": "issueCreditNote",
+      "label": "invoicing.creditNote.issue",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "applyCreditNote",
+      "label": "invoicing.creditNote.apply",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "invoice_id"
+      ],
+      "pick": {
+        "invoice_id": "invoices"
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "issued",
+            "partially_applied"
+          ]
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "invoicing.form.lines",
+      "type": "list",
+      "collection": "credit_note_lines",
+      "filter": [
+        {
+          "field": "credit_note_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "description",
+        "quantity",
+        "unit_price",
+        "tax_rate",
+        "total"
+      ],
+      "sort": "sort_order"
+    }
+  ]
+}

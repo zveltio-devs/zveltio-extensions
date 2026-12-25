@@ -127,5 +127,11 @@
   "invoicing.form.clientCountry": "Land (zwei Buchstaben)",
   "invoicing.form.clientCounty": "Kreis",
   "invoicing.form.issueDate": "Ausstellungsdatum",
-  "invoicing.form.recurring": "Wiederholt sich"
+  "invoicing.form.recurring": "Wiederholt sich",
+  "invoicing.catalogue": "Produkte und Leistungen",
+  "invoicing.payments": "Zahlungen",
+  "invoicing.reminders": "Mahnungen",
+  "invoicing.creditNote.one": "Gutschrift",
+  "invoicing.action.print": "Drucken (PDF)",
+  "invoicing.action.markOverdue": "Überfällige markieren"
 }

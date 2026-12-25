@@ -127,5 +127,11 @@
   "invoicing.form.clientCountry": "Ország (két betű)",
   "invoicing.form.clientCounty": "Megye",
   "invoicing.form.issueDate": "Kiállítás dátuma",
-  "invoicing.form.recurring": "Ismétlődik"
+  "invoicing.form.recurring": "Ismétlődik",
+  "invoicing.catalogue": "Termékek és szolgáltatások",
+  "invoicing.payments": "Befizetések",
+  "invoicing.reminders": "Emlékeztetők",
+  "invoicing.creditNote.one": "Jóváíró számla",
+  "invoicing.action.print": "Nyomtatás (PDF)",
+  "invoicing.action.markOverdue": "Lejártak megjelölése"
 }

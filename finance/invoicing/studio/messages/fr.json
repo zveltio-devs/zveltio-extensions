@@ -127,5 +127,11 @@
   "invoicing.form.clientCountry": "Pays (deux lettres)",
   "invoicing.form.clientCounty": "Département",
   "invoicing.form.issueDate": "Date d'émission",
-  "invoicing.form.recurring": "Se répète"
+  "invoicing.form.recurring": "Se répète",
+  "invoicing.catalogue": "Produits et services",
+  "invoicing.payments": "Paiements",
+  "invoicing.reminders": "Relances",
+  "invoicing.creditNote.one": "Avoir",
+  "invoicing.action.print": "Imprimer (PDF)",
+  "invoicing.action.markOverdue": "Marquer les retards"
 }
