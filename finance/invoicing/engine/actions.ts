@@ -685,20 +685,20 @@ th{background:#f5f5f5}.total-row{font-weight:bold;background:#fafafa}
 </div>
 ${inv.delegate_name ? `<p>Delegat: ${esc(inv.delegate_name)}${inv.delegate_id_card ? `, act identitate ${esc(inv.delegate_id_card)}` : ''}${inv.delegate_vehicle ? `, mijloc de transport ${esc(inv.delegate_vehicle)}` : ''}</p>` : ''}
 <table>
-  <thead><tr><th>Descriere</th><th>U.M.</th><th class="num">Cantitate</th><th class="num">Preț unitar</th><th class="num">TVA %</th><th class="num">Total</th></tr></thead>
+  <thead><tr><th>Descriere</th><th>U.M.</th><th class="num" align="right">Cantitate</th><th class="num" align="right">Preț unitar</th><th class="num" align="right">TVA %</th><th class="num" align="right">Total cu TVA</th></tr></thead>
   <tbody>
-  ${lines.map((l) => `<tr><td>${esc(l.description)}</td><td>${esc(l.unit)}</td><td class="num">${esc(l.quantity)}</td><td class="num">${money(l.unit_price)}</td><td class="num">${esc(l.tax_rate)}%</td><td class="num">${money(l.total)}</td></tr>`).join('')}
+  ${lines.map((l) => `<tr><td>${esc(l.description)}</td><td>${esc(l.unit)}</td><td class="num" align="right">${esc(l.quantity)}</td><td class="num" align="right">${money(l.unit_price)}</td><td class="num" align="right">${esc(l.tax_rate)}%</td><td class="num" align="right">${money(l.total)}</td></tr>`).join('')}
   </tbody>
 </table>
 ${breakdown.length > 0 ? `<table class="vat-table">
-  <thead><tr><th>Cotă TVA</th><th class="num">Bază impozabilă</th><th class="num">TVA</th></tr></thead>
-  <tbody>${breakdown.map((b) => `<tr><td>${esc(b.rate)}%</td><td class="num">${money(b.base)}</td><td class="num">${money(b.vat)}</td></tr>`).join('')}</tbody>
+  <thead><tr><th>Cotă TVA</th><th class="num" align="right">Bază impozabilă</th><th class="num" align="right">TVA</th></tr></thead>
+  <tbody>${breakdown.map((b) => `<tr><td>${esc(b.rate)}%</td><td class="num" align="right">${money(b.base)}</td><td class="num" align="right">${money(b.vat)}</td></tr>`).join('')}</tbody>
 </table>` : ''}
 <table style="width:auto;min-width:320px;margin-left:auto">
-  <tr><td>Subtotal</td><td class="num">${money(inv.subtotal)}</td></tr>
-  ${n(inv.discount_amount) > 0 ? `<tr><td>Reducere (${esc(inv.discount_percent)}%)</td><td class="num">-${money(inv.discount_amount)}</td></tr>` : ''}
-  <tr><td>TVA</td><td class="num">${money(inv.tax_amount)}</td></tr>
-  <tr class="total-row"><td>${inv.doc_type === 'credit_note' ? 'TOTAL CREDITAT' : 'TOTAL DE PLATĂ'}</td><td class="num">${money(inv.total)}</td></tr>
+  <tr><td>Subtotal</td><td class="num" align="right">${money(inv.subtotal)}</td></tr>
+  ${n(inv.discount_amount) > 0 ? `<tr><td>Reducere (${esc(inv.discount_percent)}%)</td><td class="num" align="right">-${money(inv.discount_amount)}</td></tr>` : ''}
+  <tr><td>TVA</td><td class="num" align="right">${money(inv.tax_amount)}</td></tr>
+  <tr class="total-row"><td>${inv.doc_type === 'credit_note' ? 'TOTAL CREDITAT' : 'TOTAL DE PLATĂ'}</td><td class="num" align="right">${money(inv.total)}</td></tr>
 </table>
 ${inv.exchange_rate ? `<p>Curs valutar: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` la data de ${esc(day(inv.exchange_date))}` : ''}${inv.tax_amount_ron ? ` · TVA în lei: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ''}</p>` : ''}
 ${regimeNote ? `<div class="regime">${regimeNote}</div>` : ''}
