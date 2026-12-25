@@ -25,6 +25,7 @@
       "field": "purchase_cost",
       "label": "operations.assets.col.cost"
     },
+    "current_value",
     {
       "field": "status",
       "label": "common.col.status",
@@ -35,7 +36,14 @@
       }
     }
   ],
+  "facets": [
+    "status",
+    "category"
+  ],
+  "search": true,
   "sort": "-created_at",
+  "open": "assets.asset",
+  "edit": true,
   "rowActions": [
     {
       "action": "transferAsset",
@@ -69,6 +77,7 @@
       "prompt": [
         "new_value",
         "revaluation_date",
+        "method",
         "notes"
       ],
       "when": [
@@ -109,13 +118,19 @@
       "prompt": [
         "name",
         "code",
-        "serial_number",
         "category",
+        "description",
+        "serial_number",
+        "supplier",
         "location",
         "purchase_date",
         "purchase_cost",
-        "useful_life_years",
         "residual_value",
+        "useful_life_years",
+        "depreciation_method",
+        "depreciation_period",
+        "warranty_expiry",
+        "next_maintenance_date",
         "depreciation_account_id",
         "accumulated_dep_account_id",
         "asset_account_id",
@@ -127,6 +142,14 @@
         "asset_account_id": "accounts",
         "disposal_loss_account_id": "accounts"
       }
+    },
+    {
+      "action": "postDepreciationUntil",
+      "label": "operations.assets.btn.postUntil",
+      "prompt": [
+        "until",
+        "skip_without_accounts"
+      ]
     }
   ]
 }

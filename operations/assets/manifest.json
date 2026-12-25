@@ -3,7 +3,7 @@
   "displayName": "Fixed Assets",
   "category": "operations",
   "description": "Fixed asset register, straight-line and declining balance depreciation posted to the ledger, maintenance, insurance, revaluations and transfers",
-  "version": "2.3.2",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-assets",
@@ -27,6 +27,12 @@
         "label": "Fixed Assets",
         "icon": "Package",
         "schema": "schemas/assets.json"
+      },
+      {
+        "path": "/admin/operations/assets/:id",
+        "label": "operations.assets.asset",
+        "icon": "Package",
+        "schema": "schemas/asset.json"
       }
     ],
     "navGroup": "operations"
@@ -93,14 +99,16 @@
             "title": "common.col.category"
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "title": "operations.assets.input.description"
           },
           "serial_number": {
             "type": "string",
             "title": "assets.form.serialNumber"
           },
           "supplier": {
-            "type": "string"
+            "type": "string",
+            "title": "operations.assets.input.supplier"
           },
           "location": {
             "type": "string",
@@ -132,15 +140,26 @@
             "enum": [
               "straight_line",
               "declining_balance"
-            ]
+            ],
+            "title": "operations.assets.input.depreciation_method"
+          },
+          "depreciation_period": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "title": "operations.assets.input.depreciation_period"
           },
           "warranty_expiry": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.assets.input.warranty_expiry"
           },
           "next_maintenance_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.assets.input.next_maintenance_date"
           },
           "depreciation_account_id": {
             "type": "string",
@@ -179,22 +198,18 @@
       "input": {
         "type": "object",
         "required": [
-          "asset_id",
-          "period_date"
+          "id"
         ],
         "additionalProperties": false,
         "properties": {
-          "asset_id": {
+          "id": {
             "type": "string",
             "format": "uuid"
           },
-          "period_date": {
-            "type": "string",
-            "format": "date"
-          },
           "journal_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "operations.assets.input.journal_date"
           }
         }
       },
@@ -209,6 +224,89 @@
       "calls": [
         "finance/accounting.createEntry",
         "finance/accounting.postEntry"
+      ]
+    },
+    {
+      "name": "postDepreciationUntil",
+      "permission": {
+        "resource": "asset_depreciation",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "until"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "until": {
+            "type": "string",
+            "format": "date",
+            "title": "operations.assets.input.until"
+          },
+          "skip_without_accounts": {
+            "type": "boolean",
+            "title": "operations.assets.input.skip_without_accounts"
+          }
+        }
+      },
+      "reads": [
+        "assets",
+        "asset_depreciation"
+      ],
+      "writes": [
+        "assets",
+        "asset_depreciation"
+      ],
+      "calls": [
+        "finance/accounting.createEntry",
+        "finance/accounting.postEntry"
+      ]
+    },
+    {
+      "name": "setAssetAccounts",
+      "permission": {
+        "resource": "assets",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "depreciation_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.assets.input.depreciation_account_id"
+          },
+          "accumulated_dep_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.assets.input.accumulated_dep_account_id"
+          },
+          "asset_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.assets.input.asset_account_id"
+          },
+          "disposal_loss_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.assets.input.disposal_loss_account_id"
+          }
+        }
+      },
+      "reads": [
+        "assets"
+      ],
+      "writes": [
+        "assets"
       ]
     },
     {
@@ -334,7 +432,8 @@
               "market",
               "cost",
               "expert_opinion"
-            ]
+            ],
+            "title": "operations.assets.input.method"
           },
           "notes": {
             "type": "string",
@@ -343,17 +442,19 @@
         }
       },
       "reads": [
-        "assets"
+        "assets",
+        "asset_depreciation"
       ],
       "writes": [
         "assets",
+        "asset_depreciation",
         "asset_revaluations"
       ]
     }
   ],
   "integrity": {
-    "engineSha256": "83408d8466016500eed339f45f5881573c7f3d7c16e64f05a71cac13fe123cbd",
-    "sourceSha256": "e482e1195c843c01330f5aae45e84ee6ab3b028881ff585bacb57cf659fa22dd",
-    "schemaSha256": "cca3b69732a114330cc786533c3739fa338c122e230368cedde59df1c9bf5c38"
+    "engineSha256": "e74f675700d3a05d242eb3399f3e087e4453e1d3f55c98f8bdc62561b86fd72c",
+    "sourceSha256": "578e56b3c84278e7512b469123d042085d84b72ae851724cf5b5191191d7fcfe",
+    "schemaSha256": "6f2ce330c8fda7ac8efc0cf8822be8c6d0054c560fbf2b4583d5028bf61b8706"
   }
 }
