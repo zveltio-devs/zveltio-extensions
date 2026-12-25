@@ -14,7 +14,7 @@ const DEFAULTS: Record<string, Row> = {
   ec_product_variants: { is_active: true, stock_qty: 0 },
   ec_coupons: { is_active: true, used_count: 0, type: 'percent' },
   ec_order_series: { next_number: 1 },
-  ec_orders: { status: 'pending' },
+  ec_orders: { status: 'pending', payment_status: 'unpaid' },
   ec_product_reviews: { status: 'pending' },
 };
 
@@ -45,7 +45,7 @@ function fakeHost(unreadable: string[] = []) {
         return { records: rows(c).filter((r) => match(r, q.filter)).slice(from, from + lim).map(out) };
       },
       insert: async (c: string, data: Row) => {
-        const row = { id: `id-${++seq}`, ...DEFAULTS[c], ...data };
+        const row = { id: `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`, ...DEFAULTS[c], ...data };
         rows(c).push(row);
         return out(row);
       },
@@ -130,6 +130,60 @@ describe('checkout', () => {
     const small = (await a.checkout({ ...buyer, shipping_rate_id: rate.id, lines: [{ product_id: p.id, quantity: 1 }] }, host)) as Row;
     const big = (await a.checkout({ ...buyer, shipping_rate_id: rate.id, lines: [{ product_id: p.id, quantity: 2 }] }, host)) as Row;
     expect([small.shipping_cost, big.shipping_cost]).toEqual(['9', '0']);
+  });
+});
+
+describe('an order after checkout', () => {
+  it('is taken by SKU, a variant by its own, and by weight only within the bounds of the rate', async () => {
+    const { host, rows, seed } = fakeHost();
+    const p = await seed('ec_products', { name: 'Mug', sku: 'MUG', price: 10, tax_rate: 0, weight: 2, stock_qty: 9 });
+    await seed('ec_product_variants', { product_id: p.id, name: 'Red', sku: 'MUG-R', price: 12, stock_qty: 9 });
+    const zone = await seed('ec_shipping_zones', { is_active: true });
+    const rate = await seed('ec_shipping_rates', { zone_id: zone.id, name: 'Light', type: 'weight', price: 9, min_weight: 0, max_weight: 5, is_active: true });
+    const lines = [{ product_id: 'MUG', quantity: 1 }, { product_id: 'MUG-R', quantity: 1 }];
+    const o = (await a.checkout({ ...buyer, shipping_rate_id: rate.id, lines }, host)) as Row;
+    expect([o.subtotal, o.shipping_cost]).toEqual(['22', '9']);
+    expect(rows('ec_order_items').map((i) => i.sku)).toEqual(['MUG', 'MUG-R']);
+    await refusal(a.checkout({ ...buyer, shipping_rate_id: rate.id, lines: [{ product_id: 'MUG', quantity: 3 }] }, host), 'shipping_rate_weight');
+    await refusal(a.checkout({ ...buyer, lines: [{ product_id: 'NOPE', quantity: 1 }] }, host), 'product_not_found');
+  });
+
+  it('moves forward a step at a time, and cancelling gives back stock and coupon once', async () => {
+    const { host, rows, seed } = fakeHost();
+    const p = await seed('ec_products', { name: 'Mug', sku: 'MUG', price: 10, stock_qty: 5 });
+    const v = await seed('ec_product_variants', { product_id: p.id, name: 'Red', sku: 'MUG-R', stock_qty: 5 });
+    await seed('ec_coupons', { code: 'TEN', value: 10 });
+    const lines = [{ product_id: p.id, quantity: 2 }, { product_id: p.id, variant_id: v.id, quantity: 3 }];
+    const stock = () => [rows('ec_products')[0].stock_qty, rows('ec_product_variants')[0].stock_qty];
+    const o = (await a.checkout({ ...buyer, coupon_code: 'TEN', lines }, host)) as Row;
+    expect(stock()).toEqual([3, 2]);
+    await refusal(a.advanceOrder({ id: o.id, status: 'delivered' }, host), 'order_status');
+    await a.advanceOrder({ id: o.id, status: 'processing' }, host);
+    await a.cancelOrder({ id: o.id }, host);
+    expect(stock()).toEqual([5, 5]);
+    expect(rows('ec_coupons')[0].used_count).toBe(0);
+    await refusal(a.cancelOrder({ id: o.id }, host), 'order_status');
+    expect(stock()).toEqual([5, 5]);
+
+    const sent = (await a.checkout({ ...buyer, lines }, host)) as Row;
+    await a.advanceOrder({ id: sent.id, status: 'shipped', tracking_number: 'AWB1' }, host);
+    await refusal(a.cancelOrder({ id: sent.id }, host), 'order_status');
+    await a.advanceOrder({ id: sent.id, status: 'delivered' }, host);
+    await refusal(a.refundOrder({ id: sent.id, restock: true }, host), 'order_unpaid');
+    Object.assign(rows('ec_orders')[1], { payment_status: 'paid' });
+    await a.refundOrder({ id: sent.id, restock: true }, host);
+    expect(rows('ec_orders')[1]).toMatchObject({ status: 'refunded', payment_status: 'refunded', tracking_number: 'AWB1' });
+    expect(stock()).toEqual([5, 5]);
+
+    // Refunded without its goods, and refunded after a cancellation that gave them back already.
+    const kept = (await a.checkout({ ...buyer, lines }, host)) as Row;
+    const off = (await a.checkout({ ...buyer, lines: [lines[0]] }, host)) as Row;
+    Object.assign(rows('ec_orders')[2], { payment_status: 'paid' });
+    Object.assign(rows('ec_orders')[3], { payment_status: 'paid' });
+    await a.refundOrder({ id: kept.id }, host);
+    await a.cancelOrder({ id: off.id }, host);
+    await a.refundOrder({ id: off.id, restock: true }, host);
+    expect(stock()).toEqual([3, 2]);
   });
 });
 

@@ -262,8 +262,8 @@
       "type": "decimal",
       "label": "Weight",
       "translations": {
-        "ro": { "label": "Pondere" },
-        "de": { "label": "Gewichtung" },
+        "ro": { "label": "Greutate" },
+        "de": { "label": "Gewicht" },
         "fr": { "label": "Poids" },
         "es": { "label": "Peso" },
         "it": { "label": "Peso" },

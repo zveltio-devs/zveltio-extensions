@@ -1,0 +1,40 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.newOrder",
+  "title": "ecommerce.store.newOrder",
+  "type": "form",
+  "action": "checkout",
+  "pick": {
+    "shipping_rate_id": "ec_shipping_rates"
+  },
+  "fields": [
+    {
+      "field": "customer_name",
+      "label": "ecommerce.store.input.customer_name"
+    },
+    {
+      "field": "customer_email",
+      "label": "ecommerce.store.input.customer_email"
+    },
+    {
+      "field": "payment_method",
+      "label": "ecommerce.store.input.payment_method"
+    },
+    {
+      "field": "coupon_code",
+      "label": "ecommerce.store.input.coupon_code"
+    },
+    {
+      "field": "shipping_rate_id",
+      "label": "ecommerce.store.input.shipping_rate_id"
+    },
+    {
+      "field": "notes",
+      "label": "common.col.notes"
+    },
+    {
+      "field": "lines",
+      "label": "ecommerce.store.lines"
+    }
+  ]
+}
