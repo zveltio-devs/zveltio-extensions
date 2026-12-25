@@ -1,30 +1,138 @@
 {
   "name": "hd_tickets",
   "displayName": "Tickets",
+  "translations": {
+    "ro": {
+      "displayName": "Tichete"
+    },
+    "de": {
+      "displayName": "Tickets"
+    },
+    "fr": {
+      "displayName": "Tickets"
+    },
+    "es": {
+      "displayName": "Tickets"
+    },
+    "it": {
+      "displayName": "Ticket"
+    },
+    "hu": {
+      "displayName": "Jegyek"
+    },
+    "nl": {
+      "displayName": "Tickets"
+    },
+    "pl": {
+      "displayName": "Zgłoszenia"
+    }
+  },
   "fields": [
     {
       "name": "subject",
       "type": "text",
-      "required": true
+      "label": "Subject",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Subiect"
+        },
+        "de": {
+          "label": "Betreff"
+        },
+        "fr": {
+          "label": "Objet"
+        },
+        "es": {
+          "label": "Asunto"
+        },
+        "it": {
+          "label": "Oggetto"
+        },
+        "hu": {
+          "label": "Tárgy"
+        },
+        "nl": {
+          "label": "Onderwerp"
+        },
+        "pl": {
+          "label": "Temat"
+        }
+      }
     },
     {
       "name": "customer",
       "type": "m2o",
+      "label": "Customer",
       "required": true,
       "options": {
         "related_collection": "hd_customers"
+      },
+      "translations": {
+        "ro": {
+          "label": "Client"
+        },
+        "de": {
+          "label": "Kunde"
+        },
+        "fr": {
+          "label": "Client"
+        },
+        "es": {
+          "label": "Cliente"
+        },
+        "it": {
+          "label": "Cliente"
+        },
+        "hu": {
+          "label": "Ügyfél"
+        },
+        "nl": {
+          "label": "Klant"
+        },
+        "pl": {
+          "label": "Klient"
+        }
       }
     },
     {
       "name": "category",
       "type": "m2o",
+      "label": "Category",
       "options": {
         "related_collection": "hd_categories"
+      },
+      "translations": {
+        "ro": {
+          "label": "Categorie"
+        },
+        "de": {
+          "label": "Kategorie"
+        },
+        "fr": {
+          "label": "Catégorie"
+        },
+        "es": {
+          "label": "Categoría"
+        },
+        "it": {
+          "label": "Categoria"
+        },
+        "hu": {
+          "label": "Kategória"
+        },
+        "nl": {
+          "label": "Categorie"
+        },
+        "pl": {
+          "label": "Kategoria"
+        }
       }
     },
     {
       "name": "ticket_status",
       "type": "enum",
+      "label": "Status",
       "options": {
         "values": [
           "new",
@@ -33,11 +141,103 @@
           "resolved",
           "closed"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "new": "New",
+            "open": "Open",
+            "pending": "Pending",
+            "resolved": "Resolved",
+            "closed": "Closed"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "new": "Nou",
+            "open": "Deschis",
+            "pending": "În așteptare",
+            "resolved": "Rezolvat",
+            "closed": "Închis"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "new": "Neu",
+            "open": "Offen",
+            "pending": "Wartend",
+            "resolved": "Gelöst",
+            "closed": "Geschlossen"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "new": "Nouveau",
+            "open": "Ouvert",
+            "pending": "En attente",
+            "resolved": "Résolu",
+            "closed": "Fermé"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "new": "Nuevo",
+            "open": "Abierto",
+            "pending": "Pendiente",
+            "resolved": "Resuelto",
+            "closed": "Cerrado"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "new": "Nuovo",
+            "open": "Aperto",
+            "pending": "In attesa",
+            "resolved": "Risolto",
+            "closed": "Chiuso"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "new": "Új",
+            "open": "Nyitott",
+            "pending": "Függőben",
+            "resolved": "Megoldva",
+            "closed": "Lezárt"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "new": "Nieuw",
+            "open": "Open",
+            "pending": "In afwachting",
+            "resolved": "Opgelost",
+            "closed": "Gesloten"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "new": "Nowe",
+            "open": "Otwarte",
+            "pending": "Oczekujące",
+            "resolved": "Rozwiązane",
+            "closed": "Zamknięte"
+          }
+        }
       }
     },
     {
       "name": "priority",
       "type": "enum",
+      "label": "Priority",
       "options": {
         "values": [
           "low",
@@ -45,24 +245,214 @@
           "high",
           "urgent"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "low": "Low",
+            "normal": "Normal",
+            "high": "High",
+            "urgent": "Urgent"
+          }
+        },
+        "ro": {
+          "label": "Prioritate",
+          "values": {
+            "low": "Scăzută",
+            "normal": "Normală",
+            "high": "Ridicată",
+            "urgent": "Urgentă"
+          }
+        },
+        "de": {
+          "label": "Priorität",
+          "values": {
+            "low": "Niedrig",
+            "normal": "Normal",
+            "high": "Hoch",
+            "urgent": "Dringend"
+          }
+        },
+        "fr": {
+          "label": "Priorité",
+          "values": {
+            "low": "Basse",
+            "normal": "Normale",
+            "high": "Haute",
+            "urgent": "Urgente"
+          }
+        },
+        "es": {
+          "label": "Prioridad",
+          "values": {
+            "low": "Baja",
+            "normal": "Normal",
+            "high": "Alta",
+            "urgent": "Urgente"
+          }
+        },
+        "it": {
+          "label": "Priorità",
+          "values": {
+            "low": "Bassa",
+            "normal": "Normale",
+            "high": "Alta",
+            "urgent": "Urgente"
+          }
+        },
+        "hu": {
+          "label": "Prioritás",
+          "values": {
+            "low": "Alacsony",
+            "normal": "Normál",
+            "high": "Magas",
+            "urgent": "Sürgős"
+          }
+        },
+        "nl": {
+          "label": "Prioriteit",
+          "values": {
+            "low": "Laag",
+            "normal": "Normaal",
+            "high": "Hoog",
+            "urgent": "Dringend"
+          }
+        },
+        "pl": {
+          "label": "Priorytet",
+          "values": {
+            "low": "Niski",
+            "normal": "Normalny",
+            "high": "Wysoki",
+            "urgent": "Pilny"
+          }
+        }
       }
     },
     {
       "name": "assignee",
-      "type": "text"
+      "type": "text",
+      "label": "Assigned to",
+      "translations": {
+        "ro": {
+          "label": "Responsabil"
+        },
+        "de": {
+          "label": "Zugewiesen an"
+        },
+        "fr": {
+          "label": "Assigné à"
+        },
+        "es": {
+          "label": "Asignado a"
+        },
+        "it": {
+          "label": "Assegnato a"
+        },
+        "hu": {
+          "label": "Felelős"
+        },
+        "nl": {
+          "label": "Toegewezen aan"
+        },
+        "pl": {
+          "label": "Przypisano do"
+        }
+      }
     },
     {
       "name": "body",
       "type": "richtext",
-      "required": true
+      "label": "Text",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Text"
+        },
+        "de": {
+          "label": "Text"
+        },
+        "fr": {
+          "label": "Texte"
+        },
+        "es": {
+          "label": "Texto"
+        },
+        "it": {
+          "label": "Testo"
+        },
+        "hu": {
+          "label": "Szöveg"
+        },
+        "nl": {
+          "label": "Tekst"
+        },
+        "pl": {
+          "label": "Treść"
+        }
+      }
     },
     {
       "name": "first_response_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "First response",
+      "translations": {
+        "ro": {
+          "label": "Primul răspuns"
+        },
+        "de": {
+          "label": "Erste Antwort"
+        },
+        "fr": {
+          "label": "Première réponse"
+        },
+        "es": {
+          "label": "Primera respuesta"
+        },
+        "it": {
+          "label": "Prima risposta"
+        },
+        "hu": {
+          "label": "Első válasz"
+        },
+        "nl": {
+          "label": "Eerste reactie"
+        },
+        "pl": {
+          "label": "Pierwsza odpowiedź"
+        }
+      }
     },
     {
       "name": "resolved_at",
-      "type": "datetime"
+      "type": "datetime",
+      "label": "Resolved at",
+      "translations": {
+        "ro": {
+          "label": "Rezolvat la"
+        },
+        "de": {
+          "label": "Gelöst am"
+        },
+        "fr": {
+          "label": "Résolu le"
+        },
+        "es": {
+          "label": "Resuelto el"
+        },
+        "it": {
+          "label": "Risolto il"
+        },
+        "hu": {
+          "label": "Megoldva"
+        },
+        "nl": {
+          "label": "Opgelost op"
+        },
+        "pl": {
+          "label": "Rozwiązano"
+        }
+      }
     }
   ],
   "relations": [

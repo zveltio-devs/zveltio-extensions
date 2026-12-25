@@ -1,23 +1,130 @@
 {
   "name": "pm_comments",
   "displayName": "Comments",
+  "translations": {
+    "ro": {
+      "displayName": "Comentarii"
+    },
+    "de": {
+      "displayName": "Kommentare"
+    },
+    "fr": {
+      "displayName": "Commentaires"
+    },
+    "es": {
+      "displayName": "Comentarios"
+    },
+    "it": {
+      "displayName": "Commenti"
+    },
+    "hu": {
+      "displayName": "Megjegyzések"
+    },
+    "nl": {
+      "displayName": "Opmerkingen"
+    },
+    "pl": {
+      "displayName": "Komentarze"
+    }
+  },
   "fields": [
     {
       "name": "task",
       "type": "m2o",
+      "label": "Task",
       "required": true,
       "options": {
         "related_collection": "pm_tasks"
+      },
+      "translations": {
+        "ro": {
+          "label": "Sarcină"
+        },
+        "de": {
+          "label": "Aufgabe"
+        },
+        "fr": {
+          "label": "Tâche"
+        },
+        "es": {
+          "label": "Tarea"
+        },
+        "it": {
+          "label": "Attività"
+        },
+        "hu": {
+          "label": "Feladat"
+        },
+        "nl": {
+          "label": "Taak"
+        },
+        "pl": {
+          "label": "Zadanie"
+        }
       }
     },
     {
       "name": "author",
-      "type": "text"
+      "type": "text",
+      "label": "Author",
+      "translations": {
+        "ro": {
+          "label": "Autor"
+        },
+        "de": {
+          "label": "Autor"
+        },
+        "fr": {
+          "label": "Auteur"
+        },
+        "es": {
+          "label": "Autor"
+        },
+        "it": {
+          "label": "Autore"
+        },
+        "hu": {
+          "label": "Szerző"
+        },
+        "nl": {
+          "label": "Auteur"
+        },
+        "pl": {
+          "label": "Autor"
+        }
+      }
     },
     {
       "name": "body",
       "type": "richtext",
-      "required": true
+      "label": "Text",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Text"
+        },
+        "de": {
+          "label": "Text"
+        },
+        "fr": {
+          "label": "Texte"
+        },
+        "es": {
+          "label": "Texto"
+        },
+        "it": {
+          "label": "Testo"
+        },
+        "hu": {
+          "label": "Szöveg"
+        },
+        "nl": {
+          "label": "Tekst"
+        },
+        "pl": {
+          "label": "Treść"
+        }
+      }
     }
   ],
   "relations": [

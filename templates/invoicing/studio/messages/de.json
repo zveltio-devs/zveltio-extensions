@@ -1,0 +1,7 @@
+{
+  "templates.invoicing.tab.inv_customers": "Kunden",
+  "templates.invoicing.tab.inv_invoices": "Rechnungen",
+  "templates.invoicing.tab.inv_line_items": "Rechnungspositionen",
+  "templates.invoicing.tab.inv_payments": "Zahlungen",
+  "templates.invoicing.title": "Rechnungs-Starter"
+}
