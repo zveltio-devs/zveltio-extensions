@@ -1,7 +1,14 @@
 {
   "name": "gdpr_subject_requests",
   "writtenBy": "actions",
-  "rowRules": [{ "role": "tenant_member", "field": "created_by", "op": "eq", "value": "user_id" }],
+  "rowRules": [
+    {
+      "role": "tenant_member",
+      "field": "created_by",
+      "op": "eq",
+      "value": "user_id"
+    }
+  ],
   "fields": [
     {
       "name": "request_type",
@@ -17,6 +24,11 @@
         ]
       },
       "required": true
+    },
+    {
+      "name": "subject",
+      "type": "text",
+      "description": "The person it is about, when it was recorded for them; empty when they did it themselves (created_by)."
     },
     {
       "name": "description",

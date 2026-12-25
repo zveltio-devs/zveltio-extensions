@@ -14,12 +14,20 @@
           "display": "badge"
         },
         {
+          "field": "subject",
+          "label": "compliance.gdpr.col.person"
+        },
+        {
           "field": "created_by",
-          "label": "common.col.subject"
+          "label": "compliance.gdpr.col.recordedBy"
         },
         {
           "field": "created_at",
           "label": "compliance.gdpr.col.requested"
+        },
+        {
+          "field": "due_date",
+          "label": "common.col.dueDate"
         },
         {
           "field": "status",
@@ -71,6 +79,9 @@
                 "in_progress"
               ]
             }
+          ],
+          "prompt": [
+            "notes"
           ]
         },
         {
@@ -92,6 +103,24 @@
                 "in_progress"
               ]
             }
+          ],
+          "prompt": [
+            "notes"
+          ]
+        }
+      ],
+      "facets": [
+        "status"
+      ],
+      "actions": [
+        {
+          "action": "submitRequest",
+          "tone": "info",
+          "label": "compliance.gdpr.btn.newRequest",
+          "prompt": [
+            "request_type",
+            "subject",
+            "description"
           ]
         }
       ]
@@ -104,6 +133,10 @@
         {
           "field": "discovered_at",
           "label": "common.col.date"
+        },
+        {
+          "field": "title",
+          "label": "common.col.title"
         },
         {
           "field": "description",
@@ -127,9 +160,16 @@
         {
           "field": "dpa_reported_at",
           "label": "compliance.gdpr.col.notifiedDpa"
+        },
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge"
         }
       ],
-      "sort": "-discovered_at"
+      "sort": "-discovered_at",
+      "create": true,
+      "edit": true
     },
     {
       "type": "list",
@@ -137,8 +177,12 @@
       "title": "compliance.gdpr.tab.consents",
       "fields": [
         {
+          "field": "subject",
+          "label": "compliance.gdpr.col.person"
+        },
+        {
           "field": "created_by",
-          "label": "common.col.subject"
+          "label": "compliance.gdpr.col.recordedBy"
         },
         {
           "field": "purpose",
@@ -149,11 +193,54 @@
           "label": "compliance.gdpr.col.granted"
         },
         {
+          "field": "expires_at",
+          "label": "common.col.validUntil"
+        },
+        {
           "field": "withdrawn_at",
           "label": "compliance.gdpr.col.withdrawn"
         }
       ],
-      "sort": "-created_at"
+      "sort": "-created_at",
+      "actions": [
+        {
+          "action": "giveConsent",
+          "tone": "info",
+          "label": "compliance.gdpr.btn.newConsent",
+          "input": {
+            "granted": true
+          },
+          "prompt": [
+            "purpose",
+            "subject",
+            "source",
+            "expires_at",
+            "processing_activity_id"
+          ],
+          "pick": {
+            "processing_activity_id": "gdpr_processing_activities"
+          }
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "withdrawConsent",
+          "label": "compliance.gdpr.btn.withdraw",
+          "tone": "warning",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "compliance.gdpr.confirm.withdraw",
+          "when": [
+            {
+              "field": "withdrawn_at",
+              "op": "null"
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "list",
@@ -163,6 +250,10 @@
         {
           "field": "name",
           "label": "compliance.gdpr.col.activity"
+        },
+        {
+          "field": "purpose",
+          "label": "compliance.gdpr.col.purpose"
         },
         {
           "field": "legal_basis",
@@ -175,16 +266,18 @@
         {
           "field": "retention_period_days",
           "label": "compliance.gdpr.col.retention"
-        }
-      ],
-      "filter": [
+        },
         {
           "field": "is_active",
-          "op": "eq",
-          "value": true
+          "label": "common.col.active"
         }
       ],
-      "sort": "name"
+      "sort": "name",
+      "facets": [
+        "is_active"
+      ],
+      "create": true,
+      "edit": true
     }
   ]
 }

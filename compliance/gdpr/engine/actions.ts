@@ -7,7 +7,8 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 // evidence, so it is never edited, only withdrawn; a request gets its statutory
 // due date when submitted, and every status change is a decision, a row of its
 // own collection gated on that collection (ADR 0015). Who gave, submitted or
-// decided is the engine's `created_by`.
+// decided is the engine's `created_by`; `subject` names the person when staff
+// record what came by letter, mail or phone.
 
 type Row = Record<string, unknown>;
 type Host = Parameters<ExtensionAction>[1];
@@ -57,12 +58,14 @@ const giveConsent: ExtensionAction = async (input, host) => {
   const d = input as {
     purpose: string;
     granted: boolean;
+    subject?: string;
     processing_activity_id?: string;
     source?: string;
     expires_at?: string;
   };
   return host.collections.insert(CONSENTS, {
     purpose: d.purpose,
+    subject: d.subject ?? null,
     granted: d.granted,
     processing_activity_id: d.processing_activity_id ?? null,
     source: d.source ?? 'web',
@@ -84,11 +87,12 @@ const withdrawConsent: ExtensionAction = async (input, host) => {
 };
 
 const submitRequest: ExtensionAction = async (input, host) => {
-  const d = input as { request_type: string; description?: string };
+  const d = input as { request_type: string; subject?: string; description?: string };
   const due = new Date(`${todayIn(host.timezone)}T00:00:00Z`);
   due.setUTCDate(due.getUTCDate() + RESPONSE_DAYS);
   return host.collections.insert(REQUESTS, {
     request_type: d.request_type,
+    subject: d.subject ?? null,
     description: d.description ?? null,
     status: 'pending',
     due_date: due.toISOString().slice(0, 10),
@@ -102,6 +106,10 @@ const setRequestStatus: ExtensionAction = async (input, host) => {
   const from = String(request.status);
   if (!NEXT[from]?.includes(d.status)) {
     throw new ActionRefusal(409, 'invalid_transition', `A ${from} request cannot become ${d.status}.`);
+  }
+  // Art. 12(4): who is refused is told why.
+  if (d.status === 'rejected' && !d.notes?.trim()) {
+    throw new ActionRefusal(400, 'reason_required', 'A rejected request records the reason (GDPR Art. 12(4)).');
   }
   const updated = await move(host, REQUESTS, d.id, 'status', from, {
     status: d.status,
