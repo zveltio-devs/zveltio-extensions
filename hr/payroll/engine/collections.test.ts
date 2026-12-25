@@ -92,7 +92,6 @@ d(`${NAME}: declared collections`, () => {
       'payroll_rates.cass_employee:range',
       'payroll_rates.deduction_child_amount:min',
       'payroll_rates.deduction_income_limit:min',
-      'payroll_rates.deduction_percent_0:range',
       'payroll_rates.deduction_percent_1:range',
       'payroll_rates.deduction_percent_2:range',
       'payroll_rates.deduction_percent_3:range',
@@ -103,7 +102,9 @@ d(`${NAME}: declared collections`, () => {
       'payroll_rates.deduction_young_percent:range',
       'payroll_rates.income_tax:range',
       'payroll_rates.minimum_wage:min',
+      'payroll_rates.personal_deduction_base:range',
       'payroll_rates.sick_leave_rate:range',
+      'payroll_rates.valid_from:required',
       'payroll_sick_leave.amount:min',
       'payroll_sick_leave.days:min',
     ]);

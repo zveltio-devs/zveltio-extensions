@@ -41,7 +41,7 @@ var FIGURES = [
   "cas_employer",
   "cam_employer",
   "sick_leave_rate",
-  "deduction_percent_0",
+  "personal_deduction_base",
   "deduction_percent_1",
   "deduction_percent_2",
   "deduction_percent_3",
@@ -97,7 +97,13 @@ function personalDeduction(income, person, rates) {
     return { basic_deduction: 0, extra_deduction: 0 };
   const above = Math.max(0, cents(income - rates.minimum_wage));
   const within = above <= rates.deduction_income_limit;
-  const scale = [0, 1, 2, 3, 4].map((i) => rates[`deduction_percent_${i}`]);
+  const scale = [
+    rates.personal_deduction_base,
+    rates.deduction_percent_1,
+    rates.deduction_percent_2,
+    rates.deduction_percent_3,
+    rates.deduction_percent_4
+  ];
   const percent = scale[Math.min(person.dependents ?? 0, 4)] - Math.ceil(above / rates.deduction_step) * rates.deduction_step_percent;
   const young = within && person.age != null && person.age < rates.deduction_young_age ? rates.deduction_young_percent : 0;
   const ofWage = (p) => Math.round(cents(rates.minimum_wage * p / 100));

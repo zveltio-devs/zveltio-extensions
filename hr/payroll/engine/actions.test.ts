@@ -78,7 +78,7 @@ const RATES = {
   cam_employer: 2.25,
   sick_leave_rate: 75,
   minimum_wage: 4325,
-  deduction_percent_0: 20,
+  personal_deduction_base: 20,
   deduction_percent_1: 25,
   deduction_percent_2: 30,
   deduction_percent_3: 35,

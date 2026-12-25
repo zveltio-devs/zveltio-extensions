@@ -58,7 +58,7 @@
       "title": "hr.payroll.rates.deduction",
       "fields": [
         {
-          "field": "deduction_percent_0",
+          "field": "personal_deduction_base",
           "label": "hr.payroll.rates.deduction0"
         },
         {

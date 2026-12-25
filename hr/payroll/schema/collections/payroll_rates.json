@@ -4,7 +4,6 @@
     {
       "name": "valid_from",
       "type": "date",
-      "required": true,
       "unique": true
     },
     {
@@ -68,7 +67,7 @@
       "defaultValue": 0.5
     },
     {
-      "name": "deduction_percent_0",
+      "name": "personal_deduction_base",
       "type": "decimal",
       "required": true,
       "defaultValue": 20
@@ -129,6 +128,12 @@
     }
   ],
   "validation": [
+    {
+      "field": "valid_from",
+      "rule": "required",
+      "config": {},
+      "message": "Say from which day these rates apply."
+    },
     {
       "field": "cas_employee",
       "rule": "range",
@@ -193,7 +198,7 @@
       "message": "A rate is a percentage from 0 to 100."
     },
     {
-      "field": "deduction_percent_0",
+      "field": "personal_deduction_base",
       "rule": "range",
       "config": {
         "min": 0,

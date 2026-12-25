@@ -62,9 +62,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "51daff622431f318c0998f7a4340e04f54d742b6c51a96e5aa1875bf9b060aaa",
-    "sourceSha256": "af24093158b30cb965dfa8c1e659a3e5a3485172a6dd8e1b8d70473bbec66747",
-    "schemaSha256": "cbd8bc32db07e7c43de15dafc296eb359d42cc6546237b1741a538fa3c6ab918"
+    "engineSha256": "837e3a8c9ab7a7699bf8572b3b96629fdad89b5997db5f33a215d5710cb6da6a",
+    "sourceSha256": "bc7cb88b64adf1b189161ca6ed5fc99f1eca73691e3c3620b21084ac7c341804",
+    "schemaSha256": "eed8e8b99296cc50725d934894abfbb47f78c7461145cfee0cc38cc6f3655ceb"
   },
   "collections": [
     "payroll_rates",
