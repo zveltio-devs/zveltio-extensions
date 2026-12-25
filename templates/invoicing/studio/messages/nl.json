@@ -1,0 +1,7 @@
+{
+  "templates.invoicing.tab.inv_customers": "Klanten",
+  "templates.invoicing.tab.inv_invoices": "Facturen",
+  "templates.invoicing.tab.inv_line_items": "Factuurregels",
+  "templates.invoicing.tab.inv_payments": "Betalingen",
+  "templates.invoicing.title": "Facturatie-starter"
+}

@@ -1,32 +1,167 @@
 {
   "name": "inv_invoices",
   "displayName": "Invoices",
+  "translations": {
+    "ro": {
+      "displayName": "Facturi"
+    },
+    "de": {
+      "displayName": "Rechnungen"
+    },
+    "fr": {
+      "displayName": "Factures"
+    },
+    "es": {
+      "displayName": "Facturas"
+    },
+    "it": {
+      "displayName": "Fatture"
+    },
+    "hu": {
+      "displayName": "Számlák"
+    },
+    "nl": {
+      "displayName": "Facturen"
+    },
+    "pl": {
+      "displayName": "Faktury"
+    }
+  },
   "fields": [
     {
       "name": "number",
       "type": "text",
-      "required": true
+      "label": "Number",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Număr"
+        },
+        "de": {
+          "label": "Nummer"
+        },
+        "fr": {
+          "label": "Numéro"
+        },
+        "es": {
+          "label": "Número"
+        },
+        "it": {
+          "label": "Numero"
+        },
+        "hu": {
+          "label": "Szám"
+        },
+        "nl": {
+          "label": "Nummer"
+        },
+        "pl": {
+          "label": "Numer"
+        }
+      }
     },
     {
       "name": "customer",
       "type": "m2o",
+      "label": "Customer",
       "required": true,
       "options": {
         "related_collection": "inv_customers"
+      },
+      "translations": {
+        "ro": {
+          "label": "Client"
+        },
+        "de": {
+          "label": "Kunde"
+        },
+        "fr": {
+          "label": "Client"
+        },
+        "es": {
+          "label": "Cliente"
+        },
+        "it": {
+          "label": "Cliente"
+        },
+        "hu": {
+          "label": "Ügyfél"
+        },
+        "nl": {
+          "label": "Klant"
+        },
+        "pl": {
+          "label": "Klient"
+        }
       }
     },
     {
       "name": "issue_date",
       "type": "date",
-      "required": true
+      "label": "Issue date",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Data emiterii"
+        },
+        "de": {
+          "label": "Ausstellungsdatum"
+        },
+        "fr": {
+          "label": "Date d'émission"
+        },
+        "es": {
+          "label": "Fecha de emisión"
+        },
+        "it": {
+          "label": "Data di emissione"
+        },
+        "hu": {
+          "label": "Kiállítás dátuma"
+        },
+        "nl": {
+          "label": "Factuurdatum"
+        },
+        "pl": {
+          "label": "Data wystawienia"
+        }
+      }
     },
     {
       "name": "due_date",
-      "type": "date"
+      "type": "date",
+      "label": "Due date",
+      "translations": {
+        "ro": {
+          "label": "Scadență"
+        },
+        "de": {
+          "label": "Fälligkeitsdatum"
+        },
+        "fr": {
+          "label": "Échéance"
+        },
+        "es": {
+          "label": "Vencimiento"
+        },
+        "it": {
+          "label": "Scadenza"
+        },
+        "hu": {
+          "label": "Határidő"
+        },
+        "nl": {
+          "label": "Vervaldatum"
+        },
+        "pl": {
+          "label": "Termin"
+        }
+      }
     },
     {
       "name": "invoice_status",
       "type": "enum",
+      "label": "Status",
       "options": {
         "values": [
           "draft",
@@ -35,23 +170,222 @@
           "overdue",
           "void"
         ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "draft": "Draft",
+            "sent": "Sent",
+            "paid": "Paid",
+            "overdue": "Overdue",
+            "void": "Void"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "draft": "Ciornă",
+            "sent": "Trimisă",
+            "paid": "Plătită",
+            "overdue": "Restantă",
+            "void": "Anulată"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "draft": "Entwurf",
+            "sent": "Gesendet",
+            "paid": "Bezahlt",
+            "overdue": "Überfällig",
+            "void": "Storniert"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "draft": "Brouillon",
+            "sent": "Envoyée",
+            "paid": "Payée",
+            "overdue": "En retard",
+            "void": "Annulée"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "draft": "Borrador",
+            "sent": "Enviada",
+            "paid": "Pagada",
+            "overdue": "Vencida",
+            "void": "Anulada"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "draft": "Bozza",
+            "sent": "Inviata",
+            "paid": "Pagata",
+            "overdue": "Scaduta",
+            "void": "Annullata"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "draft": "Piszkozat",
+            "sent": "Elküldve",
+            "paid": "Kifizetve",
+            "overdue": "Lejárt",
+            "void": "Érvénytelen"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "draft": "Concept",
+            "sent": "Verzonden",
+            "paid": "Betaald",
+            "overdue": "Achterstallig",
+            "void": "Vervallen"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "draft": "Szkic",
+            "sent": "Wysłana",
+            "paid": "Opłacona",
+            "overdue": "Zaległa",
+            "void": "Unieważniona"
+          }
+        }
       }
     },
     {
       "name": "subtotal",
-      "type": "number"
+      "type": "number",
+      "label": "Subtotal",
+      "translations": {
+        "ro": {
+          "label": "Subtotal"
+        },
+        "de": {
+          "label": "Zwischensumme"
+        },
+        "fr": {
+          "label": "Sous-total"
+        },
+        "es": {
+          "label": "Subtotal"
+        },
+        "it": {
+          "label": "Imponibile"
+        },
+        "hu": {
+          "label": "Részösszeg"
+        },
+        "nl": {
+          "label": "Subtotaal"
+        },
+        "pl": {
+          "label": "Suma częściowa"
+        }
+      }
     },
     {
       "name": "tax",
-      "type": "number"
+      "type": "number",
+      "label": "Tax",
+      "translations": {
+        "ro": {
+          "label": "Taxe"
+        },
+        "de": {
+          "label": "Steuer"
+        },
+        "fr": {
+          "label": "Taxe"
+        },
+        "es": {
+          "label": "Impuesto"
+        },
+        "it": {
+          "label": "Imposta"
+        },
+        "hu": {
+          "label": "Adó"
+        },
+        "nl": {
+          "label": "Belasting"
+        },
+        "pl": {
+          "label": "Podatek"
+        }
+      }
     },
     {
       "name": "total",
-      "type": "number"
+      "type": "number",
+      "label": "Total",
+      "translations": {
+        "ro": {
+          "label": "Total"
+        },
+        "de": {
+          "label": "Gesamt"
+        },
+        "fr": {
+          "label": "Total"
+        },
+        "es": {
+          "label": "Total"
+        },
+        "it": {
+          "label": "Totale"
+        },
+        "hu": {
+          "label": "Összesen"
+        },
+        "nl": {
+          "label": "Totaal"
+        },
+        "pl": {
+          "label": "Razem"
+        }
+      }
     },
     {
       "name": "notes",
-      "type": "richtext"
+      "type": "richtext",
+      "label": "Notes",
+      "translations": {
+        "ro": {
+          "label": "Note"
+        },
+        "de": {
+          "label": "Notizen"
+        },
+        "fr": {
+          "label": "Notes"
+        },
+        "es": {
+          "label": "Notas"
+        },
+        "it": {
+          "label": "Note"
+        },
+        "hu": {
+          "label": "Megjegyzések"
+        },
+        "nl": {
+          "label": "Notities"
+        },
+        "pl": {
+          "label": "Uwagi"
+        }
+      }
     }
   ],
   "relations": [
