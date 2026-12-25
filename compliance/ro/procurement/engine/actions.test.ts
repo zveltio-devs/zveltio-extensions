@@ -90,10 +90,13 @@ async function setup() {
 
 describe('compliance/ro/procurement actions', () => {
   it('createOrder computes totals in cents and snapshots the supplier', async () => {
-    const { order } = await setup();
+    const { rows, order } = await setup();
     const o = await order({ supplier_name: 'ignored' });
     expect(o).toMatchObject({ subtotal: 30.35, vat_total: 6.37, total: 36.72, supplier_name: 'Furnizor SRL', supplier_cui: 'RO123', status: 'draft' });
-    expect((o.items as Row[])[0]).toMatchObject({ unit: 'BUC', total: 30.3, vat: 6.36 });
+    expect(rows('procurement_order_lines').map((l) => [l.order_id, l.position, l.description, l.unit, l.total, l.vat])).toEqual([
+      [o.id, 0, 'A4', 'BUC', 30.3, 6.36],
+      [o.id, 1, 'A3', 'BUC', 0.05, 0.01],
+    ]);
   });
 
   it('createOrder needs a supplier and refuses an inactive one', async () => {
@@ -135,7 +138,7 @@ describe('compliance/ro/procurement actions', () => {
   });
 
   it('a reception note takes the approved order supplier and is confirmed once', async () => {
-    const { host, order } = await setup();
+    const { host, rows, order } = await setup();
     const o = await order();
     const items = [{ description: 'A4', ordered_qty: 3, received_qty: 2, unit_price: 10.1 }];
     await refusal(run('createReceptionNote', { number: 'NIR-1', date: '2026-03-20', order_id: o.id, items }, host), 'order_not_approved');
@@ -145,6 +148,14 @@ describe('compliance/ro/procurement actions', () => {
     expect((await run('confirmReceptionNote', { id: n.id }, host)).status).toBe('confirmed');
     await refusal(run('confirmReceptionNote', { id: n.id }, host), 'note_not_draft');
     await refusal(run('createReceptionNote', { number: 'NIR-2', date: '2026-03-20', items }, host), 'supplier_required');
+    // Without items, all that the order names was received.
+    const whole = await run('createReceptionNote', { number: 'NIR-3', date: '2026-03-20', order_id: o.id }, host);
+    expect(whole.total_value).toBe(30.35);
+    expect(rows('procurement_reception_lines').filter((l) => l.note_id === whole.id).map((l) => [l.description, l.ordered_qty, l.received_qty])).toEqual([
+      ['A4', 3, 3],
+      ['A3', 1, 1],
+    ]);
+    await refusal(run('createReceptionNote', { number: 'NIR-4', date: '2026-03-20', supplier_name: 'X' }, host), 'items_required');
   });
 
   it('evaluateSupplier replaces the same period', async () => {
@@ -157,7 +168,7 @@ describe('compliance/ro/procurement actions', () => {
 
   it('budgetReport charges approved and received orders to their line', async () => {
     const { host, order } = await setup();
-    const line = await host.collections.insert('procurement_budget_lines', { code: '20.01', name: 'Furnituri', year: 2026, allocated: '100.00' });
+    const line = await host.collections.insert('procurement_budget_lines', { code: '20.01', name: 'Furnituri', year: 2026, allocated: '100.00', currency: 'RON' });
     await host.collections.insert('procurement_budget_lines', { code: '10.01', name: 'Salarii', year: 2025, allocated: '5' });
     const o = await order({ budget_line_id: line.id });
     await order({ budget_line_id: line.id }); // a draft spends nothing
@@ -165,6 +176,8 @@ describe('compliance/ro/procurement actions', () => {
     const { data } = (await run('budgetReport', { year: 2026 }, host)) as unknown as { data: Row[] };
     expect(data).toHaveLength(1);
     expect(data[0]).toMatchObject({ code: '20.01', spent: 36.72, remaining: 63.28 });
+    expect(await run('budgetRemaining', { id: line.id }, host)).toBe(63.28 as never);
+    await refusal(order({ budget_line_id: line.id, currency: 'EUR' }), 'budget_currency');
   });
 
   it('spendingReport sums a year per currency', async () => {

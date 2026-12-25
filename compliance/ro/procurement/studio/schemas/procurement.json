@@ -123,20 +123,12 @@
       ],
       "actions": [
         {
-          "action": "createOrder",
-          "tone": "info",
-          "label": "common.new",
-          "prompt": [
-            "number",
-            "date",
-            "supplier_name",
-            "supplier_cui",
-            "description",
-            "currency",
-            "items"
-          ]
+          "navigate": "procurement.newOrder",
+          "label": "compliance.ro.procurement.btn.newOrder"
         }
-      ]
+      ],
+      "open": "procurement.order",
+      "search": true
     },
     {
       "type": "list",
@@ -195,18 +187,11 @@
       ],
       "actions": [
         {
-          "action": "createReceptionNote",
-          "tone": "info",
-          "label": "common.new",
-          "prompt": [
-            "number",
-            "date",
-            "supplier_name",
-            "discrepancies",
-            "items"
-          ]
+          "navigate": "procurement.newReception",
+          "label": "compliance.ro.procurement.btn.recordReception"
         }
-      ]
+      ],
+      "open": "procurement.reception"
     },
     {
       "type": "list",
@@ -237,7 +222,9 @@
       ],
       "sort": "name",
       "edit": true,
-      "create": true
+      "create": true,
+      "open": "procurement.supplier",
+      "search": true
     },
     {
       "type": "list",
@@ -283,7 +270,9 @@
         "status"
       ],
       "edit": true,
-      "create": true
+      "create": true,
+      "open": "procurement.contract",
+      "search": true
     },
     {
       "type": "list",
@@ -311,7 +300,8 @@
       ],
       "sort": "code",
       "edit": true,
-      "create": true
+      "create": true,
+      "open": "procurement.budgetLine"
     }
   ]
 }

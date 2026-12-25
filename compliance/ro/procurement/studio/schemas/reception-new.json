@@ -1,0 +1,21 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "procurement.newReception",
+  "title": "compliance.ro.procurement.btn.recordReception",
+  "type": "form",
+  "action": "createReceptionNote",
+  "pick": {
+    "order_id": "procurement_orders",
+    "supplier_id": "procurement_suppliers"
+  },
+  "fields": [
+    "number",
+    "date",
+    "order_id",
+    "supplier_id",
+    "supplier_name",
+    "currency",
+    "discrepancies",
+    "items"
+  ]
+}

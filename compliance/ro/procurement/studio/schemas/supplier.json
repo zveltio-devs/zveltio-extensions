@@ -1,0 +1,179 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "procurement.supplier",
+  "title": "compliance.ro.procurement.col.supplier",
+  "type": "detail",
+  "collection": "procurement_suppliers",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "cui",
+      "display": "mono"
+    },
+    "reg_com",
+    "category",
+    "is_active",
+    "address",
+    "county",
+    "iban",
+    "bank",
+    "contact_name",
+    "contact_email",
+    "contact_phone",
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "evaluateSupplier",
+      "label": "compliance.ro.procurement.evaluate",
+      "tone": "info",
+      "input": {
+        "supplier_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "period",
+        "quality_score",
+        "delivery_score",
+        "price_score",
+        "notes"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "compliance.ro.procurement.evaluations",
+      "type": "list",
+      "collection": "procurement_supplier_evaluations",
+      "filter": [
+        {
+          "field": "supplier_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "period",
+        "quality_score",
+        "delivery_score",
+        "price_score",
+        "overall_score",
+        "notes"
+      ],
+      "sort": "-period"
+    },
+    {
+      "title": "compliance.ro.procurement.tab.orders",
+      "type": "list",
+      "collection": "procurement_orders",
+      "filter": [
+        {
+          "field": "supplier_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "date",
+        "supplier_name",
+        "description",
+        "total",
+        "currency",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "warning",
+            "approved": "info",
+            "received": "success",
+            "cancelled": "danger"
+          }
+        }
+      ],
+      "sort": "-date",
+      "open": "procurement.order"
+    },
+    {
+      "title": "compliance.ro.procurement.tab.contracts",
+      "type": "list",
+      "collection": "procurement_contracts",
+      "filter": [
+        {
+          "field": "supplier_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "title",
+        "value",
+        "currency",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "warning",
+            "active": "success",
+            "expired": "muted",
+            "cancelled": "danger",
+            "terminated": "danger"
+          }
+        },
+        "end_date"
+      ],
+      "sort": "-created_at",
+      "open": "procurement.contract"
+    },
+    {
+      "title": "compliance.ro.procurement.tab.receptions",
+      "type": "list",
+      "collection": "procurement_reception_notes",
+      "filter": [
+        {
+          "field": "supplier_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "date",
+        "total_value",
+        "currency",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "warning",
+            "confirmed": "success"
+          }
+        }
+      ],
+      "sort": "-date",
+      "open": "procurement.reception"
+    }
+  ]
+}

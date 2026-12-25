@@ -1,0 +1,81 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "procurement.contract",
+  "title": "compliance.ro.procurement.contract",
+  "type": "detail",
+  "collection": "procurement_contracts",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "warning",
+        "active": "success",
+        "expired": "muted",
+        "cancelled": "danger",
+        "terminated": "danger"
+      }
+    },
+    "title",
+    "type",
+    "supplier_id",
+    "supplier_name",
+    {
+      "field": "supplier_cui",
+      "display": "mono"
+    },
+    "value",
+    "currency",
+    "start_date",
+    "end_date",
+    "auto_renew",
+    "file_url",
+    "notes"
+  ],
+  "panels": [
+    {
+      "title": "compliance.ro.procurement.tab.orders",
+      "type": "list",
+      "collection": "procurement_orders",
+      "filter": [
+        {
+          "field": "contract_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "date",
+        "supplier_name",
+        "description",
+        "total",
+        "currency",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "warning",
+            "approved": "info",
+            "received": "success",
+            "cancelled": "danger"
+          }
+        }
+      ],
+      "sort": "-date",
+      "open": "procurement.order"
+    }
+  ]
+}

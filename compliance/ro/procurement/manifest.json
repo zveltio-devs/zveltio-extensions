@@ -3,7 +3,7 @@
   "displayName": "Achizitii Publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier registry, budget tracking",
-  "version": "2.4.3",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-procurement",
@@ -20,6 +20,48 @@
         "label": "Achizitii Publice RO",
         "icon": "Package",
         "schema": "schemas/procurement.json"
+      },
+      {
+        "path": "/admin/compliance/ro/procurement/orders/new",
+        "label": "compliance.ro.procurement.btn.newOrder",
+        "icon": "FilePlus",
+        "schema": "schemas/order-new.json"
+      },
+      {
+        "path": "/admin/compliance/ro/procurement/orders/:id",
+        "label": "compliance.ro.procurement.order",
+        "icon": "ShoppingCart",
+        "schema": "schemas/order.json"
+      },
+      {
+        "path": "/admin/compliance/ro/procurement/receptions/new",
+        "label": "compliance.ro.procurement.btn.recordReception",
+        "icon": "PackagePlus",
+        "schema": "schemas/reception-new.json"
+      },
+      {
+        "path": "/admin/compliance/ro/procurement/receptions/:id",
+        "label": "compliance.ro.procurement.reception",
+        "icon": "PackageCheck",
+        "schema": "schemas/reception.json"
+      },
+      {
+        "path": "/admin/compliance/ro/procurement/suppliers/:id",
+        "label": "compliance.ro.procurement.col.supplier",
+        "icon": "Truck",
+        "schema": "schemas/supplier.json"
+      },
+      {
+        "path": "/admin/compliance/ro/procurement/contracts/:id",
+        "label": "compliance.ro.procurement.contract",
+        "icon": "FileText",
+        "schema": "schemas/contract.json"
+      },
+      {
+        "path": "/admin/compliance/ro/procurement/budget/:id",
+        "label": "compliance.ro.procurement.budgetLine",
+        "icon": "Wallet",
+        "schema": "schemas/budget-line.json"
       }
     ],
     "navGroup": "compliance"
@@ -37,17 +79,19 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "573859440baa1cecd1e7d33d43880f400eb6a3b4122cc186e881d1bc500b79de",
-    "sourceSha256": "5fa1bc8b9896dc2414757f534b6e04acfc27bb9b7fc072180bad65ec6600b0f9",
-    "schemaSha256": "7afdce835eee034993735db66df85b5c33ec32252ba8f1ea4359aec8a3d84194"
+    "engineSha256": "1ae6c3ed07cdef2cd7f409efbd925be6080c17f14f75c699f3fc148c7dd2d50c",
+    "sourceSha256": "c010c5b0017aa853958c960d1c74d0f4ba2f009a4e46786a1afd92e276107cd4",
+    "schemaSha256": "36a340e5ea6b0d9d61996b0a53d9f2b80e49d5cb9616f5a34e40b080ddc834f2"
   },
   "collections": [
     "procurement_suppliers",
     "procurement_budget_lines",
     "procurement_contracts",
     "procurement_orders",
+    "procurement_order_lines",
     "procurement_order_decisions",
     "procurement_reception_notes",
+    "procurement_reception_lines",
     "procurement_supplier_evaluations"
   ],
   "actions": [
@@ -79,12 +123,13 @@
           },
           "supplier_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "compliance.ro.procurement.supplier"
           },
           "supplier_name": {
             "type": "string",
             "minLength": 1,
-            "title": "common.col.vendor"
+            "title": "compliance.ro.procurement.supplier.other"
           },
           "supplier_cui": {
             "type": "string",
@@ -93,11 +138,13 @@
           },
           "contract_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "compliance.ro.procurement.contract"
           },
           "budget_line_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "compliance.ro.procurement.budgetLine"
           },
           "description": {
             "type": "string",
@@ -105,7 +152,8 @@
             "title": "common.col.description"
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.category"
           },
           "currency": {
             "type": "string",
@@ -120,10 +168,12 @@
               "normal",
               "high",
               "urgent"
-            ]
+            ],
+            "title": "compliance.ro.procurement.priority"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           },
           "items": {
             "type": "array",
@@ -170,10 +220,12 @@
         }
       },
       "reads": [
-        "procurement_suppliers"
+        "procurement_suppliers",
+        "procurement_budget_lines"
       ],
       "writes": [
-        "procurement_orders"
+        "procurement_orders",
+        "procurement_order_lines"
       ]
     },
     {
@@ -298,8 +350,7 @@
         "type": "object",
         "required": [
           "number",
-          "date",
-          "items"
+          "date"
         ],
         "additionalProperties": false,
         "properties": {
@@ -315,21 +366,24 @@
           },
           "order_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "compliance.ro.procurement.order"
           },
           "supplier_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "compliance.ro.procurement.supplier"
           },
           "supplier_name": {
             "type": "string",
             "minLength": 1,
-            "title": "common.col.vendor"
+            "title": "compliance.ro.procurement.supplier.other"
           },
           "currency": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 3
+            "maxLength": 3,
+            "title": "common.col.currency"
           },
           "discrepancies": {
             "type": "string",
@@ -374,16 +428,19 @@
                 }
               }
             },
-            "title": "compliance.ro.procurement.input.items"
+            "title": "compliance.ro.procurement.input.items",
+            "description": "What was received. Left out, everything the order names."
           }
         }
       },
       "reads": [
         "procurement_orders",
-        "procurement_suppliers"
+        "procurement_suppliers",
+        "procurement_order_lines"
       ],
       "writes": [
-        "procurement_reception_notes"
+        "procurement_reception_notes",
+        "procurement_reception_lines"
       ]
     },
     {
@@ -431,29 +488,35 @@
         "properties": {
           "supplier_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "compliance.ro.procurement.supplier"
           },
           "period": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "compliance.ro.procurement.eval.period"
           },
           "quality_score": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 5
+            "maximum": 5,
+            "title": "compliance.ro.procurement.eval.quality_score"
           },
           "delivery_score": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 5
+            "maximum": 5,
+            "title": "compliance.ro.procurement.eval.delivery_score"
           },
           "price_score": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 5
+            "maximum": 5,
+            "title": "compliance.ro.procurement.eval.price_score"
           },
           "notes": {
-            "type": "string"
+            "type": "string",
+            "title": "common.col.notes"
           }
         }
       },
@@ -464,6 +527,31 @@
       "writes": [
         "procurement_supplier_evaluations"
       ]
+    },
+    {
+      "name": "budgetRemaining",
+      "permission": {
+        "resource": "procurement_budget_lines",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "procurement_budget_lines",
+        "procurement_orders"
+      ],
+      "writes": []
     },
     {
       "name": "budgetReport",

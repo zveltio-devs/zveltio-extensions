@@ -164,7 +164,6 @@
       "name": "items",
       "type": "json",
       "label": "Items",
-      "required": true,
       "translations": {
         "ro": { "label": "Articole" },
         "de": { "label": "Artikel" },
@@ -301,16 +300,16 @@
     {
       "name": "received_at",
       "type": "datetime",
-      "label": "Date",
+      "label": "Received at",
       "translations": {
-        "ro": { "label": "Dată" },
-        "de": { "label": "Datum" },
-        "fr": { "label": "Date" },
-        "es": { "label": "Fecha" },
-        "it": { "label": "Data" },
-        "hu": { "label": "Dátum" },
-        "nl": { "label": "Datum" },
-        "pl": { "label": "Data" }
+        "ro": { "label": "Recepționată la" },
+        "de": { "label": "Erhalten am" },
+        "fr": { "label": "Reçue le" },
+        "es": { "label": "Recibido el" },
+        "it": { "label": "Ricevuto il" },
+        "hu": { "label": "Átvéve" },
+        "nl": { "label": "Ontvangen op" },
+        "pl": { "label": "Przyjęto" }
       }
     },
     {

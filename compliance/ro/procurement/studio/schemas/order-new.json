@@ -1,0 +1,27 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "procurement.newOrder",
+  "title": "compliance.ro.procurement.btn.newOrder",
+  "type": "form",
+  "action": "createOrder",
+  "pick": {
+    "supplier_id": "procurement_suppliers",
+    "contract_id": "procurement_contracts",
+    "budget_line_id": "procurement_budget_lines"
+  },
+  "fields": [
+    "number",
+    "date",
+    "supplier_id",
+    "supplier_name",
+    "supplier_cui",
+    "contract_id",
+    "budget_line_id",
+    "description",
+    "category",
+    "currency",
+    "priority",
+    "notes",
+    "items"
+  ]
+}

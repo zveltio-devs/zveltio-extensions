@@ -1,0 +1,218 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "procurement.order",
+  "title": "compliance.ro.procurement.order",
+  "type": "detail",
+  "collection": "procurement_orders",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "warning",
+        "approved": "info",
+        "received": "success",
+        "cancelled": "danger"
+      }
+    },
+    "date",
+    "priority",
+    "supplier_name",
+    {
+      "field": "supplier_cui",
+      "display": "mono"
+    },
+    "contract_id",
+    "budget_line_id",
+    "category",
+    "description",
+    "subtotal",
+    "vat_total",
+    "total",
+    "currency",
+    "approved_at",
+    "received_at",
+    "cancelled_at",
+    "cancellation_reason",
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "approveOrder",
+      "label": "common.approve",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "createReceptionNote",
+      "label": "compliance.ro.procurement.receiveAll",
+      "tone": "info",
+      "input": {
+        "order_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "number",
+        "date",
+        "discrepancies"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "approved",
+            "received"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "receiveOrder",
+      "label": "compliance.ro.procurement.action.receive",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "approved"
+        }
+      ]
+    },
+    {
+      "action": "cancelOrder",
+      "label": "compliance.ro.procurement.action.cancel",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "draft",
+            "approved"
+          ]
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "compliance.ro.procurement.lines",
+      "type": "list",
+      "collection": "procurement_order_lines",
+      "filter": [
+        {
+          "field": "order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "description",
+        "quantity",
+        "unit",
+        "unit_price",
+        "vat_rate",
+        "vat",
+        "total"
+      ],
+      "sort": "position"
+    },
+    {
+      "title": "compliance.ro.procurement.tab.receptions",
+      "type": "list",
+      "collection": "procurement_reception_notes",
+      "filter": [
+        {
+          "field": "order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "date",
+        "total_value",
+        "currency",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "warning",
+            "confirmed": "success"
+          }
+        }
+      ],
+      "sort": "-date",
+      "open": "procurement.reception"
+    },
+    {
+      "title": "compliance.ro.procurement.decisions",
+      "type": "list",
+      "collection": "procurement_order_decisions",
+      "filter": [
+        {
+          "field": "order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "decision",
+          "display": "badge",
+          "tones": {
+            "approved": "success",
+            "cancelled": "danger"
+          }
+        },
+        "reason",
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        }
+      ],
+      "sort": "-created_at"
+    }
+  ]
+}
