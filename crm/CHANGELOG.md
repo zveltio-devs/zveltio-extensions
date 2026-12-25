@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2 (2026-12-25)
+
+- fix: `contacts.first_name` has a label of its own; it read the same as the field beside it
+- fix: `transactions.total_amount` has a label of its own; it read the same as the field beside it
+
 ## 2.1.1 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

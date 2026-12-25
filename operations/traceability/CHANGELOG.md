@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 3.1.0 (2026-12-25)
 
 - feat: recipes and their ingredients have screens, and an order made from a recipe takes the recipe's item and unit

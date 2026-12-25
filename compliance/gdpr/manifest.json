@@ -3,7 +3,7 @@
   "displayName": "GDPR Compliance",
   "category": "compliance",
   "description": "GDPR register: consents, data-subject requests, processing activities, breaches",
-  "version": "4.1.1",
+  "version": "4.1.2",
   "zveltioMinVersion": "3.0.0-beta.115",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-gdpr",
@@ -22,7 +22,7 @@
     "pages": [
       {
         "path": "/admin/compliance/gdpr",
-        "label": "GDPR",
+        "label": "compliance.gdpr.title",
         "icon": "Shield",
         "schema": "schemas/gdpr.json"
       }

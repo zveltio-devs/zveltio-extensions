@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 3.0.0 (2026-12-25)
 
 - feat: an order, a reception note, a supplier, a contract and a budget line have their own pages in Studio; the items of an order or a note were shown nowhere

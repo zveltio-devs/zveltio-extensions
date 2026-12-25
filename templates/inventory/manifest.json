@@ -3,7 +3,7 @@
   "displayName": "Asset Inventory Starter",
   "category": "templates",
   "description": "Starter app: suppliers, locations, products and stock movements as four collections. Was the built-in Asset Inventory template.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "zveltioMinVersion": "3.0.0-beta.141",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-template-inventory",
@@ -20,7 +20,7 @@
     "pages": [
       {
         "path": "/admin/templates/inventory",
-        "label": "Asset Inventory Starter",
+        "label": "templates.inventory.title",
         "icon": "Package",
         "schema": "schemas/inventory.json"
       }

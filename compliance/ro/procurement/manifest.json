@@ -1,9 +1,9 @@
 {
   "name": "compliance/ro/procurement",
-  "displayName": "Achizitii Publice RO",
+  "displayName": "Achiziții publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier registry, budget tracking",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-procurement",
@@ -17,7 +17,7 @@
     "pages": [
       {
         "path": "/admin/compliance/ro/procurement",
-        "label": "Achizitii Publice RO",
+        "label": "compliance.ro.procurement.title",
         "icon": "Package",
         "schema": "schemas/procurement.json"
       },

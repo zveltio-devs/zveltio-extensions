@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 2.5.0 (2026-12-25)
 
 - feat: a product has a page in Studio: stock in each warehouse, batches, movements, variants and purchase orders. Variants had no screen

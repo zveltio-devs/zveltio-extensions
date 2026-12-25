@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 3.0.0 (2026-12-25)
 
 - feat: Studio runs the whole shop. New tabs for categories, customers, reviews, coupons, delivery zones and abandoned carts; a page for an order (its lines, its steps), a product (its variants and reviews), a customer (their orders) and a delivery zone (its rates); and a form for an order taken by phone

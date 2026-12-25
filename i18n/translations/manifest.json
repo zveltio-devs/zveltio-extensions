@@ -3,7 +3,7 @@
   "displayName": "Translations",
   "category": "i18n",
   "description": "Internationalization: locales, translation keys, per-locale values, a glossary and approvals",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-translations",
@@ -17,7 +17,7 @@
     "pages": [
       {
         "path": "/admin/i18n",
-        "label": "Translations",
+        "label": "i18n.translations.title",
         "icon": "Languages",
         "schema": "schemas/translations.json"
       }

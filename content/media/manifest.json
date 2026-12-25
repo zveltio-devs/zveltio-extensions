@@ -3,7 +3,7 @@
   "displayName": "Media Library",
   "category": "content",
   "description": "Tags, favorites, curated collections and AI metadata for the engine’s media files",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-media",
@@ -23,7 +23,7 @@
     "pages": [
       {
         "path": "/admin/media",
-        "label": "Media Library",
+        "label": "content.media.title",
         "icon": "Image",
         "schema": "schemas/media.json"
       }

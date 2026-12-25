@@ -3,7 +3,7 @@
   "displayName": "API Connector",
   "category": "integrations",
   "description": "No-code HTTP integrations: call external REST APIs on hosts the operator allows, with retries, OAuth2 and a call log; receive signed incoming webhooks",
-  "version": "2.3.4",
+  "version": "2.3.5",
   "zveltioMinVersion": "3.0.0-beta.134",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-api-connector",
@@ -19,7 +19,7 @@
     "pages": [
       {
         "path": "/admin/integrations/api-connector",
-        "label": "API Connector",
+        "label": "integrations.api-connector.title",
         "icon": "Plug",
         "schema": "schemas/api-connector.json"
       }

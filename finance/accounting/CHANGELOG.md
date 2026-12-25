@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.4 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 2.3.3 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

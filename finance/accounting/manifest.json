@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -24,7 +24,7 @@
     "pages": [
       {
         "path": "/admin/finance/accounting",
-        "label": "Accounting",
+        "label": "finance.accounting.title",
         "icon": "Calculator",
         "schema": "schemas/accounting.json"
       },

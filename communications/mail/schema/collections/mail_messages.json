@@ -145,16 +145,16 @@
     {
       "name": "from_name",
       "type": "text",
-      "label": "From",
+      "label": "Sender name",
       "translations": {
-        "ro": { "label": "De la" },
-        "de": { "label": "Von" },
-        "fr": { "label": "De" },
-        "es": { "label": "De" },
-        "it": { "label": "Da" },
-        "hu": { "label": "Feladó" },
-        "nl": { "label": "Van" },
-        "pl": { "label": "Od" }
+        "ro": { "label": "Numele expeditorului" },
+        "de": { "label": "Name des Absenders" },
+        "fr": { "label": "Nom de l'expéditeur" },
+        "es": { "label": "Nombre del remitente" },
+        "it": { "label": "Nome del mittente" },
+        "hu": { "label": "Feladó neve" },
+        "nl": { "label": "Naam afzender" },
+        "pl": { "label": "Nazwa nadawcy" }
       }
     },
     {

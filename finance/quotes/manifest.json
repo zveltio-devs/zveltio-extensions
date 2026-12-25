@@ -3,7 +3,7 @@
   "displayName": "Quotes & Proposals",
   "category": "finance",
   "description": "Quotes and proposals linked to CRM contacts, converted into invoices",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quotes",
@@ -24,7 +24,7 @@
     "pages": [
       {
         "path": "/admin/finance/quotes",
-        "label": "Quotes",
+        "label": "finance.quotes.title",
         "icon": "FileText",
         "schema": "schemas/quotes.json"
       },

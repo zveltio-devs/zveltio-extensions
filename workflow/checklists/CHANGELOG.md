@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 2.3.0 (2026-12-25)
 
 - feat: a checklist has a page in Studio with its items, ticked there, and its scores; scores had no screen

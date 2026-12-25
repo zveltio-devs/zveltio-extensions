@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+
 ## 3.1.0 (2026-12-25)
 
 - feat: targets (how many errors and warnings a collection may have) are kept from Studio; they had no screen

@@ -3,7 +3,7 @@
   "displayName": "Document Generator",
   "category": "content",
   "description": "Numbered documents generated from templates as the caller, with signatures by logged-in users",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-documents",
@@ -30,7 +30,7 @@
     "pages": [
       {
         "path": "/admin/content/documents",
-        "label": "Documents",
+        "label": "content.documents.title",
         "icon": "FileText",
         "schema": "schemas/documents.json"
       },

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1 (2026-12-25)
+
+- feat: the name in Studio's side menu and search follows the reader's language
+- fix: `invoices.paid_at` has a label of its own; it read the same as the field beside it
+
 ## 3.0.0 (2026-12-25)
 
 - feat: an invoice has its own page in Studio: its lines, payments, credit notes and reminders, with every action on it. A credit note has one too

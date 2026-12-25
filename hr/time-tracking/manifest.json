@@ -3,7 +3,7 @@
   "displayName": "Time Tracking",
   "category": "hr",
   "description": "Timesheets, project-based time logging and billable hours",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-time-tracking",
@@ -24,7 +24,7 @@
     "pages": [
       {
         "path": "/admin/hr/time-tracking",
-        "label": "Time Tracking",
+        "label": "hr.time-tracking.title",
         "icon": "Clock",
         "schema": "schemas/time-tracking.json"
       }
