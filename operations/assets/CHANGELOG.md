@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- feat: an asset has its own page in Studio: its depreciation schedule, maintenance, insurance, transfers and revaluations, with the actions on it. The list opens it, filters by status and category, and edits an asset's name, code, serial number, supplier and dates
+- feat: depreciation runs by month or by year (`depreciation_period`, monthly unless asked otherwise). By month, it starts the month after the purchase and each period ends with its month; the monthly amounts of a year add up to the year's, to the cent
+- feat: `postDepreciationUntil` posts every period that ended by a date, for all assets in use, at most 200 a run. An asset without ledger accounts stops the run and is named, unless `skip_without_accounts` leaves such assets out
+- feat: `setAssetAccounts` picks an asset's ledger accounts from the chart of accounts after it was registered
+- fix: a revaluation spreads the new value over the periods left, down to the residual value. Before, the schedule kept its old amounts and the asset ended above or below its residual value
+- feat!: `postDepreciation` takes the `id` of the schedule's row instead of `asset_id` and `period_date`
+- feat!: the four ledger accounts of an asset are written only by `createAsset` and `setAssetAccounts`
+
 ## 2.3.2 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

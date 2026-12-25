@@ -1,0 +1,292 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "assets.asset",
+  "title": "operations.assets.asset",
+  "type": "detail",
+  "collection": "assets",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "code",
+      "display": "mono"
+    },
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "active": "success",
+        "disposed": "danger"
+      }
+    },
+    "category",
+    "description",
+    "serial_number",
+    "supplier",
+    "location",
+    "purchase_date",
+    "purchase_cost",
+    "residual_value",
+    "useful_life_years",
+    "depreciation_method",
+    "depreciation_period",
+    "accumulated_depreciation",
+    "current_value",
+    "warranty_expiry",
+    "next_maintenance_date",
+    "disposed_at",
+    "disposal_value",
+    "disposal_reason"
+  ],
+  "actions": [
+    {
+      "action": "transferAsset",
+      "label": "operations.assets.action.transfer",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "to_location",
+        "transfer_date",
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "active"
+        }
+      ]
+    },
+    {
+      "action": "revalueAsset",
+      "label": "operations.assets.action.revalue",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "new_value",
+        "revaluation_date",
+        "method",
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "active"
+        }
+      ]
+    },
+    {
+      "action": "setAssetAccounts",
+      "label": "operations.assets.btn.accounts",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "depreciation_account_id",
+        "accumulated_dep_account_id",
+        "asset_account_id",
+        "disposal_loss_account_id"
+      ],
+      "pick": {
+        "depreciation_account_id": "accounts",
+        "accumulated_dep_account_id": "accounts",
+        "asset_account_id": "accounts",
+        "disposal_loss_account_id": "accounts"
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "active"
+        }
+      ]
+    },
+    {
+      "action": "disposeAsset",
+      "label": "operations.assets.action.dispose",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "disposal_date",
+        "disposal_value",
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "active"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "operations.assets.panel.depreciation",
+      "type": "list",
+      "collection": "asset_depreciation",
+      "filter": [
+        {
+          "field": "asset_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "period_date",
+        "amount",
+        "book_value_after",
+        {
+          "field": "is_posted",
+          "display": "flag"
+        }
+      ],
+      "sort": "period_date",
+      "facets": [
+        "is_posted"
+      ],
+      "rowActions": [
+        {
+          "action": "postDepreciation",
+          "label": "operations.assets.btn.post",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "journal_date"
+          ],
+          "when": [
+            {
+              "field": "is_posted",
+              "op": "eq",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "operations.assets.panel.maintenance",
+      "type": "list",
+      "collection": "asset_maintenance",
+      "filter": [
+        {
+          "field": "asset_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "scheduled_date",
+        "type",
+        "description",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "scheduled": "info",
+            "completed": "success",
+            "overdue": "danger"
+          }
+        },
+        "completed_date",
+        "performed_by",
+        "cost"
+      ],
+      "sort": "-scheduled_date",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "operations.assets.panel.insurance",
+      "type": "list",
+      "collection": "asset_insurance",
+      "filter": [
+        {
+          "field": "asset_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "policy_number",
+        "insurer",
+        "type",
+        "insured_value",
+        "premium",
+        "start_date",
+        "end_date"
+      ],
+      "sort": "-end_date",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "operations.assets.panel.transfers",
+      "type": "list",
+      "collection": "asset_transfers",
+      "filter": [
+        {
+          "field": "asset_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "transfer_date",
+        "from_location",
+        "to_location",
+        "reason"
+      ],
+      "sort": "-transfer_date"
+    },
+    {
+      "title": "operations.assets.panel.revaluations",
+      "type": "list",
+      "collection": "asset_revaluations",
+      "filter": [
+        {
+          "field": "asset_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "revaluation_date",
+        "previous_value",
+        "new_value",
+        "method",
+        "notes"
+      ],
+      "sort": "-revaluation_date"
+    }
+  ]
+}

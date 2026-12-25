@@ -282,6 +282,26 @@
       }
     },
     {
+      "name": "depreciation_period",
+      "type": "enum",
+      "label": "Depreciation period",
+      "required": true,
+      "defaultValue": "monthly",
+      "writtenBy": "actions",
+      "options": { "values": ["monthly", "yearly"] },
+      "translations": {
+        "en": { "values": { "monthly": "Monthly", "yearly": "Yearly" } },
+        "ro": { "label": "Perioadă de amortizare", "values": { "monthly": "Lunar", "yearly": "Anual" } },
+        "de": { "label": "Abschreibungszeitraum", "values": { "monthly": "Monatlich", "yearly": "Jährlich" } },
+        "fr": { "label": "Période d'amortissement", "values": { "monthly": "Mensuelle", "yearly": "Annuelle" } },
+        "es": { "label": "Periodo de amortización", "values": { "monthly": "Mensual", "yearly": "Anual" } },
+        "it": { "label": "Periodo di ammortamento", "values": { "monthly": "Mensile", "yearly": "Annuale" } },
+        "hu": { "label": "Értékcsökkenési időszak", "values": { "monthly": "Havi", "yearly": "Éves" } },
+        "nl": { "label": "Afschrijvingsperiode", "values": { "monthly": "Maandelijks", "yearly": "Jaarlijks" } },
+        "pl": { "label": "Okres amortyzacji", "values": { "monthly": "Miesięcznie", "yearly": "Rocznie" } }
+      }
+    },
+    {
       "name": "accumulated_depreciation",
       "type": "decimal",
       "label": "Accumulated depreciation",
@@ -321,6 +341,7 @@
       "name": "depreciation_account_id",
       "type": "uuid",
       "label": "Depreciation expense account",
+      "writtenBy": "actions",
       "translations": {
         "ro": { "label": "Contul cheltuielii cu amortizarea" },
         "de": { "label": "Abschreibungsaufwandskonto" },
@@ -336,6 +357,7 @@
       "name": "accumulated_dep_account_id",
       "type": "uuid",
       "label": "Accumulated depreciation account",
+      "writtenBy": "actions",
       "translations": {
         "ro": { "label": "Contul amortizării cumulate" },
         "de": { "label": "Konto der kumulierten Abschreibung" },
@@ -351,6 +373,7 @@
       "name": "asset_account_id",
       "type": "uuid",
       "label": "Asset account",
+      "writtenBy": "actions",
       "translations": {
         "ro": { "label": "Contul mijlocului fix" },
         "de": { "label": "Anlagenkonto" },
@@ -366,6 +389,7 @@
       "name": "disposal_loss_account_id",
       "type": "uuid",
       "label": "Disposal loss account",
+      "writtenBy": "actions",
       "translations": {
         "ro": { "label": "Contul pierderii la casare" },
         "de": { "label": "Konto für Abgangsverluste" },
