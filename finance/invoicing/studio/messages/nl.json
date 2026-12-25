@@ -127,5 +127,11 @@
   "invoicing.form.clientCountry": "Land (twee letters)",
   "invoicing.form.clientCounty": "Provincie",
   "invoicing.form.issueDate": "Factuurdatum",
-  "invoicing.form.recurring": "Herhaalt zich"
+  "invoicing.form.recurring": "Herhaalt zich",
+  "invoicing.catalogue": "Producten en diensten",
+  "invoicing.payments": "Betalingen",
+  "invoicing.reminders": "Herinneringen",
+  "invoicing.creditNote.one": "Creditnota",
+  "invoicing.action.print": "Afdrukken (PDF)",
+  "invoicing.action.markOverdue": "Achterstallige markeren"
 }

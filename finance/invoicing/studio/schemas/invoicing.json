@@ -5,16 +5,33 @@
   "type": "list",
   "collection": "invoices",
   "fields": [
-    { "field": "number", "label": "invoicing.col.number", "display": "mono" },
+    {
+      "field": "number",
+      "label": "invoicing.col.number",
+      "display": "mono"
+    },
     {
       "field": "doc_type",
       "label": "invoicing.form.docType",
       "display": "badge",
-      "tones": { "invoice": "info", "proforma": "muted", "delivery_note": "info" }
+      "tones": {
+        "invoice": "info",
+        "proforma": "muted",
+        "delivery_note": "info"
+      }
     },
-    { "field": "client_name", "label": "invoicing.col.client" },
-    { "field": "total", "label": "invoicing.col.total" },
-    { "field": "amount_paid", "label": "invoicing.col.paid" },
+    {
+      "field": "client_name",
+      "label": "invoicing.col.client"
+    },
+    {
+      "field": "total",
+      "label": "invoicing.col.total"
+    },
+    {
+      "field": "amount_paid",
+      "label": "invoicing.col.paid"
+    },
     {
       "field": "status",
       "label": "invoicing.col.status",
@@ -28,56 +45,172 @@
         "cancelled": "muted"
       }
     },
-    { "field": "due_date", "label": "invoicing.col.dueDate" }
+    {
+      "field": "due_date",
+      "label": "invoicing.col.dueDate"
+    }
   ],
+  "facets": [
+    "status",
+    "doc_type"
+  ],
+  "search": true,
   "sort": "-created_at",
-  "actions": [{ "navigate": "invoicing.new", "label": "invoicing.newInvoice" }],
+  "open": "invoicing.invoice",
+  "actions": [
+    {
+      "navigate": "invoicing.new",
+      "label": "invoicing.newInvoice"
+    },
+    {
+      "action": "markOverdue",
+      "label": "invoicing.action.markOverdue"
+    }
+  ],
   "rowActions": [
     {
       "action": "sendInvoice",
       "label": "invoicing.action.send",
-      "input": { "id": { "$record": "id" } },
-      "when": [{ "field": "status", "op": "eq", "value": "draft" }]
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
     },
     {
       "action": "recordPayment",
       "label": "invoicing.action.recordPayment",
-      "input": { "id": { "$record": "id" } },
-      "prompt": ["amount", "payment_date", "payment_method", "reference"],
-      "when": [{ "field": "status", "op": "in", "value": ["sent", "partially_paid", "overdue"] }]
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "amount",
+        "payment_date",
+        "payment_method",
+        "reference"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "sent",
+            "partially_paid",
+            "overdue"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "renderInvoice",
+      "label": "invoicing.action.print",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "factura.pdf",
+          "maxBytes": 8388608
+        }
+      }
     },
     {
       "action": "convertProforma",
       "label": "invoicing.action.convert",
-      "input": { "id": { "$record": "id" } },
-      "when": [{ "field": "doc_type", "op": "eq", "value": "proforma" }]
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "doc_type",
+          "op": "eq",
+          "value": "proforma"
+        }
+      ]
     },
     {
       "action": "generateNext",
       "label": "invoicing.action.generateNext",
-      "input": { "id": { "$record": "id" } },
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
       "when": [
-        { "field": "recurring_interval", "op": "in", "value": ["monthly", "quarterly", "yearly"] },
-        { "field": "status", "op": "in", "value": ["sent", "partially_paid", "paid", "overdue"] }
+        {
+          "field": "recurring_interval",
+          "op": "in",
+          "value": [
+            "monthly",
+            "quarterly",
+            "yearly"
+          ]
+        },
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "sent",
+            "partially_paid",
+            "paid",
+            "overdue"
+          ]
+        }
       ]
     },
     {
       "action": "cancelInvoice",
       "label": "invoicing.action.cancel",
       "tone": "warning",
-      "input": { "id": { "$record": "id" } },
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
       "confirm": "invoicing.cancelConfirm",
       "when": [
-        { "field": "status", "op": "in", "value": ["draft", "sent", "overdue", "partially_paid"] }
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "draft",
+            "sent",
+            "overdue",
+            "partially_paid"
+          ]
+        }
       ]
     },
     {
       "action": "deleteDraft",
       "label": "common.delete",
       "tone": "danger",
-      "input": { "id": { "$record": "id" } },
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
       "confirm": "invoicing.deleteConfirm",
-      "when": [{ "field": "status", "op": "eq", "value": "draft" }]
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
     }
   ]
 }

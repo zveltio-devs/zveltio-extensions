@@ -3,7 +3,7 @@
 // its checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
-import { invoicingActions as a, isValidCui } from './actions';
+import { invoicingActions as a, documentHtml, isValidCui } from './actions';
 
 type Row = Record<string, unknown>;
 
@@ -16,6 +16,7 @@ function fakeHost() {
   const tables: Record<string, Row[]> = {};
   let seq = 0;
   let busy = 0;
+  const printed: string[] = [];
   const rows = (c: string) => (tables[c] ??= []);
   const match = (r: Row, filter: Row) =>
     Object.entries(filter).every(([k, cond]) => {
@@ -28,6 +29,8 @@ function fakeHost() {
   const host = {
     timezone: 'UTC',
     enqueue: async () => '',
+    pdf: { render: async (html: string) => new TextEncoder().encode(html) },
+    files: { put: async (b: Uint8Array) => ({ id: `file-${printed.push(new TextDecoder().decode(b))}` }) },
     collections: {
       read: async (c: string, id: string) => {
         const r = rows(c).find((x) => x.id === id);
@@ -64,7 +67,7 @@ function fakeHost() {
       },
     },
   };
-  return { host, rows, contend: (n: number) => (busy = n) };
+  return { host, rows, printed, contend: (n: number) => (busy = n) };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {
@@ -315,13 +318,37 @@ describe('documents from documents', () => {
     expect(rows('invoices').map((r) => r.status)).toEqual(['overdue', 'sent']);
   });
 
-  it('the printed invoice escapes what was typed', async () => {
-    const { host } = await setup();
-    const inv = (await a.createInvoice({ ...BASE, client_name: '<script>x</script>' }, host as never)) as Row;
-    const { html } = (await a.renderInvoice({ id: inv.id }, host as never)) as { html: string };
-    expect(html).toContain('&lt;script&gt;');
-    expect(html).not.toContain('<script>');
-    expect(html).toContain('Acme SRL');
+  it('prints an invoice and a credit note, escaping what was typed', async () => {
+    const { host, printed } = await setup();
+    const inv = (await a.createInvoice({ ...BASE, client_name: '<script>x</script>', client_address: 'Str. Lungă 1' }, host as never)) as Row;
+    expect(await a.renderInvoice({ id: inv.id }, host as never)).toEqual({ file: 'file-1' });
+    expect(printed[0]).toContain('&lt;script&gt;');
+    expect(printed[0]).not.toContain('<script>');
+    expect(printed[0]).toContain('Acme SRL');
+    expect(printed[0]).toContain('CIORNĂ');
+    await a.sendInvoice({ id: inv.id }, host as never);
+    const cn = (await a.createCreditNote({ original_invoice_id: inv.id, reason: 'Retur', lines: [{ description: 'Consulting', unit_price: 100, tax_rate: 19 }] }, host as never)) as Row;
+    await a.issueCreditNote({ id: cn.id }, host as never);
+    await a.renderCreditNote({ id: cn.id }, host as never);
+    for (const text of ['NOTĂ DE CREDIT', 'nr. CN-001', 'Str. Lungă 1', 'Acme SRL', 'Corectează factura INV-0007 din 2026-10-30', 'TOTAL CREDITAT']) {
+      expect(printed[1]).toContain(text);
+    }
+    expect(printed[1]).not.toContain('Scadență');
+    expect(documentHtml({ doc_type: 'proforma', number: 'P-1' }, [])).toContain('FACTURĂ PROFORMĂ');
+  });
+
+  it('a line takes from the catalogue what it leaves out', async () => {
+    const { host, rows } = await setup();
+    await host.collections.insert('catalogue_items', { code: 'ORA', name: 'Consultanță', unit: 'oră', unit_price: 200, currency: 'RON', tax_rate: 21, is_active: true });
+    await host.collections.insert('catalogue_items', { code: 'OLD', name: 'Retired', currency: 'RON', is_active: false });
+    const make = (line: Row, more: Row = {}) => a.createInvoice({ ...BASE, ...more, lines: [line] }, host as never);
+    expect(((await make({ catalogue_item: 'ORA', quantity: 2 })) as Row).total).toBe(484);
+    expect(rows('invoice_lines').at(-1)).toMatchObject({ description: 'Consultanță', unit: 'oră', unit_price: 200, tax_rate: 21 });
+    await make({ catalogue_item: 'ORA', description: 'Analiză', unit_price: 150 });
+    expect(rows('invoice_lines').at(-1)).toMatchObject({ description: 'Analiză', unit_price: 150, tax_rate: 21 });
+    await refusal(make({ catalogue_item: 'OLD' }), 'catalogue_item_not_found');
+    await refusal(make({ quantity: 1 }), 'line_empty');
+    await refusal(make({ catalogue_item: 'ORA' }, { currency: 'EUR', exchange_rate: 5 }), 'catalogue_currency');
   });
 });
 

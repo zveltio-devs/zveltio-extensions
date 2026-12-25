@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- feat: an invoice has its own page in Studio: its lines, payments, credit notes and reminders, with every action on it. A credit note has one too
+- feat: an invoice, proforma, delivery note or credit note is printed as a PDF, from the list or its page. Studio had no way to print one
+- feat: a page for the catalogue of products and services, and a line that names an item by its code takes its name, unit, price and VAT. `createInvoice` stored the code and used nothing from the item
+- feat: a button marks the issued invoices past their due date as overdue
+- feat: a draft prints as a draft, without a number
+- feat!: `renderInvoice` answers a stored PDF, `{ file }`, not HTML
+- requires engine 3.0.0-beta.147 and the capabilities `documents` and `files`
+
 ## 2.7.1 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser

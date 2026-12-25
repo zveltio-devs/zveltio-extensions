@@ -197,7 +197,7 @@ async function copyLines(host: Host, from: string, to: string) {
 }
 
 type LineIn = {
-  description: string;
+  description?: string;
   quantity?: number;
   unit?: string;
   unit_price?: number;
@@ -227,6 +227,35 @@ type InvoiceIn = Row & {
   lines: LineIn[];
 };
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/**
+ * A line that names a catalogue item, by its code or id, takes from it what the
+ * caller leaves out. The item's price is in its own currency, so it fits only
+ * an invoice in that currency.
+ */
+async function fromCatalogue(host: Host, l: LineIn, currency: string): Promise<LineIn & { description: string }> {
+  if (l.catalogue_item) {
+    const key = l.catalogue_item;
+    const item = UUID.test(key)
+      ? await host.collections.read('catalogue_items', key)
+      : records(await host.collections.list('catalogue_items', { filter: { code: key }, limit: 1, count: 'none' }))[0];
+    if (!item || !item.is_active) throw new ActionRefusal(404, 'catalogue_item_not_found', `The catalogue has no active item "${key}".`);
+    if (l.unit_price === undefined && item.currency !== currency) {
+      throw new ActionRefusal(409, 'catalogue_currency', `${item.name} is priced in ${item.currency}, the invoice is in ${currency}: state the line's price.`);
+    }
+    return {
+      ...l,
+      description: l.description ?? String(item.name),
+      unit: l.unit ?? (item.unit as string),
+      unit_price: l.unit_price ?? n(item.unit_price),
+      tax_rate: l.tax_rate ?? n(item.tax_rate),
+    };
+  }
+  if (!l.description) throw new ActionRefusal(400, 'line_empty', 'A line has a description or a catalogue item.');
+  return { ...l, description: l.description };
+}
+
 const createInvoice: ExtensionAction = async (input, host) => {
   const d = blankless(input as InvoiceIn);
   const docType = d.doc_type ?? 'invoice';
@@ -255,7 +284,9 @@ const createInvoice: ExtensionAction = async (input, host) => {
   const disc = d.discount_percent ?? 0;
   // Reverse charge and exemption charge no VAT; the line rates still describe the goods.
   const chargesVat = regime === 'standard' || regime === 'vat_on_collection';
-  const lines = d.lines.map((l, i) => {
+  const named: (LineIn & { description: string })[] = [];
+  for (const l of d.lines) named.push(await fromCatalogue(host, l, currency));
+  const lines = named.map((l, i) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
     const tax_rate = l.tax_rate ?? d.tax_rate ?? STANDARD_VAT;
@@ -600,11 +631,8 @@ export function esc(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
-/** The printable invoice (Cod fiscal art. 319 alin. (20)): `{ html }`. */
-const renderInvoice: ExtensionAction = async (input, host) => {
-  const { id } = input as { id: string };
-  const inv = await load(host, I, id, 'invoice');
-  const lines = await all(host, L, { invoice_id: id }, 'sort_order');
+/** A document as printed (Cod fiscal art. 319 alin. (20)). A draft says that it is one: it has no number yet. */
+export function documentHtml(inv: Row, lines: Row[]): string {
   const breakdown = (Array.isArray(inv.vat_breakdown) ? inv.vat_breakdown : []) as Row[];
   const cur = esc(inv.currency);
   const money = (v: unknown) => `${n(v).toFixed(2)} ${cur}`;
@@ -614,9 +642,8 @@ const renderInvoice: ExtensionAction = async (input, host) => {
     : inv.vat_regime === 'exempt' ? `Scutit de TVA${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ''}`
     : inv.vat_regime === 'non_taxable' ? 'Operațiune neimpozabilă'
     : '';
-  const title = { invoice: 'FACTURĂ', proforma: 'FACTURĂ PROFORMĂ', delivery_note: 'AVIZ DE ÎNSOȚIRE A MĂRFII' }[String(inv.doc_type)] ?? 'FACTURĂ';
-  const html = `<!DOCTYPE html><html lang="ro"><head><meta charset="UTF-8">
-<title>${title} ${esc(inv.number)}</title>
+  const title = { invoice: 'FACTURĂ', proforma: 'FACTURĂ PROFORMĂ', delivery_note: 'AVIZ DE ÎNSOȚIRE A MĂRFII', credit_note: 'NOTĂ DE CREDIT' }[String(inv.doc_type)] ?? 'FACTURĂ';
+  return `<!DOCTYPE html><html lang="ro"><head><meta charset="UTF-8">
 <style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:16px}
 th,td{padding:7px 10px;border:1px solid #ddd;text-align:left}
@@ -629,11 +656,11 @@ th{background:#f5f5f5}.total-row{font-weight:bold;background:#fafafa}
 <body>
 <div style="display:flex;justify-content:space-between;align-items:flex-start">
   <div><h1 style="margin:0">${title}</h1>
-    <div style="font-size:16px">Seria ${esc(inv.series)} nr. ${esc(inv.number)}</div></div>
+    <div style="font-size:16px">${inv.number ? `${inv.series ? `Seria ${esc(inv.series)} ` : ''}nr. ${esc(inv.number)}` : 'CIORNĂ, fără număr'}</div></div>
   <div class="dates">
     <strong>Data emiterii:</strong> ${esc(day(inv.issue_date))}<br>
     ${inv.delivery_date ? `<strong>Data livrării:</strong> ${esc(day(inv.delivery_date))}<br>` : ''}
-    <strong>Scadență:</strong> ${esc(day(inv.due_date))}
+    ${inv.due_date ? `<strong>Scadență:</strong> ${esc(day(inv.due_date))}` : ''}
   </div>
 </div>
 <div class="parties">
@@ -671,14 +698,39 @@ ${breakdown.length > 0 ? `<table class="vat-table">
   <tr><td>Subtotal</td><td class="num">${money(inv.subtotal)}</td></tr>
   ${n(inv.discount_amount) > 0 ? `<tr><td>Reducere (${esc(inv.discount_percent)}%)</td><td class="num">-${money(inv.discount_amount)}</td></tr>` : ''}
   <tr><td>TVA</td><td class="num">${money(inv.tax_amount)}</td></tr>
-  <tr class="total-row"><td>TOTAL DE PLATĂ</td><td class="num">${money(inv.total)}</td></tr>
+  <tr class="total-row"><td>${inv.doc_type === 'credit_note' ? 'TOTAL CREDITAT' : 'TOTAL DE PLATĂ'}</td><td class="num">${money(inv.total)}</td></tr>
 </table>
 ${inv.exchange_rate ? `<p>Curs valutar: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` la data de ${esc(day(inv.exchange_date))}` : ''}${inv.tax_amount_ron ? ` · TVA în lei: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ''}</p>` : ''}
 ${regimeNote ? `<div class="regime">${regimeNote}</div>` : ''}
 ${inv.notes ? `<p><strong>Note:</strong> ${esc(inv.notes)}</p>` : ''}
 ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_notes)}</p>` : ''}
 </body></html>`;
-  return { html };
+}
+
+/** The document as a stored PDF, which the front end hands to the person. */
+async function print(host: Host, doc: Row, lines: Row[]) {
+  if (!host.pdf || !host.files) throw new Error('This engine gives actions no host.pdf or host.files.');
+  const pdf = await host.pdf.render(documentHtml(doc, lines), { pageSize: 'A4', margin: 40 });
+  return { file: (await host.files.put(pdf, { contentType: 'application/pdf' })).id };
+}
+
+const renderInvoice: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  return print(host, await load(host, I, id, 'invoice'), await all(host, L, { invoice_id: id }, 'sort_order'));
+};
+
+/** A credit note names both parties as its invoice did; one without an invoice, the firm as it is now. */
+const renderCreditNote: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const cn = await load(host, CN, id, 'credit_note');
+  const original = cn.original_invoice_id ? await host.collections.read(I, String(cn.original_invoice_id)) : null;
+  const parties = original ? pick(original, PARTY) : await seller(host);
+  const reason = [`Motiv: ${cn.reason}`, original?.number && `Corectează factura ${original.number} din ${day(original.issue_date)}`];
+  return print(
+    host,
+    { ...parties, ...cn, doc_type: 'credit_note', notes: reason.filter(Boolean).join('. ') },
+    await all(host, 'credit_note_lines', { credit_note_id: id }, 'sort_order'),
+  );
 };
 
 export const invoicingActions: Record<string, ExtensionAction> = {
@@ -697,4 +749,5 @@ export const invoicingActions: Record<string, ExtensionAction> = {
   issueCreditNote,
   applyCreditNote,
   renderInvoice,
+  renderCreditNote,
 };

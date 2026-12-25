@@ -1,0 +1,31 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "invoicing.catalogue",
+  "title": "invoicing.catalogue",
+  "type": "list",
+  "collection": "catalogue_items",
+  "fields": [
+    {
+      "field": "code",
+      "display": "mono"
+    },
+    "name",
+    "kind",
+    "unit",
+    "unit_price",
+    "currency",
+    "tax_rate",
+    {
+      "field": "is_active",
+      "display": "flag"
+    }
+  ],
+  "facets": [
+    "kind"
+  ],
+  "search": true,
+  "sort": "name",
+  "create": true,
+  "edit": true,
+  "delete": true
+}

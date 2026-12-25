@@ -127,5 +127,11 @@
   "invoicing.form.clientCountry": "Kraj (dwie litery)",
   "invoicing.form.clientCounty": "Okręg",
   "invoicing.form.issueDate": "Data wystawienia",
-  "invoicing.form.recurring": "Powtarza się"
+  "invoicing.form.recurring": "Powtarza się",
+  "invoicing.catalogue": "Produkty i usługi",
+  "invoicing.payments": "Płatności",
+  "invoicing.reminders": "Przypomnienia",
+  "invoicing.creditNote.one": "Nota kredytowa",
+  "invoicing.action.print": "Drukuj (PDF)",
+  "invoicing.action.markOverdue": "Oznacz zaległe"
 }

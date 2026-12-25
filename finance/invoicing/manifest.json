@@ -3,12 +3,14 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "2.7.1",
-  "zveltioMinVersion": "3.0.0-beta.118",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-invoicing",
   "permissions": [
-    "data:write"
+    "documents",
+    "data:write",
+    "files"
   ],
   "i18nPrefixes": [
     "finance.invoicing",
@@ -51,6 +53,24 @@
         "label": "invoicing.series.title",
         "icon": "Hash",
         "schema": "schemas/series.json"
+      },
+      {
+        "path": "/admin/finance/invoicing/catalogue",
+        "label": "invoicing.catalogue",
+        "icon": "BookOpen",
+        "schema": "schemas/catalogue.json"
+      },
+      {
+        "path": "/admin/finance/invoicing/invoices/:id",
+        "label": "invoicing.doc.invoice",
+        "icon": "FileText",
+        "schema": "schemas/invoice.json"
+      },
+      {
+        "path": "/admin/finance/invoicing/credit-notes/:id",
+        "label": "invoicing.creditNote.one",
+        "icon": "FileMinus",
+        "schema": "schemas/credit-note.json"
       }
     ],
     "navGroup": "finance"
@@ -72,8 +92,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "afccb9634378d14d443c8c60302735f7452acd75984abad0108f7384eebde992",
-    "sourceSha256": "7ea2f230e4c3ff3a182befb46928c7667e80f86e935eb5815901d818d40a31dd",
+    "engineSha256": "4391c7532488a514ed8826945c41878854376470f813b14ba19f9b3074b3a7de",
+    "sourceSha256": "f8ccdf3c220e1d7292cf6563850afea70de218221922e54fc444620ce8d4791e",
     "schemaSha256": "9c75f67a70daa739f76a0df6109e9011050d06c4ded67a9975b6cd98a3ff9f0a"
   },
   "collections": [
@@ -345,14 +365,13 @@
             "minItems": 1,
             "items": {
               "type": "object",
-              "required": [
-                "description"
-              ],
+              "required": [],
               "additionalProperties": false,
               "properties": {
                 "catalogue_item": {
                   "type": "string",
-                  "title": "invoicing.line.fromCatalogue"
+                  "title": "invoicing.line.fromCatalogue",
+                  "description": "The code of a catalogue item, or its id: the line takes its name, unit, price and VAT where it states none."
                 },
                 "description": {
                   "type": "string",
@@ -394,7 +413,8 @@
         "invoices",
         "invoice_lines",
         "document_series",
-        "company_profile"
+        "company_profile",
+        "catalogue_items"
       ],
       "writes": [
         "invoices",
@@ -854,6 +874,33 @@
       "reads": [
         "invoices",
         "invoice_lines"
+      ],
+      "writes": []
+    },
+    {
+      "name": "renderCreditNote",
+      "permission": {
+        "resource": "credit_notes",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "credit_notes",
+        "credit_note_lines",
+        "invoices",
+        "company_profile"
       ],
       "writes": []
     }

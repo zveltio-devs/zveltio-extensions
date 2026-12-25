@@ -127,5 +127,11 @@
   "invoicing.form.clientCountry": "Paese (due lettere)",
   "invoicing.form.clientCounty": "Provincia",
   "invoicing.form.issueDate": "Data di emissione",
-  "invoicing.form.recurring": "Si ripete"
+  "invoicing.form.recurring": "Si ripete",
+  "invoicing.catalogue": "Prodotti e servizi",
+  "invoicing.payments": "Pagamenti",
+  "invoicing.reminders": "Solleciti",
+  "invoicing.creditNote.one": "Nota di credito",
+  "invoicing.action.print": "Stampa (PDF)",
+  "invoicing.action.markOverdue": "Segna scadute"
 }
