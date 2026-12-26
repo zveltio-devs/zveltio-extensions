@@ -4,6 +4,7 @@
 import { describe, expect, it } from "bun:test";
 import { ActionRefusal } from "@zveltio/sdk/extension";
 import { subscriptionsActions as a, addInterval, proration } from "./actions";
+import jobs from "./jobs";
 
 const DEFAULTS: Record<string, Record<string, unknown>> = {
 	subscribers: { cancel_at_period_end: false, dunning_count: 0 },
@@ -31,7 +32,11 @@ function fakeHost() {
 				const out = rows(c).filter((r) =>
 					Object.entries(q.filter ?? {}).every(([k, v]) =>
 						// The engine's: an empty field is `{ null: true }`; a plain null matches nothing.
-						(v as Row | null)?.null === true ? r[k] == null : v !== null && r[k] === v,
+						(v as Row | null)?.null === true
+							? r[k] == null
+							: typeof v === "object" && v && "lte" in v
+								? String(r[k]) <= String((v as Row).lte)
+								: v !== null && r[k] === v,
 					),
 				);
 				const lim = q.limit ?? 100;
@@ -185,6 +190,33 @@ describe("invoices", () => {
 			start_date: "2999-01-01",
 		});
 		await refusal(run("issueInvoice", { id: t.id }), "period_not_started");
+	});
+
+	it("the job ends a scheduled cancel once the paid period or the trial is over, and not before", async () => {
+		const { host, run, rows, plan } = await setup();
+		const today = new Date().toISOString().slice(0, 10);
+		const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+		const add = (name: string, start_date: string) =>
+			run("subscribe", { plan_id: plan.id, name, email: `${name}@x.test`, start_date });
+		const status = (id: unknown) => rows("subscribers").find((x) => x.id === id)?.status;
+		// Paid until today: a month ago billed, the next period starts now.
+		const paid = await add("paid", ago(40));
+		await run("issueInvoice", { id: paid.id });
+		// Billed ahead: its paid period still runs.
+		const running = await add("running", today);
+		await run("issueInvoice", { id: running.id });
+		// Never billed, and in the middle of its period.
+		const unbilled = await add("unbilled", ago(5));
+		const kept = await add("kept", ago(40));
+		for (const s of [paid, running, unbilled]) await run("cancel", { id: s.id, at_period_end: true });
+		await jobs.cancellations({}, host as never);
+		expect([paid, running, unbilled, kept].map((s) => status(s.id))).toEqual(["cancelled", "active", "active", "active"]);
+		const trial = await add("trial", ago(1));
+		Object.assign(rows("subscribers").find((x) => x.id === trial.id) as Row, { status: "trialing" });
+		await run("cancel", { id: trial.id, at_period_end: true });
+		await jobs.cancellations({}, host as never);
+		expect(status(trial.id)).toBe("cancelled");
+		expect(rows("subscribers").find((x) => x.id === paid.id)).toMatchObject({ cancel_at_period_end: false });
 	});
 
 	it("dunning makes the subscriber past due, and payment makes it active again", async () => {
