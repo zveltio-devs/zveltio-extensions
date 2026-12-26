@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0 (2026-12-26)
+
+- feat: a statement is imported from a bank's CSV file (`importCSV`). A format (`bank_csv_formats`, the "CSV formats" tab) names the bank's columns once: the date, the description, one signed amount or money out and money in, the reference and the other party, and how dates, decimals and text are written. The separator and the row of the headings are found. A line that cannot be read stops the import and is named, and a statement imported twice adds nothing
+
 ## 2.6.0 (2026-12-25)
 
 - fix: a bank rule's "type to set" is applied: a transaction it matches is recorded, imported or categorised again as the credit or debit the rule names, and the balance follows. The setting was saved and ignored

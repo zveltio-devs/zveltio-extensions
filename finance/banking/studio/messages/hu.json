@@ -47,5 +47,8 @@
   "finance.banking.ui.new_bank_account": "Új bankszámla",
   "finance.banking.ui.no_open_invoices": "Nincsenek nyitott számlák.",
   "finance.banking.ui.opening_balance": "Nyitó egyenleg",
-  "finance.banking.ui.statement": "Kivonatfájl"
+  "finance.banking.ui.statement": "Kivonatfájl",
+  "finance.banking.btn.importCSV": "CSV-kivonat importálása",
+  "finance.banking.input.format_id": "A bank formátuma",
+  "finance.banking.tab.formats": "CSV-formátumok"
 }

@@ -4,6 +4,7 @@ import {
 	type ExtensionAction,
 	todayIn,
 } from "@zveltio/sdk/extension";
+import { readCsv } from "./csv.js";
 import { parseMT940 } from "./mt940.js";
 
 // What banking does beyond plain edits, as actions (`POST /ext/finance/banking/actions/<name>`).
@@ -326,6 +327,78 @@ const importMT940: ExtensionAction = async (input, host) => {
 	);
 };
 
+/** One request does it all, inside its time limit. */
+const MAX_LINES = 3000;
+/** How many lines one refusal names. */
+const MAX_PROBLEMS = 20;
+
+/** A CSV statement, read by the format its bank uses (`bank_csv_formats`): all of it or nothing, like MT940. */
+const importCSV: ExtensionAction = async (input, host) => {
+	const d = input as {
+		account_id: string;
+		format_id: string;
+		content?: string;
+		file?: string;
+		filename?: string;
+	};
+	if ((d.content === undefined) === (d.file === undefined))
+		throw new ActionRefusal(
+			400,
+			"statement_required",
+			"Name the statement once: its text, or its file.",
+		);
+	const format = await host.collections.read("bank_csv_formats", d.format_id);
+	if (!format)
+		throw new ActionRefusal(404, "format_not_found", "No such CSV format.");
+	if (!format.amount_column && !format.debit_column && !format.credit_column)
+		throw new ActionRefusal(
+			409,
+			"format_incomplete",
+			"This format names no column for the amount: one for the amount, or one for money out and one for money in.",
+		);
+	let { content, filename } = d;
+	if (d.file) {
+		if (!host.files) throw new Error("This engine gives actions no host.files.");
+		const file = await host.files.read(d.file);
+		const encoding = String(format.encoding ?? "utf-8");
+		try {
+			content = new TextDecoder(encoding, { fatal: true }).decode(file.bytes);
+		} catch {
+			throw new ActionRefusal(
+				422,
+				"csv_encoding",
+				`The file is not ${encoding} text. Change the text encoding of this format.`,
+			);
+		}
+		filename ??= file.name;
+	}
+	const { lines, problems } = readCsv(content as string, format);
+	if (problems.length) {
+		const more =
+			problems.length > MAX_PROBLEMS
+				? `; and ${problems.length - MAX_PROBLEMS} more`
+				: "";
+		throw new ActionRefusal(
+			422,
+			"csv_unreadable",
+			`Nothing was imported: ${problems.slice(0, MAX_PROBLEMS).join("; ")}${more}`,
+		);
+	}
+	if (!lines.length)
+		throw new ActionRefusal(
+			422,
+			"csv_empty",
+			"The statement holds no transactions.",
+		);
+	if (lines.length > MAX_LINES)
+		throw new ActionRefusal(
+			422,
+			"csv_too_long",
+			`Import at most ${MAX_LINES} transactions at once: ask the bank for a shorter period.`,
+		);
+	return importRows(host, d.account_id, "csv", filename, lines);
+};
+
 const recategorize: ExtensionAction = async (input, host) => {
 	const d = input as { account_id: string };
 	await lockAccount(host, d.account_id);
@@ -465,6 +538,7 @@ export const bankingActions: Record<string, ExtensionAction> = {
 	addTransaction,
 	importTransactions,
 	importMT940,
+	importCSV,
 	recategorize,
 	reconcile,
 	snapshotBalance,
