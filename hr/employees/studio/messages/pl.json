@@ -76,6 +76,8 @@
   "hr.employees.tab.reviews": "Oceny",
   "hr.employees.title": "Pracownicy",
   "hr.employees.toast.created": "Utworzono pracownika",
+  "hr.employees.confirm.remove": "Zostanie trwale usunięte. Kontynuować?",
+  "hr.employees.in.manager": "Kierownik",
   "hr.employees.edit": "Edytuj pracownika",
   "hr.employees.contract.one": "Umowa o pracę",
   "hr.employees.tab.onboarding": "Wdrożenie",

@@ -76,6 +76,8 @@
   "hr.employees.tab.reviews": "Reviews",
   "hr.employees.title": "Employees",
   "hr.employees.toast.created": "Employee created",
+  "hr.employees.confirm.remove": "This is deleted for good. Continue?",
+  "hr.employees.in.manager": "Manager",
   "hr.employees.edit": "Edit employee",
   "hr.employees.contract.one": "Employment contract",
   "hr.employees.tab.onboarding": "Onboarding",

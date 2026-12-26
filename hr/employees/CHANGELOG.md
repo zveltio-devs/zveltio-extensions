@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 (2026-12-26)
+
+- feat!: only administrators add, change and terminate employees, until a role is given access to `employee_private`. Any member of the company could terminate a colleague. Employees are written only by the actions (`writtenBy: "actions"`), so a plain edit through the data API answers 409; colleagues still read name, contact, department and dates
+- feat: `editEmployee` changes an employee's details and opens with the stored ones; it replaces the edit form
+- feat: `removeEmployee` deletes one recorded by mistake; one who had a contract is terminated instead. `removeDepartment` and `removePosition` replace the plain deletes, which would change employees behind the actions' back
+- docs: README with what each person sees and how to set up an HR role
+
 ## 3.0.0 (2026-12-26)
 
 - feat!: what is private about an employee is readable by administrators only, until they give a role access. The salary, currency, identity and tax numbers, bank account, address, date of birth, gender, notes and what the personal deduction depends on leave `employees` for a new collection, `employee_private`, one row per employee; name, e-mail, phone, department, position and dates stay where colleagues read them. Any member of the company could read all of it

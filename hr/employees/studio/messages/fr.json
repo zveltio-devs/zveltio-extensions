@@ -76,6 +76,8 @@
   "hr.employees.tab.reviews": "Évaluations",
   "hr.employees.title": "Employés",
   "hr.employees.toast.created": "Employé créé",
+  "hr.employees.confirm.remove": "La suppression est définitive. Continuer ?",
+  "hr.employees.in.manager": "Responsable",
   "hr.employees.edit": "Modifier le salarié",
   "hr.employees.contract.one": "Contrat de travail",
   "hr.employees.tab.onboarding": "Intégration",

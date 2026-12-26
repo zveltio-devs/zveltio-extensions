@@ -76,6 +76,8 @@
   "hr.employees.tab.reviews": "Beoordelingen",
   "hr.employees.title": "Werknemers",
   "hr.employees.toast.created": "Werknemer aangemaakt",
+  "hr.employees.confirm.remove": "Dit wordt definitief verwijderd. Doorgaan?",
+  "hr.employees.in.manager": "Manager",
   "hr.employees.edit": "Medewerker bewerken",
   "hr.employees.contract.one": "Arbeidsovereenkomst",
   "hr.employees.tab.onboarding": "Inwerken",

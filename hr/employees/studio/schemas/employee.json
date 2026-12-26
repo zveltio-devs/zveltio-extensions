@@ -37,13 +37,62 @@
   ],
   "actions": [
     {
-      "navigate": "employees.edit",
-      "params": {
+      "action": "editEmployee",
+      "label": "hr.employees.edit",
+      "input": {
         "id": {
           "$record": "id"
         }
       },
-      "label": "hr.employees.edit"
+      "prompt": [
+        "first_name",
+        "last_name",
+        "email",
+        "work_email",
+        "phone",
+        "department_id",
+        "position_id",
+        "manager_id",
+        "employment_type",
+        "probation_end_date"
+      ],
+      "pick": {
+        "department_id": "departments",
+        "position_id": "job_positions",
+        "manager_id": "employees"
+      },
+      "prefill": {
+        "first_name": {
+          "$record": "first_name"
+        },
+        "last_name": {
+          "$record": "last_name"
+        },
+        "email": {
+          "$record": "email"
+        },
+        "work_email": {
+          "$record": "work_email"
+        },
+        "phone": {
+          "$record": "phone"
+        },
+        "department_id": {
+          "$record": "department_id"
+        },
+        "position_id": {
+          "$record": "position_id"
+        },
+        "manager_id": {
+          "$record": "manager_id"
+        },
+        "employment_type": {
+          "$record": "employment_type"
+        },
+        "probation_end_date": {
+          "$record": "probation_end_date"
+        }
+      }
     },
     {
       "action": "setSalary",
@@ -111,6 +160,17 @@
           ]
         }
       ]
+    },
+    {
+      "action": "removeEmployee",
+      "label": "common.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "hr.employees.confirm.remove"
     }
   ],
   "panels": [

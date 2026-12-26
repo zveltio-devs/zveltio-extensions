@@ -6,7 +6,7 @@ import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
 // rules, revisions, flows and audit are a PATCH's own, and a throw rolls back
 // everything the action wrote. Plain edits (a department, a position, a
 // document, a benefit, an onboarding task, closing a review cycle) go through
-// `/api/data`.
+// `/api/data`; an employee is changed here only.
 
 type Host = Parameters<ExtensionAction>[1];
 type Row = Record<string, unknown>;
@@ -89,7 +89,7 @@ const hire: ExtensionAction = async (input, host) => {
   // ponytail: six digits sort as text up to EMP-999999; widen the pad past that.
   const employee_number = `EMP-${String((Number.parseInt(lastNumber.slice(4), 10) || 0) + 1).padStart(6, '0')}`;
   const emp = await host.collections.insert(E, { ...d, employee_number, status: 'active' });
-  // Only what was given: someone who may not write personal details can still add a colleague without them.
+  // Only what was given: nothing private, no row.
   if (own.length) await host.collections.insert(P, { employee_id: emp.id, ...Object.fromEntries(own) });
   if (all.salary != null) {
     await host.collections.insert('salary_history', {
@@ -102,6 +102,38 @@ const hire: ExtensionAction = async (input, host) => {
   }
   return emp;
 };
+
+/** Change what colleagues read of an employee. Salary, contract dates and leaving have their own actions. */
+const editEmployee: ExtensionAction = async (input, host) => {
+  const { id, ...d } = input as Row & { id: string };
+  const emp = await load(host, E, id, 'employee');
+  if (d.manager_id === id) throw new ActionRefusal(400, 'own_manager', 'An employee is not their own manager.');
+  if (d.status !== undefined && emp.status === 'terminated') {
+    throw new ActionRefusal(409, 'employee_terminated', 'This employee has left. A new contract brings them back.');
+  }
+  return host.collections.update(E, id, d);
+};
+
+/** Take out an employee recorded by mistake, with what hangs on them. One who had a contract is ended, not deleted. */
+const removeEmployee: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  await load(host, E, id, 'employee');
+  if ((await records(host, K, { employee_id: id }, 1)).length) {
+    throw new ActionRefusal(409, 'has_contract', 'This employee has a contract, which is kept. End the employment instead.');
+  }
+  await host.collections.delete(E, id);
+  return { removed: id };
+};
+
+/** Employees point at these, and only this extension's actions change an employee: so does taking one out. */
+const remove =
+  (collection: string, what: string): ExtensionAction =>
+  async (input, host) => {
+    const { id } = input as { id: string };
+    await load(host, collection, id, what);
+    await host.collections.delete(collection, id);
+    return { removed: id };
+  };
 
 const terminate: ExtensionAction = async (input, host) => {
   const { id, end_date, reason } = input as { id: string; end_date: string; reason?: string };
@@ -255,6 +287,10 @@ const endContract: ExtensionAction = async (input, host) => {
 
 export const employeesActions = {
   hire,
+  editEmployee,
+  removeEmployee,
+  removeDepartment: remove('departments', 'department'),
+  removePosition: remove('job_positions', 'position'),
   terminate,
   setSalary,
   addEmergencyContact,

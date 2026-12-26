@@ -3,7 +3,7 @@
   "displayName": "HR",
   "category": "hr",
   "description": "Employee records, departments, job positions, contracts and onboarding checklists",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-hr",
@@ -40,12 +40,6 @@
         "schema": "schemas/employee.json"
       },
       {
-        "path": "/admin/hr/employees/people/:id/edit",
-        "label": "hr.employees.edit",
-        "icon": "UserPen",
-        "schema": "schemas/employee-edit.json"
-      },
-      {
         "path": "/admin/hr/employees/contracts/:id",
         "label": "hr.employees.contract.one",
         "icon": "FileText",
@@ -61,9 +55,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "55f9fe60719383ed64640e15127e354a3a340c9258516f1dd1608f9a95d15ef5",
-    "sourceSha256": "21ee93c225e99dcadd5070ab9543afad26930db78e6df046eeb57ab7f232d220",
-    "schemaSha256": "d60b73570e913d094d40002ce67a25d0d066298ac0b8a1f464870a9c1080fdc7"
+    "engineSha256": "d732bf2c5acd006ac62f226c5930ecb4866ef2d87819a0be3dc97db0c3d3d0ad",
+    "sourceSha256": "62e189def7be4d603d2ac1519f776b72ec44707f0e7e3e97d01e79da7fb9a883",
+    "schemaSha256": "308857199dad63ac5ef16d2ca4290571e2d99dfb8225840d8fab5fa682149a25"
   },
   "collections": [
     "departments",
@@ -85,7 +79,7 @@
     {
       "name": "hire",
       "permission": {
-        "resource": "employees",
+        "resource": "employee_private",
         "action": "execute"
       },
       "input": {
@@ -225,9 +219,213 @@
       ]
     },
     {
+      "name": "editEmployee",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "first_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "hr.employees.form.firstName"
+          },
+          "last_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "hr.employees.form.lastName"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "common.col.email"
+          },
+          "work_email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email",
+            "title": "hr.employees.form.workEmail"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 50,
+            "title": "common.col.phone"
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "common.col.department"
+          },
+          "position_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "common.col.position"
+          },
+          "manager_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "hr.employees.in.manager"
+          },
+          "employment_type": {
+            "type": "string",
+            "enum": [
+              "full_time",
+              "part_time",
+              "contractor",
+              "intern"
+            ],
+            "title": "hr.employees.form.employmentType"
+          },
+          "probation_end_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "title": "hr.employees.contract.probationEnd"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "on_leave"
+            ],
+            "title": "common.col.status"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "maxLength": 2000
+          }
+        }
+      },
+      "reads": [
+        "employees"
+      ],
+      "writes": [
+        "employees"
+      ]
+    },
+    {
+      "name": "removeEmployee",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "employees",
+        "employment_contracts"
+      ],
+      "writes": [
+        "employees"
+      ]
+    },
+    {
+      "name": "removeDepartment",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "departments"
+      ],
+      "writes": [
+        "departments"
+      ]
+    },
+    {
+      "name": "removePosition",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "job_positions"
+      ],
+      "writes": [
+        "job_positions"
+      ]
+    },
+    {
       "name": "terminate",
       "permission": {
-        "resource": "employees",
+        "resource": "employee_private",
         "action": "execute"
       },
       "input": {
