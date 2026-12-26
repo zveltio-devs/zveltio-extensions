@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { procurementActions as a } from './actions';
+import jobs from './jobs';
 
 type Row = Record<string, unknown>;
 
@@ -16,7 +17,9 @@ function fakeHost() {
       v && typeof v === 'object'
         ? 'in' in v
           ? (v.in as unknown[]).includes(r[k])
-          : String(r[k]).startsWith(String((v as Row).starts_with))
+          : 'lt' in v
+            ? r[k] != null && String(r[k]) < String(v.lt)
+            : String(r[k]).startsWith(String((v as Row).starts_with))
         : r[k] === v,
     );
   const host = {
@@ -197,5 +200,20 @@ describe('compliance/ro/procurement actions', () => {
       { supplier_name: 'Furnizor SRL', supplier_cui: 'RO123', currency: 'RON', total: 73.44, count: 2 },
       { supplier_name: 'Furnizor SRL', supplier_cui: 'RO123', currency: 'EUR', total: 36.72, count: 1 },
     ]);
+  });
+});
+
+describe('the hourly job', () => {
+  it('expires an active contract past its end date, and no other', async () => {
+    const { host, rows } = fakeHost();
+    const add = (status: string, end_date: string | null, auto_renew = false) =>
+      host.collections.insert('procurement_contracts', { status, end_date, auto_renew });
+    await add('active', '2020-01-31');
+    await add('active', '2020-01-31', true);
+    await add('active', '2999-01-31');
+    await add('active', null);
+    await add('draft', '2020-01-31');
+    await jobs.contracts({}, host as never);
+    expect(rows('procurement_contracts').map((c) => c.status)).toEqual(['expired', 'active', 'active', 'active', 'draft']);
   });
 });
