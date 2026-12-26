@@ -68,6 +68,33 @@ const refusal = async (p: Promise<unknown>, code: string) => {
   expect((err as { code: string }).code).toBe(code);
 };
 
+it('prints an order and a reception note', async () => {
+  const { host, order, rows } = await setup();
+  const printed: string[] = [];
+  const pdf = { render: async (html: string) => (printed.push(html), new Uint8Array()) };
+  const files = { put: async () => ({ id: `file-${printed.length}` }) };
+  const h = { ...host, pdf, files };
+  const o = (await order({ description: 'Hârtie <A4>' })) as Row;
+  expect(await run('printOrder', { id: o.id }, h)).toEqual({ file: 'file-1' });
+  for (const said of ['CIORNĂ, neaprobată', 'Hârtie &lt;A4&gt;', 'Furnizor SRL', 'CUI: RO123', 'CUI: ....']) expect(printed[0]).toContain(said);
+
+  await host.collections.insert('company_profile', { name: 'Acme', legal_name: 'Acme SRL', tax_id: '9', vat_payer: true, address: 'Str. Lungă 1', city: 'Iași' });
+  await run('approveOrder', { id: o.id }, h);
+  const line = rows('procurement_order_lines')[0];
+  const items = [{ description: line.description, ordered_qty: 10, received_qty: 7.5, unit_price: 2 }];
+  const note = await run('createReceptionNote', { number: 'NIR-1', date: '2026-11-03', order_id: o.id, supplier_document: 'Factura 77', items }, h);
+  await run('printReceptionNote', { id: note.id }, h);
+  for (const said of ['CIORNĂ, neconfirmată', 'din 03.11.2026', 'Acme SRL', 'CUI: RO9', 'Str. Lungă 1, Iași', 'Factura 77', `Comanda: ${o.number}`, '>-2.5<', '15.00']) expect(printed[1]).toContain(said);
+
+  // Invoicing is not installed, or its details are closed to the caller.
+  const list = async (c: string, q: object) => {
+    if (c === 'company_profile') throw Object.assign(new Error('closed'), { status: 403 });
+    return host.collections.list(c, q);
+  };
+  await run('printOrder', { id: o.id }, { ...h, collections: { ...host.collections, list } });
+  expect(printed[2]).toContain('CUI: ....');
+});
+
 async function setup() {
   const f = fakeHost();
   const supplier = await f.host.collections.insert('procurement_suppliers', { name: 'Furnizor SRL', cui: 'RO123', is_active: true });

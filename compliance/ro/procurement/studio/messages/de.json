@@ -86,5 +86,7 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Kreis",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "MwSt. 19 %"
+  "compliance.ro.procurement.vat19": "MwSt. 19 %",
+  "compliance.ro.procurement.action.print": "Drucken (PDF)",
+  "compliance.ro.procurement.field.supplier_document": "Beleg des Lieferanten (Rechnung oder Lieferschein)"
 }
