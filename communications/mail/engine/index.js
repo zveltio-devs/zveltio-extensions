@@ -58,6 +58,7 @@ function recipients(v) {
   }
   return { to, bad };
 }
+var othersMailbox = (updated) => !!updated.created_by && updated.created_by !== updated.updated_by;
 
 // engine/actions.ts
 async function account(host, id) {
@@ -93,7 +94,10 @@ var sync = async (input, host) => {
   if ((a.sync_status === "queued" || a.sync_status === "syncing") && Date.now() - updated < STALE_MS) {
     return { queued: false, sync_status: a.sync_status };
   }
-  await host.collections.update(ACCOUNTS, a.id, { sync_status: "queued" }, { expect: { sync_status: [String(a.sync_status)] } });
+  const taken = await host.collections.update(ACCOUNTS, a.id, { sync_status: "queued" }, { expect: { sync_status: [String(a.sync_status)] } });
+  if (othersMailbox(taken)) {
+    throw new ActionRefusal(409, "not_your_mailbox", "Only the person who added this mailbox can start its sync. It is also read by itself every five minutes.");
+  }
   await host.enqueue("sync", { account_id: a.id });
   return { queued: true, sync_status: "queued" };
 };

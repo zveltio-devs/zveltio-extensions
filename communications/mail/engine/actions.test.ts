@@ -29,7 +29,7 @@ function host(rows: Row[], handed = false) {
       },
       update: async (_c: string, id: string, data: Row, o?: { expect?: Row }) => {
         updates.push({ id, data, expect: o?.expect });
-        return { id, ...data };
+        return { id, created_by: rows.find((r) => r.id === id)?.created_by, updated_by: 'me', ...data };
       },
     },
     enqueue: async (job: string, input: Row, options?: Row) => {
@@ -63,6 +63,13 @@ describe('sync', () => {
     expect(busy.queued).toEqual([]);
     const stale = host([{ ...acct, sync_status: 'syncing', updated_at: '2020-01-01T00:00:00Z' }]);
     expect(await run('sync', { account_id: 'a1' }, stale)).toMatchObject({ queued: true });
+  });
+
+  it("is its owner's alone: what a sync stores belongs to whoever queued it", async () => {
+    expect(await run('sync', { account_id: 'a1' }, host([{ ...acct, created_by: 'me' }]))).toMatchObject({ queued: true });
+    const admin = host([{ ...acct, created_by: 'ana' }]);
+    await expect(run('sync', { account_id: 'a1' }, admin)).rejects.toMatchObject({ status: 409, code: 'not_your_mailbox' });
+    expect(admin.queued).toEqual([]);
   });
 
   it('refuses an account the caller cannot see, or an inactive one', async () => {
