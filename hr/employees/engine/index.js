@@ -102,6 +102,31 @@ var hire = async (input, host) => {
   }
   return emp;
 };
+var editEmployee = async (input, host) => {
+  const { id, ...d } = input;
+  const emp = await load(host, E, id, "employee");
+  if (d.manager_id === id)
+    throw new ActionRefusal(400, "own_manager", "An employee is not their own manager.");
+  if (d.status !== undefined && emp.status === "terminated") {
+    throw new ActionRefusal(409, "employee_terminated", "This employee has left. A new contract brings them back.");
+  }
+  return host.collections.update(E, id, d);
+};
+var removeEmployee = async (input, host) => {
+  const { id } = input;
+  await load(host, E, id, "employee");
+  if ((await records(host, K, { employee_id: id }, 1)).length) {
+    throw new ActionRefusal(409, "has_contract", "This employee has a contract, which is kept. End the employment instead.");
+  }
+  await host.collections.delete(E, id);
+  return { removed: id };
+};
+var remove = (collection, what) => async (input, host) => {
+  const { id } = input;
+  await load(host, collection, id, what);
+  await host.collections.delete(collection, id);
+  return { removed: id };
+};
 var terminate = async (input, host) => {
   const { id, end_date, reason } = input;
   const emp = await load(host, E, id, "employee");
@@ -227,6 +252,10 @@ var endContract = async (input, host) => {
 };
 var employeesActions = {
   hire,
+  editEmployee,
+  removeEmployee,
+  removeDepartment: remove("departments", "department"),
+  removePosition: remove("job_positions", "position"),
   terminate,
   setSalary,
   addEmergencyContact,

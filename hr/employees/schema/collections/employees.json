@@ -11,6 +11,7 @@
     "nl": { "displayName": "Medewerkers" },
     "pl": { "displayName": "Pracownicy" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "employee_number",

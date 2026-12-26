@@ -522,7 +522,19 @@
       "sort": "name",
       "create": true,
       "edit": true,
-      "delete": true
+      "rowActions": [
+        {
+          "action": "removeDepartment",
+          "label": "common.delete",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "hr.employees.confirm.remove"
+        }
+      ]
     },
     {
       "type": "list",
@@ -549,7 +561,19 @@
       "sort": "title",
       "create": true,
       "edit": true,
-      "delete": true
+      "rowActions": [
+        {
+          "action": "removePosition",
+          "label": "common.delete",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "hr.employees.confirm.remove"
+        }
+      ]
     }
   ]
 }

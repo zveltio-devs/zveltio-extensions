@@ -76,6 +76,8 @@
   "hr.employees.tab.reviews": "Evaluări",
   "hr.employees.title": "Angajați",
   "hr.employees.toast.created": "Angajat creat",
+  "hr.employees.confirm.remove": "Se șterge definitiv. Continui?",
+  "hr.employees.in.manager": "Manager",
   "hr.employees.edit": "Editează angajatul",
   "hr.employees.contract.one": "Contract de muncă",
   "hr.employees.tab.onboarding": "Integrare",

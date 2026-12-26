@@ -59,7 +59,9 @@ function fakeHost() {
         }
         return Object.assign(row, data);
       },
-      delete: async () => {},
+      delete: async (c: string, id: string) => {
+        tables[c] = rows(c).filter((r) => r.id !== id);
+      },
     },
   };
   return { host, rows };
@@ -84,9 +86,23 @@ describe('hr/employees actions', () => {
     expect([first.employee_number, second.employee_number]).toEqual(['EMP-000001', 'EMP-000002']);
     expect(rows('salary_history')).toHaveLength(1);
     expect(rows('salary_history')[0]).toMatchObject({ employee_id: first.id, salary: 5000, salary_type: 'gross', currency: 'RON', effective_date: '2026-01-05' });
-    // The second had nothing private: no row, so no right to write one is needed.
+    // The second had nothing private: no row.
     expect(rows('employee_private')).toMatchObject([{ employee_id: first.id, salary: 5000 }]);
     expect(first).not.toHaveProperty('salary');
+  });
+
+  it('an employee is edited until they leave, and deleted only without a contract', async () => {
+    const { host, rows } = fakeHost();
+    const emp = (await a.hire(person, host)) as Row;
+    expect(await a.editEmployee({ id: emp.id, phone: '0700', work_email: null }, host)).toMatchObject({ phone: '0700', work_email: null });
+    await refusal(a.editEmployee({ id: emp.id, manager_id: emp.id }, host), 'own_manager');
+    await a.terminate({ id: emp.id, end_date: '2026-06-30' }, host);
+    await refusal(a.editEmployee({ id: emp.id, status: 'active' }, host), 'employee_terminated');
+    await a.signContract({ employee_id: emp.id, contract_number: 'C-1', start_date: '2026-07-01' }, host);
+    await refusal(a.removeEmployee({ id: emp.id }, host), 'has_contract');
+    const wrong = (await a.hire({ ...person, email: 'x@example.com' }, host)) as Row;
+    expect(await a.removeEmployee({ id: wrong.id }, host)).toEqual({ removed: wrong.id });
+    expect(rows('employees').map((r) => r.id)).toEqual([emp.id]);
   });
 
   it('terminate refuses a terminated employee', async () => {

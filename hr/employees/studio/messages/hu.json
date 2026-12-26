@@ -76,6 +76,8 @@
   "hr.employees.tab.reviews": "Értékelések",
   "hr.employees.title": "Alkalmazottak",
   "hr.employees.toast.created": "Alkalmazott létrehozva",
+  "hr.employees.confirm.remove": "Véglegesen törlődik. Folytatja?",
+  "hr.employees.in.manager": "Vezető",
   "hr.employees.edit": "Munkavállaló szerkesztése",
   "hr.employees.contract.one": "Munkaszerződés",
   "hr.employees.tab.onboarding": "Beillesztés",
