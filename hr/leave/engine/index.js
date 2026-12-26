@@ -13,6 +13,15 @@ class ActionRefusal extends Error {
     this.name = "ActionRefusal";
   }
 }
+// /zveltio-extension/packages/sdk/src/extension/dates.ts
+function todayIn(timeZone, now = new Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(now);
+}
 // /zveltio-extension/packages/sdk/src/extension/reserved-paths.ts
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
@@ -32,6 +41,9 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
 // engine/actions.ts
 var R = "leave_requests";
 var B = "leave_balances";
+var A = "leave_absences";
+var D = "leave_decisions";
+var LIVE = { in: ["pending", "approved"] };
 var PAGE = 500;
 async function load(host, collection, id, what) {
   const row = await host.collections.read(collection, id);
@@ -81,39 +93,34 @@ async function workingDays(host, start, end) {
   }
   return days;
 }
-async function daysLeft(host, b, on) {
+function usage(b, requests, on) {
+  const mine = requests.filter((r) => r.employee_id === b.employee_id && r.leave_type_id === b.leave_type_id && yearOf(day(r.start_date)) === n(b.year));
+  const days = (rs) => rs.reduce((sum, r) => sum + n(r.working_days), 0);
   let carried = n(b.carried_over_days);
   const expires = b.carryover_expires_at == null ? null : day(b.carryover_expires_at);
   if (carried > 0 && expires && on >= expires) {
-    const before = await all(host, R, {
-      employee_id: b.employee_id,
-      leave_type_id: b.leave_type_id,
-      status: { in: ["pending", "approved"] },
-      start_date: { gte: `${b.year}-01-01` }
-    });
-    const taken = before.filter((r) => day(r.start_date) < expires).reduce((sum, r) => sum + n(r.working_days), 0);
-    carried = Math.min(carried, taken);
+    carried = Math.min(carried, days(mine.filter((r) => day(r.start_date) < expires)));
   }
-  return n(b.allocated_days) + carried - n(b.used_days) - n(b.pending_days);
+  const used_days = days(mine.filter((r) => r.status === "approved"));
+  const pending_days = days(mine.filter((r) => r.status === "pending"));
+  return { used_days, pending_days, left_days: n(b.allocated_days) + carried - used_days - pending_days };
+}
+var requestsOf = async (host, year, filter = {}) => (await all(host, R, { ...filter, status: LIVE, start_date: { gte: `${year}-01-01` } })).filter((r) => yearOf(day(r.start_date)) === year);
+async function hidden(host, year, requests) {
+  const seen = new Set(requests.map((r) => r.id));
+  const absences = await all(host, A, { status: LIVE, start_date: { gte: `${year}-01-01` } });
+  return new Set(absences.filter((a) => yearOf(day(a.start_date)) === year && !seen.has(a.request_id)).map((a) => a.employee_id));
 }
 async function balanceOf(host, employee_id, leave_type_id, year) {
   const res = await host.collections.list(B, { filter: { employee_id, leave_type_id, year }, limit: 1, count: "none" });
   return (res.records ?? [])[0] ?? null;
 }
-async function shift(host, b, change) {
-  const data = {};
-  const expect = {};
-  for (const [k, by] of Object.entries(change)) {
-    data[k] = Math.max(0, n(b[k]) + by);
-    expect[k] = [String(b[k])];
-  }
-  return host.collections.update(B, b.id, data, { expect });
-}
-async function chargedTo(host, r) {
-  const b = await balanceOf(host, r.employee_id, r.leave_type_id, yearOf(day(r.start_date)));
-  if (!b)
-    throw new ActionRefusal(409, "balance_missing", "The balance this request was charged to is gone.");
-  return b;
+async function setStatus(host, r, data) {
+  const id = r.id;
+  const row = await host.collections.update(R, id, data, { expect: { status: [r.status] } });
+  for (const a of await all(host, A, { request_id: id }))
+    await host.collections.update(A, a.id, { status: data.status });
+  return row;
 }
 var requestLeave = async (input, host) => {
   const d = input;
@@ -123,10 +130,10 @@ var requestLeave = async (input, host) => {
     throw new ActionRefusal(400, "invalid_half_day", "A half day is a single day.");
   }
   const type = await load(host, "leave_types", d.leave_type_id, "leave_type");
-  const overlap = await host.collections.list(R, {
+  const overlap = await host.collections.list(A, {
     filter: {
       employee_id: d.employee_id,
-      status: { in: ["pending", "approved"] },
+      status: LIVE,
       start_date: { lte: d.end_date },
       end_date: { gte: d.start_date }
     },
@@ -140,20 +147,31 @@ var requestLeave = async (input, host) => {
   const days = d.is_half_day && whole ? 0.5 : whole;
   if (days === 0)
     throw new ActionRefusal(400, "no_working_days", "There are no working days in that range.");
-  const b = await balanceOf(host, d.employee_id, d.leave_type_id, yearOf(d.start_date));
+  const year = yearOf(d.start_date);
+  const b = await balanceOf(host, d.employee_id, d.leave_type_id, year);
   if (!b)
     throw new ActionRefusal(409, "balance_missing", "There is no balance for this leave type and year.");
-  if (await daysLeft(host, b, d.start_date) < days)
+  if (usage(b, await requestsOf(host, year, { employee_id: d.employee_id }), d.start_date).left_days < days)
     throw new ActionRefusal(409, "insufficient_balance", "Not enough leave left.");
   const status = type.requires_approval ? "pending" : "approved";
+  const who = await named(host, d.employee_id);
   const row = await host.collections.insert(R, {
     ...d,
-    ...await named(host, d.employee_id),
+    ...who,
     working_days: days,
     status,
     ...status === "approved" && { approved_at: new Date().toISOString() }
   });
-  await shift(host, b, status === "approved" ? { used_days: days } : { pending_days: days });
+  await host.collections.insert(A, {
+    request_id: row.id,
+    employee_id: d.employee_id,
+    ...who,
+    start_date: d.start_date,
+    end_date: d.end_date,
+    ...d.is_half_day !== undefined && { is_half_day: d.is_half_day },
+    ...d.half_day_period !== undefined && { half_day_period: d.half_day_period },
+    status
+  });
   return row;
 };
 var approveRequest = async (input, host) => {
@@ -161,9 +179,15 @@ var approveRequest = async (input, host) => {
   const r = await load(host, R, id, "request");
   if (r.status !== "pending")
     throw new ActionRefusal(409, "request_not_pending", "Only a pending request can be approved.");
-  const b = await chargedTo(host, r);
-  const row = await host.collections.update(R, id, { status: "approved", approved_at: new Date().toISOString() }, { expect: { status: ["pending"] } });
-  await shift(host, b, { pending_days: -n(r.working_days), used_days: n(r.working_days) });
+  const start = day(r.start_date);
+  const b = await balanceOf(host, r.employee_id, r.leave_type_id, yearOf(start));
+  if (!b)
+    throw new ActionRefusal(409, "balance_missing", "The balance this request is charged to is gone.");
+  if (usage(b, await requestsOf(host, yearOf(start), { employee_id: r.employee_id }), start).left_days < 0) {
+    throw new ActionRefusal(409, "insufficient_balance", "Not enough leave left.");
+  }
+  const row = await setStatus(host, r, { status: "approved", approved_at: new Date().toISOString() });
+  await host.collections.insert(D, { request_id: id, decision: "approved" });
   return row;
 };
 var rejectRequest = async (input, host) => {
@@ -171,9 +195,8 @@ var rejectRequest = async (input, host) => {
   const r = await load(host, R, id, "request");
   if (r.status !== "pending")
     throw new ActionRefusal(409, "request_not_pending", "Only a pending request can be rejected.");
-  const b = await chargedTo(host, r);
-  const row = await host.collections.update(R, id, { status: "rejected", rejection_reason: reason }, { expect: { status: ["pending"] } });
-  await shift(host, b, { pending_days: -n(r.working_days) });
+  const row = await setStatus(host, r, { status: "rejected", rejection_reason: reason });
+  await host.collections.insert(D, { request_id: id, decision: "rejected", reason });
   return row;
 };
 var cancelRequest = async (input, host) => {
@@ -182,11 +205,28 @@ var cancelRequest = async (input, host) => {
   if (r.status !== "pending" && r.status !== "approved") {
     throw new ActionRefusal(409, "request_closed", "Only a pending or approved request can be cancelled.");
   }
-  const was = r.status;
-  const b = await chargedTo(host, r);
-  const row = await host.collections.update(R, id, { status: "cancelled" }, { expect: { status: [was] } });
-  await shift(host, b, was === "approved" ? { used_days: -n(r.working_days) } : { pending_days: -n(r.working_days) });
-  return row;
+  return setStatus(host, r, { status: "cancelled" });
+};
+var setBalance = async (input, host) => {
+  const { id, ...d } = input;
+  await load(host, B, id, "balance");
+  return host.collections.update(B, id, d);
+};
+var daysLeft = async (input, host) => {
+  const today = todayIn(host.timezone);
+  const { year = yearOf(today) } = input;
+  const requests = await requestsOf(host, year);
+  const unseen = await hidden(host, year, requests);
+  const types = new Map((await all(host, "leave_types", {})).map((t) => [t.id, t.name]));
+  const rows = (await all(host, B, { year })).filter((b) => !unseen.has(b.employee_id)).map((b) => ({
+    id: b.id,
+    employee_name: b.employee_name,
+    leave_type: types.get(b.leave_type_id),
+    allocated_days: n(b.allocated_days),
+    carried_over_days: n(b.carried_over_days),
+    ...usage(b, requests, today)
+  })).sort((a, b) => String(a.employee_name).localeCompare(String(b.employee_name)) || String(a.leave_type).localeCompare(String(b.leave_type)));
+  return { rows };
 };
 async function activeEmployees(host, ids) {
   return all(host, "employees", { status: "active", ...ids?.length && { id: { in: ids } } });
@@ -211,12 +251,16 @@ var carryOver = async (input, host) => {
   const to = from_year + 1;
   const types = new Map((await all(host, "leave_types", {})).map((t) => [t.id, t]));
   const active = new Map((await activeEmployees(host, employee_ids)).map((e) => [e.id, nameOf(e)]));
+  const requests = await requestsOf(host, from_year);
+  if ((await hidden(host, from_year, requests)).size) {
+    throw new ActionRefusal(403, "requests_hidden", "You do not see every leave request of that year, so the unused days cannot be counted.");
+  }
   let processed = 0;
   for (const b of await all(host, B, { year: from_year })) {
     const t = types.get(b.leave_type_id);
     if (!active.has(b.employee_id) || !t || n(t.max_carry_days) <= 0)
       continue;
-    const left = await daysLeft(host, b, `${from_year}-12-31`);
+    const left = usage(b, requests, `${from_year}-12-31`).left_days;
     if (!(left > 0))
       continue;
     const expires = new Date(Date.UTC(to, n(t.carryover_expiry_months), 1)).toISOString().slice(0, 10);
@@ -236,7 +280,9 @@ var leaveActions = {
   rejectRequest,
   cancelRequest,
   initBalances,
-  carryOver
+  carryOver,
+  setBalance,
+  daysLeft
 };
 
 // engine/index.ts

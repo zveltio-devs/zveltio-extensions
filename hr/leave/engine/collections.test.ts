@@ -79,8 +79,6 @@ d(`${NAME}: declared collections`, () => {
     expect(rules.rows.map((r: { r: string }) => r.r)).toEqual([
       'leave_balances.allocated_days:min',
       'leave_balances.carried_over_days:min',
-      'leave_balances.pending_days:min',
-      'leave_balances.used_days:min',
       'leave_requests.status:transition',
       'leave_requests.working_days:min',
       'leave_types.carryover_expiry_months:min',

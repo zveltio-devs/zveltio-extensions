@@ -8,7 +8,7 @@ import { leaveActions as a } from './actions';
 type Row = Record<string, unknown>;
 
 const DEFAULTS: Record<string, Row> = {
-  leave_balances: { allocated_days: 0, carried_over_days: 0, used_days: 0, pending_days: 0 },
+  leave_balances: { allocated_days: 0, carried_over_days: 0 },
   leave_requests: { status: 'pending', is_half_day: false },
 };
 
@@ -82,7 +82,8 @@ async function setup(requires_approval = true) {
   });
   await a.initBalances({ year: 2026 }, f.host);
   const balance = () => f.rows('leave_balances').find((b) => b.year === 2026)!;
-  return { ...f, type, balance };
+  const left = async () => ((await a.daysLeft({ year: 2026 }, f.host)) as { rows: Row[] }).rows[0];
+  return { ...f, type, balance, left };
 }
 
 // 2026-08-17 is a Monday; 2026-08-21 a Friday.
@@ -103,12 +104,12 @@ describe('hr/leave actions', () => {
   });
 
   it('requestLeave counts weekdays less holidays and holds them pending', async () => {
-    const { host, rows, type, balance } = await setup();
+    const { host, rows, type, left } = await setup();
     await host.collections.insert('public_holidays', { date: '2026-08-15', name: 'Sat holiday' });
     await host.collections.insert('public_holidays', { date: '2026-08-19', name: 'Wed holiday' });
     const r = await a.requestLeave(week(type), host);
     expect(r).toMatchObject({ status: 'pending', working_days: 4 });
-    expect(balance()).toMatchObject({ pending_days: 4, used_days: 0 });
+    expect(await left()).toMatchObject({ pending_days: 4, used_days: 0 });
     await refusal(a.requestLeave(week(type, { start_date: '2026-08-21', end_date: '2026-08-24' }), host), 'leave_overlaps');
     expect(rows('leave_requests')).toHaveLength(1);
   });
@@ -123,35 +124,58 @@ describe('hr/leave actions', () => {
   });
 
   it('a half day costs half a day; a type without approval is used at once', async () => {
-    const { host, type, balance } = await setup(false);
+    const { host, type, left } = await setup(false);
     const r = await a.requestLeave(week(type, { end_date: '2026-08-17', is_half_day: true }), host);
     expect(r).toMatchObject({ status: 'approved', working_days: 0.5 });
-    expect(balance()).toMatchObject({ used_days: 0.5, pending_days: 0 });
+    expect(await left()).toMatchObject({ used_days: 0.5, pending_days: 0 });
   });
 
   it('approve moves pending to used; reject and cancel give the days back', async () => {
-    const { host, type, balance } = await setup();
+    const { host, rows, type, left } = await setup();
     const r = await a.requestLeave(week(type), host);
     await a.approveRequest({ id: r.id }, host);
-    expect(balance()).toMatchObject({ used_days: 5, pending_days: 0 });
+    expect(await left()).toMatchObject({ used_days: 5, pending_days: 0 });
     await refusal(a.approveRequest({ id: r.id }, host), 'request_not_pending');
     await a.cancelRequest({ id: r.id }, host);
-    expect(balance()).toMatchObject({ used_days: 0, pending_days: 0 });
+    expect(await left()).toMatchObject({ used_days: 0, pending_days: 0 });
     await refusal(a.cancelRequest({ id: r.id }, host), 'request_closed');
 
     const r2 = await a.requestLeave(week(type), host);
     await a.rejectRequest({ id: r2.id, reason: 'busy' }, host);
-    expect(balance()).toMatchObject({ used_days: 0, pending_days: 0 });
+    expect(await left()).toMatchObject({ used_days: 0, pending_days: 0 });
   });
 
-  it('a balance changed since it was read fails the write', async () => {
-    const { host, type, balance } = await setup();
-    const update = host.collections.update;
-    host.collections.update = async (c, id, data, opts) => {
-      if (c === 'leave_balances') balance().pending_days = 3; // a concurrent request lands first
-      return update(c, id, data, opts);
-    };
-    await refusal(a.requestLeave(week(type), host), 'precondition_failed');
+  it('colleagues see the absence, never the type or the reason', async () => {
+    const { host, rows, type } = await setup();
+    const r = await a.requestLeave(week(type, { reason: 'surgery' }), host);
+    const [away] = rows('leave_absences');
+    expect(away).toMatchObject({ request_id: r.id, employee_id: EMP, employee_name: 'Ana Pop', start_date: '2026-08-17', status: 'pending' });
+    expect(JSON.stringify(away)).not.toContain('surgery');
+    expect(JSON.stringify(away)).not.toContain(type.id as string);
+    await a.approveRequest({ id: r.id }, host);
+    expect(away.status).toBe('approved');
+    expect(rows('leave_decisions')).toMatchObject([{ request_id: r.id, decision: 'approved' }]);
+    await a.cancelRequest({ id: r.id }, host);
+    expect(away.status).toBe('cancelled');
+  });
+
+  it('who does not see a request is given no figure for that employee, and cannot carry over', async () => {
+    const { host, type, left } = await setup();
+    await a.requestLeave(week(type), host);
+    const list = host.collections.list;
+    host.collections.list = async (c, q) => (c === 'leave_requests' ? { records: [] } : list(c, q));
+    expect(await left()).toBeUndefined();
+    await refusal(a.carryOver({ from_year: 2026 }, host), 'requests_hidden');
+  });
+
+  it('an approval counts the requests the one who filed it could not see', async () => {
+    const { host, type } = await setup();
+    const list = host.collections.list;
+    await a.requestLeave(week(type), host);
+    host.collections.list = async (c, q) => (c === 'leave_requests' ? { records: [] } : list(c, q));
+    const r = await a.requestLeave(week(type, { start_date: '2026-09-01', end_date: '2026-09-28' }), host); // 20 days
+    host.collections.list = list;
+    await refusal(a.approveRequest({ id: r.id }, host), 'insufficient_balance');
   });
 
   it('carryOver carries what is left, capped, and is repeatable', async () => {

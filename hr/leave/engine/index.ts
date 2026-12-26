@@ -1,7 +1,7 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import { leaveActions } from './actions.js';
 
-// Leave types, balances, requests and public holidays are collections this
+// Leave types, balances, requests, absences, decisions and public holidays are collections this
 // extension declares in `schema/collections/` (manifest `collections`); the
 // engine creates them, owns their rules and serves them through the data API.
 // Employees are `hr/employees`' collection, read through the same API. What is

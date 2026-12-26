@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 (2026-12-26)
+
+- feat!: a colleague no longer reads which kind of leave someone takes, or why. A member reads the requests they filed; everyone sees who is away and when, in a new collection, `leave_absences`, and a "Who is away" tab
+- feat!: only administrators approve and reject, until a role is given access to the new `leave_decisions`, which keeps who decided what. Any member could approve any request, their own included. How to set up a role that handles leave is in the README
+- feat!: used and pending days are counted from the requests instead of stored on the balance, where they told everyone about a medical leave; `used_days` and `pending_days` are gone, and the "Days left" tab shows them. An employee whose requests the reader does not see is left out of it
+- feat!: requests and balances are written only by the actions: a member could approve their own leave, or raise their days, with a plain edit. `setBalance` changes a balance's days
+- An installed 2.x cannot be upgraded in place: the engine does not drop fields on an installed collection
+
 ## 2.4.2 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

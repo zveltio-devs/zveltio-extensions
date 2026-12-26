@@ -11,6 +11,7 @@
     "nl": { "displayName": "Verlofsaldi" },
     "pl": { "displayName": "Salda urlopowe" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "employee_id",
@@ -126,40 +127,6 @@
         "nl": { "label": "Overgedragen dagen vervallen op" },
         "pl": { "label": "Przeniesione dni wygasają" }
       }
-    },
-    {
-      "name": "used_days",
-      "type": "decimal",
-      "label": "Used",
-      "required": true,
-      "defaultValue": 0,
-      "translations": {
-        "ro": { "label": "Folosite" },
-        "de": { "label": "Genommen" },
-        "fr": { "label": "Pris" },
-        "es": { "label": "Usados" },
-        "it": { "label": "Usati" },
-        "hu": { "label": "Felhasznált" },
-        "nl": { "label": "Opgenomen" },
-        "pl": { "label": "Wykorzystane" }
-      }
-    },
-    {
-      "name": "pending_days",
-      "type": "decimal",
-      "label": "Awaiting approval",
-      "required": true,
-      "defaultValue": 0,
-      "translations": {
-        "ro": { "label": "În așteptare" },
-        "de": { "label": "Offen" },
-        "fr": { "label": "En attente" },
-        "es": { "label": "Pendientes" },
-        "it": { "label": "In attesa" },
-        "hu": { "label": "Függőben" },
-        "nl": { "label": "In afwachting" },
-        "pl": { "label": "Oczekujące" }
-      }
     }
   ],
   "indexes": [{ "fields": ["employee_id", "leave_type_id", "year"], "unique": true }],
@@ -187,18 +154,6 @@
       "rule": "min",
       "config": { "value": 0 },
       "message": "Carried days are not negative."
-    },
-    {
-      "field": "used_days",
-      "rule": "min",
-      "config": { "value": 0 },
-      "message": "Used days are not negative."
-    },
-    {
-      "field": "pending_days",
-      "rule": "min",
-      "config": { "value": 0 },
-      "message": "Pending days are not negative."
     }
   ]
 }
