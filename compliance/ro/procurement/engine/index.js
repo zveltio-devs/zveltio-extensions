@@ -225,12 +225,12 @@ var spendingReport = async (input, host) => {
     return [...m.values()].map((g) => ({ ...g, total: money(g.total) }));
   };
   const byTotal = (x, y) => y.total - x.total;
-  return {
-    year,
-    by_category: group((o) => ({ category: o.category ?? null })).sort(byTotal),
-    by_month: group((o) => ({ month: String(o.date).slice(0, 7) })).sort((x, y) => String(x.month).localeCompare(String(y.month))),
-    by_supplier: group((o) => ({ supplier_name: o.supplier_name, supplier_cui: o.supplier_cui })).sort(byTotal).slice(0, 20)
-  };
+  const rows = {
+    category: () => group((o) => ({ category: o.category ?? null })).sort(byTotal),
+    month: () => group((o) => ({ month: String(o.date).slice(0, 7) })).sort((x, y) => String(x.month).localeCompare(String(y.month))),
+    supplier: () => group((o) => ({ supplier_name: o.supplier_name, supplier_cui: o.supplier_cui })).sort(byTotal).slice(0, 20)
+  }[d.by]();
+  return { rows, totals: { year } };
 };
 var procurementActions = {
   createOrder,

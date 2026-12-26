@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0 (2026-12-25)
+
+- feat: the Stock value tab lists each product with its quantity, average cost and value; it showed only the total
+- feat!: `valuation` answers `{ rows, totals }` (it answered `{ data, total_value }`)
+
 ## 2.6.0 (2026-12-25)
 
 - feat: three reports that only the API gave are in Studio: the products below their reorder point, the batches expired or expiring within a number of days, and what the stock is worth, in total and on a product's page (`showLowStock`, `showExpiring`, `stockValue`)

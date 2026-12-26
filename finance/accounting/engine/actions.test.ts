@@ -263,18 +263,21 @@ describe('reports', () => {
     await a.voidEntry({ id: voided }, host);
     await c.insert('journal_entries', { date: '2026-02-01', description: 'draft' });
 
-    const tb = (await a.trialBalance({ as_of: '2026-06-30' }, host)) as { data: Row[] };
-    expect(tb.data.find((r) => r.code === '5121')).toMatchObject({ total_debit: 1307.1, total_credit: 100.05, balance: 1207.05 });
-    expect(tb.data.find((r) => r.code === '704')).toMatchObject({ balance: -307.1 });
+    const tb = (await a.trialBalance({ as_of: '2026-06-30' }, host)) as { rows: Row[]; totals: Row };
+    expect(tb.totals).toMatchObject({ total_debit: 1407.15, total_credit: 1407.15, balance: 0 });
+    expect(tb.rows.find((r) => r.code === '5121')).toMatchObject({ total_debit: 1307.1, total_credit: 100.05, balance: 1207.05 });
+    expect(tb.rows.find((r) => r.code === '704')).toMatchObject({ balance: -307.1 });
 
-    const pl = (await a.profitAndLoss({ from: '2026-01-01', to: '2026-06-30' }, host)) as { data: Row };
-    expect(pl.data).toMatchObject({ revenue: 307.1, expenses: 100.05, net: 207.05 });
+    const pl = (await a.profitAndLoss({ from: '2026-01-01', to: '2026-06-30' }, host)) as { rows: Row[]; totals: Row };
+    expect(pl.rows.map((r) => [r.type, r.amount])).toEqual([['revenue', 307.1], ['expense', 100.05]]);
+    expect(pl.totals).toMatchObject({ revenue: 307.1, expenses: 100.05, net: 207.05 });
 
-    const bs = (await a.balanceSheet({ as_of: '2026-12-31' }, host)) as { totals: Row };
+    const bs = (await a.balanceSheet({ as_of: '2026-12-31' }, host)) as { rows: Row[]; totals: Row };
+    expect(bs.rows.map((r) => [r.code, r.type, r.balance])).toEqual([['5121', 'asset', 1250.05], ['4427', 'liability', 0], ['1012', 'equity', 1000]]);
     expect(bs.totals).toMatchObject({ assets: 1250.05, equity: 1250.05, period_result: 250.05, balanced: true });
     rows('accounts')[0].is_active = false; // the bank, deactivated with a balance
-    const tb2 = (await a.trialBalance({}, host)) as { data: Row[] };
-    const foot = (k: string) => tb2.data.reduce((s, r) => s + Math.round(Number(r[k]) * 100), 0);
+    const tb2 = (await a.trialBalance({}, host)) as { rows: Row[] };
+    const foot = (k: string) => tb2.rows.reduce((s, r) => s + Math.round(Number(r[k]) * 100), 0);
     expect(foot('total_debit')).toBe(foot('total_credit'));
     expect(later).toBeString();
   });
@@ -287,11 +290,11 @@ describe('reports', () => {
     await c.insert('budgets', { fiscal_year_id: fy, account_id: ids.rent, month: null, amount: '6000.00' });
     await entry('2026-03-05', [[ids.bank, 900, 0], [ids.sales, 0, 900]]);
     await c.insert('budgets', { fiscal_year_id: fy, account_id: ids.sales, month: 3, amount: '1000.00' });
-    const r = (await a.budgetVsActual({ fiscal_year_id: fy }, host)) as { data: Row[] };
-    expect(r.data.map((b) => [b.month, b.budget, b.actual])).toEqual([
-      [null, 6000, 850],
-      [3, 500, 400],
-      [3, 1000, 900],
+    const r = (await a.budgetVsActual({ fiscal_year_id: fy }, host)) as { rows: Row[] };
+    expect(r.rows.map((b) => [b.month, b.budget, b.actual, b.difference])).toEqual([
+      [null, 6000, 850, 5150],
+      [3, 500, 400, 100],
+      [3, 1000, 900, 100],
     ]);
   });
 

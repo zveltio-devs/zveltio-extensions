@@ -119,12 +119,41 @@
       ]
     },
     {
-      "type": "stat",
+      "type": "report",
       "title": "inventory.tab.value",
-      "format": "money",
-      "source": {
-        "action": "stockValue"
-      }
+      "action": "valuation",
+      "columns": [
+        {
+          "field": "sku",
+          "collection": "products"
+        },
+        {
+          "field": "name",
+          "collection": "products"
+        },
+        {
+          "field": "total_qty",
+          "label": "inventory.col.quantity",
+          "format": "number"
+        },
+        {
+          "field": "avg_cost",
+          "label": "inventory.col.avgCost",
+          "format": "money"
+        },
+        {
+          "field": "inventory_value",
+          "label": "inventory.tab.value",
+          "format": "money"
+        }
+      ],
+      "summary": [
+        {
+          "field": "inventory_value",
+          "label": "common.col.total",
+          "format": "money"
+        }
+      ]
     },
     {
       "type": "list",

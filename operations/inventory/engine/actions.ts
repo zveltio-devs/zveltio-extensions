@@ -379,13 +379,13 @@ const valuation: ExtensionAction = async (_input, host) => {
       inventory_value: round2(total_stock * unitCost(p)),
     }))
     .sort((a, b) => b.inventory_value - a.inventory_value);
-  return { data: rows, total_value: round2(rows.reduce((s, r) => s + r.inventory_value, 0)) };
+  return { rows, totals: { inventory_value: round2(rows.reduce((s, r) => s + r.inventory_value, 0)) } };
 };
 
 /** What the stock is worth at average cost: one product's, or every active product's. */
 const stockValue: ExtensionAction = async (input, host) => {
   const { product_id } = input as { product_id?: string };
-  if (!product_id) return ((await valuation({}, host)) as { total_value: number }).total_value;
+  if (!product_id) return ((await valuation({}, host)) as { totals: { inventory_value: number } }).totals.inventory_value;
   const p = await load(host, 'products', product_id, 'product');
   const held = (await all(host, LEVELS, { product_id })).reduce((s, l) => s + Number(l.quantity), 0);
   return round2(qty(held) * unitCost(p));
