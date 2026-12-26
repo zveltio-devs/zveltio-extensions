@@ -339,8 +339,8 @@ const trialBalance: ExtensionAction = async (input, host) => {
     .sort((a, b) => String(a.code).localeCompare(String(b.code)))
     .map((a) => {
       const t = sums.get(a.id as string) ?? { debit: 0, credit: 0 };
-      debit += t.debit;
-      credit += t.credit;
+      debit += Number(t.debit);
+      credit += Number(t.credit);
       return { id: a.id, code: a.code, name: a.name, type: a.type, total_debit: money(t.debit), total_credit: money(t.credit), balance: money(t.debit - t.credit) };
     });
   return { rows, totals: { total_debit: money(debit), total_credit: money(credit), balance: money(debit - credit) } };
