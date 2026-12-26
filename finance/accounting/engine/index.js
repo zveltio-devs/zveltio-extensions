@@ -253,7 +253,8 @@ var createRecurring = async (input, host) => {
       account_id: l.account_id,
       debit: money(cents(l.debit)),
       credit: money(cents(l.credit)),
-      description: l.description ?? null
+      description: l.description ?? null,
+      cost_center_id: l.cost_center_id ?? null
     });
   }
   return rec;
@@ -279,7 +280,7 @@ var runRecurring = async (input, host) => {
   const next = advance(date, String(r.frequency));
   await host.collections.update("recurring_journals", id, { next_run_date: next, last_run_date: date, is_active: !(r.end_date && next > day(r.end_date)) }, { expect: { next_run_date: [r.next_run_date] } });
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description })));
+  await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
   return entry;
 };
 async function bookedLines(host, q) {

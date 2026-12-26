@@ -276,6 +276,7 @@ const createRecurring: ExtensionAction = async (input, host) => {
       debit: money(cents(l.debit)),
       credit: money(cents(l.credit)),
       description: l.description ?? null,
+      cost_center_id: l.cost_center_id ?? null,
     });
   }
   return rec;
@@ -317,7 +318,7 @@ const runRecurring: ExtensionAction = async (input, host) => {
     { expect: { next_run_date: [r.next_run_date as string] } },
   );
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, entry.id as string, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description })));
+  await writeLines(host, entry.id as string, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
   return entry;
 };
 
