@@ -614,13 +614,15 @@ var AMOUNTS = [
 ];
 var pick = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 async function copyLines(host, from, to) {
-  for (const l of await all(host, L, { invoice_id: from }, "sort_order")) {
+  const lines = await all(host, L, { invoice_id: from }, "sort_order");
+  for (const l of lines) {
     await host.collections.insert(L, {
       invoice_id: to,
       ...pick(l, ["description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"]),
       metadata: l.metadata ?? {}
     });
   }
+  return lines.length;
 }
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 async function fromCatalogue(host, l, currency) {
@@ -695,6 +697,7 @@ var createInvoice = async (input, host) => {
     ...pick(d, PARTY.filter((k) => k.startsWith("client_"))),
     ...await seller(host),
     ...pick(d, ["delegate_name", "delegate_id_card", "delegate_vehicle", "delivery_date", "exchange_date", "notes", "footer_notes", "po_number", "recurring_interval", "vat_exemption_reason", "language"]),
+    automatic: d.automatic ?? "by_hand",
     series: d.series ?? null,
     doc_type: docType,
     issue_date: issue,
@@ -781,40 +784,55 @@ var convertProforma = async (input, host) => {
   await copyLines(host, id, String(inv.id));
   return inv;
 };
-var generateNext = async (input, host) => {
-  const { id } = input;
-  const i = await load(host, I, id, "invoice");
+function nextIssue(i) {
   const months = { monthly: 1, quarterly: 3, yearly: 12 }[String(i.recurring_interval)];
-  if (!months)
+  return months ? addMonths(day(i.issue_date), months) : null;
+}
+async function makeNext(host, id) {
+  const i = await load(host, I, id, "invoice");
+  const issue = nextIssue(i);
+  if (!issue)
     throw new ActionRefusal(409, "not_recurring", "This invoice does not recur.");
   if (i.status === "draft" || i.status === "cancelled") {
     throw new ActionRefusal(409, "invoice_not_issued", "Only an issued invoice generates the next one.");
   }
-  await host.collections.update(I, id, { status: i.status }, { expect: { status: [String(i.status)] } });
+  await host.collections.update(I, id, { status: i.status, automatic: "by_hand" }, { expect: { status: [String(i.status)] } });
   const next = records(await host.collections.list(I, { filter: { generated_from_id: id, status: { neq: "cancelled" } }, limit: 1, count: "none" }))[0];
   if (next)
     throw new ActionRefusal(409, "already_generated", `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}.`);
-  const issue = addMonths(day(i.issue_date), months);
   const term = Math.round((Date.parse(day(i.due_date)) - Date.parse(day(i.issue_date))) / 86400000);
   const inv = await host.collections.insert(I, {
     ...pick(i, [...PARTY, ...AMOUNTS, "recurring_interval"]),
+    automatic: i.automatic ?? "by_hand",
     series: i.series ?? null,
     doc_type: i.doc_type,
     issue_date: issue,
     due_date: addDays(issue, term),
     generated_from_id: id
   });
-  await copyLines(host, id, String(inv.id));
-  return inv;
+  return { invoice: inv, lines: await copyLines(host, id, String(inv.id)) };
+}
+var generateNext = async (input, host) => (await makeNext(host, input.id)).invoice;
+var automateNext = async (input, host) => {
+  const { id, automatic } = input;
+  const i = await load(host, I, id, "invoice");
+  if (automatic !== "by_hand") {
+    if (!nextIssue(i))
+      throw new ActionRefusal(409, "not_recurring", "This invoice does not recur.");
+    const next = records(await host.collections.list(I, { filter: { generated_from_id: id, status: { neq: "cancelled" } }, limit: 1, count: "none" }))[0];
+    if (next)
+      throw new ActionRefusal(409, "already_generated", `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}. Choose it there.`);
+  }
+  return host.collections.update(I, id, { automatic });
 };
-var sendInvoice = async (input, host) => {
-  const { id } = input;
+async function issueDraft(host, id) {
   const inv = await load(host, I, id, "invoice");
   if (inv.status !== "draft")
     throw new ActionRefusal(409, "invoice_not_draft", "Only a draft is sent.");
   const claimed = inv.number ? { number: inv.number, series: inv.series } : await claimNumber(host, String(inv.doc_type), inv.series ? String(inv.series) : undefined);
   return host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series }, { expect: { status: ["draft"] } });
-};
+}
+var sendInvoice = (input, host) => issueDraft(host, input.id);
 var deleteDraft = async (input, host) => {
   const { id } = input;
   const inv = await load(host, I, id, "invoice");
@@ -1022,6 +1040,7 @@ var invoicingActions = {
   markOverdue,
   convertProforma,
   generateNext,
+  automateNext,
   sendInvoice,
   deleteDraft,
   cancelInvoice,

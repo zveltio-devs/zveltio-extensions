@@ -3,7 +3,7 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-invoicing",
@@ -93,10 +93,10 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "032f4f58174866bf898098fa91c75cf4a9c2fb75d65b59f4a6c0fd3e3437735c",
-    "sourceSha256": "38caf85c46ea076cb546f5a169cd3df038bd44effcc6d2589769c6196a6f9008",
-    "schemaSha256": "ba6e221292339bc91dede6014a4ba52b4cde8d3b4a275d8241d7e8ce7bb1cfc1",
-    "jobsSha256": "42886ff1875361c40532c86059b2fcc9e8a56a6436b761556e5c6928e746468a"
+    "engineSha256": "950f01b0c00e14f19ca62be231ab0c3f09c21612fb50b40e89f622191cc38b3d",
+    "sourceSha256": "315c4f5d7e67000f73c96b5a0e9cafb19a2b47e713cd374452e411a3e1147ed2",
+    "schemaSha256": "42535121d8ed41e1cd753f49ecf48a3b5453cfb6f91c09d4fe6461e355c7aedb",
+    "jobsSha256": "3f714866ac71315424555771e462dd294bc06406b6b590eb32d6d894795d6369"
   },
   "collections": [
     "company_profile",
@@ -364,6 +364,14 @@
               ""
             ]
           },
+          "automatic": {
+            "enum": [
+              "by_hand",
+              "draft",
+              "issue"
+            ],
+            "title": "invoicing.form.automatic"
+          },
           "language": {
             "type": "string",
             "enum": [
@@ -567,6 +575,41 @@
       "writes": [
         "invoices",
         "invoice_lines"
+      ]
+    },
+    {
+      "name": "automateNext",
+      "permission": {
+        "resource": "invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "automatic"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "automatic": {
+            "enum": [
+              "by_hand",
+              "draft",
+              "issue"
+            ],
+            "title": "invoicing.form.automatic"
+          }
+        }
+      },
+      "reads": [
+        "invoices"
+      ],
+      "writes": [
+        "invoices"
       ]
     },
     {
@@ -969,6 +1012,28 @@
         "invoices"
       ],
       "schedule": "15 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
+    },
+    {
+      "name": "recurring",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "invoices",
+        "invoice_lines",
+        "document_series"
+      ],
+      "writes": [
+        "invoices",
+        "invoice_lines",
+        "document_series"
+      ],
+      "schedule": "25 * * * *",
       "retry": {
         "limit": 1,
         "backoff": true

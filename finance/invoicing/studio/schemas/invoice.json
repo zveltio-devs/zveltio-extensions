@@ -48,6 +48,7 @@
     "tax_amount_ron",
     "po_number",
     "recurring_interval",
+    "automatic",
     "converted_from_id",
     "generated_from_id",
     "notes"
@@ -171,6 +172,39 @@
             "paid",
             "overdue"
           ]
+        }
+      ]
+    },
+    {
+      "action": "automateNext",
+      "label": "invoicing.action.automate",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "automatic"
+      ],
+      "prefill": {
+        "automatic": {
+          "$record": "automatic"
+        }
+      },
+      "when": [
+        {
+          "field": "recurring_interval",
+          "op": "in",
+          "value": [
+            "monthly",
+            "quarterly",
+            "yearly"
+          ]
+        },
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "cancelled"
         }
       ]
     },

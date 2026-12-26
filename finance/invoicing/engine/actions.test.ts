@@ -2,8 +2,8 @@
 // use (eq, in), `expect` on update, and paging. The engine's own data API and
 // its checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
-import { ActionRefusal } from '@zveltio/sdk/extension';
-import { invoicingActions as a, documentHtml, isValidCui } from './actions';
+import { ActionRefusal, todayIn } from '@zveltio/sdk/extension';
+import { invoicingActions as a, documentHtml, isValidCui, runDue } from './actions';
 import jobs from './jobs';
 
 type Row = Record<string, unknown>;
@@ -309,6 +309,41 @@ describe('documents from documents', () => {
     expect(await a.generateNext({ id: jan.id }, host as never)).toMatchObject({ issue_date: '2027-02-28', due_date: '2027-03-10' });
     const once = (await a.createInvoice(BASE, host as never)) as Row;
     await refusal(a.generateNext({ id: once.id }, host as never), 'not_recurring');
+  });
+
+  it('makes the next invoice on its date, and issues it only when that is safe unseen', async () => {
+    const { host, rows } = await setup();
+    const today = todayIn('UTC');
+    // A day every month has, a year back: yearly invoices fall due on the day itself.
+    const lastYear = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`.replace('02-29', '02-28');
+    const make = async (extra: Row) => {
+      const inv = (await a.createInvoice({ ...BASE, issue_date: lastYear, recurring_interval: 'yearly', ...extra }, host as never)) as Row;
+      return (await a.sendInvoice({ id: inv.id }, host as never)) as Row;
+    };
+    const nextOf = (r: Row) => rows('invoices').filter((x) => x.generated_from_id === r.id);
+    const hand = await make({});
+    const draft = await make({ automatic: 'draft' });
+    const issue = await make({ automatic: 'issue' });
+    const euro = await make({ automatic: 'issue', currency: 'EUR', exchange_rate: 5 });
+    const late = await make({ automatic: 'issue', issue_date: '2020-01-10' });
+    const early = await make({ automatic: 'issue', issue_date: today });
+    expect(await runDue(host as never)).toEqual({ made: 4, issued: today.endsWith('02-29') ? 0 : 1 });
+    expect([hand, early].flatMap(nextOf)).toEqual([]);
+    expect(nextOf(draft)).toMatchObject([{ status: 'draft', automatic: 'draft' }]);
+    expect(nextOf(euro)).toMatchObject([{ status: 'draft', automatic: 'issue' }]);
+    expect(nextOf(late)).toMatchObject([{ status: 'draft', issue_date: '2021-01-10' }]);
+    if (!today.endsWith('02-29')) expect(nextOf(issue)).toMatchObject([{ status: 'sent', issue_date: today, automatic: 'issue' }]);
+    expect(rows('invoices').find((r) => r.id === issue.id)).toMatchObject({ automatic: 'by_hand' });
+    // The choice moved on, so nothing is made twice, nor again after a draft is deleted.
+    await a.deleteDraft({ id: nextOf(draft)[0].id }, host as never);
+    await jobs.recurring({}, host as never);
+    expect(nextOf(draft)).toEqual([]);
+    expect(rows('invoices')).toHaveLength(9);
+
+    await refusal(a.automateNext({ id: euro.id, automatic: 'draft' }, host as never), 'already_generated');
+    const once = (await a.createInvoice(BASE, host as never)) as Row;
+    await refusal(a.automateNext({ id: once.id, automatic: 'issue' }, host as never), 'not_recurring');
+    expect(await a.automateNext({ id: early.id, automatic: 'by_hand' }, host as never)).toMatchObject({ automatic: 'by_hand' });
   });
 
   it('marks sent invoices past due overdue', async () => {
