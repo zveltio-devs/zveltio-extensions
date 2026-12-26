@@ -105,6 +105,37 @@ async function named(host, lines) {
   const centre = await ids("cost_centers", "cost_center", lines.map((l) => l.cost_center_id));
   return lines.map((l) => ({ ...l, account_id: account(l.account_id), ...l.cost_center_id && { cost_center_id: centre(l.cost_center_id) } }));
 }
+async function rated(host, lines, date) {
+  const newest = async (from, to) => {
+    const filter = { from_currency: from, to_currency: to, date: { lte: date } };
+    const { records } = await host.collections.list("exchange_rates", { filter, limit: 1, sort: "date", order: "desc", count: "none" });
+    const r = records?.[0];
+    return r && Number(r.rate) > 0 ? { rate: Number(r.rate), date: day(r.date) } : null;
+  };
+  const found = new Map;
+  const out = [];
+  for (const l of lines) {
+    const currency = (l.currency ?? "RON").toUpperCase();
+    if (currency === "RON") {
+      out.push({ ...l, currency });
+      continue;
+    }
+    let rate = l.exchange_rate ?? found.get(currency);
+    if (!rate) {
+      const direct = await newest(currency, "RON");
+      const inverse = await newest("RON", currency);
+      if (direct && (!inverse || direct.date >= inverse.date))
+        rate = direct.rate;
+      else if (inverse)
+        rate = Math.round(1e6 / inverse.rate) / 1e6;
+      else
+        throw new ActionRefusal(400, "rate_not_found", `No exchange rate from ${currency} to RON on or before ${date}; record one, or give the line its rate.`);
+      found.set(currency, rate);
+    }
+    out.push({ ...l, currency, exchange_rate: rate, amount_foreign: l.amount_foreign ?? money(Math.round(Math.max(cents(l.debit), cents(l.credit)) / rate)) });
+  }
+  return out;
+}
 async function writeLines(host, entryId, lines) {
   for (const l of lines) {
     await host.collections.insert(L, {
@@ -123,7 +154,7 @@ async function writeLines(host, entryId, lines) {
 var createEntry = async (input, host) => {
   const d = input;
   balanced(d.lines);
-  const lines = await named(host, d.lines);
+  const lines = await rated(host, await named(host, d.lines), d.date);
   const fy = await openYear(host, d.date);
   const entry = await host.collections.insert(E, {
     date: d.date,
@@ -176,8 +207,8 @@ var updateDraft = async (input, host) => {
     throw new ActionRefusal(409, "entry_not_draft", "Only a draft is edited; void a posted entry.");
   if (d.lines)
     balanced(d.lines);
-  const lines = d.lines && await named(host, d.lines);
   const date = d.date ?? day(e.date);
+  const lines = d.lines && await rated(host, await named(host, d.lines), date);
   const entry = await host.collections.update(E, d.id, {
     status: "draft",
     date,
