@@ -47,5 +47,8 @@
   "finance.banking.ui.new_bank_account": "Nuovo conto bancario",
   "finance.banking.ui.no_open_invoices": "Nessuna fattura aperta.",
   "finance.banking.ui.opening_balance": "Saldo iniziale",
-  "finance.banking.ui.statement": "File dell'estratto"
+  "finance.banking.ui.statement": "File dell'estratto",
+  "finance.banking.btn.importCSV": "Importa estratto CSV",
+  "finance.banking.input.format_id": "Formato della banca",
+  "finance.banking.tab.formats": "Formati CSV"
 }

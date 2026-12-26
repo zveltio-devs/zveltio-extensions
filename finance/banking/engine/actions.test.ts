@@ -113,6 +113,47 @@ const MT940 = [
 	":86:Bank fee",
 ].join("\n");
 
+describe("import a CSV", () => {
+	const csv = "Data;Detalii;Plăți;Încasări\n05.01.2026;Chirie;1.250,50;\n06.01.2026;Încasare;;3.000,00\n";
+
+	it("by its bank's format, once", async () => {
+		const { host, rows, id } = await setup();
+		const format = await host.collections.insert("bank_csv_formats", {
+			name: "Bank",
+			date_column: "data",
+			description_column: "Detalii",
+			debit_column: "Plati",
+			credit_column: "Încasări",
+			encoding: "windows-1250",
+		});
+		// "Plăți" and "Încasări" as Windows-1250 writes them.
+		const bytes = Uint8Array.from(csv, (c) => ({ ă: 0xe3, ț: 0xfe, Î: 0xce })[c] ?? c.charCodeAt(0));
+		const files = { read: async () => ({ bytes, name: "ianuarie.csv" }) };
+		const run = () => a.importCSV({ account_id: id, format_id: format.id, file: "f" }, { ...host, files } as never);
+		expect(await run()).toMatchObject({ imported: 2, skipped: 0 });
+		expect(await run()).toMatchObject({ imported: 0, skipped: 2 });
+		expect(rows("bank_transactions")).toMatchObject([
+			{ date: "2026-01-05", type: "debit", amount: 1250.5, description: "Chirie" },
+			{ date: "2026-01-06", type: "credit", amount: 3000, description: "Încasare" },
+		]);
+		expect(rows("bank_imports")[0]).toMatchObject({ source: "csv", filename: "ianuarie.csv", rows_imported: 2 });
+		expect(rows("bank_accounts")[0].balance).toBe(2749.5);
+		await host.collections.update("bank_csv_formats", format.id, { encoding: "utf-8" });
+		await refusal(run(), "csv_encoding");
+	});
+
+	it("refuses a format without an amount, and a file it does not fit", async () => {
+		const { host, rows, id } = await setup();
+		const format = await host.collections.insert("bank_csv_formats", { date_column: "Data", description_column: "Detalii" });
+		const run = (content: string) => a.importCSV({ account_id: id, format_id: format.id, content }, host as never);
+		await refusal(run(csv), "format_incomplete");
+		await host.collections.update("bank_csv_formats", format.id, { amount_column: "Suma" });
+		await refusal(run(csv), "csv_unreadable");
+		await refusal(run("Data;Detalii;Suma\n"), "csv_empty");
+		expect(rows("bank_transactions")).toHaveLength(0);
+	});
+});
+
 describe("import", () => {
 	it("imports a statement once, categorizes it and settles the balance", async () => {
 		const { host, rows, id } = await setup();

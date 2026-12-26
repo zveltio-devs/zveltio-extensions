@@ -1,0 +1,296 @@
+{
+  "name": "bank_csv_formats",
+  "displayName": "CSV statement formats",
+  "translations": {
+    "ro": {
+      "displayName": "Formate de extrase CSV"
+    },
+    "de": {
+      "displayName": "CSV-Kontoauszugsformate"
+    },
+    "fr": {
+      "displayName": "Formats de relevés CSV"
+    },
+    "es": {
+      "displayName": "Formatos de extractos CSV"
+    },
+    "it": {
+      "displayName": "Formati di estratti conto CSV"
+    },
+    "hu": {
+      "displayName": "CSV-kivonatok formátumai"
+    },
+    "nl": {
+      "displayName": "Indelingen van CSV-afschriften"
+    },
+    "pl": {
+      "displayName": "Formaty wyciągów CSV"
+    }
+  },
+  "fields": [
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Bank",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Banca" },
+        "de": { "label": "Bank" },
+        "fr": { "label": "Banque" },
+        "es": { "label": "Banco" },
+        "it": { "label": "Banca" },
+        "hu": { "label": "Bank" },
+        "nl": { "label": "Bank" },
+        "pl": { "label": "Bank" }
+      }
+    },
+    {
+      "name": "date_column",
+      "type": "text",
+      "label": "Column with the date",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Coloana cu data" },
+        "de": { "label": "Spalte mit dem Datum" },
+        "fr": { "label": "Colonne de la date" },
+        "es": { "label": "Columna de la fecha" },
+        "it": { "label": "Colonna della data" },
+        "hu": { "label": "A dátum oszlopa" },
+        "nl": { "label": "Kolom met de datum" },
+        "pl": { "label": "Kolumna z datą" }
+      }
+    },
+    {
+      "name": "description_column",
+      "type": "text",
+      "label": "Column with the description",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Coloana cu descrierea" },
+        "de": { "label": "Spalte mit der Beschreibung" },
+        "fr": { "label": "Colonne de la description" },
+        "es": { "label": "Columna de la descripción" },
+        "it": { "label": "Colonna della descrizione" },
+        "hu": { "label": "A leírás oszlopa" },
+        "nl": { "label": "Kolom met de omschrijving" },
+        "pl": { "label": "Kolumna z opisem" }
+      }
+    },
+    {
+      "name": "amount_column",
+      "type": "text",
+      "label": "Column with the amount, minus for money out",
+      "translations": {
+        "ro": { "label": "Coloana cu suma, cu minus la plăți" },
+        "de": { "label": "Spalte mit dem Betrag, Minus bei Ausgängen" },
+        "fr": { "label": "Colonne du montant, moins pour les sorties" },
+        "es": { "label": "Columna del importe, con menos en los pagos" },
+        "it": { "label": "Colonna dell’importo, meno per le uscite" },
+        "hu": { "label": "Az összeg oszlopa, kiadásnál mínusszal" },
+        "nl": { "label": "Kolom met het bedrag, min voor uitgaven" },
+        "pl": { "label": "Kolumna z kwotą, minus przy wypłatach" }
+      }
+    },
+    {
+      "name": "debit_column",
+      "type": "text",
+      "label": "Column with money out",
+      "translations": {
+        "ro": { "label": "Coloana cu plățile (debit)" },
+        "de": { "label": "Spalte mit den Ausgängen (Soll)" },
+        "fr": { "label": "Colonne des sorties (débit)" },
+        "es": { "label": "Columna de los pagos (debe)" },
+        "it": { "label": "Colonna delle uscite (dare)" },
+        "hu": { "label": "A kiadások oszlopa (terhelés)" },
+        "nl": { "label": "Kolom met uitgaven (af)" },
+        "pl": { "label": "Kolumna z wypłatami (obciążenia)" }
+      }
+    },
+    {
+      "name": "credit_column",
+      "type": "text",
+      "label": "Column with money in",
+      "translations": {
+        "ro": { "label": "Coloana cu încasările (credit)" },
+        "de": { "label": "Spalte mit den Eingängen (Haben)" },
+        "fr": { "label": "Colonne des entrées (crédit)" },
+        "es": { "label": "Columna de los ingresos (haber)" },
+        "it": { "label": "Colonna delle entrate (avere)" },
+        "hu": { "label": "A bevételek oszlopa (jóváírás)" },
+        "nl": { "label": "Kolom met ontvangsten (bij)" },
+        "pl": { "label": "Kolumna z wpływami (uznania)" }
+      }
+    },
+    {
+      "name": "reference_column",
+      "type": "text",
+      "label": "Column with the reference",
+      "translations": {
+        "ro": { "label": "Coloana cu referința" },
+        "de": { "label": "Spalte mit der Referenz" },
+        "fr": { "label": "Colonne de la référence" },
+        "es": { "label": "Columna de la referencia" },
+        "it": { "label": "Colonna del riferimento" },
+        "hu": { "label": "A hivatkozás oszlopa" },
+        "nl": { "label": "Kolom met het kenmerk" },
+        "pl": { "label": "Kolumna z numerem referencyjnym" }
+      }
+    },
+    {
+      "name": "counterparty_column",
+      "type": "text",
+      "label": "Column with the other party",
+      "translations": {
+        "ro": { "label": "Coloana cu cealaltă parte" },
+        "de": { "label": "Spalte mit der Gegenpartei" },
+        "fr": { "label": "Colonne de la contrepartie" },
+        "es": { "label": "Columna de la otra parte" },
+        "it": { "label": "Colonna della controparte" },
+        "hu": { "label": "A másik fél oszlopa" },
+        "nl": { "label": "Kolom met de tegenpartij" },
+        "pl": { "label": "Kolumna z drugą stroną" }
+      }
+    },
+    {
+      "name": "date_order",
+      "type": "enum",
+      "label": "How a date is written",
+      "required": true,
+      "defaultValue": "dmy",
+      "options": {
+        "values": ["dmy", "mdy", "ymd"]
+      },
+      "translations": {
+        "en": {
+          "values": { "dmy": "Day, month, year", "mdy": "Month, day, year", "ymd": "Year, month, day" }
+        },
+        "ro": {
+          "label": "Cum e scrisă data",
+          "values": { "dmy": "Zi, lună, an", "mdy": "Lună, zi, an", "ymd": "An, lună, zi" }
+        },
+        "de": {
+          "label": "Schreibweise des Datums",
+          "values": { "dmy": "Tag, Monat, Jahr", "mdy": "Monat, Tag, Jahr", "ymd": "Jahr, Monat, Tag" }
+        },
+        "fr": {
+          "label": "Écriture de la date",
+          "values": { "dmy": "Jour, mois, année", "mdy": "Mois, jour, année", "ymd": "Année, mois, jour" }
+        },
+        "es": {
+          "label": "Cómo se escribe la fecha",
+          "values": { "dmy": "Día, mes, año", "mdy": "Mes, día, año", "ymd": "Año, mes, día" }
+        },
+        "it": {
+          "label": "Come è scritta la data",
+          "values": { "dmy": "Giorno, mese, anno", "mdy": "Mese, giorno, anno", "ymd": "Anno, mese, giorno" }
+        },
+        "hu": {
+          "label": "A dátum írásmódja",
+          "values": { "dmy": "Nap, hónap, év", "mdy": "Hónap, nap, év", "ymd": "Év, hónap, nap" }
+        },
+        "nl": {
+          "label": "Hoe een datum is geschreven",
+          "values": { "dmy": "Dag, maand, jaar", "mdy": "Maand, dag, jaar", "ymd": "Jaar, maand, dag" }
+        },
+        "pl": {
+          "label": "Zapis daty",
+          "values": { "dmy": "Dzień, miesiąc, rok", "mdy": "Miesiąc, dzień, rok", "ymd": "Rok, miesiąc, dzień" }
+        }
+      }
+    },
+    {
+      "name": "decimal_sign",
+      "type": "enum",
+      "label": "Decimal sign",
+      "required": true,
+      "defaultValue": "comma",
+      "options": {
+        "values": ["comma", "point"]
+      },
+      "translations": {
+        "en": {
+          "values": { "comma": "Comma (1.234,56)", "point": "Point (1,234.56)" }
+        },
+        "ro": {
+          "label": "Separatorul zecimal",
+          "values": { "comma": "Virgulă (1.234,56)", "point": "Punct (1,234.56)" }
+        },
+        "de": {
+          "label": "Dezimalzeichen",
+          "values": { "comma": "Komma (1.234,56)", "point": "Punkt (1,234.56)" }
+        },
+        "fr": {
+          "label": "Séparateur décimal",
+          "values": { "comma": "Virgule (1.234,56)", "point": "Point (1,234.56)" }
+        },
+        "es": {
+          "label": "Separador decimal",
+          "values": { "comma": "Coma (1.234,56)", "point": "Punto (1,234.56)" }
+        },
+        "it": {
+          "label": "Separatore decimale",
+          "values": { "comma": "Virgola (1.234,56)", "point": "Punto (1,234.56)" }
+        },
+        "hu": {
+          "label": "Tizedesjel",
+          "values": { "comma": "Vessző (1.234,56)", "point": "Pont (1,234.56)" }
+        },
+        "nl": {
+          "label": "Decimaalteken",
+          "values": { "comma": "Komma (1.234,56)", "point": "Punt (1,234.56)" }
+        },
+        "pl": {
+          "label": "Znak dziesiętny",
+          "values": { "comma": "Przecinek (1.234,56)", "point": "Kropka (1,234.56)" }
+        }
+      }
+    },
+    {
+      "name": "encoding",
+      "type": "enum",
+      "label": "Text encoding",
+      "required": true,
+      "defaultValue": "utf-8",
+      "options": {
+        "values": ["utf-8", "windows-1250", "windows-1252"]
+      },
+      "translations": {
+        "en": {
+          "values": { "utf-8": "UTF-8", "windows-1250": "Central European (Windows-1250)", "windows-1252": "Western European (Windows-1252)" }
+        },
+        "ro": {
+          "label": "Codarea textului",
+          "values": { "utf-8": "UTF-8", "windows-1250": "Europa Centrală (Windows-1250)", "windows-1252": "Europa de Vest (Windows-1252)" }
+        },
+        "de": {
+          "label": "Textkodierung",
+          "values": { "utf-8": "UTF-8", "windows-1250": "Mitteleuropäisch (Windows-1250)", "windows-1252": "Westeuropäisch (Windows-1252)" }
+        },
+        "fr": {
+          "label": "Encodage du texte",
+          "values": { "utf-8": "UTF-8", "windows-1250": "Europe centrale (Windows-1250)", "windows-1252": "Europe de l’Ouest (Windows-1252)" }
+        },
+        "es": {
+          "label": "Codificación del texto",
+          "values": { "utf-8": "UTF-8", "windows-1250": "Europa central (Windows-1250)", "windows-1252": "Europa occidental (Windows-1252)" }
+        },
+        "it": {
+          "label": "Codifica del testo",
+          "values": { "utf-8": "UTF-8", "windows-1250": "Europa centrale (Windows-1250)", "windows-1252": "Europa occidentale (Windows-1252)" }
+        },
+        "hu": {
+          "label": "Szövegkódolás",
+          "values": { "utf-8": "UTF-8", "windows-1250": "Közép-európai (Windows-1250)", "windows-1252": "Nyugat-európai (Windows-1252)" }
+        },
+        "nl": {
+          "label": "Tekstcodering",
+          "values": { "utf-8": "UTF-8", "windows-1250": "Centraal-Europees (Windows-1250)", "windows-1252": "West-Europees (Windows-1252)" }
+        },
+        "pl": {
+          "label": "Kodowanie tekstu",
+          "values": { "utf-8": "UTF-8", "windows-1250": "Środkowoeuropejskie (Windows-1250)", "windows-1252": "Zachodnioeuropejskie (Windows-1252)" }
+        }
+      }
+    }
+  ]
+}

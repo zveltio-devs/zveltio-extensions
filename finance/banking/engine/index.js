@@ -40,6 +40,180 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "robots.txt",
   "sitemap.xml"
 ]);
+// engine/csv.ts
+var key = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
+function cells(text, separator) {
+  const rows = [{ line: 1, row: [] }];
+  let cell = "";
+  let quoted = false;
+  let line = 1;
+  for (let i = 0;i < text.length; i++) {
+    const c = text[i];
+    if (c === `
+`)
+      line++;
+    if (quoted) {
+      if (c !== '"')
+        cell += c;
+      else if (text[i + 1] === '"')
+        cell += text[++i];
+      else
+        quoted = false;
+    } else if (c === '"' && !cell.trim()) {
+      cell = "";
+      quoted = true;
+    } else if (c === separator || c === `
+`) {
+      rows[rows.length - 1].row.push(cell.trim());
+      cell = "";
+      if (c === `
+`)
+        rows.push({ line, row: [] });
+    } else
+      cell += c;
+  }
+  rows[rows.length - 1].row.push(cell.trim());
+  return rows;
+}
+var MONTHS = new Map;
+for (const locale of ["en", "ro", "de", "fr", "es", "it", "hu", "nl", "pl"]) {
+  for (const month of ["long", "short"]) {
+    const f = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month,
+      timeZone: "UTC"
+    });
+    for (let m = 0;m < 12; m++) {
+      const name = f.formatToParts(Date.UTC(2026, m, 15)).find((p) => p.type === "month")?.value;
+      const k = key(name).replace(/\.$/, "");
+      if (/^\p{L}+$/u.test(k) && !MONTHS.has(k))
+        MONTHS.set(k, m + 1);
+    }
+  }
+}
+function dayOf(text, order) {
+  const named = /^(\d{1,2})[ .-]+(\p{L}+)\.?[ .,-]+(\d{4})\b/u.exec(text);
+  const parts = /^(\d{1,4})[./-](\d{1,2})[./-](\d{1,4})(?!\d)/.exec(text);
+  let [y, m, d] = [0, 0, 0];
+  if (named) {
+    [y, m, d] = [Number(named[3]), MONTHS.get(key(named[2])) ?? 0, Number(named[1])];
+  } else if (parts) {
+    const [a, b, c] = parts.slice(1).map(Number);
+    if (parts[1].length === 4 || order === "ymd")
+      [y, m, d] = [a, b, c];
+    else
+      [y, m, d] = order === "mdy" ? [c, a, b] : [c, b, a];
+    if (y < 100)
+      y += 2000;
+  }
+  if (!y)
+    return null;
+  const day = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const at = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === day ? day : null;
+}
+function amountOf(text, decimal) {
+  let s = text.replace(/[\s\u00a0\u202f'\u2019]/g, "").replace(/^\p{L}{3}(?=.*\d)|(?<=\d)\p{L}{3}$/gu, "").replace(/\u2212/g, "-");
+  if (!s)
+    return 0;
+  const [group, point] = decimal === "point" ? [",", "."] : [".", ","];
+  const [whole, cents, ...rest] = s.split(point);
+  if (rest.length)
+    return null;
+  const g = `\\${group}`;
+  if (!new RegExp(`^[+-]?(\\d+|\\d{1,3}(${g}\\d{3})+)$`).test(whole))
+    return null;
+  if (cents !== undefined && !/^\d{1,2}$/.test(cents))
+    return null;
+  s = whole.replaceAll(group, "");
+  return Number(cents === undefined ? s : `${s}.${cents}`);
+}
+var COLUMNS = [
+  "date_column",
+  "description_column",
+  "amount_column",
+  "debit_column",
+  "credit_column",
+  "reference_column",
+  "counterparty_column"
+];
+function readCsv(text, format) {
+  const wanted = COLUMNS.filter((c) => key(format[c]));
+  const clean = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, `
+`);
+  let missing = wanted.map((c) => String(format[c]));
+  let found = null;
+  for (const separator of [";", ",", "\t", "|"]) {
+    const rows = cells(clean, separator);
+    for (const [i, { row }] of rows.entries()) {
+      const names = row.map(key);
+      const absent = wanted.filter((c) => !names.includes(key(format[c])));
+      if (absent.length < missing.length)
+        missing = absent.map((c) => String(format[c]));
+      if (absent.length)
+        continue;
+      const at = Object.fromEntries(wanted.map((c) => [c, names.indexOf(key(format[c]))]));
+      found = { rows: rows.slice(i + 1), at };
+      break;
+    }
+    if (found)
+      break;
+  }
+  if (!found)
+    return {
+      lines: [],
+      problems: [`the file has no column named ${missing.map((c) => `"${c}"`).join(", ")}`]
+    };
+  const { rows, at } = found;
+  const lines = [];
+  const problems = [];
+  const decimal = String(format.decimal_sign ?? "comma");
+  for (const { line, row } of rows) {
+    const cell = (c) => (at[c] === undefined ? "" : row[at[c]] ?? "").replace(/\s+/g, " ");
+    const written = cell("date_column");
+    const date = dayOf(written, String(format.date_order ?? "dmy"));
+    const said = cell("description_column");
+    const [amount, debit, credit] = ["amount_column", "debit_column", "credit_column"].map((c) => amountOf(cell(c), decimal));
+    if (!date) {
+      const none = amount === 0 && debit === 0 && credit === 0;
+      if (!written && none) {
+        const last = lines.at(-1);
+        if (said && last)
+          last.description = `${last.description} ${said}`.trim();
+        continue;
+      }
+      if (written && !/\d/.test(written))
+        continue;
+      if (none)
+        continue;
+      problems.push(`line ${line}: "${written}" is not a date`);
+      continue;
+    }
+    if (amount === null || debit === null || credit === null) {
+      problems.push(`line ${line}: the amount cannot be read`);
+      continue;
+    }
+    const moved = Math.round((amount + Math.abs(credit) - Math.abs(debit)) * 100) / 100;
+    if (!moved || debit && credit) {
+      problems.push(`line ${line}: it has no single amount`);
+      continue;
+    }
+    const who = cell("counterparty_column") || null;
+    const reference = cell("reference_column") || null;
+    lines.push({
+      date,
+      type: moved > 0 ? "credit" : "debit",
+      amount: Math.abs(moved),
+      description: said,
+      reference,
+      counterparty_name: who
+    });
+  }
+  for (const l of lines)
+    l.description ||= l.counterparty_name ?? l.reference ?? "\u2014";
+  return { lines, problems };
+}
+
 // engine/mt940.ts
 var MT940_LINE = /^:61:(\d{6})(\d{4})?(RC|RD|C|D)([A-Z])?(\d+,\d*)([NSF]\w{0,3})(.*)?$/;
 function parseMT940(text) {
@@ -292,6 +466,41 @@ var importMT940 = async (input, host) => {
     throw new ActionRefusal(400, "mt940_empty", "The statement holds no transactions.");
   return importRows(host, d.account_id, "mt940", filename, parsed.transactions);
 };
+var MAX_LINES = 3000;
+var MAX_PROBLEMS = 20;
+var importCSV = async (input, host) => {
+  const d = input;
+  if (d.content === undefined === (d.file === undefined))
+    throw new ActionRefusal(400, "statement_required", "Name the statement once: its text, or its file.");
+  const format = await host.collections.read("bank_csv_formats", d.format_id);
+  if (!format)
+    throw new ActionRefusal(404, "format_not_found", "No such CSV format.");
+  if (!format.amount_column && !format.debit_column && !format.credit_column)
+    throw new ActionRefusal(409, "format_incomplete", "This format names no column for the amount: one for the amount, or one for money out and one for money in.");
+  let { content, filename } = d;
+  if (d.file) {
+    if (!host.files)
+      throw new Error("This engine gives actions no host.files.");
+    const file = await host.files.read(d.file);
+    const encoding = String(format.encoding ?? "utf-8");
+    try {
+      content = new TextDecoder(encoding, { fatal: true }).decode(file.bytes);
+    } catch {
+      throw new ActionRefusal(422, "csv_encoding", `The file is not ${encoding} text. Change the text encoding of this format.`);
+    }
+    filename ??= file.name;
+  }
+  const { lines, problems } = readCsv(content, format);
+  if (problems.length) {
+    const more = problems.length > MAX_PROBLEMS ? `; and ${problems.length - MAX_PROBLEMS} more` : "";
+    throw new ActionRefusal(422, "csv_unreadable", `Nothing was imported: ${problems.slice(0, MAX_PROBLEMS).join("; ")}${more}`);
+  }
+  if (!lines.length)
+    throw new ActionRefusal(422, "csv_empty", "The statement holds no transactions.");
+  if (lines.length > MAX_LINES)
+    throw new ActionRefusal(422, "csv_too_long", `Import at most ${MAX_LINES} transactions at once: ask the bank for a shorter period.`);
+  return importRows(host, d.account_id, "csv", filename, lines);
+};
 var recategorize = async (input, host) => {
   const d = input;
   await lockAccount(host, d.account_id);
@@ -383,6 +592,7 @@ var bankingActions = {
   addTransaction,
   importTransactions,
   importMT940,
+  importCSV,
   recategorize,
   reconcile,
   snapshotBalance,
