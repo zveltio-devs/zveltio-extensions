@@ -50,6 +50,24 @@
       }
     },
     {
+      "action": "renderCreditNote",
+      "label": "invoicing.action.printIn",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "nota-de-credit.pdf",
+          "maxBytes": 8388608
+        }
+      },
+      "prompt": [
+        "language"
+      ]
+    },
+    {
       "action": "issueCreditNote",
       "label": "invoicing.creditNote.issue",
       "input": {

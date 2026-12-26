@@ -323,6 +323,23 @@ describe('documents from documents', () => {
     expect(rows('invoices').map((r) => r.status)).toEqual(['overdue', 'sent']);
   });
 
+  it('prints a document in its language, or once in another', async () => {
+    const { host, printed } = await setup();
+    const inv = (await a.createInvoice({ ...BASE, language: 'en' }, host as never)) as Row;
+    await a.renderInvoice({ id: inv.id }, host as never);
+    expect(printed[0]).toContain('<html lang="en">');
+    expect(printed[0]).toContain('DRAFT, not numbered');
+    // No Romanian word is left behind.
+    expect(printed[0]).not.toMatch(/[ăâîșț]|Data |Furnizor|Descriere|TVA|CUI/i);
+    await a.renderInvoice({ id: inv.id, language: 'de' }, host as never);
+    expect(printed[1]).toContain('RECHNUNG');
+    await a.sendInvoice({ id: inv.id }, host as never);
+    const cn = (await a.createCreditNote({ original_invoice_id: inv.id, reason: 'Return', lines: [{ description: 'Consulting', unit_price: 100, tax_rate: 19 }] }, host as never)) as Row;
+    await a.renderCreditNote({ id: cn.id }, host as never);
+    expect(printed[2]).toContain('CREDIT NOTE');
+    expect(printed[2]).toMatch(/Reason: Return\. Corrects invoice .* of /);
+  });
+
   it('prints an invoice and a credit note, escaping what was typed', async () => {
     const { host, printed } = await setup();
     const inv = (await a.createInvoice({ ...BASE, client_name: '<script>x</script>', client_address: 'Str. Lungă 1' }, host as never)) as Row;

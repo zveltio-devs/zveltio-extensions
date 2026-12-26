@@ -69,6 +69,24 @@
       }
     },
     {
+      "action": "renderInvoice",
+      "label": "invoicing.action.printIn",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "factura.pdf",
+          "maxBytes": 8388608
+        }
+      },
+      "prompt": [
+        "language"
+      ]
+    },
+    {
       "action": "sendInvoice",
       "label": "invoicing.action.send",
       "input": {

@@ -72,3 +72,39 @@ it('placeFile changes only the order', async () => {
   expect(await a.placeFile!({ id: 'r1', sort_order: 3 }, host)).toEqual({ id: 'r1' });
   expect(updates).toEqual([['media_collection_files', 'r1', { sort_order: 3 }]]);
 });
+
+describe('covers and tags', () => {
+  const file = { id: 'f1', name: 'photo.png', size: 3, type: 'image/png' };
+  function host(tagged: Row[] = []) {
+    const rows: Record<string, Row> = { r1: { id: 'r1', collection_id: 'c1', file_id: 'f1', file }, t1: { id: 't1' } };
+    const writes: unknown[] = [];
+    const collections = {
+      read: async (_c: string, id: string) => rows[id] ?? null,
+      list: async () => ({ records: tagged }),
+      insert: async (c: string, data: Row) => (writes.push([c, data]), { id: 'new', ...data }),
+      update: async (c: string, id: string, data: Row) => (writes.push([c, id, data]), { id, ...data }),
+    };
+    return { host: { collections } as never, writes };
+  }
+
+  it('a file of the collection becomes its cover, and the cover is taken off', async () => {
+    const { host: h, writes } = host();
+    expect(await a.setCover!({ id: 'r1' }, h)).toEqual({ id: 'c1' });
+    expect(await a.clearCover!({ id: 'c1' }, h)).toEqual({ id: 'c1' });
+    expect(writes).toEqual([
+      ['media_collections', 'c1', { cover_file_id: 'f1', cover: file }],
+      ['media_collections', 'c1', { cover_file_id: null, cover: null }],
+    ]);
+    await expect(a.setCover!({ id: 'gone' }, h)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('a file is tagged once, with its name', async () => {
+    const { host: h, writes } = host();
+    expect(await a.tagFile!({ id: 'r1', tag_id: 't1' }, h)).toEqual({ id: 'new' });
+    expect(writes).toEqual([['media_file_tags', { file_id: 'f1', file, tag_id: 't1' }]]);
+    const again = host([{ id: 'x' }]);
+    expect(await a.tagFile!({ id: 'r1', tag_id: 't1' }, again.host)).toEqual({ id: 'x' });
+    expect(again.writes).toEqual([]);
+    await expect(a.tagFile!({ id: 'r1', tag_id: 'gone' }, h)).rejects.toMatchObject({ status: 404 });
+  });
+});

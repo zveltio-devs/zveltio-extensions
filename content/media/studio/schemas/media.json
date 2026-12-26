@@ -10,7 +10,7 @@
       "fields": [
         {
           "field": "name",
-          "label": "content.media.ui.new_tag"
+          "label": "common.col.name"
         },
         {
           "field": "color",
@@ -19,8 +19,10 @@
         }
       ],
       "sort": "name",
+      "edit": true,
       "delete": true,
-      "create": true
+      "create": true,
+      "open": "media.tag"
     },
     {
       "type": "list",

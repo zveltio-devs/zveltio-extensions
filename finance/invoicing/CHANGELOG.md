@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0 (2026-12-26)
+
+- feat: an invoice has a language (`language`), and it, its proforma, its credit notes and the invoices it repeats are printed in it: Romanian, English, German, French, Spanish, Italian, Hungarian, Dutch or Polish. Without one they are printed in Romanian, as before
+- feat: a document can be printed once in another language: `renderInvoice` and `renderCreditNote` take `language`
+
 ## 3.1.0 (2026-12-26)
 
 - feat: a sent invoice becomes overdue by itself, within the hour, once its due date has passed. It stayed "sent" until somebody pressed Mark overdue

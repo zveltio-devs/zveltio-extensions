@@ -16,6 +16,7 @@
     { "field": "client_county", "label": "invoicing.form.clientCounty" },
     { "field": "client_country", "label": "invoicing.form.clientCountry" },
     { "field": "series", "label": "invoicing.form.series" },
+    { "field": "language", "label": "invoicing.form.language" },
     { "field": "currency", "label": "invoicing.form.currency" },
     { "field": "issue_date", "label": "invoicing.form.issueDate" },
     { "field": "due_days", "label": "invoicing.form.dueDays" },
