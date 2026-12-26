@@ -1,0 +1,200 @@
+{
+  "name": "cloud_retention_runs",
+  "displayName": "Retention runs",
+  "translations": {
+    "ro": {
+      "displayName": "Rulări ale regulilor de păstrare"
+    },
+    "de": {
+      "displayName": "Aufbewahrungsläufe"
+    },
+    "fr": {
+      "displayName": "Exécutions des règles de conservation"
+    },
+    "es": {
+      "displayName": "Ejecuciones de retención"
+    },
+    "it": {
+      "displayName": "Esecuzioni delle regole"
+    },
+    "hu": {
+      "displayName": "Megőrzési futások"
+    },
+    "nl": {
+      "displayName": "Uitvoeringen van bewaarregels"
+    },
+    "pl": {
+      "displayName": "Przebiegi reguł przechowywania"
+    }
+  },
+  "defaultGrants": false,
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "rule_id",
+      "type": "m2o",
+      "label": "Rule",
+      "options": {
+        "related_collection": "cloud_retention_policies"
+      },
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Regulă"
+        },
+        "de": {
+          "label": "Regel"
+        },
+        "fr": {
+          "label": "Règle"
+        },
+        "es": {
+          "label": "Regla"
+        },
+        "it": {
+          "label": "Regola"
+        },
+        "hu": {
+          "label": "Szabály"
+        },
+        "nl": {
+          "label": "Regel"
+        },
+        "pl": {
+          "label": "Reguła"
+        }
+      }
+    },
+    {
+      "name": "deleted_files",
+      "type": "integer",
+      "label": "Deleted files",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Fișiere șterse"
+        },
+        "de": {
+          "label": "Gelöschte Dateien"
+        },
+        "fr": {
+          "label": "Fichiers supprimés"
+        },
+        "es": {
+          "label": "Archivos eliminados"
+        },
+        "it": {
+          "label": "File eliminati"
+        },
+        "hu": {
+          "label": "Törölt fájlok"
+        },
+        "nl": {
+          "label": "Verwijderde bestanden"
+        },
+        "pl": {
+          "label": "Usunięte pliki"
+        }
+      }
+    },
+    {
+      "name": "problem",
+      "type": "enum",
+      "label": "Problem",
+      "translations": {
+        "ro": {
+          "label": "Problemă",
+          "values": {
+            "folder_not_found": "Nu există un astfel de dosar",
+            "invalid_rule": "Zilele sau extensia nu sunt valide",
+            "incomplete": "Regula nu are dosar sau număr de zile"
+          }
+        },
+        "de": {
+          "label": "Problem",
+          "values": {
+            "folder_not_found": "Diesen Ordner gibt es nicht",
+            "invalid_rule": "Tage oder Dateiendung sind ungültig",
+            "incomplete": "Der Regel fehlt der Ordner oder das Alter"
+          }
+        },
+        "fr": {
+          "label": "Problème",
+          "values": {
+            "folder_not_found": "Ce dossier n’existe pas",
+            "invalid_rule": "Les jours ou l’extension ne sont pas valides",
+            "incomplete": "La règle n’a pas de dossier ou de durée"
+          }
+        },
+        "es": {
+          "label": "Problema",
+          "values": {
+            "folder_not_found": "No existe esa carpeta",
+            "invalid_rule": "Los días o la extensión no son válidos",
+            "incomplete": "La regla no tiene carpeta o plazo"
+          }
+        },
+        "it": {
+          "label": "Problema",
+          "values": {
+            "folder_not_found": "La cartella non esiste",
+            "invalid_rule": "I giorni o l’estensione non sono validi",
+            "incomplete": "La regola non ha cartella o durata"
+          }
+        },
+        "hu": {
+          "label": "Probléma",
+          "values": {
+            "folder_not_found": "Nincs ilyen mappa",
+            "invalid_rule": "A napok száma vagy a kiterjesztés érvénytelen",
+            "incomplete": "A szabályból hiányzik a mappa vagy a napok száma"
+          }
+        },
+        "nl": {
+          "label": "Probleem",
+          "values": {
+            "folder_not_found": "Deze map bestaat niet",
+            "invalid_rule": "De dagen of de extensie zijn ongeldig",
+            "incomplete": "De regel heeft geen map of termijn"
+          }
+        },
+        "pl": {
+          "label": "Problem",
+          "values": {
+            "folder_not_found": "Nie ma takiego folderu",
+            "invalid_rule": "Dni lub rozszerzenie są nieprawidłowe",
+            "incomplete": "Reguła nie ma folderu lub liczby dni"
+          }
+        },
+        "en": {
+          "values": {
+            "folder_not_found": "There is no such folder",
+            "invalid_rule": "The days or the extension are not valid",
+            "incomplete": "The rule names no folder or no age"
+          }
+        }
+      },
+      "options": {
+        "values": [
+          "folder_not_found",
+          "invalid_rule",
+          "incomplete"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "cloud_retention_runs_rule_id",
+      "type": "m2o",
+      "field": "rule_id",
+      "target": "cloud_retention_policies",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.0 (2026-12-25)
+
+- feat!: retention rules delete files. A rule names a folder, an age in days and, if wanted, a file extension; it is off until someone turns it on. Every night, and on "Apply the active rules now", each active rule deletes the files directly in its folder that were uploaded longer ago than that, whoever uploaded them, for good. "Deleted by rules" lists what each run removed, and a rule whose folder does not exist
+- feat!: a new rule is off (`is_active` was true). A rule that is already on starts deleting once an administrator approves the update's new capability, so look at the rules first. `max_versions` and `archive_after_days`, which nothing ever read, left the form: a file keeps its newest 20 versions, and there is no archive
+- feat: a folder is renamed and deleted in the drive; what is in a deleted one moves to the root
+- fix: a folder with more than 200 files shows the rest, page by page; the drive stopped at the newest 200
+- a deleted file leaves the version history and the favorites. Each version is its own file, with its own age
+- requires the `files:expire` and `data:system` capabilities, which an administrator approves
+
 ## 3.1.4 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language
