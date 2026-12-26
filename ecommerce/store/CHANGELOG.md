@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.0 (2026-12-26)
+
+- fix: the tax rules count. They were kept and never read. `checkout` taxes a product by the rule for the address's country, or its region, and by the product's own rate where no rule fits; a rule may be for physical or for digital products only
+- feat: delivery is taxed when a rule says so (`applies_to: "shipping"`); it never was
+- fix: a delivery zone's regions count, the way its countries do
+- feat: Studio has a tab for the tax rules, and an order taken by phone has a delivery address: `checkout` takes `shipping_street`, `shipping_city`, `shipping_region`, `shipping_postal_code` and `shipping_country`
+
 ## 3.1.0 (2026-12-25)
 
 - fix: a shipping zone's countries count. `checkout` took a rate for any address; it refuses one whose zone lists countries and not the address's `country`

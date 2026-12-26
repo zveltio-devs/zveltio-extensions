@@ -71,6 +71,7 @@ const refusal = async (p: Promise<unknown>, code: string) => {
   expect((err as { code: string }).code).toBe(code);
 };
 
+const n = (v: unknown) => Number(v);
 const buyer = { customer_email: 'ana@example.com', customer_name: 'Ana' };
 
 describe('checkout', () => {
@@ -120,6 +121,31 @@ describe('checkout', () => {
     const back = await seed('ec_products', { name: 'Back', price: 1, allow_backorder: true });
     await a.checkout({ ...buyer, lines: [{ product_id: back.id, quantity: 3 }] }, host);
     expect(rows('ec_products').find((r) => r.id === back.id)?.stock_qty).toBe(-3);
+  });
+
+  it('taxes by the rule nearest to the address, and delivery only when a rule says so', async () => {
+    const { host, rows, seed } = fakeHost();
+    const mug = await seed('ec_products', { name: 'Mug', price: 100, tax_rate: 19, stock_qty: 50 });
+    const book = await seed('ec_products', { name: 'E-book', price: 100, tax_rate: 11, stock_qty: 50, digital_file_url: 'https://x.test/b' });
+    const zone = await seed('ec_shipping_zones', { is_active: true, regions: ['Cluj', 'Bihor', 'Tenerife'] });
+    const rate = await seed('ec_shipping_rates', { zone_id: zone.id, name: 'Curier', type: 'flat', price: 10, is_active: true });
+    const rule = (country: string, applies_to: string, r: number, region: string | null = null, is_active = true) =>
+      seed('ec_tax_rules', { country, applies_to, rate: r, region, is_active });
+    await rule('ES', 'all', 21);
+    await rule('ES', 'digital', 4);
+    await rule('ES', 'all', 7, 'Tenerife');
+    await rule('ES', 'shipping', 21);
+    await rule('RO', 'all', 99, null, false);
+    const lines = [mug, book].map((p) => ({ product_id: p.id, quantity: 1 }));
+    const tax = async (extra: Row) => n(((await a.checkout({ ...buyer, lines, ...extra }, host)) as Row).tax_amount);
+    // No address, or a country no active rule is for: the products' own rates.
+    expect(await tax({})).toBe(30);
+    expect(await tax({ shipping_country: 'RO', shipping_rate_id: rate.id })).toBe(30);
+    expect(await tax({ shipping_country: ' es ', shipping_rate_id: rate.id })).toBe(27.1);
+    expect(await tax({ shipping_address: { country: 'ES', region: 'tenerife' } })).toBe(14);
+    expect(await tax({ billing_address: { country: 'ES' } })).toBe(25);
+    expect(rows('ec_order_items').slice(-2).map((i) => i.tax_rate)).toEqual([21, 4]);
+    await refusal(a.checkout({ ...buyer, lines, shipping_rate_id: rate.id, shipping_country: 'ES', shipping_region: 'Madrid' }, host), 'shipping_zone_region');
   });
 
   it('ships free above the rate threshold', async () => {

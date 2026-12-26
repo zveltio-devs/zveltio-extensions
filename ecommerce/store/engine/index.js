@@ -141,8 +141,24 @@ async function unredeem(host, code) {
 }
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var byIdOrSku = (host, collection, key) => UUID.test(key) ? host.collections.read(collection, key) : first(host, collection, { sku: key });
+var same = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
+var ADDRESS = ["street", "city", "region", "postal_code", "country"];
+async function taxRates(host, address) {
+  const country = address.country;
+  const rules = country ? (await all(host, "ec_tax_rules", { is_active: true })).filter((r) => same(r.country, country) && (!r.region || same(r.region, address.region))) : [];
+  return (kind) => {
+    const weigh = (r) => (r.region ? 2 : 0) + (r.applies_to === kind ? 1 : 0);
+    const fit = rules.filter((r) => r.applies_to === kind || r.applies_to === "all" && kind !== "shipping").sort((a, b) => weigh(b) - weigh(a));
+    return fit.length ? n(fit[0].rate) : null;
+  };
+}
 var checkout = async (input, host) => {
   const d = input;
+  const address = { ...d.shipping_address };
+  for (const k of ADDRESS)
+    if (d[`shipping_${k}`])
+      address[k] = d[`shipping_${k}`];
+  const rateOf = await taxRates(host, address.country ? address : d.billing_address ?? {});
   const lines = [];
   for (const l of d.lines) {
     const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
@@ -155,7 +171,8 @@ var checkout = async (input, host) => {
     }
     const unit_price = n(v?.price ?? p.price);
     const net = round2(unit_price * l.quantity);
-    lines.push({ ...l, p, v, unit_price, net });
+    const tax_rate = rateOf(p.digital_file_url ? "digital" : "physical") ?? n(p.tax_rate);
+    lines.push({ ...l, p, v, unit_price, net, tax_rate });
   }
   const currency = String(lines[0].p.currency ?? "RON");
   if (lines.some((l) => String(l.p.currency ?? "RON") !== currency)) {
@@ -164,7 +181,7 @@ var checkout = async (input, host) => {
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
   const discount = d.coupon_code ? await redeem(host, d.coupon_code, subtotal) : 0;
   const paid = subtotal > 0 ? 1 - discount / subtotal : 1;
-  const tax_amount = round2(lines.reduce((s, l) => s + round2(l.net * paid * n(l.p.tax_rate) / 100), 0));
+  const goods_tax = lines.reduce((s, l) => s + round2(l.net * paid * l.tax_rate / 100), 0);
   let shipping_cost = 0;
   let shipping_zone_id = null;
   if (d.shipping_rate_id) {
@@ -173,10 +190,11 @@ var checkout = async (input, host) => {
     if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
       throw new ActionRefusal(404, "shipping_rate_not_found", "No such shipping rate.");
     }
-    const country = String(d.shipping_address?.country ?? "").trim().toLowerCase();
-    const countries = (zone.countries ?? []).map((c) => c.trim().toLowerCase()).filter(Boolean);
-    if (country && countries.length && !countries.includes(country)) {
-      throw new ActionRefusal(409, "shipping_zone_country", `${rate.name} does not ship to ${String(d.shipping_address?.country)}.`);
+    for (const [part, listed] of [["country", zone.countries], ["region", zone.regions]]) {
+      const names = (listed ?? []).filter((x) => x.trim());
+      if (address[part] && names.length && !names.some((x) => same(x, address[part]))) {
+        throw new ActionRefusal(409, `shipping_zone_${part}`, `${rate.name} does not ship to ${String(address[part])}.`);
+      }
     }
     if (rate.type === "weight") {
       const weight = lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0);
@@ -188,6 +206,7 @@ var checkout = async (input, host) => {
     shipping_cost = free ? 0 : round2(n(rate.price));
     shipping_zone_id = zone.id;
   }
+  const tax_amount = round2(goods_tax + round2(shipping_cost * (rateOf("shipping") ?? 0) / 100));
   const order = await host.collections.insert(ORDERS, {
     order_number: await nextNumber(host),
     customer_email: d.customer_email,
@@ -200,7 +219,7 @@ var checkout = async (input, host) => {
     discount,
     total: round2(Math.max(0, subtotal - discount + tax_amount + shipping_cost)),
     billing_address: d.billing_address ?? {},
-    shipping_address: d.shipping_address ?? {},
+    shipping_address: address,
     coupon_code: d.coupon_code ?? null,
     shipping_zone_id,
     notes: d.notes ?? null
@@ -215,7 +234,7 @@ var checkout = async (input, host) => {
       sku: l.v?.sku ?? l.p.sku,
       quantity: l.quantity,
       unit_price: l.unit_price,
-      tax_rate: n(l.p.tax_rate),
+      tax_rate: l.tax_rate,
       total: l.net
     });
     const guarded = yes(l.p.track_stock) && !yes(l.p.allow_backorder);

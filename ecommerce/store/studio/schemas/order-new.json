@@ -25,6 +25,26 @@
       "label": "ecommerce.store.input.coupon_code"
     },
     {
+      "field": "shipping_street",
+      "label": "ecommerce.store.input.shipping_street"
+    },
+    {
+      "field": "shipping_city",
+      "label": "ecommerce.store.input.shipping_city"
+    },
+    {
+      "field": "shipping_region",
+      "label": "ecommerce.store.input.shipping_region"
+    },
+    {
+      "field": "shipping_postal_code",
+      "label": "ecommerce.store.input.shipping_postal_code"
+    },
+    {
+      "field": "shipping_country",
+      "label": "ecommerce.store.input.shipping_country"
+    },
+    {
       "field": "shipping_rate_id",
       "label": "ecommerce.store.input.shipping_rate_id"
     },
