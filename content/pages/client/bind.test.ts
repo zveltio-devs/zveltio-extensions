@@ -137,6 +137,27 @@ describe('binding a block', () => {
 // string under it. A tab's title, an accordion's title and a figure's value and
 // label are drawn as text nodes, so Svelte escaped them a second time and a
 // record's `A & B` reached the visitor as `A &amp; B`.
+describe('a data block on a record page', () => {
+  const list = {
+    id: 'l',
+    type: 'collection_list',
+    content: {
+      collection: 'products',
+      title: 'More from {{brand}}',
+      filters: [{ field: 'brand', op: 'eq', value: '{{brand}}' }],
+      item_template: { id: 't', type: 'button', content: { label: '{{name}}' } },
+    },
+  };
+
+  test('its conditions read the page record, its template keeps its placeholders for its own rows', () => {
+    const page = bindBlock({ id: 'c', type: 'container', content: { children: [list] } }, { name: 'This one', brand: 'Acme' }, 'r0');
+    const { content } = page.content.children[0];
+    expect(content.title).toBe('More from Acme');
+    expect(content.filters[0].value).toBe('Acme');
+    expect(bindBlock(content.item_template, { name: 'Another' }, 0).content.label).toBe('Another');
+  });
+});
+
 describe('item objects under `items`', () => {
   const row = { name: 'A & B <i>', n: '10 & up' };
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.0 (2026-12-26)
+
+- feat: after a field of a collection is renamed, "Follow a renamed field" on the Pages screen (action `renameField`) writes its new name in every draft, published page, revision and layout that uses it; until now each block had to be corrected by hand
+- fix: on a record page, the cards of a data block showed the page's own record in every card instead of their own rows
+
 ## 2.14.6 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language
