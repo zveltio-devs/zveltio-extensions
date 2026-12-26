@@ -3,7 +3,7 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-invoicing",
@@ -93,9 +93,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "61086ccea2ff1cf116c76b1681079551e9207f2a9ccf6cebdf40331829cc8ff5",
-    "sourceSha256": "8e72165dea9e4da2582a072f24c535a7270872b9046a6524583f059e674af8f9",
-    "schemaSha256": "7a0c230e13f7040ea6cac7f2483a074f2c89df69a84cba9bf8f58e031f3bfbf4",
+    "engineSha256": "032f4f58174866bf898098fa91c75cf4a9c2fb75d65b59f4a6c0fd3e3437735c",
+    "sourceSha256": "38caf85c46ea076cb546f5a169cd3df038bd44effcc6d2589769c6196a6f9008",
+    "schemaSha256": "ba6e221292339bc91dede6014a4ba52b4cde8d3b4a275d8241d7e8ce7bb1cfc1",
     "jobsSha256": "42886ff1875361c40532c86059b2fcc9e8a56a6436b761556e5c6928e746468a"
   },
   "collections": [
@@ -363,6 +363,21 @@
               "yearly",
               ""
             ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "de",
+              "fr",
+              "es",
+              "it",
+              "hu",
+              "nl",
+              "pl"
+            ],
+            "title": "invoicing.form.language"
           },
           "lines": {
             "type": "array",
@@ -873,6 +888,21 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "de",
+              "fr",
+              "es",
+              "it",
+              "hu",
+              "nl",
+              "pl"
+            ],
+            "title": "invoicing.form.language"
           }
         }
       },
@@ -898,6 +928,21 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "de",
+              "fr",
+              "es",
+              "it",
+              "hu",
+              "nl",
+              "pl"
+            ],
+            "title": "invoicing.form.language"
           }
         }
       },

@@ -747,6 +747,151 @@
       }
     },
     {
+      "name": "language",
+      "type": "enum",
+      "label": "Language of the document",
+      "options": {
+        "values": [
+          "ro",
+          "en",
+          "de",
+          "fr",
+          "es",
+          "it",
+          "hu",
+          "nl",
+          "pl"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "ro": "Romanian",
+            "en": "English",
+            "de": "German",
+            "fr": "French",
+            "es": "Spanish",
+            "it": "Italian",
+            "hu": "Hungarian",
+            "nl": "Dutch",
+            "pl": "Polish"
+          }
+        },
+        "ro": {
+          "label": "Limba documentului",
+          "values": {
+            "ro": "Română",
+            "en": "Engleză",
+            "de": "Germană",
+            "fr": "Franceză",
+            "es": "Spaniolă",
+            "it": "Italiană",
+            "hu": "Maghiară",
+            "nl": "Neerlandeză",
+            "pl": "Polonă"
+          }
+        },
+        "de": {
+          "label": "Sprache des Dokuments",
+          "values": {
+            "ro": "Rumänisch",
+            "en": "Englisch",
+            "de": "Deutsch",
+            "fr": "Französisch",
+            "es": "Spanisch",
+            "it": "Italienisch",
+            "hu": "Ungarisch",
+            "nl": "Niederländisch",
+            "pl": "Polnisch"
+          }
+        },
+        "fr": {
+          "label": "Langue du document",
+          "values": {
+            "ro": "Roumain",
+            "en": "Anglais",
+            "de": "Allemand",
+            "fr": "Français",
+            "es": "Espagnol",
+            "it": "Italien",
+            "hu": "Hongrois",
+            "nl": "Néerlandais",
+            "pl": "Polonais"
+          }
+        },
+        "es": {
+          "label": "Idioma del documento",
+          "values": {
+            "ro": "Rumano",
+            "en": "Inglés",
+            "de": "Alemán",
+            "fr": "Francés",
+            "es": "Español",
+            "it": "Italiano",
+            "hu": "Húngaro",
+            "nl": "Neerlandés",
+            "pl": "Polaco"
+          }
+        },
+        "it": {
+          "label": "Lingua del documento",
+          "values": {
+            "ro": "Rumeno",
+            "en": "Inglese",
+            "de": "Tedesco",
+            "fr": "Francese",
+            "es": "Spagnolo",
+            "it": "Italiano",
+            "hu": "Ungherese",
+            "nl": "Olandese",
+            "pl": "Polacco"
+          }
+        },
+        "hu": {
+          "label": "A bizonylat nyelve",
+          "values": {
+            "ro": "Román",
+            "en": "Angol",
+            "de": "Német",
+            "fr": "Francia",
+            "es": "Spanyol",
+            "it": "Olasz",
+            "hu": "Magyar",
+            "nl": "Holland",
+            "pl": "Lengyel"
+          }
+        },
+        "nl": {
+          "label": "Taal van het document",
+          "values": {
+            "ro": "Roemeens",
+            "en": "Engels",
+            "de": "Duits",
+            "fr": "Frans",
+            "es": "Spaans",
+            "it": "Italiaans",
+            "hu": "Hongaars",
+            "nl": "Nederlands",
+            "pl": "Pools"
+          }
+        },
+        "pl": {
+          "label": "Język dokumentu",
+          "values": {
+            "ro": "Rumuński",
+            "en": "Angielski",
+            "de": "Niemiecki",
+            "fr": "Francuski",
+            "es": "Hiszpański",
+            "it": "Włoski",
+            "hu": "Węgierski",
+            "nl": "Niderlandzki",
+            "pl": "Polski"
+          }
+        }
+      }
+    },
+    {
       "name": "recurring_interval",
       "type": "enum",
       "label": "Repeats",
