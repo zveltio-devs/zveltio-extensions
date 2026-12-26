@@ -47,5 +47,8 @@
   "finance.banking.ui.new_bank_account": "Nieuwe bankrekening",
   "finance.banking.ui.no_open_invoices": "Geen openstaande facturen.",
   "finance.banking.ui.opening_balance": "Beginsaldo",
-  "finance.banking.ui.statement": "Afschriftbestand"
+  "finance.banking.ui.statement": "Afschriftbestand",
+  "finance.banking.btn.importCSV": "CSV-afschrift importeren",
+  "finance.banking.input.format_id": "Indeling van de bank",
+  "finance.banking.tab.formats": "CSV-indelingen"
 }

@@ -47,5 +47,8 @@
   "finance.banking.ui.new_bank_account": "Cont bancar nou",
   "finance.banking.ui.no_open_invoices": "Nicio factură deschisă.",
   "finance.banking.ui.opening_balance": "Sold inițial",
-  "finance.banking.ui.statement": "Fișierul extrasului"
+  "finance.banking.ui.statement": "Fișierul extrasului",
+  "finance.banking.btn.importCSV": "Importă extras CSV",
+  "finance.banking.input.format_id": "Formatul băncii",
+  "finance.banking.tab.formats": "Formate CSV"
 }
