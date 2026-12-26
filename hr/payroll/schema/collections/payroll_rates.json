@@ -11,6 +11,7 @@
     "nl": { "displayName": "Loontarieven" },
     "pl": { "displayName": "Stawki płacowe" }
   },
+  "defaultGrants": false,
   "fields": [
     {
       "name": "valid_from",

@@ -31,6 +31,7 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
 ]);
 // engine/actions.ts
 var E = "employees";
+var P = "employee_private";
 var K = "employment_contracts";
 var LIVE = ["active", "suspended"];
 async function load(host, collection, id, what) {
@@ -50,13 +51,27 @@ function sameTerm(name, asked, held) {
     return asked === Number(held);
   return name === "end_date" ? String(asked) === String(held).slice(0, 10) : asked === held;
 }
+var PRIVATE = [
+  "birth_date",
+  "gender",
+  "national_id",
+  "tax_id",
+  "address",
+  "salary",
+  "currency",
+  "iban",
+  "bank_name",
+  "notes"
+];
+async function setPrivate(host, employee_id, values) {
+  const [row] = await records(host, P, { employee_id }, 1);
+  return row ? host.collections.update(P, row.id, values) : host.collections.insert(P, { employee_id, ...values });
+}
 async function project(host, contract) {
   if (contract.status !== "active")
     return;
   const emp = await load(host, E, contract.employee_id, "employee");
   await host.collections.update(E, emp.id, {
-    salary: contract.salary ?? null,
-    currency: contract.currency,
     hire_date: contract.start_date,
     end_date: contract.end_date ?? null,
     probation_end_date: contract.probation_end_date ?? null,
@@ -64,20 +79,25 @@ async function project(host, contract) {
     department_id: contract.department_id ?? emp.department_id ?? null,
     ...emp.status === "terminated" && { status: "active" }
   });
+  await setPrivate(host, emp.id, { salary: contract.salary ?? null, currency: contract.currency });
 }
 var hire = async (input, host) => {
-  const { salary_type = "gross", ...d } = input;
+  const { salary_type = "gross", ...all } = input;
+  const own = Object.entries(all).filter(([k]) => PRIVATE.includes(k));
+  const d = Object.fromEntries(Object.entries(all).filter(([k]) => !PRIVATE.includes(k)));
   const last = await host.collections.list(E, { sort: "employee_number", order: "desc", limit: 1, count: "none" });
   const lastNumber = String(last.records[0]?.employee_number ?? "EMP-000000");
   const employee_number = `EMP-${String((Number.parseInt(lastNumber.slice(4), 10) || 0) + 1).padStart(6, "0")}`;
   const emp = await host.collections.insert(E, { ...d, employee_number, status: "active" });
-  if (d.salary != null) {
+  if (own.length)
+    await host.collections.insert(P, { employee_id: emp.id, ...Object.fromEntries(own) });
+  if (all.salary != null) {
     await host.collections.insert("salary_history", {
       employee_id: emp.id,
       effective_date: d.hire_date,
-      salary: d.salary,
+      salary: all.salary,
       salary_type,
-      currency: emp.currency
+      ...all.currency !== undefined && { currency: all.currency }
     });
   }
   return emp;
@@ -87,17 +107,22 @@ var terminate = async (input, host) => {
   const emp = await load(host, E, id, "employee");
   if (emp.status === "terminated")
     throw new ActionRefusal(409, "employee_terminated", "This employee is already terminated.");
-  return host.collections.update(E, id, { status: "terminated", end_date, ...reason && { notes: reason } }, { expect: { status: [emp.status] } });
+  const left = await host.collections.update(E, id, { status: "terminated", end_date }, { expect: { status: [emp.status] } });
+  if (reason)
+    await setPrivate(host, id, { notes: reason });
+  return left;
 };
 var setSalary = async (input, host) => {
   const { id, ...d } = input;
-  const emp = await load(host, E, id, "employee");
+  await load(host, E, id, "employee");
   if ((await records(host, K, { employee_id: id, status: { in: LIVE } }, 1)).length) {
     throw new ActionRefusal(409, "contract_live", "This employee has an active contract: amend it to change the salary.");
   }
-  const currency = d.currency ?? emp.currency;
-  const row = await host.collections.insert("salary_history", { employee_id: id, ...d, currency });
-  await host.collections.update(E, id, { salary: d.salary, currency });
+  const [held] = await records(host, P, { employee_id: id }, 1);
+  const currency = d.currency ?? held?.currency;
+  const pay = { salary: d.salary, ...currency !== undefined && { currency } };
+  const row = await host.collections.insert("salary_history", { employee_id: id, ...d, ...pay });
+  await setPrivate(host, id, pay);
   return row;
 };
 var addEmergencyContact = async (input, host) => {

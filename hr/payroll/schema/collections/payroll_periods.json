@@ -11,6 +11,7 @@
     "nl": { "displayName": "Loonperioden" },
     "pl": { "displayName": "Okresy płacowe" }
   },
+  "defaultGrants": false,
   "fields": [
     {
       "name": "year",

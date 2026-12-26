@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0 (2026-12-26)
+
+- feat!: payroll is readable by administrators only, until they give a role access: payslips, periods, rates, adjustments, sick leave, overtime, meal vouchers and exports get no default access (`defaultGrants: false`), and neither do their actions. Any member of the company could read everyone's payslips and run the payroll
+- feat!: the salary, the identity number and what the personal deduction depends on are read from `employee_private`, so `hr/employees` 3.0.0 is required. Whoever runs the payroll needs read access to it, to `employees` and to `employment_contracts`; without it the action is refused, never computed on zeros
+
 ## 2.3.0 (2026-12-25)
 
 - fix: what an approved or paid period was computed from can no longer be deleted, nor its payslips edited: the payslip stayed and nothing said why it had that figure. Payslips, adjustments, sick leave, overtime and meal vouchers are written only by the actions (`writtenBy: "actions"`), and so are a period's status and its approval and payment times: a period could be approved with payslips out of date by editing its status

@@ -11,6 +11,7 @@
     "nl": { "displayName": "Contractschorsingen" },
     "pl": { "displayName": "Zawieszenia umów" }
   },
+  "defaultGrants": false,
   "fields": [
     {
       "name": "contract_id",

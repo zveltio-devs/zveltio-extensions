@@ -12,6 +12,7 @@
     "pl": { "displayName": "Bony żywieniowe" }
   },
   "writtenBy": "actions",
+  "defaultGrants": false,
   "fields": [
     {
       "name": "period_id",

@@ -11,6 +11,7 @@
     "nl": { "displayName": "Arbeidscontracten" },
     "pl": { "displayName": "Umowy o pracę" }
   },
+  "defaultGrants": false,
   "fields": [
     {
       "name": "employee_id",

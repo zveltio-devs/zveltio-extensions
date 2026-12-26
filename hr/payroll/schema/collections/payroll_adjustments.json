@@ -12,6 +12,7 @@
     "pl": { "displayName": "Premie i potrącenia" }
   },
   "writtenBy": "actions",
+  "defaultGrants": false,
   "fields": [
     {
       "name": "entry_id",

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 (2026-12-26)
+
+- feat!: what is private about an employee is readable by administrators only, until they give a role access. The salary, currency, identity and tax numbers, bank account, address, date of birth, gender, notes and what the personal deduction depends on leave `employees` for a new collection, `employee_private`, one row per employee; name, e-mail, phone, department, position and dates stay where colleagues read them. Any member of the company could read all of it
+- feat!: contracts, amendments, suspensions, salary history, reviews, documents, benefits and emergency contacts get no default access either (`defaultGrants: false`), and neither do the actions gated on them
+- feat: the employee's page has a "Personal and pay details" panel, which replaces the separate deduction form. The salary and its currency there are written only by the actions, so every figure has its row in the salary history
+- feat!: `setSalary` is gated on `salary_history`, not on `employees`
+- An HR role needs read, create, update and execute on these collections. Hiring without a salary or personal details still works without them; an installed 2.x cannot be upgraded in place, because the engine does not change a collection's default access after it is created
+
 ## 2.6.0 (2026-12-25)
 
 - feat: a new salary and a contract's amendment open with what is stored. An amendment records only the terms that differ from the contract's, and an emptied end date makes the contract open-ended

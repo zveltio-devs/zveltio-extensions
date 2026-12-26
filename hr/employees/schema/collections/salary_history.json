@@ -11,6 +11,7 @@
     "nl": { "displayName": "Salarisgeschiedenis" },
     "pl": { "displayName": "Historia wynagrodzeń" }
   },
+  "defaultGrants": false,
   "fields": [
     {
       "name": "employee_id",

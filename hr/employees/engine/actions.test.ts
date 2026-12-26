@@ -9,7 +9,9 @@ import { employeesActions as a } from './actions';
 type Row = Record<string, unknown>;
 
 const DEFAULTS: Record<string, Row> = {
-  employees: { status: 'active', currency: 'RON' },
+  employees: { status: 'active' },
+  employee_private: { currency: 'RON' },
+  salary_history: { currency: 'RON' },
   employee_emergency_contacts: { is_primary: false },
   performance_reviews: { status: 'pending' },
   employment_contracts: { currency: 'RON' },
@@ -82,6 +84,9 @@ describe('hr/employees actions', () => {
     expect([first.employee_number, second.employee_number]).toEqual(['EMP-000001', 'EMP-000002']);
     expect(rows('salary_history')).toHaveLength(1);
     expect(rows('salary_history')[0]).toMatchObject({ employee_id: first.id, salary: 5000, salary_type: 'gross', currency: 'RON', effective_date: '2026-01-05' });
+    // The second had nothing private: no row, so no right to write one is needed.
+    expect(rows('employee_private')).toMatchObject([{ employee_id: first.id, salary: 5000 }]);
+    expect(first).not.toHaveProperty('salary');
   });
 
   it('terminate refuses a terminated employee', async () => {
@@ -95,7 +100,8 @@ describe('hr/employees actions', () => {
     const { host, rows } = fakeHost();
     const emp = (await a.hire(person, host)) as Row;
     await a.setSalary({ id: emp.id, effective_date: '2026-04-01', salary: 6000, reason: 'Raise' }, host);
-    expect(rows('employees')[0]).toMatchObject({ salary: 6000, currency: 'RON' });
+    expect(rows('employee_private')).toMatchObject([{ employee_id: emp.id, salary: 6000 }]);
+    expect(rows('employees')[0]).not.toHaveProperty('salary');
     expect(rows('salary_history')).toHaveLength(1);
     await a.signContract({ employee_id: emp.id, contract_number: 'C-1', start_date: '2026-02-01' }, host);
     await refusal(a.setSalary({ id: emp.id, effective_date: '2026-05-01', salary: 1 }, host), 'contract_live');
@@ -132,12 +138,13 @@ describe('hr/employees actions', () => {
     await refusal(a.signContract({ ...sign, contract_type: 'fixed_term' }, host), 'end_date_required');
     await refusal(a.signContract({ ...sign, end_date: '2026-01-01' }, host), 'end_before_start');
     const contract = (await a.signContract(sign, host)) as Row;
-    expect(rows('employees')[0]).toMatchObject({ salary: 7000, hire_date: '2026-02-01' });
+    expect(rows('employees')[0]).toMatchObject({ hire_date: '2026-02-01' });
+    expect(rows('employee_private')).toMatchObject([{ employee_id: emp.id, salary: 7000 }]);
     await refusal(a.signContract({ ...sign, contract_number: 'C-2' }, host), 'contract_live');
 
     await refusal(a.amendContract({ id: contract.id, amendment_number: 'A-0', effective_date: '2026-05-01', reason: 'x' }, host), 'nothing_changed');
     await a.amendContract({ id: contract.id, amendment_number: 'A-1', effective_date: '2026-05-01', salary: 8000 }, host);
-    expect(rows('employees')[0].salary).toBe(8000);
+    expect(rows('employee_private')[0].salary).toBe(8000);
     expect(rows('contract_amendments')).toHaveLength(1);
     expect(rows('contract_amendments')[0]).toMatchObject({ amendment_number: 'A-1', changes: { salary: 8000 } });
     expect(rows('salary_history').at(-1)).toMatchObject({ salary: 8000, reason: 'Amendment A-1' });

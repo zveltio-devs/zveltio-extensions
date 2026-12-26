@@ -11,6 +11,7 @@
     "nl": { "displayName": "Beoordelingen" },
     "pl": { "displayName": "Oceny pracowników" }
   },
+  "defaultGrants": false,
   "fields": [
     {
       "name": "cycle_id",

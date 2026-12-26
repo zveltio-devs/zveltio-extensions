@@ -11,6 +11,7 @@
     "nl": { "displayName": "Loonbestanden" },
     "pl": { "displayName": "Pliki płacowe" }
   },
+  "defaultGrants": false,
   "fields": [
     {
       "name": "period_id",
