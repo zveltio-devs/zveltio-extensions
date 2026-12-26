@@ -3,7 +3,7 @@
   "displayName": "eCommerce",
   "category": "ecommerce",
   "description": "Product catalog, orders, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ecommerce",
@@ -113,7 +113,32 @@
           },
           "shipping_address": {
             "type": "object",
-            "description": "`country` is compared with the countries of the rate's zone, as written there."
+            "description": "`country` and `region` are compared with those of the rate's zone and of the tax rules, as written there. The `shipping_…` inputs fill its keys one by one."
+          },
+          "shipping_street": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_street"
+          },
+          "shipping_city": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_city"
+          },
+          "shipping_region": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_region"
+          },
+          "shipping_postal_code": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_postal_code"
+          },
+          "shipping_country": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_country"
           },
           "payment_method": {
             "type": "string",
@@ -180,7 +205,8 @@
         "ec_shipping_rates",
         "ec_shipping_zones",
         "ec_order_series",
-        "ec_abandoned_carts"
+        "ec_abandoned_carts",
+        "ec_tax_rules"
       ],
       "writes": [
         "ec_orders",
@@ -435,8 +461,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "11902f212917422d9e376479da6f8eb541616c7f733604d85e410530d15d7a4d",
-    "sourceSha256": "4dc244aa045307adc5772a23ad9f01c57a104939e32c3a712c9114fc58f8111b",
-    "schemaSha256": "e285c9213229d85e84d6e5ab3bc93906985eea1dd6047f3e90a1f94eae33c806"
+    "engineSha256": "d2200ff47eeb6cdee47652bd785a039f0e075526ec1a9b435b7d02c027841341",
+    "sourceSha256": "163d71f2c87e9d6ab07518f8b58fbbabcacb62208888b30bb8e5be56806b9ab3",
+    "schemaSha256": "5f2ee147c11bcabe4141aeda9a8ac6b8d50b3323f8c931d225e6bf6cfa3023ad"
   }
 }

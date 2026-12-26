@@ -316,6 +316,26 @@
     },
     {
       "type": "list",
+      "collection": "ec_tax_rules",
+      "title": "ecommerce.store.tab.taxRules",
+      "fields": [
+        "name",
+        "country",
+        "region",
+        "applies_to",
+        "rate",
+        {
+          "field": "is_active",
+          "display": "flag"
+        }
+      ],
+      "sort": "country",
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
       "collection": "ec_abandoned_carts",
       "title": "ecommerce.store.tab.carts",
       "fields": [
