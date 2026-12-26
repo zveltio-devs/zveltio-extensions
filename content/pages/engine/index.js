@@ -10474,7 +10474,7 @@ var require_sanitize_html = __commonJS(function(exports, module) {
   };
 });
 
-// client/icons.ts
+// ../zveltio-extensions/content/pages/client/icons.ts
 var ICONS = {
   star: "M11.5 3.2a.6.6 0 0 1 1 0l2.3 4.7 5.2.7a.6.6 0 0 1 .3 1l-3.7 3.6.9 5.1a.6.6 0 0 1-.9.7L12 17.6l-4.6 2.4a.6.6 0 0 1-.9-.7l.9-5.1-3.7-3.6a.6.6 0 0 1 .3-1l5.2-.7z",
   heart: "M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 12 5.4 5.5 5.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z",
@@ -10513,9 +10513,9 @@ var ICONS = {
 };
 var ICON_NAMES = Object.keys(ICONS).sort();
 
-// client/motion.ts
+// ../zveltio-extensions/content/pages/client/motion.ts
 var MOTION_TYPES = ["none", "fade", "up", "down", "left", "right", "zoom"];
-// /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
+// packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
 class ActionRefusal extends Error {
@@ -10529,7 +10529,7 @@ class ActionRefusal extends Error {
     this.name = "ActionRefusal";
   }
 }
-// /zveltio-extension/packages/sdk/src/extension/reserved-paths.ts
+// packages/sdk/src/extension/reserved-paths.ts
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
   "ext",
@@ -10549,7 +10549,7 @@ function isReservedPath(path) {
   const first = path.replace(/^\/+/, "").split("/")[0]?.toLowerCase() ?? "";
   return RESERVED_PATH_SEGMENTS.includes(first) || first.startsWith("favicon.");
 }
-// /zveltio-extension/packages/sdk/src/page/index.ts
+// packages/sdk/src/page/index.ts
 var BLOCK_TYPES = [
   "container",
   "hero",
@@ -10569,12 +10569,15 @@ var BLOCK_TYPES = [
   "accordion",
   "icon_box",
   "counter",
-  "countdown"
+  "countdown",
+  "section"
 ];
 var LEGACY_BLOCK_TYPES = ["heading", "text", "html", "columns"];
 var ALL_BLOCK_TYPES = [...BLOCK_TYPES, ...LEGACY_BLOCK_TYPES];
 var CONTAINER_TYPE = "container";
 var TEMPLATE_TYPE = "collection_list";
+var SECTION_TYPE = "section";
+var SECTION_MAX_DEPTH = 4;
 var BREAKPOINTS = ["base", "tablet", "desktop"];
 function styleKey(bp) {
   return bp === "base" ? "style" : `style_${bp}`;
@@ -10597,6 +10600,16 @@ var BLOCK_STYLE_LENGTHS = [
 ];
 var BLOCK_STYLE_COLORS = ["backgroundColor", "textColor"];
 var BLOCK_TEXT_ALIGNS = ["left", "center", "right", "justify"];
+function holdsTemplate(block) {
+  return block?.type === TEMPLATE_TYPE && !!block?.content?.item_template;
+}
+function childrenOf(block) {
+  if (holdsTemplate(block))
+    return [block.content.item_template];
+  const kids = block?.content?.children;
+  return Array.isArray(kids) ? kids : [];
+}
+var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var KNOWN_TYPES = new Set(ALL_BLOCK_TYPES);
 var LENGTHS = new Set(BLOCK_STYLE_LENGTHS);
 var COLORS = new Set(BLOCK_STYLE_COLORS);
@@ -10681,6 +10694,13 @@ function checkBlock(block, at, out) {
     }
   }
   const content = block.content;
+  if (type === SECTION_TYPE && !UUID.test(String(isRecord(content) ? content.section_id : ""))) {
+    out.push({
+      pointer: `${at}/content/section_id`,
+      detail: "A section block names the section it shows by its id.",
+      code: "invalid_section"
+    });
+  }
   if (content === undefined || content === null)
     return;
   if (!isRecord(content)) {
@@ -10725,6 +10745,38 @@ function checkList(blocks, at, out) {
 function validateBlocks(blocks, base = "") {
   const out = [];
   checkList(blocks, base, out);
+  return out;
+}
+function validateSection(blocks, base = "") {
+  const out = validateBlocks(blocks, base);
+  const walk = (list, at, depth) => {
+    list.forEach((b, i) => {
+      if (!isRecord(b))
+        return;
+      if (b.type === SECTION_TYPE) {
+        out.push({
+          pointer: `${at(i)}/type`,
+          detail: "A section does not hold another section.",
+          code: "nested_section"
+        });
+      }
+      const kids = childrenOf(b);
+      if (kids.length === 0)
+        return;
+      if (depth === SECTION_MAX_DEPTH) {
+        out.push({
+          pointer: at(i),
+          detail: `A section's blocks nest at most ${SECTION_MAX_DEPTH} levels deep.`,
+          code: "too_deep"
+        });
+        return;
+      }
+      const inner = holdsTemplate(b) ? () => `${at(i)}/content/item_template` : (k) => `${at(i)}/content/children/${k}`;
+      walk(kids, inner, depth + 1);
+    });
+  };
+  if (Array.isArray(blocks))
+    walk(blocks, (i) => `${base}/${i}`, 1);
   return out;
 }
 var t = (key, tag) => tag ? { $t: key, tag } : { $t: key };
@@ -11181,11 +11233,11 @@ var DEFAULT_LAYOUT = Object.freeze({
   sections_after: []
 });
 
-// client/query.ts
+// ../zveltio-extensions/content/pages/client/query.ts
 var NAME = /^[a-z_][a-z0-9_]*$/;
 var UNARY = new Set(["null", "not_null", "is_null", "is_not_null"]);
 
-// engine/rename-field.ts
+// ../zveltio-extensions/content/pages/engine/rename-field.ts
 var isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 function renameInBlocks(node, r, record) {
   if (typeof node === "string") {
@@ -11237,7 +11289,7 @@ function renameInPage(page, r) {
   };
 }
 
-// engine/sanitize.ts
+// ../zveltio-extensions/content/pages/engine/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html());
 var OPTIONS = {
   allowedTags: [
@@ -11308,9 +11360,10 @@ var OPTIONS = {
   },
   transformTags: {
     a: (tagName, attribs) => {
-      if (attribs.target)
-        attribs.rel = "noopener noreferrer";
-      return { tagName, attribs };
+      if (!attribs.target)
+        return { tagName, attribs };
+      const { target, rel: _, ...rest } = attribs;
+      return { tagName, attribs: { ...rest, target, rel: "noopener noreferrer" } };
     }
   },
   nonTextTags: ["script", "style", "textarea", "option", "noscript"],
@@ -11377,8 +11430,18 @@ function assignBlockIds(blocks) {
 function sanitizeBlocksForWrite(blocks) {
   return assignBlockIds(sanitizeBlocks(blocks));
 }
+function normalizeBlocks(blocks) {
+  return blocks.map((b) => {
+    const content = Object.fromEntries(Object.entries(b.content ?? {}).filter(([, v]) => v !== null && v !== undefined));
+    if (Array.isArray(content.children))
+      content.children = normalizeBlocks(content.children);
+    if (content.item_template)
+      content.item_template = normalizeBlocks([content.item_template])[0];
+    return { ...b, content };
+  });
+}
 
-// engine/actions.ts
+// ../zveltio-extensions/content/pages/engine/actions.ts
 async function one(host, collection, id, what) {
   const row = await host.collections.read(collection, id);
   if (!row)
@@ -11389,6 +11452,13 @@ async function first(host, collection, filter) {
   const page = await host.collections.list(collection, { filter, limit: 1, sort: "id", count: "none" });
   return (page.records ?? [])[0] ?? null;
 }
+function requireSound(issues, whose) {
+  const [first] = issues;
+  if (!first)
+    return;
+  const more = issues.length > 1 ? ` (and ${issues.length - 1} more)` : "";
+  throw new ActionRefusal(422, "invalid_blocks", `The ${whose}'s blocks do not follow the page model: ${first.pointer}: ${first.detail}${more}`);
+}
 var publish = async (input, host) => {
   const { id } = input;
   const page = await one(host, "pages", id, "page");
@@ -11397,12 +11467,7 @@ var publish = async (input, host) => {
     throw new ActionRefusal(400, "reserved_slug", 'The slug must be lowercase letters, digits, "-" and "/", and not start with a path the engine reserves (api, ext, admin, app, auth, \u2026).');
   }
   const blocks = page.blocks ?? [];
-  const issues = validateBlocks(blocks, "/blocks");
-  if (issues.length > 0) {
-    const [firstIssue] = issues;
-    const more = issues.length > 1 ? ` (and ${issues.length - 1} more)` : "";
-    throw new ActionRefusal(422, "invalid_blocks", `The page's blocks do not follow the page model: ${firstIssue.pointer}: ${firstIssue.detail}${more}`);
-  }
+  requireSound(validateBlocks(blocks, "/blocks"), "page");
   const parent = page.parent_id ? await host.collections.read("pages", String(page.parent_id)) : null;
   const content = {
     blocks: sanitizeBlocksForWrite(blocks),
@@ -11435,6 +11500,24 @@ var publish = async (input, host) => {
   const publication = existing ? await host.collections.update("page_publications", String(existing.id), snapshot) : await host.collections.insert("page_publications", { page_id: id, ...snapshot });
   await host.collections.insert("page_revisions", { page_id: id, content });
   return publication;
+};
+var SECTION_MAX_LENGTH = 30000;
+var saveSection = async (input, host) => {
+  const { id, site_id, name, blocks } = input;
+  if (!id && !site_id) {
+    throw new ActionRefusal(400, "site_required", "A new section names the site it belongs to (site_id).");
+  }
+  if (!name.trim())
+    throw new ActionRefusal(400, "name_required", "A section needs a name.");
+  requireSound(validateSection(blocks, "/blocks"), "section");
+  if (JSON.stringify(blocks).length > SECTION_MAX_LENGTH) {
+    throw new ActionRefusal(422, "section_too_large", `A section holds at most ${SECTION_MAX_LENGTH} characters.`);
+  }
+  const row = { name: name.trim(), blocks: normalizeBlocks(sanitizeBlocksForWrite(blocks)) };
+  if (!id)
+    return host.collections.insert("page_sections", { site_id, ...row });
+  await one(host, "page_sections", id, "section");
+  return host.collections.update("page_sections", id, row);
 };
 var restoreRevision = async (input, host) => {
   const { id } = input;
@@ -11505,7 +11588,7 @@ var renameField = async (input, host) => {
     }
   }
   const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
-  const count = { pages: 0, publications: 0, revisions: 0, layouts: 0 };
+  const count = { pages: 0, publications: 0, revisions: 0, layouts: 0, sections: 0 };
   for await (const row of every(host, "pages")) {
     const { blocks, record_field, record_filter } = renameInPage(row, r);
     const patch = Object.fromEntries(Object.entries({ blocks, record_field, record_filter }).filter(([k, v]) => changed(row[k], v)));
@@ -11533,14 +11616,21 @@ var renameField = async (input, host) => {
     await host.collections.update("page_layouts", String(row.id), patch);
     count.layouts++;
   }
+  for await (const row of every(host, "page_sections")) {
+    const blocks = renameInBlocks(row.blocks, r, null);
+    if (!changed(row.blocks, blocks))
+      continue;
+    await host.collections.update("page_sections", String(row.id), { blocks });
+    count.sections++;
+  }
   if (Object.values(count).every((n) => n === 0)) {
     throw new ActionRefusal(404, "field_not_used", `No page uses the field ${r.from} of ${r.collection}.`);
   }
   return count;
 };
-var pagesActions = { publish, restoreRevision, seed, renameField };
+var pagesActions = { publish, restoreRevision, seed, renameField, saveSection };
 
-// engine/sitemap.ts
+// ../zveltio-extensions/content/pages/engine/sitemap.ts
 var PAGE2 = 500;
 var MAX_URLS = 50000;
 function escapeXml(value) {
@@ -11596,7 +11686,7 @@ Sitemap: ${origin(request)}${at.pathname}
   });
 };
 
-// engine/index.ts
+// ../zveltio-extensions/content/pages/engine/index.ts
 var extension = {
   name: "content/pages",
   category: "content",

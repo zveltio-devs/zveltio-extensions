@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.16.0 (2026-12-26)
+
+- feat: reusable sections (ADR 0078 slice d). A block of a page, with everything in it, is saved once in the new collection `page_sections` and placed on any page of the site, or before and after every page of a layout; editing the section changes every page that holds it at once, with nothing to publish again. In Studio: select a block and "Save as a reusable section"; the library's Sections tab places it
+- A page holds a section by reference, the block `{ "type": "section", "content": { "section_id": "…" } }`, and `loadPage` reads the section as the visitor. `page_sections` is withheld from the default role grants, like the other collections: a site whose visitors may not read it shows its pages without their sections, so give the `public` role (or a portal's roles) read on it as on `page_layouts`
+- New action `saveSection` (`execute` on `page_sections`): checks the blocks against the page model and sanitizes them, as `publish` does. A section is drawn as it was written, so the collection's validation rules refuse, on every other way in, the markup the sanitizer would strip. A section holds no other section, nests at most 4 levels deep and is at most 30000 characters
+- `{{field}}` in a section is not filled from the record of the page around it: a section reads the same everywhere. A data block in it still fills its own cards
+- `renameField` follows a renamed field in the sections too, and answers how many it changed (`sections`)
+
 ## 2.15.0 (2026-12-26)
 
 - feat: after a field of a collection is renamed, "Follow a renamed field" on the Pages screen (action `renameField`) writes its new name in every draft, published page, revision and layout that uses it; until now each block had to be corrected by hand
