@@ -2015,18 +2015,18 @@ var require_escape_string_regexp = __commonJS(function(exports, module) {
 });
 
 // /zveltio-extension/node_modules/is-plain-object/dist/is-plain-object.mjs
-function isObject(o) {
+function isObject2(o) {
   return Object.prototype.toString.call(o) === "[object Object]";
 }
 function isPlainObject(o) {
   var ctor, prot;
-  if (isObject(o) === false)
+  if (isObject2(o) === false)
     return false;
   ctor = o.constructor;
   if (ctor === undefined)
     return true;
   prot = ctor.prototype;
-  if (isObject(prot) === false)
+  if (isObject2(prot) === false)
     return false;
   if (prot.hasOwnProperty("isPrototypeOf") === false) {
     return false;
@@ -11181,6 +11181,62 @@ var DEFAULT_LAYOUT = Object.freeze({
   sections_after: []
 });
 
+// client/query.ts
+var NAME = /^[a-z_][a-z0-9_]*$/;
+var UNARY = new Set(["null", "not_null", "is_null", "is_not_null"]);
+
+// engine/rename-field.ts
+var isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+function renameInBlocks(node, r, record) {
+  if (typeof node === "string") {
+    if (record !== r.collection)
+      return node;
+    return node.replace(new RegExp(`(\\{\\{\\s*)${r.from}(\\s*\\}\\})`, "g"), `$1${r.to}$2`);
+  }
+  if (Array.isArray(node))
+    return node.map((v) => renameInBlocks(v, r, record));
+  if (!isObject(node))
+    return node;
+  if (node.type === "collection_list" && isObject(node.content)) {
+    return { ...node, content: renameInList(node.content, r, record) };
+  }
+  return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, renameInBlocks(v, r, record)]));
+}
+function renameInList(content, r, record) {
+  const out = Object.fromEntries(Object.entries(content).map(([k, v]) => [
+    k,
+    renameInBlocks(v, r, k === "item_template" ? content.collection : record)
+  ]));
+  if (content.collection !== r.collection)
+    return out;
+  const name = (v) => typeof v === "string" && v.trim() === r.from ? r.to : v;
+  if (Array.isArray(out.fields)) {
+    out.fields = out.fields.map((f) => isObject(f) ? { ...f, ..."field" in f ? { field: name(f.field) } : ("name" in f) ? { name: name(f.name) } : {} } : name(f));
+  }
+  if (typeof out.display_fields === "string") {
+    out.display_fields = out.display_fields.split(",").map((f) => f.trim() === r.from ? f.replace(r.from, r.to) : f).join(",");
+  }
+  if ("filters" in out)
+    out.filters = renameInFilters(out.filters, r);
+  if ("sort_field" in out)
+    out.sort_field = name(out.sort_field);
+  return out;
+}
+function renameInFilters(filters, r) {
+  if (!Array.isArray(filters))
+    return filters;
+  return filters.map((f) => isObject(f) && f.field === r.from ? { ...f, field: r.to } : f);
+}
+function renameInPage(page, r) {
+  const own = page.record_collection === r.collection;
+  return {
+    ...page,
+    blocks: renameInBlocks(page.blocks, r, page.record_collection),
+    record_field: own && (page.record_field || "slug") === r.from ? r.to : page.record_field,
+    record_filter: own ? renameInFilters(page.record_filter, r) : page.record_filter
+  };
+}
+
 // engine/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html());
 var OPTIONS = {
@@ -11431,10 +11487,61 @@ var seed = async (input, host) => {
   }
   return { created, skipped };
 };
-var pagesActions = { publish, restoreRevision, seed };
+var PAGE = 100;
+async function* every(host, collection) {
+  for (let page = 1;; page++) {
+    const body = await host.collections.list(collection, { page, limit: PAGE, sort: "id", count: "none" });
+    const records = body.records ?? [];
+    yield* records;
+    if (records.length < PAGE)
+      return;
+  }
+}
+var renameField = async (input, host) => {
+  const r = input;
+  for (const [key, value] of Object.entries({ collection: r.collection, from: r.from, to: r.to })) {
+    if (!NAME.test(value)) {
+      throw new ActionRefusal(400, "invalid_name", `${key} must be a name in lowercase letters, digits and "_".`);
+    }
+  }
+  const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+  const count = { pages: 0, publications: 0, revisions: 0, layouts: 0 };
+  for await (const row of every(host, "pages")) {
+    const { blocks, record_field, record_filter } = renameInPage(row, r);
+    const patch = Object.fromEntries(Object.entries({ blocks, record_field, record_filter }).filter(([k, v]) => changed(row[k], v)));
+    if (Object.keys(patch).length === 0)
+      continue;
+    await host.collections.update("pages", String(row.id), patch);
+    count.pages++;
+  }
+  for (const [collection, key] of [
+    ["page_publications", "publications"],
+    ["page_revisions", "revisions"]
+  ]) {
+    for await (const row of every(host, collection)) {
+      const content = renameInPage(row.content ?? {}, r);
+      if (!changed(row.content ?? {}, content))
+        continue;
+      await host.collections.update(collection, String(row.id), { content });
+      count[key]++;
+    }
+  }
+  for await (const row of every(host, "page_layouts")) {
+    const patch = Object.fromEntries(["sections_before", "sections_after"].map((k) => [k, renameInBlocks(row[k], r, null)]).filter(([k, v]) => changed(row[k], v)));
+    if (Object.keys(patch).length === 0)
+      continue;
+    await host.collections.update("page_layouts", String(row.id), patch);
+    count.layouts++;
+  }
+  if (Object.values(count).every((n) => n === 0)) {
+    throw new ActionRefusal(404, "field_not_used", `No page uses the field ${r.from} of ${r.collection}.`);
+  }
+  return count;
+};
+var pagesActions = { publish, restoreRevision, seed, renameField };
 
 // engine/sitemap.ts
-var PAGE = 500;
+var PAGE2 = 500;
 var MAX_URLS = 50000;
 function escapeXml(value) {
   return String(value).replace(/[<>&'"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[ch]);
@@ -11442,10 +11549,10 @@ function escapeXml(value) {
 async function all(list, collection, filter) {
   const out = [];
   for (let page = 1;out.length < MAX_URLS; page++) {
-    const body = await list(collection, { filter, limit: PAGE, page, sort: "id", order: "asc", count: "none" });
+    const body = await list(collection, { filter, limit: PAGE2, page, sort: "id", order: "asc", count: "none" });
     const records = Array.isArray(body.records) ? body.records : [];
     out.push(...records);
-    if (records.length < PAGE)
+    if (records.length < PAGE2)
       break;
   }
   return out;
