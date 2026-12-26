@@ -87,5 +87,6 @@
   "communications.mail.ui.thread": "Gesprek",
   "communications.mail.ui.toLabel": "To:",
   "communications.mail.ui.unstar": "Ster verwijderen",
-  "communications.mail.ui.write_your_message": "Schrijf je bericht..."
+  "communications.mail.ui.write_your_message": "Schrijf je bericht...",
+  "communications.mail.tab.drafts": "Concepten"
 }

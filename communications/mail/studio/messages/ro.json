@@ -87,5 +87,6 @@
   "communications.mail.ui.thread": "Conversație",
   "communications.mail.ui.toLabel": "Către:",
   "communications.mail.ui.unstar": "Elimină steaua",
-  "communications.mail.ui.write_your_message": "Scrie mesajul tău..."
+  "communications.mail.ui.write_your_message": "Scrie mesajul tău...",
+  "communications.mail.tab.drafts": "Ciorne"
 }

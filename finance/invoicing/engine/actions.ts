@@ -1,5 +1,5 @@
 import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
-import { WORDS } from './words.js';
+import { WORDS, type Words } from './words.js';
 
 // What invoicing does beyond plain edits, as actions (`POST /ext/finance/invoicing/actions/<name>`).
 // The engine runs each as the caller, inside the request transaction, through
@@ -712,6 +712,10 @@ export function esc(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+const titleOf = (doc: Row, w: Words) =>
+  ({ proforma: w.proforma, delivery_note: w.delivery_note, credit_note: w.credit_note })[String(doc.doc_type)] ?? w.invoice;
+const numberOf = (doc: Row, w: Words) => (doc.number ? `${doc.series ? `${w.series} ${doc.series} ` : ''}${w.no} ${doc.number}` : w.draft);
+
 /** A document as printed (Cod fiscal art. 319 alin. (20)). A draft says that it is one: it has no number yet. */
 export function documentHtml(inv: Row, lines: Row[], language: unknown = inv.language): string {
   const lang = String(language) in WORDS ? String(language) : 'ro';
@@ -725,7 +729,6 @@ export function documentHtml(inv: Row, lines: Row[], language: unknown = inv.lan
     : inv.vat_regime === 'exempt' ? `${w.exempt}${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ''}`
     : inv.vat_regime === 'non_taxable' ? w.non_taxable
     : '';
-  const title = { proforma: w.proforma, delivery_note: w.delivery_note, credit_note: w.credit_note }[String(inv.doc_type)] ?? w.invoice;
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8">
 <style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:16px}
@@ -738,8 +741,8 @@ th{background:#f5f5f5}.total-row{font-weight:bold;background:#fafafa}
 .vat-table{width:auto;min-width:320px}</style></head>
 <body>
 <div style="display:flex;justify-content:space-between;align-items:flex-start">
-  <div><h1 style="margin:0">${title}</h1>
-    <div style="font-size:16px">${inv.number ? `${inv.series ? `${w.series} ${esc(inv.series)} ` : ''}${w.no} ${esc(inv.number)}` : w.draft}</div></div>
+  <div><h1 style="margin:0">${titleOf(inv, w)}</h1>
+    <div style="font-size:16px">${esc(numberOf(inv, w))}</div></div>
   <div class="dates">
     <strong>${w.issued}:</strong> ${esc(day(inv.issue_date))}<br>
     ${inv.delivery_date ? `<strong>${w.delivered}:</strong> ${esc(day(inv.delivery_date))}<br>` : ''}
@@ -790,8 +793,8 @@ ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_note
 </body></html>`;
 }
 
-/** The document as a stored PDF, which the front end hands to the person. */
-async function print(host: Host, doc: Row, lines: Row[], language: unknown) {
+/** The document as a stored PDF. Answered as it is, it is the file the front end hands to the person. */
+async function print(host: Host, doc: Row, lines: Row[], language: unknown): Promise<{ file: string }> {
   if (!host.pdf || !host.files) throw new Error('This engine gives actions no host.pdf or host.files.');
   const pdf = await host.pdf.render(documentHtml(doc, lines, language), { pageSize: 'A4', margin: 40 });
   return { file: (await host.files.put(pdf, { contentType: 'application/pdf' })).id };
@@ -801,6 +804,55 @@ const renderInvoice: ExtensionAction = async (input, host) => {
   const { id, language } = input as { id: string; language?: string };
   const inv = await load(host, I, id, 'invoice');
   return print(host, inv, await all(host, L, { invoice_id: id }, 'sort_order'), language ?? inv.language);
+};
+
+/**
+ * An issued document as a message to its client, left among the Mail
+ * extension's drafts with the PDF attached and a text in the document's
+ * language. Nothing is sent here: the person reads the draft and sends it from
+ * there (a view opens only its own extension's pages, ADR 0047).
+ */
+const emailInvoice: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const inv = await load(host, I, id, 'invoice');
+  if (inv.status === 'draft' || inv.status === 'cancelled') {
+    throw new ActionRefusal(409, 'invoice_not_issued', 'Only an issued invoice is sent to its client.');
+  }
+  if (!host.actions) throw new Error('This engine gives actions no host.actions.');
+  const w = WORDS[String(inv.language)] ?? WORDS.ro;
+  const name = `${titleOf(inv, w)} ${inv.number}`;
+  const { file } = await print(host, inv, await all(host, L, { invoice_id: id }, 'sort_order'), inv.language);
+  const text = [
+    w.hello,
+    '',
+    `${w.attached} ${name}`,
+    `${w.issued}: ${day(inv.issue_date)}`,
+    ...(inv.doc_type === 'delivery_note' ? [] : [`${w.to_pay}: ${n(inv.total).toFixed(2)} ${inv.currency}`]),
+    ...(inv.due_date && inv.doc_type !== 'delivery_note' ? [`${w.due}: ${day(inv.due_date)}`] : []),
+    '',
+    w.regards,
+    String(inv.seller_name ?? ''),
+  ].join('\n');
+  try {
+    const made = (await host.actions.run('communications/mail', 'newDraft', {
+      ...(inv.client_email ? { to: [String(inv.client_email)] } : {}),
+      subject: inv.seller_name ? `${name}, ${inv.seller_name}` : name,
+      text,
+      attachments: [{ id: file, name: `${String(inv.number).replace(/[^\p{L}\p{N}._-]+/gu, '-')}.pdf`, type: 'application/pdf' }],
+    })) as { params: { id: string } };
+    return {
+      view: {
+        type: 'list',
+        collection: 'mail_drafts',
+        title: 'invoicing.emailReady',
+        filter: [{ field: 'id', op: 'eq', value: made.params.id }],
+        fields: ['to_recipients', 'subject'],
+      },
+    };
+  } catch (err) {
+    if ((err as { status?: unknown }).status !== 404) throw err;
+    throw new ActionRefusal(409, 'mail_missing', 'Install and turn on the Mail extension to send invoices by e-mail.');
+  }
 };
 
 /** A credit note names both parties as its invoice did, in its language; one without an invoice, the firm as it is now. */
@@ -837,5 +889,6 @@ export const invoicingActions: Record<string, ExtensionAction> = {
   issueCreditNote,
   applyCreditNote,
   renderInvoice,
+  emailInvoice,
   renderCreditNote,
 };

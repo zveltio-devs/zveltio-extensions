@@ -137,5 +137,7 @@
   "invoicing.vat.nonTaxable": "Nicht steuerbar",
   "invoicing.vat.onCollection": "Ist-Besteuerung",
   "invoicing.vat.reverseCharge": "Reverse Charge",
-  "invoicing.vat.standard": "Regelbesteuerung"
+  "invoicing.vat.standard": "Regelbesteuerung",
+  "invoicing.action.email": "E-Mail vorbereiten",
+  "invoicing.emailReady": "Die Nachricht liegt in E-Mail unter Entwürfe bereit. Lesen und senden Sie sie dort."
 }

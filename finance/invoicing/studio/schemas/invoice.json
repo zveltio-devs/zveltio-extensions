@@ -104,6 +104,33 @@
       ]
     },
     {
+      "action": "emailInvoice",
+      "label": "invoicing.action.email",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "factura.pdf",
+          "maxBytes": 8388608
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "sent",
+            "partially_paid",
+            "paid",
+            "overdue"
+          ]
+        }
+      ]
+    },
+    {
       "action": "recordPayment",
       "label": "invoicing.action.recordPayment",
       "input": {

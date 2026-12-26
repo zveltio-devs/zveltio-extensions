@@ -137,5 +137,7 @@
   "invoicing.vat.nonTaxable": "Niet belastbaar",
   "invoicing.vat.onCollection": "Kasstelsel",
   "invoicing.vat.reverseCharge": "Verlegd",
-  "invoicing.vat.standard": "Standaard"
+  "invoicing.vat.standard": "Standaard",
+  "invoicing.action.email": "E-mail voorbereiden",
+  "invoicing.emailReady": "Het bericht staat klaar in E-mail, bij Concepten. Lees het en verstuur het daar."
 }

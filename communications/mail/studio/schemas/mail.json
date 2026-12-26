@@ -5,6 +5,38 @@
   "items": [
     {
       "type": "list",
+      "collection": "mail_drafts",
+      "title": "communications.mail.tab.drafts",
+      "fields": [
+        {
+          "field": "to_recipients",
+          "label": "common.col.to"
+        },
+        {
+          "field": "subject",
+          "label": "common.col.subject"
+        },
+        {
+          "field": "send_status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "failed": "danger",
+            "queued": "info",
+            "sending": "info"
+          }
+        },
+        {
+          "field": "updated_at",
+          "label": "common.col.date"
+        }
+      ],
+      "sort": "-updated_at",
+      "open": "mail.compose",
+      "delete": true
+    },
+    {
+      "type": "list",
       "collection": "mail_accounts",
       "title": "communications.mail.tab.accounts",
       "fields": [

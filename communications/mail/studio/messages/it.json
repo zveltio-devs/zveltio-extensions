@@ -87,5 +87,6 @@
   "communications.mail.ui.thread": "Conversazione",
   "communications.mail.ui.toLabel": "To:",
   "communications.mail.ui.unstar": "Rimuovi stella",
-  "communications.mail.ui.write_your_message": "Scrivi il tuo messaggio..."
+  "communications.mail.ui.write_your_message": "Scrivi il tuo messaggio...",
+  "communications.mail.tab.drafts": "Bozze"
 }

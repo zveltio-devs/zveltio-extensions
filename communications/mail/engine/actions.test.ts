@@ -177,13 +177,21 @@ describe('compose (ADR 0042 slice 5: an action answers a view)', () => {
     body_html: '<p>Hello</p>',
     received_at: '2026-11-13T10:00:00Z',
   };
-  const compose = (id: string) => ({ view: 'mail.compose', params: { draft_id: id } });
+  const compose = (id: string) => ({ view: 'mail.compose', params: { id } });
 
   it('newDraft opens an empty draft of the account', async () => {
     const h = host([mailAcct]);
     expect(await run('newDraft', { account_id: 'a1' }, h)).toEqual(compose('new1'));
     expect(h.inserted).toEqual([{ collection: 'mail_drafts', data: { account_id: 'a1' } }]);
     await expect(run('newDraft', { account_id: 'zz' }, host([]))).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('newDraft carries what another extension hands it, from the default account', async () => {
+    const h = host([mailAcct, { ...mailAcct, id: 'a2', is_default: true }]);
+    const file = { id: 'f1', name: 'INV-1.pdf', type: 'application/pdf' };
+    await run('newDraft', { to: ['c@x.test'], subject: 'Invoice', text: 'Hello <you>\nBye', attachments: [file] }, h);
+    expect(h.inserted[0]!.data).toEqual({ account_id: 'a2', to_recipients: ['c@x.test'], subject: 'Invoice', body_html: '<p>Hello &lt;you&gt;<br>Bye</p>', attachments: [file] });
+    await expect(run('newDraft', {}, host([]))).rejects.toMatchObject({ code: 'no_account' });
   });
 
   it('a draft starts from the default identity of its account, with its signature', async () => {
