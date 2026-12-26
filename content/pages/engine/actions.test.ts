@@ -13,8 +13,8 @@ function fakeHost(seed: Record<string, Row[]>) {
     timezone: 'Europe/Bucharest',
     collections: {
       read: async (c: string, id: string) => db[c]?.find((r) => r.id === id) ?? null,
-      list: async (c: string, q: { filter: Row }) => ({
-        records: (db[c] ?? []).filter((r) => Object.entries(q.filter).every(([k, v]) => r[k] === v)),
+      list: async (c: string, q: { filter?: Row }) => ({
+        records: (db[c] ?? []).filter((r) => Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v)),
       }),
       insert: async (c: string, data: Row) => {
         const row = { id: `${c}-${++n}`, ...data };
@@ -175,5 +175,72 @@ describe('seed', () => {
     const { host, db } = fakeHost({});
     await expect(a.seed({ site_id: 'nope' }, host)).rejects.toMatchObject({ status: 404 });
     expect(db.pages).toBeUndefined();
+  });
+});
+
+describe('renameField', () => {
+  const list = (collection: string, template: string) => ({
+    id: 'l', type: 'collection_list',
+    content: {
+      collection, fields: ['name', 'price'], display_fields: 'price,name', sort_field: 'price',
+      filters: [{ field: 'price', op: 'gt', value: 1 }],
+      item_template: { id: 't', type: 'button', content: { label: template } },
+    },
+  });
+  const seed = () => ({
+    pages: [
+      {
+        ...page, record_collection: 'products', record_field: 'price',
+        record_filter: [{ field: 'price', op: 'gt', value: 0 }],
+        blocks: [{ id: 'c', type: 'container', content: { children: [
+          { id: 'h', type: 'richtext', content: { html: '<p>{{ price }} {{price_old}} price</p>' } },
+          list('services', '{{price}}'),
+        ] } }],
+      },
+      { ...page, id: 'p2', record_collection: null, record_field: null, blocks: [list('products', '{{price}}')] },
+      { ...page, id: 'p3', record_collection: 'services', record_field: 'price', blocks: [list('services', '{{price}}')] },
+    ],
+    page_publications: [{ id: 'pub', content: { blocks: [list('products', '{{price}}')], record_collection: null } }],
+    page_revisions: [{ id: 'rev', content: { blocks: [list('products', '{{price}}')], record_collection: null } }],
+    page_layouts: [{ id: 'l1', sections_before: [list('products', '{{price}}')], sections_after: [] }],
+  });
+  const rename = { collection: 'products', from: 'price', to: 'unit_price' };
+
+  it('writes the new name everywhere a page names the field, and only there', async () => {
+    const before = seed();
+    const { host, db } = fakeHost(before);
+    expect(await a.renameField(rename, host)).toEqual({ pages: 2, publications: 1, revisions: 1, layouts: 1 });
+
+    const [record, plain, other] = db.pages as any[];
+    expect(record.record_field).toBe('unit_price');
+    expect(record.record_filter[0].field).toBe('unit_price');
+    const [html, services] = record.blocks[0].content.children;
+    expect(html.content.html).toBe('<p>{{ unit_price }} {{price_old}} price</p>');
+    // A list of another collection on that page keeps its own `price`, in its template too.
+    expect(services).toEqual(list('services', '{{price}}'));
+
+    const renamed = plain.blocks[0].content;
+    expect(renamed).toMatchObject({
+      fields: ['name', 'unit_price'], display_fields: 'unit_price,name', sort_field: 'unit_price',
+      filters: [{ field: 'unit_price', op: 'gt', value: 1 }],
+      item_template: { content: { label: '{{unit_price}}' } },
+    });
+    expect(other).toEqual(before.pages[2]);
+    expect((db.page_publications![0]!.content as any).blocks[0].content).toEqual(renamed);
+    expect((db.page_revisions![0]!.content as any).blocks[0].content).toEqual(renamed);
+    expect((db.page_layouts![0] as any).sections_before[0].content).toEqual(renamed);
+  });
+
+  it('a record page that names no field is addressed by `slug`, and follows its rename', async () => {
+    const { host, db } = fakeHost({ pages: [{ ...page, record_collection: 'products', record_field: null }] });
+    await a.renameField({ collection: 'products', from: 'slug', to: 'handle' }, host);
+    expect(db.pages![0]!.record_field).toBe('handle');
+  });
+
+  it('refuses a name no page uses, and one that is not a name', async () => {
+    const { host, db } = fakeHost(seed());
+    await expect(a.renameField({ ...rename, from: 'colour' }, host)).rejects.toMatchObject({ code: 'field_not_used' });
+    await expect(a.renameField({ ...rename, from: '.*' }, host)).rejects.toMatchObject({ code: 'invalid_name' });
+    expect(db.pages).toEqual(seed().pages);
   });
 });

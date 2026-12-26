@@ -86,5 +86,7 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Provincia",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "IVA 19 %"
+  "compliance.ro.procurement.vat19": "IVA 19 %",
+  "compliance.ro.procurement.action.print": "Imprimir (PDF)",
+  "compliance.ro.procurement.field.supplier_document": "Documento del proveedor (factura o albarán)"
 }

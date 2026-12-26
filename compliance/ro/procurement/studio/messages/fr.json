@@ -86,5 +86,7 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Département",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "TVA 19 %"
+  "compliance.ro.procurement.vat19": "TVA 19 %",
+  "compliance.ro.procurement.action.print": "Imprimer (PDF)",
+  "compliance.ro.procurement.field.supplier_document": "Document du fournisseur (facture ou bon de livraison)"
 }

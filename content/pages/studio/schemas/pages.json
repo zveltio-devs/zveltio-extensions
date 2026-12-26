@@ -3,6 +3,41 @@
   "title": "content.pages.title",
   "subtitle": "content.pages.subtitle",
   "newLabel": "common.new",
+  "pageActions": [
+    {
+      "id": "rename-field",
+      "icon": "Pencil",
+      "label": "content.pages.renameField",
+      "method": "POST",
+      "endpoint": "/ext/content/pages/actions/renameField",
+      "prompt": {
+        "title": "content.pages.renameField.title",
+        "fields": [
+          {
+            "name": "collection",
+            "label": "content.pages.renameField.collection",
+            "required": true,
+            "mono": true,
+            "colSpan": 2
+          },
+          {
+            "name": "from",
+            "label": "content.pages.renameField.from",
+            "required": true,
+            "mono": true,
+            "colSpan": 1
+          },
+          {
+            "name": "to",
+            "label": "content.pages.renameField.to",
+            "required": true,
+            "mono": true,
+            "colSpan": 1
+          }
+        ]
+      }
+    }
+  ],
   "resources": [
     {
       "id": "sites",

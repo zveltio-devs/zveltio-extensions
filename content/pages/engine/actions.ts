@@ -1,5 +1,6 @@
 import { ActionRefusal, type ExtensionAction, isReservedPath } from '@zveltio/sdk/extension';
 import { READY_PAGE_MESSAGES, READY_PAGES, instantiatePage, validateBlocks } from '@zveltio/sdk/page';
+import { NAME, type Rename, renameInBlocks, renameInPage } from './rename-field.js';
 import { sanitizeBlocksForWrite } from './sanitize.js';
 
 type Host = Parameters<ExtensionAction>[1];
@@ -150,4 +151,72 @@ const seed: ExtensionAction = async (input, host) => {
   return { created, skipped };
 };
 
-export const pagesActions: Record<string, ExtensionAction> = { publish, restoreRevision, seed };
+const PAGE = 100;
+
+/** Every row of one of the extension's own collections. */
+async function* every(host: Host, collection: string): AsyncGenerator<Row> {
+  for (let page = 1; ; page++) {
+    const body = await host.collections.list(collection, { page, limit: PAGE, sort: 'id', count: 'none' });
+    const records = (body.records as Row[]) ?? [];
+    yield* records;
+    if (records.length < PAGE) return;
+  }
+}
+
+/**
+ * Follow a field an operator renamed. Pages name fields of other collections
+ * as text (a record page's address and conditions, a data block's columns,
+ * conditions and order, `{{field}}` in a template), so after a rename they show
+ * nothing in its place. This writes the new name in every draft, what is
+ * published, the revisions (so a restore does not bring the old name back) and
+ * the layouts' sections. A field of another collection with the same name is
+ * left alone. When nothing uses the old name it answers 404 and writes nothing.
+ */
+const renameField: ExtensionAction = async (input, host) => {
+  const r = input as Rename;
+  for (const [key, value] of Object.entries({ collection: r.collection, from: r.from, to: r.to })) {
+    if (!NAME.test(value)) {
+      throw new ActionRefusal(400, 'invalid_name', `${key} must be a name in lowercase letters, digits and "_".`);
+    }
+  }
+  const changed = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
+  const count = { pages: 0, publications: 0, revisions: 0, layouts: 0 };
+
+  for await (const row of every(host, 'pages')) {
+    const { blocks, record_field, record_filter } = renameInPage(row, r);
+    const patch = Object.fromEntries(
+      Object.entries({ blocks, record_field, record_filter }).filter(([k, v]) => changed(row[k], v)),
+    );
+    if (Object.keys(patch).length === 0) continue;
+    await host.collections.update('pages', String(row.id), patch);
+    count.pages++;
+  }
+  for (const [collection, key] of [
+    ['page_publications', 'publications'],
+    ['page_revisions', 'revisions'],
+  ] as const) {
+    for await (const row of every(host, collection)) {
+      const content = renameInPage((row.content ?? {}) as Row, r);
+      if (!changed(row.content ?? {}, content)) continue;
+      await host.collections.update(collection, String(row.id), { content });
+      count[key]++;
+    }
+  }
+  for await (const row of every(host, 'page_layouts')) {
+    // A layout is drawn around every page, so its sections have no record of their own.
+    const patch = Object.fromEntries(
+      ['sections_before', 'sections_after']
+        .map((k) => [k, renameInBlocks(row[k], r, null)] as const)
+        .filter(([k, v]) => changed(row[k], v)),
+    );
+    if (Object.keys(patch).length === 0) continue;
+    await host.collections.update('page_layouts', String(row.id), patch);
+    count.layouts++;
+  }
+  if (Object.values(count).every((n) => n === 0)) {
+    throw new ActionRefusal(404, 'field_not_used', `No page uses the field ${r.from} of ${r.collection}.`);
+  }
+  return count;
+};
+
+export const pagesActions: Record<string, ExtensionAction> = { publish, restoreRevision, seed, renameField };
