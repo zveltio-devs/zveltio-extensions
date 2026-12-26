@@ -38,4 +38,35 @@ const placeFile: ExtensionAction = async (input, host) => {
   return { id };
 };
 
-export const mediaActions: Record<string, ExtensionAction> = { addFile, placeFile };
+/** A file of a media collection, as its row there holds it. */
+async function collectionFile(host: Parameters<ExtensionAction>[1], id: string) {
+  const row = await host.collections.read('media_collection_files', id);
+  return row ?? refuse('File not found in the media collection.', 'not_found', 404);
+}
+
+/** Show one of a collection's own files as its cover. */
+const setCover: ExtensionAction = async (input, host) => {
+  const row = await collectionFile(host, (input as { id: string }).id);
+  const id = String(row.collection_id);
+  await host.collections.update('media_collections', id, { cover_file_id: row.file_id, cover: row.file ?? null });
+  return { id };
+};
+
+const clearCover: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  await host.collections.update('media_collections', id, { cover_file_id: null, cover: null });
+  return { id };
+};
+
+/** Put a tag on a file of a media collection; a tag it already carries is left as it is. */
+const tagFile: ExtensionAction = async (input, host) => {
+  const { id, tag_id } = input as { id: string; tag_id: string };
+  const { file_id, file } = await collectionFile(host, id);
+  if (!(await host.collections.read('media_tags', tag_id))) refuse('Tag not found.', 'not_found', 404);
+  const { records } = (await host.collections.list('media_file_tags', { filter: { file_id, tag_id }, limit: 1 })) as { records: { id: string }[] };
+  if (records[0]) return { id: records[0].id };
+  const row = await host.collections.insert('media_file_tags', { file_id, file: file ?? null, tag_id });
+  return { id: row.id };
+};
+
+export const mediaActions: Record<string, ExtensionAction> = { addFile, placeFile, setCover, clearCover, tagFile };

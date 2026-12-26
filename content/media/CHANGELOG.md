@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 (2026-12-26)
+
+- feat: a file of a media collection becomes its cover (`setCover`, taken off by `clearCover`), and is tagged (`tagFile`), from the collection's page
+- feat: a tag opens on its own page, with the files that carry it, and may be renamed
+- feat!: `media_collections.cover_file_id` is written only by those actions; `cover` keeps the file's name, size and type beside it, and so does `media_file_tags.file`
+
 ## 2.2.0 (2026-12-25)
 
 - feat: a media collection opens on its own page, with its files in order: `addFile` stores a file chosen in Studio and adds it at the end, `placeFile` changes its place, and a file can be opened or taken out. Before, a file entered a collection only through the API, by its id

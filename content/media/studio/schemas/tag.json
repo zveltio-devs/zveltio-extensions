@@ -1,0 +1,20 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "media.tag",
+  "title": "content.media.col.tag",
+  "type": "detail",
+  "collection": "media_tags",
+  "record": { "$param": "id" },
+  "fields": ["name", "color"],
+  "panels": [
+    {
+      "title": "content.media.taggedFiles",
+      "type": "list",
+      "collection": "media_file_tags",
+      "filter": [{ "field": "tag_id", "op": "eq", "value": { "$record": "id" } }],
+      "fields": ["file"],
+      "sort": "-created_at",
+      "delete": true
+    }
+  ]
+}

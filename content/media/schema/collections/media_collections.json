@@ -47,6 +47,23 @@
     {
       "name": "cover_file_id",
       "type": "uuid",
+      "writtenBy": "actions",
+      "label": "Cover picture ID",
+      "translations": {
+        "ro": { "label": "ID-ul imaginii de copertă" },
+        "de": { "label": "Titelbild-ID" },
+        "fr": { "label": "ID de l’image de couverture" },
+        "es": { "label": "ID de la imagen de portada" },
+        "it": { "label": "ID dell’immagine di copertina" },
+        "hu": { "label": "Borítókép azonosítója" },
+        "nl": { "label": "ID van de omslagafbeelding" },
+        "pl": { "label": "ID okładki" }
+      }
+    },
+    {
+      "name": "cover",
+      "type": "file",
+      "writtenBy": "actions",
       "label": "Cover picture",
       "translations": {
         "ro": { "label": "Imagine de copertă" },
