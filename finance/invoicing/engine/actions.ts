@@ -1,4 +1,5 @@
 import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
+import { WORDS } from './words.js';
 
 // What invoicing does beyond plain edits, as actions (`POST /ext/finance/invoicing/actions/<name>`).
 // The engine runs each as the caller, inside the request transaction, through
@@ -182,7 +183,7 @@ const PARTY = [
 ];
 const AMOUNTS = [
   'currency', 'subtotal', 'tax_rate', 'tax_amount', 'total', 'discount_amount', 'discount_percent', 'vat_breakdown',
-  'vat_regime', 'vat_exemption_reason', 'exchange_rate', 'exchange_date', 'tax_amount_ron', 'notes', 'footer_notes', 'po_number',
+  'vat_regime', 'vat_exemption_reason', 'exchange_rate', 'exchange_date', 'tax_amount_ron', 'notes', 'footer_notes', 'po_number', 'language',
 ];
 const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 
@@ -311,7 +312,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
   const inv = await host.collections.insert(I, {
     ...pick(d, PARTY.filter((k) => k.startsWith('client_'))),
     ...(await seller(host)),
-    ...pick(d, ['delegate_name', 'delegate_id_card', 'delegate_vehicle', 'delivery_date', 'exchange_date', 'notes', 'footer_notes', 'po_number', 'recurring_interval', 'vat_exemption_reason']),
+    ...pick(d, ['delegate_name', 'delegate_id_card', 'delegate_vehicle', 'delivery_date', 'exchange_date', 'notes', 'footer_notes', 'po_number', 'recurring_interval', 'vat_exemption_reason', 'language']),
     series: d.series ?? null,
     doc_type: docType,
     issue_date: issue,
@@ -643,18 +644,20 @@ export function esc(value: unknown): string {
 }
 
 /** A document as printed (Cod fiscal art. 319 alin. (20)). A draft says that it is one: it has no number yet. */
-export function documentHtml(inv: Row, lines: Row[]): string {
+export function documentHtml(inv: Row, lines: Row[], language: unknown = inv.language): string {
+  const lang = String(language) in WORDS ? String(language) : 'ro';
+  const w = WORDS[lang];
   const breakdown = (Array.isArray(inv.vat_breakdown) ? inv.vat_breakdown : []) as Row[];
   const cur = esc(inv.currency);
   const money = (v: unknown) => `${n(v).toFixed(2)} ${cur}`;
   const regimeNote =
-    inv.vat_regime === 'reverse_charge' ? 'Taxare inversă (art. 331 Cod fiscal)'
-    : inv.vat_regime === 'vat_on_collection' ? 'TVA la încasare'
-    : inv.vat_regime === 'exempt' ? `Scutit de TVA${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ''}`
-    : inv.vat_regime === 'non_taxable' ? 'Operațiune neimpozabilă'
+    inv.vat_regime === 'reverse_charge' ? w.reverse_charge
+    : inv.vat_regime === 'vat_on_collection' ? w.vat_on_collection
+    : inv.vat_regime === 'exempt' ? `${w.exempt}${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ''}`
+    : inv.vat_regime === 'non_taxable' ? w.non_taxable
     : '';
-  const title = { invoice: 'FACTURĂ', proforma: 'FACTURĂ PROFORMĂ', delivery_note: 'AVIZ DE ÎNSOȚIRE A MĂRFII', credit_note: 'NOTĂ DE CREDIT' }[String(inv.doc_type)] ?? 'FACTURĂ';
-  return `<!DOCTYPE html><html lang="ro"><head><meta charset="UTF-8">
+  const title = { proforma: w.proforma, delivery_note: w.delivery_note, credit_note: w.credit_note }[String(inv.doc_type)] ?? w.invoice;
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8">
 <style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:16px}
 th,td{padding:7px 10px;border:1px solid #ddd;text-align:left}
@@ -667,80 +670,84 @@ th{background:#f5f5f5}.total-row{font-weight:bold;background:#fafafa}
 <body>
 <div style="display:flex;justify-content:space-between;align-items:flex-start">
   <div><h1 style="margin:0">${title}</h1>
-    <div style="font-size:16px">${inv.number ? `${inv.series ? `Seria ${esc(inv.series)} ` : ''}nr. ${esc(inv.number)}` : 'CIORNĂ, fără număr'}</div></div>
+    <div style="font-size:16px">${inv.number ? `${inv.series ? `${w.series} ${esc(inv.series)} ` : ''}${w.no} ${esc(inv.number)}` : w.draft}</div></div>
   <div class="dates">
-    <strong>Data emiterii:</strong> ${esc(day(inv.issue_date))}<br>
-    ${inv.delivery_date ? `<strong>Data livrării:</strong> ${esc(day(inv.delivery_date))}<br>` : ''}
-    ${inv.due_date ? `<strong>Scadență:</strong> ${esc(day(inv.due_date))}` : ''}
+    <strong>${w.issued}:</strong> ${esc(day(inv.issue_date))}<br>
+    ${inv.delivery_date ? `<strong>${w.delivered}:</strong> ${esc(day(inv.delivery_date))}<br>` : ''}
+    ${inv.due_date ? `<strong>${w.due}:</strong> ${esc(day(inv.due_date))}` : ''}
   </div>
 </div>
 <div class="parties">
   <div class="party">
-    <h3>Furnizor</h3>
+    <h3>${w.seller}</h3>
     <strong>${esc(inv.seller_name ?? '—')}</strong><br>
-    ${inv.seller_tax_id ? `CUI: ${esc(inv.seller_tax_id)}<br>` : ''}
-    ${inv.seller_reg_no ? `Nr. Reg. Com.: ${esc(inv.seller_reg_no)}<br>` : ''}
+    ${inv.seller_tax_id ? `${w.tax_id}: ${esc(inv.seller_tax_id)}<br>` : ''}
+    ${inv.seller_reg_no ? `${w.reg_no}: ${esc(inv.seller_reg_no)}<br>` : ''}
     ${inv.seller_address ? `${esc(inv.seller_address)}<br>` : ''}
     ${inv.seller_iban ? `IBAN: ${esc(inv.seller_iban)}<br>` : ''}
-    ${inv.seller_bank ? `Banca: ${esc(inv.seller_bank)}` : ''}
+    ${inv.seller_bank ? `${w.bank}: ${esc(inv.seller_bank)}` : ''}
   </div>
   <div class="party">
-    <h3>Client</h3>
+    <h3>${w.client}</h3>
     <strong>${esc(inv.client_name)}</strong><br>
-    ${inv.client_tax_id ? `CUI: ${esc(inv.client_tax_id)}<br>` : ''}
-    ${inv.client_reg_no ? `Nr. Reg. Com.: ${esc(inv.client_reg_no)}<br>` : ''}
+    ${inv.client_tax_id ? `${w.tax_id}: ${esc(inv.client_tax_id)}<br>` : ''}
+    ${inv.client_reg_no ? `${w.reg_no}: ${esc(inv.client_reg_no)}<br>` : ''}
     ${inv.client_address ? `${esc(inv.client_address)}<br>` : ''}
     ${inv.client_email ? `${esc(inv.client_email)}<br>` : ''}
-    ${inv.po_number ? `Nr. comandă: ${esc(inv.po_number)}` : ''}
+    ${inv.po_number ? `${w.order}: ${esc(inv.po_number)}` : ''}
   </div>
 </div>
-${inv.delegate_name ? `<p>Delegat: ${esc(inv.delegate_name)}${inv.delegate_id_card ? `, act identitate ${esc(inv.delegate_id_card)}` : ''}${inv.delegate_vehicle ? `, mijloc de transport ${esc(inv.delegate_vehicle)}` : ''}</p>` : ''}
+${inv.delegate_name ? `<p>${w.delegate}: ${esc(inv.delegate_name)}${inv.delegate_id_card ? `, ${w.id_card} ${esc(inv.delegate_id_card)}` : ''}${inv.delegate_vehicle ? `, ${w.vehicle} ${esc(inv.delegate_vehicle)}` : ''}</p>` : ''}
 <table>
-  <thead><tr><th>Descriere</th><th>U.M.</th><th class="num" align="right">Cantitate</th><th class="num" align="right">Preț unitar</th><th class="num" align="right">TVA %</th><th class="num" align="right">Total cu TVA</th></tr></thead>
+  <thead><tr><th>${w.description}</th><th>${w.unit}</th><th class="num" align="right">${w.quantity}</th><th class="num" align="right">${w.price}</th><th class="num" align="right">${w.vat} %</th><th class="num" align="right">${w.line_total}</th></tr></thead>
   <tbody>
   ${lines.map((l) => `<tr><td>${esc(l.description)}</td><td>${esc(l.unit)}</td><td class="num" align="right">${esc(l.quantity)}</td><td class="num" align="right">${money(l.unit_price)}</td><td class="num" align="right">${esc(l.tax_rate)}%</td><td class="num" align="right">${money(l.total)}</td></tr>`).join('')}
   </tbody>
 </table>
 ${breakdown.length > 0 ? `<table class="vat-table">
-  <thead><tr><th>Cotă TVA</th><th class="num" align="right">Bază impozabilă</th><th class="num" align="right">TVA</th></tr></thead>
+  <thead><tr><th>${w.vat_rate}</th><th class="num" align="right">${w.base}</th><th class="num" align="right">${w.vat}</th></tr></thead>
   <tbody>${breakdown.map((b) => `<tr><td>${esc(b.rate)}%</td><td class="num" align="right">${money(b.base)}</td><td class="num" align="right">${money(b.vat)}</td></tr>`).join('')}</tbody>
 </table>` : ''}
 <table style="width:auto;min-width:320px;margin-left:auto">
-  <tr><td>Subtotal</td><td class="num" align="right">${money(inv.subtotal)}</td></tr>
-  ${n(inv.discount_amount) > 0 ? `<tr><td>Reducere (${esc(inv.discount_percent)}%)</td><td class="num" align="right">-${money(inv.discount_amount)}</td></tr>` : ''}
-  <tr><td>TVA</td><td class="num" align="right">${money(inv.tax_amount)}</td></tr>
-  <tr class="total-row"><td>${inv.doc_type === 'credit_note' ? 'TOTAL CREDITAT' : 'TOTAL DE PLATĂ'}</td><td class="num" align="right">${money(inv.total)}</td></tr>
+  <tr><td>${w.subtotal}</td><td class="num" align="right">${money(inv.subtotal)}</td></tr>
+  ${n(inv.discount_amount) > 0 ? `<tr><td>${w.discount} (${esc(inv.discount_percent)}%)</td><td class="num" align="right">-${money(inv.discount_amount)}</td></tr>` : ''}
+  <tr><td>${w.vat}</td><td class="num" align="right">${money(inv.tax_amount)}</td></tr>
+  <tr class="total-row"><td>${inv.doc_type === 'credit_note' ? w.credited : w.to_pay}</td><td class="num" align="right">${money(inv.total)}</td></tr>
 </table>
-${inv.exchange_rate ? `<p>Curs valutar: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` la data de ${esc(day(inv.exchange_date))}` : ''}${inv.tax_amount_ron ? ` · TVA în lei: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ''}</p>` : ''}
+${inv.exchange_rate ? `<p>${w.rate}: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` ${w.rate_on} ${esc(day(inv.exchange_date))}` : ''}${inv.tax_amount_ron ? ` · ${w.vat_ron}: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ''}</p>` : ''}
 ${regimeNote ? `<div class="regime">${regimeNote}</div>` : ''}
-${inv.notes ? `<p><strong>Note:</strong> ${esc(inv.notes)}</p>` : ''}
+${inv.notes ? `<p><strong>${w.notes}:</strong> ${esc(inv.notes)}</p>` : ''}
 ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_notes)}</p>` : ''}
 </body></html>`;
 }
 
 /** The document as a stored PDF, which the front end hands to the person. */
-async function print(host: Host, doc: Row, lines: Row[]) {
+async function print(host: Host, doc: Row, lines: Row[], language: unknown) {
   if (!host.pdf || !host.files) throw new Error('This engine gives actions no host.pdf or host.files.');
-  const pdf = await host.pdf.render(documentHtml(doc, lines), { pageSize: 'A4', margin: 40 });
+  const pdf = await host.pdf.render(documentHtml(doc, lines, language), { pageSize: 'A4', margin: 40 });
   return { file: (await host.files.put(pdf, { contentType: 'application/pdf' })).id };
 }
 
 const renderInvoice: ExtensionAction = async (input, host) => {
-  const { id } = input as { id: string };
-  return print(host, await load(host, I, id, 'invoice'), await all(host, L, { invoice_id: id }, 'sort_order'));
+  const { id, language } = input as { id: string; language?: string };
+  const inv = await load(host, I, id, 'invoice');
+  return print(host, inv, await all(host, L, { invoice_id: id }, 'sort_order'), language ?? inv.language);
 };
 
-/** A credit note names both parties as its invoice did; one without an invoice, the firm as it is now. */
+/** A credit note names both parties as its invoice did, in its language; one without an invoice, the firm as it is now. */
 const renderCreditNote: ExtensionAction = async (input, host) => {
-  const { id } = input as { id: string };
+  const { id, language } = input as { id: string; language?: string };
   const cn = await load(host, CN, id, 'credit_note');
   const original = cn.original_invoice_id ? await host.collections.read(I, String(cn.original_invoice_id)) : null;
   const parties = original ? pick(original, PARTY) : await seller(host);
-  const reason = [`Motiv: ${cn.reason}`, original?.number && `Corectează factura ${original.number} din ${day(original.issue_date)}`];
+  const spoken = String(language ?? original?.language ?? 'ro');
+  const w = WORDS[spoken] ?? WORDS.ro;
+  const reason = [`${w.reason}: ${cn.reason}`, original?.number && `${w.corrects} ${original.number} ${w.corrects_of} ${day(original.issue_date)}`];
   return print(
     host,
     { ...parties, ...cn, doc_type: 'credit_note', notes: reason.filter(Boolean).join('. ') },
     await all(host, 'credit_note_lines', { credit_note_id: id }, 'sort_order'),
+    spoken,
   );
 };
 
