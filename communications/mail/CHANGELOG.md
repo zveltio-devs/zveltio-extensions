@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.0 (2026-12-26)
+
+- feat: a member reads and changes only the mail accounts, drafts, identities, signatures, contacts and filters they made; every colleague could read and change them all, and send, answer, move or delete from anyone's account. An administrator still reads all of them
+- fix: no account was ever synced: the sync asked the data API for 1,000 rows at once, which refuses more than 500
+- docs: README: who sees what, a mailbox a team shares, and what is still open to colleagues (received messages, their folders and attachments)
+
 ## 3.2.0 (2026-12-26)
 
 - feat: `newDraft` takes recipients, a subject, a text and attachments, so another extension can hand a person a message ready to be read and sent; without `account_id` it uses the default account

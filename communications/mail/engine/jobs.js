@@ -12956,6 +12956,7 @@ function recipients(v) {
 
 // engine/jobs.ts
 var CALL_BUDGET = 850;
+var PAGE = 500;
 var BYTE_BUDGET = 48 * 1024 * 1024;
 var MAX_TEXT = 5 * 1024 * 1024;
 var FIRST_SYNC = 50;
@@ -12981,9 +12982,15 @@ class Run {
   read(coll, id) {
     return this.c.read(coll, id);
   }
-  async rows(coll, filter, extra = {}) {
-    const res = await this.c.list(coll, { filter, limit: 1000, count: "none", ...extra });
-    return res.records ?? [];
+  async rows(coll, filter, { limit, ...extra } = {}) {
+    const out = [];
+    for (let page = 1;; page++) {
+      const res = await this.c.list(coll, { filter, sort: "id", count: "none", ...extra, limit: limit ?? PAGE, page });
+      const got = res.records ?? [];
+      out.push(...got);
+      if (limit || got.length < PAGE)
+        return out;
+    }
   }
   insert(coll, data) {
     return this.c.insert(coll, data);

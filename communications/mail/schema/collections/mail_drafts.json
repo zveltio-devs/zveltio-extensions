@@ -11,6 +11,7 @@
     "nl": { "displayName": "E-mailconcepten" },
     "pl": { "displayName": "Szkice wiadomości" }
   },
+  "rowRules": [{ "role": "tenant_member", "field": "created_by", "op": "eq", "value": "user_id" }],
   "fields": [
     {
       "name": "account_id",

@@ -56,7 +56,7 @@ const HTML_MAIL = [
 async function imapServer(storage: Row) {
   const port = nextPort++;
   const server = hoodiecrow({ plugins: ['LITERALPLUS', 'SPECIAL-USE', 'MOVE', 'UIDPLUS'], storage });
-  await new Promise<void>((res) => server.listen(port, () => res()));
+  await new Promise<void>((res) => server.listen(port, '127.0.0.1', () => res()));
   return { port, close: () => server.close() };
 }
 
@@ -174,7 +174,9 @@ function world(bound: string[]) {
             const dir = a[1].order === 'desc' ? -1 : 1;
             records = records.sort((x, y) => (x[k] > y[k] ? dir : x[k] < y[k] ? -dir : 0));
           }
-          return { records: records.slice(0, a[1]?.limit ?? records.length) };
+          const { limit = 20, page = 1 } = a[1] ?? {};
+          if (limit > 500) throw Object.assign(new Error('The data API answered 400.'), { status: 400 });
+          return { records: records.slice((page - 1) * limit, page * limit) };
         }
         case 'collections.insert': {
           expect(def.writes).toContain(a[0]);
