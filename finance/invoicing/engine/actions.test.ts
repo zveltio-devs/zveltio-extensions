@@ -375,6 +375,27 @@ describe('documents from documents', () => {
     expect(printed[2]).toMatch(/Reason: Return\. Corrects invoice .* of /);
   });
 
+  it('hands an issued invoice to the Mail extension, in its language', async () => {
+    const { host, printed } = await setup();
+    const sent: unknown[][] = [];
+    const answer = { view: 'mail.compose', params: { id: 'd1' } };
+    const h = { ...host, actions: { run: async (...call: unknown[]) => (sent.push(call), answer) } };
+    const draft = (await a.createInvoice({ ...BASE, client_email: 'c@x.test', language: 'en' }, h as never)) as Row;
+    await refusal(a.emailInvoice({ id: draft.id }, h as never), 'invoice_not_issued');
+    await a.sendInvoice({ id: draft.id }, h as never);
+    expect(await a.emailInvoice({ id: draft.id }, h as never)).toMatchObject({ view: { collection: 'mail_drafts', filter: [{ field: 'id', op: 'eq', value: 'd1' }] } });
+    expect(printed).toHaveLength(1);
+    expect(sent[0].slice(0, 2)).toEqual(['communications/mail', 'newDraft']);
+    expect(sent[0][2]).toEqual({
+      to: ['c@x.test'],
+      subject: 'INVOICE INV-0007, Acme SRL',
+      text: 'Hello,\n\nPlease find attached: INVOICE INV-0007\nIssue date: 2026-10-30\nTOTAL DUE: 292.50 RON\nDue date: 2026-11-30\n\nKind regards,\nAcme SRL',
+      attachments: [{ id: 'file-1', name: 'INV-0007.pdf', type: 'application/pdf' }],
+    });
+    const none = { ...h, actions: { run: async () => Promise.reject(Object.assign(new Error('absent'), { status: 404 })) } };
+    await refusal(a.emailInvoice({ id: draft.id }, none as never), 'mail_missing');
+  });
+
   it('prints an invoice and a credit note, escaping what was typed', async () => {
     const { host, printed } = await setup();
     const inv = (await a.createInvoice({ ...BASE, client_name: '<script>x</script>', client_address: 'Str. Lungă 1' }, host as never)) as Row;

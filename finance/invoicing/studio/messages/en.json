@@ -139,5 +139,7 @@
   "invoicing.vat.reverseCharge": "Reverse charge",
   "invoicing.vat.standard": "Standard",
   "invoicing.widget.overdueCount": "{count} overdue",
-  "invoicing.widget.title": "Outstanding invoices"
+  "invoicing.widget.title": "Outstanding invoices",
+  "invoicing.action.email": "Prepare e-mail",
+  "invoicing.emailReady": "The message is ready in Mail, under Drafts. Read it and send it from there."
 }

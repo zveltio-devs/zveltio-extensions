@@ -87,5 +87,6 @@
   "communications.mail.ui.thread": "Beszélgetés",
   "communications.mail.ui.toLabel": "To:",
   "communications.mail.ui.unstar": "Csillag eltávolítása",
-  "communications.mail.ui.write_your_message": "Írd meg az üzeneted..."
+  "communications.mail.ui.write_your_message": "Írd meg az üzeneted...",
+  "communications.mail.tab.drafts": "Piszkozatok"
 }

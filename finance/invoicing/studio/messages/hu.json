@@ -137,5 +137,7 @@
   "invoicing.vat.nonTaxable": "Nem adóköteles",
   "invoicing.vat.onCollection": "Pénzforgalmi ÁFA",
   "invoicing.vat.reverseCharge": "Fordított adózás",
-  "invoicing.vat.standard": "Általános"
+  "invoicing.vat.standard": "Általános",
+  "invoicing.action.email": "E-mail előkészítése",
+  "invoicing.emailReady": "Az üzenet elkészült az E-mail Piszkozatok lapján. Olvassa el, és onnan küldje el."
 }

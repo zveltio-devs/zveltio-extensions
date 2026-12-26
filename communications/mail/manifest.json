@@ -3,7 +3,7 @@
   "displayName": "Mail Client",
   "category": "communications",
   "description": "IMAP/SMTP mail client: accounts, folders, messages, drafts, identities, signatures, filters and contacts as collections; syncing and sending run as jobs that reach only the mail servers an operator binds to the \"mail\" slot.",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "zveltioMinVersion": "3.0.0-beta.126",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-mail",
@@ -203,14 +203,57 @@
       },
       "input": {
         "type": "object",
-        "required": [
-          "account_id"
-        ],
         "additionalProperties": false,
         "properties": {
           "account_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "to": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "maxLength": 400
+            }
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "type": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
           }
         }
       },
@@ -699,8 +742,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "8c3cca316fa2ffe8d9b496d134b6ec3bb195e2a9bc35e7b8574f2a1ea0db955e",
-    "sourceSha256": "b3ec01afec84c65b6a3093d0fc2ad359529a16d6ed3ef313bfca65f1a6818cd1",
+    "engineSha256": "a9f91b348f03a210bee64d41be67c5544c7902594ed2989fe2e929ce62ae78e3",
+    "sourceSha256": "05a75f4270e86908d02113a62794dd143b2e86028a835dc6f19de3ea9f7726d1",
     "schemaSha256": "6241f5a1fd9340db304d8e7f4c595710f28f1c7f3e91d55a517f65cb5a164a57",
     "jobsSha256": "34e7111283ec6dbd2773012dda19643dc13b22e93c6a927f16e6a28c5a907ed9"
   }

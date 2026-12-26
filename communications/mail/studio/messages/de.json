@@ -87,5 +87,6 @@
   "communications.mail.ui.thread": "Unterhaltung",
   "communications.mail.ui.toLabel": "An:",
   "communications.mail.ui.unstar": "Stern entfernen",
-  "communications.mail.ui.write_your_message": "Schreiben Sie Ihre Nachricht..."
+  "communications.mail.ui.write_your_message": "Schreiben Sie Ihre Nachricht...",
+  "communications.mail.tab.drafts": "Entwürfe"
 }

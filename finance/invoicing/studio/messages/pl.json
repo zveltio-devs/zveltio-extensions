@@ -137,5 +137,7 @@
   "invoicing.vat.nonTaxable": "Niepodlegający",
   "invoicing.vat.onCollection": "VAT kasowy",
   "invoicing.vat.reverseCharge": "Odwrotne obciążenie",
-  "invoicing.vat.standard": "Standardowy"
+  "invoicing.vat.standard": "Standardowy",
+  "invoicing.action.email": "Przygotuj e-mail",
+  "invoicing.emailReady": "Wiadomość czeka w Poczcie, w Szkicach. Przeczytaj ją i wyślij stamtąd."
 }

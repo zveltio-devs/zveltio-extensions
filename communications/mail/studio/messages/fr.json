@@ -87,5 +87,6 @@
   "communications.mail.ui.thread": "Conversation",
   "communications.mail.ui.toLabel": "À :",
   "communications.mail.ui.unstar": "Retirer l’étoile",
-  "communications.mail.ui.write_your_message": "Écrivez votre message..."
+  "communications.mail.ui.write_your_message": "Écrivez votre message...",
+  "communications.mail.tab.drafts": "Brouillons"
 }

@@ -87,5 +87,6 @@
   "communications.mail.ui.thread": "Rozmowa",
   "communications.mail.ui.toLabel": "To:",
   "communications.mail.ui.unstar": "Usuń gwiazdkę",
-  "communications.mail.ui.write_your_message": "Napisz swoją wiadomość..."
+  "communications.mail.ui.write_your_message": "Napisz swoją wiadomość...",
+  "communications.mail.tab.drafts": "Szkice"
 }
