@@ -18,6 +18,8 @@ import { WORDS } from './words.js';
 // rules on these collections, not this file's.
 
 type Host = Parameters<ExtensionAction>[1];
+/** What an action and a scheduled job (`jobs.ts`) both have. */
+type Data = Pick<Host, 'collections' | 'timezone'>;
 type Row = Record<string, unknown>;
 
 const I = 'invoices';
@@ -40,14 +42,14 @@ function blankless<T extends Row>(d: T): T {
   return out;
 }
 
-async function load(host: Host, collection: string, id: string, what: string) {
+async function load(host: Data, collection: string, id: string, what: string) {
   const row = await host.collections.read(collection, id);
   if (!row) throw new ActionRefusal(404, `${what}_not_found`, `No such ${what.replace('_', ' ')}.`);
   return row;
 }
 
 /** Every record the filter matches, page by page. */
-async function all(host: Host, collection: string, filter: Row, sort = 'id'): Promise<Row[]> {
+async function all(host: Data, collection: string, filter: Row, sort = 'id'): Promise<Row[]> {
   const out: Row[] = [];
   for (let page = 1; ; page++) {
     const recs = records(await host.collections.list(collection, { filter, limit: PAGE, page, sort, count: 'none' }));
@@ -90,7 +92,7 @@ export function isValidCui(value: string): boolean {
 }
 
 /** The named series of a document type, else its default, else its oldest. */
-async function findSeries(host: Host, docType: string, series?: string) {
+async function findSeries(host: Data, docType: string, series?: string) {
   const found = records(
     await host.collections.list('document_series', {
       filter: { doc_type: docType, ...(series && { series }) },
@@ -119,7 +121,7 @@ async function findSeries(host: Host, docType: string, series?: string) {
  * precondition, and this reads again — so two invoices never share a number,
  * and a refusal later in the action rolls the claim back with everything else.
  */
-async function claimNumber(host: Host, docType: string, series?: string) {
+async function claimNumber(host: Data, docType: string, series?: string) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const s = await findSeries(host, docType, series);
     const next = n(s.next_number);
@@ -187,14 +189,16 @@ const AMOUNTS = [
 ];
 const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 
-async function copyLines(host: Host, from: string, to: string) {
-  for (const l of await all(host, L, { invoice_id: from }, 'sort_order')) {
+async function copyLines(host: Data, from: string, to: string): Promise<number> {
+  const lines = await all(host, L, { invoice_id: from }, 'sort_order');
+  for (const l of lines) {
     await host.collections.insert(L, {
       invoice_id: to,
       ...pick(l, ['description', 'quantity', 'unit', 'unit_price', 'tax_rate', 'total', 'sort_order']),
       metadata: l.metadata ?? {},
     });
   }
+  return lines.length;
 }
 
 type LineIn = {
@@ -313,6 +317,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
     ...pick(d, PARTY.filter((k) => k.startsWith('client_'))),
     ...(await seller(host)),
     ...pick(d, ['delegate_name', 'delegate_id_card', 'delegate_vehicle', 'delivery_date', 'exchange_date', 'notes', 'footer_notes', 'po_number', 'recurring_interval', 'vat_exemption_reason', 'language']),
+    automatic: d.automatic ?? 'by_hand',
     series: d.series ?? null,
     doc_type: docType,
     issue_date: issue,
@@ -389,7 +394,7 @@ const recordPayment: ExtensionAction = async (input, host) => {
  * Sent invoices past their due date become overdue, the longest due first. The
  * engine runs it every hour (`jobs.ts`); as an action it is the same, now.
  */
-export async function passDue(host: Pick<Host, 'collections' | 'timezone'>) {
+export async function passDue(host: Data) {
   const late = records(
     await host.collections.list(I, {
       filter: { status: 'sent', due_date: { lt: todayIn(host.timezone) } },
@@ -428,35 +433,55 @@ const convertProforma: ExtensionAction = async (input, host) => {
   return inv;
 };
 
+/** The date of the invoice after this one, or null when it does not recur. */
+function nextIssue(i: Row): string | null {
+  const months = { monthly: 1, quarterly: 3, yearly: 12 }[String(i.recurring_interval)];
+  return months ? addMonths(day(i.issue_date), months) : null;
+}
+
 /**
  * The next invoice of a recurring one: same client, lines and series, issued one
  * interval after it and due in as many days. Each invoice has one next: a second
- * call is refused, unless that next was deleted or cancelled.
+ * call is refused, unless that next was deleted or cancelled. What makes the one
+ * after it (`automatic`) moves on to the new invoice, so only the last of a
+ * chain is looked at, and a next one that a person deletes is not made again.
  */
-const generateNext: ExtensionAction = async (input, host) => {
-  const { id } = input as { id: string };
+async function makeNext(host: Data, id: string): Promise<{ invoice: Row; lines: number }> {
   const i = await load(host, I, id, 'invoice');
-  const months = { monthly: 1, quarterly: 3, yearly: 12 }[String(i.recurring_interval)];
-  if (!months) throw new ActionRefusal(409, 'not_recurring', 'This invoice does not recur.');
+  const issue = nextIssue(i);
+  if (!issue) throw new ActionRefusal(409, 'not_recurring', 'This invoice does not recur.');
   if (i.status === 'draft' || i.status === 'cancelled') {
     throw new ActionRefusal(409, 'invoice_not_issued', 'Only an issued invoice generates the next one.');
   }
   // Writing the row takes its lock, so two calls at once cannot both find no next invoice.
-  await host.collections.update(I, id, { status: i.status }, { expect: { status: [String(i.status)] } });
+  await host.collections.update(I, id, { status: i.status, automatic: 'by_hand' }, { expect: { status: [String(i.status)] } });
   const next = records(await host.collections.list(I, { filter: { generated_from_id: id, status: { neq: 'cancelled' } }, limit: 1, count: 'none' }))[0];
   if (next) throw new ActionRefusal(409, 'already_generated', `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}.`);
-  const issue = addMonths(day(i.issue_date), months);
   const term = Math.round((Date.parse(day(i.due_date)) - Date.parse(day(i.issue_date))) / 86_400_000);
   const inv = await host.collections.insert(I, {
     ...pick(i, [...PARTY, ...AMOUNTS, 'recurring_interval']),
+    automatic: i.automatic ?? 'by_hand',
     series: i.series ?? null,
     doc_type: i.doc_type,
     issue_date: issue,
     due_date: addDays(issue, term),
     generated_from_id: id,
   });
-  await copyLines(host, id, String(inv.id));
-  return inv;
+  return { invoice: inv, lines: await copyLines(host, id, String(inv.id)) };
+}
+
+const generateNext: ExtensionAction = async (input, host) => (await makeNext(host, (input as { id: string }).id)).invoice;
+
+/** Whether the engine makes the next invoice of a recurring one, and whether it issues it. */
+const automateNext: ExtensionAction = async (input, host) => {
+  const { id, automatic } = input as { id: string; automatic: string };
+  const i = await load(host, I, id, 'invoice');
+  if (automatic !== 'by_hand') {
+    if (!nextIssue(i)) throw new ActionRefusal(409, 'not_recurring', 'This invoice does not recur.');
+    const next = records(await host.collections.list(I, { filter: { generated_from_id: id, status: { neq: 'cancelled' } }, limit: 1, count: 'none' }))[0];
+    if (next) throw new ActionRefusal(409, 'already_generated', `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}. Choose it there.`);
+  }
+  return host.collections.update(I, id, { automatic });
 };
 
 /**
@@ -464,8 +489,7 @@ const generateNext: ExtensionAction = async (input, host) => {
  * create, else its type's default) and becomes `sent`. The status moves only
  * from draft (`expect`), so a draft is numbered once.
  */
-const sendInvoice: ExtensionAction = async (input, host) => {
-  const { id } = input as { id: string };
+async function issueDraft(host: Data, id: string): Promise<Row> {
   const inv = await load(host, I, id, 'invoice');
   if (inv.status !== 'draft') throw new ActionRefusal(409, 'invoice_not_draft', 'Only a draft is sent.');
   // A draft numbered at create (1.x, 2.0.0) keeps its number.
@@ -478,7 +502,52 @@ const sendInvoice: ExtensionAction = async (input, host) => {
     { status: 'sent', number: claimed.number, series: claimed.series },
     { expect: { status: ['draft'] } },
   );
-};
+}
+
+const sendInvoice: ExtensionAction = (input, host) => issueDraft(host, (input as { id: string }).id);
+
+/** The data API calls one scheduled run may make, under the engine's 1,000: the rest waits an hour. */
+const RUN_CALLS = 700;
+
+/**
+ * The next invoice of every recurring one that asks for it (`automatic`), on
+ * its issue date. It is issued for `issue`, and stays a draft for a person when
+ * issuing it unseen would be wrong: its date has passed, so its number would
+ * follow later ones; it is in another currency, whose rate is the old one's; or
+ * its series is gone. A draft holds the chain until it is sent.
+ */
+export async function runDue(host: Data) {
+  const today = todayIn(host.timezone);
+  const last = await all(host, I, { automatic: { in: ['draft', 'issue'] }, status: { in: [...PAYABLE, 'paid'] } }, 'issue_date');
+  let calls = 0;
+  let made = 0;
+  let issued = 0;
+  for (const i of last) {
+    const date = nextIssue(i);
+    if (!date || date > today) continue;
+    if (calls >= RUN_CALLS) break;
+    const next = await makeNext(host, String(i.id)).catch((err) => {
+      // Made or changed by someone else since it was read.
+      if (err instanceof ActionRefusal || (err as { code?: unknown }).code === 'precondition_failed') return null;
+      throw err;
+    });
+    if (!next) {
+      calls += 3;
+      continue;
+    }
+    made++;
+    calls += 10 + next.lines;
+    if (i.automatic !== 'issue' || date !== today || next.invoice.currency !== 'RON') continue;
+    try {
+      await issueDraft(host, String(next.invoice.id));
+      issued++;
+    } catch (err) {
+      // No series to number it from: the refusal came before any write.
+      if (!(err instanceof ActionRefusal)) throw err;
+    }
+  }
+  return { made, issued };
+}
 
 /**
  * Delete a draft, never an issued document: a draft holds no number, so the
@@ -758,6 +827,7 @@ export const invoicingActions: Record<string, ExtensionAction> = {
   markOverdue,
   convertProforma,
   generateNext,
+  automateNext,
   sendInvoice,
   deleteDraft,
   cancelInvoice,

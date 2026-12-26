@@ -909,6 +909,24 @@
       }
     },
     {
+      "name": "automatic",
+      "type": "enum",
+      "label": "Next invoice",
+      "defaultValue": "by_hand",
+      "options": { "values": ["by_hand", "draft", "issue"] },
+      "translations": {
+        "en": { "values": { "by_hand": "By hand", "draft": "Prepare a draft", "issue": "Issue by itself" } },
+        "ro": { "label": "Următoarea factură", "values": { "by_hand": "Manual", "draft": "Pregătește o ciornă", "issue": "Emite singură" } },
+        "de": { "label": "Nächste Rechnung", "values": { "by_hand": "Von Hand", "draft": "Entwurf vorbereiten", "issue": "Selbst ausstellen" } },
+        "fr": { "label": "Facture suivante", "values": { "by_hand": "À la main", "draft": "Préparer un brouillon", "issue": "Émettre seule" } },
+        "es": { "label": "Factura siguiente", "values": { "by_hand": "A mano", "draft": "Preparar un borrador", "issue": "Emitir sola" } },
+        "it": { "label": "Fattura successiva", "values": { "by_hand": "A mano", "draft": "Preparare una bozza", "issue": "Emettere da sola" } },
+        "hu": { "label": "Következő számla", "values": { "by_hand": "Kézzel", "draft": "Vázlat készítése", "issue": "Magától kiállítja" } },
+        "nl": { "label": "Volgende factuur", "values": { "by_hand": "Handmatig", "draft": "Concept klaarzetten", "issue": "Zelf uitgeven" } },
+        "pl": { "label": "Następna faktura", "values": { "by_hand": "Ręcznie", "draft": "Przygotuj szkic", "issue": "Wystaw samodzielnie" } }
+      }
+    },
+    {
       "name": "paid_at",
       "type": "datetime",
       "label": "Paid on",
