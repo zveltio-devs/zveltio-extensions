@@ -349,13 +349,18 @@ var recordPayment = async (input, host) => {
   });
   return { payment, invoice };
 };
-var markOverdue = async (_input, host) => {
-  const today = todayIn(host.timezone);
-  const late = (await all(host, I, { status: "sent" })).filter((r) => day(r.due_date) < today);
+async function passDue(host) {
+  const late = records(await host.collections.list(I, {
+    filter: { status: "sent", due_date: { lt: todayIn(host.timezone) } },
+    sort: "due_date",
+    limit: PAGE,
+    count: "none"
+  }));
   for (const r of late)
     await host.collections.update(I, String(r.id), { status: "overdue" }, { expect: { status: ["sent"] } });
   return { marked: late.length };
-};
+}
+var markOverdue = (_input, host) => passDue(host);
 var convertProforma = async (input, host) => {
   const { id } = input;
   const p = await load(host, I, id, "invoice");

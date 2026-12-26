@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0 (2026-12-26)
+
+- feat: scheduled maintenance becomes overdue by itself, within the hour, once its date has passed. The status existed and nothing set it
+
 ## 3.1.0 (2026-12-25)
 
 - feat: an asset's accounts open with the ones it has, and one may be taken off

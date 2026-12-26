@@ -6,6 +6,7 @@ import { describe, expect, it } from "bun:test";
 import { ActionRefusal } from "@zveltio/sdk/extension";
 import { invoicingActions } from "../../invoicing/engine/actions";
 import { quotesActions as a } from "./actions";
+import jobs from "./jobs";
 
 type Row = Record<string, unknown>;
 
@@ -26,7 +27,9 @@ function fakeHost() {
 				q: { filter?: Row; sort?: string; limit?: number; page?: number } = {},
 			) => {
 				let out = rows(c).filter((r) =>
-					Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v),
+					Object.entries(q.filter ?? {}).every(([k, v]) =>
+						typeof v === "object" && v && "lt" in v ? r[k] != null && String(r[k]) < String(v.lt) : r[k] === v,
+					),
 				);
 				if (q.sort)
 					out = [...out].sort((x, y) =>
@@ -214,5 +217,18 @@ describe("convertToInvoice", () => {
 			a.convertToInvoice({ id: q.id }, host as never),
 			"precondition_failed",
 		);
+	});
+});
+
+describe("the hourly job", () => {
+	it("expires a sent quote whose validity has passed, and no other", async () => {
+		const { host, rows } = fakeHost();
+		const add = (status: string, valid_until: string | null) => host.collections.insert("quotes", { status, valid_until });
+		await add("sent", "2020-01-31");
+		await add("sent", "2999-01-31");
+		await add("sent", null);
+		await add("draft", "2020-01-31");
+		await jobs.expiry({}, host as never);
+		expect(rows("quotes").map((q) => q.status)).toEqual(["expired", "sent", "sent", "draft"]);
 	});
 });
