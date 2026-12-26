@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.0 (2026-12-26)
+
+- feat: a purchase order and a reception note (NIR, after form 14-3-1A) are printed as PDF from their pages. The buyer is the firm in invoicing's company details; without invoicing, or for a reader not let to see them, the place is left to be filled in by hand
+- feat: a reception note keeps the supplier's document it came with (invoice or delivery note)
+
 ## 4.1.0 (2026-12-26)
 
 - feat: an active contract becomes expired by itself, within the hour, once its end date has passed; one that renews by itself stays active. The status existed and nothing set it

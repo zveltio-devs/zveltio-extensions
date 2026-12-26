@@ -38,6 +38,50 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "robots.txt",
   "sitemap.xml"
 ]);
+// engine/print.ts
+var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var day = (v) => String(v ?? "").slice(0, 10).split("-").reverse().join(".");
+var money = (v) => Number(v ?? 0).toFixed(2);
+var quantity = (v) => String(Number(v ?? 0));
+var BLANK = "....................................";
+var th = (name, right = false) => `<th${right ? ' align="right"' : ""}>${name}</th>`;
+var td = (value, right = false) => `<td${right ? ' align="right"' : ""}>${value}</td>`;
+var line = (name, value) => value ? `${name}: ${esc(value)}<br>` : "";
+var party = (title, p) => `<div><h3>${title}</h3>
+${p ? `<strong>${esc(p.name)}</strong><br>${line("CUI", p.cui)}${line("Reg. com.", p.reg_com)}${line("Adresa", p.address)}${line("IBAN", p.iban)}${line("Banca", p.bank)}${line("Telefon", p.phone)}${line("E-mail", p.email)}` : `${BLANK}<br>CUI: ${BLANK}<br>Adresa: ${BLANK}`}</div>`;
+var signatures = (names) => `<table><tr>${names.map((n) => td(`${n}<br><br><br>${BLANK.slice(0, 24)}`)).join("")}</tr></table>`;
+var page = (title, number, date, body) => `<!DOCTYPE html><html lang="ro"><head><meta charset="UTF-8"></head><body>
+<h1>${title}</h1><div>nr. ${esc(number)} din ${esc(day(date))}</div>${body}</body></html>`;
+function orderHtml(order, lines, buyer, supplier) {
+  const cur = esc(order.currency);
+  const state = { draft: "CIORN\u0102, neaprobat\u0103", cancelled: "ANULAT\u0102" }[String(order.status)];
+  return page(`COMAND\u0102 DE ACHIZI\u021AIE${state ? ` (${state})` : ""}`, order.number, order.date, `<div>${party("Cump\u0103r\u0103tor", buyer)}${party("Furnizor", supplier)}</div>
+<p>${esc(order.description)}</p>
+<table><tr>${th("Nr.")}${th("Denumire")}${th("U.M.")}${th("Cantitate", true)}${th("Pre\u021B unitar", true)}${th("TVA %", true)}${th("Valoare", true)}${th("TVA", true)}</tr>
+${lines.map((l, i) => `<tr>${td(String(i + 1))}${td(esc(l.description))}${td(esc(l.unit))}${td(quantity(l.quantity), true)}${td(money(l.unit_price), true)}${td(quantity(l.vat_rate), true)}${td(money(l.total), true)}${td(money(l.vat), true)}</tr>`).join(`
+`)}</table>
+<table>
+<tr>${td("Valoare f\u0103r\u0103 TVA")}${td(`${money(order.subtotal)} ${cur}`, true)}</tr>
+<tr>${td("TVA")}${td(`${money(order.vat_total)} ${cur}`, true)}</tr>
+<tr>${td("<strong>TOTAL</strong>")}${td(`<strong>${money(order.total)} ${cur}</strong>`, true)}</tr></table>
+${order.notes ? `<p><strong>Observa\u021Bii:</strong> ${esc(order.notes)}</p>` : ""}
+${signatures(["\xCEntocmit", "Aprobat", "Confirmat de furnizor"])}`);
+}
+function receptionHtml(note, lines, order, buyer) {
+  return page(`NOT\u0102 DE RECEP\u021AIE \u0218I CONSTATARE DE DIFEREN\u021AE${note.status === "draft" ? " (CIORN\u0102, neconfirmat\u0103)" : ""}`, note.number, note.date, `<div>${party("Unitatea", buyer)}
+<div><h3>Furnizor</h3><strong>${esc(note.supplier_name)}</strong><br>
+Document \xEEnso\u021Bitor: ${esc(note.supplier_document) || BLANK}<br>${order ? `Comanda: ${esc(order.number)} din ${esc(day(order.date))}` : ""}</div></div>
+<table><tr>${th("Nr.")}${th("Denumire")}${th("U.M.")}${th("Cantitate conform documentelor", true)}${th("Cantitate recep\u021Bionat\u0103", true)}${th("Diferen\u021B\u0103", true)}${th("Pre\u021B unitar", true)}${th("Valoare", true)}</tr>
+${lines.map((l, i) => {
+    const off = Math.round((Number(l.received_qty) - Number(l.ordered_qty)) * 1e6) / 1e6;
+    return `<tr>${td(String(i + 1))}${td(esc(l.description))}${td(esc(l.unit))}${td(quantity(l.ordered_qty), true)}${td(quantity(l.received_qty), true)}${td(off ? `${off > 0 ? "+" : ""}${off}` : "-", true)}${td(money(l.unit_price), true)}${td(money(l.total), true)}</tr>`;
+  }).join(`
+`)}
+<tr><td colspan="7"><strong>TOTAL (${esc(note.currency)})</strong></td>${td(`<strong>${money(note.total_value)}</strong>`, true)}</tr></table>
+<p><strong>Diferen\u021Be constatate:</strong> ${esc(note.discrepancies) || "-"}</p>
+${signatures(["Comisia de recep\u021Bie", "Primit \xEEn gestiune", "Data"])}`);
+}
+
 // engine/actions.ts
 var O = "procurement_orders";
 var N = "procurement_reception_notes";
@@ -50,7 +94,7 @@ var NL = "procurement_reception_lines";
 var PAGE = 500;
 var SPENT = ["approved", "received"];
 var cents = (x) => Math.round(x * 100);
-var money = (c) => c / 100;
+var money2 = (c) => c / 100;
 async function load(host, collection, id, code, what) {
   const row = await host.collections.read(collection, id);
   if (!row)
@@ -103,15 +147,15 @@ var createOrder = async (input, host) => {
     const tax = Math.round(net * i.vat_rate / 100);
     subtotal += net;
     vat += tax;
-    return { ...i, unit: i.unit ?? "BUC", total: money(net), vat: money(tax) };
+    return { ...i, unit: i.unit ?? "BUC", total: money2(net), vat: money2(tax) };
   });
   const order = await host.collections.insert(O, {
     ...d,
     currency,
     ...await supplierOf(host, { supplier_id, supplier_name, supplier_cui }),
-    subtotal: money(subtotal),
-    vat_total: money(vat),
-    total: money(subtotal + vat),
+    subtotal: money2(subtotal),
+    vat_total: money2(vat),
+    total: money2(subtotal + vat),
     status: "draft"
   });
   for (const [position, l] of lines.entries())
@@ -156,16 +200,16 @@ var createReceptionNote = async (input, host) => {
   } else {
     throw new ActionRefusal(400, "supplier_required", "Name an order, a registered supplier or the supplier name.");
   }
-  const received = items ?? (order_id ? await all(host, OL, { order_id }) : []).sort((x, y) => Number(x.position) - Number(y.position)).map((l) => ({ description: String(l.description), ordered_qty: Number(l.quantity), received_qty: Number(l.quantity), unit: l.unit, unit_price: Number(l.unit_price) }));
+  const received = items ?? (order_id ? await all(host, OL, { order_id }) : []).sort(byPosition).map((l) => ({ description: String(l.description), ordered_qty: Number(l.quantity), received_qty: Number(l.quantity), unit: l.unit, unit_price: Number(l.unit_price) }));
   if (received.length === 0)
     throw new ActionRefusal(400, "items_required", "State what was received, or name the order it came from.");
   let total = 0;
   const lines = received.map((i) => {
     const c = cents(i.received_qty * i.unit_price);
     total += c;
-    return { ...i, unit: i.unit ?? "BUC", total: money(c) };
+    return { ...i, unit: i.unit ?? "BUC", total: money2(c) };
   });
-  const note = await host.collections.insert(N, { ...d, ...from, total_value: money(total), status: "draft" });
+  const note = await host.collections.insert(N, { ...d, ...from, total_value: money2(total), status: "draft" });
   for (const [position, l] of lines.entries())
     await host.collections.insert(NL, { note_id: note.id, position, ...l });
   return note;
@@ -173,6 +217,40 @@ var createReceptionNote = async (input, host) => {
 var confirmReceptionNote = async (input, host) => {
   const { id } = input;
   return move(host, N, id, ["draft"], { status: "confirmed", confirmed_at: new Date().toISOString() }, "note_not_draft", "A reception note is confirmed once.");
+};
+async function buyer(host) {
+  try {
+    const [c] = (await host.collections.list("company_profile", { limit: 1 })).records;
+    if (!c)
+      return null;
+    const address = [c.address, c.city, c.county].filter(Boolean).join(", ");
+    return { name: c.legal_name || c.name, cui: c.tax_id && `${c.vat_payer ? "RO" : ""}${c.tax_id}`, reg_com: c.reg_no, address, phone: c.phone, email: c.email };
+  } catch (err) {
+    if (![403, 404].includes(Number(err.status)))
+      throw err;
+    return null;
+  }
+}
+async function print(host, html) {
+  if (!host.pdf || !host.files)
+    throw new Error("This engine gives actions no host.pdf or host.files.");
+  const pdf = await host.pdf.render(html, { pageSize: "A4", margin: 40 });
+  return { file: (await host.files.put(pdf, { contentType: "application/pdf" })).id };
+}
+var byPosition = (x, y) => Number(x.position) - Number(y.position);
+var printOrder = async (input, host) => {
+  const { id } = input;
+  const order = await load(host, O, id, "order_not_found", "order");
+  const known = order.supplier_id ? await host.collections.read(S, String(order.supplier_id)) : null;
+  const address = [known?.address, known?.county].filter(Boolean).join(", ");
+  const supplier = { ...known, address, phone: known?.contact_phone, email: known?.contact_email, name: order.supplier_name, cui: order.supplier_cui };
+  return print(host, orderHtml(order, (await all(host, OL, { order_id: id })).sort(byPosition), await buyer(host), supplier));
+};
+var printReceptionNote = async (input, host) => {
+  const { id } = input;
+  const note = await load(host, N, id, "note_not_found", "reception note");
+  const order = note.order_id ? await host.collections.read(O, String(note.order_id)) : null;
+  return print(host, receptionHtml(note, (await all(host, NL, { note_id: id })).sort(byPosition), order, await buyer(host)));
 };
 var evaluateSupplier = async (input, host) => {
   const d = input;
@@ -189,7 +267,7 @@ var budgetRemaining = async (input, host) => {
   const { id } = input;
   const line = await load(host, B, id, "budget_line_not_found", "budget line");
   const orders = await all(host, O, { budget_line_id: id, status: { in: SPENT } });
-  return money(orders.reduce((left, o) => left - cents(Number(o.total)), cents(Number(line.allocated))));
+  return money2(orders.reduce((left, o) => left - cents(Number(o.total)), cents(Number(line.allocated))));
 };
 var budgetReport = async (input, host) => {
   const { year } = input;
@@ -200,7 +278,7 @@ var budgetReport = async (input, host) => {
       spent.set(String(o.budget_line_id), (spent.get(String(o.budget_line_id)) ?? 0) + cents(Number(o.total)));
   const data = lines.map((l) => {
     const s = spent.get(String(l.id)) ?? 0;
-    return { ...l, spent: money(s), remaining: money(cents(Number(l.allocated)) - s) };
+    return { ...l, spent: money2(s), remaining: money2(cents(Number(l.allocated)) - s) };
   }).sort((x, y) => String(x.code).localeCompare(String(y.code)));
   return { data };
 };
@@ -222,7 +300,7 @@ var spendingReport = async (input, host) => {
       g.count++;
       m.set(id, g);
     }
-    return [...m.values()].map((g) => ({ ...g, total: money(g.total) }));
+    return [...m.values()].map((g) => ({ ...g, total: money2(g.total) }));
   };
   const byTotal = (x, y) => y.total - x.total;
   const rows = {
@@ -240,6 +318,8 @@ var procurementActions = {
   cancelOrder,
   createReceptionNote,
   confirmReceptionNote,
+  printOrder,
+  printReceptionNote,
   evaluateSupplier,
   budgetRemaining,
   budgetReport,

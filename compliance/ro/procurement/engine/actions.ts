@@ -1,4 +1,5 @@
 import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
+import { orderHtml, receptionHtml } from './print';
 
 // What procurement does beyond plain edits, as actions
 // (`POST /ext/compliance/ro/procurement/actions/<name>`). The engine runs each as
@@ -182,7 +183,7 @@ const createReceptionNote: ExtensionAction = async (input, host) => {
   const received: NoteItem[] =
     items ??
     (order_id ? await all(host, OL, { order_id }) : [])
-      .sort((x, y) => Number(x.position) - Number(y.position))
+      .sort(byPosition)
       .map((l) => ({ description: String(l.description), ordered_qty: Number(l.quantity), received_qty: Number(l.quantity), unit: l.unit as string, unit_price: Number(l.unit_price) }));
   if (received.length === 0) throw new ActionRefusal(400, 'items_required', 'State what was received, or name the order it came from.');
   let total = 0;
@@ -199,6 +200,48 @@ const createReceptionNote: ExtensionAction = async (input, host) => {
 const confirmReceptionNote: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
   return move(host, N, id, ['draft'], { status: 'confirmed', confirmed_at: new Date().toISOString() }, 'note_not_draft', 'A reception note is confirmed once.');
+};
+
+/**
+ * The firm that buys, from invoicing's company details, or null: invoicing is
+ * optional, and the caller may not be let to read it. The document then leaves
+ * the place to be filled in by hand.
+ */
+async function buyer(host: Host): Promise<Row | null> {
+  try {
+    const [c] = (await host.collections.list('company_profile', { limit: 1 })).records as Row[];
+    if (!c) return null;
+    const address = [c.address, c.city, c.county].filter(Boolean).join(', ');
+    return { name: c.legal_name || c.name, cui: c.tax_id && `${c.vat_payer ? 'RO' : ''}${c.tax_id}`, reg_com: c.reg_no, address, phone: c.phone, email: c.email };
+  } catch (err) {
+    if (![403, 404].includes(Number((err as { status?: unknown }).status))) throw err;
+    return null;
+  }
+}
+
+async function print(host: Host, html: string) {
+  if (!host.pdf || !host.files) throw new Error('This engine gives actions no host.pdf or host.files.');
+  const pdf = await host.pdf.render(html, { pageSize: 'A4', margin: 40 });
+  return { file: (await host.files.put(pdf, { contentType: 'application/pdf' })).id };
+}
+
+const byPosition = (x: Row, y: Row) => Number(x.position) - Number(y.position);
+
+/** The supplier's name and CUI are the ones the order keeps; where to write to them is as registered now. */
+const printOrder: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const order = await load(host, O, id, 'order_not_found', 'order');
+  const known = order.supplier_id ? await host.collections.read(S, String(order.supplier_id)) : null;
+  const address = [known?.address, known?.county].filter(Boolean).join(', ');
+  const supplier = { ...known, address, phone: known?.contact_phone, email: known?.contact_email, name: order.supplier_name, cui: order.supplier_cui };
+  return print(host, orderHtml(order, (await all(host, OL, { order_id: id })).sort(byPosition), await buyer(host), supplier));
+};
+
+const printReceptionNote: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const note = await load(host, N, id, 'note_not_found', 'reception note');
+  const order = note.order_id ? await host.collections.read(O, String(note.order_id)) : null;
+  return print(host, receptionHtml(note, (await all(host, NL, { note_id: id })).sort(byPosition), order, await buyer(host)));
 };
 
 /** A supplier's scores for a period, replacing that period's earlier ones. */
@@ -300,6 +343,8 @@ export const procurementActions: Record<string, ExtensionAction> = {
   cancelOrder,
   createReceptionNote,
   confirmReceptionNote,
+  printOrder,
+  printReceptionNote,
   evaluateSupplier,
   budgetRemaining,
   budgetReport,

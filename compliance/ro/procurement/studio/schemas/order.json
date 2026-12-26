@@ -73,6 +73,7 @@
       "prompt": [
         "number",
         "date",
+        "supplier_document",
         "discrepancies"
       ],
       "when": [
@@ -124,6 +125,21 @@
           ]
         }
       ]
+    },
+    {
+      "action": "printOrder",
+      "label": "compliance.ro.procurement.action.print",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "comanda.pdf",
+          "maxBytes": 8388608
+        }
+      }
     }
   ],
   "panels": [

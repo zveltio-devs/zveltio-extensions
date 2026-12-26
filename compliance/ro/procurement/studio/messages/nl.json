@@ -86,5 +86,7 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Provincie",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "Btw 19%"
+  "compliance.ro.procurement.vat19": "Btw 19%",
+  "compliance.ro.procurement.action.print": "Afdrukken (PDF)",
+  "compliance.ro.procurement.field.supplier_document": "Document van de leverancier (factuur of pakbon)"
 }

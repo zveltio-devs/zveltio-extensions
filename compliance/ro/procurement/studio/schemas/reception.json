@@ -23,6 +23,7 @@
     "date",
     "order_id",
     "supplier_name",
+    "supplier_document",
     "total_value",
     "currency",
     "discrepancies",
@@ -45,6 +46,21 @@
           "value": "draft"
         }
       ]
+    },
+    {
+      "action": "printReceptionNote",
+      "label": "compliance.ro.procurement.action.print",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "nir.pdf",
+          "maxBytes": 8388608
+        }
+      }
     }
   ],
   "panels": [
