@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -150,7 +150,8 @@
       "reads": [
         "fiscal_years",
         "accounts",
-        "cost_centers"
+        "cost_centers",
+        "exchange_rates"
       ],
       "writes": [
         "journal_entries",
@@ -333,7 +334,8 @@
         "journal_lines",
         "fiscal_years",
         "accounts",
-        "cost_centers"
+        "cost_centers",
+        "exchange_rates"
       ],
       "writes": [
         "journal_entries",
@@ -638,8 +640,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "e588238ec82836a7675101943e22660e28782d1122c52f727dc2ee7acf93209a",
-    "sourceSha256": "edeb17cc8c2bfdbc84d1794635f8e2faa01d30a6932712486197c585b47250ab",
+    "engineSha256": "3a64b9dc1474069a6402cf787f7144c6a9ac298558b83331689788bc7d7fc43c",
+    "sourceSha256": "83db2ed70c92ac2a2bdc713fa4a14255a985dc67cc525b4c5a6853c646e56aec",
     "schemaSha256": "8e22807e7ebdabbf2facc57ee4c0ba7c06297c760ba5e8ed39a475411fb2a70c"
   }
 }

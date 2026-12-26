@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.0 (2026-12-26)
+
+- feat: an entry line in another currency that names no rate takes the newest exchange rate recorded on or before the entry's date, and works out its amount in that currency
+- fix: such a line was stored with a rate of 1; with no rate recorded for its currency it is now refused
+
 ## 3.0.0 (2026-12-25)
 
 - feat: a Reports tab draws the trial balance, the profit and loss, the balance sheet, and budget beside actual

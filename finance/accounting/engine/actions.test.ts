@@ -43,8 +43,9 @@ function fakeHost() {
         const r = rows(c).find((x) => x.id === id);
         return r ? out(r) : null;
       },
-      list: async (c: string, q: { filter?: Row; limit?: number; page?: number } = {}) => {
+      list: async (c: string, q: { filter?: Row; limit?: number; page?: number; sort?: string; order?: string } = {}) => {
         const hit = rows(c).filter((r) => matches(r, q.filter ?? {}));
+        if (q.order === 'desc') hit.sort((x, y) => String(y[q.sort!]).localeCompare(String(x[q.sort!])));
         const lim = q.limit ?? 100;
         const from = ((q.page ?? 1) - 1) * lim;
         return { records: hit.slice(from, from + lim).map(out) };
@@ -112,6 +113,34 @@ describe('journal entries', () => {
     const e = (await a.createEntry({ date: '2026-02-01', description: 'x', lines: [L(0.1, 0), L(0.2, 0), L(0, 0.3, ids.sales)] }, host)) as Row;
     expect(e).toMatchObject({ status: 'draft', fiscal_year_id: fy });
     expect(rows('journal_lines')).toHaveLength(3);
+  });
+
+  it('a line in another currency takes the newest rate on or before its date; with none it is refused', async () => {
+    const { host, ids, rows } = await books();
+    const rate = (from_currency: string, to_currency: string, r: number, date: string) =>
+      host.collections.insert('exchange_rates', { from_currency, to_currency, rate: r, date });
+    const entry = (date: string, extra: Row, currency = 'eur') =>
+      a.createEntry({ date, description: 'x', lines: [{ account_id: ids.bank, debit: 100, currency, ...extra }, { account_id: ids.sales, credit: 100 }] }, host);
+    await refusal(entry('2026-02-01', {}), 'rate_not_found');
+    expect(rows('journal_entries')).toHaveLength(0);
+    await rate('EUR', 'RON', 4, '2026-01-10');
+    await rate('EUR', 'RON', 5, '2026-01-31');
+    await rate('EUR', 'RON', 8, '2026-02-02');
+    const line = () => rows('journal_lines').at(-2);
+    await entry('2026-02-01', {});
+    expect(line()).toMatchObject({ currency: 'EUR', exchange_rate: 5, amount_foreign: 20 });
+    expect(rows('journal_lines').at(-1)).toMatchObject({ currency: 'RON', exchange_rate: 1, amount_foreign: null });
+    // What the line says is kept.
+    await entry('2026-02-01', { exchange_rate: 4.5, amount_foreign: 22.2 });
+    expect(line()).toMatchObject({ exchange_rate: 4.5, amount_foreign: 22.2 });
+    // A rate recorded the other way round.
+    await rate('RON', 'USD', 0.25, '2026-01-01');
+    await entry('2026-02-01', {}, 'USD');
+    expect(line()).toMatchObject({ exchange_rate: 4, amount_foreign: 25 });
+    // New lines of a draft are rated at its new date.
+    const e = rows('journal_entries').at(-1)!;
+    await a.updateDraft({ id: e.id, date: '2026-02-03', lines: [{ account_id: ids.bank, debit: 80, currency: 'EUR' }, { account_id: ids.sales, credit: 80 }] }, host);
+    expect(line()).toMatchObject({ exchange_rate: 8, amount_foreign: 10 });
   });
 
   it('a line names its account and cost centre by code; an unknown code is refused and writes nothing', async () => {
