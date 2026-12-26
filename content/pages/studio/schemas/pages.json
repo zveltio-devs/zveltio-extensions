@@ -336,7 +336,7 @@
       "dataPath": "records",
       "columns": [
         {
-          "key": "page_id.title",
+          "key": "page_id_expanded.title",
           "label": "common.col.title"
         },
         {
@@ -371,7 +371,7 @@
           "label": "common.col.name"
         },
         {
-          "key": "site_id.name",
+          "key": "site_id_expanded.name",
           "label": "content.pages.site"
         }
       ],
