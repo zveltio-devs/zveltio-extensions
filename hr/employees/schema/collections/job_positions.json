@@ -11,6 +11,7 @@
     "nl": { "displayName": "Functies" },
     "pl": { "displayName": "Stanowiska" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "title",
@@ -79,36 +80,6 @@
       }
     },
     {
-      "name": "min_salary",
-      "type": "decimal",
-      "label": "Lowest salary",
-      "translations": {
-        "ro": { "label": "Salariu minim" },
-        "de": { "label": "Mindestgehalt" },
-        "fr": { "label": "Salaire minimal" },
-        "es": { "label": "Salario mínimo" },
-        "it": { "label": "Stipendio minimo" },
-        "hu": { "label": "Legalacsonyabb fizetés" },
-        "nl": { "label": "Laagste salaris" },
-        "pl": { "label": "Najniższe wynagrodzenie" }
-      }
-    },
-    {
-      "name": "max_salary",
-      "type": "decimal",
-      "label": "Highest salary",
-      "translations": {
-        "ro": { "label": "Salariu maxim" },
-        "de": { "label": "Höchstgehalt" },
-        "fr": { "label": "Salaire maximal" },
-        "es": { "label": "Salario máximo" },
-        "it": { "label": "Stipendio massimo" },
-        "hu": { "label": "Legmagasabb fizetés" },
-        "nl": { "label": "Hoogste salaris" },
-        "pl": { "label": "Najwyższe wynagrodzenie" }
-      }
-    },
-    {
       "name": "is_active",
       "type": "boolean",
       "label": "Active",
@@ -137,9 +108,5 @@
       "onUpdate": "CASCADE",
       "metadata": {}
     }
-  ],
-  "validation": [
-    { "field": "min_salary", "rule": "min", "config": { "value": 0 }, "message": "A salary is not negative." },
-    { "field": "max_salary", "rule": "min", "config": { "value": 0 }, "message": "A salary is not negative." }
   ]
 }

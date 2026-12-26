@@ -3,7 +3,7 @@
   "displayName": "Banking Sync",
   "category": "finance",
   "description": "Import bank statements, auto-reconcile transactions with invoices and track cash flow",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-banking",
@@ -62,7 +62,8 @@
     "bank_rules",
     "bank_reconciliations",
     "bank_balance_history",
-    "cash_flow_entries"
+    "cash_flow_entries",
+    "bank_csv_formats"
   ],
   "actions": [
     {
@@ -255,6 +256,56 @@
       ]
     },
     {
+      "name": "importCSV",
+      "permission": {
+        "resource": "bank_transactions",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "account_id",
+          "format_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "finance.banking.input.format_id"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "file": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "bank_accounts",
+        "bank_transactions",
+        "bank_rules",
+        "bank_imports",
+        "bank_csv_formats"
+      ],
+      "writes": [
+        "bank_accounts",
+        "bank_transactions",
+        "bank_imports"
+      ]
+    },
+    {
       "name": "recategorize",
       "permission": {
         "resource": "bank_transactions",
@@ -387,8 +438,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "30ad431f76b63b9b1c9cbff0e47338122a09774b6c8f30e8fd42cf155e3916be",
-    "sourceSha256": "2e3c5ab1de6283e2c858e7f577c60f26be431471cb4bfc86b47ffb6668866c68",
-    "schemaSha256": "8af5fa33882963a823b420644c13467239493d8612fedc317a90903fc2b6bd6e"
+    "engineSha256": "fcc3c80a3d0c442b7197e3c1983177f3cb491b6631a7ffb5e05e133b9a139247",
+    "sourceSha256": "475f760a0ae31f0951ebc47ccebeec3fe273b3226d3d89817f2f3a7b67ecfde6",
+    "schemaSha256": "77fbc0c7b975a0ce94f6148d278b2abc7815fecd82bb5eb2d2cf89d0c5ab572b"
   }
 }

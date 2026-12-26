@@ -4,7 +4,10 @@
 // what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
+import employees from '../schema/collections/employees.json';
+import details from '../schema/collections/employee_private.json';
 import { employeesActions as a } from './actions';
+import { COLUMNS } from './people';
 
 type Row = Record<string, unknown>;
 
@@ -27,6 +30,7 @@ function fakeHost() {
       const [op, v] = Object.entries(cond)[0] as [string, unknown];
       if (op === 'in') return (v as unknown[]).includes(r[k]);
       if (op === 'null') return r[k] == null;
+      if (op === 'starts_with') return String(r[k]).startsWith(String(v));
       throw new Error(`op ${op}`);
     });
   const host = {
@@ -46,6 +50,9 @@ function fakeHost() {
       insert: async (c: string, data: Row) => {
         if (c === 'employees' && rows(c).some((r) => r.employee_number === data.employee_number)) {
           throw new ActionRefusal(409, 'unique_violation', 'employee_number');
+        }
+        if (data.phone === '07') {
+          throw Object.assign(new Error('refused'), { status: 422, errors: [{ pointer: '/phone', detail: 'Invalid phone number' }] });
         }
         const row = { id: `00000000-0000-0000-0000-${String(++seq).padStart(12, '0')}`, ...DEFAULTS[c], ...data };
         rows(c).push(row);
@@ -103,6 +110,62 @@ describe('hr/employees actions', () => {
     const wrong = (await a.hire({ ...person, email: 'x@example.com' }, host)) as Row;
     expect(await a.removeEmployee({ id: wrong.id }, host)).toEqual({ removed: wrong.id });
     expect(rows('employees').map((r) => r.id)).toEqual([emp.id]);
+  });
+
+  const failure = (p: unknown): Promise<string> =>
+    Promise.resolve(p).then(
+      () => 'nothing refused',
+      (e) => `${e.code} ${e.message}`,
+    );
+
+  it('a file hires everybody in it, with their departments, positions and managers', async () => {
+    const { host, rows } = fakeHost();
+    const text = [
+      '\uFEFFMarcă;Prenume;Nume;Email;Data angajării;Departament;Poziție;Manager;Salariu;CNP;Tip de angajare',
+      '17;Ana;Pop;ana@x.ro;05.01.2026;Producție;Operator;dan@x.ro;6000,50;123;Normă întreagă',
+      ';Dan;"Ene; junior";dan@x.ro;2026-02-01;producție;Șef;;;;part_time',
+      ';;;;;;;;;;',
+    ].join('\r\n');
+    expect(await a.importEmployees({ text }, host)).toEqual({ imported: 2, departments_added: 1, positions_added: 2 });
+    const [ana, dan] = rows('employees');
+    expect(ana).toMatchObject({ employee_number: '17', hire_date: '2026-01-05', employment_type: 'full_time', manager_id: dan.id });
+    expect(dan).toMatchObject({ employee_number: 'EMP-000001', last_name: 'Ene; junior', employment_type: 'part_time', department_id: ana.department_id });
+    expect(rows('employee_private')).toMatchObject([{ employee_id: ana.id, salary: 6000.5, national_id: '123' }]);
+    expect(rows('salary_history')).toMatchObject([{ employee_id: ana.id, salary: 6000.5, effective_date: '2026-01-05' }]);
+    expect(await failure(a.importEmployees({ text }, host))).toContain('row 2: an employee with email ana@x.ro is already recorded');
+  });
+
+  it('a file with mistakes names each of them', async () => {
+    const { host, rows } = fakeHost();
+    const head = 'first_name,last_name,email,hire_date,salary,manager';
+    expect(await failure(a.importEmployees({ text: 'first_name,last_name,email,shoe size\nA,B,c@x.ro,43' }, host))).toBe(
+      'invalid_rows Nobody was imported: the column "shoe size" is not one of an employee\'s; the column hire_date is missing',
+    );
+    const wrong = await failure(a.importEmployees({ text: `${head}\nAna,Pop,,31.02.2026,"6,000",` }, host));
+    for (const said of ['row 2: hire_date cannot be "31.02.2026"', 'salary cannot be "6,000"', 'email is empty']) expect(wrong).toContain(said);
+    const refused = `first_name,last_name,email,hire_date,phone\nA,B,a@x.ro,2026-01-05,07\nC,D,c@x.ro,2026-01-05,07`;
+    expect(await failure(a.importEmployees({ text: refused }, host))).toContain(
+      'row 2: phone: Invalid phone number; row 3: phone: Invalid phone number',
+    );
+    expect(await failure(a.importEmployees({ text: head }, host))).toContain('no_rows');
+    expect(await failure(a.importEmployees({}, host))).toContain('one_source');
+    expect(rows('employees')).toHaveLength(0);
+    expect(await failure(a.importEmployees({ text: `${head}\nAna,Pop,a@x.ro,2026-01-05,,no@x.ro` }, host))).toContain('row 2: nobody recorded');
+  });
+
+  it('a column is one field, whatever the language', () => {
+    const owner = new Map<string, string>();
+    for (const file of [employees, details]) {
+      for (const f of file.fields as { name: string; translations: Record<string, { label?: string }> }[]) {
+        const field = COLUMNS.get(f.name);
+        if (!field) continue;
+        for (const { label } of Object.values(f.translations)) {
+          if (!label) continue;
+          expect(`${label}: ${owner.get(label) ?? f.name}`).toBe(`${label}: ${f.name}`);
+          owner.set(label, f.name);
+        }
+      }
+    }
   });
 
   it('terminate refuses a terminated employee', async () => {

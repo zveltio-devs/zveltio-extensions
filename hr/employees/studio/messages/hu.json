@@ -86,5 +86,8 @@
   "hr.employees.panel.private": "Személyes és béradatok",
   "hr.employees.panel.salaries": "Bértörténet",
   "hr.employees.panel.amendments": "Módosítások",
-  "hr.employees.panel.suspensions": "Szüneteltetések"
+  "hr.employees.panel.suspensions": "Szüneteltetések",
+  "hr.employees.btn.import": "Importálás fájlból",
+  "hr.employees.ui.importFile": "Munkavállalók fájlja (CSV)",
+  "hr.employees.tab.pay": "Bérsávok"
 }

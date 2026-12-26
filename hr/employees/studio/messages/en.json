@@ -86,5 +86,8 @@
   "hr.employees.panel.private": "Personal and pay details",
   "hr.employees.panel.salaries": "Salary history",
   "hr.employees.panel.amendments": "Amendments",
-  "hr.employees.panel.suspensions": "Suspensions"
+  "hr.employees.panel.suspensions": "Suspensions",
+  "hr.employees.btn.import": "Import from a file",
+  "hr.employees.ui.importFile": "File with employees (CSV)",
+  "hr.employees.tab.pay": "Salary ranges"
 }

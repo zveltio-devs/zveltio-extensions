@@ -83,12 +83,12 @@ d(`${NAME}: declared collections`, () => {
       'employment_contracts.salary:min',
       'employment_contracts.status:transition',
       'employment_contracts.weekly_hours:range',
-      'job_positions.max_salary:min',
-      'job_positions.min_salary:min',
       'performance_cycles.status:transition',
       'performance_reviews.competency_rating:range',
       'performance_reviews.goals_rating:range',
       'performance_reviews.overall_rating:range',
+      'position_pay.max_salary:min',
+      'position_pay.min_salary:min',
       'salary_history.salary:min',
     ]);
   }, 120_000);

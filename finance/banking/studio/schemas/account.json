@@ -57,6 +57,27 @@
       }
     },
     {
+      "action": "importCSV",
+      "label": "finance.banking.btn.importCSV",
+      "input": {
+        "account_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "format_id"
+      ],
+      "pick": {
+        "format_id": "bank_csv_formats"
+      },
+      "files": {
+        "prompt": {
+          "input": "file",
+          "label": "finance.banking.ui.statement"
+        }
+      }
+    },
+    {
       "action": "recategorize",
       "label": "finance.banking.btn.recategorize",
       "input": {

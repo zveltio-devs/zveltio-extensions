@@ -86,5 +86,8 @@
   "hr.employees.panel.private": "Dane osobowe i płacowe",
   "hr.employees.panel.salaries": "Historia wynagrodzeń",
   "hr.employees.panel.amendments": "Aneksy",
-  "hr.employees.panel.suspensions": "Zawieszenia"
+  "hr.employees.panel.suspensions": "Zawieszenia",
+  "hr.employees.btn.import": "Importuj z pliku",
+  "hr.employees.ui.importFile": "Plik z pracownikami (CSV)",
+  "hr.employees.tab.pay": "Widełki płacowe"
 }

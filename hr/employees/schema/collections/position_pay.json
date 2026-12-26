@@ -1,0 +1,109 @@
+{
+  "name": "position_pay",
+  "displayName": "Salary ranges",
+  "translations": {
+    "ro": { "displayName": "Grile salariale" },
+    "de": { "displayName": "Gehaltsbänder" },
+    "fr": { "displayName": "Fourchettes salariales" },
+    "es": { "displayName": "Bandas salariales" },
+    "it": { "displayName": "Fasce retributive" },
+    "hu": { "displayName": "Bérsávok" },
+    "nl": { "displayName": "Salarisschalen" },
+    "pl": { "displayName": "Widełki płacowe" }
+  },
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "position_id",
+      "type": "m2o",
+      "label": "Position",
+      "required": true,
+      "unique": true,
+      "options": { "related_collection": "job_positions" },
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Poste" },
+        "es": { "label": "Puesto" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Beosztás" },
+        "nl": { "label": "Functie" },
+        "pl": { "label": "Stanowisko" }
+      }
+    },
+    {
+      "name": "min_salary",
+      "type": "decimal",
+      "label": "Lowest salary",
+      "translations": {
+        "ro": { "label": "Salariu minim" },
+        "de": { "label": "Mindestgehalt" },
+        "fr": { "label": "Salaire minimal" },
+        "es": { "label": "Salario mínimo" },
+        "it": { "label": "Stipendio minimo" },
+        "hu": { "label": "Legalacsonyabb fizetés" },
+        "nl": { "label": "Laagste salaris" },
+        "pl": { "label": "Najniższe wynagrodzenie" }
+      }
+    },
+    {
+      "name": "max_salary",
+      "type": "decimal",
+      "label": "Highest salary",
+      "translations": {
+        "ro": { "label": "Salariu maxim" },
+        "de": { "label": "Höchstgehalt" },
+        "fr": { "label": "Salaire maximal" },
+        "es": { "label": "Salario máximo" },
+        "it": { "label": "Stipendio massimo" },
+        "hu": { "label": "Legmagasabb fizetés" },
+        "nl": { "label": "Hoogste salaris" },
+        "pl": { "label": "Najwyższe wynagrodzenie" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "position_pay_position_id",
+      "type": "m2o",
+      "field": "position_id",
+      "target": "job_positions",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "validation": [
+    {
+      "field": "min_salary",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "A salary is not negative."
+    },
+    {
+      "field": "max_salary",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "A salary is not negative."
+    }
+  ]
+}

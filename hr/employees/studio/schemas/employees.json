@@ -146,6 +146,16 @@
             "department_id": "departments",
             "position_id": "job_positions"
           }
+        },
+        {
+          "action": "importEmployees",
+          "label": "hr.employees.btn.import",
+          "files": {
+            "prompt": {
+              "input": "file",
+              "label": "hr.employees.ui.importFile"
+            }
+          }
         }
       ],
       "open": "employees.employee"
@@ -432,8 +442,49 @@
         }
       ],
       "sort": "-start_date",
-      "create": true,
-      "edit": true
+      "actions": [
+        {
+          "action": "addCycle",
+          "tone": "info",
+          "label": "common.add",
+          "prompt": [
+            "name",
+            "start_date",
+            "end_date"
+          ]
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "editCycle",
+          "label": "common.edit",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "name",
+            "start_date",
+            "end_date",
+            "status"
+          ],
+          "prefill": {
+            "name": {
+              "$record": "name"
+            },
+            "start_date": {
+              "$record": "start_date"
+            },
+            "end_date": {
+              "$record": "end_date"
+            },
+            "status": {
+              "$record": "status"
+            }
+          }
+        }
+      ]
     },
     {
       "type": "list",
@@ -520,9 +571,40 @@
         }
       ],
       "sort": "name",
-      "create": true,
-      "edit": true,
       "rowActions": [
+        {
+          "action": "editDepartment",
+          "label": "common.edit",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "name",
+            "description",
+            "parent_id",
+            "manager_id"
+          ],
+          "prefill": {
+            "name": {
+              "$record": "name"
+            },
+            "description": {
+              "$record": "description"
+            },
+            "parent_id": {
+              "$record": "parent_id"
+            },
+            "manager_id": {
+              "$record": "manager_id"
+            }
+          },
+          "pick": {
+            "parent_id": "departments",
+            "manager_id": "employees"
+          }
+        },
         {
           "action": "removeDepartment",
           "label": "common.delete",
@@ -533,6 +615,23 @@
             }
           },
           "confirm": "hr.employees.confirm.remove"
+        }
+      ],
+      "actions": [
+        {
+          "action": "addDepartment",
+          "tone": "info",
+          "label": "common.add",
+          "prompt": [
+            "name",
+            "description",
+            "parent_id",
+            "manager_id"
+          ],
+          "pick": {
+            "parent_id": "departments",
+            "manager_id": "employees"
+          }
         }
       ]
     },
@@ -559,9 +658,43 @@
         }
       ],
       "sort": "title",
-      "create": true,
-      "edit": true,
       "rowActions": [
+        {
+          "action": "editPosition",
+          "label": "common.edit",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "title",
+            "department_id",
+            "level",
+            "description",
+            "is_active"
+          ],
+          "prefill": {
+            "title": {
+              "$record": "title"
+            },
+            "department_id": {
+              "$record": "department_id"
+            },
+            "level": {
+              "$record": "level"
+            },
+            "description": {
+              "$record": "description"
+            },
+            "is_active": {
+              "$record": "is_active"
+            }
+          },
+          "pick": {
+            "department_id": "departments"
+          }
+        },
         {
           "action": "removePosition",
           "label": "common.delete",
@@ -573,7 +706,37 @@
           },
           "confirm": "hr.employees.confirm.remove"
         }
+      ],
+      "actions": [
+        {
+          "action": "addPosition",
+          "tone": "info",
+          "label": "common.add",
+          "prompt": [
+            "title",
+            "department_id",
+            "level",
+            "description"
+          ],
+          "pick": {
+            "department_id": "departments"
+          }
+        }
       ]
+    },
+    {
+      "type": "list",
+      "collection": "position_pay",
+      "title": "hr.employees.tab.pay",
+      "fields": [
+        "position_id",
+        "min_salary",
+        "max_salary",
+        "currency"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }

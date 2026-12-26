@@ -86,5 +86,8 @@
   "hr.employees.panel.private": "Données personnelles et de paie",
   "hr.employees.panel.salaries": "Historique des salaires",
   "hr.employees.panel.amendments": "Avenants",
-  "hr.employees.panel.suspensions": "Suspensions"
+  "hr.employees.panel.suspensions": "Suspensions",
+  "hr.employees.btn.import": "Importer d'un fichier",
+  "hr.employees.ui.importFile": "Fichier des salariés (CSV)",
+  "hr.employees.tab.pay": "Fourchettes salariales"
 }
