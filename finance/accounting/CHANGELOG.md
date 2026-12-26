@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0 (2026-12-26)
+
+- feat: a recurring entry runs by itself when its template says so (`automatic`: `by_hand`, the default, `draft` or `post`). Every hour the engine makes the entries due by today, one per missed period, and posts them for `post`; `automateRecurring` changes the choice
+- feat: a template the scheduled run could not book says why (`last_error`), a closed fiscal year for one, and is tried again the next hour
+- requires engine 3.0.0-beta.147 and the `data:system` capability, for the scheduled job
+
 ## 3.2.0 (2026-12-26)
 
 - feat: a line of a recurring entry names its cost centre, and every entry made from the template carries it, so a cost centre's profit and loss counts rent and other repeated costs

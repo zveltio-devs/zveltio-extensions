@@ -245,7 +245,8 @@ var createRecurring = async (input, host) => {
     reference: d.reference ?? null,
     frequency: d.frequency,
     next_run_date: d.next_run_date,
-    end_date: d.end_date ?? null
+    end_date: d.end_date ?? null,
+    automatic: d.automatic ?? "by_hand"
   });
   for (const l of lines) {
     await host.collections.insert("recurring_journal_lines", {
@@ -268,8 +269,7 @@ function advance(date, frequency) {
   const last = new Date(Date.UTC(y, t + 1, 0)).getUTCDate();
   return new Date(Date.UTC(y, t, Math.min(d, last))).toISOString().slice(0, 10);
 }
-var runRecurring = async (input, host) => {
-  const { id } = input;
+async function runTemplate(host, id) {
   const r = await load(host, "recurring_journals", id, "template");
   if (!r.is_active)
     throw new ActionRefusal(409, "template_inactive", "This template is inactive.");
@@ -278,10 +278,16 @@ var runRecurring = async (input, host) => {
   balanced(lines);
   const fy = await openYear(host, date);
   const next = advance(date, String(r.frequency));
-  await host.collections.update("recurring_journals", id, { next_run_date: next, last_run_date: date, is_active: !(r.end_date && next > day(r.end_date)) }, { expect: { next_run_date: [r.next_run_date] } });
+  const is_active = !(r.end_date && next > day(r.end_date));
+  await host.collections.update("recurring_journals", id, { next_run_date: next, last_run_date: date, is_active, last_error: null }, { expect: { next_run_date: [r.next_run_date] } });
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
   await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
-  return entry;
+  return { entry, next: is_active ? next : null, lines: lines.length };
+}
+var runRecurring = async (input, host) => (await runTemplate(host, input.id)).entry;
+var automateRecurring = async (input, host) => {
+  const { id, automatic } = input;
+  return host.collections.update("recurring_journals", id, { automatic, last_error: null });
 };
 async function bookedLines(host, q) {
   const entries = (await all(host, E, {
@@ -417,6 +423,7 @@ var accountingActions = {
   closeFiscalYear,
   createRecurring,
   runRecurring,
+  automateRecurring,
   trialBalance,
   profitAndLoss,
   balanceSheet,

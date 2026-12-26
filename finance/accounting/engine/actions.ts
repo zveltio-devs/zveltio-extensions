@@ -10,7 +10,8 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 // too. Who may post, void or close is the engine's rules on these collections,
 // not this file's.
 
-type Host = Parameters<ExtensionAction>[1];
+/** What an action and the scheduled job (`jobs.ts`) both have. */
+type Host = Pick<Parameters<ExtensionAction>[1], 'collections' | 'timezone'>;
 type Row = Record<string, unknown>;
 type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string };
 
@@ -258,7 +259,7 @@ const closeFiscalYear: ExtensionAction = async (input, host) => {
 
 /** A recurring template and its lines, balanced. */
 const createRecurring: ExtensionAction = async (input, host) => {
-  const d = input as { description: string; reference?: string; frequency: string; next_run_date: string; end_date?: string; lines: Line[] };
+  const d = input as { description: string; reference?: string; frequency: string; next_run_date: string; end_date?: string; automatic?: string; lines: Line[] };
   balanced(d.lines);
   if (d.end_date && d.end_date < d.next_run_date) throw new ActionRefusal(400, 'bad_schedule', 'A template ends on or after its first run.');
   const lines = await named(host, d.lines);
@@ -268,6 +269,7 @@ const createRecurring: ExtensionAction = async (input, host) => {
     frequency: d.frequency,
     next_run_date: d.next_run_date,
     end_date: d.end_date ?? null,
+    automatic: d.automatic ?? 'by_hand',
   });
   for (const l of lines) {
     await host.collections.insert('recurring_journal_lines', {
@@ -301,9 +303,10 @@ export function advance(date: string, frequency: string): string {
  * is the only record that the period was booked, so it moves only from the
  * date this run read (`expect`, the value as the data API answered it: a
  * `YYYY-MM-DD` never equals its timestamp): two runs at once book it once.
+ * Every refusal comes before the first write, which is what lets the scheduled
+ * run go on to the next template in the same transaction.
  */
-const runRecurring: ExtensionAction = async (input, host) => {
-  const { id } = input as { id: string };
+async function runTemplate(host: Host, id: string) {
   const r = await load(host, 'recurring_journals', id, 'template');
   if (!r.is_active) throw new ActionRefusal(409, 'template_inactive', 'This template is inactive.');
   const date = day(r.next_run_date);
@@ -311,16 +314,61 @@ const runRecurring: ExtensionAction = async (input, host) => {
   balanced(lines);
   const fy = await openYear(host, date);
   const next = advance(date, String(r.frequency));
+  const is_active = !(r.end_date && next > day(r.end_date));
   await host.collections.update(
     'recurring_journals',
     id,
-    { next_run_date: next, last_run_date: date, is_active: !(r.end_date && next > day(r.end_date)) },
+    { next_run_date: next, last_run_date: date, is_active, last_error: null },
     { expect: { next_run_date: [r.next_run_date as string] } },
   );
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
   await writeLines(host, entry.id as string, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
-  return entry;
+  return { entry, next: is_active ? next : null, lines: lines.length };
+}
+
+const runRecurring: ExtensionAction = async (input, host) => (await runTemplate(host, (input as { id: string }).id)).entry;
+
+/** Whether the scheduled run makes a template's entries, and whether it posts them. */
+const automateRecurring: ExtensionAction = async (input, host) => {
+  const { id, automatic } = input as { id: string; automatic: string };
+  return host.collections.update('recurring_journals', id, { automatic, last_error: null });
 };
+
+/** The data API calls one scheduled run may make, under the engine's 1,000: the rest waits an hour. */
+const RUN_CALLS = 700;
+
+/**
+ * Every entry due by today from the templates set to run by themselves, one per
+ * missed period, each posted when its template says so. A template that is
+ * refused (its year is closed, say) keeps its date and says why; the others go on.
+ */
+export async function runDue(host: Host) {
+  const today = todayIn(host.timezone);
+  const due = await all(host, 'recurring_journals', { is_active: true, automatic: { in: ['draft', 'post'] }, next_run_date: { lte: today } });
+  let calls = 0;
+  let made = 0;
+  for (const t of due) {
+    const id = String(t.id);
+    for (let next: string | null = day(t.next_run_date); next && next <= today; ) {
+      if (calls >= RUN_CALLS) return { made };
+      try {
+        const run = await runTemplate(host, id);
+        if (t.automatic === 'post') await host.collections.update(E, run.entry.id as string, { status: 'posted' }, { expect: { status: ['draft'] } });
+        calls += 6 + run.lines;
+        made++;
+        next = run.next;
+      } catch (err) {
+        calls += 4;
+        // Another run took the period: it is booked.
+        if ((err as { code?: unknown }).code === 'precondition_failed') break;
+        if (!(err instanceof ActionRefusal)) throw err;
+        if (t.last_error !== err.message) await host.collections.update('recurring_journals', id, { last_error: err.message });
+        break;
+      }
+    }
+  }
+  return { made };
+}
 
 // ── Reports ────────────────────────────────────────────────────
 
@@ -511,6 +559,7 @@ export const accountingActions: Record<string, ExtensionAction> = {
   closeFiscalYear,
   createRecurring,
   runRecurring,
+  automateRecurring,
   trialBalance,
   profitAndLoss,
   balanceSheet,
