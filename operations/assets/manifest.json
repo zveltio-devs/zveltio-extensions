@@ -3,12 +3,13 @@
   "displayName": "Fixed Assets",
   "category": "operations",
   "description": "Fixed asset register, straight-line and declining balance depreciation posted to the ledger, maintenance, insurance, revaluations and transfers",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-assets",
   "permissions": [
-    "data:write"
+    "data:write",
+    "data:system"
   ],
   "i18nPrefixes": [
     "assets",
@@ -468,9 +469,30 @@
       ]
     }
   ],
+  "jobs": [
+    {
+      "name": "maintenance",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "asset_maintenance"
+      ],
+      "writes": [
+        "asset_maintenance"
+      ],
+      "schedule": "15 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
+    }
+  ],
   "integrity": {
     "engineSha256": "e74f675700d3a05d242eb3399f3e087e4453e1d3f55c98f8bdc62561b86fd72c",
-    "sourceSha256": "578e56b3c84278e7512b469123d042085d84b72ae851724cf5b5191191d7fcfe",
-    "schemaSha256": "6f2ce330c8fda7ac8efc0cf8822be8c6d0054c560fbf2b4583d5028bf61b8706"
+    "sourceSha256": "a0e19f5a5364fbc5772a34de6a835be62e66677e583e28576a31dfc5ce379050",
+    "schemaSha256": "6f2ce330c8fda7ac8efc0cf8822be8c6d0054c560fbf2b4583d5028bf61b8706",
+    "jobsSha256": "00860ab1c88b7d288049cf4ccb5d50a135bb222312425779545cdc912a750702"
   }
 }

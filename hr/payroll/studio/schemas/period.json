@@ -190,8 +190,20 @@
           "label": "common.col.description"
         }
       ],
-      "delete": true,
-      "sort": "employee_name"
+      "sort": "employee_name",
+      "rowActions": [
+        {
+          "action": "removeAdjustment",
+          "label": "common.delete",
+          "tone": "danger",
+          "confirm": "hr.payroll.confirm.remove",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          }
+        }
+      ]
     },
     {
       "title": "hr.payroll.period.sickLeave",
@@ -225,7 +237,6 @@
           "label": "common.col.notes"
         }
       ],
-      "delete": true,
       "actions": [
         {
           "action": "recordSickLeave",
@@ -253,6 +264,19 @@
               ]
             }
           ]
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "removeSickLeave",
+          "label": "common.delete",
+          "tone": "danger",
+          "confirm": "hr.payroll.confirm.remove",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          }
         }
       ]
     },
@@ -297,7 +321,6 @@
           "label": "common.col.description"
         }
       ],
-      "delete": true,
       "actions": [
         {
           "action": "recordOvertime",
@@ -327,6 +350,19 @@
               ]
             }
           ]
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "removeOvertime",
+          "label": "common.delete",
+          "tone": "danger",
+          "confirm": "hr.payroll.confirm.remove",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          }
         }
       ]
     },
@@ -358,7 +394,6 @@
           "label": "hr.payroll.col.faceValue"
         }
       ],
-      "delete": true,
       "actions": [
         {
           "action": "recordMealVouchers",
@@ -385,6 +420,19 @@
               ]
             }
           ]
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "removeMealVouchers",
+          "label": "common.delete",
+          "tone": "danger",
+          "confirm": "hr.payroll.confirm.remove",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          }
         }
       ]
     }

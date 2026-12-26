@@ -327,6 +327,13 @@ var recordAdjustment = async (input, host) => {
     employee_name: entry.employee_name
   });
 };
+var remove = (collection) => async (input, host) => {
+  const { id } = input;
+  const row = await load(host, collection, id, "row");
+  await openPeriod(host, row.period_id);
+  await host.collections.delete(collection, id);
+  return { removed: id };
+};
 var xml = (v) => String(v ?? "").replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 var exportD112 = async (input, host) => {
   const { period_id } = input;
@@ -391,6 +398,10 @@ var payrollActions = {
   recordOvertime,
   recordMealVouchers,
   recordAdjustment,
+  removeAdjustment: remove("payroll_adjustments"),
+  removeSickLeave: remove(SICK),
+  removeOvertime: remove(OVERTIME),
+  removeMealVouchers: remove(VOUCHERS),
   exportD112,
   exportRevisal,
   simulate

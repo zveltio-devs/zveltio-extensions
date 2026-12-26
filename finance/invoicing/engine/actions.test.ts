@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { invoicingActions as a, documentHtml, isValidCui } from './actions';
+import jobs from './jobs';
 
 type Row = Record<string, unknown>;
 
@@ -24,6 +25,7 @@ function fakeHost() {
       const [op, v] = Object.entries(cond)[0] as [string, unknown];
       if (op === 'in') return (v as unknown[]).includes(r[k]);
       if (op === 'neq') return r[k] !== v;
+      if (op === 'lt') return r[k] != null && String(r[k]) < String(v);
       throw new Error(`op ${op}`);
     });
   const host = {
@@ -315,6 +317,9 @@ describe('documents from documents', () => {
     const notYet = (await a.createInvoice({ ...BASE, due_date: '2999-01-01' }, host as never)) as Row;
     for (const r of [late, notYet]) await host.collections.update('invoices', String(r.id), { status: 'sent' });
     expect(await a.markOverdue({}, host as never)).toEqual({ marked: 1 });
+    expect(rows('invoices').map((r) => r.status)).toEqual(['overdue', 'sent']);
+    await host.collections.update('invoices', String(late.id), { status: 'sent' });
+    await jobs.overdue({}, host as never);
     expect(rows('invoices').map((r) => r.status)).toEqual(['overdue', 'sent']);
   });
 

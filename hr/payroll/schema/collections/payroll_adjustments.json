@@ -11,6 +11,7 @@
     "nl": { "displayName": "Bonussen en inhoudingen" },
     "pl": { "displayName": "Premie i potrącenia" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "entry_id",
@@ -65,17 +66,17 @@
       "type": "enum",
       "label": "Type",
       "required": true,
-      "options": { "values": ["bonus", "deduction", "advance", "other"] },
+      "options": { "values": ["bonus", "deduction", "advance"] },
       "translations": {
-        "en": { "values": { "bonus": "Bonus", "deduction": "Deduction", "advance": "Advance", "other": "Other" } },
-        "ro": { "label": "Tip", "values": { "bonus": "Primă", "deduction": "Reținere", "advance": "Avans", "other": "Altele" } },
-        "de": { "label": "Typ", "values": { "bonus": "Prämie", "deduction": "Abzug", "advance": "Vorschuss", "other": "Sonstiges" } },
-        "fr": { "label": "Type", "values": { "bonus": "Prime", "deduction": "Retenue", "advance": "Avance", "other": "Autre" } },
-        "es": { "label": "Tipo", "values": { "bonus": "Bono", "deduction": "Descuento", "advance": "Anticipo", "other": "Otro" } },
-        "it": { "label": "Tipo", "values": { "bonus": "Premio", "deduction": "Trattenuta", "advance": "Anticipo", "other": "Altro" } },
-        "hu": { "label": "Típus", "values": { "bonus": "Bónusz", "deduction": "Levonás", "advance": "Előleg", "other": "Egyéb" } },
-        "nl": { "label": "Type", "values": { "bonus": "Bonus", "deduction": "Inhouding", "advance": "Voorschot", "other": "Overig" } },
-        "pl": { "label": "Typ", "values": { "bonus": "Premia", "deduction": "Potrącenie", "advance": "Zaliczka", "other": "Inne" } }
+        "en": { "values": { "bonus": "Bonus", "deduction": "Deduction", "advance": "Advance" } },
+        "ro": { "label": "Tip", "values": { "bonus": "Primă", "deduction": "Reținere", "advance": "Avans" } },
+        "de": { "label": "Typ", "values": { "bonus": "Prämie", "deduction": "Abzug", "advance": "Vorschuss" } },
+        "fr": { "label": "Type", "values": { "bonus": "Prime", "deduction": "Retenue", "advance": "Avance" } },
+        "es": { "label": "Tipo", "values": { "bonus": "Bono", "deduction": "Descuento", "advance": "Anticipo" } },
+        "it": { "label": "Tipo", "values": { "bonus": "Premio", "deduction": "Trattenuta", "advance": "Anticipo" } },
+        "hu": { "label": "Típus", "values": { "bonus": "Bónusz", "deduction": "Levonás", "advance": "Előleg" } },
+        "nl": { "label": "Type", "values": { "bonus": "Bonus", "deduction": "Inhouding", "advance": "Voorschot" } },
+        "pl": { "label": "Typ", "values": { "bonus": "Premia", "deduction": "Potrącenie", "advance": "Zaliczka" } }
       }
     },
     {

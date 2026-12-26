@@ -3,12 +3,13 @@
   "displayName": "Quotes & Proposals",
   "category": "finance",
   "description": "Quotes and proposals linked to CRM contacts, converted into invoices",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quotes",
   "permissions": [
-    "data:write"
+    "data:write",
+    "data:system"
   ],
   "i18nPrefixes": [
     "finance.quotes",
@@ -238,9 +239,30 @@
       ]
     }
   ],
+  "jobs": [
+    {
+      "name": "expiry",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "quotes"
+      ],
+      "writes": [
+        "quotes"
+      ],
+      "schedule": "15 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
+    }
+  ],
   "integrity": {
     "engineSha256": "b0817b04d9ebb1f5b896b545f501ff6c7d0705e3c645122b814f72b20779b71d",
-    "sourceSha256": "8542919209e06df45f28e35a73e6c0d6a5b672e44d5ee4fb1a636e453cb56563",
-    "schemaSha256": "954d4011b83b5c62cadb2f990c4625fca9060f6f5dd3505e7c724ac82b41c4d5"
+    "sourceSha256": "6e6a5d3cffd736435330afba53012f54522d6ccce3305cb8a0914d760df33b94",
+    "schemaSha256": "c45225184f6763e5fe05ee0ee985b2e6847223b00cb2d334f1ac71333f0c5815",
+    "jobsSha256": "45ccb36228c257c5fa4d5b3ba3a98e301c256f6066fee27f42ad07175d64c521"
   }
 }

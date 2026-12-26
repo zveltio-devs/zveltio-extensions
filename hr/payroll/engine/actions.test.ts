@@ -286,4 +286,18 @@ describe('hr/payroll actions', () => {
     await refusal(a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 1 }, host), 'period_locked');
     await refusal(a.recordAdjustment({ entry_id: rows('payroll_entries')[0].id, type: 'bonus', amount: 1, description: 'x' }, host), 'period_locked');
   });
+
+  it('a recorded row is taken out while the period is worked on, and kept once it is approved', async () => {
+    const { host, rows, period } = await setup();
+    const voucher = (await a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 5 }, host)) as Row;
+    await a.recordSickLeave({ period_id: period.id, employee_id: EMP, days: 2 }, host);
+    const overtime = (await a.recordOvertime({ period_id: period.id, employee_id: EMP, hours: 2 }, host)) as Row;
+    await a.generatePayroll({ period_id: period.id }, host);
+    await a.removeOvertime({ id: overtime.id }, host);
+    expect(rows('payroll_overtime')).toHaveLength(0);
+    await a.generatePayroll({ period_id: period.id }, host);
+    await a.approvePeriod({ id: period.id }, host);
+    await refusal(a.removeMealVouchers({ id: voucher.id }, host), 'period_locked');
+    await refusal(a.removeSickLeave({ id: rows('payroll_sick_leave')[0].id }, host), 'period_locked');
+  });
 });

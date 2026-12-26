@@ -1,4 +1,4 @@
-import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
+import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
 
 // What the asset register does beyond plain edits, as actions
 // (`POST /ext/operations/assets/actions/<name>`). The engine runs each as the
@@ -318,6 +318,24 @@ const revalueAsset: ExtensionAction = async (input, host) => {
     notes: d.notes ?? null,
   });
 };
+
+/** Maintenance one run marks at most: a job makes at most 1,000 data API calls. */
+const MAX_LATE = 500;
+
+/** Scheduled maintenance whose date has passed becomes overdue. The engine runs it every hour (`jobs.ts`). */
+export async function maintenanceDue(host: Pick<Host, 'collections' | 'timezone'>) {
+  const late = await host.collections.list('asset_maintenance', {
+    filter: { status: 'scheduled', scheduled_date: { lt: todayIn(host.timezone) } },
+    sort: 'scheduled_date',
+    limit: MAX_LATE,
+    count: 'none',
+  });
+  const rows = late.records as { id: string }[];
+  for (const m of rows) {
+    await host.collections.update('asset_maintenance', m.id, { status: 'overdue' }, { expect: { status: ['scheduled'] } });
+  }
+  return { overdue: rows.length };
+}
 
 export const assetsActions: Record<string, ExtensionAction> = {
   createAsset,

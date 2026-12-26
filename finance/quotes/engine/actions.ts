@@ -223,6 +223,23 @@ const convertToInvoice: ExtensionAction = async (input, host) => {
 	return inv;
 };
 
+/** Quotes one run expires at most: a job makes at most 1,000 data API calls. */
+const MAX_EXPIRED = 500;
+
+/** Sent quotes whose validity has passed become expired. The engine runs it every hour (`jobs.ts`). */
+export async function expireQuotes(host: Pick<Host, "collections" | "timezone">) {
+	const late = await host.collections.list("quotes", {
+		filter: { status: "sent", valid_until: { lt: todayIn(host.timezone) } },
+		sort: "valid_until",
+		limit: MAX_EXPIRED,
+		count: "none",
+	});
+	const quotes = late.records as { id: string }[];
+	for (const q of quotes)
+		await host.collections.update("quotes", q.id, { status: "expired" }, { expect: { status: ["sent"] } });
+	return { expired: quotes.length };
+}
+
 export const quotesActions: Record<string, ExtensionAction> = {
 	createQuote,
 	convertToInvoice,

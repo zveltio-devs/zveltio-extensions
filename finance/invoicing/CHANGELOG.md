@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-26)
+
+- feat: a sent invoice becomes overdue by itself, within the hour, once its due date has passed. It stayed "sent" until somebody pressed Mark overdue
+
 ## 3.0.3 (2026-12-25)
 
 - fix: quantities, prices and totals of a printed invoice stand under their headings, to the right; the line total says that it includes VAT

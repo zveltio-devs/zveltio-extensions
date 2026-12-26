@@ -4,8 +4,9 @@ import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
 // The engine runs each as the caller, inside the request transaction, through
 // the data API (`host.collections`): the collections' permissions, column
 // rules, revisions, flows and audit are a PATCH's own, and a throw rolls back
-// everything the action wrote. Periods, rates, meal vouchers and adjustments
-// are plain edits through `/api/data`. Employment terms are read from
+// everything the action wrote. Periods and rates are plain edits through
+// `/api/data`; payslips and what they are computed from are written only here
+// (`writtenBy: actions`), so an approved period stays as it was approved. Employment terms are read from
 // `hr/employees`' collections.
 
 type Host = Parameters<ExtensionAction>[1];
@@ -400,6 +401,17 @@ const recordAdjustment: ExtensionAction = async (input, host) => {
   });
 };
 
+/** Take out a row recorded for a period, while the period is still worked on. */
+const remove =
+  (collection: string): ExtensionAction =>
+  async (input, host) => {
+    const { id } = input as { id: string };
+    const row = await load(host, collection, id, 'row');
+    await openPeriod(host, row.period_id as string);
+    await host.collections.delete(collection, id);
+    return { removed: id };
+  };
+
 const xml = (v: unknown) =>
   String(v ?? '').replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -472,6 +484,10 @@ export const payrollActions = {
   recordOvertime,
   recordMealVouchers,
   recordAdjustment,
+  removeAdjustment: remove('payroll_adjustments'),
+  removeSickLeave: remove(SICK),
+  removeOvertime: remove(OVERTIME),
+  removeMealVouchers: remove(VOUCHERS),
   exportD112,
   exportRevisal,
   simulate,
