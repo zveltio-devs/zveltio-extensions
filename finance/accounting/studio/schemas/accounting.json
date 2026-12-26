@@ -262,6 +262,10 @@
               "label": "common.col.credit"
             },
             {
+              "field": "cost_center_id",
+              "label": "finance.accounting.col.costCenter"
+            },
+            {
               "field": "description",
               "label": "common.col.description"
             }

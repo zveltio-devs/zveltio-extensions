@@ -271,6 +271,15 @@ describe('recurring', () => {
     expect(rows('journal_lines')).toHaveLength(4);
   });
 
+  it('a template keeps the cost centre of a line, and its entries carry it', async () => {
+    const { host, ids, rows } = await books();
+    const cc = (await host.collections.insert('cost_centers', { code: 'BUC', name: 'x' })) as Row;
+    const lines = [{ account_id: ids.rent, debit: 500, cost_center_id: 'BUC' }, { account_id: ids.bank, credit: 500 }];
+    const r = (await a.createRecurring({ description: 'Rent', frequency: 'monthly', next_run_date: '2026-01-31', lines }, host)) as Row;
+    await a.runRecurring({ id: r.id }, host);
+    expect(rows('journal_lines').map((l) => l.cost_center_id)).toEqual([cc.id, null]);
+  });
+
   it('advance', () => {
     expect(advance('2026-12-31', 'daily')).toBe('2027-01-01');
     expect(advance('2026-02-25', 'weekly')).toBe('2026-03-04');

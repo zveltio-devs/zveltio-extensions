@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0 (2026-12-26)
+
+- feat: a line of a recurring entry names its cost centre, and every entry made from the template carries it, so a cost centre's profit and loss counts rent and other repeated costs
+
 ## 3.1.0 (2026-12-26)
 
 - feat: an entry line in another currency that names no rate takes the newest exchange rate recorded on or before the entry's date, and works out its amount in that currency

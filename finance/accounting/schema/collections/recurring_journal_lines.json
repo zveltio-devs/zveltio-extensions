@@ -96,6 +96,23 @@
         "nl": { "label": "Beschrijving" },
         "pl": { "label": "Opis" }
       }
+    },
+    {
+      "name": "cost_center_id",
+      "type": "m2o",
+      "label": "Cost centre",
+      "indexed": true,
+      "options": { "related_collection": "cost_centers" },
+      "translations": {
+        "ro": { "label": "Centru de cost" },
+        "de": { "label": "Kostenstelle" },
+        "fr": { "label": "Centre de coûts" },
+        "es": { "label": "Centro de coste" },
+        "it": { "label": "Centro di costo" },
+        "hu": { "label": "Költséghely" },
+        "nl": { "label": "Kostenplaats" },
+        "pl": { "label": "Centrum kosztów" }
+      }
     }
   ],
   "relations": [
@@ -114,6 +131,16 @@
       "type": "m2o",
       "field": "account_id",
       "target": "accounts",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "recurring_journal_lines_cost_center_id",
+      "type": "m2o",
+      "field": "cost_center_id",
+      "target": "cost_centers",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
