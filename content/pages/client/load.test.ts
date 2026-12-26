@@ -11,7 +11,9 @@ function api(data: Record<string, Record<string, unknown>[]>, status = 200): typ
     const filter = JSON.parse(url.searchParams.get('filter') ?? '{}');
     const records = (data[collection] ?? []).filter((r) =>
       Object.entries(filter).every(([k, v]) =>
-        v && typeof v === 'object' ? !('eq' in v) || r[k] === (v as { eq: unknown }).eq : r[k] === v,
+        v && typeof v === 'object'
+          ? (!('eq' in v) || r[k] === v.eq) && (!('in' in v) || (v.in as unknown[]).includes(r[k]))
+          : r[k] === v,
       ),
     );
     return new Response(JSON.stringify(status === 200 ? { records } : { error: 'Forbidden' }), { status });
@@ -77,6 +79,43 @@ describe('loadPage', () => {
   test('what the visitor may not read is not found', async () => {
     expect(await loadPage(api({ page_publications: [pub({})] }, 403), 'about')).toBeNull();
     expect(await loadPage(api({ page_publications: [pub({})], page_sites: [] }), 'about', { site: 'shop' })).toBeNull();
+  });
+});
+
+describe('reusable sections (ADR 0078 d)', () => {
+  const id = (n: number) => `5d6b7c1e-0000-4000-8000-00000000000${n}`;
+  const ref = (n: number) => ({ id: `ref${n}`, type: 'section', content: { section_id: id(n) } });
+  const row = (n: number, site_id = 's1') => ({ id: id(n), site_id, blocks: [{ id: 'h', type: 'heading', content: { text: `S${n}` } }] });
+  const data = {
+    page_sites: [site],
+    page_layouts: [{ id: 'l1', site_id: 's1', name: 'L', is_default: true, sections_before: [ref(2)], sections_after: [] }],
+    page_publications: [
+      pub({ content: { blocks: [ref(1), { id: 'c', type: 'container', content: { children: [ref(1), ref(3), ref(4)] } }] } }),
+      pub({ id: 'y', kind: 'popup', slug: 'hello', content: { popup_config: {}, blocks: [ref(2)] } }),
+    ],
+    // 3 is another site's; 4 is gone.
+    page_sections: [row(1), row(2), row(3, 's2')],
+  };
+  const texts = (blocks: unknown) => [...JSON.stringify(blocks).matchAll(/"text":"(S\d)"/g)].map((m) => m[1]);
+
+  test('are read live into the page, its layout and its popups; one of another site or gone is left out', async () => {
+    const seen: string[] = [];
+    const base = api(data);
+    const out = await loadPage((async (u: string) => (seen.push(u), base(u))) as typeof fetch, 'about');
+    expect(texts(out?.blocks)).toEqual(['S1', 'S1']);
+    expect((out?.blocks[1] as { content: { children: unknown[] } }).content.children).toHaveLength(1);
+    expect(texts(out?.layout.sections_before)).toEqual(['S2']);
+    expect(texts(out?.popups[0]?.blocks)).toEqual(['S2']);
+    expect(seen.filter((u) => u.includes('/page_sections'))).toHaveLength(1);
+  });
+
+  test('a page that holds none asks for none, and one that may not be read leaves the page standing', async () => {
+    const seen: string[] = [];
+    const base = api({ page_publications: [pub({})], page_sites: [site] });
+    await loadPage((async (u: string) => (seen.push(u), base(u))) as typeof fetch, 'about');
+    expect(seen.some((u) => u.includes('page_sections'))).toBe(false);
+    const out = await loadPage(api({ ...data, page_sections: [] }), 'about');
+    expect(out?.blocks).toEqual([{ id: 'c', type: 'container', content: { children: [] } }]);
   });
 });
 

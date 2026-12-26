@@ -1,7 +1,7 @@
 import { ActionRefusal, type ExtensionAction, isReservedPath } from '@zveltio/sdk/extension';
-import { READY_PAGE_MESSAGES, READY_PAGES, instantiatePage, validateBlocks } from '@zveltio/sdk/page';
+import { type BlockIssue, READY_PAGE_MESSAGES, READY_PAGES, instantiatePage, validateBlocks, validateSection } from '@zveltio/sdk/page';
 import { NAME, type Rename, renameInBlocks, renameInPage } from './rename-field.js';
-import { sanitizeBlocksForWrite } from './sanitize.js';
+import { normalizeBlocks, sanitizeBlocksForWrite } from './sanitize.js';
 
 type Host = Parameters<ExtensionAction>[1];
 type Row = Record<string, unknown>;
@@ -15,6 +15,18 @@ async function one(host: Host, collection: string, id: string, what: string): Pr
 async function first(host: Host, collection: string, filter: Row): Promise<Row | null> {
   const page = await host.collections.list(collection, { filter, limit: 1, sort: 'id', count: 'none' });
   return ((page.records as Row[]) ?? [])[0] ?? null;
+}
+
+/** Refuses blocks that do not follow the page model, naming the first problem. */
+function requireSound(issues: BlockIssue[], whose: string): void {
+  const [first] = issues;
+  if (!first) return;
+  const more = issues.length > 1 ? ` (and ${issues.length - 1} more)` : '';
+  throw new ActionRefusal(
+    422,
+    'invalid_blocks',
+    `The ${whose}'s blocks do not follow the page model: ${first.pointer}: ${first.detail}${more}`,
+  );
 }
 
 /**
@@ -38,16 +50,7 @@ const publish: ExtensionAction = async (input, host) => {
     );
   }
   const blocks = page.blocks ?? [];
-  const issues = validateBlocks(blocks, '/blocks');
-  if (issues.length > 0) {
-    const [firstIssue] = issues;
-    const more = issues.length > 1 ? ` (and ${issues.length - 1} more)` : '';
-    throw new ActionRefusal(
-      422,
-      'invalid_blocks',
-      `The page's blocks do not follow the page model: ${firstIssue.pointer}: ${firstIssue.detail}${more}`,
-    );
-  }
+  requireSound(validateBlocks(blocks, '/blocks'), 'page');
   const parent = page.parent_id ? await host.collections.read('pages', String(page.parent_id)) : null;
 
   const content = {
@@ -84,6 +87,36 @@ const publish: ExtensionAction = async (input, host) => {
     : await host.collections.insert('page_publications', { page_id: id, ...snapshot });
   await host.collections.insert('page_revisions', { page_id: id, content });
   return publication;
+};
+
+/**
+ * The size of a section's blocks as JSON. Its validation rules are evaluated on
+ * every write within the engine's 50 ms; this takes about a fifth of it, and is
+ * far above a section made by hand.
+ */
+const SECTION_MAX_LENGTH = 30_000;
+
+/**
+ * Save a reusable section (ADR 0078 d): a new one of `site_id`, or the one `id`
+ * names. A page holds it by reference and reads it live, so this write is what
+ * a visitor sees next: the blocks are checked and sanitized here, as `publish`
+ * does for a page. The collection's own rules refuse the same content written
+ * any other way (`section-rules.ts`).
+ */
+const saveSection: ExtensionAction = async (input, host) => {
+  const { id, site_id, name, blocks } = input as { id?: string; site_id?: string; name: string; blocks: unknown[] };
+  if (!id && !site_id) {
+    throw new ActionRefusal(400, 'site_required', 'A new section names the site it belongs to (site_id).');
+  }
+  if (!name.trim()) throw new ActionRefusal(400, 'name_required', 'A section needs a name.');
+  requireSound(validateSection(blocks, '/blocks'), 'section');
+  if (JSON.stringify(blocks).length > SECTION_MAX_LENGTH) {
+    throw new ActionRefusal(422, 'section_too_large', `A section holds at most ${SECTION_MAX_LENGTH} characters.`);
+  }
+  const row = { name: name.trim(), blocks: normalizeBlocks(sanitizeBlocksForWrite(blocks)) };
+  if (!id) return host.collections.insert('page_sections', { site_id, ...row });
+  await one(host, 'page_sections', id, 'section');
+  return host.collections.update('page_sections', id, row);
 };
 
 /** Put a revision's content back into its page's draft. Publishing is a separate step. */
@@ -168,8 +201,8 @@ async function* every(host: Host, collection: string): AsyncGenerator<Row> {
  * as text (a record page's address and conditions, a data block's columns,
  * conditions and order, `{{field}}` in a template), so after a rename they show
  * nothing in its place. This writes the new name in every draft, what is
- * published, the revisions (so a restore does not bring the old name back) and
- * the layouts' sections. A field of another collection with the same name is
+ * published, the revisions (so a restore does not bring the old name back),
+ * the layouts' sections and the reusable sections. A field of another collection with the same name is
  * left alone. When nothing uses the old name it answers 404 and writes nothing.
  */
 const renameField: ExtensionAction = async (input, host) => {
@@ -180,7 +213,7 @@ const renameField: ExtensionAction = async (input, host) => {
     }
   }
   const changed = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
-  const count = { pages: 0, publications: 0, revisions: 0, layouts: 0 };
+  const count = { pages: 0, publications: 0, revisions: 0, layouts: 0, sections: 0 };
 
   for await (const row of every(host, 'pages')) {
     const { blocks, record_field, record_filter } = renameInPage(row, r);
@@ -213,10 +246,17 @@ const renameField: ExtensionAction = async (input, host) => {
     await host.collections.update('page_layouts', String(row.id), patch);
     count.layouts++;
   }
+  for await (const row of every(host, 'page_sections')) {
+    // Nor has a section: it reads the same on every page that holds it.
+    const blocks = renameInBlocks(row.blocks, r, null);
+    if (!changed(row.blocks, blocks)) continue;
+    await host.collections.update('page_sections', String(row.id), { blocks });
+    count.sections++;
+  }
   if (Object.values(count).every((n) => n === 0)) {
     throw new ActionRefusal(404, 'field_not_used', `No page uses the field ${r.from} of ${r.collection}.`);
   }
   return count;
 };
 
-export const pagesActions: Record<string, ExtensionAction> = { publish, restoreRevision, seed, renameField };
+export const pagesActions: Record<string, ExtensionAction> = { publish, restoreRevision, seed, renameField, saveSection };

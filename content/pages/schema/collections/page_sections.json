@@ -1,0 +1,131 @@
+{
+  "name": "page_sections",
+  "displayName": "Reusable sections",
+  "translations": {
+    "ro": { "displayName": "Secțiuni reutilizabile" },
+    "de": { "displayName": "Wiederverwendbare Abschnitte" },
+    "fr": { "displayName": "Sections réutilisables" },
+    "es": { "displayName": "Secciones reutilizables" },
+    "it": { "displayName": "Sezioni riutilizzabili" },
+    "hu": { "displayName": "Újrahasználható szakaszok" },
+    "nl": { "displayName": "Herbruikbare secties" },
+    "pl": { "displayName": "Sekcje wielokrotnego użytku" }
+  },
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "site_id",
+      "type": "m2o",
+      "label": "Site",
+      "options": { "related_collection": "page_sites" },
+      "indexed": true,
+      "required": true,
+      "translations": {
+        "ro": { "label": "Site" },
+        "de": { "label": "Website" },
+        "fr": { "label": "Site" },
+        "es": { "label": "Sitio" },
+        "it": { "label": "Sito" },
+        "hu": { "label": "Webhely" },
+        "nl": { "label": "Site" },
+        "pl": { "label": "Witryna" }
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "blocks",
+      "type": "json",
+      "label": "Blocks",
+      "required": true,
+      "defaultValue": [],
+      "translations": {
+        "ro": { "label": "Blocuri" },
+        "de": { "label": "Blöcke" },
+        "fr": { "label": "Blocs" },
+        "es": { "label": "Bloques" },
+        "it": { "label": "Blocchi" },
+        "hu": { "label": "Blokkok" },
+        "nl": { "label": "Blokken" },
+        "pl": { "label": "Bloki" }
+      }
+    }
+  ],
+  "indexes": [{ "fields": ["site_id", "name"], "unique": true }],
+  "relations": [
+    {
+      "name": "page_sections_site_id",
+      "type": "m2o",
+      "field": "site_id",
+      "target": "page_sites",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "validation": [
+    {
+      "field": "blocks",
+      "rule": "custom",
+      "config": {
+        "expression": "type(value) == type([]) && value.all(a,[a.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(b,[b.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(c,[c.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(d,[d.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[]))==[]))))))))"
+      },
+      "message": "Section blocks: a list of blocks, nested at most 4 deep."
+    },
+    {
+      "field": "blocks",
+      "rule": "custom",
+      "config": {
+        "expression": "value.all(a,a.type != \"section\") && value.all(a,[a.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(b,b.type != \"section\"))) && value.all(a,[a.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(b,[b.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(c,c.type != \"section\"))))) && value.all(a,[a.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(b,[b.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(c,[c.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(d,d.type != \"section\")))))))"
+      },
+      "message": "Section blocks: a section does not hold another section."
+    },
+    {
+      "field": "blocks",
+      "rule": "custom",
+      "config": {
+        "expression": "[r'^([^<]|</?([abipsu]|[bh]r|h[1-6]|span|div|strong|em|mark|small|su[bp]|del|ins|[uo]l|li|blockquote|code|pre|img|fig(ure|caption)|t(able|head|body|foot|[rhd])|caption|col(group)?)( ((title|alt|width|height|loading|(col|row)?span|scope|class|rel)(=\"[^\"<>]*\")?|(href|src)=\"((?i:https?|mailto|tel):|([^\":&<>]|&amp;)*[/?#\"])[^\"<>]*\"?|style=\"(((background-)?color|text-align|font-weight|font-style|text-decoration):[\\w#%., -]*(\\([\\d\\s.,%]+\\))?;?)*\"|target=\"[^\"<>]*\" rel=\"noopener noreferrer\"))*( /)?>)*$'].all(r,value.all(a,[a.content].all(p,[\"html\",\"code\",\"content\"].all(k,!(k in p)||p[k].matches(r))&&(!has(p.items)||p.items.all(i,type(i)==type(\"\")?i.matches(r):!has(i.content)||i.content.matches(r))))))"
+      },
+      "message": "Section blocks: the text holds markup a page does not allow (a script, an embedded frame, an event handler, a style or a link outside the allowed ones)."
+    },
+    {
+      "field": "blocks",
+      "rule": "custom",
+      "config": {
+        "expression": "[r'^([^<]|</?([abipsu]|[bh]r|h[1-6]|span|div|strong|em|mark|small|su[bp]|del|ins|[uo]l|li|blockquote|code|pre|img|fig(ure|caption)|t(able|head|body|foot|[rhd])|caption|col(group)?)( ((title|alt|width|height|loading|(col|row)?span|scope|class|rel)(=\"[^\"<>]*\")?|(href|src)=\"((?i:https?|mailto|tel):|([^\":&<>]|&amp;)*[/?#\"])[^\"<>]*\"?|style=\"(((background-)?color|text-align|font-weight|font-style|text-decoration):[\\w#%., -]*(\\([\\d\\s.,%]+\\))?;?)*\"|target=\"[^\"<>]*\" rel=\"noopener noreferrer\"))*( /)?>)*$'].all(r,value.all(a,[a.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(b,[b.content].all(p,[\"html\",\"code\",\"content\"].all(k,!(k in p)||p[k].matches(r))&&(!has(p.items)||p.items.all(i,type(i)==type(\"\")?i.matches(r):!has(i.content)||i.content.matches(r))))))))"
+      },
+      "message": "Section blocks: the text holds markup a page does not allow (a script, an embedded frame, an event handler, a style or a link outside the allowed ones)."
+    },
+    {
+      "field": "blocks",
+      "rule": "custom",
+      "config": {
+        "expression": "[r'^([^<]|</?([abipsu]|[bh]r|h[1-6]|span|div|strong|em|mark|small|su[bp]|del|ins|[uo]l|li|blockquote|code|pre|img|fig(ure|caption)|t(able|head|body|foot|[rhd])|caption|col(group)?)( ((title|alt|width|height|loading|(col|row)?span|scope|class|rel)(=\"[^\"<>]*\")?|(href|src)=\"((?i:https?|mailto|tel):|([^\":&<>]|&amp;)*[/?#\"])[^\"<>]*\"?|style=\"(((background-)?color|text-align|font-weight|font-style|text-decoration):[\\w#%., -]*(\\([\\d\\s.,%]+\\))?;?)*\"|target=\"[^\"<>]*\" rel=\"noopener noreferrer\"))*( /)?>)*$'].all(r,value.all(a,[a.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(b,[b.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(c,[c.content].all(p,[\"html\",\"code\",\"content\"].all(k,!(k in p)||p[k].matches(r))&&(!has(p.items)||p.items.all(i,type(i)==type(\"\")?i.matches(r):!has(i.content)||i.content.matches(r))))))))))"
+      },
+      "message": "Section blocks: the text holds markup a page does not allow (a script, an embedded frame, an event handler, a style or a link outside the allowed ones)."
+    },
+    {
+      "field": "blocks",
+      "rule": "custom",
+      "config": {
+        "expression": "[r'^([^<]|</?([abipsu]|[bh]r|h[1-6]|span|div|strong|em|mark|small|su[bp]|del|ins|[uo]l|li|blockquote|code|pre|img|fig(ure|caption)|t(able|head|body|foot|[rhd])|caption|col(group)?)( ((title|alt|width|height|loading|(col|row)?span|scope|class|rel)(=\"[^\"<>]*\")?|(href|src)=\"((?i:https?|mailto|tel):|([^\":&<>]|&amp;)*[/?#\"])[^\"<>]*\"?|style=\"(((background-)?color|text-align|font-weight|font-style|text-decoration):[\\w#%., -]*(\\([\\d\\s.,%]+\\))?;?)*\"|target=\"[^\"<>]*\" rel=\"noopener noreferrer\"))*( /)?>)*$'].all(r,value.all(a,[a.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(b,[b.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(c,[c.content].all(p,((has(p.children)?p.children:[])+(has(p.item_template)?[p.item_template]:[])).all(d,[d.content].all(p,[\"html\",\"code\",\"content\"].all(k,!(k in p)||p[k].matches(r))&&(!has(p.items)||p.items.all(i,type(i)==type(\"\")?i.matches(r):!has(i.content)||i.content.matches(r))))))))))))"
+      },
+      "message": "Section blocks: the text holds markup a page does not allow (a script, an embedded frame, an event handler, a style or a link outside the allowed ones)."
+    }
+  ]
+}

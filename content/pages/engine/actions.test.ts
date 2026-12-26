@@ -178,6 +178,49 @@ describe('seed', () => {
   });
 });
 
+describe('saveSection', () => {
+  const S1 = '5d6b7c1e-0000-4000-8000-000000000001';
+  const blocks = [{ type: 'richtext', content: { content: '<p>hi</p><script>alert(1)</script>' } }];
+
+  it('adds a section of the site, sanitized and with an id on every block', async () => {
+    const { host, db } = fakeHost({ page_sections: [] });
+    await a.saveSection({ site_id: 's1', name: '  Offer ', blocks }, host);
+    const [row] = db.page_sections as any[];
+    expect(row).toMatchObject({ site_id: 's1', name: 'Offer' });
+    expect(row.blocks[0].content.content).toBe('<p>hi</p>');
+    expect(row.blocks[0].id).toBeString();
+  });
+
+  it('changes the one it is given, which stays on its site', async () => {
+    const { host, db } = fakeHost({ page_sections: [{ id: S1, site_id: 's1', name: 'Offer', blocks: [] }] });
+    await a.saveSection({ id: S1, site_id: 's2', name: 'Offer 2', blocks }, host);
+    expect(db.page_sections).toHaveLength(1);
+    expect(db.page_sections![0]).toMatchObject({ site_id: 's1', name: 'Offer 2' });
+    await expect(a.saveSection({ id: 'gone', name: 'x', blocks }, host)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('refuses a section in a section, blocks off the model, no site, no name, and too much', async () => {
+    const { host, db } = fakeHost({ page_sections: [] });
+    const save = (over: Row) => a.saveSection({ site_id: 's1', name: 'x', blocks, ...over }, host);
+    const inner = [{ type: 'container', content: { children: [{ type: 'section', content: { section_id: S1 } }] } }];
+    await expect(save({ blocks: inner })).rejects.toThrow('/blocks/0/content/children/0/type: A section does not hold');
+    await expect(save({ blocks: [{ type: 'marquee' }] })).rejects.toMatchObject({ status: 422, code: 'invalid_blocks' });
+    await expect(save({ site_id: undefined })).rejects.toMatchObject({ code: 'site_required' });
+    await expect(save({ name: '  ' })).rejects.toMatchObject({ code: 'name_required' });
+    const large = [{ type: 'richtext', content: { content: 'x'.repeat(30_000) } }];
+    await expect(save({ blocks: large })).rejects.toMatchObject({ code: 'section_too_large' });
+    expect(db.page_sections).toEqual([]);
+  });
+});
+
+it('publish keeps a section as a reference, and refuses one that names none', async () => {
+  const ref = { id: 'x', type: 'section', content: { section_id: '5d6b7c1e-0000-4000-8000-000000000001' } };
+  const { host, db } = fakeHost({ pages: [{ ...page, blocks: [ref] }, { ...page, id: 'p2', blocks: [{ type: 'section', content: {} }] }] });
+  await a.publish({ id: 'p1' }, host);
+  expect((db.page_publications![0]!.content as Row).blocks).toEqual([ref]);
+  await expect(a.publish({ id: 'p2' }, host)).rejects.toThrow('/blocks/0/content/section_id');
+});
+
 describe('renameField', () => {
   const list = (collection: string, template: string) => ({
     id: 'l', type: 'collection_list',
@@ -203,13 +246,14 @@ describe('renameField', () => {
     page_publications: [{ id: 'pub', content: { blocks: [list('products', '{{price}}')], record_collection: null } }],
     page_revisions: [{ id: 'rev', content: { blocks: [list('products', '{{price}}')], record_collection: null } }],
     page_layouts: [{ id: 'l1', sections_before: [list('products', '{{price}}')], sections_after: [] }],
+    page_sections: [{ id: 'sec', name: 'Prices', blocks: [list('products', '{{price}}')] }],
   });
   const rename = { collection: 'products', from: 'price', to: 'unit_price' };
 
   it('writes the new name everywhere a page names the field, and only there', async () => {
     const before = seed();
     const { host, db } = fakeHost(before);
-    expect(await a.renameField(rename, host)).toEqual({ pages: 2, publications: 1, revisions: 1, layouts: 1 });
+    expect(await a.renameField(rename, host)).toEqual({ pages: 2, publications: 1, revisions: 1, layouts: 1, sections: 1 });
 
     const [record, plain, other] = db.pages as any[];
     expect(record.record_field).toBe('unit_price');
@@ -229,6 +273,7 @@ describe('renameField', () => {
     expect((db.page_publications![0]!.content as any).blocks[0].content).toEqual(renamed);
     expect((db.page_revisions![0]!.content as any).blocks[0].content).toEqual(renamed);
     expect((db.page_layouts![0] as any).sections_before[0].content).toEqual(renamed);
+    expect((db.page_sections![0] as any).blocks[0].content).toEqual(renamed);
   });
 
   it('a record page that names no field is addressed by `slug`, and follows its rename', async () => {
