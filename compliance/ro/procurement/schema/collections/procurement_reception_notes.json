@@ -166,6 +166,21 @@
       }
     },
     {
+      "name": "supplier_document",
+      "type": "text",
+      "label": "Supplier's document (invoice or delivery note)",
+      "translations": {
+        "ro": { "label": "Documentul furnizorului (factură sau aviz)" },
+        "de": { "label": "Beleg des Lieferanten (Rechnung oder Lieferschein)" },
+        "fr": { "label": "Document du fournisseur (facture ou bon de livraison)" },
+        "es": { "label": "Documento del proveedor (factura o albarán)" },
+        "it": { "label": "Documento del fornitore (fattura o bolla)" },
+        "hu": { "label": "A szállító bizonylata (számla vagy szállítólevél)" },
+        "nl": { "label": "Document van de leverancier (factuur of pakbon)" },
+        "pl": { "label": "Dokument dostawcy (faktura lub WZ)" }
+      }
+    },
+    {
       "name": "discrepancies",
       "type": "textarea",
       "label": "Discrepancies",

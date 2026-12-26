@@ -86,5 +86,7 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Megye",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "ÁFA 19%"
+  "compliance.ro.procurement.vat19": "ÁFA 19%",
+  "compliance.ro.procurement.action.print": "Nyomtatás (PDF)",
+  "compliance.ro.procurement.field.supplier_document": "A szállító bizonylata (számla vagy szállítólevél)"
 }

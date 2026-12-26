@@ -3,13 +3,15 @@
   "displayName": "Achiziții publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier registry, budget tracking",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-procurement",
   "permissions": [
     "data:write",
-    "data:system"
+    "data:system",
+    "documents",
+    "files"
   ],
   "i18nPrefixes": [
     "compliance.ro.procurement"
@@ -80,11 +82,17 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "5acc7c336ca91f730879a55084604a043ac684c17b9aa1abc51e74f33c347b14",
-    "sourceSha256": "41b93157282d3a160290c2f5537fa35640db11a08243f7e4b1cb0101a78b90dd",
-    "schemaSha256": "716b3b67a6f435e6c531018948420c04ab66b875440b2c9585fe2528ace09932",
+    "engineSha256": "498948db918924269dda6bacd951e9f1748ae102104d6f80d9ea90e9de7c05ac",
+    "sourceSha256": "bac53c5ad4acc948b800a777b20510e07aa93b9c6f2f9af09cb08a8d58ae9f79",
+    "schemaSha256": "8284a96db8b447623ad70d9c2de5778aa27a0b2c02c4ef52cb0906a883682421",
     "jobsSha256": "84373e91805c21771dfa1bca22466845c94e57e64fcef4d21201904b0fe8d308"
   },
+  "optionalDependencies": [
+    {
+      "name": "finance/invoicing",
+      "minVersion": "2.3.0"
+    }
+  ],
   "collections": [
     "procurement_suppliers",
     "procurement_budget_lines",
@@ -384,6 +392,11 @@
             "minLength": 1,
             "title": "compliance.ro.procurement.supplier.other"
           },
+          "supplier_document": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "compliance.ro.procurement.field.supplier_document"
+          },
           "currency": {
             "type": "string",
             "minLength": 3,
@@ -474,6 +487,60 @@
       "writes": [
         "procurement_reception_notes"
       ]
+    },
+    {
+      "name": "printOrder",
+      "permission": {
+        "resource": "procurement_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "procurement_orders",
+        "procurement_order_lines",
+        "procurement_suppliers",
+        "company_profile"
+      ],
+      "writes": []
+    },
+    {
+      "name": "printReceptionNote",
+      "permission": {
+        "resource": "procurement_reception_notes",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "procurement_reception_notes",
+        "procurement_reception_lines",
+        "procurement_orders",
+        "company_profile"
+      ],
+      "writes": []
     },
     {
       "name": "evaluateSupplier",
