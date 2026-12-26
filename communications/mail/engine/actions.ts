@@ -1,5 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
-import { ACCOUNTS, ATTACHMENTS, DRAFTS, FOLDERS, IDENTITIES, MESSAGES, othersMailbox, recipients, SIGNATURES, STALE_MS, written } from './mail.js';
+import { ACCOUNTS, ATTACHMENTS, DRAFTS, FOLDERS, IDENTITIES, MESSAGES, recipients, SIGNATURES, STALE_MS, written } from './mail.js';
 
 // The engine runs every action as the caller, through the data API, in the
 // request's transaction: what the caller cannot read, an action cannot find.
@@ -43,11 +43,7 @@ const sync: ExtensionAction = async (input, host) => {
     return { queued: false, sync_status: a.sync_status };
   }
   // A run that died leaves `queued`/`syncing` behind; after STALE_MS it is taken over.
-  const taken = (await host.collections.update(ACCOUNTS, a.id, { sync_status: 'queued' }, { expect: { sync_status: [String(a.sync_status)] } })) as Row;
-  // What a sync stores belongs to whoever queued it, so its owner would not see it. Refused, the update rolls back.
-  if (othersMailbox(taken)) {
-    throw new ActionRefusal(409, 'not_your_mailbox', 'Only the person who added this mailbox can start its sync. It is also read by itself every five minutes.');
-  }
+  await host.collections.update(ACCOUNTS, a.id, { sync_status: 'queued' }, { expect: { sync_status: [String(a.sync_status)] } });
   await host.enqueue('sync', { account_id: a.id });
   return { queued: true, sync_status: 'queued' };
 };

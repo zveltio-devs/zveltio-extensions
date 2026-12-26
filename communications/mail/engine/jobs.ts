@@ -9,7 +9,7 @@ import type { ExtensionJob, JobHost, JobTcpStream } from '@zveltio/sdk/extension
 import { Imap, encodeMailbox, type Fetched, type Folder } from './lib/imap.js';
 import { sendMail, SmtpError } from './lib/smtp.js';
 import { buildMessage, decodeTransfer, htmlText, parseListed, partText, splitParts, type Address, type Parsed, type PartRef } from './lib/mime.js';
-import { ACCOUNTS, ATTACHMENTS, CONDITIONS, CONTACTS, DRAFTS, FILTERS, FOLDERS, IDENTITIES, MESSAGES, othersMailbox, recipients, SLOT, STALE_MS, written } from './mail.js';
+import { ACCOUNTS, ATTACHMENTS, CONDITIONS, CONTACTS, DRAFTS, FILTERS, FOLDERS, IDENTITIES, MESSAGES, recipients, SLOT, STALE_MS, written } from './mail.js';
 
 type Row = Record<string, any>;
 
@@ -418,11 +418,9 @@ export function dueAccounts(accounts: Row[], now: number): Row[] {
 }
 
 /**
- * The engine's clock (the manifest's `schedule`, every five minutes), once for
- * each person who added an account, as them (`scheduleFor`, ADR 0093): the run
- * sees their accounts only, and what it stores is theirs. It syncs the least
- * recently synced, as many as one run's streams and budget allow; the next run
- * takes the rest.
+ * The engine's clock (the manifest's `schedule`, every five minutes, in every
+ * tenant where Mail is active): sync the accounts least recently synced, as
+ * many as one run's streams and budget allow; the next run takes the rest.
  */
 const syncAll: ExtensionJob = async (_input, host) => {
   const run = new Run(host);
@@ -430,24 +428,6 @@ const syncAll: ExtensionJob = async (_input, host) => {
   for (const acct of due.slice(0, ACCOUNTS_PER_RUN)) {
     if (run.spent || run.bytes > BYTE_BUDGET) break;
     if (await claim(run, acct, String(acct.sync_status))) await syncAccount(run, acct);
-  }
-};
-
-/**
- * The clock, hourly, as nobody: remove what the sync stored before 5.0.0, when
- * the clock's runs had no author. A folder that is nobody's, or holds a message
- * that is, goes with all its messages; its owner cannot see it, and the next
- * sync reads it again as theirs.
- */
-const dropUnowned: ExtensionJob = async (_input, host) => {
-  const run = new Run(host);
-  const unowned = { created_by: { null: true } };
-  while (!run.spent) {
-    const folders = await run.rows(FOLDERS, unowned, { limit: 100, fields: 'id' });
-    const messages = await run.rows(MESSAGES, unowned, { limit: PAGE, fields: 'id,folder_id' });
-    const ids = new Set([...folders.map((f) => String(f.id)), ...messages.map((m) => String(m.folder_id))]);
-    if (!ids.size) return;
-    for (const id of ids) await run.delete(FOLDERS, id);
   }
 };
 
@@ -566,11 +546,6 @@ interface ApplyInput {
   name?: string;
 }
 
-/** Whether the run's user added the account: what they store from it is then its owner's. Else the clock's next sync stores it. */
-async function owns(run: Run, acct: Row): Promise<boolean> {
-  return !othersMailbox(await run.update(ACCOUNTS, acct.id, { sync_error: acct.sync_error ?? null }));
-}
-
 /** Carry a change the user made in Zveltio to the mail server. Queued by the message and folder actions. */
 const apply: ExtensionJob = async (input, host) => {
   const i = input as ApplyInput;
@@ -608,7 +583,7 @@ const apply: ExtensionJob = async (input, host) => {
         // Same messages, same UIDs where the server keeps UIDVALIDITY; a sync checks it.
         await run.update(FOLDERS, f.id, { path, name });
       }
-      if (await owns(run, acct)) await syncFolders(run, imap, acct);
+      await syncFolders(run, imap, acct);
       return;
     }
 
@@ -640,7 +615,7 @@ const apply: ExtensionJob = async (input, host) => {
       for (const m of msgs) await run.delete(MESSAGES, m.id);
     }
     // Moved messages have new UIDs there: import them now rather than at the next sync.
-    if (target && i.op !== 'flags' && (await owns(run, acct))) await syncFolder(run, imap, acct, (await run.read(FOLDERS, target.id))!, []);
+    if (target && i.op !== 'flags') await syncFolder(run, imap, acct, (await run.read(FOLDERS, target.id))!, []);
   } catch (err) {
     await run.update(ACCOUNTS, acct.id, { sync_error: message(err) });
   } finally {
@@ -681,4 +656,4 @@ const fetchAttachment: ExtensionJob = async (input, host) => {
   }
 };
 
-export default { sync, syncAll, dropUnowned, send, apply, fetchAttachment };
+export default { sync, syncAll, send, apply, fetchAttachment };

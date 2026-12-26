@@ -47,7 +47,3 @@ export function recipients(v: unknown): { to: Recipient[]; bad: string[] } {
   }
   return { to, bad };
 }
-
-/** Whether the account, as the caller's own update answered it, was added by somebody else. */
-export const othersMailbox = (updated: Record<string, unknown>): boolean =>
-  !!updated.created_by && updated.created_by !== updated.updated_by;

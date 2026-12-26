@@ -151,13 +151,13 @@ function world(bound: string[]) {
     return r;
   };
   const rows = (c: string, f: Row = {}) =>
-    [...table(c).values()].filter((r) => Object.entries(f).every(([k, v]) => v && typeof v === 'object' && 'null' in v ? (r[k] ?? null) === null : r[k] === (v && typeof v === 'object' ? v.eq : v)));
+    [...table(c).values()].filter((r) => Object.entries(f).every(([k, v]) => r[k] === (v && typeof v === 'object' ? v.eq : v)));
   const streams = new Map<string, JobTcpStream>();
   /** The engine's stored files; a job reaches only those its grant names. */
   const files = new Map<string, { id: string; name: string; contentType: string; size: number; bytes: string }>();
   const connects: string[] = [];
   const fileCalls: string[] = [];
-  async function run(job: string, input: unknown, grant?: Grant, author = 'owner') {
+  async function run(job: string, input: unknown, grant?: Grant) {
     const def = manifest.jobs.find((j: Row) => j.name === job);
     let putThisRun = false;
     const refuse = (status: number, code: string) => Object.assign(new Error(`${status} ${code}`), { status, code });
@@ -183,7 +183,7 @@ function world(bound: string[]) {
           if (a[0] === 'mail_messages' && rows('mail_messages', { folder_id: a[1].folder_id, uid: a[1].uid }).length) {
             throw new Error('duplicate key value violates unique constraint');
           }
-          return put(a[0], { ...a[1], created_by: author, updated_by: author });
+          return put(a[0], a[1]);
         }
         case 'collections.update': {
           expect(def.writes).toContain(a[0]);
@@ -191,7 +191,7 @@ function world(bound: string[]) {
           for (const [f, vs] of Object.entries((a[3]?.expect ?? {}) as Record<string, Any[]>)) {
             if (!vs.includes(row?.[f])) throw Object.assign(new Error('precondition failed'), { status: 409 });
           }
-          const next = { ...row, ...a[2], updated_by: author, updated_at: new Date().toISOString() };
+          const next = { ...row, ...a[2], updated_at: new Date().toISOString() };
           table(a[0]).set(a[1], next);
           return next;
         }
@@ -251,7 +251,6 @@ function world(bound: string[]) {
 function account(w: ReturnType<typeof world>, imapPort: number, smtpPort = 1, extra: Row = {}) {
   return w.put('mail_accounts', {
     name: 'Me',
-    created_by: 'owner',
     email_address: 'me@x.test',
     display_name: 'Eu',
     imap_host: '127.0.0.1',
@@ -367,8 +366,6 @@ describe('syncAll (the manifest schedule)', () => {
   it('is declared on a five-minute schedule with an input the clock can send', () => {
     const def = manifest.jobs.find((j: Row) => j.name === 'syncAll');
     expect(def.schedule).toBe('*/5 * * * *');
-    // As each account's owner (ADR 0093): the row rule on what it stores needs one.
-    expect(def.scheduleFor).toBe('mail_accounts');
     expect(def.input).toEqual({ type: 'object', additionalProperties: false });
     expect(manifest.permissions).toContain('data:system');
   });
@@ -397,29 +394,6 @@ describe('syncAll (the manifest schedule)', () => {
     expect(w.table('mail_accounts').get(newest.id)!.last_sync_at).toBe(newest.last_sync_at);
     expect(w.table('mail_accounts').get(inactive.id)!.sync_status).toBe('idle');
     expect(w.table('mail_accounts').get(busy.id)!.sync_status).toBe('syncing');
-  }, 60_000);
-});
-
-describe("nobody's rows", () => {
-  it('every mailbox collection is its maker\'s alone', () => {
-    for (const c of manifest.collections) {
-      const { rowRules } = JSON.parse(readFileSync(join(import.meta.dir, `../schema/collections/${c}.json`), 'utf8'));
-      expect(rowRules, c).toEqual([{ role: 'tenant_member', field: 'created_by', op: 'eq', value: 'user_id' }]);
-    }
-  });
-
-  it('dropUnowned removes the folders that are nobody\'s or hold such a message, and no other', async () => {
-    const w = world([]);
-    const nobody = w.put('mail_folders', { path: 'INBOX', created_by: null });
-    const mixed = w.put('mail_folders', { path: 'Sent', created_by: 'owner' });
-    const owned = w.put('mail_folders', { path: 'Archive', created_by: 'owner' });
-    w.put('mail_messages', { folder_id: nobody.id, uid: 1, created_by: null });
-    w.put('mail_messages', { folder_id: mixed.id, uid: 1, created_by: 'owner' });
-    w.put('mail_messages', { folder_id: mixed.id, uid: 2, created_by: null });
-    const kept = w.put('mail_messages', { folder_id: owned.id, uid: 1, created_by: 'owner' });
-    await w.run('dropUnowned', {});
-    expect(w.rows('mail_folders').map((f) => f.id)).toEqual([owned.id]);
-    expect(w.rows('mail_messages').map((m) => m.id)).toEqual([kept.id]);
   }, 60_000);
 });
 
@@ -603,31 +577,6 @@ describe('apply', () => {
       expect((await c.list()).map((f) => f.name)).not.toContain('Facturi');
       await c.logout();
       expect(w.table('mail_accounts').get(acct.id)!.sync_error ?? null).toBeNull();
-    } finally {
-      srv.close();
-    }
-  }, 60_000);
-});
-
-describe("apply on somebody else's mailbox", () => {
-  it('changes the server and stores nothing: the owner\'s next sync does', async () => {
-    const srv = await imapServer({
-      INBOX: { messages: [{ raw: 'Subject: one\r\n\r\n1', flags: [] }] },
-      '': { folders: { Archive: { 'special-use': '\\Archive', messages: [] } } },
-    });
-    try {
-      const w = world([`127.0.0.1:${srv.port}`]);
-      const acct = account(w, srv.port);
-      await w.run('sync', { account_id: acct.id });
-      const archive = w.rows('mail_folders', { type: 'archive' })[0]!;
-      await w.run('apply', { account_id: acct.id, op: 'move', message_ids: [w.rows('mail_messages')[0]!.id], folder_id: archive.id }, undefined, 'admin');
-      await w.run('apply', { account_id: acct.id, op: 'createFolder', name: 'Facturi' }, undefined, 'admin');
-      expect(w.rows('mail_messages')).toEqual([]);
-      expect(w.rows('mail_folders').map((f) => f.path).sort()).toEqual(['Archive', 'INBOX']);
-
-      await w.run('syncAll', {});
-      expect(w.rows('mail_messages').map((m) => [m.subject, m.folder_id, m.created_by])).toEqual([['one', archive.id, 'owner']]);
-      expect(w.rows('mail_folders').map((f) => [f.path, f.created_by]).sort()).toEqual([['Archive', 'owner'], ['Facturi', 'owner'], ['INBOX', 'owner']]);
     } finally {
       srv.close();
     }
