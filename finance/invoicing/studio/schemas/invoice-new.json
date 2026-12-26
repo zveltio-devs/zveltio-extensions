@@ -21,6 +21,7 @@
     { "field": "issue_date", "label": "invoicing.form.issueDate" },
     { "field": "due_days", "label": "invoicing.form.dueDays" },
     { "field": "recurring_interval", "label": "invoicing.form.recurring" },
+    { "field": "automatic", "label": "invoicing.form.automatic" },
     { "field": "po_number", "label": "invoicing.form.poNumber" },
     { "field": "delivery_date", "label": "invoicing.form.deliveryDate" },
     { "field": "vat_regime", "label": "invoicing.form.vatRegime" },

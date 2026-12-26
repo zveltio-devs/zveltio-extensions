@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.0 (2026-12-26)
+
+- feat: the next invoice of a recurring one is made on its date when the invoice says so (`automatic`: `by_hand`, the default, `draft` or `issue`). The engine looks every hour; `automateNext` changes the choice, which moves on to each new invoice
+- an invoice that would be issued late, or in another currency, or without a series stays a draft for a person; a next invoice that is deleted or cancelled is not made again
+
 ## 3.2.0 (2026-12-26)
 
 - feat: an invoice has a language (`language`), and it, its proforma, its credit notes and the invoices it repeats are printed in it: Romanian, English, German, French, Spanish, Italian, Hungarian, Dutch or Polish. Without one they are printed in Romanian, as before
