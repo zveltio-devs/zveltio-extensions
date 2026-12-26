@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.0 (2026-12-26)
+
+- **Breaking:** a member reads only the messages, folders and attachments of the mailboxes they added; every colleague could read them all. An administrator still reads all of them. The sync on the clock now runs in the name of each mailbox's owner, so what it stores is theirs. Needs engine 3.0.0-beta.153
+- **Breaking:** `sync` on somebody else's mailbox is refused (`not_your_mailbox`): what it read would have belonged to whoever pressed it. The clock reads every mailbox each five minutes
+- Folders and messages stored by the clock before this version belong to nobody. An hourly job removes them, and the next sync reads the newest 50 messages of each such folder again; nothing is touched on the mail server. A filter that moved messages into such a folder needs it picked again
+
 ## 4.0.0 (2026-12-26)
 
 - feat: a member reads and changes only the mail accounts, drafts, identities, signatures, contacts and filters they made; every colleague could read and change them all, and send, answer, move or delete from anyone's account. An administrator still reads all of them
