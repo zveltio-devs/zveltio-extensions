@@ -86,5 +86,8 @@
   "hr.employees.panel.private": "Persönliche und Gehaltsdaten",
   "hr.employees.panel.salaries": "Gehaltsverlauf",
   "hr.employees.panel.amendments": "Vertragsänderungen",
-  "hr.employees.panel.suspensions": "Ruhezeiten"
+  "hr.employees.panel.suspensions": "Ruhezeiten",
+  "hr.employees.btn.import": "Aus Datei importieren",
+  "hr.employees.ui.importFile": "Datei mit Mitarbeitern (CSV)",
+  "hr.employees.tab.pay": "Gehaltsbänder"
 }

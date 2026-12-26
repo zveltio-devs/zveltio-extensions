@@ -86,5 +86,8 @@
   "hr.employees.panel.private": "Persoons- en loongegevens",
   "hr.employees.panel.salaries": "Salarisgeschiedenis",
   "hr.employees.panel.amendments": "Wijzigingen",
-  "hr.employees.panel.suspensions": "Opschortingen"
+  "hr.employees.panel.suspensions": "Opschortingen",
+  "hr.employees.btn.import": "Importeren uit bestand",
+  "hr.employees.ui.importFile": "Bestand met medewerkers (CSV)",
+  "hr.employees.tab.pay": "Salarisschalen"
 }

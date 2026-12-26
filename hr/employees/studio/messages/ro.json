@@ -86,5 +86,8 @@
   "hr.employees.panel.private": "Date personale și de plată",
   "hr.employees.panel.salaries": "Istoric salarial",
   "hr.employees.panel.amendments": "Acte adiționale",
-  "hr.employees.panel.suspensions": "Suspendări"
+  "hr.employees.panel.suspensions": "Suspendări",
+  "hr.employees.btn.import": "Importă din fișier",
+  "hr.employees.ui.importFile": "Fișierul cu angajați (CSV)",
+  "hr.employees.tab.pay": "Grile salariale"
 }
