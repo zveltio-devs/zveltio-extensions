@@ -11,6 +11,7 @@
     "nl": { "displayName": "Afdelingen" },
     "pl": { "displayName": "Działy" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "name",

@@ -3,12 +3,13 @@
   "displayName": "HR",
   "category": "hr",
   "description": "Employee records, departments, job positions, contracts and onboarding checklists",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-hr",
   "permissions": [
-    "data:write"
+    "data:write",
+    "files"
   ],
   "i18nPrefixes": [
     "hr.employees"
@@ -55,13 +56,14 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "d732bf2c5acd006ac62f226c5930ecb4866ef2d87819a0be3dc97db0c3d3d0ad",
-    "sourceSha256": "62e189def7be4d603d2ac1519f776b72ec44707f0e7e3e97d01e79da7fb9a883",
-    "schemaSha256": "308857199dad63ac5ef16d2ca4290571e2d99dfb8225840d8fab5fa682149a25"
+    "engineSha256": "fb82da8e70b8442ecc2f24c5672204394e363d9f7042282ba913a4b5848a8f49",
+    "sourceSha256": "7c2911f6ab5203fa8cd5e1eb9ac4cf2a33d44a35399cac8714e2e03c14e4ca21",
+    "schemaSha256": "21bb874b6fdc297671480e8e924613880560f82050ce01a1bce412c4dddcdee4"
   },
   "collections": [
     "departments",
     "job_positions",
+    "position_pay",
     "employees",
     "employee_private",
     "employee_emergency_contacts",
@@ -341,6 +343,359 @@
       ],
       "writes": [
         "employees"
+      ]
+    },
+    {
+      "name": "importEmployees",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000000
+          }
+        }
+      },
+      "reads": [
+        "employees",
+        "departments",
+        "job_positions"
+      ],
+      "writes": [
+        "employees",
+        "salary_history",
+        "employee_private",
+        "departments",
+        "job_positions"
+      ]
+    },
+    {
+      "name": "addDepartment",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "common.col.name"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000,
+            "title": "common.col.description"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "common.col.parent"
+          },
+          "manager_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "hr.employees.in.manager"
+          }
+        }
+      },
+      "reads": [],
+      "writes": [
+        "departments"
+      ]
+    },
+    {
+      "name": "editDepartment",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "common.col.name"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000,
+            "title": "common.col.description"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "common.col.parent"
+          },
+          "manager_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "hr.employees.in.manager"
+          }
+        }
+      },
+      "reads": [
+        "departments"
+      ],
+      "writes": [
+        "departments"
+      ]
+    },
+    {
+      "name": "addPosition",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "common.col.title"
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "common.col.department"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "junior",
+              "mid",
+              "senior",
+              "lead",
+              "manager",
+              "director",
+              "executive"
+            ],
+            "title": "hr.employees.col.level"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000,
+            "title": "common.col.description"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "common.col.active"
+          }
+        }
+      },
+      "reads": [],
+      "writes": [
+        "job_positions"
+      ]
+    },
+    {
+      "name": "editPosition",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "common.col.title"
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "common.col.department"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "junior",
+              "mid",
+              "senior",
+              "lead",
+              "manager",
+              "director",
+              "executive"
+            ],
+            "title": "hr.employees.col.level"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000,
+            "title": "common.col.description"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "common.col.active"
+          }
+        }
+      },
+      "reads": [
+        "job_positions"
+      ],
+      "writes": [
+        "job_positions"
+      ]
+    },
+    {
+      "name": "addCycle",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "name",
+          "start_date",
+          "end_date"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "common.col.name"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "common.col.start"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "common.col.end"
+          }
+        }
+      },
+      "reads": [],
+      "writes": [
+        "performance_cycles"
+      ]
+    },
+    {
+      "name": "editCycle",
+      "permission": {
+        "resource": "employee_private",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "common.col.name"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "common.col.start"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "common.col.end"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "common.col.status"
+          }
+        }
+      },
+      "reads": [
+        "performance_cycles"
+      ],
+      "writes": [
+        "performance_cycles"
       ]
     },
     {

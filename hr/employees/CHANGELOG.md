@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.0 (2026-12-26)
+
+- feat: `importEmployees` hires everybody in a CSV file, or nobody and names every row to correct. A column is the field's name or its label in any of the nine languages; departments and positions that do not exist are made, and a manager is an e-mail or an employee number. Only who may hire may import
+- feat!: departments, positions and review cycles are changed by administrators and HR only, through the new `add…` and `edit…` actions; any colleague could. Colleagues still read them
+- feat!: a position's lowest and highest salary were readable by every colleague. They move to `position_pay`, which has no default access, with a "Salary ranges" tab. An installed 4.x cannot be upgraded in place, because the engine does not drop a field an extension stops declaring
+
 ## 4.0.0 (2026-12-26)
 
 - feat!: only administrators add, change and terminate employees, until a role is given access to `employee_private`. Any member of the company could terminate a colleague. Employees are written only by the actions (`writtenBy: "actions"`), so a plain edit through the data API answers 409; colleagues still read name, contact, department and dates

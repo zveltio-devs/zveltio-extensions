@@ -86,5 +86,8 @@
   "hr.employees.panel.private": "Dati personali e retributivi",
   "hr.employees.panel.salaries": "Storico retributivo",
   "hr.employees.panel.amendments": "Modifiche contrattuali",
-  "hr.employees.panel.suspensions": "Sospensioni"
+  "hr.employees.panel.suspensions": "Sospensioni",
+  "hr.employees.btn.import": "Importa da file",
+  "hr.employees.ui.importFile": "File con i dipendenti (CSV)",
+  "hr.employees.tab.pay": "Fasce retributive"
 }

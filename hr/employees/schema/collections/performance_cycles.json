@@ -11,6 +11,7 @@
     "nl": { "displayName": "Beoordelingscycli" },
     "pl": { "displayName": "Cykle ocen" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "name",
