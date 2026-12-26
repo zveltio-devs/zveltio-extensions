@@ -1,0 +1,97 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "checklists.scheme",
+  "title": "workflow.checklists.scheme",
+  "type": "detail",
+  "collection": "checklist_scoring_schemes",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "template_id",
+    "description",
+    "method",
+    "pass_threshold",
+    "is_active"
+  ],
+  "panels": [
+    {
+      "title": "workflow.checklists.weights",
+      "type": "list",
+      "collection": "checklist_scheme_weights",
+      "filter": [
+        {
+          "field": "scheme_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "template_item_id",
+        "weight"
+      ],
+      "rowActions": [
+        {
+          "action": "setItemWeight",
+          "label": "workflow.checklists.setWeight",
+          "input": {
+            "id": {
+              "$param": "id"
+            },
+            "template_item_id": {
+              "$record": "template_item_id"
+            }
+          },
+          "prompt": [
+            "weight"
+          ],
+          "prefill": {
+            "weight": {
+              "$record": "weight"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "workflow.checklists.tab.templateItems",
+      "type": "list",
+      "collection": "checklist_template_items",
+      "filter": [
+        {
+          "field": "template_id",
+          "op": "eq",
+          "value": {
+            "$record": "template_id"
+          }
+        }
+      ],
+      "fields": [
+        "order_idx",
+        "label",
+        "required"
+      ],
+      "sort": "order_idx",
+      "rowActions": [
+        {
+          "action": "setItemWeight",
+          "label": "workflow.checklists.setWeight",
+          "input": {
+            "id": {
+              "$param": "id"
+            },
+            "template_item_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "weight"
+          ]
+        }
+      ]
+    }
+  ]
+}

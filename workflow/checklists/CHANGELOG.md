@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0 (2026-12-25)
+
+- feat: recurring checklists are created by themselves, every ten minutes, once their next run is due. Until now nothing ran a schedule unless someone called `runDueRecurrences`. Needs the `data:system` capability, which an administrator approves. A schedule that was due starts on the first run after the update: one checklist, however many runs were missed
+- feat: a scoring scheme has a page, where each item of its template gets its weight (`setItemWeight`); weights could be set only through the API, and a scheme without them gives no score
+
 ## 2.3.1 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

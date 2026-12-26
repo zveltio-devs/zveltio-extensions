@@ -1,6 +1,7 @@
 import {
 	ActionRefusal,
 	type ExtensionAction,
+	type JobHost,
 	todayIn,
 } from "@zveltio/sdk/extension";
 
@@ -17,7 +18,8 @@ import {
 // the operator issues; what the key may read and run is the engine's rules on
 // these collections. Who answered is the row's `updated_by` and the audit log.
 
-type Host = Parameters<ExtensionAction>[1];
+/** What an action and the recurrence job both have. */
+type Host = Pick<JobHost, "collections" | "timezone">;
 type Row = Record<string, unknown>;
 type Field = {
 	id: string;
@@ -33,6 +35,8 @@ const S = "form_submissions";
 const A = "form_answers";
 const R = "form_recurrences";
 const PAGE = 500;
+/** Rows after which a recurrence run starts no other schedule. */
+const MAX_ROWS = 400;
 const WORKING = ["notes", "assignee_user_id", "due_at", "time_spent_minutes"];
 
 /** A data API refusal of an `expect` (it comes as the engine's problem, not as an ActionRefusal); raised before anything is written. */
@@ -313,14 +317,18 @@ export function nextRun(at: Date, frequency: unknown): Date {
  * Attaches the response of every active schedule that is due and moves the
  * schedule past now: one response per run, however many runs were missed.
  * A schedule whose form is gone, inactive or for another collection is
- * skipped and reported, and stays due. Meant for a flow on a timer.
+ * skipped and reported, and stays due. The engine runs it every ten minutes
+ * (`jobs.ts`); as an action it is the same, now.
  */
-const runDueRecurrences: ExtensionAction = async (_input, host) => {
+export async function runDue(host: Host) {
 	const now = new Date();
 	const due = await all(host, R, { is_active: true, next_run_at: { lte: now.toISOString() } });
 	const created: Row[] = [];
 	const skipped: Row[] = [];
+	let rows = 0;
 	for (const schedule of due) {
+		// The rest waits for the next run: a job makes at most 1,000 data API calls.
+		if (rows >= MAX_ROWS) break;
 		const id = String(schedule.id);
 		// Locked, then read again: a concurrent run waits here and then finds
 		// the schedule already moved past now, so it creates nothing twice. A
@@ -350,13 +358,16 @@ const runDueRecurrences: ExtensionAction = async (_input, host) => {
 			record_id: String(s.record_id),
 			name: `${form.name} (${todayIn(host.timezone)})`,
 		});
+		rows += fieldsOf(form).length + 4;
 		let next = nextRun(new Date(String(s.next_run_at)), s.frequency);
 		while (next <= now) next = nextRun(next, s.frequency);
 		await host.collections.update(R, id, { last_run_at: now.toISOString(), next_run_at: next.toISOString() });
 		created.push({ schedule_id: id, submission_id: sub.id });
 	}
 	return { triggered: created.length, created, skipped };
-};
+}
+
+const runDueRecurrences: ExtensionAction = (_input, host) => runDue(host);
 
 export const formsActions: Record<string, ExtensionAction> = {
 	submit,

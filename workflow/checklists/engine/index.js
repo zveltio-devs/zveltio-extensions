@@ -48,6 +48,7 @@ var SC = "checklist_scoring_schemes";
 var W = "checklist_scheme_weights";
 var S = "checklist_scores";
 var PAGE = 500;
+var MAX_ROWS = 400;
 var lostRace = (err) => err?.code === "precondition_failed";
 async function all(host, collection, filter) {
   const out = [];
@@ -243,6 +244,23 @@ var setSchemeWeights = async (input, host) => {
     await host.collections.insert(W, { scheme_id: d.id, ...w });
   return { count: d.weights.length };
 };
+var setItemWeight = async (input, host) => {
+  const d = input;
+  const scheme = await get(host, SC, d.id, "scheme");
+  const item = await get(host, TI, d.template_item_id, "item");
+  if (String(item.template_id) !== String(scheme.template_id))
+    throw new ActionRefusal(400, "item_not_in_template", "This item does not belong to this scheme's template.");
+  await host.collections.update(SC, d.id, { name: scheme.name });
+  const [had] = await all(host, W, { scheme_id: d.id, template_item_id: d.template_item_id });
+  if (d.weight === 0) {
+    if (had)
+      await host.collections.delete(W, String(had.id));
+  } else if (had)
+    await host.collections.update(W, String(had.id), { weight: d.weight });
+  else
+    await host.collections.insert(W, { scheme_id: d.id, template_item_id: d.template_item_id, weight: d.weight });
+  return { weight: d.weight };
+};
 function nextRun(at, frequency) {
   const d = new Date(at);
   if (frequency === "daily" || frequency === "weekly") {
@@ -257,7 +275,7 @@ function nextRun(at, frequency) {
   d.setUTCDate(Math.min(day, last));
   return d;
 }
-var runDueRecurrences = async (_input, host) => {
+async function runDue(host) {
   const now = new Date;
   const due = await all(host, R, {
     is_active: true,
@@ -265,7 +283,10 @@ var runDueRecurrences = async (_input, host) => {
   });
   const created = [];
   const skipped = [];
+  let rows = 0;
   for (const schedule of due) {
+    if (rows >= MAX_ROWS)
+      break;
     const id = String(schedule.id);
     const locked = await host.collections.update(R, id, { is_active: true }, { expect: { is_active: [true] } }).then(() => true, (err) => {
       if (lostRace(err))
@@ -292,6 +313,7 @@ var runDueRecurrences = async (_input, host) => {
       name: `${template.name} (${todayIn(host.timezone)})`,
       template
     });
+    rows += checklist.items.length + 4;
     let next = nextRun(new Date(String(s.next_run_at)), s.frequency);
     while (next <= now)
       next = nextRun(next, s.frequency);
@@ -302,13 +324,15 @@ var runDueRecurrences = async (_input, host) => {
     created.push({ schedule_id: id, checklist_id: checklist.id });
   }
   return { triggered: created.length, created, skipped };
-};
+}
+var runDueRecurrences = (_input, host) => runDue(host);
 var checklistsActions = {
   attachChecklist,
   updateItem,
   checkItems,
   deleteChecklist,
   setSchemeWeights,
+  setItemWeight,
   runDueRecurrences
 };
 

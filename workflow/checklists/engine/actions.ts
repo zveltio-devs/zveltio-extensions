@@ -1,6 +1,7 @@
 import {
 	ActionRefusal,
 	type ExtensionAction,
+	type JobHost,
 	todayIn,
 } from "@zveltio/sdk/extension";
 
@@ -14,7 +15,8 @@ import {
 // collections; who ticked an item or completed a checklist is the row's
 // `updated_by` and the audit log.
 
-type Host = Parameters<ExtensionAction>[1];
+/** What an action and the recurrence job both have. */
+type Host = Pick<JobHost, "collections" | "timezone">;
 type Row = Record<string, unknown>;
 
 const T = "checklist_templates";
@@ -26,6 +28,8 @@ const SC = "checklist_scoring_schemes";
 const W = "checklist_scheme_weights";
 const S = "checklist_scores";
 const PAGE = 500;
+/** Rows after which a recurrence run starts no other schedule. */
+const MAX_ROWS = 400;
 
 /** A data API refusal of an `expect` (it comes as the engine's problem, not as an ActionRefusal); raised before anything is written. */
 const lostRace = (err: unknown) => (err as { code?: unknown })?.code === "precondition_failed";
@@ -296,6 +300,23 @@ const setSchemeWeights: ExtensionAction = async (input, host) => {
 	return { count: d.weights.length };
 };
 
+/** One item's weight in a scheme; 0 takes the item out of it. */
+const setItemWeight: ExtensionAction = async (input, host) => {
+	const d = input as { id: string; template_item_id: string; weight: number };
+	const scheme = await get(host, SC, d.id, "scheme");
+	const item = await get(host, TI, d.template_item_id, "item");
+	if (String(item.template_id) !== String(scheme.template_id))
+		throw new ActionRefusal(400, "item_not_in_template", "This item does not belong to this scheme's template.");
+	// Locked, as a replacement of the whole set locks it.
+	await host.collections.update(SC, d.id, { name: scheme.name });
+	const [had] = await all(host, W, { scheme_id: d.id, template_item_id: d.template_item_id });
+	if (d.weight === 0) {
+		if (had) await host.collections.delete(W, String(had.id));
+	} else if (had) await host.collections.update(W, String(had.id), { weight: d.weight });
+	else await host.collections.insert(W, { scheme_id: d.id, template_item_id: d.template_item_id, weight: d.weight });
+	return { weight: d.weight };
+};
+
 /** `at` moved forward by one `frequency`; a month-end date ends on the last day of a shorter month. */
 export function nextRun(at: Date, frequency: unknown): Date {
 	const d = new Date(at);
@@ -316,9 +337,10 @@ export function nextRun(at: Date, frequency: unknown): Date {
  * Creates the checklist of every active schedule that is due and moves the
  * schedule past now: one checklist per run, however many runs were missed.
  * A schedule whose template is gone, inactive or for another collection is
- * skipped and reported, and stays due. Meant for a flow on a timer.
+ * skipped and reported, and stays due. The engine runs it every ten minutes
+ * (`jobs.ts`); as an action it is the same, now.
  */
-const runDueRecurrences: ExtensionAction = async (_input, host) => {
+export async function runDue(host: Host) {
 	const now = new Date();
 	const due = await all(host, R, {
 		is_active: true,
@@ -326,7 +348,10 @@ const runDueRecurrences: ExtensionAction = async (_input, host) => {
 	});
 	const created: Row[] = [];
 	const skipped: Row[] = [];
+	let rows = 0;
 	for (const schedule of due) {
+		// The rest waits for the next run: a job makes at most 1,000 data API calls.
+		if (rows >= MAX_ROWS) break;
 		const id = String(schedule.id);
 		// Locked, then read again: a concurrent run waits here and then finds
 		// the schedule already moved past now, so it creates nothing twice. A
@@ -358,6 +383,7 @@ const runDueRecurrences: ExtensionAction = async (_input, host) => {
 			name: `${template.name} (${todayIn(host.timezone)})`,
 			template,
 		});
+		rows += (checklist.items as Row[]).length + 4;
 		let next = nextRun(new Date(String(s.next_run_at)), s.frequency);
 		while (next <= now) next = nextRun(next, s.frequency);
 		await host.collections.update(R, id, {
@@ -367,7 +393,9 @@ const runDueRecurrences: ExtensionAction = async (_input, host) => {
 		created.push({ schedule_id: id, checklist_id: checklist.id });
 	}
 	return { triggered: created.length, created, skipped };
-};
+}
+
+const runDueRecurrences: ExtensionAction = (_input, host) => runDue(host);
 
 export const checklistsActions: Record<string, ExtensionAction> = {
 	attachChecklist,
@@ -375,5 +403,6 @@ export const checklistsActions: Record<string, ExtensionAction> = {
 	checkItems,
 	deleteChecklist,
 	setSchemeWeights,
+	setItemWeight,
 	runDueRecurrences,
 };
