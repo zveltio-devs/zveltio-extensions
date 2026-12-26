@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.0 (2026-12-26)
+
+- feat: "Prepare e-mail" on an issued invoice leaves a message to the client among the Mail extension's drafts, with the invoice as PDF and a text in the invoice's language. A person reads it and sends it from there; without the Mail extension the button says so
+
 ## 3.3.0 (2026-12-26)
 
 - feat: the next invoice of a recurring one is made on its date when the invoice says so (`automatic`: `by_hand`, the default, `draft` or `issue`). The engine looks every hour; `automateNext` changes the choice, which moves on to each new invoice

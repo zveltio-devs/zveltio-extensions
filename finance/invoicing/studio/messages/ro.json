@@ -137,5 +137,7 @@
   "invoicing.vat.nonTaxable": "Neimpozabil",
   "invoicing.vat.onCollection": "TVA la încasare",
   "invoicing.vat.reverseCharge": "Taxare inversă",
-  "invoicing.vat.standard": "Normal"
+  "invoicing.vat.standard": "Normal",
+  "invoicing.action.email": "Pregătește e-mailul",
+  "invoicing.emailReady": "Mesajul e pregătit în E-mail, la Ciorne. Citește-l și trimite-l de acolo."
 }

@@ -137,5 +137,7 @@
   "invoicing.vat.nonTaxable": "Non imposable",
   "invoicing.vat.onCollection": "TVA sur encaissements",
   "invoicing.vat.reverseCharge": "Autoliquidation",
-  "invoicing.vat.standard": "Normal"
+  "invoicing.vat.standard": "Normal",
+  "invoicing.action.email": "Préparer l'e-mail",
+  "invoicing.emailReady": "Le message est prêt dans E-mail, sous Brouillons. Relisez-le et envoyez-le de là."
 }

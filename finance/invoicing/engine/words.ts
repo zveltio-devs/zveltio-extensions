@@ -43,6 +43,9 @@ const ro = {
   reason: 'Motiv',
   corrects: 'Corectează factura',
   corrects_of: 'din',
+  hello: 'Bună ziua,',
+  attached: 'Atașat găsiți documentul:',
+  regards: 'Cu stimă,',
 };
 
 export type Words = typeof ro;
@@ -92,6 +95,9 @@ export const WORDS: Record<string, Words> = {
     reason: 'Reason',
     corrects: 'Corrects invoice',
     corrects_of: 'of',
+    hello: 'Hello,',
+    attached: 'Please find attached:',
+    regards: 'Kind regards,',
   },
   de: {
     invoice: 'RECHNUNG',
@@ -136,6 +142,9 @@ export const WORDS: Record<string, Words> = {
     reason: 'Grund',
     corrects: 'Berichtigt die Rechnung',
     corrects_of: 'vom',
+    hello: 'Guten Tag,',
+    attached: 'anbei erhalten Sie:',
+    regards: 'Mit freundlichen Grüßen',
   },
   fr: {
     invoice: 'FACTURE',
@@ -180,6 +189,9 @@ export const WORDS: Record<string, Words> = {
     reason: 'Motif',
     corrects: 'Corrige la facture',
     corrects_of: 'du',
+    hello: 'Bonjour,',
+    attached: 'Veuillez trouver ci-joint :',
+    regards: 'Cordialement,',
   },
   es: {
     invoice: 'FACTURA',
@@ -224,6 +236,9 @@ export const WORDS: Record<string, Words> = {
     reason: 'Motivo',
     corrects: 'Corrige la factura',
     corrects_of: 'de',
+    hello: 'Buenos días:',
+    attached: 'Adjuntamos el documento:',
+    regards: 'Un saludo,',
   },
   it: {
     invoice: 'FATTURA',
@@ -268,6 +283,9 @@ export const WORDS: Record<string, Words> = {
     reason: 'Motivo',
     corrects: 'Rettifica la fattura',
     corrects_of: 'del',
+    hello: 'Buongiorno,',
+    attached: 'in allegato trova il documento:',
+    regards: 'Cordiali saluti,',
   },
   hu: {
     invoice: 'SZÁMLA',
@@ -312,6 +330,9 @@ export const WORDS: Record<string, Words> = {
     reason: 'Indok',
     corrects: 'A következő számlát javítja:',
     corrects_of: 'kelte:',
+    hello: 'Tisztelt Ügyfelünk!',
+    attached: 'Mellékelten küldjük:',
+    regards: 'Üdvözlettel,',
   },
   nl: {
     invoice: 'FACTUUR',
@@ -356,6 +377,9 @@ export const WORDS: Record<string, Words> = {
     reason: 'Reden',
     corrects: 'Corrigeert factuur',
     corrects_of: 'van',
+    hello: 'Goedendag,',
+    attached: 'In de bijlage vindt u:',
+    regards: 'Met vriendelijke groet,',
   },
   pl: {
     invoice: 'FAKTURA',
@@ -400,5 +424,8 @@ export const WORDS: Record<string, Words> = {
     reason: 'Powód',
     corrects: 'Koryguje fakturę',
     corrects_of: 'z dnia',
+    hello: 'Dzień dobry,',
+    attached: 'w załączniku przesyłamy dokument:',
+    regards: 'Z poważaniem,',
   },
 };

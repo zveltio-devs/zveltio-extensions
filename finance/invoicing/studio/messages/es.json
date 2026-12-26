@@ -137,5 +137,7 @@
   "invoicing.vat.nonTaxable": "No sujeto",
   "invoicing.vat.onCollection": "IVA de caja",
   "invoicing.vat.reverseCharge": "Inversión del sujeto pasivo",
-  "invoicing.vat.standard": "Estándar"
+  "invoicing.vat.standard": "Estándar",
+  "invoicing.action.email": "Preparar el correo",
+  "invoicing.emailReady": "El mensaje está listo en Correo, en Borradores. Léalo y envíelo desde allí."
 }

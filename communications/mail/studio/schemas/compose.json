@@ -5,7 +5,7 @@
   "type": "form",
   "collection": "mail_drafts",
   "record": {
-    "$param": "draft_id"
+    "$param": "id"
   },
   "fields": [
     {

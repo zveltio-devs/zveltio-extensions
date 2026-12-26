@@ -81,7 +81,10 @@ var ro = {
   notes: "Note",
   reason: "Motiv",
   corrects: "Corecteaz\u0103 factura",
-  corrects_of: "din"
+  corrects_of: "din",
+  hello: "Bun\u0103 ziua,",
+  attached: "Ata\u0219at g\u0103si\u021Bi documentul:",
+  regards: "Cu stim\u0103,"
 };
 var WORDS = {
   ro,
@@ -127,7 +130,10 @@ var WORDS = {
     notes: "Notes",
     reason: "Reason",
     corrects: "Corrects invoice",
-    corrects_of: "of"
+    corrects_of: "of",
+    hello: "Hello,",
+    attached: "Please find attached:",
+    regards: "Kind regards,"
   },
   de: {
     invoice: "RECHNUNG",
@@ -171,7 +177,10 @@ var WORDS = {
     notes: "Anmerkungen",
     reason: "Grund",
     corrects: "Berichtigt die Rechnung",
-    corrects_of: "vom"
+    corrects_of: "vom",
+    hello: "Guten Tag,",
+    attached: "anbei erhalten Sie:",
+    regards: "Mit freundlichen Gr\xFC\xDFen"
   },
   fr: {
     invoice: "FACTURE",
@@ -215,7 +224,10 @@ var WORDS = {
     notes: "Remarques",
     reason: "Motif",
     corrects: "Corrige la facture",
-    corrects_of: "du"
+    corrects_of: "du",
+    hello: "Bonjour,",
+    attached: "Veuillez trouver ci-joint :",
+    regards: "Cordialement,"
   },
   es: {
     invoice: "FACTURA",
@@ -259,7 +271,10 @@ var WORDS = {
     notes: "Notas",
     reason: "Motivo",
     corrects: "Corrige la factura",
-    corrects_of: "de"
+    corrects_of: "de",
+    hello: "Buenos d\xEDas:",
+    attached: "Adjuntamos el documento:",
+    regards: "Un saludo,"
   },
   it: {
     invoice: "FATTURA",
@@ -303,7 +318,10 @@ var WORDS = {
     notes: "Note",
     reason: "Motivo",
     corrects: "Rettifica la fattura",
-    corrects_of: "del"
+    corrects_of: "del",
+    hello: "Buongiorno,",
+    attached: "in allegato trova il documento:",
+    regards: "Cordiali saluti,"
   },
   hu: {
     invoice: "SZ\xC1MLA",
@@ -347,7 +365,10 @@ var WORDS = {
     notes: "Megjegyz\xE9sek",
     reason: "Indok",
     corrects: "A k\xF6vetkez\u0151 sz\xE1ml\xE1t jav\xEDtja:",
-    corrects_of: "kelte:"
+    corrects_of: "kelte:",
+    hello: "Tisztelt \xDCgyfel\xFCnk!",
+    attached: "Mell\xE9kelten k\xFCldj\xFCk:",
+    regards: "\xDCdv\xF6zlettel,"
   },
   nl: {
     invoice: "FACTUUR",
@@ -391,7 +412,10 @@ var WORDS = {
     notes: "Opmerkingen",
     reason: "Reden",
     corrects: "Corrigeert factuur",
-    corrects_of: "van"
+    corrects_of: "van",
+    hello: "Goedendag,",
+    attached: "In de bijlage vindt u:",
+    regards: "Met vriendelijke groet,"
   },
   pl: {
     invoice: "FAKTURA",
@@ -435,7 +459,10 @@ var WORDS = {
     notes: "Uwagi",
     reason: "Pow\xF3d",
     corrects: "Koryguje faktur\u0119",
-    corrects_of: "z dnia"
+    corrects_of: "z dnia",
+    hello: "Dzie\u0144 dobry,",
+    attached: "w za\u0142\u0105czniku przesy\u0142amy dokument:",
+    regards: "Z powa\u017Caniem,"
   }
 };
 
@@ -941,6 +968,8 @@ function esc(value) {
     return "";
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+var titleOf = (doc, w) => ({ proforma: w.proforma, delivery_note: w.delivery_note, credit_note: w.credit_note })[String(doc.doc_type)] ?? w.invoice;
+var numberOf = (doc, w) => doc.number ? `${doc.series ? `${w.series} ${doc.series} ` : ""}${w.no} ${doc.number}` : w.draft;
 function documentHtml(inv, lines, language = inv.language) {
   const lang = String(language) in WORDS ? String(language) : "ro";
   const w = WORDS[lang];
@@ -948,7 +977,6 @@ function documentHtml(inv, lines, language = inv.language) {
   const cur = esc(inv.currency);
   const money = (v) => `${n(v).toFixed(2)} ${cur}`;
   const regimeNote = inv.vat_regime === "reverse_charge" ? w.reverse_charge : inv.vat_regime === "vat_on_collection" ? w.vat_on_collection : inv.vat_regime === "exempt" ? `${w.exempt}${inv.vat_exemption_reason ? ` \u2014 ${esc(inv.vat_exemption_reason)}` : ""}` : inv.vat_regime === "non_taxable" ? w.non_taxable : "";
-  const title = { proforma: w.proforma, delivery_note: w.delivery_note, credit_note: w.credit_note }[String(inv.doc_type)] ?? w.invoice;
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8">
 <style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:16px}
@@ -961,8 +989,8 @@ th{background:#f5f5f5}.total-row{font-weight:bold;background:#fafafa}
 .vat-table{width:auto;min-width:320px}</style></head>
 <body>
 <div style="display:flex;justify-content:space-between;align-items:flex-start">
-  <div><h1 style="margin:0">${title}</h1>
-    <div style="font-size:16px">${inv.number ? `${inv.series ? `${w.series} ${esc(inv.series)} ` : ""}${w.no} ${esc(inv.number)}` : w.draft}</div></div>
+  <div><h1 style="margin:0">${titleOf(inv, w)}</h1>
+    <div style="font-size:16px">${esc(numberOf(inv, w))}</div></div>
   <div class="dates">
     <strong>${w.issued}:</strong> ${esc(day(inv.issue_date))}<br>
     ${inv.delivery_date ? `<strong>${w.delivered}:</strong> ${esc(day(inv.delivery_date))}<br>` : ""}
@@ -1023,6 +1051,51 @@ var renderInvoice = async (input, host) => {
   const inv = await load(host, I, id, "invoice");
   return print(host, inv, await all(host, L, { invoice_id: id }, "sort_order"), language ?? inv.language);
 };
+var emailInvoice = async (input, host) => {
+  const { id } = input;
+  const inv = await load(host, I, id, "invoice");
+  if (inv.status === "draft" || inv.status === "cancelled") {
+    throw new ActionRefusal(409, "invoice_not_issued", "Only an issued invoice is sent to its client.");
+  }
+  if (!host.actions)
+    throw new Error("This engine gives actions no host.actions.");
+  const w = WORDS[String(inv.language)] ?? WORDS.ro;
+  const name = `${titleOf(inv, w)} ${inv.number}`;
+  const { file } = await print(host, inv, await all(host, L, { invoice_id: id }, "sort_order"), inv.language);
+  const text = [
+    w.hello,
+    "",
+    `${w.attached} ${name}`,
+    `${w.issued}: ${day(inv.issue_date)}`,
+    ...inv.doc_type === "delivery_note" ? [] : [`${w.to_pay}: ${n(inv.total).toFixed(2)} ${inv.currency}`],
+    ...inv.due_date && inv.doc_type !== "delivery_note" ? [`${w.due}: ${day(inv.due_date)}`] : [],
+    "",
+    w.regards,
+    String(inv.seller_name ?? "")
+  ].join(`
+`);
+  try {
+    const made = await host.actions.run("communications/mail", "newDraft", {
+      ...inv.client_email ? { to: [String(inv.client_email)] } : {},
+      subject: inv.seller_name ? `${name}, ${inv.seller_name}` : name,
+      text,
+      attachments: [{ id: file, name: `${String(inv.number).replace(/[^\p{L}\p{N}._-]+/gu, "-")}.pdf`, type: "application/pdf" }]
+    });
+    return {
+      view: {
+        type: "list",
+        collection: "mail_drafts",
+        title: "invoicing.emailReady",
+        filter: [{ field: "id", op: "eq", value: made.params.id }],
+        fields: ["to_recipients", "subject"]
+      }
+    };
+  } catch (err) {
+    if (err.status !== 404)
+      throw err;
+    throw new ActionRefusal(409, "mail_missing", "Install and turn on the Mail extension to send invoices by e-mail.");
+  }
+};
 var renderCreditNote = async (input, host) => {
   const { id, language } = input;
   const cn = await load(host, CN, id, "credit_note");
@@ -1050,6 +1123,7 @@ var invoicingActions = {
   issueCreditNote,
   applyCreditNote,
   renderInvoice,
+  emailInvoice,
   renderCreditNote
 };
 

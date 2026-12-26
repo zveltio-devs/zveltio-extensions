@@ -137,5 +137,7 @@
   "invoicing.vat.nonTaxable": "Non imponibile",
   "invoicing.vat.onCollection": "IVA per cassa",
   "invoicing.vat.reverseCharge": "Inversione contabile",
-  "invoicing.vat.standard": "Ordinario"
+  "invoicing.vat.standard": "Ordinario",
+  "invoicing.action.email": "Prepara l'e-mail",
+  "invoicing.emailReady": "Il messaggio è pronto in E-mail, tra le Bozze. Leggilo e invialo da lì."
 }

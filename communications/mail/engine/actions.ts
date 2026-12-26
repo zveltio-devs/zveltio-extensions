@@ -110,7 +110,7 @@ const openAttachment: ExtensionAction = async (input, host) => {
 };
 
 /** The compose view of a draft (ADR 0042: an action's result may open a view). */
-const compose = (draft: Row) => ({ view: 'mail.compose', params: { draft_id: String(draft.id) } });
+const compose = (draft: Row) => ({ view: 'mail.compose', params: { id: String(draft.id) } });
 
 /**
  * How a draft of an account starts: from the account's default identity, with
@@ -127,11 +127,35 @@ async function start(host: Host, accountId: string): Promise<{ identity: Row; si
   return { identity: identity ? { identity_id: identity.id } : {}, signature: html };
 }
 
-/** A new draft of an account, empty but for its signature. */
+/** The account named, or the default one, else the first that is active. */
+async function accountOr(host: Host, id: string | undefined): Promise<Row> {
+  if (id) return account(host, id);
+  const { records } = (await host.collections.list(ACCOUNTS, { filter: { is_active: { eq: true } }, sort: 'created_at', limit: 100 })) as { records?: Row[] };
+  const a = records?.find((x) => x.is_default) ?? records?.[0];
+  if (!a) throw new ActionRefusal(409, 'no_account', 'Add a mail account first.');
+  return a;
+}
+
+/**
+ * A new draft, empty but for its account's signature, or with what the caller
+ * or another extension's action gives it (an invoice for its client). Nothing
+ * is sent: a person reads the draft and sends it.
+ */
 const newDraft: ExtensionAction = async (input, host) => {
-  const a = await account(host, (input as { account_id: string }).account_id);
+  const i = input as { account_id?: string; to?: string[]; subject?: string; text?: string; attachments?: Row[] };
+  const a = await accountOr(host, i.account_id);
   const { identity, signature } = await start(host, String(a.id));
-  return compose(await host.collections.insert(DRAFTS, { account_id: a.id, ...identity, ...(signature ? { body_html: `<p></p>${signature}` } : {}) }));
+  const body = i.text || signature ? `<p>${escape(i.text).replace(/\r?\n/g, '<br>')}</p>${signature}` : '';
+  return compose(
+    await host.collections.insert(DRAFTS, {
+      account_id: a.id,
+      ...identity,
+      ...(i.to?.length && { to_recipients: i.to }),
+      ...(i.subject && { subject: i.subject }),
+      ...(body && { body_html: body }),
+      ...(i.attachments?.length && { attachments: i.attachments }),
+    }),
+  );
 };
 
 const escape = (v: unknown) =>

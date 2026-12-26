@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0 (2026-12-26)
+
+- feat: `newDraft` takes recipients, a subject, a text and attachments, so another extension can hand a person a message ready to be read and sent; without `account_id` it uses the default account
+- fix: a draft that was saved could not be found again; a Drafts tab lists them, each opening where it is written
+
 ## 3.1.0 (2026-12-25)
 
 - feat: renaming a folder opens with its name
