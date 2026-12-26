@@ -67,8 +67,10 @@ const OPTIONS: sanitizeHtml.IOptions = {
   // the opened page cannot reach back through window.opener.
   transformTags: {
     a: (tagName, attribs) => {
-      if (attribs.target) attribs.rel = 'noopener noreferrer';
-      return { tagName, attribs };
+      if (!attribs.target) return { tagName, attribs };
+      // Last and in this order: the rules of `page_sections` accept a `target` only so.
+      const { target, rel: _, ...rest } = attribs;
+      return { tagName, attribs: { ...rest, target, rel: 'noopener noreferrer' } };
     },
   },
   // Drop the CONTENT of these, not just the tags — a bare `<script>alert(1)`
@@ -208,4 +210,20 @@ export function assignBlockIds(blocks: any[]): any[] {
 // biome-ignore lint/suspicious/noExplicitAny: JSONB block payload
 export function sanitizeBlocksForWrite(blocks: any[]): any[] {
   return assignBlockIds(sanitizeBlocks(blocks));
+}
+
+/**
+ * Blocks in the one shape the rules of `page_sections` read (`section-rules.ts`):
+ * every block has an object `content`, and a key with nothing in it (a data
+ * block whose template was removed) is left out.
+ */
+// biome-ignore lint/suspicious/noExplicitAny: JSONB block payload
+export function normalizeBlocks(blocks: any[]): any[] {
+  // biome-ignore lint/suspicious/noExplicitAny: JSONB block payload
+  return blocks.map((b: any) => {
+    const content = Object.fromEntries(Object.entries(b.content ?? {}).filter(([, v]) => v !== null && v !== undefined));
+    if (Array.isArray(content.children)) content.children = normalizeBlocks(content.children);
+    if (content.item_template) content.item_template = normalizeBlocks([content.item_template])[0];
+    return { ...b, content };
+  });
 }

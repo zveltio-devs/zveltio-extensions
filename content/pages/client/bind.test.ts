@@ -158,6 +158,12 @@ describe('a data block on a record page', () => {
   });
 });
 
+test("a reusable section is not filled from the page's record", () => {
+  const section = { id: 's', type: 'section', content: { section_id: 'x', children: [{ type: 'heading', content: { text: '{{title}}' } }] } };
+  const bound = bindBlock({ id: 'c', type: 'container', content: { children: [section] } }, { title: 'T' }, 0);
+  expect(bound.content.children[0]).toEqual({ ...section, id: 's:0' });
+});
+
 describe('item objects under `items`', () => {
   const row = { name: 'A & B <i>', n: '10 & up' };
 

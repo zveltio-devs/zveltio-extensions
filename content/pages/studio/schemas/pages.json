@@ -336,7 +336,7 @@
       "dataPath": "records",
       "columns": [
         {
-          "key": "page_id.title",
+          "key": "page_id_expanded.title",
           "label": "common.col.title"
         },
         {
@@ -358,6 +358,63 @@
           "confirm": "content.pages.confirmRestore"
         }
       ]
+    },
+    {
+      "id": "sections",
+      "label": "content.pages.sections",
+      "icon": "Layers",
+      "dataSource": "/api/data/page_sections?sort=name&limit=500&expand=site_id",
+      "dataPath": "records",
+      "columns": [
+        {
+          "key": "name",
+          "label": "common.col.name"
+        },
+        {
+          "key": "site_id_expanded.name",
+          "label": "content.pages.site"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "edit",
+          "kind": "edit",
+          "label": "common.edit"
+        },
+        {
+          "id": "delete",
+          "icon": "Trash2",
+          "variant": "text-error",
+          "label": "common.delete",
+          "method": "DELETE",
+          "endpoint": "/api/data/page_sections/{id}",
+          "confirm": "content.pages.confirmDeleteSection"
+        }
+      ],
+      "form": {
+        "endpoint": "/api/data/page_sections",
+        "fields": [
+          {
+            "name": "site_id",
+            "label": "content.pages.site",
+            "type": "relation",
+            "required": true,
+            "colSpan": 1,
+            "relation": {
+              "dataSource": "/api/data/page_sites?sort=name&limit=500",
+              "dataPath": "records",
+              "valueKey": "id",
+              "labelKey": "name"
+            }
+          },
+          {
+            "name": "name",
+            "label": "common.col.name",
+            "required": true,
+            "colSpan": 1
+          }
+        ]
+      }
     },
     {
       "id": "menus",
