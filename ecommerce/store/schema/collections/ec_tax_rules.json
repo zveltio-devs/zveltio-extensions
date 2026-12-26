@@ -83,17 +83,17 @@
       "label": "Applies to",
       "required": true,
       "defaultValue": "all",
-      "options": { "values": ["all", "physical", "digital"] },
+      "options": { "values": ["all", "physical", "digital", "shipping"] },
       "translations": {
-        "en": { "values": { "all": "All", "physical": "Physical products", "digital": "Digital products" } },
-        "ro": { "label": "Se aplică la", "values": { "all": "Toate", "physical": "Produse fizice", "digital": "Produse digitale" } },
-        "de": { "label": "Gilt für", "values": { "all": "Alle", "physical": "Physische Produkte", "digital": "Digitale Produkte" } },
-        "fr": { "label": "S'applique à", "values": { "all": "Tous", "physical": "Produits physiques", "digital": "Produits numériques" } },
-        "es": { "label": "Se aplica a", "values": { "all": "Todos", "physical": "Productos físicos", "digital": "Productos digitales" } },
-        "it": { "label": "Si applica a", "values": { "all": "Tutti", "physical": "Prodotti fisici", "digital": "Prodotti digitali" } },
-        "hu": { "label": "Vonatkozik", "values": { "all": "Mind", "physical": "Fizikai termékek", "digital": "Digitális termékek" } },
-        "nl": { "label": "Geldt voor", "values": { "all": "Alle", "physical": "Fysieke producten", "digital": "Digitale producten" } },
-        "pl": { "label": "Dotyczy", "values": { "all": "Wszystkie", "physical": "Produkty fizyczne", "digital": "Produkty cyfrowe" } }
+        "en": { "values": { "all": "All products", "physical": "Physical products", "digital": "Digital products", "shipping": "Delivery" } },
+        "ro": { "label": "Se aplică la", "values": { "all": "Toate produsele", "physical": "Produse fizice", "digital": "Produse digitale", "shipping": "Livrare" } },
+        "de": { "label": "Gilt für", "values": { "all": "Alle Produkte", "physical": "Physische Produkte", "digital": "Digitale Produkte", "shipping": "Versand" } },
+        "fr": { "label": "S'applique à", "values": { "all": "Tous les produits", "physical": "Produits physiques", "digital": "Produits numériques", "shipping": "Livraison" } },
+        "es": { "label": "Se aplica a", "values": { "all": "Todos los productos", "physical": "Productos físicos", "digital": "Productos digitales", "shipping": "Entrega" } },
+        "it": { "label": "Si applica a", "values": { "all": "Tutti i prodotti", "physical": "Prodotti fisici", "digital": "Prodotti digitali", "shipping": "Consegna" } },
+        "hu": { "label": "Vonatkozik", "values": { "all": "Minden termék", "physical": "Fizikai termékek", "digital": "Digitális termékek", "shipping": "Szállítás" } },
+        "nl": { "label": "Geldt voor", "values": { "all": "Alle producten", "physical": "Fysieke producten", "digital": "Digitale producten", "shipping": "Bezorging" } },
+        "pl": { "label": "Dotyczy", "values": { "all": "Wszystkie produkty", "physical": "Produkty fizyczne", "digital": "Produkty cyfrowe", "shipping": "Dostawa" } }
       }
     },
     {

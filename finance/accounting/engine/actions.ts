@@ -327,20 +327,29 @@ function byAccount(lines: Row[]) {
 const accounts = (host: Host) => all(host, 'accounts', {});
 const CREDIT_NORMAL = new Set(['liability', 'equity', 'revenue']);
 
-/** Every active account with its posted debits, credits and balance. */
+/** Every active account with its booked debits, credits and balance, and the totals the two columns foot to. */
 const trialBalance: ExtensionAction = async (input, host) => {
   const q = input as { fiscal_year_id?: string; as_of?: string };
   const sums = byAccount(await bookedLines(host, { to: q.as_of, fiscal_year_id: q.fiscal_year_id }));
+  let debit = 0;
+  let credit = 0;
   const rows = (await accounts(host))
     // An inactive account with booked lines stays: without it the columns do not foot.
     .filter((a) => a.is_active !== false || sums.has(a.id as string))
     .sort((a, b) => String(a.code).localeCompare(String(b.code)))
     .map((a) => {
       const t = sums.get(a.id as string) ?? { debit: 0, credit: 0 };
+      debit += Number(t.debit);
+      credit += Number(t.credit);
       return { id: a.id, code: a.code, name: a.name, type: a.type, total_debit: money(t.debit), total_credit: money(t.credit), balance: money(t.debit - t.credit) };
     });
-  return { data: rows };
+  return { rows, totals: { total_debit: money(debit), total_credit: money(credit), balance: money(debit - credit) } };
 };
+
+/** The order a statement lists its accounts in. */
+const SECTIONS = ['asset', 'liability', 'equity', 'revenue', 'expense'];
+const bySection = (a: Row, b: Row) =>
+  SECTIONS.indexOf(a.type as string) - SECTIONS.indexOf(b.type as string) || String(a.code).localeCompare(String(b.code));
 
 /** Revenue less expenses over a period, per account; optionally one cost centre. */
 const profitAndLoss: ExtensionAction = async (input, host) => {
@@ -353,9 +362,9 @@ const profitAndLoss: ExtensionAction = async (input, host) => {
   const sums = byAccount(lines);
   let revenue = 0;
   let expenses = 0;
-  const breakdown = (await accounts(host))
+  const rows = (await accounts(host))
     .filter((a) => (a.type === 'revenue' || a.type === 'expense') && sums.has(a.id as string))
-    .sort((a, b) => String(a.type).localeCompare(String(b.type)) || String(a.code).localeCompare(String(b.code)))
+    .sort(bySection)
     .map((a) => {
       const t = sums.get(a.id as string)!;
       const amount = a.type === 'expense' ? t.debit - t.credit : t.credit - t.debit;
@@ -363,7 +372,7 @@ const profitAndLoss: ExtensionAction = async (input, host) => {
       else revenue += amount;
       return { code: a.code, name: a.name, type: a.type, amount: money(amount) };
     });
-  return { data: { from, to, revenue: money(revenue), expenses: money(expenses), net: money(revenue - expenses), breakdown } };
+  return { rows, totals: { from, to, revenue: money(revenue), expenses: money(expenses), net: money(revenue - expenses) } };
 };
 
 /**
@@ -384,13 +393,14 @@ const balanceSheet: ExtensionAction = async (input, host) => {
   const assets = total('asset');
   const liabilities = -total('liability');
   const equity = -total('equity') + result;
-  const data = all
+  const rows = all
     .filter((a) => ['asset', 'liability', 'equity'].includes(a.type as string) && (a.is_active !== false || sums.has(a.id as string)))
-    .sort((a, b) => String(a.type).localeCompare(String(b.type)) || String(a.code).localeCompare(String(b.code)))
-    .map((a) => ({ type: a.type, code: a.code, name: a.name, balance: money(bal(a)) }));
+    .sort(bySection)
+    // Each account on its normal side, as its section's total is.
+    .map((a) => ({ type: a.type, code: a.code, name: a.name, balance: money(CREDIT_NORMAL.has(a.type as string) ? 0 - bal(a) : bal(a)) }));
   const difference = assets - (liabilities + equity);
   return {
-    data,
+    rows,
     totals: {
       assets: money(assets),
       liabilities: money(liabilities),
@@ -408,7 +418,7 @@ const budgetVsActual: ExtensionAction = async (input, host) => {
   const { fiscal_year_id } = input as { fiscal_year_id: string };
   const lines = await bookedLines(host, { fiscal_year_id });
   const byId = new Map((await accounts(host)).map((a) => [a.id as string, a]));
-  const data = (await all(host, 'budgets', { fiscal_year_id }))
+  const rows = (await all(host, 'budgets', { fiscal_year_id }))
     .map((b) => {
       const month = b.month == null ? null : Number(b.month);
       const actual = lines
@@ -417,10 +427,10 @@ const budgetVsActual: ExtensionAction = async (input, host) => {
       const a = byId.get(b.account_id as string);
       // A budget is entered positive: credit-normal accounts are compared credit less debit.
       const sign = CREDIT_NORMAL.has(a?.type as string) ? -1 : 1;
-      return { account_id: b.account_id, code: a?.code, name: a?.name, type: a?.type, month, budget: Number(b.amount), actual: money(sign * actual) };
+      return { account_id: b.account_id, code: a?.code, name: a?.name, type: a?.type, month, budget: Number(b.amount), actual: money(sign * actual), difference: money(cents(b.amount) - sign * actual) };
     })
     .sort((x, y) => String(x.code).localeCompare(String(y.code)) || (x.month ?? 0) - (y.month ?? 0));
-  return { data };
+  return { rows };
 };
 
 const xml = (v: unknown) =>

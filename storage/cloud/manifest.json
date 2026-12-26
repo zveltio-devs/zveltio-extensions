@@ -2,19 +2,22 @@
   "name": "storage/cloud",
   "displayName": "Cloud Storage",
   "category": "storage",
-  "description": "Version history, favorites and retention policies over the engine's stored files",
-  "version": "3.1.4",
-  "zveltioMinVersion": "3.0.0-beta.129",
+  "description": "Version history, favorites and retention rules over the engine's stored files",
+  "version": "4.0.0",
+  "zveltioMinVersion": "3.0.0-beta.150",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-cloud",
   "permissions": [
     "data:write",
-    "files"
+    "data:system",
+    "files",
+    "files:expire"
   ],
   "collections": [
     "cloud_file_versions",
     "cloud_favorites",
-    "cloud_retention_policies"
+    "cloud_retention_policies",
+    "cloud_retention_runs"
   ],
   "i18nPrefixes": [
     "storage"
@@ -31,6 +34,18 @@
         "path": "/admin/storage/cloud/drive",
         "label": "Drive",
         "icon": "HardDrive"
+      },
+      {
+        "path": "/admin/storage/cloud/rules/new",
+        "label": "storage.cloud.newRule",
+        "icon": "CalendarClock",
+        "schema": "schemas/rule-new.json"
+      },
+      {
+        "path": "/admin/storage/cloud/rules/:id",
+        "label": "storage.cloud.rule",
+        "icon": "CalendarClock",
+        "schema": "schemas/rule.json"
       }
     ],
     "navGroup": "other"
@@ -114,11 +129,57 @@
       "writes": [
         "cloud_file_versions"
       ]
+    },
+    {
+      "name": "applyRetention",
+      "permission": {
+        "resource": "cloud_retention_policies",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "cloud_retention_policies"
+      ],
+      "writes": [
+        "cloud_retention_policies"
+      ],
+      "enqueues": [
+        "retention"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "name": "retention",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "cloud_retention_policies",
+        "cloud_retention_runs",
+        "cloud_file_versions",
+        "cloud_favorites"
+      ],
+      "writes": [
+        "cloud_retention_runs",
+        "cloud_file_versions",
+        "cloud_favorites"
+      ],
+      "schedule": "30 1 * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
     }
   ],
   "integrity": {
-    "engineSha256": "813f1809b6399a3d9f078cab9f4716bb3555ce02c6021db4ac0dfbd23ee600ba",
-    "sourceSha256": "6cf4b1939432cc5fc127c24231bd4908107e32b9f39856275f545f94acf4afa4",
-    "schemaSha256": "d645709218d0e8ebd5531140a968b7f6a7abcfff1d3a3ae589707cb1806eb6c4"
+    "engineSha256": "4bd7302a127ad125d174dfe3b02a27d050a49d239aef1fbbc11cac018078a913",
+    "sourceSha256": "843f1be979d50aa0e3876dea8b382135937cd3b99289bba9dcf8eeef533c2c61",
+    "schemaSha256": "21cbc53562a4287409a1845bc76843063d2fa44b4bfd1274754afa167947d5d2",
+    "jobsSha256": "b06792118e7a796c084fda0c0e25ef750d094ceaa12634c963ce7589f5f84d84"
   }
 }

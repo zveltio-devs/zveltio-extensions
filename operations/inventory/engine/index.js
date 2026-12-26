@@ -303,12 +303,12 @@ var valuation = async (_input, host) => {
     total_qty: total_stock,
     inventory_value: round2(total_stock * unitCost(p))
   })).sort((a, b) => b.inventory_value - a.inventory_value);
-  return { data: rows, total_value: round2(rows.reduce((s, r) => s + r.inventory_value, 0)) };
+  return { rows, totals: { inventory_value: round2(rows.reduce((s, r) => s + r.inventory_value, 0)) } };
 };
 var stockValue = async (input, host) => {
   const { product_id } = input;
   if (!product_id)
-    return (await valuation({}, host)).total_value;
+    return (await valuation({}, host)).totals.inventory_value;
   const p = await load(host, "products", product_id, "product");
   const held = (await all(host, LEVELS, { product_id })).reduce((s, l) => s + Number(l.quantity), 0);
   return round2(qty(held) * unitCost(p));

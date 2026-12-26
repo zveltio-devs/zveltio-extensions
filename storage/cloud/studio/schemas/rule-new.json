@@ -1,0 +1,14 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "cloud.ruleNew",
+  "title": "storage.cloud.newRule",
+  "type": "form",
+  "collection": "cloud_retention_policies",
+  "fields": [
+    "name",
+    "folder_path",
+    "file_extension",
+    "delete_after_days",
+    "is_active"
+  ]
+}

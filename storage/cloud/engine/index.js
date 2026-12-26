@@ -1,4 +1,11 @@
 // @bun
+// engine/retention.ts
+var PROBLEMS = new Set(["folder_not_found", "invalid_rule"]);
+var applyRetention = async (_input, host) => {
+  await host.enqueue("retention", {});
+  return { queued: true };
+};
+var retentionActions = { applyRetention };
 // /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
@@ -92,7 +99,7 @@ var extension = {
   name: "storage/cloud",
   category: "storage",
   mountStrategy: "subapp",
-  actions: cloudActions,
+  actions: { ...cloudActions, ...retentionActions },
   async register() {}
 };
 var engine_default = extension;

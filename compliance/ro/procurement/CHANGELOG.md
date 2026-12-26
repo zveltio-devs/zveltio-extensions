@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.0 (2026-12-25)
+
+- feat: a Spending tab draws a year's approved and received orders by category, by month and by supplier
+- feat!: `spendingReport` takes `by` (`category`, `month` or `supplier`) and answers `{ rows, totals }`; it answered the three together
+
 ## 3.0.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `createOrder.description`, `createOrder.notes`, `cancelOrder.reason`, `createReceptionNote.discrepancies`, `evaluateSupplier.notes`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

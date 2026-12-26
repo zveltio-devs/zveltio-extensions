@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0 (2026-12-25)
+
+- fix: a subscriber cancelled at the end of the period is cancelled then, by a job that runs every hour. It stayed active until somebody pressed Issue invoice for it, which nobody does for a subscriber who is leaving
+
 ## 2.6.0 (2026-12-25)
 
 - fix: a plan's included usage is not billed. An invoice charged every unit the subscriber used, the ones the plan covers (`max_usage`) too; it charges the units over them now

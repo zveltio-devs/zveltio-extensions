@@ -225,8 +225,8 @@ describe('reports', () => {
     await a.moveStock({ product_id: low, warehouse_id: 'w1', type: 'in', quantity: 2 }, host);
     await a.moveStock({ product_id: ok, warehouse_id: 'w1', type: 'in', quantity: 4 }, host);
     expect(((await a.lowStock({}, host)) as Row[]).map((r) => r.sku)).toEqual(['L']);
-    const v = (await a.valuation({}, host)) as { data: Row[]; total_value: number };
-    expect([v.data.map((r) => r.sku), v.total_value]).toEqual([['K', 'L'], 16]);
+    const v = (await a.valuation({}, host)) as { rows: Row[]; totals: Row };
+    expect([v.rows.map((r) => r.sku), v.totals.inventory_value]).toEqual([['K', 'L'], 16]);
 
     expect(await a.stockValue({}, host)).toBe(16);
     expect(await a.stockValue({ product_id: low }, host)).toBe(4);

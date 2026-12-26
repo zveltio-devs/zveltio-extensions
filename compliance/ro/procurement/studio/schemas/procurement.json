@@ -302,6 +302,127 @@
       "edit": true,
       "create": true,
       "open": "procurement.budgetLine"
+    },
+    {
+      "type": "tabs",
+      "title": "compliance.ro.procurement.spending.title",
+      "items": [
+        {
+          "type": "report",
+          "title": "compliance.ro.procurement.spending.category",
+          "action": "spendingReport",
+          "input": {
+            "by": "category"
+          },
+          "prompt": [
+            "year"
+          ],
+          "columns": [
+            {
+              "field": "category",
+              "collection": "procurement_orders"
+            },
+            {
+              "field": "count",
+              "label": "compliance.ro.procurement.spending.orders",
+              "format": "number"
+            },
+            {
+              "field": "total",
+              "label": "common.col.total",
+              "format": "money"
+            },
+            {
+              "field": "currency",
+              "collection": "procurement_orders"
+            }
+          ],
+          "summary": [
+            {
+              "field": "year",
+              "label": "common.col.year"
+            }
+          ]
+        },
+        {
+          "type": "report",
+          "title": "compliance.ro.procurement.spending.month",
+          "action": "spendingReport",
+          "input": {
+            "by": "month"
+          },
+          "prompt": [
+            "year"
+          ],
+          "columns": [
+            {
+              "field": "month",
+              "label": "compliance.ro.procurement.spending.monthColumn"
+            },
+            {
+              "field": "count",
+              "label": "compliance.ro.procurement.spending.orders",
+              "format": "number"
+            },
+            {
+              "field": "total",
+              "label": "common.col.total",
+              "format": "money"
+            },
+            {
+              "field": "currency",
+              "collection": "procurement_orders"
+            }
+          ],
+          "summary": [
+            {
+              "field": "year",
+              "label": "common.col.year"
+            }
+          ]
+        },
+        {
+          "type": "report",
+          "title": "compliance.ro.procurement.spending.supplier",
+          "action": "spendingReport",
+          "input": {
+            "by": "supplier"
+          },
+          "prompt": [
+            "year"
+          ],
+          "columns": [
+            {
+              "field": "supplier_name",
+              "collection": "procurement_orders"
+            },
+            {
+              "field": "supplier_cui",
+              "collection": "procurement_orders"
+            },
+            {
+              "field": "count",
+              "label": "compliance.ro.procurement.spending.orders",
+              "format": "number"
+            },
+            {
+              "field": "total",
+              "label": "common.col.total",
+              "format": "money"
+            },
+            {
+              "field": "currency",
+              "collection": "procurement_orders"
+            }
+          ],
+          "summary": [
+            {
+              "field": "year",
+              "label": "common.col.year"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
