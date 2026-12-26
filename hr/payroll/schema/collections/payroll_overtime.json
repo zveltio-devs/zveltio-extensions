@@ -11,6 +11,7 @@
     "nl": { "displayName": "Overwerk" },
     "pl": { "displayName": "Nadgodziny" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "period_id",

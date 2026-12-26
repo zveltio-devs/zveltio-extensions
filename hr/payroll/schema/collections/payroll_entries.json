@@ -11,6 +11,7 @@
     "nl": { "displayName": "Loonstroken" },
     "pl": { "displayName": "Paski wynagrodzeń" }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "period_id",

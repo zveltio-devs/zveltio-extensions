@@ -3,7 +3,7 @@
   "displayName": "Payroll RO",
   "category": "hr",
   "description": "Romanian payroll: CAS, CASS, income tax calculations, meal vouchers and Revisal CSV export",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "zveltioMinVersion": "3.0.0-beta.92",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-payroll",
@@ -68,9 +68,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "70040cc3e2d5f75364036bcdf644860dc8ebb667433beda2fac5fec5e5aa85b8",
-    "sourceSha256": "6cf1b4986d30cb462391b0c4302319ef3a9698f49adb9b3ec3ee44b38cc0ed3f",
-    "schemaSha256": "69de9d40954bcb5c75fcd28a94b0443fb6d9122ec40a2b838ca14de035b2a29a"
+    "engineSha256": "a62a632ae47c213c4a5a5093d806a27b3904255c6cef3aaf55db0d9d77ce2a62",
+    "sourceSha256": "8761b26f7cd545639661d996a35a0f0166fc80e4301a8543d8b308f2e7e2c1e8",
+    "schemaSha256": "b98a4236db2ed02c2b2b762992b427461deb5bb44d230b37502e5dbdaac5aa6e"
   },
   "collections": [
     "payroll_rates",
@@ -388,6 +388,114 @@
       ],
       "writes": [
         "payroll_adjustments"
+      ]
+    },
+    {
+      "name": "removeAdjustment",
+      "permission": {
+        "resource": "payroll_adjustments",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "payroll_periods",
+        "payroll_adjustments"
+      ],
+      "writes": [
+        "payroll_adjustments"
+      ]
+    },
+    {
+      "name": "removeSickLeave",
+      "permission": {
+        "resource": "payroll_sick_leave",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "payroll_periods",
+        "payroll_sick_leave"
+      ],
+      "writes": [
+        "payroll_sick_leave"
+      ]
+    },
+    {
+      "name": "removeOvertime",
+      "permission": {
+        "resource": "payroll_overtime",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "payroll_periods",
+        "payroll_overtime"
+      ],
+      "writes": [
+        "payroll_overtime"
+      ]
+    },
+    {
+      "name": "removeMealVouchers",
+      "permission": {
+        "resource": "payroll_meal_vouchers",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "payroll_periods",
+        "payroll_meal_vouchers"
+      ],
+      "writes": [
+        "payroll_meal_vouchers"
       ]
     },
     {
