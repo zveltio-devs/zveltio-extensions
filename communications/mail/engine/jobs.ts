@@ -15,6 +15,8 @@ type Row = Record<string, any>;
 
 /** Collection calls a run makes before it stops and leaves the rest to the next sync (the engine allows 1,000). */
 const CALL_BUDGET = 850;
+/** The most rows one list call may ask for: the data API refuses more. */
+const PAGE = 500;
 /** Bytes a sync reads before it stops (the relay allows 64 MiB a run). */
 const BYTE_BUDGET = 48 * 1024 * 1024;
 /** Above this a message's text parts are not fetched: it is stored from its header alone. */
@@ -45,9 +47,15 @@ class Run {
   read(coll: string, id: string) {
     return this.c.read(coll, id) as Promise<Row | null>;
   }
-  async rows(coll: string, filter: Row, extra: Row = {}): Promise<Row[]> {
-    const res = await this.c.list(coll, { filter, limit: 1000, count: 'none', ...extra });
-    return (res.records ?? []) as Row[];
+  /** Every row, or with `limit` the first ones; the data API answers at most `PAGE` a call. */
+  async rows(coll: string, filter: Row, { limit, ...extra }: Row = {}): Promise<Row[]> {
+    const out: Row[] = [];
+    for (let page = 1; ; page++) {
+      const res = await this.c.list(coll, { filter, sort: 'id', count: 'none', ...extra, limit: limit ?? PAGE, page });
+      const got = (res.records ?? []) as Row[];
+      out.push(...got);
+      if (limit || got.length < PAGE) return out;
+    }
   }
   insert(coll: string, data: Row) {
     return this.c.insert(coll, data) as Promise<Row>;

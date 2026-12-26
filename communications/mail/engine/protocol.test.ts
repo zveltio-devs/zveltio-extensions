@@ -81,7 +81,7 @@ describe('IMAP client', () => {
         '': { folders: { Sent: { 'special-use': '\\Sent', messages: [] }, 'Gr&APYA3w-e': { messages: [] } } },
       },
     });
-    await new Promise<void>((res) => server.listen(IMAP_PORT, () => res()));
+    await new Promise<void>((res) => server.listen(IMAP_PORT, '127.0.0.1', () => res()));
   });
   afterAll(() => server?.close());
 
