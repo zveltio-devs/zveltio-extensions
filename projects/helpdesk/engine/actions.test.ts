@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { helpdeskActions as a } from './actions';
+import { helpdeskJobs } from './escalation';
 
 type Row = Record<string, unknown>;
 
@@ -26,14 +27,16 @@ function fakeHost() {
     enqueue: async () => '',
     collections: {
       read: async (c: string, id: string) => rows(c).find((r) => r.id === id) ?? null,
-      list: async (c: string, q: { filter?: Row; sort?: string; order?: string; limit?: number } = {}) => {
+      list: async (c: string, q: { filter?: Row; sort?: string; order?: string; limit?: number; page?: number } = {}) => {
         let out = rows(c).filter((r) => match(r, q.filter ?? {}));
         if (q.sort) {
           const s = q.sort;
           out = [...out].sort((x, y) => String(x[s]).localeCompare(String(y[s])));
           if (q.order === 'desc') out.reverse();
         }
-        return { records: out.slice(0, q.limit ?? 100) };
+        const size = q.limit ?? 100;
+        const from = ((q.page ?? 1) - 1) * size;
+        return { records: out.slice(from, from + size) };
       },
       insert: async (c: string, data: Row) => {
         if (c === 'ticket_escalations' && rows(c).some((r) => r.ticket_id === data.ticket_id && r.rule_id === data.rule_id)) {
@@ -151,6 +154,22 @@ describe('helpdesk actions', () => {
     expect(late.sla_breached).toBe(true);
     expect([answered.assignee_id, fresh.assignee_id]).toEqual([undefined, undefined]);
     expect(await a.escalate({}, host)).toEqual({ escalated: 0 });
+  });
+
+  it('the clock escalates as the button does, 200 tickets a run, past the ones a rule has fired for', async () => {
+    const { host, rows } = fakeHost();
+    const old = new Date(Date.now() - 5 * 3_600_000).toISOString();
+    const rule = await host.collections.insert('escalation_rules', { name: 'quiet', is_active: true, condition_hours: 4, condition_type: 'no_response' });
+    for (let i = 0; i < 810; i++) {
+      const t = await host.collections.insert('tickets', { number: `T${i}`, created_at: old });
+      if (i < 600) await host.collections.insert('ticket_escalations', { ticket_id: t.id, rule_id: rule.id });
+    }
+    const run = () => helpdeskJobs.escalation({}, host as never);
+    await run();
+    expect(rows('ticket_escalations')).toHaveLength(800);
+    await run();
+    await run();
+    expect(rows('ticket_escalations')).toHaveLength(810);
   });
 
   it('a rule for a category or a priority fires only there, whatever its condition', async () => {

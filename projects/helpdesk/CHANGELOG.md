@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 (2026-12-25)
+
+- feat: escalation rules run by themselves, every ten minutes; they ran only from the button or for a scheduler with an API key. The button stays. Needs the `data:system` capability, which an administrator approves
+- fix: a rule reaches a new ticket behind more than 500 it has already fired for; it read one page and never got past it. A run escalates at most 200 tickets, the rest go in the next
+
 ## 2.4.0 (2026-12-25)
 
 - feat: a ticket says by when it must be answered (`response_due_at`), from its category's hours to answer. The category asked for them and nothing used them
