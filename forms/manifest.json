@@ -3,12 +3,13 @@
   "displayName": "Form Builder",
   "category": "forms",
   "description": "Forms, checklists and inspections: public one-shot forms and responses attached to records, filled field by field, with completion, scoring and recurrence",
-  "version": "3.0.3",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.93",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-forms",
   "permissions": [
-    "data:write"
+    "data:write",
+    "data:system"
   ],
   "i18nPrefixes": [
     "forms"
@@ -261,9 +262,34 @@
       ]
     }
   ],
+  "jobs": [
+    {
+      "name": "recurrences",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "form_recurrences",
+        "forms",
+        "form_answers"
+      ],
+      "writes": [
+        "form_recurrences",
+        "form_submissions",
+        "form_answers"
+      ],
+      "schedule": "*/10 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
+    }
+  ],
   "integrity": {
-    "engineSha256": "975099e83fffe70008c5f0c333935f873fdbeda85cba0ce00d170464c8b588c3",
-    "sourceSha256": "6bd95da65b36a9efe8d434320dcc24f5648ce0aca6afba53b0382036cd6286fa",
-    "schemaSha256": "3218ffe25af365faf20901146ddb1839c5931549f35de8afbe2d81a26f311e6e"
+    "engineSha256": "dbfdccc7668dfdaf5de083f732f0e8d2fd41e5b84f2c5b3ef90b694af743bb15",
+    "sourceSha256": "8a5cea5357cf6d45ebc038e7761216e2c9cf76cc5ed0bd28f6b23acd9b4105ef",
+    "schemaSha256": "3218ffe25af365faf20901146ddb1839c5931549f35de8afbe2d81a26f311e6e",
+    "jobsSha256": "10c84ae41093151424742c8af60b7699722aa22221dd3bbb89f28dd1bea454f0"
   }
 }

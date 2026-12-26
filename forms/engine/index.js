@@ -44,6 +44,7 @@ var S = "form_submissions";
 var A = "form_answers";
 var R = "form_recurrences";
 var PAGE = 500;
+var MAX_ROWS = 400;
 var WORKING = ["notes", "assignee_user_id", "due_at", "time_spent_minutes"];
 var lostRace = (err) => err?.code === "precondition_failed";
 var empty = (v) => v === undefined || v === null || v === "" || Array.isArray(v) && v.length === 0;
@@ -266,12 +267,15 @@ function nextRun(at, frequency) {
   d.setUTCDate(monthEnd ? last : Math.min(day, last));
   return d;
 }
-var runDueRecurrences = async (_input, host) => {
+async function runDue(host) {
   const now = new Date;
   const due = await all(host, R, { is_active: true, next_run_at: { lte: now.toISOString() } });
   const created = [];
   const skipped = [];
+  let rows = 0;
   for (const schedule of due) {
+    if (rows >= MAX_ROWS)
+      break;
     const id = String(schedule.id);
     const locked = await host.collections.update(R, id, { is_active: true }, { expect: { is_active: [true] } }).then(() => true, (err) => {
       if (lostRace(err))
@@ -298,6 +302,7 @@ var runDueRecurrences = async (_input, host) => {
       record_id: String(s.record_id),
       name: `${form.name} (${todayIn(host.timezone)})`
     });
+    rows += fieldsOf(form).length + 4;
     let next = nextRun(new Date(String(s.next_run_at)), s.frequency);
     while (next <= now)
       next = nextRun(next, s.frequency);
@@ -305,7 +310,8 @@ var runDueRecurrences = async (_input, host) => {
     created.push({ schedule_id: id, submission_id: sub.id });
   }
   return { triggered: created.length, created, skipped };
-};
+}
+var runDueRecurrences = (_input, host) => runDue(host);
 var formsActions = {
   submit,
   attach,
