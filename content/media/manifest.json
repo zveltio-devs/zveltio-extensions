@@ -3,7 +3,7 @@
   "displayName": "Media Library",
   "category": "content",
   "description": "Tags, favorites, curated collections and AI metadata for the engine’s media files",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-media",
@@ -83,6 +83,93 @@
       "writes": [
         "media_collection_files"
       ]
+    },
+    {
+      "name": "setCover",
+      "permission": {
+        "resource": "media_collections",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "media_collections",
+        "media_collection_files"
+      ],
+      "writes": [
+        "media_collections"
+      ]
+    },
+    {
+      "name": "clearCover",
+      "permission": {
+        "resource": "media_collections",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "media_collections"
+      ],
+      "writes": [
+        "media_collections"
+      ]
+    },
+    {
+      "name": "tagFile",
+      "permission": {
+        "resource": "media_file_tags",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "tag_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tag_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "content.media.col.tag"
+          }
+        }
+      },
+      "reads": [
+        "media_collection_files",
+        "media_tags",
+        "media_file_tags"
+      ],
+      "writes": [
+        "media_file_tags"
+      ]
     }
   ],
   "i18nPrefixes": [
@@ -101,6 +188,12 @@
         "label": "content.media.collection",
         "icon": "Image",
         "schema": "schemas/collection.json"
+      },
+      {
+        "path": "/admin/media/tags/:id",
+        "label": "content.media.col.tag",
+        "icon": "Image",
+        "schema": "schemas/tag.json"
       }
     ],
     "navGroup": "content"
@@ -117,8 +210,8 @@
     "bundlePeers": true
   },
   "integrity": {
-    "engineSha256": "1b51907b2187644227f54dcdc03723b92c7f59e30b126dd0f165374b7d72f287",
-    "sourceSha256": "0e7b708fb88bea4eed5e0615ac4a17fa7d3afae1ccb256bb4f4922995f174178",
-    "schemaSha256": "93ca0f7201ba9dd75512b22e56b879b4935557bf7a85f1be7ba6c9cf7cedb245"
+    "engineSha256": "9d0f7e3dbb5f401f494fa4cb60acf9f5be83b142252169111877b49fc0158256",
+    "sourceSha256": "58099f8dce94b96252595bd0fd6c2b57b50071a2d13415e4cd11ce42bb9d356f",
+    "schemaSha256": "8d93302fae26e708c8267717dcde8960fb5a5858177cb2367cbe650620580d30"
   }
 }
