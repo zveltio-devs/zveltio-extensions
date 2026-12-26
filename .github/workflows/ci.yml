@@ -60,6 +60,13 @@ jobs:
       - name: Install extension deps
         run: bun install --frozen-lockfile
 
+      - name: No dependency with a HIGH or critical advisory
+        # The engine's gate, for what the bundles are built from: the same level,
+        # on this repository's own lockfile. Lower ones are listed first.
+        run: |
+          bun audit || true
+          bun audit --audit-level=high
+
       - name: Install engine deps (so SDK source types resolve kysely/hono/etc.)
         # --frozen-lockfile IS used, despite what this comment said until
         # today: the flag was added on 2026-08-21 and the note explaining its
