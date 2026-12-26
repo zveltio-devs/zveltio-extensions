@@ -26,6 +26,10 @@
       "label": "common.col.end"
     },
     {
+      "field": "automatic",
+      "label": "finance.accounting.input.automatic"
+    },
+    {
       "field": "lines",
       "label": "finance.accounting.ui.lines"
     }

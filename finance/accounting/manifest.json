@@ -3,12 +3,13 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet",
-  "version": "3.2.0",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "3.3.0",
+  "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
   "permissions": [
-    "data:write"
+    "data:write",
+    "data:system"
   ],
   "i18nPrefixes": [
     "accounting",
@@ -450,6 +451,14 @@
                 }
               }
             }
+          },
+          "automatic": {
+            "enum": [
+              "by_hand",
+              "draft",
+              "post"
+            ],
+            "title": "finance.accounting.input.automatic"
           }
         }
       },
@@ -490,6 +499,41 @@
         "recurring_journals",
         "journal_entries",
         "journal_lines"
+      ]
+    },
+    {
+      "name": "automateRecurring",
+      "permission": {
+        "resource": "recurring_journals",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "automatic"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "automatic": {
+            "enum": [
+              "by_hand",
+              "draft",
+              "post"
+            ],
+            "title": "finance.accounting.input.automatic"
+          }
+        }
+      },
+      "reads": [
+        "recurring_journals"
+      ],
+      "writes": [
+        "recurring_journals"
       ]
     },
     {
@@ -646,9 +690,35 @@
       ]
     }
   ],
+  "jobs": [
+    {
+      "name": "recurring",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "recurring_journals",
+        "recurring_journal_lines",
+        "fiscal_years",
+        "journal_entries"
+      ],
+      "writes": [
+        "recurring_journals",
+        "journal_entries",
+        "journal_lines"
+      ],
+      "schedule": "25 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
+    }
+  ],
   "integrity": {
-    "engineSha256": "da88f397d4732a381758c584a928c8f2192cc8d42da1431214a7173e46c22ed1",
-    "sourceSha256": "5f56419b6a6d69d0ddead5c97056790ad977ff469573a7bb635e1d708c77edd4",
-    "schemaSha256": "60690abb5f7c2d8ee6f0ba88b7895b9d36c529ce73dda3c0d87946cae7fe6646"
+    "engineSha256": "d6117cbad0365adce8988f9c18894fea4fe24854d133674382e663b5d355ccfa",
+    "sourceSha256": "ac399d0c0a256c27f8ce98fe231f03244e62fc8009a2817171ff76c9f9ba514c",
+    "schemaSha256": "9e3e2ab7134f662be3e0fd5424f8b093314e58b7a0d1997847c1517f020cd4c1",
+    "jobsSha256": "360745c887fcdd262725beeea41147694106e5f5ab0d86d5a609b5050bc30a9a"
   }
 }

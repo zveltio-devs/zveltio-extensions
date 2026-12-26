@@ -201,8 +201,16 @@
               "label": "finance.accounting.col.lastRun"
             },
             {
+              "field": "automatic",
+              "label": "finance.accounting.input.automatic"
+            },
+            {
               "field": "is_active",
               "label": "common.col.active"
+            },
+            {
+              "field": "last_error",
+              "label": "finance.accounting.col.lastError"
             }
           ],
           "sort": "next_run_date",
@@ -224,6 +232,23 @@
                   "value": true
                 }
               ]
+            },
+            {
+              "action": "automateRecurring",
+              "label": "finance.accounting.btn.automate",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "prompt": [
+                "automatic"
+              ],
+              "prefill": {
+                "automatic": {
+                  "$record": "automatic"
+                }
+              }
             }
           ],
           "actions": [

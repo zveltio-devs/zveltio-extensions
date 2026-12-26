@@ -4,7 +4,7 @@
 // and its checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal, todayIn } from '@zveltio/sdk/extension';
-import { accountingActions as a, advance } from './actions';
+import { accountingActions as a, advance, runDue } from './actions';
 
 type Row = Record<string, unknown>;
 
@@ -278,6 +278,36 @@ describe('recurring', () => {
     const r = (await a.createRecurring({ description: 'Rent', frequency: 'monthly', next_run_date: '2026-01-31', lines }, host)) as Row;
     await a.runRecurring({ id: r.id }, host);
     expect(rows('journal_lines').map((l) => l.cost_center_id)).toEqual([cc.id, null]);
+  });
+
+  it('the scheduled run books what is due from the templates that ask for it, and says why it could not', async () => {
+    const { host, ids, rows, c } = await books();
+    const year = todayIn('UTC').slice(0, 4);
+    const today = todayIn('UTC');
+    const back = new Date(Date.parse(today) - 14 * 86_400_000).toISOString().slice(0, 10);
+    if (!rows('fiscal_years').some((y) => y.year === Number(year))) await c.insert('fiscal_years', { year: Number(year), start_date: `${year}-01-01`, end_date: `${year}-12-31` });
+    const make = async (description: string, automatic: string | undefined, next_run_date: string) =>
+      (await a.createRecurring({ description, frequency: 'weekly', next_run_date, automatic, lines: [{ account_id: ids.rent, debit: 5 }, { account_id: ids.bank, credit: 5 }] }, host)) as Row;
+    await make('by hand', undefined, back);
+    await make('drafts', 'draft', today);
+    const post = await make('posts', 'post', back);
+    await make('later', 'post', advance(today, 'daily'));
+    const closed = (await c.insert('fiscal_years', { year: 2001, start_date: '2001-01-01', end_date: '2001-12-31', status: 'closed' })) as Row;
+    const stuck = await make('stuck', 'post', '2001-05-05');
+    expect(await runDue(host)).toEqual({ made: 4 });
+    const of = (d: string) => rows('journal_entries').filter((e) => e.description === d);
+    expect(of('drafts').map((e) => [e.date, e.status])).toEqual([[today, 'draft']]);
+    // One entry per missed week, today's included.
+    expect(of('posts').map((e) => [e.date, e.status])).toEqual([back, advance(back, 'weekly'), today].map((x) => [x, 'posted']));
+    expect(rows('recurring_journals').find((r) => r.id === post.id)).toMatchObject({ next_run_date: advance(today, 'weekly'), last_error: null });
+    expect(of('stuck')).toEqual([]);
+    expect(rows('recurring_journals').find((r) => r.id === stuck.id)).toMatchObject({ next_run_date: '2001-05-05', last_error: 'Fiscal year 2001 is closed; date the entry outside it.' });
+    expect(await runDue(host)).toEqual({ made: 0 });
+    // Turned off, it is left alone and its message goes.
+    await a.automateRecurring({ id: stuck.id, automatic: 'by_hand' }, host);
+    await c.update('fiscal_years', String(closed.id), { status: 'open' });
+    expect(await runDue(host)).toEqual({ made: 0 });
+    expect(rows('recurring_journals').find((r) => r.id === stuck.id)).toMatchObject({ last_error: null });
   });
 
   it('advance', () => {

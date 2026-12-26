@@ -124,6 +124,40 @@
         "nl": { "label": "Laatste uitvoering" },
         "pl": { "label": "Ostatnie uruchomienie" }
       }
+    },
+    {
+      "name": "automatic",
+      "type": "enum",
+      "label": "Automatic",
+      "defaultValue": "by_hand",
+      "options": { "values": ["by_hand", "draft", "post"] },
+      "translations": {
+        "en": { "values": { "by_hand": "By hand", "draft": "Prepare a draft", "post": "Post by itself" } },
+        "ro": { "label": "Automat", "values": { "by_hand": "Manual", "draft": "Pregătește o ciornă", "post": "Înregistrează singură" } },
+        "de": { "label": "Automatisch", "values": { "by_hand": "Von Hand", "draft": "Entwurf vorbereiten", "post": "Selbst buchen" } },
+        "fr": { "label": "Automatique", "values": { "by_hand": "À la main", "draft": "Préparer un brouillon", "post": "Comptabiliser seule" } },
+        "es": { "label": "Automático", "values": { "by_hand": "A mano", "draft": "Preparar un borrador", "post": "Contabilizar solo" } },
+        "it": { "label": "Automatico", "values": { "by_hand": "A mano", "draft": "Preparare una bozza", "post": "Registrare da sola" } },
+        "hu": { "label": "Automatikus", "values": { "by_hand": "Kézzel", "draft": "Vázlat készítése", "post": "Magától könyvel" } },
+        "nl": { "label": "Automatisch", "values": { "by_hand": "Handmatig", "draft": "Concept klaarzetten", "post": "Zelf boeken" } },
+        "pl": { "label": "Automatycznie", "values": { "by_hand": "Ręcznie", "draft": "Przygotuj szkic", "post": "Księguj samodzielnie" } }
+      }
+    },
+    {
+      "name": "last_error",
+      "type": "text",
+      "writtenBy": "actions",
+      "label": "Why it did not run",
+      "translations": {
+        "ro": { "label": "De ce nu a rulat" },
+        "de": { "label": "Grund der Verweigerung" },
+        "fr": { "label": "Motif du refus" },
+        "es": { "label": "Motivo del rechazo" },
+        "it": { "label": "Motivo del rifiuto" },
+        "hu": { "label": "Az elutasítás oka" },
+        "nl": { "label": "Reden van weigering" },
+        "pl": { "label": "Powód odmowy" }
+      }
     }
   ]
 }
