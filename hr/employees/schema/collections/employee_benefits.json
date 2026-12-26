@@ -11,6 +11,7 @@
     "nl": { "displayName": "Voordelen" },
     "pl": { "displayName": "Świadczenia" }
   },
+  "defaultGrants": false,
   "fields": [
     {
       "name": "employee_id",

@@ -100,10 +100,14 @@ async function setup() {
   const f = fakeHost();
   const r = f.rows;
   r('employees').push(
-    { id: EMP, first_name: 'Ana', last_name: 'Pop', status: 'active', employment_type: 'full_time', salary: 5000, national_id: '<1>' },
-    { id: 'c', first_name: 'Ion', last_name: 'Contractor', status: 'active', employment_type: 'contractor', salary: 9000 },
-    { id: 's', first_name: 'Dan', last_name: 'Suspended', status: 'active', employment_type: 'full_time', salary: 9000 },
-    { id: 'h', first_name: 'Eva', last_name: 'Hourly', status: 'active', employment_type: 'part_time', salary: 50 },
+    { id: EMP, first_name: 'Ana', last_name: 'Pop', status: 'active', employment_type: 'full_time' },
+    { id: 'c', first_name: 'Ion', last_name: 'Contractor', status: 'active', employment_type: 'contractor' },
+    { id: 's', first_name: 'Dan', last_name: 'Suspended', status: 'active', employment_type: 'full_time' },
+    { id: 'h', first_name: 'Eva', last_name: 'Hourly', status: 'active', employment_type: 'part_time' },
+  );
+  r('employee_private').push(
+    { employee_id: EMP, salary: 5000, national_id: '<1>' },
+    { employee_id: 'h', salary: 50 },
   );
   r('employment_contracts').push(
     { id: 'k1', employee_id: EMP, status: 'active', salary: 6000, salary_period: 'month', weekly_hours: 40, contract_type: 'indefinite', position_id: 'p1', start_date: '2026-01-05T00:00:00.000Z' },
@@ -174,7 +178,7 @@ describe('hr/payroll actions', () => {
   it('a payslip counts the dependents, the children in school and the age on the first day', async () => {
     const { host, rows, period } = await setup();
     rows('employment_contracts')[0].salary = 4325;
-    Object.assign(rows('employees')[0], { dependents: 2, school_children: 1, birth_date: '2000-08-02T00:00:00.000Z' });
+    Object.assign(rows('employee_private')[0], { dependents: 2, school_children: 1, birth_date: '2000-08-02T00:00:00.000Z' });
     await a.generatePayroll({ period_id: period.id }, host);
     expect(rows('payroll_entries')[0]).toMatchObject({ dependents: 2, basic_deduction: 1298, extra_deduction: 749, personal_deduction: 2047 });
   });
@@ -247,12 +251,12 @@ describe('hr/payroll actions', () => {
 
   it('D112 escapes what it embeds; Revisal neutralises formulas', async () => {
     const { host, rows, period } = await setup();
-    rows('employees')[0].national_id = '=cmd';
+    rows('employee_private')[0].national_id = '=cmd';
     await a.generatePayroll({ period_id: period.id }, host);
-    rows('employees')[0].national_id = '<1>';
+    rows('employee_private')[0].national_id = '<1>';
     const d = await a.exportD112({ period_id: period.id }, host);
     expect(d.file_content).toContain('<CIF>&#60;1&#62;</CIF>');
-    rows('employees')[0].national_id = '=cmd';
+    rows('employee_private')[0].national_id = '=cmd';
     const r = await a.exportRevisal({}, host);
     expect(r.file_content).toContain(`"'=cmd","Pop","Ana","2026-01-05","p1","6000","indefinite",""`);
   });

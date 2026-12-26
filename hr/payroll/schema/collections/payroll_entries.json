@@ -12,6 +12,7 @@
     "pl": { "displayName": "Paski wynagrodzeń" }
   },
   "writtenBy": "actions",
+  "defaultGrants": false,
   "fields": [
     {
       "name": "period_id",

@@ -12,6 +12,7 @@ type Host = Parameters<ExtensionAction>[1];
 type Row = Record<string, unknown>;
 
 const E = 'employees';
+const P = 'employee_private';
 const K = 'employment_contracts';
 const LIVE = ['active', 'suspended'];
 
@@ -33,10 +34,29 @@ function sameTerm(name: string, asked: unknown, held: unknown): boolean {
   return name === 'end_date' ? String(asked) === String(held).slice(0, 10) : asked === held;
 }
 
+/** What colleagues may not read of an employee lives in its own collection, one row each. */
+const PRIVATE = [
+  'birth_date',
+  'gender',
+  'national_id',
+  'tax_id',
+  'address',
+  'salary',
+  'currency',
+  'iban',
+  'bank_name',
+  'notes',
+];
+
+async function setPrivate(host: Host, employee_id: string, values: Row) {
+  const [row] = await records(host, P, { employee_id }, 1);
+  return row ? host.collections.update(P, row.id as string, values) : host.collections.insert(P, { employee_id, ...values });
+}
+
 /**
  * Keep the employee's flat fields in step with their active contract. The
- * contract is the source of truth; `salary`, `status` and the dates on the
- * employee are the projection payroll, leave and the org chart read. Somebody
+ * contract is the source of truth; the salary, the status and the dates kept
+ * for the employee are the projection payroll, leave and the org chart read. Somebody
  * with an active contract is not a former employee: a fixed term ending on the
  * 31st and a new contract on the 1st is one employment.
  */
@@ -44,8 +64,6 @@ async function project(host: Host, contract: Row) {
   if (contract.status !== 'active') return;
   const emp = await load(host, E, contract.employee_id as string, 'employee');
   await host.collections.update(E, emp.id as string, {
-    salary: contract.salary ?? null,
-    currency: contract.currency,
     hire_date: contract.start_date,
     end_date: contract.end_date ?? null,
     probation_end_date: contract.probation_end_date ?? null,
@@ -53,6 +71,7 @@ async function project(host: Host, contract: Row) {
     department_id: contract.department_id ?? emp.department_id ?? null,
     ...(emp.status === 'terminated' && { status: 'active' }),
   });
+  await setPrivate(host, emp.id as string, { salary: contract.salary ?? null, currency: contract.currency });
 }
 
 /**
@@ -62,19 +81,23 @@ async function project(host: Host, contract: Row) {
  * `employee_number` refuses a concurrent duplicate with 409.
  */
 const hire: ExtensionAction = async (input, host) => {
-  const { salary_type = 'gross', ...d } = input as Row & { salary?: number; salary_type?: string };
+  const { salary_type = 'gross', ...all } = input as Row & { salary?: number; salary_type?: string };
+  const own = Object.entries(all).filter(([k]) => PRIVATE.includes(k));
+  const d = Object.fromEntries(Object.entries(all).filter(([k]) => !PRIVATE.includes(k)));
   const last = await host.collections.list(E, { sort: 'employee_number', order: 'desc', limit: 1, count: 'none' });
   const lastNumber = String((last.records as Row[])[0]?.employee_number ?? 'EMP-000000');
   // ponytail: six digits sort as text up to EMP-999999; widen the pad past that.
   const employee_number = `EMP-${String((Number.parseInt(lastNumber.slice(4), 10) || 0) + 1).padStart(6, '0')}`;
   const emp = await host.collections.insert(E, { ...d, employee_number, status: 'active' });
-  if (d.salary != null) {
+  // Only what was given: someone who may not write personal details can still add a colleague without them.
+  if (own.length) await host.collections.insert(P, { employee_id: emp.id, ...Object.fromEntries(own) });
+  if (all.salary != null) {
     await host.collections.insert('salary_history', {
       employee_id: emp.id,
       effective_date: d.hire_date,
-      salary: d.salary,
+      salary: all.salary,
       salary_type,
-      currency: emp.currency,
+      ...(all.currency !== undefined && { currency: all.currency }),
     });
   }
   return emp;
@@ -84,25 +107,24 @@ const terminate: ExtensionAction = async (input, host) => {
   const { id, end_date, reason } = input as { id: string; end_date: string; reason?: string };
   const emp = await load(host, E, id, 'employee');
   if (emp.status === 'terminated') throw new ActionRefusal(409, 'employee_terminated', 'This employee is already terminated.');
-  return host.collections.update(
-    E,
-    id,
-    { status: 'terminated', end_date, ...(reason && { notes: reason }) },
-    { expect: { status: [emp.status as string] } },
-  );
+  const left = await host.collections.update(E, id, { status: 'terminated', end_date }, { expect: { status: [emp.status as string] } });
+  if (reason) await setPrivate(host, id, { notes: reason });
+  return left;
 };
 
 /** A raise without a contract: the history row and the figure payroll reads, written together. */
 const setSalary: ExtensionAction = async (input, host) => {
   const { id, ...d } = input as { id: string; effective_date: string; salary: number; currency?: string; salary_type?: string; reason?: string };
-  const emp = await load(host, E, id, 'employee');
+  await load(host, E, id, 'employee');
   // A live contract is where the figure lives; a raise outside it would be overwritten by the next amendment.
   if ((await records(host, K, { employee_id: id, status: { in: LIVE } }, 1)).length) {
     throw new ActionRefusal(409, 'contract_live', 'This employee has an active contract: amend it to change the salary.');
   }
-  const currency = d.currency ?? (emp.currency as string);
-  const row = await host.collections.insert('salary_history', { employee_id: id, ...d, currency });
-  await host.collections.update(E, id, { salary: d.salary, currency });
+  const [held] = await records(host, P, { employee_id: id }, 1);
+  const currency = d.currency ?? held?.currency;
+  const pay = { salary: d.salary, ...(currency !== undefined && { currency }) };
+  const row = await host.collections.insert('salary_history', { employee_id: id, ...d, ...pay });
+  await setPrivate(host, id, pay);
   return row;
 };
 

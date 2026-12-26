@@ -199,40 +199,42 @@ export function computeRO(input: CalcInput, rates: Rates) {
   };
 }
 
-/** An employee's terms: the active contract's, else the employee row's. */
-async function terms(host: Host, emp: Row) {
+/** An employee's terms: the active contract's, else those kept in their private details (`own`). */
+async function terms(host: Host, emp: Row, own: Row = {}) {
   const [c] = await all(host, 'employment_contracts', { employee_id: emp.id, status: 'active' });
   return {
     employee_id: emp.id as string,
     employee_name: `${emp.first_name} ${emp.last_name}`,
-    salary: n(c?.salary ?? emp.salary),
+    salary: n(c?.salary ?? own.salary),
     salary_period: (c?.salary_period as string) ?? 'month',
     weekly_hours: n(c?.weekly_hours ?? 40) || 40,
-    national_id: emp.national_id ?? '',
+    national_id: own.national_id ?? '',
     hire_date: c?.start_date ?? emp.hire_date ?? '',
     end_date: c?.end_date ?? emp.end_date ?? '',
     contract_type: c?.contract_type ?? '',
     position_id: c?.position_id ?? emp.position_id ?? '',
-    main_workplace: emp.main_workplace !== false,
-    dependents: n(emp.dependents),
-    school_children: n(emp.school_children),
-    birth_date: day(emp.birth_date),
+    main_workplace: own.main_workplace !== false,
+    dependents: n(own.dependents),
+    school_children: n(own.school_children),
+    birth_date: day(own.birth_date),
   };
 }
 
 /** Who is paid: active, not a contractor, no suspended contract. */
 async function subjects(host: Host) {
   const suspended = new Set((await all(host, 'employment_contracts', { status: 'suspended' })).map((c) => c.employee_id));
+  const own = new Map((await all(host, 'employee_private', {})).map((p) => [p.employee_id, p]));
   const out = [];
   for (const e of await all(host, 'employees', { status: 'active' })) {
     if (e.employment_type === 'contractor' || suspended.has(e.id)) continue;
-    out.push(await terms(host, e));
+    out.push(await terms(host, e, own.get(e.id)));
   }
   return out.sort((a, b) => a.employee_name.localeCompare(b.employee_name));
 }
 
 async function termsOf(host: Host, employee_id: string) {
-  return terms(host, await load(host, 'employees', employee_id, 'employee'));
+  const [own] = await all(host, 'employee_private', { employee_id });
+  return terms(host, await load(host, 'employees', employee_id, 'employee'), own);
 }
 
 async function openPeriod(host: Host, id: string) {
@@ -419,15 +421,13 @@ const xml = (v: unknown) =>
 const exportD112: ExtensionAction = async (input, host) => {
   const { period_id } = input as { period_id: string };
   const p = await load(host, PER, period_id, 'period');
-  const ids = new Map<unknown, Row>();
+  const own = new Map((await all(host, 'employee_private', {})).map((r) => [r.employee_id, r]));
   const lines = [];
   for (const e of await all(host, ENT, { period_id })) {
-    if (!ids.has(e.employee_id)) ids.set(e.employee_id, (await host.collections.read('employees', e.employee_id as string)) ?? {});
-    const emp = ids.get(e.employee_id)!;
     const gross = n(e.gross_salary) + n(e.overtime_amount) + n(e.night_shift_bonus) + n(e.taxable_bonuses);
     lines.push(`
     <Declarant>
-      <CIF>${xml(emp.national_id)}</CIF>
+      <CIF>${xml(own.get(e.employee_id)?.national_id)}</CIF>
       <Nume>${xml(e.employee_name)}</Nume>
       <VenBrut>${gross.toFixed(2)}</VenBrut>
       <CASAngajat>${n(e.cas_employee).toFixed(2)}</CASAngajat>

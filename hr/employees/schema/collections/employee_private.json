@@ -1,0 +1,269 @@
+{
+  "name": "employee_private",
+  "displayName": "Personal and pay details",
+  "translations": {
+    "ro": { "displayName": "Date personale și de plată" },
+    "de": { "displayName": "Persönliche und Gehaltsdaten" },
+    "fr": { "displayName": "Données personnelles et de paie" },
+    "es": { "displayName": "Datos personales y de nómina" },
+    "it": { "displayName": "Dati personali e retributivi" },
+    "hu": { "displayName": "Személyes és béradatok" },
+    "nl": { "displayName": "Persoons- en loongegevens" },
+    "pl": { "displayName": "Dane osobowe i płacowe" }
+  },
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "unique": true,
+      "options": { "related_collection": "employees" },
+      "translations": {
+        "ro": { "label": "Angajat" },
+        "de": { "label": "Mitarbeiter" },
+        "fr": { "label": "Employé" },
+        "es": { "label": "Empleado" },
+        "it": { "label": "Dipendente" },
+        "hu": { "label": "Alkalmazott" },
+        "nl": { "label": "Werknemer" },
+        "pl": { "label": "Pracownik" }
+      }
+    },
+    {
+      "name": "birth_date",
+      "type": "date",
+      "label": "Date of birth",
+      "translations": {
+        "ro": { "label": "Data nașterii" },
+        "de": { "label": "Geburtsdatum" },
+        "fr": { "label": "Date de naissance" },
+        "es": { "label": "Fecha de nacimiento" },
+        "it": { "label": "Data di nascita" },
+        "hu": { "label": "Születési dátum" },
+        "nl": { "label": "Geboortedatum" },
+        "pl": { "label": "Data urodzenia" }
+      }
+    },
+    {
+      "name": "gender",
+      "type": "enum",
+      "label": "Gender",
+      "options": { "values": ["m", "f", "other"] },
+      "translations": {
+        "en": { "values": { "m": "Male", "f": "Female", "other": "Other" } },
+        "ro": { "label": "Sex", "values": { "m": "Masculin", "f": "Feminin", "other": "Altele" } },
+        "de": { "label": "Geschlecht", "values": { "m": "Männlich", "f": "Weiblich", "other": "Sonstiges" } },
+        "fr": { "label": "Sexe", "values": { "m": "Homme", "f": "Femme", "other": "Autre" } },
+        "es": { "label": "Sexo", "values": { "m": "Hombre", "f": "Mujer", "other": "Otro" } },
+        "it": { "label": "Sesso", "values": { "m": "Maschio", "f": "Femmina", "other": "Altro" } },
+        "hu": { "label": "Nem", "values": { "m": "Férfi", "f": "Nő", "other": "Egyéb" } },
+        "nl": { "label": "Geslacht", "values": { "m": "Man", "f": "Vrouw", "other": "Overig" } },
+        "pl": { "label": "Płeć", "values": { "m": "Mężczyzna", "f": "Kobieta", "other": "Inne" } }
+      }
+    },
+    {
+      "name": "national_id",
+      "type": "text",
+      "label": "Personal number",
+      "translations": {
+        "ro": { "label": "CNP" },
+        "de": { "label": "Personenkennziffer" },
+        "fr": { "label": "Numéro d'identité" },
+        "es": { "label": "Número de identidad" },
+        "it": { "label": "Codice fiscale" },
+        "hu": { "label": "Személyi szám" },
+        "nl": { "label": "Persoonsnummer" },
+        "pl": { "label": "PESEL" }
+      }
+    },
+    {
+      "name": "tax_id",
+      "type": "text",
+      "label": "Tax ID",
+      "translations": {
+        "ro": { "label": "CUI" },
+        "de": { "label": "USt-IdNr." },
+        "fr": { "label": "N° TVA" },
+        "es": { "label": "NIF" },
+        "it": { "label": "P. IVA" },
+        "hu": { "label": "Adószám" },
+        "nl": { "label": "Btw-nummer" },
+        "pl": { "label": "NIP" }
+      }
+    },
+    {
+      "name": "address",
+      "type": "textarea",
+      "label": "Address",
+      "translations": {
+        "ro": { "label": "Adresă" },
+        "de": { "label": "Adresse" },
+        "fr": { "label": "Adresse" },
+        "es": { "label": "Dirección" },
+        "it": { "label": "Indirizzo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Adres" },
+        "pl": { "label": "Adres" }
+      }
+    },
+    {
+      "name": "salary",
+      "type": "decimal",
+      "label": "Salary",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Salariu" },
+        "de": { "label": "Gehalt" },
+        "fr": { "label": "Salaire" },
+        "es": { "label": "Salario" },
+        "it": { "label": "Stipendio" },
+        "hu": { "label": "Fizetés" },
+        "nl": { "label": "Salaris" },
+        "pl": { "label": "Wynagrodzenie" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "main_workplace",
+      "type": "boolean",
+      "label": "Main workplace",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Loc de muncă principal" },
+        "de": { "label": "Hauptarbeitsplatz" },
+        "fr": { "label": "Lieu de travail principal" },
+        "es": { "label": "Lugar de trabajo principal" },
+        "it": { "label": "Luogo di lavoro principale" },
+        "hu": { "label": "Fő munkahely" },
+        "nl": { "label": "Hoofdwerkplek" },
+        "pl": { "label": "Główne miejsce pracy" }
+      }
+    },
+    {
+      "name": "dependents",
+      "type": "integer",
+      "label": "Persons in care",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Persoane în întreținere" },
+        "de": { "label": "Unterhaltsberechtigte Personen" },
+        "fr": { "label": "Personnes à charge" },
+        "es": { "label": "Personas a cargo" },
+        "it": { "label": "Persone a carico" },
+        "hu": { "label": "Eltartottak" },
+        "nl": { "label": "Personen ten laste" },
+        "pl": { "label": "Osoby na utrzymaniu" }
+      }
+    },
+    {
+      "name": "school_children",
+      "type": "integer",
+      "label": "Children in school, claimed here",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Copii la școală, cu deducerea cerută aici" },
+        "de": { "label": "Schulkinder, hier geltend gemacht" },
+        "fr": { "label": "Enfants scolarisés, déclarés ici" },
+        "es": { "label": "Hijos escolarizados, solicitados aquí" },
+        "it": { "label": "Figli a scuola, richiesti qui" },
+        "hu": { "label": "Iskolás gyermekek, itt érvényesítve" },
+        "nl": { "label": "Schoolgaande kinderen, hier opgegeven" },
+        "pl": { "label": "Dzieci w szkole, zgłoszone tutaj" }
+      }
+    },
+    {
+      "name": "iban",
+      "type": "text",
+      "label": "IBAN",
+      "translations": {
+        "ro": { "label": "IBAN" },
+        "de": { "label": "IBAN" },
+        "fr": { "label": "IBAN" },
+        "es": { "label": "IBAN" },
+        "it": { "label": "IBAN" },
+        "hu": { "label": "IBAN" },
+        "nl": { "label": "IBAN" },
+        "pl": { "label": "IBAN" }
+      }
+    },
+    {
+      "name": "bank_name",
+      "type": "text",
+      "label": "Bank",
+      "translations": {
+        "ro": { "label": "Bancă" },
+        "de": { "label": "Bank" },
+        "fr": { "label": "Banque" },
+        "es": { "label": "Banco" },
+        "it": { "label": "Banca" },
+        "hu": { "label": "Bank" },
+        "nl": { "label": "Bank" },
+        "pl": { "label": "Bank" }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": { "label": "Note" },
+        "de": { "label": "Notizen" },
+        "fr": { "label": "Notes" },
+        "es": { "label": "Notas" },
+        "it": { "label": "Note" },
+        "hu": { "label": "Jegyzetek" },
+        "nl": { "label": "Notities" },
+        "pl": { "label": "Notatki" }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "employee_private_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "validation": [
+    {
+      "field": "dependents",
+      "rule": "range",
+      "config": { "min": 0, "max": 30 },
+      "message": "A number of persons, from 0 to 30."
+    },
+    {
+      "field": "school_children",
+      "rule": "range",
+      "config": { "min": 0, "max": 30 },
+      "message": "A number of persons, from 0 to 30."
+    },
+    { "field": "salary", "rule": "min", "config": { "value": 0 }, "message": "A salary is not negative." }
+  ]
+}

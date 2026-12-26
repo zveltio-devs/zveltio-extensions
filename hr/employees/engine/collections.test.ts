@@ -77,9 +77,9 @@ d(`${NAME}: declared collections`, () => {
       SELECT collection || '.' || field_name || ':' || rule_type AS r FROM zv_validation_rules
        WHERE tenant_id IS NULL AND collection IN (${sql.join(COLLECTIONS)}) ORDER BY 1`.execute(db);
     expect(rules.rows.map((r: { r: string }) => r.r)).toEqual([
-      'employees.dependents:range',
-      'employees.salary:min',
-      'employees.school_children:range',
+      'employee_private.dependents:range',
+      'employee_private.salary:min',
+      'employee_private.school_children:range',
       'employment_contracts.salary:min',
       'employment_contracts.status:transition',
       'employment_contracts.weekly_hours:range',

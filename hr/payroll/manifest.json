@@ -3,7 +3,7 @@
   "displayName": "Payroll RO",
   "category": "hr",
   "description": "Romanian payroll: CAS, CASS, income tax calculations, meal vouchers and Revisal CSV export",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "zveltioMinVersion": "3.0.0-beta.92",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-payroll",
@@ -17,7 +17,7 @@
   "dependencies": [
     {
       "name": "hr/employees",
-      "minVersion": "2.4.0"
+      "minVersion": "3.0.0"
     }
   ],
   "contributes": {
@@ -68,9 +68,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "a62a632ae47c213c4a5a5093d806a27b3904255c6cef3aaf55db0d9d77ce2a62",
-    "sourceSha256": "8761b26f7cd545639661d996a35a0f0166fc80e4301a8543d8b308f2e7e2c1e8",
-    "schemaSha256": "b98a4236db2ed02c2b2b762992b427461deb5bb44d230b37502e5dbdaac5aa6e"
+    "engineSha256": "06548d5d77054fe8a2884219db270a63b116ee465e19adca00a9b8a1afcd29d1",
+    "sourceSha256": "b7b7b51227066d34ab48842e2c8345cb166ca74cde015b257a47a2cb4e16c86b",
+    "schemaSha256": "4676cff0d1d7e37b36b41f08cecf0d129557e13e6925a96a4a91d67e656e1fdb"
   },
   "collections": [
     "payroll_rates",
@@ -104,6 +104,7 @@
       },
       "reads": [
         "employees",
+        "employee_private",
         "employment_contracts",
         "payroll_rates",
         "payroll_periods",
@@ -139,6 +140,7 @@
       },
       "reads": [
         "employees",
+        "employee_private",
         "employment_contracts",
         "payroll_rates",
         "payroll_periods",
@@ -224,6 +226,7 @@
       },
       "reads": [
         "employees",
+        "employee_private",
         "employment_contracts",
         "payroll_periods",
         "payroll_rates"
@@ -281,6 +284,7 @@
       },
       "reads": [
         "employees",
+        "employee_private",
         "employment_contracts",
         "payroll_periods"
       ],
@@ -327,6 +331,7 @@
       },
       "reads": [
         "employees",
+        "employee_private",
         "employment_contracts",
         "payroll_periods",
         "payroll_meal_vouchers",
@@ -518,7 +523,7 @@
         }
       },
       "reads": [
-        "employees",
+        "employee_private",
         "payroll_periods",
         "payroll_entries"
       ],
@@ -540,6 +545,7 @@
       },
       "reads": [
         "employees",
+        "employee_private",
         "employment_contracts"
       ],
       "writes": [
