@@ -134,6 +134,90 @@
       ]
     },
     {
+      "title": "hr.leave.tab.away",
+      "type": "list",
+      "collection": "leave_absences",
+      "filter": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "pending",
+            "approved"
+          ]
+        }
+      ],
+      "fields": [
+        "employee_name",
+        {
+          "field": "start_date",
+          "label": "common.col.from"
+        },
+        {
+          "field": "end_date",
+          "label": "common.col.to"
+        },
+        "is_half_day",
+        "half_day_period",
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "pending": "warning",
+            "approved": "success",
+            "rejected": "danger",
+            "cancelled": "muted"
+          }
+        }
+      ],
+      "sort": "-start_date",
+      "search": true
+    },
+    {
+      "title": "hr.leave.tab.left",
+      "type": "report",
+      "action": "daysLeft",
+      "prompt": [
+        "year"
+      ],
+      "columns": [
+        {
+          "field": "employee_name",
+          "collection": "leave_balances"
+        },
+        {
+          "field": "leave_type",
+          "label": "common.col.leaveType"
+        },
+        {
+          "field": "allocated_days",
+          "label": "hr.leave.col.allocated",
+          "format": "number"
+        },
+        {
+          "field": "carried_over_days",
+          "label": "hr.leave.col.carried",
+          "format": "number"
+        },
+        {
+          "field": "used_days",
+          "label": "hr.leave.col.used",
+          "format": "number"
+        },
+        {
+          "field": "pending_days",
+          "label": "hr.leave.col.pending",
+          "format": "number"
+        },
+        {
+          "field": "left_days",
+          "label": "hr.leave.tab.left",
+          "format": "number"
+        }
+      ]
+    },
+    {
       "type": "list",
       "collection": "leave_balances",
       "title": "hr.leave.tab.balances",
@@ -161,18 +245,9 @@
         {
           "field": "carryover_expires_at",
           "label": "hr.leave.col.carriedUntil"
-        },
-        {
-          "field": "used_days",
-          "label": "hr.leave.col.used"
-        },
-        {
-          "field": "pending_days",
-          "label": "hr.leave.col.pending"
         }
       ],
       "sort": "-year",
-      "edit": true,
       "actions": [
         {
           "action": "initBalances",
@@ -188,6 +263,33 @@
           "prompt": [
             "from_year"
           ]
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "setBalance",
+          "label": "hr.leave.btn.setBalance",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "allocated_days",
+            "carried_over_days",
+            "carryover_expires_at"
+          ],
+          "prefill": {
+            "allocated_days": {
+              "$record": "allocated_days"
+            },
+            "carried_over_days": {
+              "$record": "carried_over_days"
+            },
+            "carryover_expires_at": {
+              "$record": "carryover_expires_at"
+            }
+          }
         }
       ]
     },

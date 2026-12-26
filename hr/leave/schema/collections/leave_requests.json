@@ -11,6 +11,8 @@
     "nl": { "displayName": "Verlofaanvragen" },
     "pl": { "displayName": "Wnioski urlopowe" }
   },
+  "writtenBy": "actions",
+  "rowRules": [{ "role": "tenant_member", "field": "created_by", "op": "eq", "value": "user_id" }],
   "fields": [
     {
       "name": "employee_id",
@@ -194,21 +196,6 @@
         "hu": { "label": "Ok" },
         "nl": { "label": "Reden" },
         "pl": { "label": "Powód" }
-      }
-    },
-    {
-      "name": "approved_by",
-      "type": "text",
-      "label": "Approved by",
-      "translations": {
-        "ro": { "label": "Aprobat de" },
-        "de": { "label": "Genehmigt von" },
-        "fr": { "label": "Approuvé par" },
-        "es": { "label": "Aprobado por" },
-        "it": { "label": "Approvato da" },
-        "hu": { "label": "Jóváhagyta" },
-        "nl": { "label": "Goedgekeurd door" },
-        "pl": { "label": "Zatwierdził" }
       }
     },
     {

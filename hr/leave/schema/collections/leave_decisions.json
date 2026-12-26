@@ -1,0 +1,80 @@
+{
+  "name": "leave_decisions",
+  "displayName": "Leave decisions",
+  "translations": {
+    "ro": { "displayName": "Decizii privind concediile" },
+    "de": { "displayName": "Urlaubsentscheidungen" },
+    "fr": { "displayName": "Décisions de congé" },
+    "es": { "displayName": "Decisiones sobre permisos" },
+    "it": { "displayName": "Decisioni sulle ferie" },
+    "hu": { "displayName": "Szabadságdöntések" },
+    "nl": { "displayName": "Verlofbesluiten" },
+    "pl": { "displayName": "Decyzje urlopowe" }
+  },
+  "defaultGrants": false,
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "request_id",
+      "type": "m2o",
+      "label": "Leave request",
+      "required": true,
+      "options": { "related_collection": "leave_requests" },
+      "translations": {
+        "ro": { "label": "Cerere de concediu" },
+        "de": { "label": "Urlaubsantrag" },
+        "fr": { "label": "Demande de congé" },
+        "es": { "label": "Solicitud de permiso" },
+        "it": { "label": "Richiesta di ferie" },
+        "hu": { "label": "Szabadságkérelem" },
+        "nl": { "label": "Verlofaanvraag" },
+        "pl": { "label": "Wniosek urlopowy" }
+      }
+    },
+    {
+      "name": "decision",
+      "type": "enum",
+      "label": "Decision",
+      "required": true,
+      "options": { "values": ["approved", "rejected"] },
+      "translations": {
+        "en": { "values": { "approved": "Approved", "rejected": "Rejected" } },
+        "ro": { "label": "Decizie", "values": { "approved": "Aprobat", "rejected": "Respins" } },
+        "de": { "label": "Entscheidung", "values": { "approved": "Genehmigt", "rejected": "Abgelehnt" } },
+        "fr": { "label": "Décision", "values": { "approved": "Approuvé", "rejected": "Refusé" } },
+        "es": { "label": "Decisión", "values": { "approved": "Aprobado", "rejected": "Rechazado" } },
+        "it": { "label": "Decisione", "values": { "approved": "Approvato", "rejected": "Respinto" } },
+        "hu": { "label": "Döntés", "values": { "approved": "Jóváhagyva", "rejected": "Elutasítva" } },
+        "nl": { "label": "Besluit", "values": { "approved": "Goedgekeurd", "rejected": "Afgewezen" } },
+        "pl": { "label": "Decyzja", "values": { "approved": "Zatwierdzony", "rejected": "Odrzucony" } }
+      }
+    },
+    {
+      "name": "reason",
+      "type": "textarea",
+      "label": "Reason",
+      "translations": {
+        "ro": { "label": "Motiv" },
+        "de": { "label": "Grund" },
+        "fr": { "label": "Motif" },
+        "es": { "label": "Motivo" },
+        "it": { "label": "Motivo" },
+        "hu": { "label": "Ok" },
+        "nl": { "label": "Reden" },
+        "pl": { "label": "Powód" }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "leave_decisions_request_id",
+      "type": "m2o",
+      "field": "request_id",
+      "target": "leave_requests",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

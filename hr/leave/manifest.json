@@ -3,8 +3,8 @@
   "displayName": "Leave Management",
   "category": "hr",
   "description": "Vacation and leave requests with balance tracking and an approval workflow",
-  "version": "2.4.2",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-leave",
   "permissions": [
@@ -43,15 +43,17 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "98a035e9f7eda906fa8db6baf36c8824827983f9da4d022fd44328dc76ff17ac",
-    "sourceSha256": "7b2d8d06ba1c0330d9abf3d78f522ae161109843c5de08656639700055a28cb1",
-    "schemaSha256": "44b39855d1ddf6d91b2cb04936071e48ecde8ad508d55cb721567245f2ead905"
+    "engineSha256": "e138f428825ae1aa0b393fdd45656c83753e14546d66bb9b90873cc881767b66",
+    "sourceSha256": "ed52266756f3aa39af72eaa6e08e7856957321681ed56a5735d182b0e544f8f6",
+    "schemaSha256": "7d57bac6ab7d03ae78a798ba3d35464a4048b410f4cf2428e08f84adfadec9ca"
   },
   "collections": [
     "leave_types",
     "public_holidays",
     "leave_balances",
-    "leave_requests"
+    "leave_requests",
+    "leave_absences",
+    "leave_decisions"
   ],
   "actions": [
     {
@@ -118,17 +120,18 @@
         "leave_requests",
         "leave_types",
         "leave_balances",
+        "leave_absences",
         "public_holidays"
       ],
       "writes": [
         "leave_requests",
-        "leave_balances"
+        "leave_absences"
       ]
     },
     {
       "name": "approveRequest",
       "permission": {
-        "resource": "leave_requests",
+        "resource": "leave_decisions",
         "action": "execute"
       },
       "input": {
@@ -146,17 +149,19 @@
       },
       "reads": [
         "leave_requests",
-        "leave_balances"
+        "leave_balances",
+        "leave_absences"
       ],
       "writes": [
         "leave_requests",
-        "leave_balances"
+        "leave_absences",
+        "leave_decisions"
       ]
     },
     {
       "name": "rejectRequest",
       "permission": {
-        "resource": "leave_requests",
+        "resource": "leave_decisions",
         "action": "execute"
       },
       "input": {
@@ -181,11 +186,12 @@
       },
       "reads": [
         "leave_requests",
-        "leave_balances"
+        "leave_absences"
       ],
       "writes": [
         "leave_requests",
-        "leave_balances"
+        "leave_absences",
+        "leave_decisions"
       ]
     },
     {
@@ -209,17 +215,17 @@
       },
       "reads": [
         "leave_requests",
-        "leave_balances"
+        "leave_absences"
       ],
       "writes": [
         "leave_requests",
-        "leave_balances"
+        "leave_absences"
       ]
     },
     {
       "name": "initBalances",
       "permission": {
-        "resource": "leave_balances",
+        "resource": "leave_decisions",
         "action": "execute"
       },
       "input": {
@@ -257,7 +263,7 @@
     {
       "name": "carryOver",
       "permission": {
-        "resource": "leave_balances",
+        "resource": "leave_decisions",
         "action": "execute"
       },
       "input": {
@@ -287,11 +293,86 @@
         "employees",
         "leave_types",
         "leave_balances",
-        "leave_requests"
+        "leave_requests",
+        "leave_absences"
       ],
       "writes": [
         "leave_balances"
       ]
+    },
+    {
+      "name": "setBalance",
+      "permission": {
+        "resource": "leave_decisions",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "allocated_days"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allocated_days": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 366,
+            "title": "hr.leave.col.allocated"
+          },
+          "carried_over_days": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 366,
+            "title": "hr.leave.col.carried"
+          },
+          "carryover_expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "title": "hr.leave.col.carriedUntil"
+          }
+        }
+      },
+      "reads": [
+        "leave_balances"
+      ],
+      "writes": [
+        "leave_balances"
+      ]
+    },
+    {
+      "name": "daysLeft",
+      "permission": {
+        "resource": "leave_balances",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2099,
+            "title": "common.col.year"
+          }
+        }
+      },
+      "reads": [
+        "leave_types",
+        "leave_balances",
+        "leave_requests",
+        "leave_absences"
+      ],
+      "writes": []
     }
   ]
 }
