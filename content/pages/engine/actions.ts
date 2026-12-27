@@ -1,5 +1,6 @@
 import { ActionRefusal, type ExtensionAction, isReservedPath } from '@zveltio/sdk/extension';
 import { type BlockIssue, READY_PAGE_MESSAGES, READY_PAGES, instantiatePage, validateBlocks, validateSection } from '@zveltio/sdk/page';
+import { ADDRESS, formerAddresses, groupedAddresses, languageTag } from '../client/addresses.js';
 import { NAME, type Rename, renameInBlocks, renameInPage } from './rename-field.js';
 import { normalizeBlocks, sanitizeBlocksForWrite } from './sanitize.js';
 
@@ -30,6 +31,33 @@ function requireSound(issues: BlockIssue[], whose: string): void {
 }
 
 /**
+ * The page a page and its translations meet on: the one it translates, or
+ * itself. Two published pages of one group in one language would each claim to
+ * be that language's page, so the second is refused.
+ */
+async function translationGroup(host: Host, page: Row): Promise<string> {
+  const id = String(page.id);
+  const main = page.translation_of ? await host.collections.read('pages', String(page.translation_of)) : null;
+  if (main && main.site_id !== page.site_id) {
+    throw new ActionRefusal(400, 'translation_other_site', 'A page can only be the translation of a page of the same site.');
+  }
+  const group = String(main ? (main.translation_of ?? main.id) : id);
+  const language = languageTag(page.locale);
+  const others = await host.collections.list('page_publications', {
+    filter: { translation_group: group, site_id: page.site_id },
+    limit: 100,
+    count: 'none',
+  });
+  const taken = ((others.records as Row[]) ?? []).find(
+    (o) => o.page_id !== id && language !== null && languageTag((o.content as Row | null)?.locale) === language,
+  );
+  if (taken) {
+    throw new ActionRefusal(409, 'language_taken', `"${taken.title}" is already this page in the language ${language}. Give one of them another language.`);
+  }
+  return group;
+}
+
+/**
  * Publish a page: what the public reads is `page_publications`, a snapshot
  * made here, never the draft in `pages`. The blocks are checked against the
  * page model (`validateBlocks`, `@zveltio/sdk/page`, ADR 0077) and a page that
@@ -37,12 +65,17 @@ function requireSound(issues: BlockIssue[], whose: string): void {
  * cannot draw never reaches the public. They are then sanitized on the way in,
  * because they reach `{@html}`. Each publish also keeps a revision, which
  * `restoreRevision` puts back into the draft.
+ *
+ * A page published at another address than before keeps the old one in
+ * `former_slugs`, so a visitor who follows an old link is taken to the page
+ * (`movedTo`, `client/load.ts`). A translation is grouped with the page it
+ * translates, so each language's page can name the others to a search engine.
  */
 const publish: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
   const page = await one(host, 'pages', id, 'page');
   const slug = String(page.slug);
-  if (!/^[a-z0-9/-]+$/.test(slug) || isReservedPath(slug)) {
+  if (!ADDRESS.test(slug) || isReservedPath(slug)) {
     throw new ActionRefusal(
       400,
       'reserved_slug',
@@ -52,6 +85,8 @@ const publish: ExtensionAction = async (input, host) => {
   const blocks = page.blocks ?? [];
   requireSound(validateBlocks(blocks, '/blocks'), 'page');
   const parent = page.parent_id ? await host.collections.read('pages', String(page.parent_id)) : null;
+
+  const group = await translationGroup(host, page);
 
   const content = {
     blocks: sanitizeBlocksForWrite(blocks as unknown[]),
@@ -77,13 +112,21 @@ const publish: ExtensionAction = async (input, host) => {
     is_homepage: page.is_homepage,
     is_noindex: page.is_noindex,
     sort_order: page.sort_order,
+    translation_group: group,
     content,
     published_at: new Date().toISOString(),
   };
 
   const existing = await first(host, 'page_publications', { page_id: id });
   const publication = existing
-    ? await host.collections.update('page_publications', String(existing.id), snapshot)
+    ? await host.collections.update('page_publications', String(existing.id), {
+        ...snapshot,
+        // An address of another site is not this site's to answer.
+        former_slugs:
+          existing.site_id === page.site_id
+            ? groupedAddresses([...formerAddresses(existing.former_slugs), String(existing.slug)].filter((s) => s !== slug))
+            : null,
+      })
     : await host.collections.insert('page_publications', { page_id: id, ...snapshot });
   await host.collections.insert('page_revisions', { page_id: id, content });
   return publication;

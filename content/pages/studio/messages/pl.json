@@ -29,6 +29,7 @@
   "content.pages.field.metaTitle": "Metatytuł",
   "content.pages.field.name": "Nazwa",
   "content.pages.field.noindex": "Ukryj przed wyszukiwarkami",
+  "content.pages.field.translationOf": "Tłumaczenie strony (ta sama strona w języku głównym)",
   "content.pages.field.siteName": "Nazwa wyświetlana",
   "content.pages.field.theme": "Motyw (JSON)",
   "content.pages.homepage": "Strona główna",

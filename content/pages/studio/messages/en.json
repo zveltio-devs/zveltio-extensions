@@ -29,6 +29,7 @@
   "content.pages.field.metaTitle": "Meta title",
   "content.pages.field.name": "Name",
   "content.pages.field.noindex": "Hide from search engines",
+  "content.pages.field.translationOf": "Translation of (the same page in the main language)",
   "content.pages.field.siteName": "Display name",
   "content.pages.field.theme": "Theme (JSON)",
   "content.pages.homepage": "Homepage",

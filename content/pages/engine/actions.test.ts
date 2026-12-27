@@ -64,6 +64,35 @@ describe('publish', () => {
     expect((db.page_publications![1]!.content as Row).layout_id).toBeNull();
   });
 
+  it('keeps the address a page had, and forgets one the page goes back to', async () => {
+    const { host, db } = fakeHost({ pages: [{ ...page }] });
+    const at = async (slug: string) => {
+      db.pages![0]!.slug = slug;
+      await a.publish({ id: 'p1' }, host);
+      return db.page_publications![0]!.former_slugs;
+    };
+    expect(await at('about')).toBeUndefined();
+    expect(await at('about')).toBeNull();
+    expect(await at('about-us')).toBe('|about|');
+    expect(await at('company')).toBe('|about|about-us|');
+    expect(await at('about')).toBe('|about-us|company|');
+    // The addresses of the site it leaves are not the other site's.
+    db.pages![0]!.site_id = 's2';
+    expect(await at('team')).toBeNull();
+  });
+
+  it('groups a translation with the page it translates, and refuses a second one in a language', async () => {
+    const en = { ...page, id: 'p2', slug: 'about-en', locale: 'en', translation_of: 'p1' };
+    const { host, db } = fakeHost({
+      pages: [page, en, { ...en, id: 'p3', slug: 'about-de', locale: 'de', translation_of: 'p2' }, { ...en, id: 'p4', slug: 'about-en2' }, { ...en, id: 'p5', slug: 'x', site_id: 's2' }],
+    });
+    for (const id of ['p1', 'p2', 'p3', 'p2']) await a.publish({ id }, host);
+    expect(db.page_publications!.map((p) => p.translation_group)).toEqual(['p1', 'p1', 'p1']);
+    await expect(a.publish({ id: 'p4' }, host)).rejects.toMatchObject({ status: 409, code: 'language_taken' });
+    await expect(a.publish({ id: 'p5' }, host)).rejects.toMatchObject({ status: 400, code: 'translation_other_site' });
+    expect(db.page_publications).toHaveLength(3);
+  });
+
   it('refuses a slug under a reserved path', async () => {
     const { host, db } = fakeHost({ pages: [{ ...page, slug: 'api/x' }] });
     await expect(a.publish({ id: 'p1' }, host)).rejects.toMatchObject({ status: 400 });

@@ -165,6 +165,23 @@
       }
     },
     {
+      "name": "translation_of",
+      "type": "m2o",
+      "label": "Translation of",
+      "options": { "related_collection": "pages" },
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Traducere a paginii" },
+        "de": { "label": "Übersetzung von" },
+        "fr": { "label": "Traduction de" },
+        "es": { "label": "Traducción de" },
+        "it": { "label": "Traduzione di" },
+        "hu": { "label": "Ennek a fordítása" },
+        "nl": { "label": "Vertaling van" },
+        "pl": { "label": "Tłumaczenie strony" }
+      }
+    },
+    {
       "name": "blocks",
       "type": "json",
       "label": "Blocks",
@@ -374,6 +391,16 @@
       "name": "pages_parent_id",
       "type": "m2o",
       "field": "parent_id",
+      "target": "pages",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "pages_translation_of",
+      "type": "m2o",
+      "field": "translation_of",
       "target": "pages",
       "targetField": "id",
       "onDelete": "SET NULL",

@@ -29,6 +29,7 @@
   "content.pages.field.metaTitle": "Meta titlu",
   "content.pages.field.name": "Nume",
   "content.pages.field.noindex": "Ascunde de motoarele de căutare",
+  "content.pages.field.translationOf": "Traducere a paginii (aceeași pagină în limba principală)",
   "content.pages.field.siteName": "Nume afișat",
   "content.pages.field.theme": "Temă (JSON)",
   "content.pages.homepage": "Pagină principală",

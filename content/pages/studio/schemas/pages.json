@@ -243,6 +243,18 @@
             "colSpan": 1
           },
           {
+            "name": "translation_of",
+            "label": "content.pages.field.translationOf",
+            "type": "relation",
+            "colSpan": 2,
+            "relation": {
+              "dataSource": "/api/data/pages?filter=%7B%22kind%22%3A%22page%22%7D&sort=title&order=asc&limit=500",
+              "dataPath": "records",
+              "valueKey": "id",
+              "labelKey": "title"
+            }
+          },
+          {
             "name": "kind",
             "label": "content.pages.kind",
             "type": "select",
