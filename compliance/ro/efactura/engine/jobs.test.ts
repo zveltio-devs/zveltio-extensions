@@ -42,9 +42,13 @@ function world(routes: Record<string, Route>) {
     return r;
   };
   const matches = (r: Row, filter: Row = {}) =>
-    Object.entries(filter).every(([k, v]) =>
-      v && typeof v === 'object' && Array.isArray(v.in) ? v.in.includes(r[k]) : r[k] === v,
-    );
+    Object.entries(filter).every(([k, v]) => {
+      if (!v || typeof v !== 'object') return r[k] === v;
+      if (Array.isArray(v.in)) return v.in.includes(r[k]);
+      if (v.null) return r[k] == null;
+      if (v.gte !== undefined) return r[k] != null && r[k] >= v.gte;
+      throw new Error(`filter ${JSON.stringify(v)}`);
+    });
   async function run(job: string, input: unknown) {
     const def = manifest.jobs.find((j: Row) => j.name === job);
     const call = async (name: string, a: Any[]) => {
@@ -343,5 +347,57 @@ describe('follow', () => {
     w.table('efactura_settings').set(s.id, { ...s, access_token: 'a', refresh_token: null, token_expires_at: '2020-01-01T00:00:00Z' });
     await w.run('follow', {});
     expect(w.table('efactura_settings').get(s.id)!.last_error).toMatch(/expired/);
+  }, 30_000);
+});
+
+describe('receive', () => {
+  const day = (ago: number) => `${new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10).replaceAll('-', '')}1200`;
+  const zip = new Uint8Array([0x50, 0x4b, 3, 4, 9]);
+  const descarcare: Record<string, Route> = {
+    [`GET ${API}/descarcare`]: ({ url }) =>
+      url.searchParams.get('id') === 'gone'
+        ? { type: 'application/json', body: JSON.stringify({ eroare: 'Pentru id=gone nu exista inregistrata nici o factura' }) }
+        : { type: 'application/zip', body: zip },
+  };
+
+  it('fetches the archive of each received invoice not here yet, and no other message', async () => {
+    const w = world(descarcare);
+    w.put('efactura_settings', settingsRow());
+    const received = (anaf_id: string, extra: Row = {}) =>
+      w.put('efactura_messages', { anaf_id, tip: 'FACTURA PRIMITA', data_creare: day(1), ...extra });
+    // ANAF's refusal comes with status 200: it is not an archive, and holds back nothing.
+    const gone = received('gone');
+    const fresh = received('10');
+    const here = received('11', { downloaded_at: later(), archive: 'kept' });
+    const old = received('12', { data_creare: day(70) });
+    const sent = received('13', { tip: 'FACTURA TRIMISA' });
+    await w.run('receive', {});
+    const of = (r: Row) => w.table('efactura_messages').get(r.id)!;
+    expect(Buffer.from(of(fresh).archive, 'base64')).toEqual(Buffer.from(zip));
+    expect(of(fresh).downloaded_at).toBeTruthy();
+    expect(of(here).archive).toBe('kept');
+    for (const m of [gone, old, sent]) expect(of(m).archive ?? null).toBeNull();
+    expect(w.seen).toHaveLength(2);
+  }, 30_000);
+
+  it('does nothing before the connection', async () => {
+    const w = world({});
+    await w.run('receive', {});
+    w.put('efactura_settings', settingsRow({ access_token: null }));
+    await w.run('receive', {});
+    expect(w.seen).toHaveLength(0);
+  }, 30_000);
+
+  it('a list asked for by hand brings the archives with it', async () => {
+    const w = world({
+      ...descarcare,
+      [`GET ${API}/listaMesajeFactura`]: () => ({
+        type: 'application/json',
+        body: JSON.stringify({ mesaje: [{ id: '20', tip: 'FACTURA PRIMITA', data_creare: day(0) }] }),
+      }),
+    });
+    w.put('efactura_settings', settingsRow());
+    await w.run('syncMessages', { days: 10 });
+    expect([...w.table('efactura_messages').values()][0]!.archive).toBeTruthy();
   }, 30_000);
 });
