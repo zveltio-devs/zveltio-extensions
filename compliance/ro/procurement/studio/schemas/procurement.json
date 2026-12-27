@@ -195,36 +195,36 @@
     },
     {
       "type": "list",
-      "collection": "procurement_suppliers",
-      "title": "compliance.ro.procurement.tab.suppliers",
+      "collection": "procurement_supplier_evaluations",
+      "title": "compliance.ro.procurement.tab.evaluations",
       "fields": [
-        {
-          "field": "name",
-          "label": "common.col.name"
-        },
-        {
-          "field": "cui",
-          "label": "compliance.ro.procurement.ui.cui",
-          "display": "mono"
-        },
-        {
-          "field": "county",
-          "label": "compliance.ro.procurement.ui.judet"
-        },
-        {
-          "field": "category",
-          "label": "common.col.category"
-        },
-        {
-          "field": "contact_email",
-          "label": "common.col.email"
-        }
+        "supplier_id",
+        "period",
+        "quality_score",
+        "delivery_score",
+        "price_score",
+        "overall_score"
       ],
-      "sort": "name",
-      "edit": true,
-      "create": true,
+      "sort": "-period",
       "open": "procurement.supplier",
-      "search": true
+      "actions": [
+        {
+          "action": "evaluateSupplier",
+          "label": "compliance.ro.procurement.evaluate",
+          "tone": "info",
+          "prompt": [
+            "supplier_id",
+            "period",
+            "quality_score",
+            "delivery_score",
+            "price_score",
+            "notes"
+          ],
+          "pick": {
+            "supplier_id": "partners"
+          }
+        }
+      ]
     },
     {
       "type": "list",

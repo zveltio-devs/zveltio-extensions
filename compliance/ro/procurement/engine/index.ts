@@ -1,7 +1,7 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import { procurementActions } from './actions.js';
 
-// Suppliers, budget lines, contracts, orders, reception notes and supplier
+// Budget lines, contracts, orders, reception notes and supplier
 // evaluations are collections this extension declares in `schema/collections/`
 // (manifest `collections`); the engine creates them, owns their rules and
 // serves them through the data API. What is left in code is what procurement

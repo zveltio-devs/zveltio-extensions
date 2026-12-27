@@ -22,7 +22,7 @@ type Row = Record<string, unknown>;
 
 const O = 'procurement_orders';
 const N = 'procurement_reception_notes';
-const S = 'procurement_suppliers';
+const S = 'partners';
 const E = 'procurement_supplier_evaluations';
 const B = 'procurement_budget_lines';
 const D = 'procurement_order_decisions';
@@ -52,17 +52,22 @@ async function all(host: Host, collection: string, filter: Row): Promise<Row[]> 
   }
 }
 
+/** A partner's CUI as a document writes it: with RO in front where it is registered for VAT. */
+const cuiOf = (p: Row) => (p.vat_payer && /^\d/.test(String(p.tax_id ?? '')) ? `RO${p.tax_id}` : (p.tax_id as string | null));
+
 /**
- * The supplier's name and CUI as of now, kept on the document for history. A
- * CUI on the register is that supplier, so an inactive one is refused either way.
+ * The supplier's name and CUI as of now, kept on the document for history. The
+ * CUI of a partner is that supplier, so an inactive one is refused either way.
  */
 async function supplierOf(host: Host, d: { supplier_id?: string; supplier_name?: string; supplier_cui?: string }) {
   let s: Row | null | undefined = null;
   if (d.supplier_id) s = await load(host, S, d.supplier_id, 'supplier_not_found', 'supplier');
-  else if (d.supplier_cui) [s] = (await host.collections.list(S, { filter: { cui: d.supplier_cui }, limit: 1 })).records as Row[];
+  else if (d.supplier_cui) [s] = (await host.collections.list(S, { filter: { tax_id: d.supplier_cui.replace(/^\s*RO|\s/gi, '') }, limit: 1 })).records as Row[];
   if (s) {
     if (s.is_active === false) throw new ActionRefusal(409, 'supplier_inactive', 'An inactive supplier takes no new orders.');
-    return { supplier_id: s.id, supplier_name: s.name, supplier_cui: s.cui };
+    const supplier_cui = cuiOf(s) || d.supplier_cui;
+    if (!supplier_cui) throw new ActionRefusal(409, 'supplier_cui_missing', `${s.name} has no CUI: add it to the partner first.`);
+    return { supplier_id: s.id, supplier_name: s.legal_name || s.name, supplier_cui };
   }
   if (!d.supplier_name || !d.supplier_cui)
     throw new ActionRefusal(400, 'supplier_required', 'Name a registered supplier, or give the supplier name and CUI.');
@@ -174,7 +179,7 @@ const createReceptionNote: ExtensionAction = async (input, host) => {
     from = { order_id, supplier_id: o.supplier_id ?? null, supplier_name: o.supplier_name, currency: o.currency };
   } else if (supplier_id) {
     const s = await load(host, S, supplier_id, 'supplier_not_found', 'supplier');
-    from = { supplier_id, supplier_name: s.name };
+    from = { supplier_id, supplier_name: s.legal_name || s.name };
   } else if (supplier_name) {
     from = { supplier_name };
   } else {
@@ -232,8 +237,8 @@ const printOrder: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
   const order = await load(host, O, id, 'order_not_found', 'order');
   const known = order.supplier_id ? await host.collections.read(S, String(order.supplier_id)) : null;
-  const address = [known?.address, known?.county].filter(Boolean).join(', ');
-  const supplier = { ...known, address, phone: known?.contact_phone, email: known?.contact_email, name: order.supplier_name, cui: order.supplier_cui };
+  const address = [known?.address, known?.city, known?.county].filter(Boolean).join(', ');
+  const supplier = { ...known, address, reg_com: known?.registration_no, name: order.supplier_name, cui: order.supplier_cui };
   return print(host, orderHtml(order, (await all(host, OL, { order_id: id })).sort(byPosition), await buyer(host), supplier));
 };
 

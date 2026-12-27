@@ -1,6 +1,7 @@
 {
   "compliance.ro.procurement.action.cancel": "Bestelling annuleren",
   "compliance.ro.procurement.action.confirm": "Bevestigen",
+  "compliance.ro.procurement.action.print": "Afdrukken (PDF)",
   "compliance.ro.procurement.action.receive": "Markeren als ontvangen",
   "compliance.ro.procurement.addLine": "+ Regel",
   "compliance.ro.procurement.allocated": "Toegewezen",
@@ -37,6 +38,7 @@
   "compliance.ro.procurement.field.endDate": "Einddatum",
   "compliance.ro.procurement.field.reason": "Reden",
   "compliance.ro.procurement.field.startDate": "Startdatum",
+  "compliance.ro.procurement.field.supplier_document": "Document van de leverancier (factuur of pakbon)",
   "compliance.ro.procurement.filter.all": "Alle",
   "compliance.ro.procurement.form.lineItemsJson": "Line items (JSON)",
   "compliance.ro.procurement.input.items": "Regels",
@@ -69,9 +71,9 @@
   "compliance.ro.procurement.supplier.other": "Naam van de leverancier, indien niet geregistreerd",
   "compliance.ro.procurement.tab.budget": "Budget",
   "compliance.ro.procurement.tab.contracts": "Contracten",
+  "compliance.ro.procurement.tab.evaluations": "Leveranciersbeoordelingen",
   "compliance.ro.procurement.tab.orders": "Bestellingen",
   "compliance.ro.procurement.tab.receptions": "Ontvangstbonnen",
-  "compliance.ro.procurement.tab.suppliers": "Leveranciers",
   "compliance.ro.procurement.title": "Overheidsopdrachten RO",
   "compliance.ro.procurement.toast.orderCreated": "Bestelling aangemaakt.",
   "compliance.ro.procurement.toast.vendorRegistered": "Leverancier geregistreerd.",
@@ -86,7 +88,5 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Provincie",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "Btw 19%",
-  "compliance.ro.procurement.action.print": "Afdrukken (PDF)",
-  "compliance.ro.procurement.field.supplier_document": "Document van de leverancier (factuur of pakbon)"
+  "compliance.ro.procurement.vat19": "Btw 19%"
 }

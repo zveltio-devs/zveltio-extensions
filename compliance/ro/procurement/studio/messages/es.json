@@ -1,6 +1,7 @@
 {
   "compliance.ro.procurement.action.cancel": "Cancelar pedido",
   "compliance.ro.procurement.action.confirm": "Confirmar",
+  "compliance.ro.procurement.action.print": "Imprimir (PDF)",
   "compliance.ro.procurement.action.receive": "Marcar como recibido",
   "compliance.ro.procurement.addLine": "+ Línea",
   "compliance.ro.procurement.allocated": "Asignado",
@@ -37,6 +38,7 @@
   "compliance.ro.procurement.field.endDate": "Fecha de fin",
   "compliance.ro.procurement.field.reason": "Motivo",
   "compliance.ro.procurement.field.startDate": "Fecha de inicio",
+  "compliance.ro.procurement.field.supplier_document": "Documento del proveedor (factura o albarán)",
   "compliance.ro.procurement.filter.all": "Todos",
   "compliance.ro.procurement.form.lineItemsJson": "Line items (JSON)",
   "compliance.ro.procurement.input.items": "Líneas",
@@ -69,9 +71,9 @@
   "compliance.ro.procurement.supplier.other": "Nombre del proveedor, si no está registrado",
   "compliance.ro.procurement.tab.budget": "Presupuesto",
   "compliance.ro.procurement.tab.contracts": "Contratos",
+  "compliance.ro.procurement.tab.evaluations": "Evaluaciones de proveedores",
   "compliance.ro.procurement.tab.orders": "Pedidos",
   "compliance.ro.procurement.tab.receptions": "Notas de recepción",
-  "compliance.ro.procurement.tab.suppliers": "Proveedores",
   "compliance.ro.procurement.title": "Contratación pública RO",
   "compliance.ro.procurement.toast.orderCreated": "Pedido creado.",
   "compliance.ro.procurement.toast.vendorRegistered": "Proveedor registrado.",
@@ -86,7 +88,5 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Provincia",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "IVA 19 %",
-  "compliance.ro.procurement.action.print": "Imprimir (PDF)",
-  "compliance.ro.procurement.field.supplier_document": "Documento del proveedor (factura o albarán)"
+  "compliance.ro.procurement.vat19": "IVA 19 %"
 }

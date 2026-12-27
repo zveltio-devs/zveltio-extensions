@@ -1,6 +1,7 @@
 {
   "compliance.ro.procurement.action.cancel": "Anulează comanda",
   "compliance.ro.procurement.action.confirm": "Confirmă",
+  "compliance.ro.procurement.action.print": "Tipărește (PDF)",
   "compliance.ro.procurement.action.receive": "Marchează recepționată",
   "compliance.ro.procurement.addLine": "+ Linie",
   "compliance.ro.procurement.allocated": "Alocat",
@@ -37,6 +38,7 @@
   "compliance.ro.procurement.field.endDate": "Data de sfârșit",
   "compliance.ro.procurement.field.reason": "Motiv",
   "compliance.ro.procurement.field.startDate": "Data de început",
+  "compliance.ro.procurement.field.supplier_document": "Documentul furnizorului (factură sau aviz)",
   "compliance.ro.procurement.filter.all": "Toate",
   "compliance.ro.procurement.form.lineItemsJson": "Line items (JSON)",
   "compliance.ro.procurement.input.items": "Linii",
@@ -69,9 +71,9 @@
   "compliance.ro.procurement.supplier.other": "Numele furnizorului, dacă nu e înregistrat",
   "compliance.ro.procurement.tab.budget": "Buget",
   "compliance.ro.procurement.tab.contracts": "Contracte",
+  "compliance.ro.procurement.tab.evaluations": "Evaluări furnizori",
   "compliance.ro.procurement.tab.orders": "Comenzi",
   "compliance.ro.procurement.tab.receptions": "Note de recepție (NIR)",
-  "compliance.ro.procurement.tab.suppliers": "Furnizori",
   "compliance.ro.procurement.title": "Achiziții publice RO",
   "compliance.ro.procurement.toast.orderCreated": "Comandă creată.",
   "compliance.ro.procurement.toast.vendorRegistered": "Furnizor înregistrat.",
@@ -86,7 +88,5 @@
   "compliance.ro.procurement.ui.furnizor_nou": "Furnizor nou",
   "compliance.ro.procurement.ui.judet": "Județ",
   "compliance.ro.procurement.ui.num_r_comanda": "Număr comanda",
-  "compliance.ro.procurement.vat19": "TVA 19%",
-  "compliance.ro.procurement.action.print": "Tipărește (PDF)",
-  "compliance.ro.procurement.field.supplier_document": "Documentul furnizorului (factură sau aviz)"
+  "compliance.ro.procurement.vat19": "TVA 19%"
 }

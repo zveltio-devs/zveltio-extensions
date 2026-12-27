@@ -3,9 +3,15 @@
   "displayName": "Achiziții publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier registry, budget tracking",
-  "version": "4.2.1",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "5.0.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
+  "dependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    }
+  ],
   "package": "@zveltio/ext-ro-procurement",
   "permissions": [
     "data:write",
@@ -82,9 +88,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "498948db918924269dda6bacd951e9f1748ae102104d6f80d9ea90e9de7c05ac",
-    "sourceSha256": "d20b3df0f8e381124f1186489e0c961592e22d015a67bac2b198da5238fd09f9",
-    "schemaSha256": "8284a96db8b447623ad70d9c2de5778aa27a0b2c02c4ef52cb0906a883682421",
+    "engineSha256": "94800178d81337ad02b2b7d75800edada208832a38f590c88051fa1922b1aedb",
+    "sourceSha256": "59137b3c3a2c15ca28c8220d7161786de77a926067bfe7c85293cfe36adad8a0",
+    "schemaSha256": "c6de4ae5093058af10bd25b96adc3c803b26f6f1b01db4dd49a0dffa63d349fb",
     "jobsSha256": "a04003254a4fda63e506d22c45dced2474bfad331ca3b05cf83e3be82f4f6e4c"
   },
   "optionalDependencies": [
@@ -94,7 +100,6 @@
     }
   ],
   "collections": [
-    "procurement_suppliers",
     "procurement_budget_lines",
     "procurement_contracts",
     "procurement_orders",
@@ -232,7 +237,7 @@
         }
       },
       "reads": [
-        "procurement_suppliers",
+        "partners",
         "procurement_budget_lines"
       ],
       "writes": [
@@ -454,7 +459,7 @@
       },
       "reads": [
         "procurement_orders",
-        "procurement_suppliers",
+        "partners",
         "procurement_order_lines"
       ],
       "writes": [
@@ -510,7 +515,7 @@
       "reads": [
         "procurement_orders",
         "procurement_order_lines",
-        "procurement_suppliers",
+        "partners",
         "company_profile"
       ],
       "writes": []
@@ -595,7 +600,7 @@
         }
       },
       "reads": [
-        "procurement_suppliers",
+        "partners",
         "procurement_supplier_evaluations"
       ],
       "writes": [

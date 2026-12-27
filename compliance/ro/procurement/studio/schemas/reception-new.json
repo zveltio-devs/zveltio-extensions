@@ -6,7 +6,7 @@
   "action": "createReceptionNote",
   "pick": {
     "order_id": "procurement_orders",
-    "supplier_id": "procurement_suppliers"
+    "supplier_id": "partners"
   },
   "fields": [
     "number",
