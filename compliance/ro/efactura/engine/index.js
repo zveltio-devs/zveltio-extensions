@@ -60,12 +60,27 @@ function formatDate(d) {
     return d.toISOString().slice(0, 10);
   return String(d).split("T")[0];
 }
-function vatId(cui) {
+function vatId(cui, country) {
   const v = String(cui ?? "").trim().toUpperCase().replace(/\s+/g, "");
   if (!v)
     return "";
-  return /^RO/.test(v) ? v : `RO${v}`;
+  const of = (country || "RO").toUpperCase();
+  const prefix = of === "GR" ? "EL" : of;
+  return v.startsWith(prefix) ? v : `${prefix}${v}`;
 }
+var chargesVat = (regime) => !regime || regime === "standard" || regime === "vat_on_collection";
+function vatCategory(regime, rate) {
+  if (regime === "not_registered")
+    return { id: "O" };
+  if (regime === "reverse_charge")
+    return { id: "AE", percent: 0 };
+  if (!chargesVat(regime))
+    return { id: "E", percent: 0 };
+  return rate === 0 ? { id: "Z", percent: 0 } : { id: "S", percent: rate };
+}
+var REASON_CODES = { O: "VATEX-EU-O", AE: "VATEX-EU-AE" };
+var price = (n) => n.toFixed(6).replace(/0{1,4}$/, "");
+var round2 = (n) => Math.round(n * 100) / 100;
 var UNIT_CODES = {
   buc: "H87",
   bucata: "H87",
@@ -178,6 +193,8 @@ function countySubdivision(county, country) {
   if ((country || "RO").toUpperCase() !== "RO")
     return raw;
   const key = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0219/g, "s").replace(/\u021b/g, "t").trim();
+  if (Object.values(COUNTY_CODES).includes(raw.toUpperCase()))
+    return `RO-${raw.toUpperCase()}`;
   const code = COUNTY_CODES[key] ?? COUNTY_CODES[key.replace(/[\s-]/g, "")];
   return code ? `RO-${code}` : raw;
 }
@@ -217,30 +234,58 @@ function addressProblems(inv) {
   };
   return [...party("seller"), ...party("buyer")];
 }
+function vatProblems(inv) {
+  const out = [];
+  const regime = inv.vat_regime;
+  if (regime === "exempt" || regime === "non_taxable") {
+    if (!inv.vat_exemption_reason?.trim())
+      out.push("vat_exemption_reason must state the legal basis for charging no VAT");
+    if ((inv.buyer_country || "RO").toUpperCase() !== "RO") {
+      out.push("an exempt supply to a buyer outside Romania (an export or an intra-Community supply) cannot be filed from here yet");
+    }
+  }
+  if (regime === "reverse_charge" && !inv.buyer_cui?.trim())
+    out.push("buyer_cui is missing: a reverse charge names who pays the VAT");
+  if (inv.currency !== "RON" && !((inv.exchange_rate ?? 0) > 0))
+    out.push("exchange_rate is missing: the VAT is stated in lei too");
+  return out;
+}
 function generateUBLXML(invoice) {
   const lines = invoice.lines;
   const currency = escapeXml(invoice.currency);
-  const vatGroups = {};
+  const regime = invoice.vat_regime;
+  const registered = regime !== "not_registered";
+  const foreign = invoice.currency !== "RON";
+  const vatGroups = new Map;
   for (const line of lines) {
-    if (!vatGroups[line.vat_rate])
-      vatGroups[line.vat_rate] = { taxable: 0, vat: 0 };
-    vatGroups[line.vat_rate].taxable += line.line_total - line.vat_amount;
-    vatGroups[line.vat_rate].vat += Number(line.vat_amount);
+    const rate = chargesVat(regime) ? line.vat_rate : 0;
+    const group = vatGroups.get(rate) ?? { taxable: 0, vat: 0 };
+    group.taxable += Number(line.line_total) - Number(line.vat_amount);
+    group.vat += Number(line.vat_amount);
+    vatGroups.set(rate, group);
   }
-  const taxSubtotals = Object.entries(vatGroups).map(([rate, amounts]) => `
+  const taxSubtotals = [...vatGroups].map(([rate, amounts]) => {
+    const { id, percent } = vatCategory(regime, rate);
+    const why = invoice.vat_exemption_reason?.trim();
+    return `
       <cac:TaxSubtotal>
         <cbc:TaxableAmount currencyID="${currency}">${amounts.taxable.toFixed(2)}</cbc:TaxableAmount>
         <cbc:TaxAmount currencyID="${currency}">${amounts.vat.toFixed(2)}</cbc:TaxAmount>
         <cac:TaxCategory>
-          <cbc:ID>${Number(rate) === 0 ? "Z" : "S"}</cbc:ID>
-          <cbc:Percent>${rate}</cbc:Percent>
+          <cbc:ID>${id}</cbc:ID>
+          ${percent === undefined ? "" : `<cbc:Percent>${percent}</cbc:Percent>`}
+          ${REASON_CODES[id] ? `<cbc:TaxExemptionReasonCode>${REASON_CODES[id]}</cbc:TaxExemptionReasonCode>` : ""}
+          ${why && !chargesVat(regime) ? `<cbc:TaxExemptionReason>${escapeXml(why)}</cbc:TaxExemptionReason>` : ""}
           <cac:TaxScheme>
             <cbc:ID>VAT</cbc:ID>
           </cac:TaxScheme>
         </cac:TaxCategory>
-      </cac:TaxSubtotal>`).join(`
+      </cac:TaxSubtotal>`;
+  }).join(`
 `);
-  const invoiceLines = lines.map((line, i) => `
+  const invoiceLines = lines.map((line, i) => {
+    const { id, percent } = vatCategory(regime, line.vat_rate);
+    return `
     <cac:InvoiceLine>
       <cbc:ID>${i + 1}</cbc:ID>
       <cbc:InvoicedQuantity unitCode="${unitCode(line.unit)}">${line.quantity}</cbc:InvoicedQuantity>
@@ -249,15 +294,16 @@ function generateUBLXML(invoice) {
         <cbc:Description>${escapeXml(line.description)}</cbc:Description>
         <cbc:Name>${escapeXml(line.description)}</cbc:Name>
         <cac:ClassifiedTaxCategory>
-          <cbc:ID>${line.vat_rate === 0 ? "Z" : "S"}</cbc:ID>
-          <cbc:Percent>${line.vat_rate}</cbc:Percent>
+          <cbc:ID>${id}</cbc:ID>
+          ${percent === undefined ? "" : `<cbc:Percent>${percent}</cbc:Percent>`}
           <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
         </cac:ClassifiedTaxCategory>
       </cac:Item>
       <cac:Price>
-        <cbc:PriceAmount currencyID="${currency}">${line.unit_price.toFixed(2)}</cbc:PriceAmount>
+        <cbc:PriceAmount currencyID="${currency}">${price(line.unit_price)}</cbc:PriceAmount>
       </cac:Price>
-    </cac:InvoiceLine>`).join(`
+    </cac:InvoiceLine>`;
+  }).join(`
 `);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <Invoice
@@ -272,7 +318,9 @@ function generateUBLXML(invoice) {
   <cbc:IssueDate>${formatDate(invoice.invoice_date)}</cbc:IssueDate>
   ${invoice.due_date ? `<cbc:DueDate>${formatDate(invoice.due_date)}</cbc:DueDate>` : ""}
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+  ${regime === "vat_on_collection" ? "<cbc:Note>TVA la \xEEncasare</cbc:Note>" : ""}
   <cbc:DocumentCurrencyCode>${currency}</cbc:DocumentCurrencyCode>
+  ${foreign ? "<cbc:TaxCurrencyCode>RON</cbc:TaxCurrencyCode>" : ""}
 
   <cac:AccountingSupplierParty>
     <cac:Party>
@@ -280,15 +328,11 @@ function generateUBLXML(invoice) {
         <cbc:Name>${escapeXml(invoice.seller_name)}</cbc:Name>
       </cac:PartyName>
       ${postalAddress(invoice.seller_address, invoice.seller_city, invoice.seller_county, invoice.seller_country)}
-      <cac:PartyTaxScheme>
-        <cbc:CompanyID>${escapeXml(vatId(invoice.seller_cui))}</cbc:CompanyID>
-        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-      </cac:PartyTaxScheme>
+      ${registered ? `<cac:PartyTaxScheme><cbc:CompanyID>${escapeXml(vatId(invoice.seller_cui, invoice.seller_country))}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>${escapeXml(invoice.seller_name)}</cbc:RegistrationName>
-        <cbc:CompanyID>${escapeXml(invoice.seller_cui)}</cbc:CompanyID>
+        <cbc:CompanyID>${escapeXml(registered ? invoice.seller_cui : invoice.seller_cui.replace(/^\s*RO\s*/i, ""))}</cbc:CompanyID>
       </cac:PartyLegalEntity>
-      ${invoice.seller_iban ? `<cac:FinancialAccount><cbc:ID>${escapeXml(invoice.seller_iban)}</cbc:ID></cac:FinancialAccount>` : ""}
     </cac:Party>
   </cac:AccountingSupplierParty>
 
@@ -298,7 +342,7 @@ function generateUBLXML(invoice) {
         <cbc:Name>${escapeXml(invoice.buyer_name)}</cbc:Name>
       </cac:PartyName>
       ${postalAddress(invoice.buyer_address, invoice.buyer_city, invoice.buyer_county, invoice.buyer_country)}
-      ${invoice.buyer_cui ? `<cac:PartyTaxScheme><cbc:CompanyID>${escapeXml(vatId(invoice.buyer_cui))}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
+      ${registered && invoice.buyer_cui ? `<cac:PartyTaxScheme><cbc:CompanyID>${escapeXml(vatId(invoice.buyer_cui, invoice.buyer_country))}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>${escapeXml(invoice.buyer_name)}</cbc:RegistrationName>
         ${invoice.buyer_cui ? `<cbc:CompanyID>${escapeXml(invoice.buyer_cui)}</cbc:CompanyID>` : ""}
@@ -306,10 +350,13 @@ function generateUBLXML(invoice) {
     </cac:Party>
   </cac:AccountingCustomerParty>
 
+  ${invoice.seller_iban ? `<cac:PaymentMeans><cbc:PaymentMeansCode>30</cbc:PaymentMeansCode><cac:PayeeFinancialAccount><cbc:ID>${escapeXml(invoice.seller_iban.replace(/\s+/g, ""))}</cbc:ID><cbc:Name>${escapeXml(invoice.seller_name)}</cbc:Name></cac:PayeeFinancialAccount></cac:PaymentMeans>` : ""}
+
   <cac:TaxTotal>
     <cbc:TaxAmount currencyID="${currency}">${invoice.vat_total.toFixed(2)}</cbc:TaxAmount>
     ${taxSubtotals}
   </cac:TaxTotal>
+  ${foreign ? `<cac:TaxTotal><cbc:TaxAmount currencyID="RON">${round2(invoice.vat_total * (invoice.exchange_rate ?? 0)).toFixed(2)}</cbc:TaxAmount></cac:TaxTotal>` : ""}
 
   <cac:LegalMonetaryTotal>
     <cbc:LineExtensionAmount currencyID="${currency}">${invoice.subtotal.toFixed(2)}</cbc:LineExtensionAmount>
@@ -328,7 +375,8 @@ var num = (v) => {
   return Number.isFinite(n) ? n : 0;
 };
 var day = (v) => String(v ?? "").slice(0, 10);
-var round2 = (n) => Math.round(n * 100) / 100;
+var round22 = (n) => Math.round(n * 100) / 100;
+var rate6 = (n) => Math.round(n * 1e6) / 1e6;
 var opt = (v) => v === null || v === undefined || v === "" ? undefined : String(v);
 async function invoice(host, id) {
   const inv = await host.collections.read(INVOICES, id);
@@ -357,27 +405,28 @@ async function linesOf(host, invoiceId) {
   }
 }
 function amounts(l) {
-  const net = round2(num(l.quantity) * num(l.unit_price));
-  const vat_amount = round2(net * num(l.vat_rate) / 100);
-  return { vat_amount, line_total: round2(net + vat_amount) };
+  const net = round22(num(l.quantity) * num(l.unit_price));
+  const vat_amount = round22(net * num(l.vat_rate) / 100);
+  return { vat_amount, line_total: round22(net + vat_amount) };
 }
 function sums(ls) {
-  const vat_total = round2(ls.reduce((s, l) => s + num(l.vat_amount), 0));
-  const total = round2(ls.reduce((s, l) => s + num(l.line_total), 0));
-  return { subtotal: round2(total - vat_total), vat_total, total };
+  const vat_total = round22(ls.reduce((s, l) => s + num(l.vat_amount), 0));
+  const total = round22(ls.reduce((s, l) => s + num(l.line_total), 0));
+  return { subtotal: round22(total - vat_total), vat_total, total };
 }
 var differs = (a, b) => a === null || a === undefined || Math.abs(num(a) - b) > 0.011;
 async function settle(host, inv) {
   const ls = await linesOf(host, inv.id);
   for (const l of ls) {
-    const a = amounts(l);
-    if (!differs(l.vat_amount, a.vat_amount) && !differs(l.line_total, a.line_total))
+    const vat_rate = chargesVat(inv.vat_regime) ? num(l.vat_rate) : 0;
+    const a = { vat_rate, ...amounts({ ...l, vat_rate }) };
+    if (vat_rate === num(l.vat_rate) && !differs(l.vat_amount, a.vat_amount) && !differs(l.line_total, a.line_total))
       continue;
     await host.collections.update(LINES, l.id, a);
     Object.assign(l, a);
   }
   const now = sums(ls);
-  if (round2(num(inv.subtotal)) !== now.subtotal || round2(num(inv.vat_total)) !== now.vat_total || round2(num(inv.total)) !== now.total) {
+  if (round22(num(inv.subtotal)) !== now.subtotal || round22(num(inv.vat_total)) !== now.vat_total || round22(num(inv.total)) !== now.total) {
     await host.collections.update(INVOICES, String(inv.id), now, { expect: { status: EDITABLE } });
   }
   return { lines: ls, sums: now };
@@ -405,6 +454,9 @@ function toInvoiceData(inv, ls) {
     invoice_date: day(inv.invoice_date),
     due_date: inv.due_date ? day(inv.due_date) : undefined,
     currency: String(inv.currency || "RON"),
+    exchange_rate: num(inv.exchange_rate) || undefined,
+    vat_regime: opt(inv.vat_regime),
+    vat_exemption_reason: opt(inv.vat_exemption_reason),
     seller_name: String(inv.seller_name),
     seller_cui: String(inv.seller_cui),
     seller_reg_com: opt(inv.seller_reg_com),
@@ -438,6 +490,9 @@ var generateXml = async (input, host) => {
   const problems = addressProblems(data);
   if (problems.length)
     throw new ActionRefusal(422, "address_incomplete", `ANAF would refuse this invoice: ${problems.join("; ")}.`);
+  const vat = vatProblems(data);
+  if (vat.length)
+    throw new ActionRefusal(422, "vat_incomplete", `This invoice cannot be filed as it is: ${vat.join("; ")}.`);
   const xml = generateUBLXML(data);
   const file = await fileOf(host, id);
   if (file)
@@ -493,6 +548,9 @@ var storno = async (input, host) => {
     throw new ActionRefusal(409, "storno_exists", "This invoice already has a storno.");
   const keep = [
     "currency",
+    "exchange_rate",
+    "vat_regime",
+    "vat_exemption_reason",
     "seller_name",
     "seller_cui",
     "seller_reg_com",
@@ -553,11 +611,9 @@ var fromInvoice = async (input, host) => {
   if (src.doc_type && src.doc_type !== "invoice") {
     throw new ActionRefusal(409, "not_a_tax_invoice", "Only an invoice is filed with ANAF, not a proforma or a delivery note.");
   }
-  if ((src.vat_regime ?? "standard") !== "standard" || num(src.discount_percent) || num(src.discount_amount)) {
-    throw new ActionRefusal(422, "not_mapped", "Invoices with a special VAT regime or a discount are not drafted automatically yet; enter this one by hand.");
-  }
-  if ((src.currency || "RON") !== "RON") {
-    throw new ActionRefusal(422, "not_mapped", "Only RON invoices are drafted automatically yet.");
+  const discount = num(src.discount_percent);
+  if (["exempt", "non_taxable"].includes(src.vat_regime) && (src.client_country || "RO").toUpperCase() !== "RO") {
+    throw new ActionRefusal(422, "not_mapped", "An exempt supply to a buyer outside Romania is not filed from here yet.");
   }
   const ls = [];
   for (let page = 1;; page++) {
@@ -579,6 +635,9 @@ var fromInvoice = async (input, host) => {
     invoice_date: day(src.issue_date),
     due_date: src.due_date ? day(src.due_date) : null,
     currency: src.currency || "RON",
+    exchange_rate: src.exchange_rate ?? null,
+    vat_regime: src.vat_regime || "standard",
+    vat_exemption_reason: src.vat_exemption_reason ?? null,
     seller_name: src.seller_name,
     seller_cui: src.seller_tax_id,
     seller_reg_com: src.seller_reg_no ?? null,
@@ -598,15 +657,18 @@ var fromInvoice = async (input, host) => {
     vat_total: num(src.tax_amount),
     total: num(src.total)
   });
-  await insertLines(host, drafted.id, ls.map((l) => ({
-    description: String(l.description),
-    quantity: num(l.quantity),
-    unit: String(l.unit || "H87"),
-    unit_price: num(l.unit_price),
-    vat_rate: num(l.tax_rate),
-    vat_amount: round2(num(l.total) - num(l.unit_price) * num(l.quantity)),
-    line_total: num(l.total)
-  })));
+  await insertLines(host, drafted.id, ls.map((l) => {
+    const unit_price = rate6(num(l.unit_price) * (1 - discount / 100));
+    return {
+      description: String(l.description),
+      quantity: num(l.quantity),
+      unit: String(l.unit || "H87"),
+      unit_price,
+      vat_rate: chargesVat(src.vat_regime) ? num(l.tax_rate) : 0,
+      vat_amount: chargesVat(src.vat_regime) ? round22(num(l.quantity) * num(l.unit_price) * (1 - discount / 100) * num(l.tax_rate) / 100) : 0,
+      line_total: num(l.total)
+    };
+  }));
   return drafted;
 };
 var verify = async (input, host) => {
@@ -678,8 +740,11 @@ var SELLER = {
 var SELLER_NEEDED = ["seller_name", "seller_cui", "seller_address", "seller_city", "seller_county"];
 var createInvoice = async (input, host) => {
   const { lines: typed, ...head } = input;
+  const saved = (await host.collections.list(SETTINGS, { limit: 1, count: "none" })).records[0] ?? {};
+  head.vat_regime ||= saved.vat_regime || "standard";
+  if (head.vat_regime === "not_registered")
+    head.vat_exemption_reason ||= saved.vat_exemption_reason ?? undefined;
   if (SELLER_NEEDED.some((f) => !head[f])) {
-    const saved = (await host.collections.list(SETTINGS, { limit: 1, count: "none" })).records[0] ?? {};
     for (const [field, from] of Object.entries(SELLER))
       head[field] ||= saved[from] ?? undefined;
     const missing = SELLER_NEEDED.filter((f) => !head[f]);
@@ -693,7 +758,7 @@ var createInvoice = async (input, host) => {
       quantity: num(l.quantity ?? 1),
       unit: String(l.unit || "H87"),
       unit_price: num(l.unit_price),
-      vat_rate: num(l.vat_rate)
+      vat_rate: chargesVat(head.vat_regime) ? num(l.vat_rate) : 0
     };
     return { ...line, ...amounts(line) };
   });

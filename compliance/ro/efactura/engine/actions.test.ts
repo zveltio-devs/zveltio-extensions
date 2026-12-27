@@ -97,6 +97,30 @@ describe('generateXml', () => {
     expect(t.efactura_invoices[0].status).toBe('xml_generated');
   });
 
+  it('names what the VAT or the currency still needs, and drops a rate the regime does not charge', async () => {
+    const make = async (extra: Row) => {
+      const t: Record<string, Row[]> = { efactura_invoices: [draft(extra)], efactura_files: [], efactura_lines: [work()] };
+      return { t, err: await A.generateXml({ id: 'i1' }, fakeHost(t).host).then(() => null, (e) => e) };
+    };
+    for (const extra of [{ vat_regime: 'exempt' }, { vat_regime: 'reverse_charge' }, { currency: 'EUR' }, { vat_regime: 'exempt', vat_exemption_reason: 'x', buyer_country: 'DE' }]) {
+      const { t, err } = await make(extra);
+      expect(err).toMatchObject({ code: 'vat_incomplete' });
+      expect(t.efactura_files).toHaveLength(0);
+    }
+    const { t, err } = await make({ vat_regime: 'exempt', vat_exemption_reason: 'art. 292' });
+    expect(err).toBeNull();
+    expect(t.efactura_lines[0]).toMatchObject({ vat_rate: 0, vat_amount: 0, line_total: 100 });
+    expect(t.efactura_invoices[0]).toMatchObject({ subtotal: 100, vat_total: 0, total: 100 });
+  });
+
+  it('an invoice typed by hand takes the VAT regime saved with the connection', async () => {
+    const t: Record<string, Row[]> = { efactura_invoices: [], efactura_lines: [], efactura_settings: [{ vat_regime: 'not_registered', vat_exemption_reason: 'art. 310' }] };
+    const { id: _id, status: _status, subtotal: _s, vat_total: _v, total: _t, ...head } = draft();
+    const typed = { ...head, vat_regime: '', lines: [{ description: 'x', unit_price: 100, vat_rate: 21 }] };
+    expect(await A.createInvoice(typed, fakeHost(t).host)).toMatchObject({ vat_regime: 'not_registered', vat_exemption_reason: 'art. 310', vat_total: 0, total: 100 });
+    expect(t.efactura_lines[0]).toMatchObject({ vat_rate: 0, vat_amount: 0 });
+  });
+
   it('writes the lines in their order', async () => {
     const t: Record<string, Row[]> = {
       efactura_invoices: [draft()],
@@ -249,12 +273,41 @@ describe('fromInvoice', () => {
     expect(t.efactura_invoices).toHaveLength(1);
   });
 
+  it('keeps the VAT regime, the currency and the discount, and the XML follows', async () => {
+    const filed = async (extra: Row, line: Row) => {
+      const t: Record<string, Row[]> = {
+        invoices: [{ ...issued, seller_address: 'Str. 1', client_address: 'Str. 2', client_city: 'Iași', client_county: 'IS', ...extra }],
+        invoice_lines: [{ id: 'x', invoice_id: 'v1', sort_order: 0, description: 'Work', quantity: '3', unit: 'H87', ...line }],
+        efactura_invoices: [],
+        efactura_lines: [],
+        efactura_files: [],
+      };
+      const { host } = fakeHost(t);
+      const d = (await A.fromInvoice({ invoice_id: 'v1' }, host)) as Row;
+      d.status = 'draft';
+      await A.generateXml({ id: d.id }, host);
+      return { d, line: t.efactura_lines[0], xml: String(t.efactura_files[0].xml) };
+    };
+    // Invoicing keeps the goods' own rate on a line under reverse charge.
+    const ae = await filed({ vat_regime: 'reverse_charge' }, { unit_price: '50', tax_rate: '21', total: '150' });
+    expect(ae.line).toMatchObject({ vat_rate: 0, vat_amount: 0, line_total: 150 });
+    expect(ae.xml).toContain('VATEX-EU-AE');
+    const none = await filed({ vat_regime: 'not_registered', vat_exemption_reason: 'art. 310' }, { unit_price: '50', tax_rate: '0', total: '150' });
+    expect(none.xml).toContain('<cbc:TaxExemptionReason>art. 310</cbc:TaxExemptionReason>');
+    const cut = await filed({ discount_percent: '10', currency: 'EUR', exchange_rate: '5.09' }, { unit_price: '33.33', tax_rate: '21', total: '108.89' });
+    expect(cut.line).toMatchObject({ unit_price: 29.997, vat_rate: 21, vat_amount: 18.9, line_total: 108.89 });
+    expect(cut.d).toMatchObject({ subtotal: 89.99, vat_total: 18.9, total: 108.89 });
+    // The VAT is the one the invoice states, to the cent.
+    const cent = await filed({ discount_percent: '10' }, { quantity: '1', unit_price: '0.55', tax_rate: '11', total: '0.55' });
+    expect(cent.d).toMatchObject({ subtotal: 0.5, vat_total: 0.05, total: 0.55 });
+    expect(cut.xml).toContain('<cbc:TaxAmount currencyID="RON">96.20</cbc:TaxAmount>');
+    expect(cut.xml).toContain('>29.997</cbc:PriceAmount>');
+  });
+
   it('refuses a draft invoice, and says when invoicing is not installed', async () => {
     for (const [extra, code] of [
       [{ doc_type: 'proforma' }, 'not_a_tax_invoice'],
-      [{ vat_regime: 'reverse_charge' }, 'not_mapped'],
-      [{ discount_percent: '10' }, 'not_mapped'],
-      [{ currency: 'EUR' }, 'not_mapped'],
+      [{ vat_regime: 'exempt', client_country: 'DE' }, 'not_mapped'],
     ] as const) {
       const t = { invoices: [{ ...issued, ...extra }], invoice_lines: [], efactura_invoices: [] };
       await expect(A.fromInvoice({ invoice_id: 'v1' }, fakeHost(t).host)).rejects.toMatchObject({ code });

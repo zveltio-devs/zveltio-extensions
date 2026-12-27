@@ -158,6 +158,39 @@ describe('createInvoice', () => {
     expect(inv.total).toBe(250);
   });
 
+  it('a firm that is not registered for VAT charges none, and its documents say why', async () => {
+    const { host, rows, printed } = await setup();
+    const reason = 'Regim special de scutire, art. 310 din Codul fiscal';
+    Object.assign(rows('company_profile')[0], { vat_payer: false, vat_exemption_reason: reason });
+    const inv = (await a.createInvoice({ ...BASE, tax_rate: 21 }, host as never)) as Row;
+    expect(inv).toMatchObject({ vat_regime: 'not_registered', vat_exemption_reason: reason, tax_rate: 0, tax_amount: 0, total: 250 });
+    expect(rows('invoice_lines').map((l) => l.tax_rate)).toEqual([0, 0]);
+    await refusal(a.createInvoice({ ...BASE, vat_regime: 'standard' }, host as never), 'seller_not_vat_registered');
+    await a.renderInvoice({ id: inv.id }, host as never);
+    expect(printed.at(-1)).toContain(`Neplătitor de TVA — ${reason}`);
+    const lines = [{ description: 'x', unit_price: 100, tax_rate: 21 }];
+    for (const original_invoice_id of [inv.id, undefined]) {
+      const cn = (await a.createCreditNote({ client_name: 'C', reason: 'Retur', original_invoice_id, lines }, host as never)) as Row;
+      expect(cn).toMatchObject({ tax_amount: 0, total: 100 });
+      await a.renderCreditNote({ id: cn.id }, host as never);
+      expect(printed.at(-1)).toContain(`Neplătitor de TVA — ${reason}`);
+    }
+  });
+
+  it('VAT on collection is the regime of a firm that says so, unless the invoice names another', async () => {
+    const { host, rows } = await setup();
+    rows('company_profile')[0].vat_on_collection = true;
+    expect(await a.createInvoice({ ...BASE, vat_regime: '' }, host as never)).toMatchObject({ vat_regime: 'vat_on_collection', total: 292.5 });
+    expect(await a.createInvoice({ ...BASE, vat_regime: 'standard' }, host as never)).toMatchObject({ vat_regime: 'standard' });
+  });
+
+  it('a credit note gives back no VAT when its invoice charged none', async () => {
+    const { host } = await setup();
+    const inv = (await a.createInvoice({ ...BASE, vat_regime: 'reverse_charge' }, host as never)) as Row;
+    const cn = await a.createCreditNote({ reason: 'Retur', original_invoice_id: inv.id, lines: [{ description: 'x', unit_price: 100 }] }, host as never);
+    expect(cn).toMatchObject({ tax_amount: 0, total: 100 });
+  });
+
   it('refuses what an invoice may not be', async () => {
     const { host, rows } = await setup();
     await refusal(a.createInvoice({ ...BASE, client_type: 'organization' }, host as never), 'client_tax_id_required');

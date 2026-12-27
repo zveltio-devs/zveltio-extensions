@@ -14,7 +14,10 @@
         "invoice_number",
         "invoice_date",
         "due_date",
-        "currency"
+        "currency",
+        "exchange_rate",
+        "vat_regime",
+        "vat_exemption_reason"
       ]
     },
     {

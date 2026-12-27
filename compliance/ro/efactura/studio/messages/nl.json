@@ -93,5 +93,8 @@
   "compliance.ro.efactura.section.sellerSaved": "Verkoper (leeg: die bij de ANAF-verbinding is opgeslagen)",
   "compliance.ro.efactura.section.stornos": "Storno",
   "compliance.ro.efactura.form.sellerRegCom": "Registratienr. verkoper",
-  "compliance.ro.efactura.form.sellerBank": "Bank verkoper"
+  "compliance.ro.efactura.form.sellerBank": "Bank verkoper",
+  "compliance.ro.efactura.form.exchangeRate": "Wisselkoers naar RON",
+  "compliance.ro.efactura.form.vatRegime": "Btw-regeling (leeg: die van de ANAF-verbinding)",
+  "compliance.ro.efactura.form.exemptionReason": "Wettelijke grondslag vrijstelling"
 }

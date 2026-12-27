@@ -51,6 +51,9 @@
     "vat_total",
     "total",
     "currency",
+    "exchange_rate",
+    "vat_regime",
+    "vat_exemption_reason",
     {
       "field": "anaf_index",
       "display": "mono"

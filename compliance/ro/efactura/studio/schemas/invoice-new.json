@@ -23,6 +23,18 @@
         {
           "field": "currency",
           "label": "common.col.currency"
+        },
+        {
+          "field": "exchange_rate",
+          "label": "compliance.ro.efactura.form.exchangeRate"
+        },
+        {
+          "field": "vat_regime",
+          "label": "compliance.ro.efactura.form.vatRegime"
+        },
+        {
+          "field": "vat_exemption_reason",
+          "label": "compliance.ro.efactura.form.exemptionReason"
         }
       ]
     },
