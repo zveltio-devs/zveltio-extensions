@@ -11,7 +11,8 @@ import { inventoryActions as a } from './actions';
 type Row = Record<string, unknown>;
 
 const DEFAULTS: Record<string, Row> = {
-  products: { avg_cost: null, cost_price: '0', reorder_point: '0', is_active: true },
+  products: { is_active: true, kind: 'product' },
+  stock_items: { avg_cost: null, cost_price: '0', reorder_point: '0' },
   stock_levels: { reserved_qty: '0' },
   purchase_orders: { status: 'draft' },
   purchase_order_lines: { quantity_received: '0' },
@@ -82,13 +83,20 @@ const refusal = async (p: Promise<unknown>, code: string) => {
   expect((err as { code: string }).code).toBe(code);
 };
 
+/** A product and what inventory keeps about it. */
+const stocked = async (c: ReturnType<typeof fakeHost>['c'], sku: string, item: Row = {}) => {
+  const id = String((await c.insert('products', { sku })).id);
+  await c.insert('stock_items', { product_id: id, ...item });
+  return id;
+};
+
 const level = (rows: (c: string) => Row[], p: string, w: string) =>
   Number(rows('stock_levels').find((l) => l.product_id === p && l.warehouse_id === w)?.quantity ?? 0);
 
 describe('moveStock', () => {
   it('takes stock in, out and across, and never below zero', async () => {
     const { host, rows, c } = fakeHost();
-    const p = (await c.insert('products', { sku: 'A', cost_price: '4' })).id as string;
+    const p = await stocked(c, 'A', { cost_price: '4' });
     await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'in', quantity: 2.5 }, host);
     await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'transfer', quantity: 1, destination_warehouse_id: 'w2' }, host);
     expect([level(rows, p, 'w1'), level(rows, p, 'w2')]).toEqual([1.5, 1]);
@@ -100,20 +108,33 @@ describe('moveStock', () => {
 
   it('averages cost over what is held, from the cost price when never costed', async () => {
     const { host, rows, c } = fakeHost();
-    const p = (await c.insert('products', { sku: 'A', cost_price: '4' })).id as string;
+    const p = await stocked(c, 'A', { cost_price: '4' });
     await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'adjustment', quantity: 1 }, host);
     // 1 held at the cost price 4, 0.5 in at 10: (4 + 5) / 1.5 = 6.
     const m = await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'in', quantity: 0.5, unit_cost: 10 }, host);
     expect(Number((m as Row).avg_cost_after)).toBe(6);
-    expect(Number(rows('products')[0].avg_cost)).toBe(6);
+    expect(Number(rows('stock_items')[0].avg_cost)).toBe(6);
   });
 
   it('keeps an average of zero as a cost, not as never costed', async () => {
     const { host, c } = fakeHost();
-    const p = (await c.insert('products', { sku: 'F', cost_price: '4' })).id as string;
+    const p = await stocked(c, 'F', { cost_price: '4' });
     await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'in', quantity: 1, unit_cost: 0 }, host);
     const m = await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'in', quantity: 1, unit_cost: 2 }, host);
     expect(Number((m as Row).avg_cost_after)).toBe(1);
+  });
+
+  it('keeps cost apart from the product, from its first movement on; a service has no stock', async () => {
+    const { host, rows, c } = fakeHost();
+    const p = String((await c.insert('products', { sku: 'N' })).id);
+    await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'in', quantity: 2, unit_cost: 7 }, host);
+    expect(rows('stock_items').map((i) => [i.product_id, Number(i.avg_cost)])).toEqual([[p, 7]]);
+    expect(rows('products')[0]).not.toHaveProperty('avg_cost');
+    const s = String((await c.insert('products', { name: 'Fitting', kind: 'service' })).id);
+    await refusal(a.moveStock({ product_id: s, warehouse_id: 'w1', type: 'in', quantity: 1 }, host), 'not_stocked');
+    const po = (await a.createPurchaseOrder({ supplier_id: 's', warehouse_id: 'w1', lines: [{ product_id: s, quantity_ordered: 1, unit_cost: 5 }] }, host)) as Row;
+    expect(await a.receivePurchaseOrder({ id: po.id }, host)).toMatchObject({ status: 'received' });
+    expect(rows('stock_levels')).toHaveLength(1);
   });
 
   it('reads a level again when another request changed it', async () => {
@@ -134,14 +155,14 @@ describe('moveStock', () => {
   });
 });
 
-/** A product a line names by id; no action reads it. */
+/** A product a line names by id; no action here reads it. */
 const P = '00000000-0000-4000-9000-000000000001';
 
 describe('purchase orders', () => {
   it('a line names its product by SKU; an order is received line by line, then whole', async () => {
     const { host, rows, c } = fakeHost();
-    const p1 = String((await c.insert('products', { name: 'A', sku: 'A-1', cost_price: 0 })).id);
-    const p2 = String((await c.insert('products', { name: 'B', sku: 'B-1', cost_price: 0 })).id);
+    const p1 = String((await c.insert('products', { name: 'A', sku: 'A-1' })).id);
+    const p2 = String((await c.insert('products', { name: 'B', sku: 'B-1' })).id);
     const line = (product_id: string) => ({ product_id, quantity_ordered: 10, unit_cost: 1 });
     await refusal(a.createPurchaseOrder({ supplier_id: 's', lines: [line('A-1'), line('nope')] }, host), 'product_not_found');
     expect(rows('purchase_orders')).toHaveLength(0);
@@ -219,9 +240,9 @@ describe('purchase orders', () => {
 
 describe('reports', () => {
   it('low stock, valuation and expiring batches', async () => {
-    const { host, c } = fakeHost();
-    const low = (await c.insert('products', { sku: 'L', reorder_point: '5', cost_price: '2' })).id as string;
-    const ok = (await c.insert('products', { sku: 'K', reorder_point: '1', cost_price: '3' })).id as string;
+    const { host, rows, c } = fakeHost();
+    const low = await stocked(c, 'L', { reorder_point: '5', cost_price: '2' });
+    const ok = await stocked(c, 'K', { reorder_point: '1', cost_price: '3' });
     await a.moveStock({ product_id: low, warehouse_id: 'w1', type: 'in', quantity: 2 }, host);
     await a.moveStock({ product_id: ok, warehouse_id: 'w1', type: 'in', quantity: 4 }, host);
     expect(((await a.lowStock({}, host)) as Row[]).map((r) => r.sku)).toEqual(['L']);
@@ -231,7 +252,7 @@ describe('reports', () => {
     expect(await a.stockValue({}, host)).toBe(16);
     expect(await a.stockValue({ product_id: low }, host)).toBe(4);
     const shown = (await a.showLowStock({}, host)) as { view: { filter: Row[] } };
-    expect(shown.view.filter[0].value).toEqual([low]);
+    expect(shown.view.filter[0].value).toEqual([String(rows('stock_items').find((i) => i.product_id === low)!.id)]);
     expect(readActionResult(shown).kind).toBe('view');
 
     const today = new Date().toISOString().slice(0, 10);

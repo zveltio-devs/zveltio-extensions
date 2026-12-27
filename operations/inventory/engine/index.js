@@ -39,6 +39,8 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "sitemap.xml"
 ]);
 // engine/actions.ts
+var ITEMS = "stock_items";
+var PRODUCTS = "products";
 var LEVELS = "stock_levels";
 var MOVES = "stock_movements";
 var SERIES = "purchase_order_series";
@@ -89,22 +91,32 @@ async function shift(host, productId, warehouseId, delta) {
   }
   throw new ActionRefusal(409, "stock_busy", "The stock level is being changed by other requests; try again.");
 }
+async function stockItem(host, productId) {
+  const item = await first(host, ITEMS, { product_id: productId });
+  if (item)
+    return item;
+  return host.collections.insert(ITEMS, { product_id: productId }).catch((err) => {
+    if (err.code === "23505")
+      throw productBusy();
+    throw err;
+  });
+}
+var productBusy = () => new ActionRefusal(409, "product_busy", "The product is being changed by other requests; try again.");
 async function average(host, productId, added, cost) {
   for (let attempt = 0;attempt < TRIES; attempt++) {
-    const p = await load(host, "products", productId, "product");
+    const item = await stockItem(host, productId);
     const held = qty((await all(host, LEVELS, { product_id: productId })).reduce((s, l) => s + Number(l.quantity), 0));
     const before = Math.max(0, held - added);
-    const base = p.avg_cost == null ? Number(p.cost_price) : Number(p.avg_cost);
-    const avg = held > 0 ? Math.round((before * base + added * cost) / held * 1e4) / 1e4 : cost;
+    const avg = held > 0 ? Math.round((before * unitCost(item) + added * cost) / held * 1e4) / 1e4 : cost;
     try {
-      await host.collections.update("products", productId, { avg_cost: avg }, { expect: { avg_cost: [p.avg_cost == null ? null : String(p.avg_cost)] } });
+      await host.collections.update(ITEMS, String(item.id), { avg_cost: avg }, { expect: { avg_cost: [item.avg_cost == null ? null : String(item.avg_cost)] } });
       return avg;
     } catch (err) {
       if (!busy(err))
         throw err;
     }
   }
-  throw new ActionRefusal(409, "product_busy", "The product is being changed by other requests; try again.");
+  throw productBusy();
 }
 var moveStock = async (input, host) => {
   const d = input;
@@ -115,6 +127,10 @@ var moveStock = async (input, host) => {
   if (transfer && d.destination_warehouse_id === d.warehouse_id) {
     throw new ActionRefusal(400, "same_warehouse", "A transfer goes to another warehouse.");
   }
+  const product = await load(host, PRODUCTS, d.product_id, "product");
+  if (product.kind === "service")
+    throw new ActionRefusal(409, "not_stocked", `${product.name} is a service and has no stock.`);
+  await stockItem(host, d.product_id);
   const q = qty(d.quantity);
   await shift(host, d.product_id, d.warehouse_id, d.type === "out" || transfer ? -q : q);
   if (transfer)
@@ -164,7 +180,7 @@ async function nextNumber(host) {
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 async function productIds(host, refs) {
   const skus = [...new Set(refs.filter((x) => !UUID.test(x)).map((x) => x.trim()))];
-  const found = skus.length ? await all(host, "products", { sku: { in: skus } }) : [];
+  const found = skus.length ? await all(host, PRODUCTS, { sku: { in: skus } }) : [];
   const bySku = new Map(found.map((p) => [String(p.sku), String(p.id)]));
   const missing = skus.filter((s) => !bySku.has(s));
   if (missing.length)
@@ -239,13 +255,15 @@ var receivePurchaseOrder = async (input, host) => {
       throw new ActionRefusal(404, "line_not_found", "A line is not on this order.");
     const q = qty(recv.quantity_received);
     await host.collections.update("purchase_order_lines", recv.line_id, { quantity_received: qty(Number(line.quantity_received) + q) }, { expect: { quantity_received: [String(line.quantity_received)] } });
+    const productId = String(line.product_id);
+    if ((await load(host, PRODUCTS, productId, "product")).kind === "service")
+      continue;
     let batchId = null;
     if (recv.batch_number) {
       const key = { product_id: line.product_id, warehouse_id: warehouseId, batch_number: recv.batch_number };
       const batch = await first(host, "product_batches", key);
       batchId = batch ? (await host.collections.update("product_batches", String(batch.id), { quantity: qty(Number(batch.quantity) + q) }, { expect: { quantity: [String(batch.quantity)] } })).id : (await host.collections.insert("product_batches", { ...key, quantity: q, expiry_date: recv.expiry_date ?? null, unit_cost: line.unit_cost })).id;
     }
-    const productId = String(line.product_id);
     await shift(host, productId, warehouseId, q);
     const avg = await average(host, productId, q, Number(line.unit_cost));
     await host.collections.insert(MOVES, {
@@ -272,36 +290,39 @@ var receiveLine = async (input, host) => {
 var SHOWN = 200;
 var NONE = "00000000-0000-0000-0000-000000000000";
 async function holdings(host) {
+  const [levels, items, products] = await Promise.all([all(host, LEVELS), all(host, ITEMS), all(host, PRODUCTS, { is_active: true })]);
   const held = new Map;
-  for (const l of await all(host, LEVELS))
+  for (const l of levels)
     held.set(String(l.product_id), (held.get(String(l.product_id)) ?? 0) + Number(l.quantity));
-  const products = await all(host, "products", { is_active: true });
-  return products.map((p) => ({ product: p, total_stock: qty(held.get(String(p.id)) ?? 0) }));
+  const byId = new Map(products.map((p) => [String(p.id), p]));
+  return items.flatMap((item) => {
+    const product = byId.get(String(item.product_id));
+    return product ? [{ item, product, total_stock: qty(held.get(String(product.id)) ?? 0) }] : [];
+  });
 }
-var lowStock = async (_input, host) => (await holdings(host)).filter(({ product, total_stock }) => Number(product.reorder_point) > 0 && total_stock <= Number(product.reorder_point)).sort((a, b) => a.total_stock - Number(a.product.reorder_point) - (b.total_stock - Number(b.product.reorder_point))).map(({ product, total_stock }) => ({ ...product, total_stock }));
+var lowStock = async (_input, host) => (await holdings(host)).filter(({ item, total_stock }) => Number(item.reorder_point) > 0 && total_stock <= Number(item.reorder_point)).sort((a, b) => a.total_stock - Number(a.item.reorder_point) - (b.total_stock - Number(b.item.reorder_point))).map(({ item, product, total_stock }) => ({ ...item, sku: product.sku, name: product.name, unit: product.unit, total_stock }));
 var showLowStock = async (input, host) => {
   const low = await lowStock(input, host);
   return {
     view: {
       type: "list",
-      collection: "products",
+      collection: ITEMS,
       title: "inventory.lowStock",
       filter: [{ field: "id", op: "in", value: low.length ? low.slice(0, SHOWN).map((p) => String(p.id)) : [NONE] }],
-      fields: [{ field: "sku", display: "mono" }, "name", "reorder_point", "reorder_qty"],
-      sort: "name",
+      fields: ["product_id", "reorder_point", "reorder_qty"],
       open: "inventory.product"
     }
   };
 };
-var unitCost = (p) => Number(p.avg_cost == null ? p.cost_price : p.avg_cost);
+var unitCost = (item) => Number(item.avg_cost ?? item.cost_price ?? 0);
 var valuation = async (_input, host) => {
-  const rows = (await holdings(host)).map(({ product: p, total_stock }) => ({
-    id: p.id,
-    name: p.name,
-    sku: p.sku,
-    avg_cost: unitCost(p),
+  const rows = (await holdings(host)).map(({ item, product, total_stock }) => ({
+    id: product.id,
+    name: product.name,
+    sku: product.sku,
+    avg_cost: unitCost(item),
     total_qty: total_stock,
-    inventory_value: round2(total_stock * unitCost(p))
+    inventory_value: round2(total_stock * unitCost(item))
   })).sort((a, b) => b.inventory_value - a.inventory_value);
   return { rows, totals: { inventory_value: round2(rows.reduce((s, r) => s + r.inventory_value, 0)) } };
 };
@@ -309,9 +330,11 @@ var stockValue = async (input, host) => {
   const { product_id } = input;
   if (!product_id)
     return (await valuation({}, host)).totals.inventory_value;
-  const p = await load(host, "products", product_id, "product");
+  const item = await first(host, ITEMS, { product_id });
+  if (!item)
+    return 0;
   const held = (await all(host, LEVELS, { product_id })).reduce((s, l) => s + Number(l.quantity), 0);
-  return round2(qty(held) * unitCost(p));
+  return round2(qty(held) * unitCost(item));
 };
 function window(input, host) {
   const today = todayIn(host.timezone);

@@ -1,7 +1,7 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import { inventoryActions } from './actions.js';
 
-// Warehouses, suppliers, products and their variants, stock levels and
+// Warehouses, what is stocked of a product and its variants, stock levels and
 // movements, batches and purchase orders are collections this extension
 // declares in `schema/collections/` (manifest `collections`); the engine
 // creates them, owns their rules and serves them through the data API. What is

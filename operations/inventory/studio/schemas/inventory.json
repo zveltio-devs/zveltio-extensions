@@ -6,37 +6,22 @@
   "items": [
     {
       "type": "list",
-      "collection": "products",
+      "collection": "stock_items",
       "title": "inventory.tab.products",
       "fields": [
         {
-          "field": "sku",
-          "label": "inventory.col.sku",
-          "display": "mono"
+          "field": "product_id",
+          "label": "inventory.col.product"
         },
-        {
-          "field": "name",
-          "label": "inventory.col.name"
-        },
-        {
-          "field": "sale_price",
-          "label": "common.col.price"
-        },
+        "cost_price",
         {
           "field": "avg_cost",
           "label": "inventory.col.avgCost"
         },
-        {
-          "field": "tax_rate",
-          "label": "inventory.col.vat"
-        },
-        {
-          "field": "is_active",
-          "label": "inventory.col.active"
-        }
+        "reorder_point",
+        "reorder_qty"
       ],
-      "sort": "name",
-      "search": true,
+      "sort": "-created_at",
       "create": true,
       "edit": true,
       "open": "inventory.product",
@@ -72,34 +57,6 @@
     },
     {
       "type": "list",
-      "collection": "suppliers",
-      "title": "inventory.tab.suppliers",
-      "fields": [
-        {
-          "field": "name",
-          "label": "inventory.col.name"
-        },
-        {
-          "field": "email",
-          "label": "common.col.email"
-        },
-        {
-          "field": "phone",
-          "label": "common.col.phone"
-        },
-        {
-          "field": "tax_id",
-          "label": "inventory.col.taxId",
-          "display": "mono"
-        }
-      ],
-      "sort": "name",
-      "create": true,
-      "edit": true,
-      "search": true
-    },
-    {
-      "type": "list",
       "collection": "stock_levels",
       "title": "inventory.tab.stock",
       "fields": [
@@ -125,11 +82,11 @@
       "columns": [
         {
           "field": "sku",
-          "collection": "products"
+          "label": "inventory.col.sku"
         },
         {
           "field": "name",
-          "collection": "products"
+          "label": "inventory.col.name"
         },
         {
           "field": "total_qty",

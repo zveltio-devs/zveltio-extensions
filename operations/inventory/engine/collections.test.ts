@@ -6,6 +6,7 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { applyDependencies } from '../../../testing/ext-harness';
 
 const ENGINE = join(import.meta.dir, '../../../../zveltio/packages/engine/src');
 const EXT_DIR = join(import.meta.dir, '..');
@@ -35,6 +36,7 @@ d(`${NAME}: declared collections`, () => {
       join(ENGINE, 'lib/extensions/declared-collections.js')
     );
     ({ db } = await getTestApp());
+    await applyDependencies(manifest);
     const files = await readDeclaredCollections(NAME, EXT_DIR, COLLECTIONS, manifest.integrity?.schemaSha256);
     await applyDeclaredCollections(db, NAME, files, true);
     // `false` is the boot / firm-activation path: it throws while any step is owed.
@@ -77,19 +79,16 @@ d(`${NAME}: declared collections`, () => {
       'product_batches.quantity:min',
       'product_variants.unit_cost:min',
       'product_variants.unit_price:min',
-      'products.cost_price:min',
-      'products.reorder_point:min',
-      'products.reorder_qty:min',
-      'products.sale_price:min',
-      'products.tax_rate:range',
       'purchase_order_lines.quantity_ordered:min',
       'purchase_order_lines.quantity_received:min',
       'purchase_order_lines.unit_cost:min',
       'purchase_orders.status:transition',
+      'stock_items.cost_price:min',
+      'stock_items.reorder_point:min',
+      'stock_items.reorder_qty:min',
       'stock_levels.quantity:min',
       'stock_levels.reserved_qty:min',
       'stock_movements.quantity:min',
-      'suppliers.payment_terms:min',
     ]);
   }, 120_000);
 });

@@ -3,31 +3,16 @@
   "id": "inventory.product",
   "title": "inventory.col.product",
   "type": "detail",
-  "collection": "products",
+  "collection": "stock_items",
   "record": {
     "$param": "id"
   },
   "fields": [
-    "name",
-    {
-      "field": "sku",
-      "display": "mono"
-    },
-    {
-      "field": "barcode",
-      "display": "mono"
-    },
-    "category",
-    "unit",
-    "sale_price",
+    "product_id",
     "cost_price",
     "avg_cost",
-    "currency",
-    "tax_rate",
     "reorder_point",
-    "reorder_qty",
-    "is_active",
-    "description"
+    "reorder_qty"
   ],
   "actions": [
     {
@@ -49,7 +34,7 @@
       },
       "input": {
         "product_id": {
-          "$record": "id"
+          "$record": "product_id"
         }
       }
     }
@@ -64,7 +49,7 @@
           "field": "product_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "product_id"
           }
         }
       ],
@@ -82,7 +67,7 @@
         "action": "stockValue",
         "input": {
           "product_id": {
-            "$record": "id"
+            "$record": "product_id"
           }
         }
       }
@@ -96,7 +81,7 @@
           "field": "product_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "product_id"
           }
         }
       ],
@@ -121,7 +106,7 @@
           "field": "product_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "product_id"
           }
         }
       ],
@@ -161,7 +146,7 @@
           "field": "product_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "product_id"
           }
         }
       ],
@@ -193,7 +178,7 @@
           "field": "product_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "product_id"
           }
         }
       ],

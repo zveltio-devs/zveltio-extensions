@@ -5,7 +5,7 @@
   "type": "form",
   "action": "createPurchaseOrder",
   "pick": {
-    "supplier_id": "suppliers",
+    "supplier_id": "partners",
     "warehouse_id": "warehouses"
   },
   "fields": [

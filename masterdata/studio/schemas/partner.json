@@ -1,0 +1,42 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "masterdata.partner",
+  "title": "masterdata.partner",
+  "type": "detail",
+  "collection": "partners",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "legal_name",
+    "type",
+    "is_customer",
+    "is_supplier",
+    {
+      "field": "tax_id",
+      "display": "mono"
+    },
+    "vat_payer",
+    "registration_no",
+    "address",
+    "city",
+    "county",
+    "country",
+    "contact_name",
+    "email",
+    "phone",
+    "website",
+    {
+      "field": "iban",
+      "display": "mono"
+    },
+    "bank",
+    "payment_terms",
+    "currency",
+    "industry",
+    "tags",
+    "is_active",
+    "notes"
+  ]
+}

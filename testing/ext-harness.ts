@@ -837,7 +837,21 @@ async function applyMigrations(ext: any): Promise<boolean> {
  * before it mounts the routes: without them a route reading one answers 500
  * here and nowhere else.
  */
+/**
+ * The collections of the extensions this one requires, as an install that already
+ * has them: a relation to `partners` needs the table before the collection that
+ * points at it applies. They stay applied: another extension's test may point at
+ * them too, and applying them again changes nothing.
+ */
+export async function applyDependencies(manifest: any): Promise<void> {
+  for (const dep of manifest?.dependencies ?? []) {
+    const dir = join(REPO, dep.name);
+    await applyDeclared(dep.name, dir, JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')));
+  }
+}
+
 async function applyDeclared(name: string, extDir: string, manifest: any): Promise<void> {
+  await applyDependencies(manifest);
   if (!Array.isArray(manifest?.collections) || manifest.collections.length === 0) return;
   const { applyDeclaredCollections, readDeclaredCollections } = await import(
     join(ENGINE_SRC, 'lib', 'extensions', 'declared-collections.js')
