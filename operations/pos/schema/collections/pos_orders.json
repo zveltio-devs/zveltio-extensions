@@ -92,7 +92,7 @@
       "type": "m2o",
       "label": "Client",
       "indexed": true,
-      "options": { "related_collection": "pos_customers" },
+      "options": { "related_collection": "partners" },
       "translations": {
         "ro": { "label": "Client" },
         "de": { "label": "Kunde" },
@@ -117,22 +117,6 @@
         "hu": { "label": "Ügyfél" },
         "nl": { "label": "Klant" },
         "pl": { "label": "Klient" }
-      }
-    },
-    {
-      "name": "contact_id",
-      "type": "uuid",
-      "label": "Contact",
-      "indexed": true,
-      "translations": {
-        "ro": { "label": "Contact" },
-        "de": { "label": "Kontakt" },
-        "fr": { "label": "Contact" },
-        "es": { "label": "Contacto" },
-        "it": { "label": "Contatto" },
-        "hu": { "label": "Kapcsolattartó" },
-        "nl": { "label": "Contact" },
-        "pl": { "label": "Kontakt" }
       }
     },
     {
@@ -280,7 +264,7 @@
       "name": "pos_orders_customer_id",
       "type": "m2o",
       "field": "customer_id",
-      "target": "pos_customers",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

@@ -12,7 +12,7 @@ type Row = Record<string, unknown>;
 const DEFAULTS: Record<string, Row> = {
   pos_sessions: { status: 'open', opening_float: 0 },
   pos_orders: { status: 'paid' },
-  pos_customers: { loyalty_points: 0, total_spent: 0, visit_count: 0 },
+  pos_loyalty: { loyalty_points: 0, total_spent: 0, visit_count: 0 },
   pos_order_series: { next_number: 1 },
 };
 
@@ -72,6 +72,13 @@ const refusal = async (p: Promise<unknown>, code: string) => {
   expect((err as { code: string }).code).toBe(code);
 };
 
+/** A partner, with the points it already holds at the till if any. */
+async function customer(host: any, points?: number): Promise<Row> {
+  const p = await host.collections.insert('partners', { name: 'Ana' });
+  if (points !== undefined) await host.collections.insert('pos_loyalty', { customer_id: p.id, loyalty_points: points });
+  return p;
+}
+
 const COFFEE = { id: 'p1', sku: 'CAF', barcode: '594', name: 'Coffee', sale_price: 10, tax_rate: 10, is_active: true };
 const line = { product: 'CAF', quantity: 2 };
 
@@ -79,7 +86,7 @@ describe('checkout', () => {
   it('numbers the sale, totals its lines, moves stock and credits the customer', async () => {
     const { host, rows, runs } = fakeHost();
     const s = (await a.openSession({ warehouse_id: 'w1' }, host)) as Row;
-    const cust = (await host.collections.insert('pos_customers', { name: 'Ana', loyalty_points: 100 })) as Row;
+    const cust = await customer(host, 100);
     const o1 = (await a.checkout({ session_id: s.id, customer_id: cust.id, redeem_points: 50, lines: [line] }, host)) as Row;
     const o2 = (await a.checkout({ session_id: s.id, lines: [{ product_name: 'Bag', quantity: 1, unit_price: 1, tax_rate: 21 }] }, host)) as Row;
     expect([o1.number, o2.number]).toEqual(['POS-000001', 'POS-000002']);
@@ -89,7 +96,7 @@ describe('checkout', () => {
     expect(runs).toEqual([
       { extension: 'operations/inventory', action: 'moveStock', input: { product_id: 'p1', warehouse_id: 'w1', type: 'out', quantity: 2, reference: 'pos:POS-000001' } },
     ]);
-    const c = rows('pos_customers')[0];
+    const c = rows('pos_loyalty')[0];
     expect([c.loyalty_points, c.total_spent, c.visit_count]).toEqual([71, 21.5, 1]);
     expect(rows('pos_loyalty_log').map((l) => l.delta)).toEqual([-29]);
   });
@@ -98,7 +105,7 @@ describe('checkout', () => {
     const { host } = fakeHost();
     const s = (await a.openSession({ warehouse_id: 'w1' }, host)) as Row;
     await refusal(a.checkout({ session_id: s.id, lines: [{ ...line, quantity: 99 }] }, host), 'insufficient_stock');
-    const cust = (await host.collections.insert('pos_customers', { name: 'Ana' })) as Row;
+    const cust = await customer(host);
     // Redeeming more than held is capped at what the sale is worth, then refused against the balance.
     await refusal(a.checkout({ session_id: s.id, customer_id: cust.id, redeem_points: 500, lines: [line] }, host), 'insufficient_points');
     // Points the sale itself earns do not pay for it.
@@ -110,6 +117,17 @@ describe('checkout', () => {
     await refusal(a.recordCashMovement({ session_id: s.id, type: 'drop', amount: 1 }, host), 'session_closed');
     // A closed session's Z-report is final.
     await refusal(a.refundOrder({ id: sold.id }, host), 'session_closed');
+  });
+
+  it('starts a customer’s loyalty with their first sale; a service moves no stock', async () => {
+    const { host, rows, runs } = fakeHost();
+    rows('products').push({ id: 'p3', sku: 'FIT', name: 'Fitting', kind: 'service', sale_price: 50, tax_rate: 0, is_active: true });
+    await a.openSession({ warehouse_id: 'w1' }, host);
+    const cust = await customer(host);
+    for (let i = 0; i < 2; i++) await a.checkout({ customer_id: cust.id, lines: [{ product: 'FIT', quantity: 1 }] }, host);
+    expect(rows('pos_loyalty').map((l) => [l.customer_id, l.loyalty_points, l.visit_count])).toEqual([[cust.id, 100, 2]]);
+    expect(rows('pos_orders')[0].customer_name).toBe('Ana');
+    expect(runs).toEqual([]);
   });
 
   it('sells without moving stock when the till has no warehouse', async () => {
@@ -124,10 +142,10 @@ describe('refundOrder', () => {
   it('takes back the loyalty the sale moved, once', async () => {
     const { host, rows } = fakeHost();
     const s = (await a.openSession({}, host)) as Row;
-    const cust = (await host.collections.insert('pos_customers', { name: 'Ana', loyalty_points: 100 })) as Row;
+    const cust = await customer(host, 100);
     const o = (await a.checkout({ session_id: s.id, customer_id: cust.id, redeem_points: 50, lines: [line] }, host)) as Row;
     await a.refundOrder({ id: o.id }, host);
-    const c = rows('pos_customers')[0];
+    const c = rows('pos_loyalty')[0];
     expect([c.loyalty_points, c.total_spent]).toEqual([100, 0]);
     expect(rows('pos_orders')[0].status).toBe('refunded');
     await refusal(a.refundOrder({ id: o.id }, host), 'not_paid');

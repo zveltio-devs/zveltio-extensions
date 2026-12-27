@@ -3,8 +3,8 @@
   "displayName": "Point of Sale",
   "category": "operations",
   "description": "Till sessions, sales, receipts numbering, loyalty, cash movements and Z-reports, with stock moved through inventory",
-  "version": "3.0.2",
-  "zveltioMinVersion": "3.0.0-beta.111",
+  "version": "4.0.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pos",
   "permissions": [
@@ -16,7 +16,11 @@
   "dependencies": [
     {
       "name": "operations/inventory",
-      "minVersion": "2.1.0"
+      "minVersion": "4.0.0"
+    },
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
     }
   ],
   "contributes": {
@@ -69,7 +73,7 @@
   "collections": [
     "pos_order_series",
     "pos_sessions",
-    "pos_customers",
+    "pos_loyalty",
     "pos_orders",
     "pos_order_lines",
     "pos_cash_movements",
@@ -260,15 +264,16 @@
       },
       "reads": [
         "pos_sessions",
-        "pos_customers",
+        "pos_loyalty",
         "pos_order_series",
-        "products"
+        "products",
+        "partners"
       ],
       "writes": [
         "pos_orders",
         "pos_order_lines",
         "pos_order_series",
-        "pos_customers",
+        "pos_loyalty",
         "pos_loyalty_log",
         "pos_sessions"
       ],
@@ -297,12 +302,12 @@
       },
       "reads": [
         "pos_orders",
-        "pos_customers",
+        "pos_loyalty",
         "pos_sessions"
       ],
       "writes": [
         "pos_orders",
-        "pos_customers",
+        "pos_loyalty",
         "pos_loyalty_log",
         "pos_sessions"
       ]
@@ -349,8 +354,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "0ae971d76f388888b8bf183c855c755ce5ac19f39e96a2f496f9ce16d45c3129",
-    "sourceSha256": "9a053e805d58635be25685e11e4df992507fc9862d55719d82dcec41fd287ce5",
-    "schemaSha256": "60606587b6cdd0390202379ab2f4920da1d423d658b648b16c8af523c1819df2"
+    "engineSha256": "db25c3f41ccd3c2140076a3320cc79da90b1d4f01c03eac1d717d89cd714e94d",
+    "sourceSha256": "29ab923548fcc4aac51798e475f718b8a7ba0dc2cd87ff2ba2791ddde5338a1e",
+    "schemaSha256": "6afc26cc2069f9ba3f5bc7544c516db8cc2dc7c632e803273522b8348cc63297"
   }
 }

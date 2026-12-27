@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 (2026-12-27)
+
+- feat!: the customer of a sale is a partner picked from the new extension Partners and products (`masterdata`), which Point of sale now requires; the till keeps only what is its own, the points, the money spent and the visits, in `pos_loyalty`, made with the customer's first sale. `pos_customers` and `pos_orders.contact_id` are gone
+- feat!: what is sold is a product of the shared list, and a service sold at the till moves no stock
+- requires Inventory 4.0.0
+- there is no upgrade from 3.x: remove the extension with its data and install it again
+
 ## 3.0.2 (2026-12-25)
 
 - feat: long inputs are typed in a text area: `openSession.notes`, `recordCashMovement.reason`, `checkout.notes`, `closeSession.notes`, once Studio draws one for a limit of 1000 characters or more; they had none or a lower one

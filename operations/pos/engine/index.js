@@ -32,7 +32,7 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
 // engine/actions.ts
 var SESSIONS = "pos_sessions";
 var ORDERS = "pos_orders";
-var CUSTOMERS = "pos_customers";
+var LOYALTY = "pos_loyalty";
 var SERIES = "pos_order_series";
 var PAGE = 500;
 var TRIES = 5;
@@ -90,20 +90,31 @@ async function nextNumber(host) {
   }
   throw new ActionRefusal(409, "series_busy", "The series is being used by other requests; try again.");
 }
+async function loyalty(host, customerId) {
+  const held = await first(host, LOYALTY, { customer_id: customerId });
+  if (held)
+    return held;
+  return host.collections.insert(LOYALTY, { customer_id: customerId }).catch((err) => {
+    if (err.code === "23505")
+      throw customerBusy();
+    throw err;
+  });
+}
+var customerBusy = () => new ActionRefusal(409, "customer_busy", "The customer is being changed by other requests; try again.");
 async function credit(host, id, d) {
   for (let attempt = 0;attempt < TRIES; attempt++) {
-    const c = await load(host, CUSTOMERS, id, "customer");
+    const c = await loyalty(host, id);
     const points = n(c.loyalty_points) + d.points;
     if (points < 0)
       throw new ActionRefusal(409, "insufficient_points", `The customer holds ${n(c.loyalty_points)} points.`);
     try {
-      return await host.collections.update(CUSTOMERS, id, { loyalty_points: points, total_spent: round2(n(c.total_spent) + d.spent), visit_count: n(c.visit_count) + d.visits }, { expect: { loyalty_points: [String(c.loyalty_points)], total_spent: [String(c.total_spent)], visit_count: [String(c.visit_count)] } });
+      return await host.collections.update(LOYALTY, String(c.id), { loyalty_points: points, total_spent: round2(n(c.total_spent) + d.spent), visit_count: n(c.visit_count) + d.visits }, { expect: { loyalty_points: [String(c.loyalty_points)], total_spent: [String(c.total_spent)], visit_count: [String(c.visit_count)] } });
     } catch (err) {
       if (!busy(err))
         throw err;
     }
   }
-  throw new ActionRefusal(409, "customer_busy", "The customer is being changed by other requests; try again.");
+  throw customerBusy();
 }
 var openSession = async (input, host) => {
   const d = input;
@@ -137,10 +148,11 @@ async function sold(host, l) {
     throw new ActionRefusal(400, "line_empty", "A line names a product, or states its own name and price.");
   const tax_rate = l.tax_rate ?? (p ? n(p.tax_rate) : undefined);
   if (tax_rate === undefined)
-    throw new ActionRefusal(400, "tax_rate_missing", `"${product_name}" is not a product of the inventory: state its VAT rate.`);
+    throw new ActionRefusal(400, "tax_rate_missing", `"${product_name}" names no product: state its VAT rate.`);
   const net = round2(l.quantity * unit_price * (1 - (l.discount ?? 0) / 100));
   const tax = round2(net * tax_rate / 100);
-  return { product_id: p?.id ?? null, sku: p?.sku ?? null, product_name, quantity: l.quantity, unit_price, tax_rate, discount: l.discount ?? 0, net, tax, total: round2(net + tax) };
+  const stocked = Boolean(p) && p?.kind !== "service";
+  return { stocked, product_id: p?.id ?? null, sku: p?.sku ?? null, product_name, quantity: l.quantity, unit_price, tax_rate, discount: l.discount ?? 0, net, tax, total: round2(net + tax) };
 }
 async function tillOf(host, id) {
   if (id)
@@ -164,10 +176,11 @@ var checkout = async (input, host) => {
     lines.push(await sold(host, l));
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
   const tax_amount = round2(lines.reduce((s, l) => s + l.tax, 0));
-  const customer = d.customer_id ? await load(host, CUSTOMERS, d.customer_id, "customer") : null;
+  const customer = d.customer_id ? await load(host, "partners", d.customer_id, "customer") : null;
+  const points = customer ? n((await loyalty(host, String(customer.id))).loyalty_points) : 0;
   const redeemed = customer ? Math.min(d.redeem_points ?? 0, Math.floor((subtotal + tax_amount) / POINT_VALUE)) : 0;
-  if (customer && redeemed > n(customer.loyalty_points)) {
-    throw new ActionRefusal(409, "insufficient_points", `The customer holds ${n(customer.loyalty_points)} points.`);
+  if (redeemed > points) {
+    throw new ActionRefusal(409, "insufficient_points", `The customer holds ${points} points.`);
   }
   const loyalty_discount = round2(redeemed * POINT_VALUE);
   const total = round2(subtotal + tax_amount - loyalty_discount);
@@ -178,7 +191,6 @@ var checkout = async (input, host) => {
     payment_method: d.payment_method ?? "cash",
     customer_id: customer?.id ?? null,
     customer_name: customer?.name ?? null,
-    contact_id: customer?.contact_id ?? null,
     subtotal,
     tax_amount,
     loyalty_discount,
@@ -187,9 +199,9 @@ var checkout = async (input, host) => {
     loyalty_points_redeemed: redeemed,
     notes: d.notes ?? null
   });
-  for (const { net: _net, tax: _tax, ...l } of lines) {
+  for (const { net: _net, tax: _tax, stocked, ...l } of lines) {
     await host.collections.insert("pos_order_lines", { order_id: order.id, ...l });
-    if (l.product_id && session.warehouse_id) {
+    if (stocked && session.warehouse_id) {
       await moveStock(host, {
         product_id: l.product_id,
         warehouse_id: session.warehouse_id,

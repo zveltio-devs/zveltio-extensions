@@ -6,6 +6,7 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { applyDependencies } from '../../../testing/ext-harness';
 
 const ENGINE = join(import.meta.dir, '../../../../zveltio/packages/engine/src');
 const EXT_DIR = join(import.meta.dir, '..');
@@ -35,6 +36,7 @@ d(`${NAME}: declared collections`, () => {
       join(ENGINE, 'lib/extensions/declared-collections.js')
     );
     ({ db } = await getTestApp());
+    await applyDependencies(manifest);
     const files = await readDeclaredCollections(NAME, EXT_DIR, COLLECTIONS, manifest.integrity?.schemaSha256);
     await applyDeclaredCollections(db, NAME, files, true);
     // `false` is the boot / firm-activation path: it throws while any step is owed.
@@ -75,7 +77,7 @@ d(`${NAME}: declared collections`, () => {
        WHERE tenant_id IS NULL AND collection IN (${sql.join(COLLECTIONS)})`.execute(db);
     expect(rules.rows.map((r: { r: string }) => r.r).sort()).toEqual([
       'pos_cash_movements.amount:min',
-      'pos_customers.loyalty_points:min',
+      'pos_loyalty.loyalty_points:min',
       'pos_sessions.opening_float:min',
     ]);
   }, 120_000);

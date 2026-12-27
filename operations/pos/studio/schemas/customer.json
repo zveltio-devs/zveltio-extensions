@@ -3,18 +3,15 @@
   "id": "pos.customer",
   "title": "operations.pos.customer",
   "type": "detail",
-  "collection": "pos_customers",
+  "collection": "pos_loyalty",
   "record": {
     "$param": "id"
   },
   "fields": [
-    "name",
-    "phone",
-    "email",
+    "customer_id",
     "loyalty_points",
     "total_spent",
-    "visit_count",
-    "notes"
+    "visit_count"
   ],
   "panels": [
     {
@@ -48,7 +45,7 @@
           "field": "customer_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "customer_id"
           }
         }
       ],
@@ -73,7 +70,7 @@
           "field": "customer_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "customer_id"
           }
         }
       ]
