@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.2 (2026-12-27)
+
+- fix: a firm that is not registered for VAT (invoicing's company profile) writes quotes without VAT; they named 21% more than the invoice made from them
+
 ## 2.5.1 (2026-12-27)
 
 - fix: quotes expire oldest first; a run that stopped at its limit left the oldest waiting
