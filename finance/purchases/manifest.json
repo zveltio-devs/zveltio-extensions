@@ -3,7 +3,7 @@
   "displayName": "Supplier invoices",
   "category": "finance",
   "description": "Invoices from suppliers: recorded from the e-Facturi received through SPV, a file or by hand, tied to the shared partner, then approved and paid",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-purchases",
