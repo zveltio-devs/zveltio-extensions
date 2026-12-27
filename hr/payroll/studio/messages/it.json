@@ -71,5 +71,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Mese (1-12)",
   "payroll.form.notes": "Note",
-  "payroll.form.year": "Anno"
+  "payroll.form.year": "Anno",
+  "hr.payroll.revisalDraft": "Il file è un elenco dei contratti, per verifica. Revisal ha chiuso il 1º gennaio 2026; i contratti si comunicano in REGES-Online, che non accetta questo file. Continuare?"
 }

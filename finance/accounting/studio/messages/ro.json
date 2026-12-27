@@ -81,5 +81,6 @@
   "finance.accounting.ui.revenue": "Venituri",
   "finance.accounting.ui.totals": "Totaluri",
   "finance.accounting.voidConfirm": "Anulezi nota? O notă de stornare datată azi o scoate din evidență.",
-  "finance.accounting.voidEntry": "Anulează nota"
+  "finance.accounting.voidEntry": "Anulează nota",
+  "finance.accounting.d300Draft": "Fișierul e o ciornă pentru contabil: sumele din conturile de TVA pe perioada aleasă. Nu este declarația D300 și ANAF nu îl acceptă. Continui?"
 }

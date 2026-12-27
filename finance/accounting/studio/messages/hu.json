@@ -81,5 +81,6 @@
   "finance.accounting.ui.revenue": "Árbevétel",
   "finance.accounting.ui.totals": "Összegek",
   "finance.accounting.voidConfirm": "Sztornózza ezt a tételt? Egy mai keltezésű ellentétel kiveszi a könyvekből.",
-  "finance.accounting.voidEntry": "Tétel sztornózása"
+  "finance.accounting.voidEntry": "Tétel sztornózása",
+  "finance.accounting.d300Draft": "A fájl vázlat a könyvelőnek: az áfaszámlák összegei az időszakban. Nem a D300 bevallás, az ANAF nem fogadja el. Folytatja?"
 }

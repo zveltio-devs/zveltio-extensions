@@ -12,5 +12,6 @@
   "compliance.ro.saft.title": "SAF-T RO",
   "compliance.ro.saft.ui.address_optional": "Adresse (optional)",
   "compliance.ro.saft.ui.period_end": "Periodenende",
-  "compliance.ro.saft.ui.period_start": "Periodenbeginn"
+  "compliance.ro.saft.ui.period_start": "Periodenbeginn",
+  "compliance.ro.saft.draft": "Die Datei ist ein Entwurf: die Konten und Buchungen des Zeitraums. Sie ist noch kein vollständiges D406 und wird von ANAF nicht angenommen. Fortfahren?"
 }

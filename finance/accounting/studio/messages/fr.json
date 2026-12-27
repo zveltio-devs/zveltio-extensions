@@ -81,5 +81,6 @@
   "finance.accounting.ui.revenue": "Chiffre d'affaires",
   "finance.accounting.ui.totals": "Totaux",
   "finance.accounting.voidConfirm": "Annuler cette écriture ? Une écriture d'extourne datée d'aujourd'hui la retire des livres.",
-  "finance.accounting.voidEntry": "Annuler l'écriture"
+  "finance.accounting.voidEntry": "Annuler l'écriture",
+  "finance.accounting.d300Draft": "Le fichier est un brouillon pour le comptable : les montants des comptes de TVA sur la période. Ce n’est pas la déclaration D300 et l’ANAF ne l’accepte pas. Continuer ?"
 }

@@ -71,5 +71,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Maand (1-12)",
   "payroll.form.notes": "Notities",
-  "payroll.form.year": "Jaar"
+  "payroll.form.year": "Jaar",
+  "hr.payroll.revisalDraft": "Het bestand is een lijst van de contracten, ter controle. Revisal is op 1 januari 2026 gesloten; contracten worden gemeld in REGES-Online, dat dit bestand niet aanneemt. Doorgaan?"
 }

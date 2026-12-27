@@ -12,5 +12,6 @@
   "compliance.ro.saft.title": "SAF-T RO",
   "compliance.ro.saft.ui.address_optional": "Adresă (opțional)",
   "compliance.ro.saft.ui.period_end": "Sfârșit perioadă",
-  "compliance.ro.saft.ui.period_start": "Început perioadă"
+  "compliance.ro.saft.ui.period_start": "Început perioadă",
+  "compliance.ro.saft.draft": "Fișierul e o ciornă: conturile și înregistrările din perioadă. Nu este încă un D406 complet și ANAF nu îl acceptă. Continui?"
 }

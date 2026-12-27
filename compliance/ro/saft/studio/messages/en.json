@@ -12,5 +12,6 @@
   "compliance.ro.saft.title": "SAF-T RO",
   "compliance.ro.saft.ui.address_optional": "Address (optional)",
   "compliance.ro.saft.ui.period_end": "Period end",
-  "compliance.ro.saft.ui.period_start": "Period start"
+  "compliance.ro.saft.ui.period_start": "Period start",
+  "compliance.ro.saft.draft": "The file is a draft: the accounts and entries of the period. It is not yet a complete D406 and ANAF does not accept it. Continue?"
 }

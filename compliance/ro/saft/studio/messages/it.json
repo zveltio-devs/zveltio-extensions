@@ -12,5 +12,6 @@
   "compliance.ro.saft.title": "SAF-T RO",
   "compliance.ro.saft.ui.address_optional": "Indirizzo (facoltativo)",
   "compliance.ro.saft.ui.period_end": "Fine periodo",
-  "compliance.ro.saft.ui.period_start": "Inizio periodo"
+  "compliance.ro.saft.ui.period_start": "Inizio periodo",
+  "compliance.ro.saft.draft": "Il file è una bozza: i conti e le registrazioni del periodo. Non è ancora un D406 completo e l’ANAF non lo accetta. Continuare?"
 }

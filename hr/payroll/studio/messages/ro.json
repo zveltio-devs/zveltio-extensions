@@ -71,5 +71,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Luna (1-12)",
   "payroll.form.notes": "Observații",
-  "payroll.form.year": "An"
+  "payroll.form.year": "An",
+  "hr.payroll.revisalDraft": "Fișierul e o listă a contractelor, pentru verificare. Revisal s-a închis la 1 ianuarie 2026; contractele se transmit în REGES-Online, care nu primește acest fișier. Continui?"
 }

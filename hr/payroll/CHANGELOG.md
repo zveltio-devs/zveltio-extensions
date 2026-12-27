@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-27)
+
+- the Revisal CSV says before it is made that Revisal closed on 1 January 2026 and that REGES-Online does not take the file
+
 ## 3.0.0 (2026-12-26)
 
 - feat!: payroll is readable by administrators only, until they give a role access: payslips, periods, rates, adjustments, sick leave, overtime, meal vouchers and exports get no default access (`defaultGrants: false`), and neither do their actions. Any member of the company could read everyone's payslips and run the payroll

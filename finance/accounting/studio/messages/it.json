@@ -81,5 +81,6 @@
   "finance.accounting.ui.revenue": "Ricavi",
   "finance.accounting.ui.totals": "Totali",
   "finance.accounting.voidConfirm": "Stornare questa registrazione? Una registrazione di storno con data odierna la toglie dai libri.",
-  "finance.accounting.voidEntry": "Storna registrazione"
+  "finance.accounting.voidEntry": "Storna registrazione",
+  "finance.accounting.d300Draft": "Il file è una bozza per il contabile: gli importi dei conti IVA nel periodo. Non è la dichiarazione D300 e l’ANAF non lo accetta. Continuare?"
 }

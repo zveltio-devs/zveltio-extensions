@@ -81,5 +81,6 @@
   "finance.accounting.ui.revenue": "Ingresos",
   "finance.accounting.ui.totals": "Totales",
   "finance.accounting.voidConfirm": "¿Anular este asiento? Un asiento de reversión con fecha de hoy lo retira de los libros.",
-  "finance.accounting.voidEntry": "Anular asiento"
+  "finance.accounting.voidEntry": "Anular asiento",
+  "finance.accounting.d300Draft": "El archivo es un borrador para el contable: los importes de las cuentas de IVA del periodo. No es la declaración D300 y la ANAF no lo acepta. ¿Continuar?"
 }

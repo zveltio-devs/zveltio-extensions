@@ -81,5 +81,6 @@
   "finance.accounting.ui.revenue": "Revenue",
   "finance.accounting.ui.totals": "Totals",
   "finance.accounting.voidConfirm": "Void this entry? A reversing entry dated today takes it back out of the books.",
-  "finance.accounting.voidEntry": "Void entry"
+  "finance.accounting.voidEntry": "Void entry",
+  "finance.accounting.d300Draft": "The file is a draft for the accountant: the amounts of the VAT accounts over the period. It is not the D300 return and ANAF does not accept it. Continue?"
 }

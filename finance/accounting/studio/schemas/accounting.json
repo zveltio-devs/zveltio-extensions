@@ -726,6 +726,7 @@
         {
           "action": "generateD300",
           "label": "finance.accounting.btn.d300",
+          "confirm": "finance.accounting.d300Draft",
           "prompt": [
             "period_from",
             "period_to"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2 (2026-12-27)
+
+- the SAF-T file says before it is made that it is a draft, not a complete D406 that ANAF takes; the catalogue says so too
+
 ## 2.1.1 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
