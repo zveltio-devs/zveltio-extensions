@@ -9,6 +9,7 @@
   },
   "fields": [
     "name",
+    "client_id",
     {
       "field": "status",
       "display": "badge",

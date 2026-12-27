@@ -6,7 +6,7 @@
   "action": "checkout",
   "pick": {
     "session_id": "pos_sessions",
-    "customer_id": "pos_customers"
+    "customer_id": "partners"
   },
   "fields": [
     "lines",

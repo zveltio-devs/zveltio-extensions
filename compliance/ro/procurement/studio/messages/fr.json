@@ -1,6 +1,7 @@
 {
   "compliance.ro.procurement.action.cancel": "Annuler la commande",
   "compliance.ro.procurement.action.confirm": "Confirmer",
+  "compliance.ro.procurement.action.print": "Imprimer (PDF)",
   "compliance.ro.procurement.action.receive": "Marquer comme reçue",
   "compliance.ro.procurement.addLine": "+ Ligne",
   "compliance.ro.procurement.allocated": "Alloué",
@@ -37,6 +38,7 @@
   "compliance.ro.procurement.field.endDate": "Date de fin",
   "compliance.ro.procurement.field.reason": "Motif",
   "compliance.ro.procurement.field.startDate": "Date de début",
+  "compliance.ro.procurement.field.supplier_document": "Document du fournisseur (facture ou bon de livraison)",
   "compliance.ro.procurement.filter.all": "Tous",
   "compliance.ro.procurement.form.lineItemsJson": "Line items (JSON)",
   "compliance.ro.procurement.input.items": "Lignes",
@@ -69,9 +71,9 @@
   "compliance.ro.procurement.supplier.other": "Nom du fournisseur, s'il n'est pas enregistré",
   "compliance.ro.procurement.tab.budget": "Budget",
   "compliance.ro.procurement.tab.contracts": "Contrats",
+  "compliance.ro.procurement.tab.evaluations": "Évaluations des fournisseurs",
   "compliance.ro.procurement.tab.orders": "Commandes",
   "compliance.ro.procurement.tab.receptions": "Bons de réception",
-  "compliance.ro.procurement.tab.suppliers": "Fournisseurs",
   "compliance.ro.procurement.title": "Marchés publics RO",
   "compliance.ro.procurement.toast.orderCreated": "Commande créée.",
   "compliance.ro.procurement.toast.vendorRegistered": "Fournisseur enregistré.",
@@ -86,7 +88,5 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Département",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "TVA 19 %",
-  "compliance.ro.procurement.action.print": "Imprimer (PDF)",
-  "compliance.ro.procurement.field.supplier_document": "Document du fournisseur (facture ou bon de livraison)"
+  "compliance.ro.procurement.vat19": "TVA 19 %"
 }

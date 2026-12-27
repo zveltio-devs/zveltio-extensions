@@ -1,6 +1,7 @@
 {
   "compliance.ro.procurement.action.cancel": "Cancel order",
   "compliance.ro.procurement.action.confirm": "Confirm",
+  "compliance.ro.procurement.action.print": "Print (PDF)",
   "compliance.ro.procurement.action.receive": "Mark received",
   "compliance.ro.procurement.addLine": "+ Line",
   "compliance.ro.procurement.allocated": "Allocated",
@@ -37,6 +38,7 @@
   "compliance.ro.procurement.field.endDate": "End date",
   "compliance.ro.procurement.field.reason": "Reason",
   "compliance.ro.procurement.field.startDate": "Start date",
+  "compliance.ro.procurement.field.supplier_document": "Supplier's document (invoice or delivery note)",
   "compliance.ro.procurement.filter.all": "All",
   "compliance.ro.procurement.form.lineItemsJson": "Line items (JSON)",
   "compliance.ro.procurement.input.items": "Lines",
@@ -69,9 +71,9 @@
   "compliance.ro.procurement.supplier.other": "Supplier's name, if not registered",
   "compliance.ro.procurement.tab.budget": "Budget",
   "compliance.ro.procurement.tab.contracts": "Contracts",
+  "compliance.ro.procurement.tab.evaluations": "Supplier evaluations",
   "compliance.ro.procurement.tab.orders": "Orders",
   "compliance.ro.procurement.tab.receptions": "Reception notes",
-  "compliance.ro.procurement.tab.suppliers": "Suppliers",
   "compliance.ro.procurement.title": "RO Public Procurement",
   "compliance.ro.procurement.toast.orderCreated": "Order created.",
   "compliance.ro.procurement.toast.vendorRegistered": "Vendor registered.",
@@ -86,7 +88,5 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Judet",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "VAT 19%",
-  "compliance.ro.procurement.action.print": "Print (PDF)",
-  "compliance.ro.procurement.field.supplier_document": "Supplier's document (invoice or delivery note)"
+  "compliance.ro.procurement.vat19": "VAT 19%"
 }

@@ -5,7 +5,7 @@
   "type": "form",
   "action": "createOrder",
   "pick": {
-    "supplier_id": "procurement_suppliers",
+    "supplier_id": "partners",
     "contract_id": "procurement_contracts",
     "budget_line_id": "procurement_budget_lines"
   },

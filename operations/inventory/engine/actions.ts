@@ -5,14 +5,18 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 // the data API (`host.collections`): the collections' permissions, column
 // rules, revisions, flows and audit are a PATCH's own, and a throw rolls back
 // everything the action wrote — a transfer leaves both warehouses or neither.
-// Warehouses, suppliers, products, variants and batches are plain edits
-// through `/api/data`; stock, movements, average cost, batch quantities and an
+// Warehouses, variants, batches and what is stocked of a product (its cost price
+// and reorder point) are plain edits through `/api/data`; stock, movements, average cost, batch quantities and an
 // order's number, status and receipts are written only here (`writtenBy`). Who may move stock or receive an order is the engine's
-// rules on these collections, not this file's.
+// rules on these collections, not this file's. The product itself and the
+// supplier are `masterdata`'s records (ADR 0101); a product costs what its
+// `stock_items` row says, so who sells it need not see that.
 
 type Host = Parameters<ExtensionAction>[1];
 type Row = Record<string, unknown>;
 
+const ITEMS = 'stock_items';
+const PRODUCTS = 'products';
 const LEVELS = 'stock_levels';
 const MOVES = 'stock_movements';
 const SERIES = 'purchase_order_series';
@@ -73,6 +77,20 @@ async function shift(host: Host, productId: string, warehouseId: string, delta: 
   throw new ActionRefusal(409, 'stock_busy', 'The stock level is being changed by other requests; try again.');
 }
 
+/** What is kept about a product in stock, made with its first movement. */
+async function stockItem(host: Host, productId: string): Promise<Row> {
+  const item = await first(host, ITEMS, { product_id: productId });
+  if (item) return item;
+  // Two first movements at once meet on the unique product: the loser's
+  // transaction is aborted by then, so it is refused and its retry finds the row.
+  return host.collections.insert(ITEMS, { product_id: productId }).catch((err) => {
+    if ((err as { code?: unknown }).code === '23505') throw productBusy();
+    throw err;
+  });
+}
+
+const productBusy = () => new ActionRefusal(409, 'product_busy', 'The product is being changed by other requests; try again.');
+
 /**
  * The product's weighted-average cost after `added` units at `cost` came in,
  * already counted in its levels. A product never costed (`avg_cost` null) averages
@@ -80,19 +98,18 @@ async function shift(host: Host, productId: string, warehouseId: string, delta: 
  */
 async function average(host: Host, productId: string, added: number, cost: number): Promise<number> {
   for (let attempt = 0; attempt < TRIES; attempt++) {
-    const p = await load(host, 'products', productId, 'product');
+    const item = await stockItem(host, productId);
     const held = qty((await all(host, LEVELS, { product_id: productId })).reduce((s, l) => s + Number(l.quantity), 0));
     const before = Math.max(0, held - added);
-    const base = p.avg_cost == null ? Number(p.cost_price) : Number(p.avg_cost);
-    const avg = held > 0 ? Math.round(((before * base + added * cost) / held) * 1e4) / 1e4 : cost;
+    const avg = held > 0 ? Math.round(((before * unitCost(item) + added * cost) / held) * 1e4) / 1e4 : cost;
     try {
-      await host.collections.update('products', productId, { avg_cost: avg }, { expect: { avg_cost: [p.avg_cost == null ? null : String(p.avg_cost)] } });
+      await host.collections.update(ITEMS, String(item.id), { avg_cost: avg }, { expect: { avg_cost: [item.avg_cost == null ? null : String(item.avg_cost)] } });
       return avg;
     } catch (err) {
       if (!busy(err)) throw err;
     }
   }
-  throw new ActionRefusal(409, 'product_busy', 'The product is being changed by other requests; try again.');
+  throw productBusy();
 }
 
 const moveStock: ExtensionAction = async (input, host) => {
@@ -113,6 +130,9 @@ const moveStock: ExtensionAction = async (input, host) => {
   if (transfer && d.destination_warehouse_id === d.warehouse_id) {
     throw new ActionRefusal(400, 'same_warehouse', 'A transfer goes to another warehouse.');
   }
+  const product = await load(host, PRODUCTS, d.product_id, 'product');
+  if (product.kind === 'service') throw new ActionRefusal(409, 'not_stocked', `${product.name} is a service and has no stock.`);
+  await stockItem(host, d.product_id);
   const q = qty(d.quantity);
   await shift(host, d.product_id, d.warehouse_id, d.type === 'out' || transfer ? -q : q);
   if (transfer) await shift(host, d.product_id, d.destination_warehouse_id!, q);
@@ -175,7 +195,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** The products lines name by SKU (what a person types) or by id (what a program holds), as ids. */
 async function productIds(host: Host, refs: string[]): Promise<(ref: string) => string> {
   const skus = [...new Set(refs.filter((x) => !UUID.test(x)).map((x) => x.trim()))];
-  const found = skus.length ? await all(host, 'products', { sku: { in: skus } }) : [];
+  const found = skus.length ? await all(host, PRODUCTS, { sku: { in: skus } }) : [];
   const bySku = new Map(found.map((p) => [String(p.sku), String(p.id)]));
   const missing = skus.filter((s) => !bySku.has(s));
   if (missing.length) throw new ActionRefusal(400, 'product_not_found', `No product with the SKU ${missing.join(', ')}.`);
@@ -283,6 +303,9 @@ const receivePurchaseOrder: ExtensionAction = async (input, host) => {
       { quantity_received: qty(Number(line.quantity_received) + q) },
       { expect: { quantity_received: [String(line.quantity_received)] } },
     );
+    const productId = String(line.product_id);
+    // A service ordered is received on its line and enters no stock.
+    if ((await load(host, PRODUCTS, productId, 'product')).kind === 'service') continue;
     let batchId: unknown = null;
     if (recv.batch_number) {
       const key = { product_id: line.product_id, warehouse_id: warehouseId, batch_number: recv.batch_number };
@@ -291,7 +314,6 @@ const receivePurchaseOrder: ExtensionAction = async (input, host) => {
         ? (await host.collections.update('product_batches', String(batch.id), { quantity: qty(Number(batch.quantity) + q) }, { expect: { quantity: [String(batch.quantity)] } })).id
         : (await host.collections.insert('product_batches', { ...key, quantity: q, expiry_date: recv.expiry_date ?? null, unit_cost: line.unit_cost })).id;
     }
-    const productId = String(line.product_id);
     await shift(host, productId, warehouseId, q);
     const avg = await average(host, productId, q, Number(line.unit_cost));
     await host.collections.insert(MOVES, {
@@ -332,51 +354,54 @@ const receiveLine: ExtensionAction = async (input, host) => {
 const SHOWN = 200;
 const NONE = '00000000-0000-0000-0000-000000000000';
 
-/** What each active product holds across all warehouses. */
+/** What each active stocked product holds across all warehouses. */
 async function holdings(host: Host) {
+  const [levels, items, products] = await Promise.all([all(host, LEVELS), all(host, ITEMS), all(host, PRODUCTS, { is_active: true })]);
   const held = new Map<string, number>();
-  for (const l of await all(host, LEVELS)) held.set(String(l.product_id), (held.get(String(l.product_id)) ?? 0) + Number(l.quantity));
-  const products = await all(host, 'products', { is_active: true });
-  return products.map((p) => ({ product: p, total_stock: qty(held.get(String(p.id)) ?? 0) }));
+  for (const l of levels) held.set(String(l.product_id), (held.get(String(l.product_id)) ?? 0) + Number(l.quantity));
+  const byId = new Map(products.map((p) => [String(p.id), p]));
+  return items.flatMap((item) => {
+    const product = byId.get(String(item.product_id));
+    return product ? [{ item, product, total_stock: qty(held.get(String(product.id)) ?? 0) }] : [];
+  });
 }
 
 /** Active products at or below their reorder point, the furthest below first. */
 const lowStock: ExtensionAction = async (_input, host) =>
   (await holdings(host))
-    .filter(({ product, total_stock }) => Number(product.reorder_point) > 0 && total_stock <= Number(product.reorder_point))
-    .sort((a, b) => a.total_stock - Number(a.product.reorder_point) - (b.total_stock - Number(b.product.reorder_point)))
-    .map(({ product, total_stock }) => ({ ...product, total_stock }));
+    .filter(({ item, total_stock }) => Number(item.reorder_point) > 0 && total_stock <= Number(item.reorder_point))
+    .sort((a, b) => a.total_stock - Number(a.item.reorder_point) - (b.total_stock - Number(b.item.reorder_point)))
+    .map(({ item, product, total_stock }) => ({ ...item, sku: product.sku, name: product.name, unit: product.unit, total_stock }));
 
-/** Studio's screen of `lowStock`: the products themselves, each opening its page. */
+/** Studio's screen of `lowStock`: the stocked products themselves, each opening its page. */
 const showLowStock: ExtensionAction = async (input, host) => {
   const low = (await lowStock(input, host)) as Row[];
   return {
     view: {
       type: 'list',
-      collection: 'products',
+      collection: ITEMS,
       title: 'inventory.lowStock',
       // The ids go in a query address, so the furthest below only. With none, an id no record has: an empty list, not every product.
       filter: [{ field: 'id', op: 'in', value: low.length ? low.slice(0, SHOWN).map((p) => String(p.id)) : [NONE] }],
-      fields: [{ field: 'sku', display: 'mono' }, 'name', 'reorder_point', 'reorder_qty'],
-      sort: 'name',
+      fields: ['product_id', 'reorder_point', 'reorder_qty'],
       open: 'inventory.product',
     },
   };
 };
 
 /** A product's unit cost: its average, or its cost price where never received at a cost. */
-const unitCost = (p: Row) => Number(p.avg_cost == null ? p.cost_price : p.avg_cost);
+const unitCost = (item: Row) => Number(item.avg_cost ?? item.cost_price ?? 0);
 
 /** Stock on hand at average cost, most valuable first. */
 const valuation: ExtensionAction = async (_input, host) => {
   const rows = (await holdings(host))
-    .map(({ product: p, total_stock }) => ({
-      id: p.id,
-      name: p.name,
-      sku: p.sku,
-      avg_cost: unitCost(p),
+    .map(({ item, product, total_stock }) => ({
+      id: product.id,
+      name: product.name,
+      sku: product.sku,
+      avg_cost: unitCost(item),
       total_qty: total_stock,
-      inventory_value: round2(total_stock * unitCost(p)),
+      inventory_value: round2(total_stock * unitCost(item)),
     }))
     .sort((a, b) => b.inventory_value - a.inventory_value);
   return { rows, totals: { inventory_value: round2(rows.reduce((s, r) => s + r.inventory_value, 0)) } };
@@ -386,9 +411,10 @@ const valuation: ExtensionAction = async (_input, host) => {
 const stockValue: ExtensionAction = async (input, host) => {
   const { product_id } = input as { product_id?: string };
   if (!product_id) return ((await valuation({}, host)) as { totals: { inventory_value: number } }).totals.inventory_value;
-  const p = await load(host, 'products', product_id, 'product');
+  const item = await first(host, ITEMS, { product_id });
+  if (!item) return 0;
   const held = (await all(host, LEVELS, { product_id })).reduce((s, l) => s + Number(l.quantity), 0);
-  return round2(qty(held) * unitCost(p));
+  return round2(qty(held) * unitCost(item));
 };
 
 /** The first and last day of the next `days` (30 by default), in the organization's zone. */

@@ -33,9 +33,10 @@
     },
     {
       "name": "product_id",
-      "type": "uuid",
+      "type": "m2o",
       "label": "Product",
       "indexed": true,
+      "options": { "related_collection": "products" },
       "translations": {
         "ro": { "label": "Produs" },
         "de": { "label": "Produkt" },
@@ -166,6 +167,16 @@
       "type": "m2o",
       "field": "order_id",
       "target": "pos_orders",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "pos_order_lines_product_id",
+      "type": "m2o",
+      "field": "product_id",
+      "target": "products",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

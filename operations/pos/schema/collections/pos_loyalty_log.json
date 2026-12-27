@@ -19,7 +19,7 @@
       "label": "Client",
       "indexed": true,
       "required": true,
-      "options": { "related_collection": "pos_customers" },
+      "options": { "related_collection": "partners" },
       "translations": {
         "ro": { "label": "Client" },
         "de": { "label": "Kunde" },
@@ -88,7 +88,7 @@
       "name": "pos_loyalty_log_customer_id",
       "type": "m2o",
       "field": "customer_id",
-      "target": "pos_customers",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

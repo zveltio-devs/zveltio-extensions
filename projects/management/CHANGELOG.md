@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0 (2026-12-27)
+
+- feat!: a project's client is a partner picked from the new extension Partners and products (`masterdata`), which Projects now requires; before, `client_id` and `client_type` were texts nothing checked, and no screen showed them. The list and the project's page show the client
+- there is no upgrade from 2.x: remove the extension with its data and install it again
+
 ## 2.2.2 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

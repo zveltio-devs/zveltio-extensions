@@ -13,12 +13,13 @@ const today = () => new Date().toISOString().slice(0, 10);
 type Row = Record<string, unknown>;
 
 const DEFAULTS: Record<string, Row> = {
-  trace_items: { is_active: true, allergens: [] },
+  products: { is_active: true, unit: 'kg' },
+  trace_products: { allergens: [] },
 };
 // What each m2o field points at, for `expand`.
 const TARGET: Record<string, string> = {
-  item_id: 'trace_items',
-  supplier_id: 'trace_suppliers',
+  product_id: 'products',
+  supplier_id: 'partners',
   location_id: 'trace_locations',
   to_location_id: 'trace_locations',
   lot_id: 'trace_lots',
@@ -101,9 +102,17 @@ const refusal = async (p: Promise<unknown>, code: string) => {
 
 const id = (r: unknown) => String((r as Row).id);
 
+/** A product, with what traceability keeps about it; its id. */
+async function product(t: ReturnType<typeof fakeHost>, sku: string, profile: Row = {}) {
+  const { name = sku, ...more } = profile;
+  const p = id(await t.c.insert('products', { sku, name }));
+  await t.c.insert('trace_products', { product_id: p, type: 'raw', ...more });
+  return p;
+}
+
 async function stocked(t: ReturnType<typeof fakeHost>, quantity = 10) {
-  const item = id(await t.c.insert('trace_items', { code: 'FLOUR', name: 'Faină', type: 'raw', default_unit: 'kg' }));
-  const lot = id(await a.receiveLot({ item_id: item, quantity_initial: quantity, unit: 'kg' }, t.host));
+  const item = await product(t, 'FLOUR', { name: 'Faină' });
+  const lot = id(await a.receiveLot({ product_id: item, quantity_initial: quantity, unit: 'kg' }, t.host));
   await a.releaseLot({ id: lot }, t.host);
   return { item, lot };
 }
@@ -111,8 +120,8 @@ async function stocked(t: ReturnType<typeof fakeHost>, quantity = 10) {
 describe('lots', () => {
   it('receive into quarantine, release as a decision, and never straight back from a recall', async () => {
     const t = fakeHost();
-    const item = id(await t.c.insert('trace_items', { code: 'A', name: 'A', type: 'raw', default_unit: 'kg' }));
-    const lot = (await a.receiveLot({ item_id: item, quantity_initial: 2.5, unit: 'kg' }, t.host)) as Row;
+    const item = await product(t, 'A');
+    const lot = (await a.receiveLot({ product_id: item, quantity_initial: 2.5, unit: 'kg' }, t.host)) as Row;
     expect([lot.status, lot.quantity_remaining, lot.reception_date]).toEqual(['quarantine', '2.5', expect.any(String)]);
     expect(String(lot.lot_number)).toMatch(/^IN-\d{8}-[0-9A-F]{6}$/);
     expect(t.rows('trace_movements').map((m) => [m.type, m.quantity])).toEqual([['reception', 2.5]]);
@@ -126,24 +135,24 @@ describe('lots', () => {
     await a.setLotStatus({ id: id(lot), status: 'returned' }, t.host);
     await refusal(a.setLotStatus({ id: id(lot), status: 'available' }, t.host), 'release_from_quarantine');
     await refusal(a.setLotStatus({ id: id(lot), status: 'returned' }, t.host), 'same_status');
-    await refusal(a.receiveLot({ item_id: item, quantity_initial: 0.0004, unit: 'kg' }, t.host), 'zero_quantity');
+    await refusal(a.receiveLot({ product_id: item, quantity_initial: 0.0004, unit: 'kg' }, t.host), 'zero_quantity');
     await refusal(a.releaseLot({ id: 'nope' }, t.host), 'lot_not_found');
 
     // Scanned, not typed: the GS1 code fills the supplier's lot, the date and the GTIN.
-    const scanned = (await a.receiveLot({ item_id: item, quantity_initial: 1, unit: 'kg', gs1_scan: '01054123450000131727123110L42' }, t.host)) as Row;
+    const scanned = (await a.receiveLot({ product_id: item, quantity_initial: 1, unit: 'kg', gs1_scan: '01054123450000131727123110L42' }, t.host)) as Row;
     expect([scanned.gtin_scanned, scanned.best_before_date, scanned.supplier_lot_ref]).toEqual(['05412345000013', '2027-12-31', 'L42']);
   });
 
   it('low stock: available lots against the alert, the furthest below first', async () => {
     const t = fakeHost();
     const { item } = await stocked(t, 3);
-    t.rows('trace_items')[0]!.min_stock_alert = '5';
-    const none = id(await t.c.insert('trace_items', { code: 'B', name: 'B', type: 'raw', default_unit: 'kg', min_stock_alert: '1' }));
-    await t.c.insert('trace_items', { code: 'C', name: 'C', type: 'raw', default_unit: 'kg' });
+    t.rows('trace_products')[0]!.min_stock_alert = '5';
+    const none = await product(t, 'B', { min_stock_alert: '1' });
+    await product(t, 'C');
     await a.setLotStatus({ id: String(t.rows('trace_lots')[0]!.id), status: 'returned' }, t.host);
     const low = (await a.lowStock({}, t.host)) as Row[];
     // A returned lot is not stock: 0 of 5 is further below than 0 of 1.
-    expect(low.map((i) => [i.id, i.total_remaining])).toEqual([
+    expect(low.map((i) => [i.product_id, i.total_remaining])).toEqual([
       [item, 0],
       [none, 0],
     ]);
@@ -154,7 +163,7 @@ describe('production', () => {
   it('consumes only into a running order, never its own output, never below zero', async () => {
     const t = fakeHost();
     const { item, lot } = await stocked(t, 5);
-    const order = (await a.createProductionOrder({ output_item_id: item, planned_quantity: 4, unit: 'kg' }, t.host)) as Row;
+    const order = (await a.createProductionOrder({ output_product_id: item, planned_quantity: 4, unit: 'kg' }, t.host)) as Row;
     expect(order.status).toBe('draft');
     expect(t.rows('trace_lots').find((l) => l.id === order.output_lot_id)?.status).toBe('quarantine');
 
@@ -186,12 +195,12 @@ describe('production', () => {
   it('makes what the recipe says, and a cancelled order leaves no lot waiting', async () => {
     const t = fakeHost();
     const { item, lot } = await stocked(t, 5);
-    const recipe = id(await t.c.insert('trace_recipes', { name: 'Pâine', output_item_id: item, output_unit: 'buc', output_quantity: 1 }));
+    const recipe = id(await t.c.insert('trace_recipes', { name: 'Pâine', output_product_id: item, output_unit: 'buc', output_quantity: 1 }));
     await refusal(a.createProductionOrder({ planned_quantity: 4 }, t.host), 'no_output');
     await refusal(a.createProductionOrder({ planned_quantity: 4, recipe_id: 'nope' }, t.host), 'recipe_not_found');
     const order = (await a.createProductionOrder({ planned_quantity: 4, recipe_id: recipe }, t.host)) as Row;
     const output = () => t.rows('trace_lots').find((l) => l.id === order.output_lot_id)!;
-    expect([order.unit, output().unit, output().item_id]).toEqual(['buc', 'buc', item]);
+    expect([order.unit, output().unit, output().product_id]).toEqual(['buc', 'buc', item]);
     await a.startProduction({ id: id(order) }, t.host);
     await a.consumeLot({ production_order_id: id(order), lot_id: lot, quantity_used: 2 }, t.host);
     await a.cancelProduction({ id: id(order), notes: 'Oven broke' }, t.host);
@@ -205,7 +214,7 @@ describe('production', () => {
   it('reads the lot again when another scan took from it first', async () => {
     const t = fakeHost();
     const { item, lot } = await stocked(t, 3);
-    const order = id(await a.createProductionOrder({ output_item_id: item, planned_quantity: 1, unit: 'kg' }, t.host));
+    const order = id(await a.createProductionOrder({ output_product_id: item, planned_quantity: 1, unit: 'kg' }, t.host));
     await a.startProduction({ id: order }, t.host);
     const update = t.c.update;
     let raced = false;
@@ -225,7 +234,7 @@ describe('tracing, recalls and dispatches', () => {
   async function chain() {
     const t = fakeHost();
     const { item, lot } = await stocked(t, 10);
-    const order = id(await a.createProductionOrder({ output_item_id: item, planned_quantity: 2, unit: 'kg' }, t.host));
+    const order = id(await a.createProductionOrder({ output_product_id: item, planned_quantity: 2, unit: 'kg' }, t.host));
     await a.startProduction({ id: order }, t.host);
     await a.consumeLot({ production_order_id: order, lot_id: lot, quantity_used: 1 }, t.host);
     await a.consumeLot({ production_order_id: order, lot_id: lot, quantity_used: 1 }, t.host);
@@ -261,9 +270,9 @@ describe('tracing, recalls and dispatches', () => {
     expect(ids(await a.traceLot({ lot_id: finished }, t.host))).toEqual([[lot], [], [dispatch]]);
     expect(readActionResult(await a.traceLot({ lot_id: lot }, t.host)).kind).toBe('view');
     t.rows('trace_lots').find((l) => l.id === lot)!.best_before_date = today();
-    t.rows('trace_items')[0]!.min_stock_alert = '50';
+    t.rows('trace_products')[0]!.min_stock_alert = '50';
     const alerts = await a.stockAlerts({ days: 3 }, t.host);
-    expect(ids(alerts)).toEqual([[lot], [String(t.rows('trace_items')[0]!.id)]]);
+    expect(ids(alerts)).toEqual([[lot], [String(t.rows('trace_products')[0]!.id)]]);
     expect(readActionResult(alerts).kind).toBe('view');
   });
 
@@ -271,9 +280,9 @@ describe('tracing, recalls and dispatches', () => {
     const { t, finished } = await chain();
     const lot = () => t.rows('trace_lots').find((l) => l.id === finished)!;
     expect(lot()).toMatchObject({ production_date: today(), best_before_date: null });
-    const item = String(lot().item_id);
-    t.rows('trace_items').find((i) => i.id === item)!.shelf_life_days = 5;
-    const order = id(await a.createProductionOrder({ output_item_id: item, planned_quantity: 1, unit: 'kg' }, t.host));
+    const item = String(lot().product_id);
+    t.rows('trace_products').find((i) => i.product_id === item)!.shelf_life_days = 5;
+    const order = id(await a.createProductionOrder({ output_product_id: item, planned_quantity: 1, unit: 'kg' }, t.host));
     await a.startProduction({ id: order }, t.host);
     await a.completeProduction({ id: order, actual_quantity: 1 }, t.host);
     const made = t.rows('trace_lots').at(-1)!;
@@ -304,6 +313,24 @@ describe('tracing, recalls and dispatches', () => {
     expect(t.rows('trace_lots')[0]!.quantity_remaining).toBe(3);
     expect(t.rows('trace_movements').at(-1)).toMatchObject({ type: 'dispatch', quantity: -2, reference_number: 'F-1', customer_id: 'cust-1' });
     await refusal(a.cancelDispatch({ id: dispatch }, t.host), 'dispatch_not_pending');
+  });
+});
+
+describe('the shared records', () => {
+  it('a lot shows its product, what traceability adds to it, and its supplier; goods go to a partner', async () => {
+    const t = fakeHost();
+    const p = await product(t, 'SOY', { name: 'Soia', allergens: ['soia'], storage_conditions: 'uscat' });
+    const supplier_id = id(await t.c.insert('partners', { name: 'Moara SRL', tax_id: '14399840' }));
+    const lot = id(await a.receiveLot({ product_id: p, supplier_id, quantity_initial: 5, unit: 'kg' }, t.host));
+    await a.releaseLot({ id: lot }, t.host);
+    expect(await a.scanLot({ lot_id: lot }, t.host)).toMatchObject({ item_name: 'Soia', allergens: ['soia'], storage_conditions: 'uscat', supplier_name: 'Moara SRL' });
+    expect(await a.traceUpstream({ lot_id: lot }, t.host)).toMatchObject({ item_name: 'Soia', allergens: ['soia'], supplier_name: 'Moara SRL' });
+    const { rows } = await buildReport({ kind: 'ansvsa', from: today(), to: today() }, t.host);
+    expect(rows[0]).toMatchObject({ 'Cod produs': 'SOY', 'Denumire produs': 'Soia', Tip: 'raw', 'CUI furnizor': '14399840' });
+
+    const customer_id = id(await t.c.insert('partners', { name: 'Brutăria' }));
+    expect(await a.directDispatch({ lot_id: lot, quantity_dispatched: 1, customer_id }, t.host)).toMatchObject({ customer_id, customer_name: 'Brutăria' });
+    await refusal(a.directDispatch({ lot_id: lot, quantity_dispatched: 1 }, t.host), 'customer_required');
   });
 });
 
@@ -342,7 +369,7 @@ describe('labels and reports', () => {
   it('the HACCP report reads as text, and receptions leave out what production made', async () => {
     const t = fakeHost();
     const { item, lot } = await stocked(t, 5);
-    const order = id((await a.createProductionOrder({ output_item_id: item, planned_quantity: 1, unit: 'kg' }, t.host)) as Row);
+    const order = id((await a.createProductionOrder({ output_product_id: item, planned_quantity: 1, unit: 'kg' }, t.host)) as Row);
     await a.startProduction({ id: order }, t.host);
     await a.consumeLot({ production_order_id: order, lot_id: lot, quantity_used: 1 }, t.host);
     const checks = [
@@ -372,7 +399,7 @@ describe('labels and reports', () => {
   it("every report's rows carry exactly its declared columns, in order", async () => {
     const t = fakeHost();
     const { item, lot } = await stocked(t, 5);
-    const order = id((await a.createProductionOrder({ output_item_id: item, planned_quantity: 1, unit: 'kg' }, t.host)) as Row);
+    const order = id((await a.createProductionOrder({ output_product_id: item, planned_quantity: 1, unit: 'kg' }, t.host)) as Row);
     await a.startProduction({ id: order }, t.host);
     await a.consumeLot({ production_order_id: order, lot_id: lot, quantity_used: 1 }, t.host);
     await a.completeProduction({ id: order, actual_quantity: 1 }, t.host);

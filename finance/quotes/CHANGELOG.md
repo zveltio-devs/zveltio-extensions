@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0 (2026-12-27)
+
+- feat!: a quote is written for a partner picked from the new extension Partners and products (`masterdata`), which Quotes now requires, and takes the partner's name and e-mail; `client_id` replaces `contact_id` and `organization_id`. A client named by hand still works
+- feat: a line names a product by its code and takes its name, price and VAT; the invoice made from the quote keeps the product and the client, with the client's tax code and payment terms
+- requires Invoicing 4.0.0
+- there is no upgrade from 2.x: remove the extension with its data and install it again
+
 ## 2.5.2 (2026-12-27)
 
 - fix: a firm that is not registered for VAT (invoicing's company profile) writes quotes without VAT; they named 21% more than the invoice made from them

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0 (2026-12-27)
+
+- feat!: a subscriber can be a partner picked from the new extension Partners and products (`masterdata`), which Subscriptions now requires, and takes the partner's name and e-mail; `client_id` replaces `contact_id` and `organization_id`, two texts nothing checked
+- there is no upgrade from 2.x: remove the extension with its data and install it again
+
 ## 2.7.1 (2026-12-27)
 
 - fix: subscribers cancelled at the end of a period are ended longest due first; the newest came first, and enough of them still running could hold back the ones to end

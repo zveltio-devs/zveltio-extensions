@@ -43,7 +43,8 @@ function addDays(iso: string, days: number): string {
 }
 
 type LineIn = {
-	description: string;
+	product?: string;
+	description?: string;
 	quantity?: number;
 	unit_price?: number;
 	tax_rate?: number;
@@ -53,7 +54,8 @@ type LineIn = {
 
 type QuoteIn = Row & {
 	title: string;
-	client_name: string;
+	client_id?: string;
+	client_name?: string;
 	valid_until?: string;
 	valid_days?: number;
 	discount_percent?: number;
@@ -62,9 +64,6 @@ type QuoteIn = Row & {
 };
 
 const HEADER = [
-	"contact_id",
-	"organization_id",
-	"client_email",
 	"currency",
 	"tax_rate",
 	"notes",
@@ -88,12 +87,42 @@ async function chargesVat(host: Host): Promise<boolean> {
 	return (res.records as Row[])[0]?.vat_payer !== false;
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** A line that names a product, by its code or id, takes from it what the caller leaves out. */
+async function fromProduct(host: Host, { product: key, ...given }: LineIn, currency: string) {
+	const l = { ...given, description: given.description || undefined };
+	if (!key) {
+		if (!l.description) throw new ActionRefusal(400, "line_empty", "A line has a description or a product.");
+		return { ...l, product_id: null, description: l.description };
+	}
+	const p = UUID.test(key)
+		? await host.collections.read("products", key)
+		: ((await host.collections.list("products", { filter: { sku: key }, limit: 1, count: "none" })).records as Row[])[0];
+	if (!p?.is_active) throw new ActionRefusal(404, "product_not_found", `There is no active product "${key}".`);
+	if (l.unit_price === undefined && p.currency !== currency)
+		throw new ActionRefusal(409, "product_currency", `${p.name} is priced in ${p.currency}, the quote is in ${currency}: state the line's price.`);
+	return {
+		...l,
+		product_id: String(p.id),
+		description: l.description ?? String(p.name),
+		unit_price: l.unit_price ?? Number(p.sale_price),
+		tax_rate: l.tax_rate ?? Number(p.tax_rate),
+	};
+}
+
 /** A quote and its lines, its totals computed from them and its number claimed from a `quote` series. */
 const createQuote: ExtensionAction = async (input, host) => {
 	const d = input as QuoteIn;
 	const disc = d.discount_percent ?? 0;
+	const partner = d.client_id ? await host.collections.read("partners", d.client_id) : null;
+	if (d.client_id && !partner) throw new ActionRefusal(404, "client_not_found", "No such client.");
+	const client_name = d.client_name || partner?.legal_name || partner?.name;
+	if (!client_name) throw new ActionRefusal(422, "client_required", "Pick the client, or name a one-off one.");
 	const withVat = await chargesVat(host);
-	const lines = d.lines.map((l, i) => {
+	const named: Awaited<ReturnType<typeof fromProduct>>[] = [];
+	for (const l of d.lines) named.push(await fromProduct(host, l, (d.currency as string) || "RON"));
+	const lines = named.map((l, i) => {
 		const quantity = l.quantity ?? 1;
 		const unit_price = l.unit_price ?? 0;
 		const tax_rate = withVat ? (l.tax_rate ?? (d.tax_rate as number | undefined) ?? STANDARD_VAT) : 0;
@@ -102,6 +131,7 @@ const createQuote: ExtensionAction = async (input, host) => {
 		const base = net * (1 - disc / 100);
 		const vat = round2((base * tax_rate) / 100);
 		return {
+			product_id: l.product_id,
 			description: l.description,
 			quantity,
 			unit_price,
@@ -131,7 +161,9 @@ const createQuote: ExtensionAction = async (input, host) => {
 		...(!withVat && { tax_rate: 0 }),
 		number: claimed.number,
 		title: d.title,
-		client_name: d.client_name,
+		client_id: partner?.id ?? null,
+		client_name,
+		client_email: d.client_email || partner?.email || null,
 		issue_date: issue,
 		valid_until: d.valid_until || addDays(issue, d.valid_days ?? 30),
 		discount_percent: disc,
@@ -143,6 +175,7 @@ const createQuote: ExtensionAction = async (input, host) => {
 	for (const x of lines) {
 		await host.collections.insert(QL, {
 			quote_id: quote.id,
+			product_id: x.product_id,
 			description: x.description,
 			quantity: x.quantity,
 			unit_price: x.unit_price,
@@ -200,15 +233,10 @@ const convertToInvoice: ExtensionAction = async (input, host) => {
 		if (rows.length < 500) break;
 	}
 	const inv = (await invoicing(host, "createInvoice", {
-			client_id: q.organization_id ?? q.contact_id ?? undefined,
-			client_type: q.organization_id
-				? "organization"
-				: q.contact_id
-					? "contact"
-					: undefined,
+			client_id: q.client_id ?? undefined,
 			client_name: q.client_name,
 			client_email: q.client_email ?? undefined,
-			// A quote does not carry it; an invoice to an organization must (Cod fiscal art. 319).
+			// The partner's own unless given: a quote does not carry it, an invoice to a company must (Cod fiscal art. 319).
 			client_tax_id: d.client_tax_id,
 			currency: q.currency,
 			exchange_rate: d.exchange_rate,
@@ -220,6 +248,7 @@ const convertToInvoice: ExtensionAction = async (input, host) => {
 			po_number: q.po_number ?? undefined,
 			// An invoice line has no discount of its own: it is folded into the unit price.
 			lines: lines.map((l) => ({
+				product: l.product_id ?? undefined,
 				description: String(l.description),
 				quantity: Number(l.quantity),
 				// Six decimals, not two: a rounded unit price would move the total by a cent.

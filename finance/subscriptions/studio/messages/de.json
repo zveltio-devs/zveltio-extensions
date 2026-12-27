@@ -10,6 +10,7 @@
   "finance.subscriptions.btn.newSubscriber": "Neuer Abonnent",
   "finance.subscriptions.cancelConfirm": "Dieses Abonnement jetzt kündigen?",
   "finance.subscriptions.col.cancelling": "Wird gekündigt",
+  "finance.subscriptions.col.client": "Kunde (aus Partner)",
   "finance.subscriptions.col.due": "Fällig",
   "finance.subscriptions.col.metric": "Kennzahl",
   "finance.subscriptions.col.name": "Name",

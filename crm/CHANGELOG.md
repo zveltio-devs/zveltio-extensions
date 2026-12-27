@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 (2026-12-27)
+
+- feat!: organizations are the shared partners of the new extension Partners and products (`masterdata`), which CRM now requires: the firm a contact works for is the same record an invoice, an order or a contract names. `contacts.organization_id` and `transactions.organization_id` became `partner_id`
+- feat: the deals list shows the partner
+- there is no upgrade from 2.x: remove the extension with its data and install it again
+
 ## 2.1.2 (2026-12-25)
 
 - fix: `contacts.first_name` has a label of its own; it read the same as the field beside it

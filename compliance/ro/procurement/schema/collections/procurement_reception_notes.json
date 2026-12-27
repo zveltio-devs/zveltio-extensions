@@ -51,7 +51,7 @@
       "name": "supplier_id",
       "type": "m2o",
       "label": "Supplier",
-      "options": { "related_collection": "procurement_suppliers" },
+      "options": { "related_collection": "partners" },
       "translations": {
         "ro": { "label": "Furnizor" },
         "de": { "label": "Lieferant" },
@@ -226,7 +226,7 @@
       "name": "procurement_reception_notes_supplier_id",
       "type": "m2o",
       "field": "supplier_id",
-      "target": "procurement_suppliers",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
@@ -237,9 +237,7 @@
     {
       "field": "status",
       "rule": "transition",
-      "config": {
-        "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'confirmed'] : value == previous"
-      },
+      "config": { "expression": "previous == null ? value == null || value == 'draft' : previous == 'draft' ? value in ['draft', 'confirmed'] : value == previous" },
       "message": "A reception note is confirmed once; a confirmed note is final."
     }
   ]

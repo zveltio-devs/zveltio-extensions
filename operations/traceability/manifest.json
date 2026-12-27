@@ -3,8 +3,8 @@
   "displayName": "Trasabilitate Alimentară",
   "category": "operations",
   "description": "Trasabilitate alimentară conformă Reg. CE 178/2002 (Art. 18) și cerințelor ANSVSA România — recepție loturi, scanare QR, arbore bidirecțional, simulator recall.",
-  "version": "3.1.3",
-  "zveltioMinVersion": "3.0.0-beta.96",
+  "version": "4.0.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-traceability",
   "permissions": [
@@ -17,7 +17,11 @@
   "dependencies": [
     {
       "name": "finance/invoicing",
-      "minVersion": "2.3.0"
+      "minVersion": "4.0.0"
+    },
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
     }
   ],
   "peerDependencies": {
@@ -91,8 +95,7 @@
     "bundlePeers": true
   },
   "collections": [
-    "trace_suppliers",
-    "trace_items",
+    "trace_products",
     "trace_locations",
     "trace_lots",
     "trace_lot_decisions",
@@ -115,13 +118,13 @@
       "input": {
         "type": "object",
         "required": [
-          "item_id",
+          "product_id",
           "quantity_initial",
           "unit"
         ],
         "additionalProperties": false,
         "properties": {
-          "item_id": {
+          "product_id": {
             "type": "string",
             "format": "uuid",
             "title": "operations.traceability.col.product"
@@ -313,7 +316,7 @@
       },
       "reads": [
         "trace_lots",
-        "trace_items",
+        "products",
         "trace_locations"
       ],
       "writes": []
@@ -321,7 +324,7 @@
     {
       "name": "lowStock",
       "permission": {
-        "resource": "trace_items",
+        "resource": "trace_products",
         "action": "execute"
       },
       "input": {
@@ -331,7 +334,8 @@
         "properties": {}
       },
       "reads": [
-        "trace_items",
+        "products",
+        "trace_products",
         "trace_lots"
       ],
       "writes": []
@@ -357,7 +361,8 @@
       },
       "reads": [
         "trace_lots",
-        "trace_items",
+        "products",
+        "trace_products",
         "trace_locations"
       ],
       "writes": []
@@ -375,7 +380,7 @@
         ],
         "additionalProperties": false,
         "properties": {
-          "output_item_id": {
+          "output_product_id": {
             "type": "string",
             "format": "uuid",
             "title": "operations.traceability.col.product"
@@ -615,7 +620,7 @@
       "reads": [
         "trace_production_orders",
         "trace_lots",
-        "trace_items"
+        "trace_products"
       ],
       "writes": [
         "trace_production_orders",
@@ -679,7 +684,7 @@
       },
       "reads": [
         "trace_lots",
-        "trace_items",
+        "products",
         "trace_production_orders",
         "trace_lot_consumptions",
         "trace_dispatches"
@@ -707,8 +712,9 @@
       },
       "reads": [
         "trace_lots",
-        "trace_items",
-        "trace_suppliers",
+        "products",
+        "trace_products",
+        "partners",
         "trace_production_orders",
         "trace_lot_consumptions"
       ],
@@ -735,11 +741,12 @@
       },
       "reads": [
         "trace_dispatches",
-        "trace_items",
+        "products",
+        "trace_products",
         "trace_lot_consumptions",
         "trace_lots",
         "trace_production_orders",
-        "trace_suppliers"
+        "partners"
       ],
       "writes": []
     },
@@ -782,7 +789,7 @@
       },
       "reads": [
         "trace_lots",
-        "trace_items",
+        "products",
         "trace_production_orders",
         "trace_lot_consumptions",
         "trace_dispatches"
@@ -940,8 +947,7 @@
         "type": "object",
         "required": [
           "lot_id",
-          "quantity_dispatched",
-          "customer_name"
+          "quantity_dispatched"
         ],
         "additionalProperties": false,
         "properties": {
@@ -957,8 +963,7 @@
           },
           "customer_name": {
             "type": "string",
-            "minLength": 1,
-            "title": "common.col.client"
+            "title": "operations.traceability.form.oneOffCustomer"
           },
           "customer_id": {
             "type": "string",
@@ -977,7 +982,8 @@
         }
       },
       "reads": [
-        "trace_lots"
+        "trace_lots",
+        "partners"
       ],
       "writes": [
         "trace_dispatches",
@@ -1041,8 +1047,9 @@
       },
       "reads": [
         "trace_lots",
-        "trace_items",
-        "trace_suppliers",
+        "products",
+        "trace_products",
+        "partners",
         "trace_locations"
       ],
       "writes": []
@@ -1069,8 +1076,9 @@
       },
       "reads": [
         "trace_lots",
-        "trace_items",
-        "trace_suppliers",
+        "products",
+        "trace_products",
+        "partners",
         "trace_locations"
       ],
       "writes": []
@@ -1136,8 +1144,9 @@
       },
       "reads": [
         "trace_lots",
-        "trace_items",
-        "trace_suppliers",
+        "products",
+        "trace_products",
+        "partners",
         "trace_locations",
         "trace_movements",
         "trace_lot_consumptions",
@@ -1148,8 +1157,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "1aa9d935ba12621e06c13fca8401a87643db5723afad7f6b12c93c4cae9f01e9",
-    "sourceSha256": "69d4bcb584bcefe09ce47a79b193db30b0ef9e45fabcc1bdcdc4f26f482bec62",
-    "schemaSha256": "6b218d5520137873fa1fab63191eefdcbd3af433cc80b3242e88caf58c0224f9"
+    "engineSha256": "dd3a4aaaa2518dcf4005251e9816d5aaa1d4d996443a6ecf585773c82aad29d1",
+    "sourceSha256": "ded141654936482e5085c2167d02b26167b3779394bc17cdd986bc93ceaa6e31",
+    "schemaSha256": "b509ea97b4ec3bcfa7d606a4b35af96024f80a13bde460f7b4efffbe561a5ce1"
   }
 }

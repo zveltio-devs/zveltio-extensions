@@ -487,7 +487,7 @@ var round2 = (x) => Math.round(x * 100) / 100;
 var day = (v) => v ? String(v).slice(0, 10) : "";
 var records = (res) => res.records ?? [];
 function blankless(d) {
-  const out = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== "" && v !== null));
+  const out = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== "" && v != null));
   if (Array.isArray(d.lines))
     out.lines = d.lines.map((l) => blankless(l));
   return out;
@@ -649,7 +649,7 @@ var AMOUNTS = [
   "po_number",
   "language"
 ];
-var LINE = ["description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"];
+var LINE = ["product_id", "description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"];
 var pick = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 async function copyLines(host, from, to) {
   const lines = await all(host, L, { invoice_id: from }, "sort_order");
@@ -663,26 +663,42 @@ async function copyLines(host, from, to) {
   return lines.length;
 }
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-async function fromCatalogue(host, l, currency) {
-  if (l.catalogue_item) {
-    const key = l.catalogue_item;
-    const item = UUID.test(key) ? await host.collections.read("catalogue_items", key) : records(await host.collections.list("catalogue_items", { filter: { code: key }, limit: 1, count: "none" }))[0];
-    if (!item || !item.is_active)
-      throw new ActionRefusal(404, "catalogue_item_not_found", `The catalogue has no active item "${key}".`);
+async function clientOf(host, id) {
+  const p = await load(host, "partners", id, "client");
+  const foreign = String(p.country ?? "RO").toUpperCase() !== "RO";
+  return {
+    client_type: p.type === "individual" ? "individual" : "company",
+    client_name: p.legal_name || p.name,
+    client_tax_id: p.tax_id && p.vat_payer && !foreign && /^\d/.test(String(p.tax_id)) ? `RO${p.tax_id}` : p.tax_id,
+    client_reg_no: p.registration_no,
+    client_address: p.address,
+    client_city: p.city,
+    client_county: p.county,
+    client_country: p.country,
+    client_email: p.email,
+    due_days: p.payment_terms
+  };
+}
+async function fromProduct(host, { product: key, ...l }, currency) {
+  if (key) {
+    const item = UUID.test(key) ? await host.collections.read("products", key) : records(await host.collections.list("products", { filter: { sku: key }, limit: 1, count: "none" }))[0];
+    if (!item || !item.is_active && l.unit_price === undefined)
+      throw new ActionRefusal(404, "product_not_found", `There is no active product "${key}".`);
     if (l.unit_price === undefined && item.currency !== currency) {
-      throw new ActionRefusal(409, "catalogue_currency", `${item.name} is priced in ${item.currency}, the invoice is in ${currency}: state the line's price.`);
+      throw new ActionRefusal(409, "product_currency", `${item.name} is priced in ${item.currency}, the invoice is in ${currency}: state the line's price.`);
     }
     return {
       ...l,
+      product_id: String(item.id),
       description: l.description ?? String(item.name),
       unit: l.unit ?? item.unit,
-      unit_price: l.unit_price ?? n(item.unit_price),
+      unit_price: l.unit_price ?? n(item.sale_price),
       tax_rate: l.tax_rate ?? n(item.tax_rate)
     };
   }
   if (!l.description)
-    throw new ActionRefusal(400, "line_empty", "A line has a description or a catalogue item.");
-  return { ...l, description: l.description };
+    throw new ActionRefusal(400, "line_empty", "A line has a description or a product.");
+  return { ...l, product_id: null, description: l.description };
 }
 function priced(of, { discount, charged, exchangeRate }) {
   const lines = of.map((l) => {
@@ -712,7 +728,10 @@ function priced(of, { discount, charged, exchangeRate }) {
   };
 }
 var createInvoice = async (input, host) => {
-  const d = blankless(input);
+  const given = blankless(input);
+  const d = given.client_id ? { ...blankless(await clientOf(host, given.client_id)), ...given } : given;
+  if (!d.client_name)
+    throw new ActionRefusal(422, "client_required", "Pick the client, or name a one-off one.");
   const docType = d.doc_type ?? "invoice";
   const firm = await company(host);
   const registered = firm?.vat_payer !== false;
@@ -722,8 +741,8 @@ var createInvoice = async (input, host) => {
   const regime = d.vat_regime ?? (!registered ? "not_registered" : firm?.vat_on_collection ? "vat_on_collection" : "standard");
   const reason = d.vat_exemption_reason ?? (registered ? null : firm?.vat_exemption_reason ?? null);
   const currency = d.currency ?? "RON";
-  if (d.client_type === "organization" && !d.client_tax_id) {
-    throw new ActionRefusal(400, "client_tax_id_required", "An invoice to an organization names its tax code (Cod fiscal art. 319).");
+  if (d.client_type === "company" && !d.client_tax_id) {
+    throw new ActionRefusal(400, "client_tax_id_required", "An invoice to a company names its tax code (Cod fiscal art. 319).");
   }
   const roClient = !d.client_country || d.client_country.toUpperCase() === "RO";
   if (d.client_tax_id && roClient && !isValidCui(d.client_tax_id)) {
@@ -743,7 +762,7 @@ var createInvoice = async (input, host) => {
   const disc = d.discount_percent ?? 0;
   const named = [];
   for (const l of d.lines)
-    named.push(await fromCatalogue(host, l, currency));
+    named.push(await fromProduct(host, l, currency));
   const { lines, sums } = priced(named.map((l, i) => ({
     l,
     quantity: l.quantity ?? 1,
@@ -772,6 +791,7 @@ var createInvoice = async (input, host) => {
   for (const x of lines) {
     await host.collections.insert(L, {
       invoice_id: inv.id,
+      product_id: x.l.product_id,
       description: x.l.description,
       quantity: x.quantity,
       unit: x.l.unit ?? null,
@@ -779,7 +799,7 @@ var createInvoice = async (input, host) => {
       tax_rate: x.tax_rate,
       total: round2(x.base + x.vat),
       sort_order: x.sort_order,
-      metadata: { ...x.l.metadata ?? {}, ...x.l.catalogue_item && { catalogue_item: x.l.catalogue_item } }
+      metadata: x.l.metadata ?? {}
     });
   }
   return inv;
@@ -936,7 +956,11 @@ var claimQuoteNumber = async (input, host) => {
 var createCreditNote = async (input, host) => {
   const d = blankless(input);
   const original = d.original_invoice_id ? await load(host, I, d.original_invoice_id, "invoice") : null;
-  const client_name = d.client_name ?? original?.client_name;
+  if (original?.client_id && d.client_id && original.client_id !== d.client_id) {
+    throw new ActionRefusal(409, "client_mismatch", "The invoice the note corrects is of another client.");
+  }
+  const client = original ?? (d.client_id ? await clientOf(host, d.client_id) : null);
+  const client_name = d.client_name ?? client?.client_name;
   if (!client_name)
     throw new ActionRefusal(422, "client_required", "Name the client, or the invoice the note corrects.");
   const withVat = original ? chargesVat(original.vat_regime ?? "standard") : (await company(host))?.vat_payer !== false;
@@ -953,9 +977,9 @@ var createCreditNote = async (input, host) => {
   await findSeries(host, "credit_note");
   const cn = await host.collections.insert(CN, {
     original_invoice_id: d.original_invoice_id ?? null,
-    client_id: original?.client_id ?? null,
+    client_id: original?.client_id ?? d.client_id ?? null,
     client_name,
-    client_email: d.client_email ?? original?.client_email ?? null,
+    client_email: d.client_email ?? client?.client_email ?? null,
     reason: d.reason,
     issue_date: d.issue_date ?? todayIn(host.timezone),
     currency: d.currency ?? original?.currency ?? "RON",

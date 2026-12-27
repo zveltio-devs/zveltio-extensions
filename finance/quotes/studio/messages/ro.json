@@ -19,8 +19,9 @@
   "finance.quotes.ui.service_or_product": "Serviciu sau produs",
   "finance.quotes.ui.unit_price": "Preț unitar",
   "finance.quotes.ui.valid_days": "Zile de valabilitate",
+  "quotes.form.client": "Client (din Parteneri)",
   "quotes.form.clientEmail": "Email client",
-  "quotes.form.clientName": "Client",
+  "quotes.form.clientName": "Nume client ocazional",
   "quotes.form.currency": "Monedă",
   "quotes.form.discount": "Reducere %",
   "quotes.form.footerNotes": "Text de subsol",
@@ -31,6 +32,7 @@
   "quotes.form.terms": "Condiții",
   "quotes.form.title": "Titlu",
   "quotes.form.validUntil": "Valabil până la",
+  "quotes.line.product": "Cod produs",
   "quotes.lines": "Linii",
   "quotes.new": "Ofertă nouă",
   "quotes.one": "Ofertă"

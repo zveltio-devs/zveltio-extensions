@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 (2026-12-27)
+
+- feat!: products and suppliers are the shared ones of the new extension Partners and products (`masterdata`), which this one now requires. Inventory keeps what is its own about a product, its cost price, average cost and reorder point, in `stock_items`; the row is made with the product's first movement, or by hand to set a reorder point first
+- feat!: `lowStock` answers the stocked product with its product's `sku`, `name` and `unit`; `avg_cost`, `cost_price`, `reorder_point` and `reorder_qty` are read from `stock_items`, no longer from `products`
+- feat: a service has no stock: it can be ordered and received, and enters no warehouse
+- there is no upgrade from 3.x: remove the extension with its data and install it again
+
 ## 3.0.0 (2026-12-25)
 
 - feat: the Stock value tab lists each product with its quantity, average cost and value; it showed only the total

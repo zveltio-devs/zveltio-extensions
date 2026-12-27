@@ -10,6 +10,7 @@
   "finance.subscriptions.btn.newSubscriber": "New subscriber",
   "finance.subscriptions.cancelConfirm": "Cancel this subscription now?",
   "finance.subscriptions.col.cancelling": "Cancelling",
+  "finance.subscriptions.col.client": "Client (from Partners)",
   "finance.subscriptions.col.due": "Due",
   "finance.subscriptions.col.metric": "Metric",
   "finance.subscriptions.col.name": "Name",

@@ -1,0 +1,29 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "masterdata.product",
+  "title": "masterdata.product",
+  "type": "detail",
+  "collection": "products",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "sku",
+      "display": "mono"
+    },
+    {
+      "field": "barcode",
+      "display": "mono"
+    },
+    "kind",
+    "category",
+    "unit",
+    "sale_price",
+    "currency",
+    "tax_rate",
+    "is_active",
+    "description"
+  ]
+}

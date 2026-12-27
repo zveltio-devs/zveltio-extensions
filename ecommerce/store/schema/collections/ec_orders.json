@@ -66,6 +66,24 @@
       }
     },
     {
+      "name": "customer_id",
+      "type": "m2o",
+      "label": "Partner",
+      "indexed": true,
+      "options": { "related_collection": "partners" },
+      "translations": {
+        "ro": { "label": "Partener" },
+        "de": { "label": "Geschäftspartner" },
+        "fr": { "label": "Partenaire" },
+        "es": { "label": "Tercero" },
+        "it": { "label": "Partner" },
+        "hu": { "label": "Partner" },
+        "nl": { "label": "Relatie" },
+        "pl": { "label": "Kontrahent" }
+      },
+      "writtenBy": "actions"
+    },
+    {
       "name": "status",
       "type": "enum",
       "label": "Status",
@@ -333,6 +351,16 @@
       "type": "m2o",
       "field": "shipping_zone_id",
       "target": "ec_shipping_zones",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "ec_orders_customer_id",
+      "type": "m2o",
+      "field": "customer_id",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

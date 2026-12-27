@@ -9,10 +9,7 @@
   },
   "fields": [
     "name",
-    {
-      "field": "sku",
-      "display": "mono"
-    },
+    "product_id",
     {
       "field": "status",
       "display": "badge",
@@ -26,9 +23,6 @@
     "short_description",
     "price",
     "compare_price",
-    "cost",
-    "currency",
-    "tax_rate",
     "stock_qty",
     {
       "field": "track_stock",

@@ -122,13 +122,15 @@
           "tone": "info",
           "label": "finance.subscriptions.btn.newSubscriber",
           "prompt": [
+            "client_id",
             "name",
             "email",
             "plan_id",
             "start_date"
           ],
           "pick": {
-            "plan_id": "subscription_plans"
+            "plan_id": "subscription_plans",
+            "client_id": "partners"
           }
         }
       ],

@@ -90,19 +90,20 @@
       }
     },
     {
-      "name": "organization_id",
+      "name": "partner_id",
       "type": "m2o",
-      "label": "Organization",
-      "options": { "related_collection": "organizations" },
+      "label": "Partner",
+      "indexed": true,
+      "options": { "related_collection": "partners" },
       "translations": {
-        "ro": { "label": "Organizație" },
-        "de": { "label": "Organisation" },
-        "fr": { "label": "Organisation" },
-        "es": { "label": "Organización" },
-        "it": { "label": "Organizzazione" },
-        "hu": { "label": "Szervezet" },
-        "nl": { "label": "Organisatie" },
-        "pl": { "label": "Organizacja" }
+        "ro": { "label": "Partener" },
+        "de": { "label": "Geschäftspartner" },
+        "fr": { "label": "Partenaire" },
+        "es": { "label": "Tercero" },
+        "it": { "label": "Partner" },
+        "hu": { "label": "Partner" },
+        "nl": { "label": "Relatie" },
+        "pl": { "label": "Kontrahent" }
       }
     },
     {
@@ -213,10 +214,10 @@
   ],
   "relations": [
     {
-      "name": "contacts_organization_id",
+      "name": "contacts_partner_id",
       "type": "m2o",
-      "field": "organization_id",
-      "target": "organizations",
+      "field": "partner_id",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "SET NULL",
       "onUpdate": "CASCADE",

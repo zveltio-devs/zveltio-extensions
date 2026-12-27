@@ -17,7 +17,6 @@
   "hr.time-tracking.col.minutes": "Minutos",
   "hr.time-tracking.col.rate": "Tarifa",
   "hr.time-tracking.col.started": "Iniciado",
-  "hr.time-tracking.col.taxId": "NIF del cliente",
   "hr.time-tracking.empty": "Aún no hay datos.",
   "hr.time-tracking.empty.entries": "Aún no hay registros de tiempo",
   "hr.time-tracking.empty.projects": "Aún no hay proyectos",

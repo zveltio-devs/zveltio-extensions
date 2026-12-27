@@ -99,7 +99,7 @@ it('prints an order and a reception note', async () => {
 
 async function setup() {
   const f = fakeHost();
-  const supplier = await f.host.collections.insert('procurement_suppliers', { name: 'Furnizor SRL', cui: 'RO123', is_active: true });
+  const supplier = await f.host.collections.insert('partners', { name: 'Furnizor', legal_name: 'Furnizor SRL', tax_id: '123', vat_payer: true, is_active: true });
   const order = (extra: Row = {}) =>
     run(
       'createOrder',
@@ -137,7 +137,7 @@ describe('compliance/ro/procurement actions', () => {
     expect((await order({ supplier_id: undefined, supplier_name: 'X', supplier_cui: 'RO9' })).supplier_cui).toBe('RO9');
     const byCui = await order({ supplier_id: undefined, supplier_name: 'typed', supplier_cui: 'RO123' });
     expect(byCui).toMatchObject({ supplier_id: supplier.id, supplier_name: 'Furnizor SRL' });
-    await host.collections.update('procurement_suppliers', String(supplier.id), { is_active: false });
+    await host.collections.update('partners', String(supplier.id), { is_active: false });
     await refusal(order(), 'supplier_inactive');
     await refusal(order({ supplier_id: undefined, supplier_name: 'typed', supplier_cui: 'RO123' }), 'supplier_inactive');
   });

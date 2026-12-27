@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 (2026-12-27)
+
+- feat!: a project's client is a partner picked from the new extension Partners and products (`masterdata`), which Time tracking now requires; `client_name` and `client_tax_id` are gone from the project and from `invoiceEntries`, whose invoice is made out to that partner, with its tax code, address and payment terms
+- invoicing the hours needs Invoicing 4.0.0
+- there is no upgrade from 2.x: remove the extension with its data and install it again
+
 ## 2.5.2 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

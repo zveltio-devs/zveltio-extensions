@@ -182,6 +182,20 @@ describe("convertToInvoice", () => {
 		);
 	});
 
+	it("quotes a partner and a product, and invoices both as picked, the product retired since", async () => {
+		const { host, rows } = await setup();
+		const c = await host.collections.insert("partners", { name: "Alfa", legal_name: "Alfa SRL", type: "company", tax_id: "14399840", country: "RO", email: "a@alfa.test", payment_terms: 10 });
+		const p = await host.collections.insert("products", { sku: "CAM", name: "Camera", unit: "buc", sale_price: 300, currency: "RON", tax_rate: 21, is_active: true });
+		const q = (await a.createQuote({ title: "t", client_id: c.id, client_name: "", lines: [{ product: "CAM", quantity: 2, description: "" }] }, host as never)) as Row;
+		expect(q).toMatchObject({ client_id: c.id, client_name: "Alfa SRL", client_email: "a@alfa.test", total: 726 });
+		await host.collections.update("quotes", String(q.id), { status: "accepted" });
+		await host.collections.update("products", String(p.id), { is_active: false, sale_price: 999 });
+		expect(await a.convertToInvoice({ id: q.id }, host as never)).toMatchObject({ client_id: c.id, client_tax_id: "14399840", total: 726 });
+		expect(rows("invoice_lines")[0]).toMatchObject({ product_id: p.id, description: "Camera", unit: "buc" });
+		await refusal(a.createQuote({ ...QUOTE, lines: [{ product: "CAM" }] }, host as never), "product_not_found");
+		await refusal(a.createQuote({ ...QUOTE, client_name: "" }, host as never), "client_required");
+	});
+
 	it("a line discount does not move the invoice total by a cent", async () => {
 		const { host } = await setup();
 		const q = await a.createQuote(

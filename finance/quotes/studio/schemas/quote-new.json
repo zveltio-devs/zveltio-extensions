@@ -4,10 +4,17 @@
   "title": "quotes.new",
   "type": "form",
   "action": "createQuote",
+  "pick": {
+    "client_id": "partners"
+  },
   "fields": [
     {
       "field": "title",
       "label": "quotes.form.title"
+    },
+    {
+      "field": "client_id",
+      "label": "quotes.form.client"
     },
     {
       "field": "client_name",

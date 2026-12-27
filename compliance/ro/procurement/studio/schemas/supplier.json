@@ -3,26 +3,17 @@
   "id": "procurement.supplier",
   "title": "compliance.ro.procurement.col.supplier",
   "type": "detail",
-  "collection": "procurement_suppliers",
+  "collection": "procurement_supplier_evaluations",
   "record": {
     "$param": "id"
   },
   "fields": [
-    "name",
-    {
-      "field": "cui",
-      "display": "mono"
-    },
-    "reg_com",
-    "category",
-    "is_active",
-    "address",
-    "county",
-    "iban",
-    "bank",
-    "contact_name",
-    "contact_email",
-    "contact_phone",
+    "supplier_id",
+    "period",
+    "quality_score",
+    "delivery_score",
+    "price_score",
+    "overall_score",
     "notes"
   ],
   "actions": [
@@ -32,7 +23,7 @@
       "tone": "info",
       "input": {
         "supplier_id": {
-          "$record": "id"
+          "$record": "supplier_id"
         }
       },
       "prompt": [
@@ -54,7 +45,7 @@
           "field": "supplier_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "supplier_id"
           }
         }
       ],
@@ -77,7 +68,7 @@
           "field": "supplier_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "supplier_id"
           }
         }
       ],
@@ -114,7 +105,7 @@
           "field": "supplier_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "supplier_id"
           }
         }
       ],
@@ -151,7 +142,7 @@
           "field": "supplier_id",
           "op": "eq",
           "value": {
-            "$record": "id"
+            "$record": "supplier_id"
           }
         }
       ],

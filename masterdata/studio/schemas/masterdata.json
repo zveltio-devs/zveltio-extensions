@@ -1,0 +1,67 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "masterdata",
+  "title": "masterdata.title",
+  "type": "tabs",
+  "items": [
+    {
+      "type": "list",
+      "collection": "partners",
+      "title": "masterdata.tab.partners",
+      "fields": [
+        "name",
+        {
+          "field": "tax_id",
+          "display": "mono"
+        },
+        "type",
+        "city",
+        "email",
+        "phone",
+        "is_customer",
+        "is_supplier"
+      ],
+      "sort": "name",
+      "facets": [
+        "is_customer",
+        "is_supplier",
+        "type",
+        "is_active"
+      ],
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "open": "masterdata.partner"
+    },
+    {
+      "type": "list",
+      "collection": "products",
+      "title": "masterdata.tab.products",
+      "fields": [
+        {
+          "field": "sku",
+          "display": "mono"
+        },
+        "name",
+        "kind",
+        "category",
+        "unit",
+        "sale_price",
+        "currency",
+        "tax_rate",
+        "is_active"
+      ],
+      "sort": "name",
+      "facets": [
+        "kind",
+        "is_active"
+      ],
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "open": "masterdata.product"
+    }
+  ]
+}

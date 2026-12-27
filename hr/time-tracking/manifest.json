@@ -3,8 +3,8 @@
   "displayName": "Time Tracking",
   "category": "hr",
   "description": "Timesheets, project-based time logging and billable hours",
-  "version": "2.5.2",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-time-tracking",
   "permissions": [
@@ -18,6 +18,10 @@
     {
       "name": "hr/employees",
       "minVersion": "2.0.0"
+    },
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
     }
   ],
   "studio": {
@@ -44,9 +48,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "5b7823ce59707781fd79037cefa4b27a60f3e41ec21a82ccf82bc26992a71650",
-    "sourceSha256": "9bb0954d50baee3755d60d228ef25ab21e72ccfced772e915ab19549348ede6a",
-    "schemaSha256": "d17ec2e37a7ca6922df1b64c273ee8eb000c940bb49ce0b3cab30c6e8126e7c5"
+    "engineSha256": "4e88cda59477182511a92a9932276c6c85142f215ef1b7de4b36a5315d038dbe",
+    "sourceSha256": "cd361f8378dba8d01a8ba3f231f8682a799fb038f38931c9515380ec80ff132b",
+    "schemaSha256": "d10091d0171f62fd6c3b6bb55e61a8049db4a0c6f3ecde0a5883d17004d3e34a"
   },
   "collections": [
     "time_projects",
@@ -389,12 +393,6 @@
             "type": "integer",
             "minimum": 0,
             "title": "hr.time-tracking.in.dueDays"
-          },
-          "client_name": {
-            "type": "string"
-          },
-          "client_tax_id": {
-            "type": "string"
           },
           "notes": {
             "type": "string"

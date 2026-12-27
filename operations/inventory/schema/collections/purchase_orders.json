@@ -36,7 +36,7 @@
       "label": "Supplier",
       "required": true,
       "indexed": true,
-      "options": { "related_collection": "suppliers" },
+      "options": { "related_collection": "partners" },
       "translations": {
         "ro": { "label": "Furnizor" },
         "de": { "label": "Lieferant" },
@@ -206,7 +206,7 @@
       "name": "purchase_orders_supplier_id",
       "type": "m2o",
       "field": "supplier_id",
-      "target": "suppliers",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

@@ -193,7 +193,7 @@ describe('createInvoice', () => {
 
   it('refuses what an invoice may not be', async () => {
     const { host, rows } = await setup();
-    await refusal(a.createInvoice({ ...BASE, client_type: 'organization' }, host as never), 'client_tax_id_required');
+    await refusal(a.createInvoice({ ...BASE, client_type: 'company' }, host as never), 'client_tax_id_required');
     await refusal(a.createInvoice({ ...BASE, client_tax_id: 'RO14399841' }, host as never), 'client_tax_id_invalid');
     await refusal(a.createInvoice({ ...BASE, vat_regime: 'exempt' }, host as never), 'exemption_reason_required');
     await refusal(a.createInvoice({ ...BASE, currency: 'EUR' }, host as never), 'exchange_rate_required');
@@ -548,18 +548,39 @@ describe('documents from documents', () => {
     expect(printed[0].match(/Prima|A doua|A treia/g)).toEqual(['Prima', 'A doua', 'A treia']);
   });
 
-  it('a line takes from the catalogue what it leaves out', async () => {
+  it('a line takes from its product what it leaves out', async () => {
     const { host, rows } = await setup();
-    await host.collections.insert('catalogue_items', { code: 'ORA', name: 'Consultanță', unit: 'oră', unit_price: 200, currency: 'RON', tax_rate: 21, is_active: true });
-    await host.collections.insert('catalogue_items', { code: 'OLD', name: 'Retired', currency: 'RON', is_active: false });
+    const p = await host.collections.insert('products', { sku: 'ORA', name: 'Consultanță', unit: 'oră', sale_price: 200, currency: 'RON', tax_rate: 21, is_active: true });
+    await host.collections.insert('products', { sku: 'OLD', name: 'Retired', currency: 'RON', is_active: false });
     const make = (line: Row, more: Row = {}) => a.createInvoice({ ...BASE, ...more, lines: [line] }, host as never);
-    expect(((await make({ catalogue_item: 'ORA', quantity: 2 })) as Row).total).toBe(484);
-    expect(rows('invoice_lines').at(-1)).toMatchObject({ description: 'Consultanță', unit: 'oră', unit_price: 200, tax_rate: 21 });
-    await make({ catalogue_item: 'ORA', description: 'Analiză', unit_price: 150 });
-    expect(rows('invoice_lines').at(-1)).toMatchObject({ description: 'Analiză', unit_price: 150, tax_rate: 21 });
-    await refusal(make({ catalogue_item: 'OLD' }), 'catalogue_item_not_found');
+    expect(((await make({ product: 'ORA', quantity: 2 })) as Row).total).toBe(484);
+    expect(rows('invoice_lines').at(-1)).toMatchObject({ product_id: p.id, description: 'Consultanță', unit: 'oră', unit_price: 200, tax_rate: 21 });
+    await make({ product: 'ORA', description: 'Analiză', unit_price: 150 });
+    expect(rows('invoice_lines').at(-1)).toMatchObject({ product_id: p.id, description: 'Analiză', unit_price: 150, tax_rate: 21 });
+    await refusal(make({ product: 'OLD' }), 'product_not_found');
     await refusal(make({ quantity: 1 }), 'line_empty');
-    await refusal(make({ catalogue_item: 'ORA' }, { currency: 'EUR', exchange_rate: 5 }), 'catalogue_currency');
+    await refusal(make({ product: 'ORA' }, { currency: 'EUR', exchange_rate: 5 }), 'product_currency');
+  });
+
+  it('copies the partner it is made out to, and keeps the copy', async () => {
+    const { host, rows } = await setup();
+    const { client_name: _, due_date: __, ...form } = BASE;
+    const add = (p: Row) => host.collections.insert('partners', { country: 'RO', type: 'company', payment_terms: 15, ...p });
+    const firm = await add({ name: 'Alfa', legal_name: 'Alfa SRL', tax_id: '14399840', vat_payer: true, city: 'Cluj', email: 'a@alfa.test' });
+    const inv = (await a.createInvoice({ ...form, client_id: firm.id, client_email: '', client_city: 'Turda' }, host as never)) as Row;
+    expect(inv).toMatchObject({ client_id: firm.id, client_type: 'company', client_name: 'Alfa SRL', client_tax_id: 'RO14399840', client_city: 'Turda', client_email: 'a@alfa.test', due_date: '2026-11-14' });
+    await host.collections.update('partners', String(firm.id), { name: 'Beta', legal_name: null });
+    expect(rows('invoices').find((i) => i.id === inv.id)?.client_name).toBe('Alfa SRL');
+    const noCode = await add({ name: 'Gama SRL' });
+    await refusal(a.createInvoice({ ...form, client_id: noCode.id }, host as never), 'client_tax_id_required');
+    const person = await add({ name: 'Ana Pop', type: 'individual' });
+    expect(await a.createInvoice({ ...form, client_id: person.id }, host as never)).toMatchObject({ client_type: 'individual', client_name: 'Ana Pop', client_tax_id: null });
+    const abroad = await add({ name: 'Delta GmbH', tax_id: 'DE123456789', vat_payer: true, country: 'DE' });
+    expect(await a.createInvoice({ ...form, client_id: abroad.id }, host as never)).toMatchObject({ client_tax_id: 'DE123456789', client_country: 'DE' });
+    await refusal(a.createInvoice(form, host as never), 'client_required');
+    const note = (client_id: unknown, original_invoice_id?: unknown) => a.createCreditNote({ client_id, original_invoice_id, reason: 'x', lines: [{ description: 'y', unit_price: 1 }] }, host as never);
+    expect(await note(person.id)).toMatchObject({ client_id: person.id, client_name: 'Ana Pop' });
+    await refusal(note(person.id, inv.id), 'client_mismatch');
   });
 });
 

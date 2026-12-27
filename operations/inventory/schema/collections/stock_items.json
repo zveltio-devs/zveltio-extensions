@@ -1,0 +1,133 @@
+{
+  "name": "stock_items",
+  "displayName": "Stocked products",
+  "translations": {
+    "ro": { "displayName": "Produse în stoc" },
+    "de": { "displayName": "Lagerprodukte" },
+    "fr": { "displayName": "Produits en stock" },
+    "es": { "displayName": "Productos en stock" },
+    "it": { "displayName": "Prodotti a magazzino" },
+    "hu": { "displayName": "Készletezett termékek" },
+    "nl": { "displayName": "Voorraadproducten" },
+    "pl": { "displayName": "Produkty magazynowe" }
+  },
+  "fields": [
+    {
+      "name": "product_id",
+      "type": "m2o",
+      "label": "Product",
+      "required": true,
+      "options": { "related_collection": "products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
+      },
+      "unique": true
+    },
+    {
+      "name": "cost_price",
+      "type": "decimal",
+      "label": "Cost price",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Preț de cost" },
+        "de": { "label": "Einstandspreis" },
+        "fr": { "label": "Prix de revient" },
+        "es": { "label": "Precio de coste" },
+        "it": { "label": "Prezzo di costo" },
+        "hu": { "label": "Beszerzési ár" },
+        "nl": { "label": "Kostprijs" },
+        "pl": { "label": "Cena zakupu" }
+      }
+    },
+    {
+      "name": "avg_cost",
+      "type": "decimal",
+      "label": "Average cost",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Cost mediu" },
+        "de": { "label": "Durchschnittskosten" },
+        "fr": { "label": "Coût moyen" },
+        "es": { "label": "Coste medio" },
+        "it": { "label": "Costo medio" },
+        "hu": { "label": "Átlagár" },
+        "nl": { "label": "Gemiddelde kosten" },
+        "pl": { "label": "Średni koszt" }
+      }
+    },
+    {
+      "name": "reorder_point",
+      "type": "decimal",
+      "label": "Reorder below",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Reaprovizionează sub" },
+        "de": { "label": "Nachbestellen unter" },
+        "fr": { "label": "Réapprovisionner sous" },
+        "es": { "label": "Reponer por debajo de" },
+        "it": { "label": "Riordina sotto" },
+        "hu": { "label": "Újrarendelés ez alatt" },
+        "nl": { "label": "Bijbestellen onder" },
+        "pl": { "label": "Zamów poniżej" }
+      }
+    },
+    {
+      "name": "reorder_qty",
+      "type": "decimal",
+      "label": "Quantity to reorder",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Cantitate de reaprovizionat" },
+        "de": { "label": "Nachbestellmenge" },
+        "fr": { "label": "Quantité à recommander" },
+        "es": { "label": "Cantidad a reponer" },
+        "it": { "label": "Quantità da riordinare" },
+        "hu": { "label": "Újrarendelt mennyiség" },
+        "nl": { "label": "Bij te bestellen hoeveelheid" },
+        "pl": { "label": "Ilość do zamówienia" }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "stock_items_product_id",
+      "type": "m2o",
+      "field": "product_id",
+      "target": "products",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "validation": [
+    {
+      "field": "cost_price",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "A cost price is not negative."
+    },
+    {
+      "field": "reorder_point",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "A reorder point is not negative."
+    },
+    {
+      "field": "reorder_qty",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "A reorder quantity is not negative."
+    }
+  ]
+}

@@ -3,9 +3,15 @@
   "displayName": "Subscriptions",
   "category": "finance",
   "description": "Recurring billing plans, subscribers, metered usage, invoices and dunning",
-  "version": "2.7.1",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
+  "dependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    }
+  ],
   "package": "@zveltio/ext-subscriptions",
   "permissions": [
     "data:write",
@@ -62,9 +68,7 @@
       "input": {
         "type": "object",
         "required": [
-          "plan_id",
-          "name",
-          "email"
+          "plan_id"
         ],
         "additionalProperties": false,
         "properties": {
@@ -73,21 +77,19 @@
             "format": "uuid",
             "title": "finance.subscriptions.col.plan"
           },
+          "client_id": {
+            "type": "string",
+            "title": "finance.subscriptions.col.client",
+            "description": "The partner who subscribes: name and email come from it, where they are not given."
+          },
           "name": {
             "type": "string",
-            "minLength": 1,
             "title": "common.col.name"
           },
           "email": {
             "type": "string",
-            "format": "email",
-            "title": "common.col.email"
-          },
-          "contact_id": {
-            "type": "string"
-          },
-          "organization_id": {
-            "type": "string"
+            "title": "common.col.email",
+            "maxLength": 320
           },
           "start_date": {
             "type": "string",
@@ -100,7 +102,8 @@
         }
       },
       "reads": [
-        "subscription_plans"
+        "subscription_plans",
+        "partners"
       ],
       "writes": [
         "subscribers"
@@ -365,9 +368,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "78fc34b6c489d9b95323521bb01d632113cef8fdeffce356f93ebf5d9ea0e797",
-    "sourceSha256": "921d8edf48bc54beeb9b78cdd414ea0c4d97a7d7a8122ca190dfe35fa180d6db",
-    "schemaSha256": "75b036d9278131650c37a9285b93899a9beef1902536807ebf59cd0d4499093c",
+    "engineSha256": "42e9254814dbbcf56f5d768f4853ed20e4bd89955fd8301dad89865c5033034e",
+    "sourceSha256": "5f3986d3d5e7fbb3174609c44d65dfae7930a6e7b7f74a9925c8c72123f44077",
+    "schemaSha256": "2f56eab06aecd2805bc496bf2c7d89bea1d7aac85f49073b9c1f4ea58e160239",
     "jobsSha256": "2551c0ecc4e7b11c321efdc7f6ce1d8b39d9d7cd5bbf84234fbde016ffdf6ae7"
   }
 }

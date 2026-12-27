@@ -44,9 +44,11 @@
       }
     },
     {
-      "name": "client_name",
-      "type": "text",
+      "name": "client_id",
+      "type": "m2o",
       "label": "Client",
+      "indexed": true,
+      "options": { "related_collection": "partners" },
       "translations": {
         "ro": { "label": "Client" },
         "de": { "label": "Kunde" },
@@ -56,37 +58,6 @@
         "hu": { "label": "Ügyfél" },
         "nl": { "label": "Klant" },
         "pl": { "label": "Klient" }
-      }
-    },
-    {
-      "name": "client_tax_id",
-      "type": "text",
-      "label": "Client tax ID",
-      "description": "The client's tax identification code, put on the invoices of the project's hours.",
-      "translations": {
-        "ro": { "label": "CUI client" },
-        "de": { "label": "Steuernummer des Kunden" },
-        "fr": { "label": "N° fiscal du client" },
-        "es": { "label": "NIF del cliente" },
-        "it": { "label": "Codice fiscale del cliente" },
-        "hu": { "label": "Ügyfél adószáma" },
-        "nl": { "label": "Btw-nummer klant" },
-        "pl": { "label": "NIP klienta" }
-      }
-    },
-    {
-      "name": "client_id",
-      "type": "text",
-      "label": "Client ID",
-      "translations": {
-        "ro": { "label": "ID client" },
-        "de": { "label": "Kunden-ID" },
-        "fr": { "label": "ID du client" },
-        "es": { "label": "ID del cliente" },
-        "it": { "label": "ID cliente" },
-        "hu": { "label": "Ügyfél-azonosító" },
-        "nl": { "label": "Klant-ID" },
-        "pl": { "label": "ID klienta" }
       }
     },
     {
@@ -206,8 +177,25 @@
       }
     }
   ],
+  "relations": [
+    {
+      "name": "time_projects_client_id",
+      "type": "m2o",
+      "field": "client_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
   "validation": [
-    { "field": "hourly_rate", "rule": "min", "config": { "value": 0 }, "message": "A rate is not negative." },
+    {
+      "field": "hourly_rate",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "A rate is not negative."
+    },
     {
       "field": "budget_hours",
       "rule": "min",

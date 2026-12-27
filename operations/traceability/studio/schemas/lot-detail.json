@@ -23,7 +23,7 @@
         "returned": "info"
       }
     },
-    "item_id",
+    "product_id",
     "lot_type",
     "quantity_initial",
     "quantity_remaining",

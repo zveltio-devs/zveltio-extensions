@@ -2,10 +2,16 @@
   "name": "operations/inventory",
   "displayName": "Inventory",
   "category": "operations",
-  "description": "Warehouses, SKUs, stock movements, reorder alerts and barcode support",
-  "version": "3.0.0",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "description": "Warehouses, stock movements, average cost, purchase orders and reorder alerts for the shared products",
+  "version": "4.0.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
+  "dependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    }
+  ],
   "package": "@zveltio/ext-inventory",
   "permissions": [
     "data:write"
@@ -34,7 +40,7 @@
         "schema": "schemas/purchase-order-new.json"
       },
       {
-        "path": "/admin/inventory/products/:id",
+        "path": "/admin/inventory/items/:id",
         "label": "inventory.col.product",
         "icon": "Package",
         "schema": "schemas/product.json"
@@ -57,8 +63,7 @@
   },
   "collections": [
     "warehouses",
-    "suppliers",
-    "products",
+    "stock_items",
     "product_variants",
     "stock_levels",
     "purchase_orders",
@@ -132,11 +137,12 @@
       },
       "reads": [
         "stock_levels",
-        "products"
+        "products",
+        "stock_items"
       ],
       "writes": [
         "stock_levels",
-        "products",
+        "stock_items",
         "stock_movements"
       ]
     },
@@ -337,14 +343,15 @@
         "purchase_order_lines",
         "product_batches",
         "stock_levels",
-        "products"
+        "products",
+        "stock_items"
       ],
       "writes": [
         "purchase_orders",
         "purchase_order_lines",
         "product_batches",
         "stock_levels",
-        "products",
+        "stock_items",
         "stock_movements"
       ]
     },
@@ -392,21 +399,22 @@
         "purchase_order_lines",
         "product_batches",
         "stock_levels",
-        "products"
+        "products",
+        "stock_items"
       ],
       "writes": [
         "purchase_orders",
         "purchase_order_lines",
         "product_batches",
         "stock_levels",
-        "products",
+        "stock_items",
         "stock_movements"
       ]
     },
     {
       "name": "lowStock",
       "permission": {
-        "resource": "products",
+        "resource": "stock_items",
         "action": "execute"
       },
       "input": {
@@ -416,6 +424,7 @@
         "properties": {}
       },
       "reads": [
+        "stock_items",
         "products",
         "stock_levels"
       ],
@@ -424,7 +433,7 @@
     {
       "name": "showLowStock",
       "permission": {
-        "resource": "products",
+        "resource": "stock_items",
         "action": "execute"
       },
       "input": {
@@ -434,6 +443,7 @@
         "properties": {}
       },
       "reads": [
+        "stock_items",
         "products",
         "stock_levels"
       ],
@@ -442,7 +452,7 @@
     {
       "name": "valuation",
       "permission": {
-        "resource": "products",
+        "resource": "stock_items",
         "action": "execute"
       },
       "input": {
@@ -452,6 +462,7 @@
         "properties": {}
       },
       "reads": [
+        "stock_items",
         "products",
         "stock_levels"
       ],
@@ -460,7 +471,7 @@
     {
       "name": "stockValue",
       "permission": {
-        "resource": "products",
+        "resource": "stock_items",
         "action": "execute"
       },
       "input": {
@@ -475,8 +486,9 @@
         }
       },
       "reads": [
-        "products",
-        "stock_levels"
+        "stock_items",
+        "stock_levels",
+        "products"
       ],
       "writes": []
     },
@@ -529,8 +541,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "188c8612462ccb33e1dcd5b00011dc5aa5ef0675b4401fa1510baa7618abe7a4",
-    "sourceSha256": "55dbd37b152214812dc95a68119728b12c7db117237c07361b6ca9ae9e8a5f88",
-    "schemaSha256": "eb0b9bd1268ac7d973e47721291f60b94deafe6d14ea450ce153f31dfc36743e"
+    "engineSha256": "5749bcf96e7e0ea3e108d9a909f01d5634236fb27d261805f40815b9424b2ea0",
+    "sourceSha256": "32d1021161f45f6f1bd01ed30d1c77edb01005bb8a9140fa1d08108c20d9d457",
+    "schemaSha256": "33f160b4f37f55a002aeec8b855effec9af9c6fad7b30e83bf5bd8fd8e57b1f0"
   }
 }

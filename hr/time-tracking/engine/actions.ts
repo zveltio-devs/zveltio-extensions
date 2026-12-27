@@ -281,8 +281,6 @@ const invoiceEntries: ExtensionAction = async (input, host) => {
 		until?: string;
 		invoice_date?: string;
 		due_days?: number;
-		client_name?: string;
-		client_tax_id?: string;
 		notes?: string;
 		series?: string;
 		exchange_rate?: number;
@@ -316,12 +314,11 @@ const invoiceEntries: ExtensionAction = async (input, host) => {
 		}
 		entries.push(e);
 	}
-	const client_name = d.client_name || (project.client_name as string | null);
-	if (!client_name)
+	if (!project.client_id)
 		throw new ActionRefusal(
 			400,
 			"client_required",
-			"The project names no client; give client_name.",
+			"The project names no client: pick one on it first.",
 		);
 	if (!host.actions)
 		throw new ActionRefusal(
@@ -330,10 +327,7 @@ const invoiceEntries: ExtensionAction = async (input, host) => {
 			"This engine cannot run another extension's action.",
 		);
 	const inv = (await host.actions.run("finance/invoicing", "createInvoice", {
-			client_name,
-			...((d.client_tax_id || project.client_tax_id) && {
-				client_tax_id: d.client_tax_id || project.client_tax_id,
-			}),
+			client_id: project.client_id,
 			currency: project.currency ?? "RON",
 			...(d.invoice_date && { issue_date: d.invoice_date }),
 			...(d.due_days !== undefined && { due_days: d.due_days }),

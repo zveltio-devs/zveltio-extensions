@@ -19,8 +19,9 @@
   "finance.quotes.ui.service_or_product": "Servizio o prodotto",
   "finance.quotes.ui.unit_price": "Prezzo unitario",
   "finance.quotes.ui.valid_days": "Giorni di validità",
+  "quotes.form.client": "Cliente (da Partner)",
   "quotes.form.clientEmail": "E-mail del cliente",
-  "quotes.form.clientName": "Cliente",
+  "quotes.form.clientName": "Nome del cliente occasionale",
   "quotes.form.currency": "Valuta",
   "quotes.form.discount": "Sconto %",
   "quotes.form.footerNotes": "Testo a piè di pagina",
@@ -31,6 +32,7 @@
   "quotes.form.terms": "Condizioni",
   "quotes.form.title": "Titolo",
   "quotes.form.validUntil": "Valido fino al",
+  "quotes.line.product": "Codice prodotto",
   "quotes.lines": "Righe",
   "quotes.new": "Nuovo preventivo",
   "quotes.one": "Preventivo"

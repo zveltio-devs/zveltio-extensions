@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.0 (2026-12-27)
+
+- feat!: a supplier is a partner picked from the new extension Partners and products (`masterdata`), which Procurement now requires; `procurement_suppliers` is gone. Documents keep the supplier's name and CUI as they were when written, the CUI with RO in front where the supplier is registered for VAT
+- feat!: the Suppliers tab became Supplier evaluations: it lists the scores, adds one for any partner, and opens a supplier's orders, contracts and receptions
+- a partner without a CUI is refused on an order until it has one
+- there is no upgrade from 4.x: remove the extension with its data and install it again
+
 ## 4.2.1 (2026-12-27)
 
 - fix: contracts expire oldest first; a run that stopped at its limit left the oldest waiting

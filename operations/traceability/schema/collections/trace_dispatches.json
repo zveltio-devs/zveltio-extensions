@@ -62,9 +62,10 @@
     },
     {
       "name": "customer_id",
-      "type": "uuid",
+      "type": "m2o",
       "label": "Client",
       "indexed": true,
+      "options": { "related_collection": "partners" },
       "translations": {
         "ro": { "label": "Client" },
         "de": { "label": "Kunde" },
@@ -227,6 +228,16 @@
       "type": "m2o",
       "field": "lot_id",
       "target": "trace_lots",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "trace_dispatches_customer_id",
+      "type": "m2o",
+      "field": "customer_id",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

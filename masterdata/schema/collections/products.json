@@ -1,31 +1,47 @@
 {
-  "name": "catalogue_items",
-  "displayName": "Invoicing catalogue",
+  "name": "products",
+  "displayName": "Products and services",
   "translations": {
-    "ro": { "displayName": "Catalog de facturare" },
-    "de": { "displayName": "Rechnungskatalog" },
-    "fr": { "displayName": "Catalogue de facturation" },
-    "es": { "displayName": "Catálogo de facturación" },
-    "it": { "displayName": "Catalogo di fatturazione" },
-    "hu": { "displayName": "Számlázási katalógus" },
-    "nl": { "displayName": "Factuurcatalogus" },
-    "pl": { "displayName": "Katalog do faktur" }
+    "ro": { "displayName": "Produse și servicii" },
+    "de": { "displayName": "Produkte und Leistungen" },
+    "fr": { "displayName": "Produits et services" },
+    "es": { "displayName": "Productos y servicios" },
+    "it": { "displayName": "Prodotti e servizi" },
+    "hu": { "displayName": "Termékek és szolgáltatások" },
+    "nl": { "displayName": "Producten en diensten" },
+    "pl": { "displayName": "Produkty i usługi" }
   },
   "fields": [
     {
-      "name": "code",
+      "name": "sku",
       "type": "text",
-      "label": "Code",
+      "label": "Code (SKU)",
       "unique": true,
       "translations": {
-        "ro": { "label": "Cod" },
-        "de": { "label": "Code" },
-        "fr": { "label": "Code" },
-        "es": { "label": "Código" },
-        "it": { "label": "Codice" },
-        "hu": { "label": "Kód" },
-        "nl": { "label": "Code" },
-        "pl": { "label": "Kod" }
+        "ro": { "label": "Cod (SKU)" },
+        "de": { "label": "Artikelnummer (SKU)" },
+        "fr": { "label": "Code (SKU)" },
+        "es": { "label": "Código (SKU)" },
+        "it": { "label": "Codice (SKU)" },
+        "hu": { "label": "Cikkszám (SKU)" },
+        "nl": { "label": "Code (SKU)" },
+        "pl": { "label": "Kod (SKU)" }
+      }
+    },
+    {
+      "name": "barcode",
+      "type": "text",
+      "label": "Barcode",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Cod de bare" },
+        "de": { "label": "Barcode" },
+        "fr": { "label": "Code-barres" },
+        "es": { "label": "Código de barras" },
+        "it": { "label": "Codice a barre" },
+        "hu": { "label": "Vonalkód" },
+        "nl": { "label": "Barcode" },
+        "pl": { "label": "Kod kreskowy" }
       }
     },
     {
@@ -42,7 +58,8 @@
         "hu": { "label": "Név" },
         "nl": { "label": "Naam" },
         "pl": { "label": "Nazwa" }
-      }
+      },
+      "indexed": true
     },
     {
       "name": "description",
@@ -64,7 +81,7 @@
       "type": "enum",
       "label": "Kind",
       "required": true,
-      "defaultValue": "service",
+      "defaultValue": "product",
       "options": { "values": ["product", "service"] },
       "translations": {
         "en": { "values": { "product": "Product", "service": "Service" } },
@@ -76,6 +93,23 @@
         "hu": { "label": "Fajta", "values": { "product": "Termék", "service": "Szolgáltatás" } },
         "nl": { "label": "Soort", "values": { "product": "Product", "service": "Dienst" } },
         "pl": { "label": "Rodzaj", "values": { "product": "Produkt", "service": "Usługa" } }
+      },
+      "indexed": true
+    },
+    {
+      "name": "category",
+      "type": "text",
+      "label": "Category",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Categorie" },
+        "de": { "label": "Kategorie" },
+        "fr": { "label": "Catégorie" },
+        "es": { "label": "Categoría" },
+        "it": { "label": "Categoria" },
+        "hu": { "label": "Kategória" },
+        "nl": { "label": "Categorie" },
+        "pl": { "label": "Kategoria" }
       }
     },
     {
@@ -96,20 +130,20 @@
       }
     },
     {
-      "name": "unit_price",
+      "name": "sale_price",
       "type": "decimal",
-      "label": "Unit price",
+      "label": "Price",
       "required": true,
       "defaultValue": 0,
       "translations": {
-        "ro": { "label": "Preț unitar" },
-        "de": { "label": "Einzelpreis" },
-        "fr": { "label": "Prix unitaire" },
-        "es": { "label": "Precio unitario" },
-        "it": { "label": "Prezzo unitario" },
-        "hu": { "label": "Egységár" },
-        "nl": { "label": "Prijs per eenheid" },
-        "pl": { "label": "Cena jednostkowa" }
+        "ro": { "label": "Preț" },
+        "de": { "label": "Preis" },
+        "fr": { "label": "Prix" },
+        "es": { "label": "Precio" },
+        "it": { "label": "Prezzo" },
+        "hu": { "label": "Ár" },
+        "nl": { "label": "Prijs" },
+        "pl": { "label": "Cena" }
       }
     },
     {
@@ -147,6 +181,21 @@
       }
     },
     {
+      "name": "image_url",
+      "type": "url",
+      "label": "Picture",
+      "translations": {
+        "ro": { "label": "Imagine" },
+        "de": { "label": "Bild" },
+        "fr": { "label": "Image" },
+        "es": { "label": "Imagen" },
+        "it": { "label": "Immagine" },
+        "hu": { "label": "Kép" },
+        "nl": { "label": "Afbeelding" },
+        "pl": { "label": "Obraz" }
+      }
+    },
+    {
       "name": "is_active",
       "type": "boolean",
       "label": "Active",
@@ -165,12 +214,17 @@
     }
   ],
   "validation": [
-    { "field": "unit_price", "rule": "min", "config": { "value": 0 }, "message": "A price is not negative." },
+    {
+      "field": "sale_price",
+      "rule": "min",
+      "config": { "value": 0 },
+      "message": "A sale price is not negative."
+    },
     {
       "field": "tax_rate",
       "rule": "range",
       "config": { "min": 0, "max": 100 },
-      "message": "A VAT rate is 0 to 100."
+      "message": "A tax rate is 0 to 100."
     }
   ]
 }

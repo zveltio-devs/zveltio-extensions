@@ -18,7 +18,7 @@
       "type": "m2o",
       "label": "Supplier",
       "required": true,
-      "options": { "related_collection": "procurement_suppliers" },
+      "options": { "related_collection": "partners" },
       "translations": {
         "ro": { "label": "Furnizor" },
         "de": { "label": "Lieferant" },
@@ -126,13 +126,15 @@
       }
     }
   ],
-  "indexes": [{ "fields": ["supplier_id", "period"], "unique": true }],
+  "indexes": [
+    { "fields": ["supplier_id", "period"], "unique": true }
+  ],
   "relations": [
     {
       "name": "procurement_supplier_evaluations_supplier_id",
       "type": "m2o",
       "field": "supplier_id",
-      "target": "procurement_suppliers",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

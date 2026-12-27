@@ -1,6 +1,7 @@
 {
   "compliance.ro.procurement.action.cancel": "Bestellung stornieren",
   "compliance.ro.procurement.action.confirm": "Bestätigen",
+  "compliance.ro.procurement.action.print": "Drucken (PDF)",
   "compliance.ro.procurement.action.receive": "Als erhalten markieren",
   "compliance.ro.procurement.addLine": "+ Position",
   "compliance.ro.procurement.allocated": "Zugewiesen",
@@ -37,6 +38,7 @@
   "compliance.ro.procurement.field.endDate": "Enddatum",
   "compliance.ro.procurement.field.reason": "Grund",
   "compliance.ro.procurement.field.startDate": "Startdatum",
+  "compliance.ro.procurement.field.supplier_document": "Beleg des Lieferanten (Rechnung oder Lieferschein)",
   "compliance.ro.procurement.filter.all": "Alle",
   "compliance.ro.procurement.form.lineItemsJson": "Line items (JSON)",
   "compliance.ro.procurement.input.items": "Positionen",
@@ -69,9 +71,9 @@
   "compliance.ro.procurement.supplier.other": "Name des Lieferanten, falls nicht registriert",
   "compliance.ro.procurement.tab.budget": "Budget",
   "compliance.ro.procurement.tab.contracts": "Verträge",
+  "compliance.ro.procurement.tab.evaluations": "Lieferantenbewertungen",
   "compliance.ro.procurement.tab.orders": "Bestellungen",
   "compliance.ro.procurement.tab.receptions": "Wareneingangsscheine",
-  "compliance.ro.procurement.tab.suppliers": "Lieferanten",
   "compliance.ro.procurement.title": "Öffentliche Beschaffung RO",
   "compliance.ro.procurement.toast.orderCreated": "Bestellung erstellt.",
   "compliance.ro.procurement.toast.vendorRegistered": "Lieferant registriert.",
@@ -86,7 +88,5 @@
   "compliance.ro.procurement.ui.furnizor_nou": "New supplier",
   "compliance.ro.procurement.ui.judet": "Kreis",
   "compliance.ro.procurement.ui.num_r_comanda": "Order number",
-  "compliance.ro.procurement.vat19": "MwSt. 19 %",
-  "compliance.ro.procurement.action.print": "Drucken (PDF)",
-  "compliance.ro.procurement.field.supplier_document": "Beleg des Lieferanten (Rechnung oder Lieferschein)"
+  "compliance.ro.procurement.vat19": "MwSt. 19 %"
 }

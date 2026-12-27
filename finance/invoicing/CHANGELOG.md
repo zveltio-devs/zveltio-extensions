@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 (2026-12-27)
+
+- feat!: an invoice or credit note is made out to a partner picked from the new extension Partners and products (`masterdata`), which Invoicing now requires. It copies the partner's name, tax code, registration number, address and e-mail, and its payment terms where no due date is given, so a later change of the partner leaves the document as it was. A client named by hand still works, for a one-off sale
+- feat!: a line names a product of the shared list by its code (`product`, before `catalogue_item`), and keeps the link in `invoice_lines.product_id`. The extension's own catalogue and its page are gone
+- feat!: `client_type` is `company` or `individual` (before `organization` or `contact`)
+- there is no upgrade from 3.x: remove the extension with its data and install it again
+
 ## 3.6.1 (2026-12-27)
 
 - fix: the next invoice of a recurring one names the firm as the company profile has it now: it repeated the old address and bank account

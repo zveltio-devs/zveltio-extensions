@@ -6,6 +6,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { applyDependencies } from "../../../testing/ext-harness";
 
 const ENGINE = join(import.meta.dir, "../../../../zveltio/packages/engine/src");
 const EXT_DIR = join(import.meta.dir, "..");
@@ -45,6 +46,7 @@ d(`${NAME}: declared collections`, () => {
 			join(ENGINE, "lib/extensions/declared-collections.js")
 		);
 		({ db } = await getTestApp());
+		await applyDependencies(manifest);
 		const files = await readDeclaredCollections(
 			NAME,
 			EXT_DIR,

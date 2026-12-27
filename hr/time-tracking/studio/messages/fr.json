@@ -17,7 +17,6 @@
   "hr.time-tracking.col.minutes": "Minutes",
   "hr.time-tracking.col.rate": "Taux",
   "hr.time-tracking.col.started": "Démarré",
-  "hr.time-tracking.col.taxId": "N° fiscal du client",
   "hr.time-tracking.empty": "Aucune donnée pour l'instant.",
   "hr.time-tracking.empty.entries": "Aucune saisie de temps pour l'instant",
   "hr.time-tracking.empty.projects": "Aucun projet pour l'instant",

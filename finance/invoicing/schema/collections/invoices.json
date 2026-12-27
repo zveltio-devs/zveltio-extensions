@@ -88,35 +88,36 @@
     },
     {
       "name": "client_id",
-      "type": "uuid",
-      "label": "Client ID",
+      "type": "m2o",
+      "label": "Partner",
       "indexed": true,
+      "options": { "related_collection": "partners" },
       "translations": {
-        "ro": { "label": "ID client" },
-        "de": { "label": "Kunden-ID" },
-        "fr": { "label": "ID du client" },
-        "es": { "label": "ID del cliente" },
-        "it": { "label": "ID cliente" },
-        "hu": { "label": "Ügyfél-azonosító" },
-        "nl": { "label": "Klant-ID" },
-        "pl": { "label": "ID klienta" }
+        "ro": { "label": "Partener" },
+        "de": { "label": "Geschäftspartner" },
+        "fr": { "label": "Partenaire" },
+        "es": { "label": "Tercero" },
+        "it": { "label": "Partner" },
+        "hu": { "label": "Partner" },
+        "nl": { "label": "Relatie" },
+        "pl": { "label": "Kontrahent" }
       }
     },
     {
       "name": "client_type",
       "type": "enum",
       "label": "Client type",
-      "options": { "values": ["contact", "organization"] },
+      "options": { "values": ["company", "individual"] },
       "translations": {
-        "en": { "values": { "contact": "Person", "organization": "Company" } },
-        "ro": { "label": "Tip de client", "values": { "contact": "Persoană", "organization": "Firmă" } },
-        "de": { "label": "Kundentyp", "values": { "contact": "Person", "organization": "Firma" } },
-        "fr": { "label": "Type de client", "values": { "contact": "Personne", "organization": "Entreprise" } },
-        "es": { "label": "Tipo de cliente", "values": { "contact": "Persona", "organization": "Empresa" } },
-        "it": { "label": "Tipo di cliente", "values": { "contact": "Persona", "organization": "Azienda" } },
-        "hu": { "label": "Ügyféltípus", "values": { "contact": "Személy", "organization": "Cég" } },
-        "nl": { "label": "Klanttype", "values": { "contact": "Persoon", "organization": "Bedrijf" } },
-        "pl": { "label": "Typ klienta", "values": { "contact": "Osoba", "organization": "Firma" } }
+        "en": { "values": { "company": "Company", "individual": "Person" } },
+        "ro": { "label": "Tip de client", "values": { "company": "Firmă", "individual": "Persoană" } },
+        "de": { "label": "Kundentyp", "values": { "company": "Firma", "individual": "Person" } },
+        "fr": { "label": "Type de client", "values": { "company": "Entreprise", "individual": "Personne" } },
+        "es": { "label": "Tipo de cliente", "values": { "company": "Empresa", "individual": "Persona" } },
+        "it": { "label": "Tipo di cliente", "values": { "company": "Azienda", "individual": "Persona" } },
+        "hu": { "label": "Ügyféltípus", "values": { "company": "Cég", "individual": "Személy" } },
+        "nl": { "label": "Klanttype", "values": { "company": "Bedrijf", "individual": "Persoon" } },
+        "pl": { "label": "Typ klienta", "values": { "company": "Firma", "individual": "Osoba" } }
       }
     },
     {
@@ -750,145 +751,17 @@
       "name": "language",
       "type": "enum",
       "label": "Language of the document",
-      "options": {
-        "values": [
-          "ro",
-          "en",
-          "de",
-          "fr",
-          "es",
-          "it",
-          "hu",
-          "nl",
-          "pl"
-        ]
-      },
+      "options": { "values": ["ro", "en", "de", "fr", "es", "it", "hu", "nl", "pl"] },
       "translations": {
-        "en": {
-          "values": {
-            "ro": "Romanian",
-            "en": "English",
-            "de": "German",
-            "fr": "French",
-            "es": "Spanish",
-            "it": "Italian",
-            "hu": "Hungarian",
-            "nl": "Dutch",
-            "pl": "Polish"
-          }
-        },
-        "ro": {
-          "label": "Limba documentului",
-          "values": {
-            "ro": "Română",
-            "en": "Engleză",
-            "de": "Germană",
-            "fr": "Franceză",
-            "es": "Spaniolă",
-            "it": "Italiană",
-            "hu": "Maghiară",
-            "nl": "Neerlandeză",
-            "pl": "Polonă"
-          }
-        },
-        "de": {
-          "label": "Sprache des Dokuments",
-          "values": {
-            "ro": "Rumänisch",
-            "en": "Englisch",
-            "de": "Deutsch",
-            "fr": "Französisch",
-            "es": "Spanisch",
-            "it": "Italienisch",
-            "hu": "Ungarisch",
-            "nl": "Niederländisch",
-            "pl": "Polnisch"
-          }
-        },
-        "fr": {
-          "label": "Langue du document",
-          "values": {
-            "ro": "Roumain",
-            "en": "Anglais",
-            "de": "Allemand",
-            "fr": "Français",
-            "es": "Espagnol",
-            "it": "Italien",
-            "hu": "Hongrois",
-            "nl": "Néerlandais",
-            "pl": "Polonais"
-          }
-        },
-        "es": {
-          "label": "Idioma del documento",
-          "values": {
-            "ro": "Rumano",
-            "en": "Inglés",
-            "de": "Alemán",
-            "fr": "Francés",
-            "es": "Español",
-            "it": "Italiano",
-            "hu": "Húngaro",
-            "nl": "Neerlandés",
-            "pl": "Polaco"
-          }
-        },
-        "it": {
-          "label": "Lingua del documento",
-          "values": {
-            "ro": "Rumeno",
-            "en": "Inglese",
-            "de": "Tedesco",
-            "fr": "Francese",
-            "es": "Spagnolo",
-            "it": "Italiano",
-            "hu": "Ungherese",
-            "nl": "Olandese",
-            "pl": "Polacco"
-          }
-        },
-        "hu": {
-          "label": "A bizonylat nyelve",
-          "values": {
-            "ro": "Román",
-            "en": "Angol",
-            "de": "Német",
-            "fr": "Francia",
-            "es": "Spanyol",
-            "it": "Olasz",
-            "hu": "Magyar",
-            "nl": "Holland",
-            "pl": "Lengyel"
-          }
-        },
-        "nl": {
-          "label": "Taal van het document",
-          "values": {
-            "ro": "Roemeens",
-            "en": "Engels",
-            "de": "Duits",
-            "fr": "Frans",
-            "es": "Spaans",
-            "it": "Italiaans",
-            "hu": "Hongaars",
-            "nl": "Nederlands",
-            "pl": "Pools"
-          }
-        },
-        "pl": {
-          "label": "Język dokumentu",
-          "values": {
-            "ro": "Rumuński",
-            "en": "Angielski",
-            "de": "Niemiecki",
-            "fr": "Francuski",
-            "es": "Hiszpański",
-            "it": "Włoski",
-            "hu": "Węgierski",
-            "nl": "Niderlandzki",
-            "pl": "Polski"
-          }
-        }
+        "en": { "values": { "ro": "Romanian", "en": "English", "de": "German", "fr": "French", "es": "Spanish", "it": "Italian", "hu": "Hungarian", "nl": "Dutch", "pl": "Polish" } },
+        "ro": { "label": "Limba documentului", "values": { "ro": "Română", "en": "Engleză", "de": "Germană", "fr": "Franceză", "es": "Spaniolă", "it": "Italiană", "hu": "Maghiară", "nl": "Neerlandeză", "pl": "Polonă" } },
+        "de": { "label": "Sprache des Dokuments", "values": { "ro": "Rumänisch", "en": "Englisch", "de": "Deutsch", "fr": "Französisch", "es": "Spanisch", "it": "Italienisch", "hu": "Ungarisch", "nl": "Niederländisch", "pl": "Polnisch" } },
+        "fr": { "label": "Langue du document", "values": { "ro": "Roumain", "en": "Anglais", "de": "Allemand", "fr": "Français", "es": "Espagnol", "it": "Italien", "hu": "Hongrois", "nl": "Néerlandais", "pl": "Polonais" } },
+        "es": { "label": "Idioma del documento", "values": { "ro": "Rumano", "en": "Inglés", "de": "Alemán", "fr": "Francés", "es": "Español", "it": "Italiano", "hu": "Húngaro", "nl": "Neerlandés", "pl": "Polaco" } },
+        "it": { "label": "Lingua del documento", "values": { "ro": "Rumeno", "en": "Inglese", "de": "Tedesco", "fr": "Francese", "es": "Spagnolo", "it": "Italiano", "hu": "Ungherese", "nl": "Olandese", "pl": "Polacco" } },
+        "hu": { "label": "A bizonylat nyelve", "values": { "ro": "Román", "en": "Angol", "de": "Német", "fr": "Francia", "es": "Spanyol", "it": "Olasz", "hu": "Magyar", "nl": "Holland", "pl": "Lengyel" } },
+        "nl": { "label": "Taal van het document", "values": { "ro": "Roemeens", "en": "Engels", "de": "Duits", "fr": "Frans", "es": "Spaans", "it": "Italiaans", "hu": "Hongaars", "nl": "Nederlands", "pl": "Pools" } },
+        "pl": { "label": "Język dokumentu", "values": { "ro": "Rumuński", "en": "Angielski", "de": "Niemiecki", "fr": "Francuski", "es": "Hiszpański", "it": "Włoski", "hu": "Węgierski", "nl": "Niderlandzki", "pl": "Polski" } }
       }
     },
     {
@@ -1045,6 +918,16 @@
       "target": "invoices",
       "targetField": "id",
       "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "invoices_client_id",
+      "type": "m2o",
+      "field": "client_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
       "metadata": {}
     }

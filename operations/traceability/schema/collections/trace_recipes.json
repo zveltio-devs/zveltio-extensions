@@ -13,12 +13,12 @@
   },
   "fields": [
     {
-      "name": "output_item_id",
+      "name": "output_product_id",
       "type": "m2o",
       "label": "Product made",
       "required": true,
       "indexed": true,
-      "options": { "related_collection": "trace_items" },
+      "options": { "related_collection": "products" },
       "translations": {
         "ro": { "label": "Produs rezultat" },
         "de": { "label": "Hergestelltes Produkt" },
@@ -116,10 +116,10 @@
   ],
   "relations": [
     {
-      "name": "trace_recipes_output_item_id",
+      "name": "trace_recipes_output_product_id",
       "type": "m2o",
-      "field": "output_item_id",
-      "target": "trace_items",
+      "field": "output_product_id",
+      "target": "products",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
@@ -130,7 +130,7 @@
     {
       "field": "output_quantity",
       "rule": "min",
-      "config": { "value": 1e-06 },
+      "config": { "value": 0.000001 },
       "message": "A recipe yields a positive quantity."
     }
   ]

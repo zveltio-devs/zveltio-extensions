@@ -5,12 +5,17 @@
   "type": "form",
   "action": "createCreditNote",
   "pick": {
-    "original_invoice_id": "invoices"
+    "original_invoice_id": "invoices",
+    "client_id": "partners"
   },
   "fields": [
     {
       "field": "original_invoice_id",
       "label": "invoicing.creditNote.original"
+    },
+    {
+      "field": "client_id",
+      "label": "invoicing.form.client"
     },
     {
       "field": "client_name",
