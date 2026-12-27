@@ -32,6 +32,16 @@
           "display": "mono"
         },
         {
+          "field": "deadline",
+          "label": "compliance.ro.efactura.col.deadline",
+          "display": "badge",
+          "tones": {
+            "in_time": "muted",
+            "soon": "warning",
+            "late": "danger"
+          }
+        },
+        {
           "field": "status",
           "label": "common.col.status",
           "display": "badge",
@@ -41,7 +51,8 @@
             "submitting": "muted",
             "submitted": "info",
             "accepted": "success",
-            "rejected": "danger"
+            "rejected": "danger",
+            "left_out": "muted"
           }
         },
         {
@@ -140,6 +151,126 @@
       "facets": [
         "status"
       ]
+    },
+    {
+      "type": "list",
+      "collection": "efactura_invoices",
+      "title": "compliance.ro.efactura.tab.toSend",
+      "filter": [
+        {
+          "field": "deadline",
+          "op": "not_null"
+        }
+      ],
+      "fields": [
+        {
+          "field": "file_by",
+          "label": "compliance.ro.efactura.col.fileBy"
+        },
+        {
+          "field": "deadline",
+          "label": "compliance.ro.efactura.col.deadline",
+          "display": "badge",
+          "tones": {
+            "in_time": "muted",
+            "soon": "warning",
+            "late": "danger"
+          }
+        },
+        {
+          "field": "invoice_number",
+          "label": "common.col.number",
+          "display": "mono"
+        },
+        {
+          "field": "buyer_name",
+          "label": "compliance.ro.efactura.col.buyer"
+        },
+        {
+          "field": "total",
+          "label": "common.col.total"
+        },
+        {
+          "field": "status",
+          "label": "common.col.status",
+          "display": "badge",
+          "tones": {
+            "draft": "warning",
+            "xml_generated": "info",
+            "submitting": "muted",
+            "submitted": "info",
+            "accepted": "success",
+            "rejected": "danger",
+            "left_out": "muted"
+          }
+        },
+        {
+          "field": "problem",
+          "label": "compliance.ro.efactura.col.problem"
+        }
+      ],
+      "sort": "file_by",
+      "rowActions": [
+        {
+          "action": "generateXml",
+          "label": "compliance.ro.efactura.btn.generateXml",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "draft",
+                "xml_generated",
+                "rejected"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "submit",
+          "label": "common.send",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "compliance.ro.efactura.confirmSend",
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "xml_generated"
+            }
+          ]
+        },
+        {
+          "action": "leaveOut",
+          "label": "compliance.ro.efactura.btn.leaveOut",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "compliance.ro.efactura.confirmLeaveOut",
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "draft",
+                "xml_generated",
+                "rejected"
+              ]
+            }
+          ]
+        }
+      ],
+      "open": "efactura.invoice"
     },
     {
       "type": "list",

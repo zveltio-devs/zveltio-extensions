@@ -34,6 +34,15 @@
       ]
     },
     {
+      "title": "compliance.ro.efactura.section.sending",
+      "fields": [
+        "watch_from",
+        "warn_email",
+        "auto_send",
+        "send_after_days"
+      ]
+    },
+    {
       "title": "efactura.settings.oauth",
       "fields": [
         {

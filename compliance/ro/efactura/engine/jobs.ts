@@ -19,6 +19,7 @@ import {
   toBase64,
   xmlAttr,
 } from './anaf.js';
+import { readyToSend, warning, watchInvoices } from './filing.js';
 import { isPrivatePerson } from './ubl-generator.js';
 
 type Row = Record<string, any>;
@@ -205,7 +206,7 @@ const submit = settled(async (input, host) => {
   await host.collections.update(
     INVOICES,
     id,
-    { status: 'submitted', anaf_index: index, anaf_response: body.slice(0, 2000), submitted_at: new Date().toISOString() },
+    { status: 'submitted', deadline: null, anaf_index: index, anaf_response: body.slice(0, 2000), submitted_at: new Date().toISOString() },
     { expect },
   );
 });
@@ -413,4 +414,53 @@ const downloadMessage = settled(async (input, host) => {
   await host.collections.update(MESSAGES, id, { archive, downloaded_at: new Date().toISOString() });
 });
 
-export default { connect, submit, checkStatus, renderPdf, syncMessages, downloadMessage, follow, receive };
+/** Invoices one run sends by itself: each is a request to ANAF, and a run may make 50. */
+const SENT = 20;
+
+/**
+ * Every hour, for a tenant connected to ANAF: the invoices issued in invoicing
+ * and not filed yet are drafted here, each unfiled one is marked by how close
+ * its deadline is and, when the connection says so (`auto_send`), those old
+ * enough are sent. Only to ANAF's real system: a test filing would pass for a
+ * real one here.
+ */
+const watch: ExtensionJob = async (_input, host) => {
+  const { records } = await host.collections.list(SETTINGS, { limit: 1, count: 'none' });
+  const s = (records as Row[])[0];
+  if (!s?.access_token) return;
+  const waiting = await watchInvoices(host, s);
+  if (!s.auto_send || s.environment !== 'prod') return;
+  let sent = 0;
+  for (const inv of waiting) {
+    if (sent >= SENT) return;
+    if (!(await readyToSend(host, s, inv))) continue;
+    // An expired connection holds back every invoice: said once, on the connection page, and tried again in an hour.
+    try {
+      await bearer(host, await settingsOf(host));
+    } catch (err) {
+      if (!(err instanceof Settled)) throw err;
+      if (s.last_error !== err.message) await fail(host, s, err.message);
+      return;
+    }
+    try {
+      await host.collections.update(INVOICES, inv.id, { status: 'submitting', anaf_response: null }, { expect: { status: ['xml_generated'] } });
+    } catch (err) {
+      // A person sent it or changed it since.
+      if ((err as { code?: unknown }).code === 'precondition_failed') continue;
+      throw err;
+    }
+    sent++;
+    await submit({ id: inv.id }, host);
+  }
+};
+
+/** Each morning of a working day, one message about what is close to its deadline or past it, when an address is saved. */
+const warn: ExtensionJob = async (_input, host) => {
+  const { records } = await host.collections.list(SETTINGS, { limit: 1, count: 'none' });
+  const s = (records as Row[])[0];
+  if (!s?.access_token || !s.warn_email) return;
+  const message = await warning(host, s);
+  if (message) await host.mail.send({ to: [String(s.warn_email)], ...message });
+};
+
+export default { connect, submit, checkStatus, renderPdf, syncMessages, downloadMessage, follow, receive, watch, warn };

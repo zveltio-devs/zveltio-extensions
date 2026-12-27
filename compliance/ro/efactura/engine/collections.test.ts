@@ -77,6 +77,7 @@ d(`${NAME}: declared collections`, () => {
        WHERE tenant_id IS NULL AND collection IN (${sql.join(COLLECTIONS)})`.execute(db);
     expect(rules.rows.map((r: { r: string }) => r.r).sort()).toEqual([
       'efactura_invoices.currency:custom',
+      'efactura_settings.send_after_days:range',
     ]);
   }, 120_000);
 });

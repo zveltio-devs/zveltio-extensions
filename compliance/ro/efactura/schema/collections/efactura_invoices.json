@@ -483,17 +483,68 @@
       "indexed": true,
       "defaultValue": "draft",
       "writtenBy": "actions",
-      "options": { "values": ["draft", "xml_generated", "submitting", "submitted", "accepted", "rejected"] },
+      "options": { "values": ["draft", "xml_generated", "submitting", "submitted", "accepted", "rejected", "left_out"] },
       "translations": {
-        "en": { "values": { "draft": "Draft", "xml_generated": "XML ready", "submitting": "Being sent", "submitted": "Submitted", "accepted": "Accepted", "rejected": "Rejected" } },
-        "ro": { "label": "Status", "values": { "draft": "Ciornă", "xml_generated": "XML generat", "submitting": "Se trimite", "submitted": "Trimisă", "accepted": "Acceptată", "rejected": "Respinsă" } },
-        "de": { "label": "Status", "values": { "draft": "Entwurf", "xml_generated": "XML erstellt", "submitting": "Wird übermittelt", "submitted": "Eingereicht", "accepted": "Angenommen", "rejected": "Abgelehnt" } },
-        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "xml_generated": "XML généré", "submitting": "Envoi en cours", "submitted": "Soumis", "accepted": "Accepté", "rejected": "Refusé" } },
-        "es": { "label": "Estado", "values": { "draft": "Borrador", "xml_generated": "XML generado", "submitting": "Enviando", "submitted": "Presentado", "accepted": "Aceptado", "rejected": "Rechazado" } },
-        "it": { "label": "Stato", "values": { "draft": "Bozza", "xml_generated": "XML generato", "submitting": "Invio in corso", "submitted": "Inviato", "accepted": "Accettato", "rejected": "Respinto" } },
-        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "xml_generated": "XML kész", "submitting": "Küldés alatt", "submitted": "Benyújtva", "accepted": "Elfogadva", "rejected": "Elutasítva" } },
-        "nl": { "label": "Status", "values": { "draft": "Concept", "xml_generated": "XML gemaakt", "submitting": "Wordt verzonden", "submitted": "Ingediend", "accepted": "Geaccepteerd", "rejected": "Afgewezen" } },
-        "pl": { "label": "Status", "values": { "draft": "Szkic", "xml_generated": "XML gotowy", "submitting": "Wysyłanie", "submitted": "Złożony", "accepted": "Zaakceptowana", "rejected": "Odrzucony" } }
+        "en": { "values": { "draft": "Draft", "xml_generated": "XML ready", "submitting": "Being sent", "submitted": "Submitted", "accepted": "Accepted", "rejected": "Rejected", "left_out": "Not filed from here" } },
+        "ro": { "label": "Status", "values": { "draft": "Ciornă", "xml_generated": "XML generat", "submitting": "Se trimite", "submitted": "Trimisă", "accepted": "Acceptată", "rejected": "Respinsă", "left_out": "Nu se trimite de aici" } },
+        "de": { "label": "Status", "values": { "draft": "Entwurf", "xml_generated": "XML erstellt", "submitting": "Wird übermittelt", "submitted": "Eingereicht", "accepted": "Angenommen", "rejected": "Abgelehnt", "left_out": "Wird hier nicht eingereicht" } },
+        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "xml_generated": "XML généré", "submitting": "Envoi en cours", "submitted": "Soumis", "accepted": "Accepté", "rejected": "Refusé", "left_out": "Non transmise d'ici" } },
+        "es": { "label": "Estado", "values": { "draft": "Borrador", "xml_generated": "XML generado", "submitting": "Enviando", "submitted": "Presentado", "accepted": "Aceptado", "rejected": "Rechazado", "left_out": "No se envía desde aquí" } },
+        "it": { "label": "Stato", "values": { "draft": "Bozza", "xml_generated": "XML generato", "submitting": "Invio in corso", "submitted": "Inviato", "accepted": "Accettato", "rejected": "Respinto", "left_out": "Non si invia da qui" } },
+        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "xml_generated": "XML kész", "submitting": "Küldés alatt", "submitted": "Benyújtva", "accepted": "Elfogadva", "rejected": "Elutasítva", "left_out": "Nem innen küldjük" } },
+        "nl": { "label": "Status", "values": { "draft": "Concept", "xml_generated": "XML gemaakt", "submitting": "Wordt verzonden", "submitted": "Ingediend", "accepted": "Geaccepteerd", "rejected": "Afgewezen", "left_out": "Wordt hier niet ingediend" } },
+        "pl": { "label": "Status", "values": { "draft": "Szkic", "xml_generated": "XML gotowy", "submitting": "Wysyłanie", "submitted": "Złożony", "accepted": "Zaakceptowana", "rejected": "Odrzucony", "left_out": "Nie wysyłana stąd" } }
+      }
+    },
+    {
+      "name": "file_by",
+      "type": "date",
+      "label": "File by",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "De trimis până la" },
+        "de": { "label": "Einzureichen bis" },
+        "fr": { "label": "À transmettre avant le" },
+        "es": { "label": "Enviar antes del" },
+        "it": { "label": "Da inviare entro" },
+        "hu": { "label": "Beküldés határideje" },
+        "nl": { "label": "Indienen vóór" },
+        "pl": { "label": "Wysłać do" }
+      }
+    },
+    {
+      "name": "deadline",
+      "type": "enum",
+      "label": "Deadline",
+      "indexed": true,
+      "writtenBy": "actions",
+      "options": { "values": ["in_time", "soon", "late"] },
+      "translations": {
+        "en": { "values": { "in_time": "In time", "soon": "Soon", "late": "Overdue" } },
+        "ro": { "label": "Termen ANAF", "values": { "in_time": "În termen", "soon": "Curând", "late": "Depășit" } },
+        "de": { "label": "Frist", "values": { "in_time": "Fristgerecht", "soon": "Bald", "late": "Überfällig" } },
+        "fr": { "label": "Délai", "values": { "in_time": "Dans les délais", "soon": "Bientôt", "late": "En retard" } },
+        "es": { "label": "Plazo", "values": { "in_time": "En plazo", "soon": "Pronto", "late": "Vencido" } },
+        "it": { "label": "Scadenza ANAF", "values": { "in_time": "Nei termini", "soon": "A breve", "late": "Scaduto" } },
+        "hu": { "label": "Határidő állapota", "values": { "in_time": "Határidőn belül", "soon": "Hamarosan", "late": "Lejárt" } },
+        "nl": { "label": "Termijn", "values": { "in_time": "Op tijd", "soon": "Binnenkort", "late": "Te laat" } },
+        "pl": { "label": "Termin", "values": { "in_time": "W terminie", "soon": "Wkrótce", "late": "Po terminie" } }
+      }
+    },
+    {
+      "name": "problem",
+      "type": "textarea",
+      "label": "What holds it back",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Ce o ține pe loc" },
+        "de": { "label": "Was sie aufhält" },
+        "fr": { "label": "Ce qui la bloque" },
+        "es": { "label": "Qué la detiene" },
+        "it": { "label": "Cosa la blocca" },
+        "hu": { "label": "Mi tartja vissza" },
+        "nl": { "label": "Wat haar tegenhoudt" },
+        "pl": { "label": "Co ją wstrzymuje" }
       }
     },
     {

@@ -99,5 +99,13 @@
   "compliance.ro.efactura.form.exemptionReason": "Legal basis for exemption",
   "compliance.ro.efactura.btn.fromCreditNote": "From a credit note",
   "compliance.ro.efactura.form.creditNoteNumber": "Credit note number",
-  "compliance.ro.efactura.form.buyerType": "Type of buyer"
+  "compliance.ro.efactura.form.buyerType": "Type of buyer",
+  "compliance.ro.efactura.tab.toSend": "To send",
+  "compliance.ro.efactura.col.fileBy": "File by",
+  "compliance.ro.efactura.col.deadline": "Deadline",
+  "compliance.ro.efactura.col.problem": "What holds it back",
+  "compliance.ro.efactura.btn.leaveOut": "Do not file from here",
+  "compliance.ro.efactura.btn.bringBack": "File from here again",
+  "compliance.ro.efactura.confirmLeaveOut": "It gets no more warnings and is never sent by itself. Choose this only if it was filed in another way or needs no filing.",
+  "compliance.ro.efactura.section.sending": "Deadline and sending"
 }

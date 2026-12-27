@@ -22,11 +22,23 @@
         "submitting": "muted",
         "submitted": "info",
         "accepted": "success",
-        "rejected": "danger"
+        "rejected": "danger",
+        "left_out": "muted"
       }
     },
     "invoice_date",
     "due_date",
+    "file_by",
+    {
+      "field": "deadline",
+      "display": "badge",
+      "tones": {
+        "in_time": "muted",
+        "soon": "warning",
+        "late": "danger"
+      }
+    },
+    "problem",
     "buyer_name",
     "buyer_type",
     {
@@ -277,6 +289,43 @@
       ]
     },
     {
+      "action": "leaveOut",
+      "label": "compliance.ro.efactura.btn.leaveOut",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "compliance.ro.efactura.confirmLeaveOut",
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "draft",
+            "xml_generated",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "bringBack",
+      "label": "compliance.ro.efactura.btn.bringBack",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "left_out"
+        }
+      ]
+    },
+    {
       "action": "deleteDraft",
       "label": "common.delete",
       "tone": "danger",
@@ -291,6 +340,14 @@
           "field": "status",
           "op": "eq",
           "value": "draft"
+        },
+        {
+          "field": "source_invoice_id",
+          "op": "null"
+        },
+        {
+          "field": "source_credit_note_id",
+          "op": "null"
         }
       ]
     }
@@ -350,7 +407,8 @@
             "submitting": "muted",
             "submitted": "info",
             "accepted": "success",
-            "rejected": "danger"
+            "rejected": "danger",
+            "left_out": "muted"
           }
         },
         "storno_reason"

@@ -99,5 +99,13 @@
   "compliance.ro.efactura.form.exemptionReason": "Wettelijke grondslag vrijstelling",
   "compliance.ro.efactura.btn.fromCreditNote": "Vanuit een creditnota",
   "compliance.ro.efactura.form.creditNoteNumber": "Nummer van de creditnota",
-  "compliance.ro.efactura.form.buyerType": "Type koper"
+  "compliance.ro.efactura.form.buyerType": "Type koper",
+  "compliance.ro.efactura.tab.toSend": "Te versturen",
+  "compliance.ro.efactura.col.fileBy": "Indienen vóór",
+  "compliance.ro.efactura.col.deadline": "Termijn",
+  "compliance.ro.efactura.col.problem": "Wat haar tegenhoudt",
+  "compliance.ro.efactura.btn.leaveOut": "Niet van hier indienen",
+  "compliance.ro.efactura.btn.bringBack": "Weer van hier indienen",
+  "compliance.ro.efactura.confirmLeaveOut": "Ze krijgt geen waarschuwingen meer en wordt nooit vanzelf verstuurd. Kies dit alleen als ze anders is ingediend of niet hoeft.",
+  "compliance.ro.efactura.section.sending": "Termijn en verzending"
 }

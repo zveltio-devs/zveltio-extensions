@@ -159,6 +159,23 @@ minutes. The state is asked for every hour, and the new messages with it; you ca
 The difference between `ok` and `nok` is the one that matters. A `nok` invoice was
 not submitted, however much it may look as though it was.
 
+### The deadline, and sending by itself
+
+An invoice has to reach ANAF within five working days of its date. Once connected, Zveltio looks every hour at the
+invoices and credit notes issued in `finance/invoicing`, drafts the e-Factura of each, and lists on the **To send** tab
+every one not filed yet, with its last day. **Deadline and sending**, on the ANAF connection page, has four settings:
+
+| Field | What it does |
+|---|---|
+| Follow invoices issued from | Older ones are left alone. Filled with the day of the first run; move it back to catch up. |
+| Warn at this e-mail address | Each working morning, one message with the invoices close to their deadline or past it. |
+| Send invoices to ANAF by itself | Off until you turn it on. Works only with **Environment** on Live. |
+| Days after issue until it sends | 0 to 5 calendar days. The days are your time to correct or cancel an invoice. |
+
+It sends what was issued in invoicing, a storno made here, and what has its XML generated. A draft typed by hand waits
+until you generate its XML, and one ANAF refused waits for you. When something is missing, the invoice says what under
+**What holds it back**. **Do not file from here** is for an invoice you filed in another way.
+
 ---
 
 ## When you move to production
@@ -194,8 +211,7 @@ Bucharest, the locality has to be the sector.
 
 It does not hold your certificate. It stays with you; the server never sees it.
 
-It does not submit on your behalf automatically. Every submission is an action you
-take.
+It does not submit anything by itself unless you turn that on, on the ANAF connection page.
 
 It cannot repair a wrong registration at ANAF. If the application is not enrolled
 for e-Factura, that is resolved with them.

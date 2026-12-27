@@ -99,5 +99,13 @@
   "compliance.ro.efactura.form.exemptionReason": "Base légale de l'exonération",
   "compliance.ro.efactura.btn.fromCreditNote": "À partir d'un avoir",
   "compliance.ro.efactura.form.creditNoteNumber": "Numéro de l'avoir",
-  "compliance.ro.efactura.form.buyerType": "Type d'acheteur"
+  "compliance.ro.efactura.form.buyerType": "Type d'acheteur",
+  "compliance.ro.efactura.tab.toSend": "À transmettre",
+  "compliance.ro.efactura.col.fileBy": "À transmettre avant le",
+  "compliance.ro.efactura.col.deadline": "Délai",
+  "compliance.ro.efactura.col.problem": "Ce qui la bloque",
+  "compliance.ro.efactura.btn.leaveOut": "Ne pas transmettre d'ici",
+  "compliance.ro.efactura.btn.bringBack": "Transmettre à nouveau d'ici",
+  "compliance.ro.efactura.confirmLeaveOut": "Elle ne reçoit plus d'avertissement et ne part jamais seule. À choisir seulement si elle a été transmise autrement ou n'a pas à l'être.",
+  "compliance.ro.efactura.section.sending": "Délai et envoi"
 }

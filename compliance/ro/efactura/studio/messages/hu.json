@@ -99,5 +99,13 @@
   "compliance.ro.efactura.form.exemptionReason": "Adómentesség jogalapja",
   "compliance.ro.efactura.btn.fromCreditNote": "Jóváíró számlából",
   "compliance.ro.efactura.form.creditNoteNumber": "Jóváíró számla száma",
-  "compliance.ro.efactura.form.buyerType": "Vevő típusa"
+  "compliance.ro.efactura.form.buyerType": "Vevő típusa",
+  "compliance.ro.efactura.tab.toSend": "Küldendő",
+  "compliance.ro.efactura.col.fileBy": "Beküldés határideje",
+  "compliance.ro.efactura.col.deadline": "Határidő állapota",
+  "compliance.ro.efactura.col.problem": "Mi tartja vissza",
+  "compliance.ro.efactura.btn.leaveOut": "Nem innen küldjük",
+  "compliance.ro.efactura.btn.bringBack": "Ismét innen küldjük",
+  "compliance.ro.efactura.confirmLeaveOut": "Nem kap több figyelmeztetést, és magától sosem megy el. Csak akkor válassza, ha más úton beküldték, vagy nem kell beküldeni.",
+  "compliance.ro.efactura.section.sending": "Határidő és küldés"
 }

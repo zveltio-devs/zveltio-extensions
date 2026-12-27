@@ -6,6 +6,9 @@
 import { beforeAll, describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { addDays, fileBy, isWorkingDay } from './deadline';
+
+const todayIn = (timeZone: string) => new Date().toLocaleDateString('sv-SE', { timeZone });
 
 // biome-ignore lint/suspicious/noExplicitAny: engine modules imported by path
 type Any = any;
@@ -36,6 +39,7 @@ function world(routes: Record<string, Route>) {
   const store: Record<string, Map<string, Row>> = {};
   const table = (c: string) => (store[c] ??= new Map());
   const seen: { method: string; url: string; headers: Headers; body: string }[] = [];
+  const mails: Row[] = [];
   const put = (c: string, row: Row) => {
     const r = { id: crypto.randomUUID(), tenant_id: 't1', ...row };
     table(c).set(r.id, r);
@@ -58,7 +62,8 @@ function world(routes: Record<string, Route>) {
         case 'collections.list':
           return { records: [...table(a[0]).values()].filter((r) => matches(r, a[1]?.filter)) };
         case 'collections.insert':
-          return put(a[0], a[1]);
+          // The collection's own default.
+          return put(a[0], a[0] === 'efactura_invoices' ? { status: 'draft', ...a[1] } : a[1]);
         case 'collections.update': {
           const row = table(a[0]).get(a[1]);
           for (const [f, vs] of Object.entries((a[3]?.expect ?? {}) as Record<string, Any[]>)) {
@@ -70,6 +75,9 @@ function world(routes: Record<string, Route>) {
           table(a[0]).set(a[1], next);
           return next;
         }
+        case 'mail.send':
+          mails.push(a[0]);
+          return null;
         case 'fetch': {
           const req = a[0] as { url: string; method: string; headers: [string, string][]; body: string | null };
           const url = new URL(req.url);
@@ -103,7 +111,7 @@ function world(routes: Record<string, Route>) {
       call,
     });
   }
-  return { table, put, run, seen };
+  return { table, put, run, seen, mails };
 }
 
 const IDP = 'https://logincert.anaf.ro/anaf-oauth2/v1';
@@ -414,4 +422,123 @@ describe('receive', () => {
     await w.run('syncMessages', { days: 10 });
     expect([...w.table('efactura_messages').values()][0]!.archive).toBeTruthy();
   }, 30_000);
+});
+
+describe('watch / warn', () => {
+  const PROD = 'https://api.anaf.ro/prod/FCTEL/rest';
+  const today = todayIn('Europe/Bucharest');
+  const ago = (days: number) => addDays(today, -days);
+  const connected = (extra: Row = {}) => settingsRow({ environment: 'prod', watch_from: ago(30), ...extra });
+  function issue(w: ReturnType<typeof world>, number: string, date: string, extra: Row = {}) {
+    const i = w.put('invoices', {
+      number, status: 'sent', doc_type: 'invoice', issue_date: date, currency: 'RON', vat_regime: 'not_registered',
+      seller_name: 'S SRL', seller_tax_id: '18547290', seller_address: 'Str. 1', seller_city: 'Cluj-Napoca', seller_county: 'CJ',
+      client_type: 'individual', client_name: 'Ana Pop', client_address: 'Str. 2', client_city: 'Iași', client_county: 'IS',
+      subtotal: '100', tax_amount: '0', total: '100', ...extra,
+    });
+    w.put('invoice_lines', { invoice_id: i.id, sort_order: 0, description: 'Work', quantity: '1', unit_price: '100', tax_rate: '0', total: '100' });
+    return i;
+  }
+  const filed = (w: ReturnType<typeof world>, number: string) => [...w.table('efactura_invoices').values()].find((i) => i.invoice_number === number);
+  const taken = () => ({ body: '<header ExecutionStatus="0" index_incarcare="9"/>' });
+  const empty = (w: ReturnType<typeof world>) => {
+    for (const c of ['invoices', 'credit_notes', 'efactura_invoices']) w.table(c);
+  };
+
+  it('drafts what was issued since the start, marks its deadline, and sends nothing unless asked', async () => {
+    const w = world({});
+    empty(w);
+    w.put('efactura_settings', connected());
+    issue(w, 'F-1', ago(20));
+    issue(w, 'F-2', today);
+    issue(w, 'OLD', ago(40));
+    issue(w, 'P-1', today, { doc_type: 'proforma' });
+    issue(w, 'X-1', today, { status: 'cancelled' });
+    issue(w, 'EXP', today, { vat_regime: 'exempt', client_country: 'DE' });
+    await w.run('watch', {});
+    await w.run('watch', {});
+    expect([...w.table('efactura_invoices').values()].map((i) => [i.invoice_number, i.deadline, i.file_by])).toEqual([
+      ['F-1', 'late', fileBy(ago(20))],
+      ['F-2', 'in_time', fileBy(today)],
+    ]);
+    expect(w.seen).toEqual([]);
+  }, 60_000);
+
+  it('starts from the day of its first run, and does nothing before the connection', async () => {
+    const w = world({});
+    empty(w);
+    const s = w.put('efactura_settings', connected({ watch_from: null, access_token: null }));
+    issue(w, 'F-1', ago(3));
+    await w.run('watch', {});
+    expect(w.table('efactura_settings').get(s.id)!.watch_from).toBeNull();
+    w.table('efactura_settings').get(s.id)!.access_token = 'access-0';
+    await w.run('watch', {});
+    expect(w.table('efactura_settings').get(s.id)!.watch_from).toBe(today);
+    expect(w.table('efactura_invoices').size).toBe(0);
+  }, 60_000);
+
+  it('sends by itself what is old enough and finished, once', async () => {
+    const w = world({ [`POST ${PROD}/uploadb2c`]: taken });
+    empty(w);
+    w.put('efactura_settings', connected({ auto_send: true, send_after_days: 2 }));
+    issue(w, 'OLD-ENOUGH', ago(2));
+    issue(w, 'YOUNG', ago(1));
+    issue(w, 'NO-CITY', ago(2), { client_city: null });
+    issue(w, 'CUT', ago(2), { total: '250' });
+    const off = issue(w, 'CANCELLED', ago(2));
+    w.put('efactura_invoices', { invoice_number: 'BY-HAND', status: 'draft', invoice_date: ago(9) });
+    w.put('efactura_invoices', { invoice_number: 'REFUSED', status: 'rejected', invoice_date: ago(9), source_invoice_id: 'gone' });
+    w.put('efactura_invoices', { invoice_number: 'ELSEWHERE', status: 'left_out', invoice_date: ago(9) });
+    await w.run('watch', {});
+    off.status = 'cancelled';
+    w.table('invoices').set(off.id, off);
+    await w.run('watch', {});
+    // CANCELLED was sent by the first run, before it was cancelled.
+    expect(w.seen.map((r) => /<cbc:ID>([^<]+)/.exec(r.body)![1]).sort()).toEqual(['CANCELLED', 'OLD-ENOUGH']);
+    expect(filed(w, 'OLD-ENOUGH')).toMatchObject({ status: 'submitted', deadline: null, anaf_index: '9' });
+    expect(filed(w, 'YOUNG')).toMatchObject({ status: 'draft' });
+    expect(filed(w, 'NO-CITY')!.problem).toContain('buyer_city');
+    expect(filed(w, 'CUT')!.problem).toContain('250.00');
+    expect([filed(w, 'BY-HAND')!.status, filed(w, 'REFUSED')!.status, filed(w, 'ELSEWHERE')!.status]).toEqual(['draft', 'rejected', 'left_out']);
+  }, 60_000);
+
+  it('an invoice cancelled before it was sent is left out; the test system gets nothing by itself', async () => {
+    const w = world({});
+    empty(w);
+    const s = w.put('efactura_settings', connected({ auto_send: true, send_after_days: 0, environment: 'test' }));
+    const i = issue(w, 'F-1', ago(1));
+    await w.run('watch', {});
+    expect(filed(w, 'F-1')!.status).toBe('draft');
+    w.table('invoices').set(i.id, { ...i, status: 'cancelled' });
+    w.table('efactura_settings').set(s.id, { ...s, environment: 'prod' });
+    await w.run('watch', {});
+    expect(filed(w, 'F-1')).toMatchObject({ status: 'left_out', deadline: null });
+    expect(w.seen).toEqual([]);
+  }, 60_000);
+
+  it('an expired connection holds everything back and says so', async () => {
+    const w = world({});
+    empty(w);
+    const s = w.put('efactura_settings', connected({ auto_send: true, send_after_days: 0, refresh_token: null, token_expires_at: new Date(0).toISOString() }));
+    issue(w, 'F-1', ago(1));
+    await w.run('watch', {});
+    expect(filed(w, 'F-1')!.status).toBe('xml_generated');
+    expect(w.table('efactura_settings').get(s.id)!.last_error).toContain('expired');
+  }, 60_000);
+
+  it('warns once a working morning, to the saved address only', async () => {
+    const w = world({});
+    empty(w);
+    w.put('efactura_invoices', { invoice_number: 'F-1', buyer_name: 'Ana Pop', status: 'draft', deadline: 'late', file_by: ago(1) });
+    w.put('efactura_invoices', { invoice_number: 'F-2', buyer_name: 'B', status: 'draft', deadline: 'in_time', file_by: addDays(today, 9) });
+    const s = w.put('efactura_settings', connected());
+    await w.run('warn', {});
+    expect(w.mails).toEqual([]);
+    w.table('efactura_settings').set(s.id, { ...s, warn_email: 'office@firma.example' });
+    await w.run('warn', {});
+    if (!isWorkingDay(today)) return void expect(w.mails).toEqual([]);
+    expect(w.mails[0]).toMatchObject({ to: ['office@firma.example'] });
+    expect(w.mails[0].text).toContain('F-1, Ana Pop: termen depășit');
+    expect(w.mails[0].text).not.toContain('F-2');
+  }, 60_000);
 });

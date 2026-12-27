@@ -99,5 +99,13 @@
   "compliance.ro.efactura.form.exemptionReason": "Podstawa prawna zwolnienia",
   "compliance.ro.efactura.btn.fromCreditNote": "Z noty kredytowej",
   "compliance.ro.efactura.form.creditNoteNumber": "Numer noty kredytowej",
-  "compliance.ro.efactura.form.buyerType": "Typ nabywcy"
+  "compliance.ro.efactura.form.buyerType": "Typ nabywcy",
+  "compliance.ro.efactura.tab.toSend": "Do wysłania",
+  "compliance.ro.efactura.col.fileBy": "Wysłać do",
+  "compliance.ro.efactura.col.deadline": "Termin",
+  "compliance.ro.efactura.col.problem": "Co ją wstrzymuje",
+  "compliance.ro.efactura.btn.leaveOut": "Nie wysyłaj stąd",
+  "compliance.ro.efactura.btn.bringBack": "Wysyłaj znów stąd",
+  "compliance.ro.efactura.confirmLeaveOut": "Nie dostanie więcej ostrzeżeń i nigdy nie wyjdzie sama. Wybierz tylko, jeśli wysłano ją inaczej albo nie trzeba jej wysyłać.",
+  "compliance.ro.efactura.section.sending": "Termin i wysyłka"
 }
