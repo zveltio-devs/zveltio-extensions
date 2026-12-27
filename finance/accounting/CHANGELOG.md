@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.0 (2026-12-27)
+
+- feat!: the VAT return (D300) is a return, not a draft of account balances. `generateD300` takes the year, the last month of the period and the VAT period, and works out every row of the form in use since January 2026 (OPANAF 174/2026) from the invoices, credit notes, supplier invoices, receipts and payments
+- feat: the file is the XML of ANAF's schema v12, checked with ANAF's own validator (J12.0.1); a person files it in SPV. Nothing is sent from here
+- feat: the return lists the documents behind each row, compares itself with accounts 4426 and 4427, and says what to check before filing
+- feat: a row can be changed by hand with a reason; refund, balances, pro-rata and the questions of the form are options of the return
+- feat: a return recorded as filed stays as it was. An invoice recorded, changed or cancelled after that goes into the next return's rows for corrections
+- feat!: `tax_reports` is written by the actions only; the declarant and the CAEN code are kept in "Details for returns"
+- not done: D301, D390 and D394, group returns, and the returns of periods before 2026
+
 ## 3.4.0 (2026-12-27)
 
 - feat: invoices post themselves. From the day given in "Documents, Start and stop", every five minutes the engine posts what `finance/invoicing` issued, its credit notes and receipts, and what `finance/purchases` approved and its payments. A document that changed, was cancelled or lost a payment has its entry taken back and posted again

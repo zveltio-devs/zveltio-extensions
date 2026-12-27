@@ -1,0 +1,331 @@
+{
+  "name": "tax_details",
+  "displayName": "Details for returns",
+  "translations": {
+    "ro": {
+      "displayName": "Date pentru declarații"
+    },
+    "de": {
+      "displayName": "Angaben für Erklärungen"
+    },
+    "fr": {
+      "displayName": "Données pour les déclarations"
+    },
+    "es": {
+      "displayName": "Datos para declaraciones"
+    },
+    "it": {
+      "displayName": "Dati per le dichiarazioni"
+    },
+    "hu": {
+      "displayName": "Bevallási adatok"
+    },
+    "nl": {
+      "displayName": "Gegevens voor aangiften"
+    },
+    "pl": {
+      "displayName": "Dane do deklaracji"
+    }
+  },
+  "fields": [
+    {
+      "name": "singleton",
+      "type": "text",
+      "label": "Single record",
+      "required": true,
+      "unique": true,
+      "defaultValue": "details",
+      "translations": {
+        "ro": {
+          "label": "Înregistrare unică"
+        },
+        "de": {
+          "label": "Einziger Datensatz"
+        },
+        "fr": {
+          "label": "Enregistrement unique"
+        },
+        "es": {
+          "label": "Registro único"
+        },
+        "it": {
+          "label": "Record unico"
+        },
+        "hu": {
+          "label": "Egyetlen rekord"
+        },
+        "nl": {
+          "label": "Enkel record"
+        },
+        "pl": {
+          "label": "Jedyny rekord"
+        }
+      }
+    },
+    {
+      "name": "last_name",
+      "type": "text",
+      "label": "Declarant’s last name",
+      "translations": {
+        "ro": {
+          "label": "Numele declarantului"
+        },
+        "de": {
+          "label": "Nachname des Erklärenden"
+        },
+        "fr": {
+          "label": "Nom du déclarant"
+        },
+        "es": {
+          "label": "Apellidos del declarante"
+        },
+        "it": {
+          "label": "Cognome del dichiarante"
+        },
+        "hu": {
+          "label": "A bevalló vezetékneve"
+        },
+        "nl": {
+          "label": "Achternaam aangever"
+        },
+        "pl": {
+          "label": "Nazwisko składającego"
+        }
+      }
+    },
+    {
+      "name": "first_name",
+      "type": "text",
+      "label": "Declarant’s first name",
+      "translations": {
+        "ro": {
+          "label": "Prenumele declarantului"
+        },
+        "de": {
+          "label": "Vorname des Erklärenden"
+        },
+        "fr": {
+          "label": "Prénom du déclarant"
+        },
+        "es": {
+          "label": "Nombre del declarante"
+        },
+        "it": {
+          "label": "Nome del dichiarante"
+        },
+        "hu": {
+          "label": "A bevalló keresztneve"
+        },
+        "nl": {
+          "label": "Voornaam aangever"
+        },
+        "pl": {
+          "label": "Imię składającego"
+        }
+      }
+    },
+    {
+      "name": "role",
+      "type": "text",
+      "label": "Role",
+      "translations": {
+        "ro": {
+          "label": "Funcția"
+        },
+        "de": {
+          "label": "Funktion"
+        },
+        "fr": {
+          "label": "Fonction"
+        },
+        "es": {
+          "label": "Cargo"
+        },
+        "it": {
+          "label": "Ruolo"
+        },
+        "hu": {
+          "label": "Beosztás"
+        },
+        "nl": {
+          "label": "Functie"
+        },
+        "pl": {
+          "label": "Stanowisko"
+        }
+      }
+    },
+    {
+      "name": "caen",
+      "type": "text",
+      "label": "CAEN code of the main activity",
+      "translations": {
+        "ro": {
+          "label": "Codul CAEN al activității principale"
+        },
+        "de": {
+          "label": "CAEN-Code der Haupttätigkeit"
+        },
+        "fr": {
+          "label": "Code CAEN de l’activité principale"
+        },
+        "es": {
+          "label": "Código CAEN de la actividad principal"
+        },
+        "it": {
+          "label": "Codice CAEN dell’attività principale"
+        },
+        "hu": {
+          "label": "A főtevékenység CAEN-kódja"
+        },
+        "nl": {
+          "label": "CAEN-code van de hoofdactiviteit"
+        },
+        "pl": {
+          "label": "Kod CAEN głównej działalności"
+        }
+      }
+    },
+    {
+      "name": "return_kind",
+      "type": "enum",
+      "label": "VAT period",
+      "required": true,
+      "defaultValue": "monthly",
+      "options": {
+        "values": [
+          "monthly",
+          "quarterly",
+          "semiannual",
+          "annual"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "monthly": "Monthly",
+            "quarterly": "Quarterly",
+            "semiannual": "Half-yearly",
+            "annual": "Yearly"
+          }
+        },
+        "ro": {
+          "label": "Perioada fiscală",
+          "values": {
+            "monthly": "Lunar",
+            "quarterly": "Trimestrial",
+            "semiannual": "Semestrial",
+            "annual": "Anual"
+          }
+        },
+        "de": {
+          "label": "USt.-Zeitraum",
+          "values": {
+            "monthly": "Monatlich",
+            "quarterly": "Vierteljährlich",
+            "semiannual": "Halbjährlich",
+            "annual": "Jährlich"
+          }
+        },
+        "fr": {
+          "label": "Période de TVA",
+          "values": {
+            "monthly": "Mensuel",
+            "quarterly": "Trimestriel",
+            "semiannual": "Semestriel",
+            "annual": "Annuel"
+          }
+        },
+        "es": {
+          "label": "Periodo de IVA",
+          "values": {
+            "monthly": "Mensual",
+            "quarterly": "Trimestral",
+            "semiannual": "Semestral",
+            "annual": "Anual"
+          }
+        },
+        "it": {
+          "label": "Periodo IVA",
+          "values": {
+            "monthly": "Mensile",
+            "quarterly": "Trimestrale",
+            "semiannual": "Semestrale",
+            "annual": "Annuale"
+          }
+        },
+        "hu": {
+          "label": "ÁFA-időszak",
+          "values": {
+            "monthly": "Havi",
+            "quarterly": "Negyedéves",
+            "semiannual": "Féléves",
+            "annual": "Éves"
+          }
+        },
+        "nl": {
+          "label": "Btw-tijdvak",
+          "values": {
+            "monthly": "Maandelijks",
+            "quarterly": "Per kwartaal",
+            "semiannual": "Halfjaarlijks",
+            "annual": "Jaarlijks"
+          }
+        },
+        "pl": {
+          "label": "Okres VAT",
+          "values": {
+            "monthly": "Miesięczna",
+            "quarterly": "Kwartalna",
+            "semiannual": "Półroczna",
+            "annual": "Roczna"
+          }
+        }
+      }
+    },
+    {
+      "name": "pro_rata",
+      "type": "decimal",
+      "label": "Pro-rata (%)",
+      "required": true,
+      "defaultValue": 100,
+      "translations": {
+        "ro": {
+          "label": "Pro-rata (%)"
+        },
+        "de": {
+          "label": "Pro-rata-Satz (%)"
+        },
+        "fr": {
+          "label": "Prorata (%)"
+        },
+        "es": {
+          "label": "Prorrata (%)"
+        },
+        "it": {
+          "label": "Pro rata (%)"
+        },
+        "hu": {
+          "label": "Arányosítás (%)"
+        },
+        "nl": {
+          "label": "Pro rata (%)"
+        },
+        "pl": {
+          "label": "Proporcja (%)"
+        }
+      }
+    }
+  ],
+  "validation": [
+    {
+      "field": "pro_rata",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "The pro-rata is between 0 and 100."
+    }
+  ]
+}

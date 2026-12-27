@@ -84,6 +84,7 @@ d(`${NAME}: declared collections`, () => {
       'journal_lines.exchange_rate:min',
       'recurring_journal_lines.credit:min',
       'recurring_journal_lines.debit:min',
+      'tax_details.pro_rata:range',
       'tax_reports.status:transition',
     ]);
   }, 120_000);

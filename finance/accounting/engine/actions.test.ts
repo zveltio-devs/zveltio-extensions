@@ -365,16 +365,4 @@ describe('reports', () => {
       [3, 1000, 900, 100],
     ]);
   });
-
-  it('D300 escapes what the books hold, each VAT account on its normal side', async () => {
-    const { host, ids, entry, c } = await books();
-    await entry('2026-02-01', [[ids.bank, 19, 0], [ids.vat, 0, 19]]);
-    const ded = String((await c.insert('accounts', { code: '4426', name: 'VAT deductible', type: 'asset' })).id);
-    await entry('2026-02-02', [[ded, 5, 0], [ids.bank, 0, 5]]);
-    const t = (await a.generateD300({ period_from: '2026-02-01', period_to: '2026-02-28' }, host)) as Row;
-    expect(t).toMatchObject({ type: 'D300' });
-    expect(String(t.xml_content)).toContain('name="VAT &lt;collected&gt; &amp; &quot;due&quot;" amount="19"');
-    expect(String(t.xml_content)).toContain('code="4426" name="VAT deductible" amount="5"');
-    await refusal(a.generateD300({ period_from: '2026-03-01', period_to: '2026-02-01' }, host), 'bad_period');
-  });
 });

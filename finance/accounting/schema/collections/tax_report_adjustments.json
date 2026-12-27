@@ -1,0 +1,211 @@
+{
+  "name": "tax_report_adjustments",
+  "displayName": "Changes to a return",
+  "translations": {
+    "ro": {
+      "displayName": "Modificări la decont"
+    },
+    "de": {
+      "displayName": "Änderungen an der Erklärung"
+    },
+    "fr": {
+      "displayName": "Modifications de la déclaration"
+    },
+    "es": {
+      "displayName": "Cambios en la declaración"
+    },
+    "it": {
+      "displayName": "Modifiche alla dichiarazione"
+    },
+    "hu": {
+      "displayName": "A bevallás módosításai"
+    },
+    "nl": {
+      "displayName": "Wijzigingen in de aangifte"
+    },
+    "pl": {
+      "displayName": "Zmiany w deklaracji"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "report_id",
+      "type": "m2o",
+      "label": "Return",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "tax_reports"
+      },
+      "translations": {
+        "ro": {
+          "label": "Decont"
+        },
+        "de": {
+          "label": "Erklärung"
+        },
+        "fr": {
+          "label": "Déclaration"
+        },
+        "es": {
+          "label": "Declaración"
+        },
+        "it": {
+          "label": "Dichiarazione"
+        },
+        "hu": {
+          "label": "Bevallás"
+        },
+        "nl": {
+          "label": "Aangifte"
+        },
+        "pl": {
+          "label": "Deklaracja"
+        }
+      }
+    },
+    {
+      "name": "row",
+      "type": "text",
+      "label": "Row",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Rând"
+        },
+        "de": {
+          "label": "Zeile"
+        },
+        "fr": {
+          "label": "Ligne"
+        },
+        "es": {
+          "label": "Casilla"
+        },
+        "it": {
+          "label": "Riga"
+        },
+        "hu": {
+          "label": "Sor"
+        },
+        "nl": {
+          "label": "Regel"
+        },
+        "pl": {
+          "label": "Wiersz"
+        }
+      }
+    },
+    {
+      "name": "base",
+      "type": "decimal",
+      "label": "Base, in lei",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Baza, în lei"
+        },
+        "de": {
+          "label": "Bemessungsgrundlage in Lei"
+        },
+        "fr": {
+          "label": "Base, en lei"
+        },
+        "es": {
+          "label": "Base, en lei"
+        },
+        "it": {
+          "label": "Imponibile, in lei"
+        },
+        "hu": {
+          "label": "Alap, lejben"
+        },
+        "nl": {
+          "label": "Grondslag, in lei"
+        },
+        "pl": {
+          "label": "Podstawa, w lejach"
+        }
+      }
+    },
+    {
+      "name": "vat",
+      "type": "decimal",
+      "label": "VAT, in lei",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "TVA, în lei"
+        },
+        "de": {
+          "label": "USt. in Lei"
+        },
+        "fr": {
+          "label": "TVA, en lei"
+        },
+        "es": {
+          "label": "IVA, en lei"
+        },
+        "it": {
+          "label": "IVA, in lei"
+        },
+        "hu": {
+          "label": "ÁFA, lejben"
+        },
+        "nl": {
+          "label": "Btw, in lei"
+        },
+        "pl": {
+          "label": "VAT, w lejach"
+        }
+      }
+    },
+    {
+      "name": "reason",
+      "type": "textarea",
+      "label": "Why",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Motivul"
+        },
+        "de": {
+          "label": "Grund"
+        },
+        "fr": {
+          "label": "Motif"
+        },
+        "es": {
+          "label": "Motivo"
+        },
+        "it": {
+          "label": "Motivo"
+        },
+        "hu": {
+          "label": "Indok"
+        },
+        "nl": {
+          "label": "Reden"
+        },
+        "pl": {
+          "label": "Powód"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "tax_report_adjustments_report_id",
+      "type": "m2o",
+      "field": "report_id",
+      "target": "tax_reports",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "accounting.return",
+  "title": "finance.accounting.return",
+  "type": "detail",
+  "collection": "tax_reports",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "period_from",
+    "period_to",
+    "kind",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "submitted": "info",
+        "accepted": "success",
+        "rejected": "danger"
+      }
+    },
+    "collected",
+    "deducted",
+    "to_pay",
+    "to_recover",
+    "books_collected",
+    "books_deductible",
+    "pro_rata",
+    "refund",
+    "submitted_at",
+    "anaf_ref"
+  ],
+  "actions": [
+    {
+      "action": "recalculateD300",
+      "label": "finance.accounting.btn.recalculate",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "adjustD300",
+      "label": "finance.accounting.btn.adjust",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "row",
+        "base",
+        "vat",
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "setD300Options",
+      "label": "finance.accounting.btn.options",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "refund",
+        "unpaid_vat",
+        "carried_vat",
+        "pro_rata",
+        "grain",
+        "phones",
+        "chips",
+        "consoles"
+      ],
+      "prefill": {
+        "refund": {
+          "$record": "refund"
+        },
+        "unpaid_vat": {
+          "$record": "unpaid_vat"
+        },
+        "carried_vat": {
+          "$record": "carried_vat"
+        },
+        "pro_rata": {
+          "$record": "pro_rata"
+        },
+        "grain": {
+          "$record": "grain"
+        },
+        "phones": {
+          "$record": "phones"
+        },
+        "chips": {
+          "$record": "chips"
+        },
+        "consoles": {
+          "$record": "consoles"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "downloadD300",
+      "label": "common.download",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "D300.xml",
+          "maxBytes": 1048576
+        }
+      }
+    },
+    {
+      "action": "recordD300Filing",
+      "label": "finance.accounting.btn.filed",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "anaf_ref"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "recordD300Answer",
+      "label": "finance.accounting.btn.answer",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "answer",
+        "anaf_ref"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "submitted"
+        }
+      ]
+    },
+    {
+      "action": "deleteD300",
+      "label": "common.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "finance.accounting.d300Delete",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "tax_report_notes",
+      "title": "finance.accounting.ui.toCheck",
+      "filter": [
+        {
+          "field": "report_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "note",
+        "document_date",
+        "document_number",
+        "partner",
+        "amount"
+      ]
+    },
+    {
+      "type": "report",
+      "title": "finance.accounting.ui.rows",
+      "action": "d300Rows",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "columns": [
+        {
+          "field": "row",
+          "collection": "tax_report_adjustments"
+        },
+        {
+          "field": "label",
+          "label": "finance.accounting.col.rowName"
+        },
+        {
+          "field": "base",
+          "collection": "tax_report_adjustments",
+          "format": "number"
+        },
+        {
+          "field": "vat",
+          "collection": "tax_report_adjustments",
+          "format": "number"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "tax_report_adjustments",
+      "title": "finance.accounting.ui.adjustments",
+      "filter": [
+        {
+          "field": "report_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "row",
+        "base",
+        "vat",
+        "reason"
+      ],
+      "rowActions": [
+        {
+          "action": "removeAdjustment",
+          "label": "common.delete",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "report",
+      "title": "finance.accounting.ui.documents",
+      "action": "d300Documents",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "groupBy": "row",
+      "columns": [
+        {
+          "field": "row",
+          "collection": "tax_report_adjustments"
+        },
+        {
+          "field": "document_date",
+          "collection": "tax_report_notes",
+          "format": "date"
+        },
+        {
+          "field": "document_number",
+          "collection": "tax_report_notes"
+        },
+        {
+          "field": "partner",
+          "collection": "tax_report_notes"
+        },
+        {
+          "field": "base",
+          "label": "finance.accounting.col.base",
+          "format": "money"
+        },
+        {
+          "field": "vat",
+          "label": "finance.accounting.col.vat",
+          "format": "money"
+        }
+      ]
+    }
+  ]
+}

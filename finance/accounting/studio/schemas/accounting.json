@@ -929,44 +929,69 @@
       "delete": true
     },
     {
-      "type": "list",
-      "collection": "tax_reports",
+      "id": "returns",
+      "type": "tabs",
       "title": "finance.accounting.tab.tax",
-      "fields": [
+      "items": [
         {
-          "field": "type",
-          "label": "common.col.type"
-        },
-        {
-          "field": "period_from",
-          "label": "common.col.from"
-        },
-        {
-          "field": "period_to",
-          "label": "finance.accounting.report.to"
-        },
-        {
-          "field": "status",
-          "label": "common.col.status",
-          "display": "badge",
-          "tones": {
-            "draft": "muted",
-            "submitted": "info",
-            "accepted": "success",
-            "rejected": "danger"
-          }
-        }
-      ],
-      "sort": "-period_from",
-      "edit": true,
-      "actions": [
-        {
-          "action": "generateD300",
-          "label": "finance.accounting.btn.d300",
-          "confirm": "finance.accounting.d300Draft",
-          "prompt": [
+          "type": "list",
+          "collection": "tax_reports",
+          "title": "finance.accounting.tab.returns",
+          "fields": [
             "period_from",
-            "period_to"
+            "period_to",
+            "kind",
+            {
+              "field": "status",
+              "display": "badge",
+              "tones": {
+                "draft": "muted",
+                "submitted": "info",
+                "accepted": "success",
+                "rejected": "danger"
+              }
+            },
+            "to_pay",
+            "to_recover",
+            "notes_count",
+            "anaf_ref"
+          ],
+          "sort": "-period_from",
+          "actions": [
+            {
+              "action": "generateD300",
+              "label": "finance.accounting.btn.d300",
+              "prompt": [
+                "year",
+                "month",
+                "kind"
+              ]
+            }
+          ],
+          "rowActions": [
+            {
+              "navigate": "accounting.return",
+              "params": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "label": "finance.accounting.btn.open"
+            }
+          ]
+        },
+        {
+          "type": "form",
+          "collection": "tax_details",
+          "title": "finance.accounting.tab.returnDetails",
+          "record": "singleton",
+          "fields": [
+            "last_name",
+            "first_name",
+            "role",
+            "caen",
+            "return_kind",
+            "pro_rata"
           ]
         }
       ]
