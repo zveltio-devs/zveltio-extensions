@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.16.1 (2026-12-27)
+
+- fix: the rules of `page_sections` read an attribute's value to its closing quote, so they take only the markup the sanitizer returns. Sections saved in Studio are not affected: `saveSection` sanitizes them
+
 ## 2.16.0 (2026-12-26)
 
 - feat: reusable sections (ADR 0078 slice d). A block of a page, with everything in it, is saved once in the new collection `page_sections` and placed on any page of the site, or before and after every page of a layout; editing the section changes every page that holds it at once, with nothing to publish again. In Studio: select a block and "Save as a reusable section"; the library's Sections tab places it
