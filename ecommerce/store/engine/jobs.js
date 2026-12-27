@@ -13,7 +13,7 @@ async function reach(host, url, init) {
   if (!host.fetch)
     throw new Error("This engine runs jobs without fetch.");
   return host.fetch(url, init).catch((err) => {
-    throw said(err).startsWith("[egress]") ? new Error(`The store may not reach ${new URL(url).host} yet: approve it in Studio, on the store's card under Extensions.`) : err;
+    throw said(err).startsWith("[egress]") ? new Error(`The store may not reach ${new URL(url).host} yet: approve it in Studio, on the store's card in the Marketplace.`) : err;
   });
 }
 function reason(body, text) {
@@ -153,6 +153,9 @@ function townKey(name) {
   const plain = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   return /^(bucuresti)?(sector(ul)?[1-6])?$/.test(plain) && plain ? "bucuresti" : plain;
 }
+var goesBack = (words) => /retur|\bse intoarce|refuz|refused/.test(words.replace(/\b(fara|retur\w*( de)?) (retur|ramburs|document)\w*/g, ""));
+var handedOver = (words) => /^(coletul |colet |expeditia |comanda )?((a fost|este) )?(livrat|livrata|confirmat)( cu succes| destinatarului| la destinatar| catre destinatar)?( \(?confirmat\)?)?[ .!]*$/.test(words);
+var plain = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 var PAGE = 100;
 var PAGES_MAX = 30;
 async function findInPages(who, page, key, match) {
@@ -199,12 +202,13 @@ function samedayServices(answer) {
 }
 function samedayWhere(answer) {
   const a = answer ?? {};
-  const words = rows(a.expeditionHistory).map((h) => `${String(h.statusLabel ?? "")} ${String(h.status ?? "")}`.toLowerCase());
-  if (a.expeditionSummary?.delivered === true || words.some((w) => /livrat|delivered/.test(w) && !/nelivrat|not delivered/.test(w)))
-    return "delivered";
-  if (words.some((w) => /retur/.test(w)))
+  const history = rows(a.expeditionHistory);
+  const words = history.map((h) => `${plain(h.statusLabel)} ${plain(h.status)}`);
+  if (history.some((h) => goesBack(plain(h.statusLabel)) || goesBack(plain(h.status))))
     return "returned";
-  return words.some((w) => !/emis|creat|asteptare|așteptare|created/.test(w)) ? "moving" : "waiting";
+  if (a.expeditionSummary?.delivered === true)
+    return "delivered";
+  return words.some((w) => !/emis|creat|asteptare/.test(w)) ? "moving" : "waiting";
 }
 function sameday(host, s) {
   const base = s.sameday_demo === true || s.sameday_demo === "true" ? "https://sameday-api.demo.zitec.com" : "https://api.sameday.ro";
@@ -279,7 +283,8 @@ function sameday(host, s) {
       return String(answer.awbNumber);
     },
     label: async (awb) => askPdf(host, "Sameday", `${base}/api/awb/download/${encodeURIComponent(awb)}`, { headers: { "x-auth-token": await token() } }),
-    where: async (awb) => samedayWhere(await status(awb))
+    where: async (awb) => samedayWhere(await status(awb)),
+    sure: true
   };
 }
 var CARGUS = "https://urgentcargus.azure-api.net/api";
@@ -288,11 +293,11 @@ var SHIP_AND_GO = 38;
 function cargusWhere(answer) {
   const first = rows(answer)[0];
   const events = rows(first?.Event);
-  const words = [...events.map((e) => String(e.Description ?? "")), String(first?.Status ?? "")].map((w) => w.toLowerCase());
-  if (words.some((w) => /livrat|confirmat/.test(w) && !/nelivrat/.test(w)))
-    return "delivered";
-  if (words.some((w) => /retur/.test(w)))
+  const words = [...events.map((e) => String(e.Description ?? "")), String(first?.Status ?? "")].map(plain);
+  if (words.some(goesBack))
     return "returned";
+  if (words.some(handedOver))
+    return "delivered";
   return events.length ? "moving" : "waiting";
 }
 function cargus(host, s) {
@@ -380,18 +385,19 @@ function cargus(host, s) {
         throw new Error("Cargus did not give the label.");
       return bytes;
     },
-    where: async (awb) => cargusWhere(await call(`/AwbTrace?${new URLSearchParams({ barCode: JSON.stringify([awb]) })}`))
+    where: async (awb) => cargusWhere(await call(`/AwbTrace?${new URLSearchParams({ barCode: JSON.stringify([awb]) })}`)),
+    sure: false
   };
 }
 var FAN = "https://api.fancourier.ro";
+var FAN_BACK = new Set(["S6", "S7", "S15", "S16", "S33", "S43"]);
 function fanWhere(answer) {
   const events = rows(rows(dataOf(answer))[0]?.events);
   const ids = events.map((e) => String(e.id ?? "").toUpperCase());
-  const names = events.map((e) => String(e.name ?? "").toLowerCase());
-  if (ids.includes("S2") || names.some((n) => /^livrat/.test(n)))
-    return "delivered";
-  if (ids.some((i) => i === "S6" || i === "S7") || names.some((n) => /retur/.test(n)))
+  if (ids.some((i) => FAN_BACK.has(i)) || events.some((e) => /retur/.test(plain(e.name))))
     return "returned";
+  if (ids.includes("S2"))
+    return "delivered";
   return events.length ? "moving" : "waiting";
 }
 function fancourier(host, s) {
@@ -456,12 +462,15 @@ function fancourier(host, s) {
         body: JSON.stringify({ clientId, shipments: [shipment] })
       });
       const made = rows(answer?.response)[0];
-      if (!made?.awbNumber)
-        throw new Error(`FAN Courier did not make the AWB: ${brief(made?.errors ?? answer)}`);
+      if (!made?.awbNumber) {
+        const words = `FAN Courier did not make the AWB: ${brief(made?.errors ?? answer)}`;
+        throw made?.errors ? new Refused(words, 200) : new Error(words);
+      }
       return String(made.awbNumber);
     },
     label: async (awb) => askPdf(host, "FAN Courier", `${FAN}/awb/label?${new URLSearchParams({ clientId, "awbs[]": awb, pdf: "1" })}`, { headers: await headers() }),
-    where: async (awb) => fanWhere(await get("/reports/awb/tracking", { clientId, "awb[]": awb }))
+    where: async (awb) => fanWhere(await get("/reports/awb/tracking", { clientId, "awb[]": awb })),
+    sure: true
   };
 }
 var MAKERS = {
@@ -498,6 +507,7 @@ function daysOf(since, now = Date.now()) {
   const today = Date.parse(day(now));
   return Array.from({ length: FIND_DAYS + 1 }, (_, i) => new Date(today - i * DAY).toISOString().slice(0, 10)).filter((d, i) => i === 0 || d >= first);
 }
+var notMade = (err) => err instanceof Refused && err.status < 500 && err.status !== 408;
 var attempted = (parcel) => ({ expect: { state: ["making"], tries: [Number(parcel.tries)] } });
 var makeAwb = async (input, host) => {
   const { parcel_id, tries } = input;
@@ -506,6 +516,7 @@ var makeAwb = async (input, host) => {
     return;
   let courier;
   let awb = "";
+  let unsure = yes(parcel.unsure);
   try {
     const order = await host.collections.read(ORDERS, String(parcel.order_id));
     if (!order)
@@ -516,28 +527,35 @@ var makeAwb = async (input, host) => {
     courier = courierOf(host, await settingsOf(host), parcel.courier);
     const reference = String(parcel.reference);
     const at = order.shipping_address ?? {};
-    awb = await courier.find(reference, daysOf(String(parcel.created_at))) || await courier.create({
-      reference,
-      order_number: String(order.order_number),
-      weight: Number(parcel.weight),
-      cod: Number(parcel.cod ?? 0),
-      locker: text(locker?.external_id),
-      content: text(parcel.content),
-      to: {
-        name: text(order.customer_name),
-        phone: text(parcel.phone),
-        email: text(order.customer_email),
-        street: text(at.street),
-        town: text(at.city),
-        county: text(at.region),
-        postcode: text(at.postal_code)
-      }
-    });
+    awb = await courier.find(reference, daysOf(String(parcel.created_at)));
+    if (!awb) {
+      unsure = false;
+      awb = await courier.create({
+        reference,
+        order_number: String(order.order_number),
+        weight: Number(parcel.weight),
+        cod: Number(parcel.cod ?? 0),
+        locker: text(locker?.external_id),
+        content: text(parcel.content),
+        to: {
+          name: text(order.customer_name),
+          phone: text(parcel.phone),
+          email: text(order.customer_email),
+          street: text(at.street),
+          town: text(at.city),
+          county: text(at.region),
+          postcode: text(at.postal_code)
+        }
+      }).catch((err) => {
+        unsure = !notMade(err);
+        throw err;
+      });
+    }
   } catch (err) {
-    await host.collections.update(PARCELS, parcel_id, { state: "failed", error: said(err) }, attempted(parcel));
+    await host.collections.update(PARCELS, parcel_id, { state: "failed", error: said(err), unsure }, attempted(parcel));
     return;
   }
-  await host.collections.update(PARCELS, parcel_id, { state: "made", awb, error: null, next_look_at: inTime(LOOK_MS) }, attempted(parcel));
+  await host.collections.update(PARCELS, parcel_id, { state: "made", awb, error: null, unsure: false, next_look_at: inTime(LOOK_MS) }, attempted(parcel));
   await host.collections.update(ORDERS, String(parcel.order_id), { tracking_number: awb });
   await label(host, courier, { ...parcel, awb });
 };
@@ -559,22 +577,27 @@ var fetchLabel = async (input, host) => {
     await host.collections.update(PARCELS, String(parcel.id), { error: said(err) });
   }
 };
-async function moved(host, parcel, where) {
+async function moved(host, parcel, where, sure) {
   const next = where === "moving" ? "sent" : where === "waiting" ? String(parcel.state) : where;
+  let error = null;
   if (next !== parcel.state) {
     const order = await host.collections.read(ORDERS, String(parcel.order_id));
     const before = ["pending", "processing", ...next === "delivered" ? ["shipped"] : []];
     const patch = {};
     if (next !== "returned" && order && before.includes(String(order.status)))
       patch.status = next === "delivered" ? "delivered" : "shipped";
-    if (next === "delivered" && Number(parcel.cod) > 0 && order?.payment_status === "unpaid")
-      patch.payment_status = "paid";
+    if (next === "delivered" && Number(parcel.cod) > 0 && order?.payment_status === "unpaid") {
+      if (sure)
+        patch.payment_status = "paid";
+      else
+        error = `Delivered, says ${TITLES[parcel.courier]}. When you have the cash from them, press "The money came" on the order.`;
+    }
     if (Object.keys(patch).length) {
       await host.collections.update(ORDERS, String(order.id), patch, { expect: { status: [String(order.status)], payment_status: [String(order.payment_status)] } });
     }
   }
   const done = next === "delivered" || next === "returned" || Date.now() - Date.parse(String(parcel.created_at)) > LOOK_FOR_MS;
-  await host.collections.update(PARCELS, String(parcel.id), { state: next, error: null, next_look_at: done ? null : inTime(LOOK_MS) }, { expect: { state: [String(parcel.state)] } });
+  await host.collections.update(PARCELS, String(parcel.id), { state: next, error, next_look_at: done ? null : inTime(LOOK_MS) }, { expect: { state: [String(parcel.state)] } });
 }
 var followParcels = async (input, host) => {
   const { parcel_id } = input;
@@ -595,7 +618,7 @@ var followParcels = async (input, host) => {
     try {
       const courier = couriers.get(name) ?? courierOf(host, s, name);
       couriers.set(name, courier);
-      await moved(host, parcel, await courier.where(String(parcel.awb)));
+      await moved(host, parcel, await courier.where(String(parcel.awb)), courier.sure);
     } catch (err) {
       await host.collections.update(PARCELS, String(parcel.id), { error: said(err), next_look_at: inTime(LOOK_MS) });
     }
@@ -739,25 +762,24 @@ async function settle(host, o) {
 var settlePayment = (input, host) => settle(host, input);
 var checkPayments = async (input, host) => {
   const { payment_id } = input;
-  const { records } = await host.collections.list(PAYMENTS, {
-    filter: { state: "open", ...payment_id ? { id: payment_id } : {} },
-    sort: "created_at",
-    order: "asc",
-    limit: PER_RUN2,
-    count: "none"
-  });
-  const open = records;
-  if (!open.length)
-    return;
-  const s = await settingsOf2(host);
+  const open = async (filter) => {
+    const { records } = await host.collections.list(PAYMENTS, {
+      filter: { state: "open", ...filter, ...payment_id ? { id: payment_id } : {} },
+      sort: "created_at",
+      order: "asc",
+      limit: PER_RUN2,
+      count: "none"
+    });
+    return records;
+  };
   const failures = [];
-  for (const p of open) {
+  for (const p of await open({ provider: "netopia", expires_at: { lte: new Date(Date.now() - SILENT_MS).toISOString() } })) {
+    await settle(host, { payment_id: String(p.id), state: "expired" }).catch((err) => failures.push(`${String(p.reference)}: ${said(err)}`));
+  }
+  const asked = await open({ provider: "stripe" });
+  const s = asked.length ? await settingsOf2(host) : {};
+  for (const p of asked) {
     try {
-      if (p.provider !== "stripe") {
-        if (Date.now() - Date.parse(String(p.expires_at)) > SILENT_MS)
-          await settle(host, { payment_id: String(p.id), state: "expired" });
-        continue;
-      }
       const at = sessionOutcome(await stripe(host, s, "GET", `/checkout/sessions/${encodeURIComponent(String(p.external_id))}`));
       if (at)
         await settle(host, { payment_id: String(p.id), ...at });

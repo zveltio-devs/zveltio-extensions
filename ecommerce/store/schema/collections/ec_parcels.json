@@ -412,6 +412,23 @@
       }
     },
     {
+      "name": "unsure",
+      "type": "boolean",
+      "label": "The AWB may exist",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "AWB-ul s-ar putea să existe" },
+        "de": { "label": "Der AWB existiert vielleicht" },
+        "fr": { "label": "L’AWB existe peut-être" },
+        "es": { "label": "El AWB quizá existe" },
+        "it": { "label": "L’AWB forse esiste" },
+        "hu": { "label": "Az AWB talán létezik" },
+        "nl": { "label": "De AWB bestaat misschien" },
+        "pl": { "label": "AWB być może istnieje" }
+      }
+    },
+    {
       "name": "next_look_at",
       "type": "datetime",
       "label": "Next check",

@@ -388,6 +388,16 @@ const advanceOrder: ExtensionAction = async (input, host) => {
   return step(host, d.id, BEFORE[d.status], { status: d.status, ...(d.tracking_number ? { tracking_number: d.tracking_number } : {}) });
 };
 
+/** The order's money came in another way than by card here: in cash, by a transfer, or from a courier that does not say so surely. */
+const recordPaid: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const order = await load(host, ORDERS, id, 'order');
+  if (order.payment_status !== 'unpaid' || order.status === 'cancelled' || order.status === 'refunded') throw new ActionRefusal(409, 'order_paid', 'Only an order that waits for its money can be marked paid.');
+  return host.collections.update(ORDERS, id, { payment_status: 'paid' }, { expect: { payment_status: ['unpaid'], status: [String(order.status)] } }).catch((err) => {
+    throw busy(err) ? new ActionRefusal(409, 'order_paid', 'Only an order that waits for its money can be marked paid.') : err;
+  });
+};
+
 /** An order that never left, or came back unpaid: its goods are back in stock and its coupon use is not counted. */
 const cancelOrder: ExtensionAction = async (input, host) => {
   const d = input as { id: string };
@@ -517,8 +527,8 @@ const sendParcel: ExtensionAction = async (input, host) => {
   if (locker && locker.courier !== courier) {
     throw new ActionRefusal(409, 'locker_of_another', `The locker ${locker.name} is ${TITLES[locker.courier as CourierName]}'s: send it with them, or choose another locker.`);
   }
-  if (last && last.courier !== courier && lost) {
-    throw new ActionRefusal(409, 'parcel_open', `The AWB at ${TITLES[last.courier as CourierName]} may have been made: try with them again first.`);
+  if (last && last.courier !== courier && (lost || (last.state === 'failed' && last.unsure === true))) {
+    throw new ActionRefusal(409, 'parcel_open', `The AWB at ${TITLES[last.courier as CourierName]} may have been made: try with them again, or look in their account, cancel it there and press "The AWB was cancelled" on the parcel.`);
   }
 
   const at = (order.shipping_address ?? {}) as Row;
@@ -549,7 +559,7 @@ const sendParcel: ExtensionAction = async (input, host) => {
   };
   const again = last && last.courier === courier && (lost || last.state === 'failed');
   const parcel = again
-    ? await host.collections.update(PARCELS, String(last.id), { ...row, tries: n(last.tries) + 1 }, { expect: { state: [String(last.state)] } })
+    ? await host.collections.update(PARCELS, String(last.id), { ...row, ...(lost ? { unsure: true } : {}), tries: n(last.tries) + 1 }, { expect: { state: [String(last.state)] } })
     : await host.collections.insert(PARCELS, {
         ...row,
         order_id: d.order_id,
@@ -698,6 +708,7 @@ export const storeActions: Record<string, ExtensionAction> = {
   listProduct,
   checkout,
   advanceOrder,
+  recordPaid,
   linkCustomer,
   cancelOrder,
   refundOrder,

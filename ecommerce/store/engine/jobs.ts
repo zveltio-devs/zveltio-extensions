@@ -135,23 +135,25 @@ const settlePayment: ExtensionJob = (input, host) => settle(host, input as Outco
  */
 const checkPayments: ExtensionJob = async (input, host) => {
   const { payment_id } = input as { payment_id?: string };
-  const { records } = await host.collections.list(PAYMENTS, {
-    filter: { state: 'open', ...(payment_id ? { id: payment_id } : {}) },
-    sort: 'created_at',
-    order: 'asc',
-    limit: PER_RUN,
-    count: 'none',
-  });
-  const open = records as Row[];
-  if (!open.length) return;
-  const s = await settingsOf(host);
+  // Each provider apart: NETOPIA's stay open for a day, and would leave no room to ask about Stripe's.
+  const open = async (filter: Row) => {
+    const { records } = await host.collections.list(PAYMENTS, {
+      filter: { state: 'open', ...filter, ...(payment_id ? { id: payment_id } : {}) },
+      sort: 'created_at',
+      order: 'asc',
+      limit: PER_RUN,
+      count: 'none',
+    });
+    return records as Row[];
+  };
   const failures: string[] = [];
-  for (const p of open) {
+  for (const p of await open({ provider: 'netopia', expires_at: { lte: new Date(Date.now() - SILENT_MS).toISOString() } })) {
+    await settle(host, { payment_id: String(p.id), state: 'expired' }).catch((err) => failures.push(`${String(p.reference)}: ${said(err)}`));
+  }
+  const asked = await open({ provider: 'stripe' });
+  const s = asked.length ? await settingsOf(host) : {};
+  for (const p of asked) {
     try {
-      if (p.provider !== 'stripe') {
-        if (Date.now() - Date.parse(String(p.expires_at)) > SILENT_MS) await settle(host, { payment_id: String(p.id), state: 'expired' });
-        continue;
-      }
       const at = sessionOutcome(await stripe(host, s, 'GET', `/checkout/sessions/${encodeURIComponent(String(p.external_id))}`));
       if (at) await settle(host, { payment_id: String(p.id), ...at });
     } catch (err) {

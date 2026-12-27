@@ -19,7 +19,8 @@ themselves. The same product can be invoiced, stocked and sold in the shop.
    taxes, delivery and coupons are worked out by the shop, never by the buyer's
    browser, and the stock goes down with the order.
 
-An order moves pending, processing, shipped, delivered. **Cancel** puts the goods
+An order moves pending, processing, shipped, delivered. **The money came** marks it
+paid when the buyer paid in cash or by a transfer. **Cancel** puts the goods
 back in stock. **Refund** is for an order that was paid; say whether the goods
 came back fit to sell. **Keep as partner** ties the order to a partner, so it can
 be invoiced.
@@ -115,6 +116,10 @@ Pressing **Give to a courier** again shows the same parcel. If making the AWB
 failed, open the parcel, read **What went wrong**, correct it, and press again: the courier is asked
 first whether it has the AWB already, so a second one is not made.
 
+If the courier did not answer, its AWB may exist. Another courier is then refused
+until you either try again with the first, or look in its account, cancel the AWB
+there, and press **The AWB was cancelled**.
+
 If you cancel an AWB in the courier's account, press **The AWB was cancelled** on
 the parcel, and then send it again.
 
@@ -124,8 +129,10 @@ Every few hours the courier is asked where the parcel is, for 30 days. **Where i
 it?** asks now.
 
 - Taken by the courier: the order becomes shipped.
-- Delivered: the order becomes delivered, and paid if cash was collected.
-- **Came back:** the order stays shipped, for you to decide: send it again, cancel
+- Delivered: the order becomes delivered. If cash was collected, Sameday and FAN
+  Courier say it surely enough for the order to become paid. Cargus says it only in
+  words, so there you press **The money came** on the order once you have the cash.
+- **Came back**, or the buyer refused it: the order stays shipped, for you to decide: send it again, cancel
   it if it was not paid, or refund it if it was. Cancelling puts the goods back in
   stock.
 

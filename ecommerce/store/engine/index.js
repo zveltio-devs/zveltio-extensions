@@ -67,6 +67,7 @@ function townKey(name) {
   const plain = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   return /^(bucuresti)?(sector(ul)?[1-6])?$/.test(plain) && plain ? "bucuresti" : plain;
 }
+var FAN_BACK = new Set(["S6", "S7", "S15", "S16", "S33", "S43"]);
 var TITLES = { sameday: "Sameday", cargus: "Cargus", fancourier: "FAN Courier" };
 
 // engine/actions.ts
@@ -365,6 +366,15 @@ var advanceOrder = async (input, host) => {
   await load(host, ORDERS, d.id, "order");
   return step(host, d.id, BEFORE[d.status], { status: d.status, ...d.tracking_number ? { tracking_number: d.tracking_number } : {} });
 };
+var recordPaid = async (input, host) => {
+  const { id } = input;
+  const order = await load(host, ORDERS, id, "order");
+  if (order.payment_status !== "unpaid" || order.status === "cancelled" || order.status === "refunded")
+    throw new ActionRefusal(409, "order_paid", "Only an order that waits for its money can be marked paid.");
+  return host.collections.update(ORDERS, id, { payment_status: "paid" }, { expect: { payment_status: ["unpaid"], status: [String(order.status)] } }).catch((err) => {
+    throw busy(err) ? new ActionRefusal(409, "order_paid", "Only an order that waits for its money can be marked paid.") : err;
+  });
+};
 var cancelOrder = async (input, host) => {
   const d = input;
   const order = await load(host, ORDERS, d.id, "order");
@@ -463,8 +473,8 @@ var sendParcel = async (input, host) => {
   if (locker && locker.courier !== courier) {
     throw new ActionRefusal(409, "locker_of_another", `The locker ${locker.name} is ${TITLES[locker.courier]}'s: send it with them, or choose another locker.`);
   }
-  if (last && last.courier !== courier && lost) {
-    throw new ActionRefusal(409, "parcel_open", `The AWB at ${TITLES[last.courier]} may have been made: try with them again first.`);
+  if (last && last.courier !== courier && (lost || last.state === "failed" && last.unsure === true)) {
+    throw new ActionRefusal(409, "parcel_open", `The AWB at ${TITLES[last.courier]} may have been made: try with them again, or look in their account, cancel it there and press "The AWB was cancelled" on the parcel.`);
   }
   const at = order.shipping_address ?? {};
   const phone = String(d.phone || at.phone || "").trim();
@@ -496,7 +506,7 @@ var sendParcel = async (input, host) => {
     error: null
   };
   const again = last && last.courier === courier && (lost || last.state === "failed");
-  const parcel = again ? await host.collections.update(PARCELS, String(last.id), { ...row, tries: n(last.tries) + 1 }, { expect: { state: [String(last.state)] } }) : await host.collections.insert(PARCELS, {
+  const parcel = again ? await host.collections.update(PARCELS, String(last.id), { ...row, ...lost ? { unsure: true } : {}, tries: n(last.tries) + 1 }, { expect: { state: [String(last.state)] } }) : await host.collections.insert(PARCELS, {
     ...row,
     order_id: d.order_id,
     reference: `${order.order_number}-${crypto.randomUUID().slice(-12)}`.slice(-40),
@@ -612,6 +622,7 @@ var storeActions = {
   listProduct,
   checkout,
   advanceOrder,
+  recordPaid,
   linkCustomer,
   cancelOrder,
   refundOrder,

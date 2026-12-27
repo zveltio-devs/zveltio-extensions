@@ -105,7 +105,8 @@ describe('an AWB', () => {
     const s = shop(stands);
     const p = await s.act('sendParcel', { order_id: s.order.id, courier });
     await s.drain();
-    expect(s.parcel(p.id)).toMatchObject({ state: 'failed' });
+    expect(s.parcel(p.id)).toMatchObject({ state: 'failed', unsure: true });
+    expect(await refusal(s.act('sendParcel', { order_id: s.order.id, courier: 'sameday' }))).toBe('parcel_open');
     expect(s.parcel(p.id).error).toContain('answered 504: Gateway timeout');
     const again = await s.act('sendParcel', { order_id: s.order.id, courier });
     expect(again).toMatchObject({ id: p.id, reference: p.reference, tries: 2 });
@@ -121,6 +122,14 @@ describe('an AWB', () => {
     await s.drain();
     expect(made).toEqual([]);
     expect(s.parcel(p.id)).toMatchObject({ state: 'failed', error: 'FAN Courier answered 500: down' });
+  }, 30_000);
+
+  it('the courier refused to make may be asked of another', async () => {
+    const s = shop(couriers([], { 'POST /api/Awbs': () => ({ status: 400, body: { message: 'Unknown town' } }) }));
+    const p = await s.act('sendParcel', { order_id: s.order.id, courier: 'cargus' });
+    await s.drain();
+    expect(s.parcel(p.id)).toMatchObject({ state: 'failed', unsure: false });
+    expect((await s.act('sendParcel', { order_id: s.order.id, courier: 'fancourier' })).id).not.toBe(p.id);
   }, 30_000);
 
   it('is made by the last press only', async () => {
@@ -216,7 +225,8 @@ describe('lockers', () => {
 
 describe('a parcel under way', () => {
   const underWay = (order: Row, parcel: Row, events: Row[]) => {
-    const s = shop(couriers([], { 'GET /reports/awb/tracking': () => ({ body: { data: [{ events }] } }) }));
+    const stands = couriers([], { 'GET /reports/awb/tracking': () => ({ body: { data: [{ events }] } }) });
+    const s = { ...shop(stands), stands };
     s.table('ec_orders').set(s.order.id, { ...s.order_(), ...order });
     const p = s.put('ec_parcels', { order_id: s.order.id, courier: 'fancourier', awb: '7000', state: 'made', cod: 0, next_look_at: new Date(Date.now() - 1).toISOString(), ...parcel });
     return { ...s, p };
@@ -240,6 +250,18 @@ describe('a parcel under way', () => {
     const s = underWay({}, {}, [{ id: 'S2' }]);
     await s.run('followParcels');
     expect(s.order_()).toMatchObject({ status: 'delivered', payment_status: 'unpaid' });
+  }, 30_000);
+
+  it('delivered by words alone, leaves the cash for a person to see', async () => {
+    const s = underWay({ status: 'shipped' }, { courier: 'cargus', state: 'sent', cod: '120.50' }, []);
+    s.stands['GET /api/AwbTrace'] = () => ({ body: [{ Event: [{ Description: 'Livrat la destinatar' }] }] });
+    await s.run('followParcels');
+    expect(s.parcel(s.p.id)).toMatchObject({ state: 'delivered', next_look_at: null });
+    expect(s.parcel(s.p.id).error).toContain('The money came');
+    expect(s.order_()).toMatchObject({ status: 'delivered', payment_status: 'unpaid' });
+    await s.act('recordPaid', { id: s.order.id });
+    expect(s.order_().payment_status).toBe('paid');
+    expect(await refusal(s.act('recordPaid', { id: s.order.id }))).toBe('order_paid');
   }, 30_000);
 
   it('that came back lets an unpaid order be cancelled, or sent again', async () => {
@@ -268,9 +290,21 @@ describe('a parcel under way', () => {
 
 describe('what the couriers say', () => {
   it('is read the same way for all three', () => {
-    expect([[{ statusLabel: 'AWB Emis' }], [{ statusLabel: 'Ridicat' }], [{ statusLabel: 'Nelivrat' }], [{ statusLabel: 'Colet livrat' }], [{ statusLabel: 'Retur la expeditor' }]].map((expeditionHistory) => samedayWhere({ expeditionHistory }))).toEqual(['waiting', 'moving', 'moving', 'delivered', 'returned']);
+    expect([[{ statusLabel: 'AWB Emis' }], [{ statusLabel: 'Ridicat' }], [{ statusLabel: 'Colet livrat' }], [{ statusLabel: 'Coletul se întoarce la expeditor' }]].map((expeditionHistory) => samedayWhere({ expeditionHistory }))).toEqual(['waiting', 'moving', 'moving', 'returned']);
+    expect(samedayWhere({ expeditionSummary: { delivered: true }, expeditionHistory: [{ statusLabel: 'Livrat cu succes' }] })).toBe('delivered');
     expect([[], [{ Event: [{ Description: 'Preluat' }] }], [{ Event: [{ Description: 'Confirmat' }] }], [{ Event: [{ Description: 'Returnat' }] }]].map(cargusWhere)).toEqual(['waiting', 'moving', 'delivered', 'returned']);
     expect([{}, { data: [{ events: [{ id: 'C0' }] }] }, { data: [{ events: [{ id: 's2' }] }] }, { data: [{ events: [{ id: 'S7' }] }] }].map(fanWhere)).toEqual(['waiting', 'moving', 'delivered', 'returned']);
+  });
+
+  it('a parcel that came back, or was not delivered, is never taken for delivered', () => {
+    const cargus = (...said: string[]) => cargusWhere([{ Event: said.map((Description) => ({ Description })) }]);
+    for (const w of ['Coletul nu a fost livrat', 'Nelivrat', 'Coletul va fi livrat azi', 'Livrat în easybox', 'Nu s-a livrat: destinatar absent', 'Ridicare confirmată', 'Neconfirmat']) expect([w, cargus(w)]).toEqual([w, 'moving']);
+    for (const w of ['Returul a fost livrat la expeditor', 'Returnat expeditorului', 'Retur: refuz plată ramburs', 'Refuz primire']) expect([w, cargus('Livrat', w)]).toEqual([w, 'returned']);
+    for (const w of ['Livrat', 'Coletul a fost livrat', 'Livrat la destinatar (confirmat)', 'Confirmat']) expect([w, cargus('Preluat', w, 'Retur ramburs')]).toEqual([w, 'delivered']);
+    expect(samedayWhere({ expeditionSummary: { delivered: true }, expeditionHistory: [{ status: 'Returul a fost livrat la expeditor' }] })).toBe('returned');
+    expect(samedayWhere({ expeditionHistory: [{ statusLabel: 'Coletul nu a fost livrat' }] })).toBe('moving');
+    const fan = (...events: Row[]) => fanWhere({ data: [{ events }] });
+    expect([fan({ id: 'S6' }, { id: 'S2' }), fan({ id: 'S43', name: 'Retur' }, { id: 'S2' }), fan({ id: 'S15' }), fan({ id: 'S3', name: 'Livrat' })]).toEqual(['returned', 'returned', 'returned', 'moving']);
   });
 
   it('is read to the last page, and no further', async () => {
