@@ -207,6 +207,69 @@
       }
     },
     {
+      "name": "watch_from",
+      "type": "date",
+      "label": "Follow invoices issued from",
+      "translations": {
+        "ro": { "label": "Urmărește facturile emise de la" },
+        "de": { "label": "Rechnungen verfolgen ab" },
+        "fr": { "label": "Suivre les factures émises à partir du" },
+        "es": { "label": "Seguir las facturas emitidas desde" },
+        "it": { "label": "Segui le fatture emesse dal" },
+        "hu": { "label": "Számlák követése ettől a naptól" },
+        "nl": { "label": "Volg facturen uitgegeven vanaf" },
+        "pl": { "label": "Śledź faktury wystawione od" }
+      }
+    },
+    {
+      "name": "warn_email",
+      "type": "email",
+      "label": "Warn at this e-mail address",
+      "translations": {
+        "ro": { "label": "Avertizează la adresa de e-mail" },
+        "de": { "label": "Warnung an diese E-Mail-Adresse" },
+        "fr": { "label": "Avertir à cette adresse e-mail" },
+        "es": { "label": "Avisar a esta dirección de correo" },
+        "it": { "label": "Avvisa a questo indirizzo e-mail" },
+        "hu": { "label": "Figyelmeztetés erre az e-mail-címre" },
+        "nl": { "label": "Waarschuw op dit e-mailadres" },
+        "pl": { "label": "Ostrzegaj na ten adres e-mail" }
+      }
+    },
+    {
+      "name": "auto_send",
+      "type": "boolean",
+      "label": "Send invoices to ANAF by itself",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Trimite singur facturile la ANAF" },
+        "de": { "label": "Rechnungen selbst an ANAF senden" },
+        "fr": { "label": "Envoyer seul les factures à l'ANAF" },
+        "es": { "label": "Enviar solo las facturas a la ANAF" },
+        "it": { "label": "Invia da solo le fatture ad ANAF" },
+        "hu": { "label": "Számlák önálló küldése az ANAF-nak" },
+        "nl": { "label": "Facturen zelf naar ANAF sturen" },
+        "pl": { "label": "Samodzielnie wysyłaj faktury do ANAF" }
+      }
+    },
+    {
+      "name": "send_after_days",
+      "type": "integer",
+      "label": "Days after issue until it sends (0 to 5)",
+      "defaultValue": 3,
+      "translations": {
+        "ro": { "label": "La câte zile după emitere (0–5)" },
+        "de": { "label": "Tage nach Ausstellung (0–5)" },
+        "fr": { "label": "Jours après l'émission (0–5)" },
+        "es": { "label": "Días después de la emisión (0–5)" },
+        "it": { "label": "Giorni dopo l'emissione (0–5)" },
+        "hu": { "label": "Napok a kiállítás után (0–5)" },
+        "nl": { "label": "Dagen na uitgifte (0–5)" },
+        "pl": { "label": "Dni po wystawieniu (0–5)" }
+      }
+    },
+    {
       "name": "client_id",
       "type": "text",
       "label": "Client ID",
@@ -378,6 +441,14 @@
         "nl": { "label": "Laatste fout" },
         "pl": { "label": "Ostatni błąd" }
       }
+    }
+  ],
+  "validation": [
+    {
+      "field": "send_after_days",
+      "rule": "range",
+      "config": { "min": 0, "max": 5 },
+      "message": "0 to 5 days: later, the legal term of five working days could pass."
     }
   ]
 }

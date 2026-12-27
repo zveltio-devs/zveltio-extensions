@@ -99,5 +99,13 @@
   "compliance.ro.efactura.form.exemptionReason": "Rechtsgrundlage der Befreiung",
   "compliance.ro.efactura.btn.fromCreditNote": "Aus einer Gutschrift",
   "compliance.ro.efactura.form.creditNoteNumber": "Gutschriftnummer",
-  "compliance.ro.efactura.form.buyerType": "Käufertyp"
+  "compliance.ro.efactura.form.buyerType": "Käufertyp",
+  "compliance.ro.efactura.tab.toSend": "Zu senden",
+  "compliance.ro.efactura.col.fileBy": "Einzureichen bis",
+  "compliance.ro.efactura.col.deadline": "Frist",
+  "compliance.ro.efactura.col.problem": "Was sie aufhält",
+  "compliance.ro.efactura.btn.leaveOut": "Nicht von hier einreichen",
+  "compliance.ro.efactura.btn.bringBack": "Wieder von hier einreichen",
+  "compliance.ro.efactura.confirmLeaveOut": "Sie erhält keine Warnungen mehr und wird nie von selbst gesendet. Nur wählen, wenn sie anders eingereicht wurde oder nicht eingereicht werden muss.",
+  "compliance.ro.efactura.section.sending": "Frist und Versand"
 }

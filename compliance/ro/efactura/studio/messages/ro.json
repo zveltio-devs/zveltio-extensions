@@ -99,5 +99,13 @@
   "compliance.ro.efactura.form.exemptionReason": "Temei legal al scutirii",
   "compliance.ro.efactura.btn.fromCreditNote": "Dintr-o notă de creditare",
   "compliance.ro.efactura.form.creditNoteNumber": "Numărul notei de creditare",
-  "compliance.ro.efactura.form.buyerType": "Tip de cumpărător"
+  "compliance.ro.efactura.form.buyerType": "Tip de cumpărător",
+  "compliance.ro.efactura.tab.toSend": "De trimis",
+  "compliance.ro.efactura.col.fileBy": "De trimis până la",
+  "compliance.ro.efactura.col.deadline": "Termen ANAF",
+  "compliance.ro.efactura.col.problem": "Ce o ține pe loc",
+  "compliance.ro.efactura.btn.leaveOut": "Nu se trimite de aici",
+  "compliance.ro.efactura.btn.bringBack": "Se trimite iar de aici",
+  "compliance.ro.efactura.confirmLeaveOut": "Nu mai primește avertismente și nu pleacă singură la ANAF. Alege asta doar dacă a fost trimisă pe altă cale sau nu trebuie trimisă.",
+  "compliance.ro.efactura.section.sending": "Termen și trimitere"
 }

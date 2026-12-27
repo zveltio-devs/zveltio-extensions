@@ -13,6 +13,15 @@ class ActionRefusal extends Error {
     this.name = "ActionRefusal";
   }
 }
+// /zveltio-extension/packages/sdk/src/extension/dates.ts
+function todayIn(timeZone, now = new Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(now);
+}
 // /zveltio-extension/packages/sdk/src/extension/reserved-paths.ts
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
@@ -29,6 +38,36 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "robots.txt",
   "sitemap.xml"
 ]);
+// engine/deadline.ts
+var DAY = 86400000;
+var at = (date) => Date.parse(`${date}T00:00:00Z`);
+var iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+var addDays = (date, days) => iso(at(date) + days * DAY);
+function easter(year) {
+  const d = (19 * (year % 19) + 15) % 30;
+  const e = (2 * (year % 4) + 4 * (year % 7) - d + 34) % 7;
+  const month = Math.floor((d + e + 114) / 31);
+  return Date.UTC(year, month - 1, (d + e + 114) % 31 + 1) + 13 * DAY;
+}
+var FIXED = ["01-01", "01-02", "01-06", "01-07", "01-24", "05-01", "06-01", "08-15", "11-30", "12-01", "12-25", "12-26"];
+var MOVING = [-2, 0, 1, 49, 50];
+function isWorkingDay(date) {
+  const weekday = new Date(at(date)).getUTCDay();
+  if (weekday === 0 || weekday === 6 || FIXED.includes(date.slice(5)))
+    return false;
+  return !MOVING.includes((at(date) - easter(Number(date.slice(0, 4)))) / DAY);
+}
+function addWorkingDays(date, days) {
+  let d = date;
+  for (let left = days;left > 0; ) {
+    d = addDays(d, 1);
+    if (isWorkingDay(d))
+      left--;
+  }
+  return d;
+}
+var fileBy = (invoiceDate) => addWorkingDays(invoiceDate, 5);
+
 // engine/anaf.ts
 var ANAF_IDP = "https://logincert.anaf.ro/anaf-oauth2/v1";
 var INVOICES = "efactura_invoices";
@@ -501,9 +540,10 @@ function toInvoiceData(inv, ls) {
   };
 }
 var EDITABLE = ["draft", "xml_generated", "rejected"];
-var generateXml = async (input, host) => {
-  const { id } = input;
+async function prepareXml(host, id) {
   const inv = await invoice(host, id);
+  if (inv.status === "left_out")
+    throw new ActionRefusal(409, "left_out", "This invoice is not filed from here; bring it back first.");
   if (!EDITABLE.includes(inv.status)) {
     throw new ActionRefusal(409, "already_submitted", "This invoice went to ANAF; its XML is the one filed.");
   }
@@ -521,8 +561,9 @@ var generateXml = async (input, host) => {
     await host.collections.update(FILES, file.id, { xml, pdf: null });
   else
     await host.collections.insert(FILES, { invoice_id: id, xml });
-  return host.collections.update(INVOICES, id, { status: "xml_generated" }, { expect: { status: EDITABLE } });
-};
+  return host.collections.update(INVOICES, id, { status: "xml_generated", problem: null }, { expect: { status: EDITABLE } });
+}
+var generateXml = (input, host) => prepareXml(host, input.id);
 var computeTotals = async (input, host) => {
   const { id } = input;
   const inv = await invoice(host, id);
@@ -599,7 +640,8 @@ var storno = async (input, host) => {
   const reversed = await host.collections.insert(INVOICES, {
     ...Object.fromEntries(keep.map((k) => [k, o[k]])),
     invoice_number: `STORNO-${o.invoice_number}`,
-    invoice_date: new Date().toLocaleDateString("sv-SE", { timeZone: host.timezone }),
+    invoice_date: todayIn(host.timezone),
+    file_by: fileBy(todayIn(host.timezone)),
     subtotal: -num(o.subtotal),
     vat_total: -num(o.vat_total),
     total: -num(o.total),
@@ -677,6 +719,9 @@ var fromInvoice = async (input, host) => {
   const src = await issued(host, "invoices", invoice_id, number);
   if (!src)
     throw new ActionRefusal(404, "invoice_not_found", "No such invoice.");
+  return draftInvoice(host, src);
+};
+async function draftInvoice(host, src) {
   const done = await draftedFrom(host, "source_invoice_id", src.id);
   if (done)
     return done;
@@ -695,6 +740,7 @@ var fromInvoice = async (input, host) => {
     source_invoice_id: src.id,
     invoice_number: String(src.number),
     invoice_date: day(src.issue_date),
+    file_by: fileBy(day(src.issue_date)),
     due_date: src.due_date ? day(src.due_date) : null,
     currency: src.currency || "RON",
     subtotal: num(src.subtotal),
@@ -714,7 +760,7 @@ var fromInvoice = async (input, host) => {
     };
   }));
   return drafted;
-};
+}
 var fromCreditNote = async (input, host) => {
   const { credit_note_id, number } = input;
   if (!credit_note_id && !number?.trim())
@@ -722,6 +768,9 @@ var fromCreditNote = async (input, host) => {
   const cn = await issued(host, "credit_notes", credit_note_id, number);
   if (!cn)
     throw new ActionRefusal(404, "credit_note_not_found", "No such credit note.");
+  return draftCreditNote(host, cn);
+};
+async function draftCreditNote(host, cn) {
   const done = await draftedFrom(host, "source_credit_note_id", cn.id);
   if (done)
     return done;
@@ -748,6 +797,7 @@ var fromCreditNote = async (input, host) => {
     source_credit_note_id: cn.id,
     invoice_number: String(cn.number),
     invoice_date: day(cn.issue_date),
+    file_by: fileBy(day(cn.issue_date)),
     currency: cn.currency || "RON",
     corrects_number: String(src.number),
     corrects_date: day(src.issue_date),
@@ -757,7 +807,7 @@ var fromCreditNote = async (input, host) => {
   });
   await insertLines(host, drafted.id, ls);
   return drafted;
-};
+}
 var verify = async (input, host) => {
   const { id } = input;
   if (!await host.collections.read(SETTINGS, id))
@@ -850,7 +900,7 @@ var createInvoice = async (input, host) => {
     };
     return { ...line, ...amounts(line) };
   });
-  const inv = await host.collections.insert(INVOICES, { ...head, ...sums(ls) });
+  const inv = await host.collections.insert(INVOICES, { ...head, file_by: fileBy(day(head.invoice_date)), ...sums(ls) });
   await insertLines(host, inv.id, ls);
   return inv;
 };
@@ -862,6 +912,16 @@ var deleteDraft = async (input, host) => {
   await host.collections.update(INVOICES, id, { status: "draft" }, { expect: { status: ["draft"] } });
   await host.collections.delete(INVOICES, id);
   return { deleted: id };
+};
+var leaveOut = async (input, host) => {
+  const { id } = input;
+  await invoice(host, id);
+  return host.collections.update(INVOICES, id, { status: "left_out", deadline: null, problem: null }, { expect: { status: EDITABLE } });
+};
+var bringBack = async (input, host) => {
+  const { id } = input;
+  await invoice(host, id);
+  return host.collections.update(INVOICES, id, { status: "draft" }, { expect: { status: ["left_out"] } });
 };
 var DOCUMENTS = {
   xml: { field: "xml", type: "application/xml", missing: "Generate the XML first." },
@@ -895,6 +955,8 @@ var efacturaActions = {
   createInvoice,
   computeTotals,
   deleteDraft,
+  leaveOut,
+  bringBack,
   download,
   messageArchive,
   generateXml,

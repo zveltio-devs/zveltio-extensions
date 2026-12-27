@@ -99,5 +99,13 @@
   "compliance.ro.efactura.form.exemptionReason": "Base giuridica dell'esenzione",
   "compliance.ro.efactura.btn.fromCreditNote": "Da una nota di credito",
   "compliance.ro.efactura.form.creditNoteNumber": "Numero della nota di credito",
-  "compliance.ro.efactura.form.buyerType": "Tipo di acquirente"
+  "compliance.ro.efactura.form.buyerType": "Tipo di acquirente",
+  "compliance.ro.efactura.tab.toSend": "Da inviare",
+  "compliance.ro.efactura.col.fileBy": "Da inviare entro",
+  "compliance.ro.efactura.col.deadline": "Scadenza ANAF",
+  "compliance.ro.efactura.col.problem": "Cosa la blocca",
+  "compliance.ro.efactura.btn.leaveOut": "Non inviare da qui",
+  "compliance.ro.efactura.btn.bringBack": "Inviare di nuovo da qui",
+  "compliance.ro.efactura.confirmLeaveOut": "Non riceve più avvisi e non parte mai da sola. Sceglilo solo se è stata inviata in altro modo o non va inviata.",
+  "compliance.ro.efactura.section.sending": "Scadenza e invio"
 }

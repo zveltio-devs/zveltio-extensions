@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.5.0 (2026-12-27)
+
+- feat: an invoice not filed yet shows the last day it can reach ANAF in time, five working days after its date, and whether that is soon or past. The new tab "To send" lists them. An invoice or a credit note issued in invoicing is drafted there by itself every hour, so one nobody thought of is seen too
+- feat: with an address in "Warn at this e-mail address", a message each working morning lists the invoices close to their deadline or past it. The administrator approves the new capability `mail:send` at update
+- feat: "Send invoices to ANAF by itself", off until someone turns it on, sends an issued invoice the chosen number of days after its date, 0 to 5. Only with ANAF's real system as the target. One with something missing, one ANAF refused and a draft typed by hand wait for a person, and what holds an invoice back is written on it
+- feat: "Do not file from here" is for an invoice filed in another way; it gets no warning and is never sent
+- only invoices dated from "Follow invoices issued from" on are followed. It is filled with the day of the first run, and can be changed
+
 ## 5.4.0 (2026-12-27)
 
 - feat: an invoice to a private person can be filed. "Type of buyer" says whether the buyer is a firm or a person; for a person who gives no tax code the XML carries the thirteen zeros the law asks for, and it is sent to ANAF's own service for private persons

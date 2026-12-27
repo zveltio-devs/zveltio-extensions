@@ -1,4 +1,5 @@
-import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
+import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
+import { fileBy } from './deadline.js';
 import { FILES, INVOICES, LINES, MESSAGES, SETTINGS, authorizeUrl, fromBase64 } from './anaf.js';
 import { addressProblems, chargesVat, type InvoiceData, type InvoiceLine, generateUBLXML, vatProblems } from './ubl-generator.js';
 
@@ -7,30 +8,32 @@ import { addressProblems, chargesVat, type InvoiceData, type InvoiceLine, genera
 // only moves the invoice to the state the job starts from and enqueues it.
 
 type Host = Parameters<ExtensionAction>[1];
+/** What an action and a job share. */
+export type Data = Pick<Host, 'collections' | 'timezone'>;
 type Row = Record<string, any>;
 
-const num = (v: unknown) => {
+export const num = (v: unknown) => {
   const n = typeof v === 'number' ? v : Number(v ?? 0);
   return Number.isFinite(n) ? n : 0;
 };
-const day = (v: unknown) => String(v ?? '').slice(0, 10);
+export const day = (v: unknown) => String(v ?? '').slice(0, 10);
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const rate6 = (n: number) => Math.round(n * 1e6) / 1e6;
 const opt = (v: unknown) => (v === null || v === undefined || v === '' ? undefined : String(v));
 
-async function invoice(host: Host, id: string): Promise<Row> {
+async function invoice(host: Data, id: string): Promise<Row> {
   const inv = await host.collections.read(INVOICES, id);
   if (!inv) throw new ActionRefusal(404, 'invoice_not_found', 'No such e-Factura invoice.');
   return inv;
 }
 
-async function fileOf(host: Host, invoiceId: string): Promise<Row | null> {
+async function fileOf(host: Data, invoiceId: string): Promise<Row | null> {
   const { records } = await host.collections.list(FILES, { filter: { invoice_id: invoiceId }, limit: 1, count: 'none' });
   return (records as Row[])[0] ?? null;
 }
 
 /** The invoice's lines, in their order. */
-async function linesOf(host: Host, invoiceId: string): Promise<Row[]> {
+async function linesOf(host: Data, invoiceId: string): Promise<Row[]> {
   const all: Row[] = [];
   for (let page = 1; ; page++) {
     const { records } = await host.collections.list(LINES, {
@@ -68,7 +71,7 @@ const differs = (a: unknown, b: number) => a === null || a === undefined || Math
  * and so are the invoice's sums. Under a regime without VAT the lines carry no
  * rate either. Answers the lines and sums as they now stand.
  */
-async function settle(host: Host, inv: Row): Promise<{ lines: Row[]; sums: ReturnType<typeof sums> }> {
+async function settle(host: Data, inv: Row): Promise<{ lines: Row[]; sums: ReturnType<typeof sums> }> {
   const ls = await linesOf(host, inv.id);
   for (const l of ls) {
     const vat_rate = chargesVat(inv.vat_regime) ? num(l.vat_rate) : 0;
@@ -84,7 +87,7 @@ async function settle(host: Host, inv: Row): Promise<{ lines: Row[]; sums: Retur
   return { lines: ls, sums: now };
 }
 
-async function insertLines(host: Host, invoiceId: unknown, ls: InvoiceLine[]): Promise<void> {
+async function insertLines(host: Data, invoiceId: unknown, ls: InvoiceLine[]): Promise<void> {
   for (const [position, l] of ls.entries()) await host.collections.insert(LINES, { invoice_id: invoiceId, position, ...l });
 }
 
@@ -136,12 +139,12 @@ function toInvoiceData(inv: Row, ls: Row[]): InvoiceData {
 }
 
 // `rejected` is ANAF's nok: the invoice did not reach the buyer, so it is corrected and sent again.
-const EDITABLE = ['draft', 'xml_generated', 'rejected'];
+export const EDITABLE = ['draft', 'xml_generated', 'rejected'];
 
 /** The UBL 2.1 XML (CIUS-RO) of the invoice as it stands, into its file row. */
-const generateXml: ExtensionAction = async (input, host) => {
-  const { id } = input as { id: string };
+export async function prepareXml(host: Data, id: string): Promise<Row> {
   const inv = await invoice(host, id);
+  if (inv.status === 'left_out') throw new ActionRefusal(409, 'left_out', 'This invoice is not filed from here; bring it back first.');
   if (!EDITABLE.includes(inv.status)) {
     throw new ActionRefusal(409, 'already_submitted', 'This invoice went to ANAF; its XML is the one filed.');
   }
@@ -157,8 +160,10 @@ const generateXml: ExtensionAction = async (input, host) => {
   // A new XML makes the PDF rendered from the old one wrong.
   if (file) await host.collections.update(FILES, file.id, { xml, pdf: null });
   else await host.collections.insert(FILES, { invoice_id: id, xml });
-  return host.collections.update(INVOICES, id, { status: 'xml_generated' }, { expect: { status: EDITABLE } });
-};
+  return host.collections.update(INVOICES, id, { status: 'xml_generated', problem: null }, { expect: { status: EDITABLE } });
+}
+
+const generateXml: ExtensionAction = (input, host) => prepareXml(host, (input as { id: string }).id);
 
 /** After the header or the lines were edited: the lines' amounts and the invoice's sums, computed again. */
 const computeTotals: ExtensionAction = async (input, host) => {
@@ -254,7 +259,8 @@ const storno: ExtensionAction = async (input, host) => {
   const reversed = await host.collections.insert(INVOICES, {
     ...Object.fromEntries(keep.map((k) => [k, o[k]])),
     invoice_number: `STORNO-${o.invoice_number}`,
-    invoice_date: new Date().toLocaleDateString('sv-SE', { timeZone: host.timezone }),
+    invoice_date: todayIn(host.timezone),
+    file_by: fileBy(todayIn(host.timezone)),
     subtotal: -num(o.subtotal),
     vat_total: -num(o.vat_total),
     total: -num(o.total),
@@ -268,7 +274,7 @@ const storno: ExtensionAction = async (input, host) => {
 };
 
 /** An issued document of `finance/invoicing` (an optional dependency), by its id or its number; null when there is none. */
-async function issued(host: Host, collection: string, id?: string, number?: string): Promise<Row | null> {
+export async function issued(host: Data, collection: string, id?: string, number?: string): Promise<Row | null> {
   try {
     if (id) return await host.collections.read(collection, id);
     const { records } = await host.collections.list(collection, { filter: { number: number?.trim() }, limit: 1, count: 'none' });
@@ -282,13 +288,13 @@ async function issued(host: Host, collection: string, id?: string, number?: stri
 }
 
 /** The draft already made from a document, if there is one. */
-async function draftedFrom(host: Host, field: string, id: unknown): Promise<Row | undefined> {
+async function draftedFrom(host: Data, field: string, id: unknown): Promise<Row | undefined> {
   const { records } = await host.collections.list(INVOICES, { filter: { [field]: id }, limit: 1, count: 'none' });
   return (records as Row[])[0];
 }
 
 /** The lines of a document of `finance/invoicing`, in their order. */
-async function issuedLines(host: Host, collection: string, field: string, id: unknown): Promise<Row[]> {
+async function issuedLines(host: Data, collection: string, field: string, id: unknown): Promise<Row[]> {
   const ls: Row[] = [];
   for (let page = 1; ; page++) {
     const { records } = await host.collections.list(collection, {
@@ -344,6 +350,10 @@ const fromInvoice: ExtensionAction = async (input, host) => {
   if (!invoice_id && !number?.trim()) throw new ActionRefusal(422, 'invoice_needed', 'Say which invoice: its number.');
   const src = await issued(host, 'invoices', invoice_id, number);
   if (!src) throw new ActionRefusal(404, 'invoice_not_found', 'No such invoice.');
+  return draftInvoice(host, src);
+};
+
+export async function draftInvoice(host: Data, src: Row): Promise<Row> {
   const done = await draftedFrom(host, 'source_invoice_id', src.id);
   if (done) return done;
   if (!src.number) throw new ActionRefusal(409, 'invoice_not_issued', 'A draft invoice has no number yet; send it first.');
@@ -359,6 +369,7 @@ const fromInvoice: ExtensionAction = async (input, host) => {
     source_invoice_id: src.id,
     invoice_number: String(src.number),
     invoice_date: day(src.issue_date),
+    file_by: fileBy(day(src.issue_date)),
     due_date: src.due_date ? day(src.due_date) : null,
     currency: src.currency || 'RON',
     subtotal: num(src.subtotal),
@@ -384,7 +395,7 @@ const fromInvoice: ExtensionAction = async (input, host) => {
     }),
   );
   return drafted;
-};
+}
 
 /**
  * A draft from an issued credit note of `finance/invoicing`: an invoice with
@@ -397,6 +408,10 @@ const fromCreditNote: ExtensionAction = async (input, host) => {
   if (!credit_note_id && !number?.trim()) throw new ActionRefusal(422, 'credit_note_needed', 'Say which credit note: its number.');
   const cn = await issued(host, 'credit_notes', credit_note_id, number);
   if (!cn) throw new ActionRefusal(404, 'credit_note_not_found', 'No such credit note.');
+  return draftCreditNote(host, cn);
+};
+
+export async function draftCreditNote(host: Data, cn: Row): Promise<Row> {
   const done = await draftedFrom(host, 'source_credit_note_id', cn.id);
   if (done) return done;
   if (!cn.number || !['issued', 'partially_applied', 'applied'].includes(cn.status)) {
@@ -422,6 +437,7 @@ const fromCreditNote: ExtensionAction = async (input, host) => {
     source_credit_note_id: cn.id,
     invoice_number: String(cn.number),
     invoice_date: day(cn.issue_date),
+    file_by: fileBy(day(cn.issue_date)),
     currency: cn.currency || 'RON',
     corrects_number: String(src.number),
     corrects_date: day(src.issue_date),
@@ -432,7 +448,7 @@ const fromCreditNote: ExtensionAction = async (input, host) => {
   });
   await insertLines(host, drafted.id, ls);
   return drafted;
-};
+}
 
 /** Check the stored token (refreshing it) against ANAF's hello service. */
 const verify: ExtensionAction = async (input, host) => {
@@ -562,7 +578,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
     };
     return { ...line, ...amounts(line) };
   });
-  const inv = await host.collections.insert(INVOICES, { ...head, ...sums(ls) });
+  const inv = await host.collections.insert(INVOICES, { ...head, file_by: fileBy(day(head.invoice_date)), ...sums(ls) });
   await insertLines(host, inv.id, ls);
   return inv;
 };
@@ -578,6 +594,23 @@ const deleteDraft: ExtensionAction = async (input, host) => {
   await host.collections.update(INVOICES, id, { status: 'draft' }, { expect: { status: ['draft'] } });
   await host.collections.delete(INVOICES, id);
   return { deleted: id };
+};
+
+/**
+ * An invoice that is not filed from here, because another program filed it or
+ * it needs no filing: no deadline, no warning, never sent by itself. Its row
+ * stays, so its document is not drafted again. `bringBack` undoes it.
+ */
+const leaveOut: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  await invoice(host, id);
+  return host.collections.update(INVOICES, id, { status: 'left_out', deadline: null, problem: null }, { expect: { status: EDITABLE } });
+};
+
+const bringBack: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  await invoice(host, id);
+  return host.collections.update(INVOICES, id, { status: 'draft' }, { expect: { status: ['left_out'] } });
 };
 
 const DOCUMENTS = {
@@ -618,6 +651,8 @@ export const efacturaActions = {
   createInvoice,
   computeTotals,
   deleteDraft,
+  leaveOut,
+  bringBack,
   download,
   messageArchive,
   generateXml,

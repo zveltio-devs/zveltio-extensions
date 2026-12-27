@@ -358,6 +358,23 @@ describe('fromCreditNote', () => {
   });
 });
 
+describe('leaveOut / bringBack', () => {
+  it('an invoice filed in another way is not filed from here until it is brought back', async () => {
+    const t: Record<string, Row[]> = { efactura_invoices: [draft({ deadline: 'late' })], efactura_lines: [work()], efactura_files: [] };
+    const { host } = fakeHost(t);
+    await A.leaveOut({ id: 'i1' }, host);
+    expect(t.efactura_invoices[0]).toMatchObject({ status: 'left_out', deadline: null });
+    await expect(A.generateXml({ id: 'i1' }, host)).rejects.toMatchObject({ code: 'left_out' });
+    await A.bringBack({ id: 'i1' }, host);
+    await A.generateXml({ id: 'i1' }, host);
+    expect(t.efactura_invoices[0].status).toBe('xml_generated');
+  });
+
+  it('one that went to ANAF cannot be left out', async () => {
+    await expect(A.leaveOut({ id: 'i1' }, fakeHost({ efactura_invoices: [draft({ status: 'submitted' })] }).host)).rejects.toMatchObject({ status: 409 });
+  });
+});
+
 describe('the ANAF actions queue their job', () => {
   it('checkStatus needs an upload index; syncMessages defaults to 30 days', async () => {
     const t = { efactura_invoices: [draft({ status: 'submitted', anaf_index: '77' }), draft({ id: 'i2' })] };
