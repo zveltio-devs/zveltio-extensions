@@ -38,9 +38,11 @@ function fakeHost() {
         const r = rows(c).find((x) => x.id === id);
         return r ? { ...r } : null;
       },
-      list: async (c: string, q: { filter?: Row; sort?: string; limit?: number; page?: number } = {}) => {
+      list: async (c: string, q: { filter?: Row; sort?: string; order?: 'asc' | 'desc'; limit?: number; page?: number } = {}) => {
         let out = rows(c).filter((r) => match(r, q.filter ?? {}));
         if (q.sort) out = [...out].sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!]), 'en', { numeric: true }));
+        // As the data API: without `order`, descending.
+        if (q.sort && q.order !== 'asc') out.reverse();
         const lim = q.limit ?? 100;
         const from = ((q.page ?? 1) - 1) * lim;
         return { records: out.slice(from, from + lim).map((r) => ({ ...r })) };
@@ -346,6 +348,66 @@ describe('documents from documents', () => {
     expect(await a.automateNext({ id: early.id, automatic: 'by_hand' }, host as never)).toMatchObject({ automatic: 'by_hand' });
   });
 
+  it('e-mails what the clock issued, once, and says why one did not go', async () => {
+    const { host, rows } = await setup();
+    const today = todayIn('UTC');
+    const lastMonth = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
+    lastMonth.setUTCMonth(lastMonth.getUTCMonth() - 1);
+    const issue_date = `${lastMonth.toISOString().slice(0, 7)}-${today.slice(8)}`;
+    const queued = async (x: Row = {}) =>
+      host.collections.insert('invoices', { doc_type: 'invoice', status: 'sent', number: 'INV-9', issue_date: today, total: 10, currency: 'RON', client_email: 'c@x.test', email_status: 'queued', ...x });
+    const inv = (await a.createInvoice({ ...BASE, issue_date, recurring_interval: 'monthly', client_email: 'c@x.test' }, host as never)) as Row;
+    await a.sendInvoice({ id: inv.id }, host as never);
+    await a.automateNext({ id: inv.id, automatic: 'send' }, host as never);
+    // The 29th to the 31st have no such day in every month: the next one is then not due today.
+    if (new Date(`${issue_date}T00:00:00Z`).toISOString().slice(0, 10) === issue_date) {
+      await jobs.recurring({}, host as never);
+      expect(rows('invoices').find((r) => r.generated_from_id === inv.id)).toMatchObject({ status: 'sent', automatic: 'send', email_status: 'queued' });
+      await a.cancelInvoice({ id: rows('invoices').find((r) => r.generated_from_id === inv.id)?.id }, host as never);
+      expect(rows('invoices').find((r) => r.generated_from_id === inv.id)).toMatchObject({ status: 'cancelled', email_status: null });
+    }
+
+    const good = await queued({ number: 'INV/0010', language: 'en' });
+    const nobody = await queued({ client_email: null });
+    const refused = await queued({ client_email: 'no@x.test' });
+    const cut = await queued({ email_status: 'sending', emailed_at: '2026-01-01T00:00:00.000Z' });
+    const busy = await queued({ email_status: 'sending', emailed_at: new Date().toISOString() });
+    const cancelled = await queued({ status: 'cancelled' });
+    const out: Row[] = [];
+    const h = {
+      ...host,
+      mail: {
+        send: async (m: Row) => {
+          // Claimed before it is sent.
+          expect(rows('invoices').some((r) => r.email_status === 'sending' && r.client_email === (m.to as string[])[0])).toBe(true);
+          if ((m.to as string[])[0] === 'no@x.test') throw new Error('550 no such mailbox');
+          out.push(m);
+        },
+      },
+    };
+    const state = (r: Row) => rows('invoices').find((x) => x.id === r.id);
+    await jobs.emails({}, h as never);
+    await jobs.emails({}, h as never);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ to: ['c@x.test'], attachments: [{ filename: 'INV-0010.pdf', contentType: 'application/pdf' }] });
+    expect(String(out[0].text)).toStartWith('Hello,');
+    expect(new TextDecoder().decode((out[0].attachments as { content: Uint8Array }[])[0].content)).toContain('INV/0010');
+    expect(state(good)).toMatchObject({ email_status: 'sent', email_error: null });
+    expect(state(nobody)).toMatchObject({ email_status: 'no_address' });
+    expect(state(refused)).toMatchObject({ email_status: 'failed', email_error: '550 no such mailbox' });
+    expect(state(cut)).toMatchObject({ email_status: 'unknown' });
+    expect(state(busy)).toMatchObject({ email_status: 'sending' });
+    expect(state(cancelled)).toMatchObject({ email_status: 'queued' });
+
+    await refusal(a.retryEmail({ id: good.id }, h as never), 'email_not_failed');
+    await refusal(a.retryEmail({ id: nobody.id, client_email: '' }, h as never), 'no_client_email');
+    await a.retryEmail({ id: nobody.id, client_email: 'new@x.test' }, h as never);
+    await jobs.emails({}, h as never);
+    expect(out[1]).toMatchObject({ to: ['new@x.test'] });
+    const once = (await a.createInvoice({ ...BASE, recurring_interval: 'monthly', client_email: '' }, host as never)) as Row;
+    await refusal(a.automateNext({ id: once.id, automatic: 'send' }, host as never), 'no_client_email');
+  });
+
   it('marks sent invoices past due overdue', async () => {
     const { host, rows } = await setup();
     const late = (await a.createInvoice({ ...BASE, due_date: '2020-01-01' }, host as never)) as Row;
@@ -413,6 +475,14 @@ describe('documents from documents', () => {
     }
     expect(printed[1]).not.toContain('Scadență');
     expect(documentHtml({ doc_type: 'proforma', number: 'P-1' }, [])).toContain('FACTURĂ PROFORMĂ');
+  });
+
+  it('prints the lines in the order they were typed', async () => {
+    const { host, printed } = await setup();
+    const lines = ['Prima', 'A doua', 'A treia'].map((description) => ({ description, unit_price: 1 }));
+    const inv = (await a.createInvoice({ ...BASE, lines }, host as never)) as Row;
+    await a.renderInvoice({ id: inv.id }, host as never);
+    expect(printed[0].match(/Prima|A doua|A treia/g)).toEqual(['Prima', 'A doua', 'A treia']);
   });
 
   it('a line takes from the catalogue what it leaves out', async () => {

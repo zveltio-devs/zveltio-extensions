@@ -52,7 +52,8 @@
   ],
   "facets": [
     "status",
-    "doc_type"
+    "doc_type",
+    "email_status"
   ],
   "search": true,
   "sort": "-created_at",
