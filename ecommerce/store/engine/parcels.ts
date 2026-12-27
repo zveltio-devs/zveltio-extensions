@@ -2,8 +2,8 @@
 // label, follow it until it is delivered, and list a town's lockers. Each write
 // is its own transaction.
 import type { ExtensionJob, JobHost } from '@zveltio/sdk/extension';
-import { said } from './ask.js';
-import { COURIER_SETTINGS, type Courier, type CourierName, LOCKERS, PARCELS, type Where, courierOf, townKey } from './couriers.js';
+import { Refused, said } from './ask.js';
+import { COURIER_SETTINGS, type Courier, type CourierName, LOCKERS, PARCELS, TITLES, type Where, courierOf, townKey } from './couriers.js';
 
 type Row = Record<string, unknown>;
 
@@ -36,6 +36,9 @@ export function daysOf(since: string, now = Date.now()): string[] {
   return Array.from({ length: FIND_DAYS + 1 }, (_, i) => new Date(today - i * DAY).toISOString().slice(0, 10)).filter((d, i) => i === 0 || d >= first);
 }
 
+/** Whether the courier said that it did not make the AWB. No answer in time, or one that makes no sense, does not say it. */
+const notMade = (err: unknown) => err instanceof Refused && err.status < 500 && err.status !== 408;
+
 const attempted = (parcel: Row) => ({ expect: { state: ['making'], tries: [Number(parcel.tries)] } });
 
 /**
@@ -50,6 +53,8 @@ const makeAwb: ExtensionJob = async (input, host) => {
   if (parcel?.state !== 'making' || Number(parcel.tries) !== tries) return;
   let courier: Courier;
   let awb = '';
+  // Whether an AWB may stand at the courier that the store does not know of; true from an earlier try until the courier says there is none.
+  let unsure = yes(parcel.unsure);
   try {
     const order = await host.collections.read(ORDERS, String(parcel.order_id));
     if (!order) throw new Error('The order is gone.');
@@ -58,30 +63,37 @@ const makeAwb: ExtensionJob = async (input, host) => {
     courier = courierOf(host, await settingsOf(host), parcel.courier as CourierName);
     const reference = String(parcel.reference);
     const at = (order.shipping_address ?? {}) as Row;
-    awb =
-      (await courier.find(reference, daysOf(String(parcel.created_at)))) ||
-      (await courier.create({
-        reference,
-        order_number: String(order.order_number),
-        weight: Number(parcel.weight),
-        cod: Number(parcel.cod ?? 0),
-        locker: text(locker?.external_id),
-        content: text(parcel.content),
-        to: {
-          name: text(order.customer_name),
-          phone: text(parcel.phone),
-          email: text(order.customer_email),
-          street: text(at.street),
-          town: text(at.city),
-          county: text(at.region),
-          postcode: text(at.postal_code),
-        },
-      }));
+    awb = await courier.find(reference, daysOf(String(parcel.created_at)));
+    if (!awb) {
+      unsure = false;
+      awb = await courier
+        .create({
+          reference,
+          order_number: String(order.order_number),
+          weight: Number(parcel.weight),
+          cod: Number(parcel.cod ?? 0),
+          locker: text(locker?.external_id),
+          content: text(parcel.content),
+          to: {
+            name: text(order.customer_name),
+            phone: text(parcel.phone),
+            email: text(order.customer_email),
+            street: text(at.street),
+            town: text(at.city),
+            county: text(at.region),
+            postcode: text(at.postal_code),
+          },
+        })
+        .catch((err) => {
+          unsure = !notMade(err);
+          throw err;
+        });
+    }
   } catch (err) {
-    await host.collections.update(PARCELS, parcel_id, { state: 'failed', error: said(err) }, attempted(parcel));
+    await host.collections.update(PARCELS, parcel_id, { state: 'failed', error: said(err), unsure }, attempted(parcel));
     return;
   }
-  await host.collections.update(PARCELS, parcel_id, { state: 'made', awb, error: null, next_look_at: inTime(LOOK_MS) }, attempted(parcel));
+  await host.collections.update(PARCELS, parcel_id, { state: 'made', awb, error: null, unsure: false, next_look_at: inTime(LOOK_MS) }, attempted(parcel));
   await host.collections.update(ORDERS, String(parcel.order_id), { tracking_number: awb });
   await label(host, courier, { ...parcel, awb });
 };
@@ -108,21 +120,25 @@ const fetchLabel: ExtensionJob = async (input, host) => {
 };
 
 /** What the courier says of a parcel, written on it and on its order. The order goes first: a run cut short says it again. */
-async function moved(host: JobHost, parcel: Row, where: Where): Promise<void> {
+async function moved(host: JobHost, parcel: Row, where: Where, sure: boolean): Promise<void> {
   const next = where === 'moving' ? 'sent' : where === 'waiting' ? String(parcel.state) : where;
+  let error: string | null = null;
   if (next !== parcel.state) {
     const order = await host.collections.read(ORDERS, String(parcel.order_id));
     const before = ['pending', 'processing', ...(next === 'delivered' ? ['shipped'] : [])];
     const patch: Row = {};
     if (next !== 'returned' && order && before.includes(String(order.status))) patch.status = next === 'delivered' ? 'delivered' : 'shipped';
-    // The courier hands over the cash it took at the door.
-    if (next === 'delivered' && Number(parcel.cod) > 0 && order?.payment_status === 'unpaid') patch.payment_status = 'paid';
+    // The courier hands over the cash it took at the door; where only words say so, a person looks for the money.
+    if (next === 'delivered' && Number(parcel.cod) > 0 && order?.payment_status === 'unpaid') {
+      if (sure) patch.payment_status = 'paid';
+      else error = `Delivered, says ${TITLES[parcel.courier as CourierName]}. When you have the cash from them, press "The money came" on the order.`;
+    }
     if (Object.keys(patch).length) {
       await host.collections.update(ORDERS, String(order!.id), patch, { expect: { status: [String(order!.status)], payment_status: [String(order!.payment_status)] } });
     }
   }
   const done = next === 'delivered' || next === 'returned' || Date.now() - Date.parse(String(parcel.created_at)) > LOOK_FOR_MS;
-  await host.collections.update(PARCELS, String(parcel.id), { state: next, error: null, next_look_at: done ? null : inTime(LOOK_MS) }, { expect: { state: [String(parcel.state)] } });
+  await host.collections.update(PARCELS, String(parcel.id), { state: next, error, next_look_at: done ? null : inTime(LOOK_MS) }, { expect: { state: [String(parcel.state)] } });
 }
 
 /** Ask where the parcels under way are: every half hour those whose turn came, or one when someone asks. */
@@ -144,7 +160,7 @@ const followParcels: ExtensionJob = async (input, host) => {
     try {
       const courier = couriers.get(name) ?? courierOf(host, s, name);
       couriers.set(name, courier);
-      await moved(host, parcel, await courier.where(String(parcel.awb)));
+      await moved(host, parcel, await courier.where(String(parcel.awb)), courier.sure);
     } catch (err) {
       // One that cannot be asked about does not hold back the others, and waits its turn again.
       await host.collections.update(PARCELS, String(parcel.id), { error: said(err), next_look_at: inTime(LOOK_MS) });

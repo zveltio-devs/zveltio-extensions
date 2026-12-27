@@ -21,7 +21,7 @@ async function reach(host: JobHost, url: string, init: RequestInit): Promise<Res
   if (!host.fetch) throw new Error('This engine runs jobs without fetch.');
   return host.fetch(url, init).catch((err) => {
     // The engine lets a job reach a host only once an administrator approved it.
-    throw said(err).startsWith('[egress]') ? new Error(`The store may not reach ${new URL(url).host} yet: approve it in Studio, on the store's card under Extensions.`) : err;
+    throw said(err).startsWith('[egress]') ? new Error(`The store may not reach ${new URL(url).host} yet: approve it in Studio, on the store's card in the Marketplace.`) : err;
   });
 }
 

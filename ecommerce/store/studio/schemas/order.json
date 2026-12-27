@@ -189,6 +189,36 @@
       ]
     },
     {
+      "action": "recordPaid",
+      "label": "ecommerce.store.btn.recordPaid",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "tone": "success",
+      "confirm": "ecommerce.store.confirmRecordPaid",
+      "when": [
+        {
+          "field": "payment_status",
+          "op": "in",
+          "value": [
+            "unpaid"
+          ]
+        },
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "pending",
+            "processing",
+            "shipped",
+            "delivered"
+          ]
+        }
+      ]
+    },
+    {
       "action": "refundOrder",
       "label": "ecommerce.store.btn.refund",
       "input": {

@@ -148,6 +148,17 @@ describe('Stripe says', () => {
     await s.run('checkPayments');
     expect(s.seen).toHaveLength(2);
   }, 30_000);
+
+  it('is asked, however many NETOPIA payments were left open', async () => {
+    const s = await opened({ 'GET /v1/checkout/sessions/cs_1': () => ({ body: PAID }) });
+    const old = (hours: number) => ({ order_id: s.order.id, provider: 'netopia', state: 'open', for_order: false, created_at: '2026-01-01T00:00:00Z', expires_at: new Date(Date.now() - hours * 3_600_000).toISOString() });
+    const waiting = Array.from({ length: 45 }, () => s.put('ec_payments', old(1)));
+    const silent = s.put('ec_payments', old(25));
+    await s.run('checkPayments');
+    expect(s.payment(s.id).state).toBe('paid');
+    expect(s.payment(silent.id).state).toBe('expired');
+    expect(s.payment(waiting[0]!.id).state).toBe('open');
+  }, 30_000);
 });
 
 describe('money for an order that needed none', () => {

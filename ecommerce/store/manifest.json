@@ -3,7 +3,7 @@
   "displayName": "eCommerce",
   "category": "ecommerce",
   "description": "Product catalog, orders, card payments, couriers, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
@@ -337,6 +337,32 @@
             "type": "string",
             "minLength": 1,
             "title": "ecommerce.store.input.tracking_number"
+          }
+        }
+      },
+      "reads": [
+        "ec_orders"
+      ],
+      "writes": [
+        "ec_orders"
+      ]
+    },
+    {
+      "name": "recordPaid",
+      "permission": {
+        "resource": "ec_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -1196,9 +1222,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "7a46f998a3c5a8f3d7bdc6bdee28e78504d38205aaf71b5c788ffd1f81eeec95",
-    "sourceSha256": "b1c3e5774c690e467361a7821cbac301ebfa4a63f87e29be1390119803e7ea8f",
-    "schemaSha256": "ecc5cc8f21740efb5ab7eca14921e26db56ba8bb9f0577b39b17ad3bdd511148",
-    "jobsSha256": "94ae05214be15554fe9a087b6b4f93f75ce6976a56793260cad69c8a4a7016a6"
+    "engineSha256": "8d5035a20e581333a0e4cc3bd024d03919036366f3c381fbdb85c8db39c4be1b",
+    "sourceSha256": "37c7a9f36d9f3862d61fbd2ba708207ccd81db7357f031bbca0513d038df3ee8",
+    "schemaSha256": "1d1f09bdbf9fb008d01c719ab334d72ad29376b88cb21bf664b60b742bb37b32",
+    "jobsSha256": "4b3684256075e9b0a1ca19b9a99e743b20548a1ffd7e9bd1fe5d84b76cc54d9c"
   }
 }

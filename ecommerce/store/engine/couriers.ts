@@ -55,6 +55,8 @@ export interface Courier {
   /** The AWB's label, a PDF. */
   label(awb: string): Promise<Uint8Array>;
   where(awb: string): Promise<Where>;
+  /** Whether its `delivered` is the courier's own code or flag, enough to say that the cash was taken; words are not. */
+  sure: boolean;
 }
 
 const rows = (v: unknown): Row[] => (Array.isArray(v) ? (v as Row[]) : []);
@@ -73,6 +75,24 @@ export function townKey(name: string): string {
     .replace(/[^a-z0-9]/g, '');
   return /^(bucuresti)?(sector(ul)?[1-6])?$/.test(plain) && plain ? 'bucuresti' : plain;
 }
+
+/** Words that say a parcel is on its way back, or was refused; the cash or the papers sent back are not the parcel. */
+const goesBack = (words: string) => /retur|\bse intoarce|refuz|refused/.test(words.replace(/\b(fara|retur\w*( de)?) (retur|ramburs|document)\w*/g, ''));
+
+/**
+ * Words that say a parcel was handed to the buyer, and nothing else: "nu a fost
+ * livrat", "va fi livrat" or "livrat in easybox" are not that.
+ */
+export const handedOver = (words: string) =>
+  /^(coletul |colet |expeditia |comanda )?((a fost|este) )?(livrat|livrata|confirmat)( cu succes| destinatarului| la destinatar| catre destinatar)?( \(?confirmat\)?)?[ .!]*$/.test(words);
+
+/** A courier's words, without diacritics or case. */
+const plain = (v: unknown) =>
+  String(v ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 
 /** How many AWBs are asked for at once, and the most pages read before giving up. */
 const PAGE = 100;
@@ -129,13 +149,15 @@ export function samedayServices(answer: unknown): { home: string; locker: string
   return { home: String(home.id), locker: String(find('LN', /locker/i)?.id ?? '') };
 }
 
+/** Delivered is Sameday's own flag, never its words; a return is asked first, because what came back was handed over too. */
 export function samedayWhere(answer: unknown): Where {
   const a = (answer ?? {}) as { expeditionSummary?: Row; expeditionHistory?: unknown };
-  const words = rows(a.expeditionHistory).map((h) => `${String(h.statusLabel ?? '')} ${String(h.status ?? '')}`.toLowerCase());
-  if (a.expeditionSummary?.delivered === true || words.some((w) => /livrat|delivered/.test(w) && !/nelivrat|not delivered/.test(w))) return 'delivered';
-  if (words.some((w) => /retur/.test(w))) return 'returned';
+  const history = rows(a.expeditionHistory);
+  const words = history.map((h) => `${plain(h.statusLabel)} ${plain(h.status)}`);
+  if (history.some((h) => goesBack(plain(h.statusLabel)) || goesBack(plain(h.status)))) return 'returned';
+  if (a.expeditionSummary?.delivered === true) return 'delivered';
   // Anything past the AWB being issued.
-  return words.some((w) => !/emis|creat|asteptare|așteptare|created/.test(w)) ? 'moving' : 'waiting';
+  return words.some((w) => !/emis|creat|asteptare/.test(w)) ? 'moving' : 'waiting';
 }
 
 function sameday(host: JobHost, s: Row): Courier {
@@ -208,6 +230,7 @@ function sameday(host: JobHost, s: Row): Courier {
     },
     label: async (awb) => askPdf(host, 'Sameday', `${base}/api/awb/download/${encodeURIComponent(awb)}`, { headers: { 'x-auth-token': await token() } }),
     where: async (awb) => samedayWhere(await status(awb)),
+    sure: true,
   };
 }
 
@@ -218,12 +241,13 @@ const CARGUS = 'https://urgentcargus.azure-api.net/api';
 const STANDARD = 34;
 const SHIP_AND_GO = 38;
 
+/** Cargus sends words alone: only the plain ones for a parcel handed over count, and they never say that the cash was taken. */
 export function cargusWhere(answer: unknown): Where {
   const first = rows(answer)[0];
   const events = rows(first?.Event);
-  const words = [...events.map((e) => String(e.Description ?? '')), String(first?.Status ?? '')].map((w) => w.toLowerCase());
-  if (words.some((w) => /livrat|confirmat/.test(w) && !/nelivrat/.test(w))) return 'delivered';
-  if (words.some((w) => /retur/.test(w))) return 'returned';
+  const words = [...events.map((e) => String(e.Description ?? '')), String(first?.Status ?? '')].map(plain);
+  if (words.some(goesBack)) return 'returned';
+  if (words.some(handedOver)) return 'delivered';
   return events.length ? 'moving' : 'waiting';
 }
 
@@ -313,6 +337,7 @@ function cargus(host: JobHost, s: Row): Courier {
       return bytes;
     },
     where: async (awb) => cargusWhere(await call(`/AwbTrace?${new URLSearchParams({ barCode: JSON.stringify([awb]) })}`)),
+    sure: false,
   };
 }
 
@@ -320,13 +345,18 @@ function cargus(host: JobHost, s: Row): Courier {
 
 const FAN = 'https://api.fancourier.ro';
 
-/** From its events: delivered (S2), sent back (S6, S7), taken (any other), or waiting. */
+/**
+ * FAN Courier's events (its API's documentation, 13.08.2025): S6 the parcel was
+ * refused, S7 its transport, S15 the cash to pay; S16, S33 and S43 are returns.
+ */
+const FAN_BACK = new Set(['S6', 'S7', 'S15', 'S16', 'S33', 'S43']);
+
+/** From its events: sent back, delivered (S2, by its code alone), taken (any other), or waiting. */
 export function fanWhere(answer: unknown): Where {
   const events = rows(rows(dataOf(answer))[0]?.events);
   const ids = events.map((e) => String(e.id ?? '').toUpperCase());
-  const names = events.map((e) => String(e.name ?? '').toLowerCase());
-  if (ids.includes('S2') || names.some((n) => /^livrat/.test(n))) return 'delivered';
-  if (ids.some((i) => i === 'S6' || i === 'S7') || names.some((n) => /retur/.test(n))) return 'returned';
+  if (ids.some((i) => FAN_BACK.has(i)) || events.some((e) => /retur/.test(plain(e.name)))) return 'returned';
+  if (ids.includes('S2')) return 'delivered';
   return events.length ? 'moving' : 'waiting';
 }
 
@@ -390,11 +420,16 @@ function fancourier(host: JobHost, s: Row): Courier {
         body: JSON.stringify({ clientId, shipments: [shipment] }),
       })) as Row | null;
       const made = rows(answer?.response)[0];
-      if (!made?.awbNumber) throw new Error(`FAN Courier did not make the AWB: ${brief(made?.errors ?? answer)}`);
+      if (!made?.awbNumber) {
+        const words = `FAN Courier did not make the AWB: ${brief(made?.errors ?? answer)}`;
+        // Its own errors say that none was made; an answer without them does not.
+        throw made?.errors ? new Refused(words, 200) : new Error(words);
+      }
       return String(made.awbNumber);
     },
     label: async (awb) => askPdf(host, 'FAN Courier', `${FAN}/awb/label?${new URLSearchParams({ clientId, 'awbs[]': awb, pdf: '1' })}`, { headers: await headers() }),
     where: async (awb) => fanWhere(await get('/reports/awb/tracking', { clientId, 'awb[]': awb })),
+    sure: true,
   };
 }
 

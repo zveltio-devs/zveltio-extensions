@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.3.0 (2026-12-27)
+
+- fix: a parcel that came back, or was not delivered, could be read as delivered, and its order as paid. A return or a refusal is now asked about first. Sameday's delivery is read from its own flag and FAN Courier's from its code `S2`; Cargus gives words only, and just the plain ones count ("Livrat la destinatar", not "nu a fost livrat")
+- fix: cash on delivery pays the order only on Sameday's flag or FAN Courier's code. For Cargus the order becomes delivered, and a person confirms the money
+- feat: `recordPaid` (The money came) marks an order paid when its money came in cash, by a transfer, or from Cargus. There was no button for it
+- fix: with many NETOPIA payments left open, Stripe was not asked about its own. Each is now looked at apart
+- fix: after an AWB whose answer was lost, another courier could be asked, and the order had two. It is refused until the first try is cleared up (`ec_parcels.unsure`); a courier that said no still leaves the way open for another
+
 ## 4.2.0 (2026-12-27)
 
 - feat: couriers, Sameday, Cargus and FAN Courier. `sendParcel` (Give to a courier) records a parcel in the new `ec_parcels`, and a job makes its AWB, with its label and, if asked, the cash to collect. An order has one parcel under way: a second press answers the first one's, and a try after a failure asks the courier first whether it has the AWB already, so none is made twice
