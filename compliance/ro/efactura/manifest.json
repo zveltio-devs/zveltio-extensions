@@ -908,6 +908,30 @@
       "timeoutSeconds": 600
     },
     {
+      "name": "receive",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "efactura_messages",
+        "efactura_settings"
+      ],
+      "writes": [
+        "efactura_messages",
+        "efactura_settings"
+      ],
+      "egress": [
+        "logincert.anaf.ro",
+        "api.anaf.ro"
+      ],
+      "schedule": "40 * * * *",
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 600
+    },
+    {
       "name": "syncMessages",
       "input": {
         "type": "object",
@@ -986,8 +1010,8 @@
   ],
   "integrity": {
     "engineSha256": "9c9b19a00019d4a880bcba743214330c1cd4fd46499d696ea194d2a7f0917014",
-    "sourceSha256": "eb7153fceff52b0d6be56a0624ec1a51809354cf130b84243cf37e23715a3a50",
+    "sourceSha256": "0a21bb09e5fd7ba75cdb184abcacab02a009acf1e780dd4635c650b282e22694",
     "schemaSha256": "48bf1e4c76b8a5b26b9cff71cc1c630394b68f4bba110e1746afb3ab43f5e7fb",
-    "jobsSha256": "0712b19a4dd696612e0ee0f104109a94c79d3de6c630d094c51c7d995389a5bc"
+    "jobsSha256": "d5d2cb183d3a4c6d2c92f150ee927c2a580a6aa49b0d73067e1b461f8767bed4"
   }
 }

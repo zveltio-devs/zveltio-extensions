@@ -19,6 +19,8 @@ export const LINES = 'efactura_lines';
 export const FILES = 'efactura_files';
 export const MESSAGES = 'efactura_messages';
 export const SETTINGS = 'efactura_settings';
+/** `tip` of a message that brings an invoice a supplier sent. */
+export const RECEIVED = 'FACTURA PRIMITA';
 
 /** The filing CIF as ANAF's `cif` parameter wants it: digits, no `RO`. */
 export const filingCif = (v: unknown) => String(v ?? '').trim().replace(/^RO/i, '');

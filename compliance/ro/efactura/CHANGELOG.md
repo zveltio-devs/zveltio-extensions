@@ -10,6 +10,12 @@
 - fix: ANAF is told when the buyer is outside Romania
 - an XML generated before this version is generated again before it is sent
 
+## 5.3.0 (2026-12-27)
+
+- feat: an invoice a supplier sent arrives whole. Its archive is fetched from ANAF by itself, every hour and whenever the messages are read by hand, for what records supplier invoices
+- fix: ANAF's explanation of a download it cannot give was kept as if it were the archive
+- fix: with more than 50 invoices waiting for ANAF's verdict, an hourly run made too many requests and never reached the messages. It asks about 20 at a time, the one asked about longest ago first
+
 ## 5.2.0 (2026-12-27)
 
 - feat: ANAF's answers arrive by themselves. Every hour, once connected, the invoices sent and not yet judged are asked about, so one that ANAF refused shows it the same day, and new messages (invoices from suppliers, errors) are listed. Sending an invoice stays a person's step

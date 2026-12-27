@@ -12,6 +12,7 @@ import {
   FILES,
   INVOICES,
   MESSAGES,
+  RECEIVED,
   SETTINGS,
   anafApi,
   filingCif,
@@ -250,7 +251,12 @@ async function download(host: JobHost, api: string, token: string, downloadId: s
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error(`ANAF refused the download (${res.status}): ${(await res.text()).slice(0, 300)}`);
-  return toBase64(new Uint8Array(await res.arrayBuffer()));
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  // ANAF answers a download it cannot give with 200 and its reason as JSON.
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+    throw new Error(`ANAF gave no archive: ${new TextDecoder().decode(bytes.subarray(0, 300))}`);
+  }
+  return toBase64(bytes);
 }
 
 /** ANAF's own PDF rendering of the XML (a public service, no token). */
@@ -281,7 +287,9 @@ const syncMessages = settled(async (input, host) => {
   const s = await settingsOf(host);
   const cif = filingCif(s.seller_cif);
   if (!cif) throw new Settled('No filing CIF is configured.');
-  await listMessages(host, s, cif, await bearer(host, s), days, filter);
+  const token = await bearer(host, s);
+  await listMessages(host, s, cif, token, days, filter);
+  await fetchReceived(host, s, token);
 });
 
 async function listMessages(host: JobHost, s: Row, cif: string, token: string, days: number, filter?: string): Promise<void> {
@@ -316,14 +324,50 @@ async function listMessages(host: JobHost, s: Row, cif: string, token: string, d
   }
 }
 
-/** Invoices one hourly run asks ANAF about; the rest waits for the next. */
-const FOLLOWED = 100;
+/** ANAF keeps a message for 60 days; an archive not fetched by then is not asked for again. */
+const KEPT_DAYS = 60;
+/** Archives one run fetches: a run may make 50 requests, and a token or the message list takes some. */
+const FETCHED = 40;
+
+/**
+ * The archives of invoices received from suppliers that are not here yet, the
+ * oldest first. One ANAF cannot give now is asked for again by the next run.
+ */
+async function fetchReceived(host: JobHost, s: Row, token: string): Promise<void> {
+  const since = new Date(Date.now() - KEPT_DAYS * 86_400_000).toISOString().slice(0, 10).replaceAll('-', '');
+  const { records } = await host.collections.list(MESSAGES, {
+    filter: { tip: RECEIVED, downloaded_at: { null: true }, data_creare: { gte: since } },
+    fields: 'id,anaf_id',
+    sort: 'data_creare',
+    order: 'asc',
+    limit: FETCHED,
+    count: 'none',
+  });
+  for (const m of records as Row[]) {
+    try {
+      const archive = await download(host, anafApi(s.environment), token, String(m.anaf_id));
+      await host.collections.update(MESSAGES, String(m.id), { archive, downloaded_at: new Date().toISOString() });
+    } catch (err) {
+      console.error(`[efactura] message ${m.anaf_id}: ${(err as Error).message}`);
+    }
+  }
+}
+
+/** Every hour, after `follow` listed the messages: the received invoices themselves, for what records them. */
+const receive = settled(async (_input, host) => {
+  const { records } = await host.collections.list(SETTINGS, { limit: 1, count: 'none' });
+  const s = (records as Row[])[0];
+  if (s?.access_token) await fetchReceived(host, s, await bearer(host, s));
+});
+
+/** Invoices one hourly run asks ANAF about, at most two requests each of the 50 a run may make; the rest waits for the next. */
+const FOLLOWED = 20;
 /** How far back an hourly run lists messages: a server that was off for days misses none. */
 const FOLLOW_DAYS = 7;
 
 /**
  * Every hour, for a tenant connected to ANAF: the verdict on each invoice that
- * waits for one, the longest waiting first, then the new messages. It only
+ * waits for one, the one asked about longest ago first, then the new messages. It only
  * reads from ANAF; an invoice is filed by a person. One that ANAF cannot answer
  * for now is asked about again an hour later, and does not hold back the rest.
  */
@@ -342,7 +386,8 @@ const follow: ExtensionJob = async (_input, host) => {
   }
   const waiting = await host.collections.list(INVOICES, {
     filter: { status: 'submitted' },
-    sort: 'submitted_at',
+    // The answer is written on the row, so one still in process goes to the back.
+    sort: 'updated_at',
     order: 'asc',
     limit: FOLLOWED,
     count: 'none',
@@ -368,4 +413,4 @@ const downloadMessage = settled(async (input, host) => {
   await host.collections.update(MESSAGES, id, { archive, downloaded_at: new Date().toISOString() });
 });
 
-export default { connect, submit, checkStatus, renderPdf, syncMessages, downloadMessage, follow };
+export default { connect, submit, checkStatus, renderPdf, syncMessages, downloadMessage, follow, receive };
