@@ -346,6 +346,7 @@ async function linesOf(host, invoiceId) {
     const { records } = await host.collections.list(LINES, {
       filter: { invoice_id: invoiceId },
       sort: "position",
+      order: "asc",
       limit: 500,
       page,
       count: "none"
@@ -563,6 +564,7 @@ var fromInvoice = async (input, host) => {
     const res = await host.collections.list("invoice_lines", {
       filter: { invoice_id: src.id },
       sort: "sort_order",
+      order: "asc",
       limit: 500,
       page,
       count: "none"

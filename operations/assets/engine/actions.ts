@@ -327,6 +327,7 @@ export async function maintenanceDue(host: Pick<Host, 'collections' | 'timezone'
   const late = await host.collections.list('asset_maintenance', {
     filter: { status: 'scheduled', scheduled_date: { lt: todayIn(host.timezone) } },
     sort: 'scheduled_date',
+    order: 'asc',
     limit: MAX_LATE,
     count: 'none',
   });

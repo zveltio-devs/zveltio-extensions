@@ -30,8 +30,10 @@ function fakeHost() {
         const r = rows(c).find((x) => x.id === id);
         return r ? { ...r } : null;
       },
-      list: async (c: string, q: { filter?: Row; limit?: number; page?: number } = {}) => {
+      list: async (c: string, q: { filter?: Row; sort?: string; order?: 'asc' | 'desc'; limit?: number; page?: number } = {}) => {
         const out = rows(c).filter((r) => match(r, (q.filter as Row) ?? {}));
+        // As the data API: without `order`, descending.
+        if (q.sort) out.sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!]), 'en', { numeric: true }) * (q.order === 'asc' ? 1 : -1));
         const lim = q.limit ?? 100;
         const from = ((q.page ?? 1) - 1) * lim;
         return { records: out.slice(from, from + lim).map((r) => ({ ...r })) };

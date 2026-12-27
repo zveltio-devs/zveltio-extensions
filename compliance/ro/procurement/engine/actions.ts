@@ -325,6 +325,7 @@ export async function expireContracts(host: Pick<Host, 'collections' | 'timezone
   const res = await host.collections.list('procurement_contracts', {
     filter: { status: 'active', auto_renew: false, end_date: { lt: todayIn(host.timezone) } },
     sort: 'end_date',
+    order: 'asc',
     limit: MAX_EXPIRED,
     count: 'none',
   });

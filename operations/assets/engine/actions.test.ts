@@ -41,10 +41,11 @@ function fakeHost() {
         const r = rows(c).find((x) => x.id === id);
         return r ? out(r) : null;
       },
-      list: async (c: string, q: { filter?: Row; sort?: string; limit: number; page?: number }) => ({
+      list: async (c: string, q: { filter?: Row; sort?: string; order?: 'asc' | 'desc'; limit: number; page?: number }) => ({
         records: rows(c)
           .filter((r) => match(r, q.filter))
-          .sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])))
+          // As the data API: without `order`, descending.
+          .sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])) * (q.order === 'asc' ? 1 : -1))
           .slice(((q.page ?? 1) - 1) * q.limit, (q.page ?? 1) * q.limit)
           .map(out),
       }),

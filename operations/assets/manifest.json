@@ -3,7 +3,7 @@
   "displayName": "Fixed Assets",
   "category": "operations",
   "description": "Fixed asset register, straight-line and declining balance depreciation posted to the ledger, maintenance, insurance, revaluations and transfers",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "zveltioMinVersion": "3.0.0-beta.133",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-assets",
@@ -491,8 +491,8 @@
   ],
   "integrity": {
     "engineSha256": "e74f675700d3a05d242eb3399f3e087e4453e1d3f55c98f8bdc62561b86fd72c",
-    "sourceSha256": "a0e19f5a5364fbc5772a34de6a835be62e66677e583e28576a31dfc5ce379050",
+    "sourceSha256": "bb0bc99b802f8a340e1ac2421ca5998c99f945081f56a2c9787af1db768e596a",
     "schemaSha256": "6f2ce330c8fda7ac8efc0cf8822be8c6d0054c560fbf2b4583d5028bf61b8706",
-    "jobsSha256": "00860ab1c88b7d288049cf4ccb5d50a135bb222312425779545cdc912a750702"
+    "jobsSha256": "95ac1464081ae131b3ae4e62c3d153ab43d1842ba5f9a007e57495c808eac3a5"
   }
 }

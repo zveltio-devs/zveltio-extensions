@@ -3,7 +3,7 @@
   "displayName": "Leave Management",
   "category": "hr",
   "description": "Vacation and leave requests with balance tracking and an approval workflow",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-leave",
@@ -43,8 +43,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "e138f428825ae1aa0b393fdd45656c83753e14546d66bb9b90873cc881767b66",
-    "sourceSha256": "ed52266756f3aa39af72eaa6e08e7856957321681ed56a5735d182b0e544f8f6",
+    "engineSha256": "43b0e5d40f59c698d2958616e9080a78db231d5985e081c4ba8724318fc88109",
+    "sourceSha256": "834541df6d11a9e2c807d157a6179f1f14e5d5e29d1bf57815678107b76888b2",
     "schemaSha256": "7d57bac6ab7d03ae78a798ba3d35464a4048b410f4cf2428e08f84adfadec9ca"
   },
   "collections": [

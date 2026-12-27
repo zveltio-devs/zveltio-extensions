@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1 (2026-12-27)
+
+- fix: subscribers cancelled at the end of a period are ended longest due first; the newest came first, and enough of them still running could hold back the ones to end
+
 ## 2.7.0 (2026-12-25)
 
 - fix: a subscriber cancelled at the end of the period is cancelled then, by a job that runs every hour. It stayed active until somebody pressed Issue invoice for it, which nobody does for a subscriber who is leaving

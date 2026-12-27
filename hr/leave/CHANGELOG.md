@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-27)
+
+- fix: the working days of a leave read the nearest public holidays first; with more than one page of holidays after its start, the near ones were missed
+
 ## 3.0.0 (2026-12-26)
 
 - feat!: a colleague no longer reads which kind of leave someone takes, or why. A member reads the requests they filed; everyone sees who is away and when, in a new collection, `leave_absences`, and a "Who is away" tab

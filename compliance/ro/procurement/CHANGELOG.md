@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2.1 (2026-12-27)
+
+- fix: contracts expire oldest first; a run that stopped at its limit left the oldest waiting
+
 ## 4.2.0 (2026-12-26)
 
 - feat: a purchase order and a reception note (NIR, after form 14-3-1A) are printed as PDF from their pages. The buyer is the firm in invoicing's company details; without invoicing, or for a reader not let to see them, the place is left to be filled in by hand
