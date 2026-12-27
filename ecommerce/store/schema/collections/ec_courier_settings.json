@@ -1,0 +1,237 @@
+{
+  "name": "ec_courier_settings",
+  "displayName": "Courier settings",
+  "translations": {
+    "ro": { "displayName": "Setări pentru curieri" },
+    "de": { "displayName": "Kuriereinstellungen" },
+    "fr": { "displayName": "Réglages des transporteurs" },
+    "es": { "displayName": "Ajustes de mensajería" },
+    "it": { "displayName": "Impostazioni dei corrieri" },
+    "hu": { "displayName": "Futárbeállítások" },
+    "nl": { "displayName": "Koeriersinstellingen" },
+    "pl": { "displayName": "Ustawienia kurierów" }
+  },
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "scope",
+      "type": "enum",
+      "label": "Applies to",
+      "required": true,
+      "unique": true,
+      "defaultValue": "tenant",
+      "options": {
+        "values": [
+          "tenant"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "tenant": "Company"
+          }
+        },
+        "ro": {
+          "label": "Se aplică la",
+          "values": {
+            "tenant": "Firmă"
+          }
+        },
+        "de": {
+          "label": "Gilt für",
+          "values": {
+            "tenant": "Firma"
+          }
+        },
+        "fr": {
+          "label": "Portée",
+          "values": {
+            "tenant": "Entreprise"
+          }
+        },
+        "es": {
+          "label": "Ámbito",
+          "values": {
+            "tenant": "Empresa"
+          }
+        },
+        "it": {
+          "label": "Ambito",
+          "values": {
+            "tenant": "Azienda"
+          }
+        },
+        "hu": {
+          "label": "Hatókör",
+          "values": {
+            "tenant": "Cég"
+          }
+        },
+        "nl": {
+          "label": "Bereik",
+          "values": {
+            "tenant": "Bedrijf"
+          }
+        },
+        "pl": {
+          "label": "Zakres",
+          "values": {
+            "tenant": "Firma"
+          }
+        }
+      }
+    },
+    {
+      "name": "sameday_username",
+      "type": "text",
+      "label": "Sameday: user",
+      "translations": {
+        "ro": { "label": "Sameday: utilizator" },
+        "de": { "label": "Sameday: Benutzer" },
+        "fr": { "label": "Sameday: utilisateur" },
+        "es": { "label": "Sameday: usuario" },
+        "it": { "label": "Sameday: utente" },
+        "hu": { "label": "Sameday: felhasználó" },
+        "nl": { "label": "Sameday: gebruiker" },
+        "pl": { "label": "Sameday: użytkownik" }
+      }
+    },
+    {
+      "name": "sameday_password",
+      "type": "secret",
+      "label": "Sameday: password",
+      "translations": {
+        "ro": { "label": "Sameday: parolă" },
+        "de": { "label": "Sameday: Passwort" },
+        "fr": { "label": "Sameday: mot de passe" },
+        "es": { "label": "Sameday: contraseña" },
+        "it": { "label": "Sameday: password" },
+        "hu": { "label": "Sameday: jelszó" },
+        "nl": { "label": "Sameday: wachtwoord" },
+        "pl": { "label": "Sameday: hasło" }
+      }
+    },
+    {
+      "name": "sameday_demo",
+      "type": "boolean",
+      "label": "Sameday: test account",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Sameday: cont de test" },
+        "de": { "label": "Sameday: Testkonto" },
+        "fr": { "label": "Sameday: compte de test" },
+        "es": { "label": "Sameday: cuenta de prueba" },
+        "it": { "label": "Sameday: account di prova" },
+        "hu": { "label": "Sameday: tesztfiók" },
+        "nl": { "label": "Sameday: testaccount" },
+        "pl": { "label": "Sameday: konto testowe" }
+      }
+    },
+    {
+      "name": "cargus_api_key",
+      "type": "secret",
+      "label": "Cargus: API key",
+      "translations": {
+        "ro": { "label": "Cargus: cheie API" },
+        "de": { "label": "Cargus: API-Schlüssel" },
+        "fr": { "label": "Cargus: clé API" },
+        "es": { "label": "Cargus: clave API" },
+        "it": { "label": "Cargus: chiave API" },
+        "hu": { "label": "Cargus: API-kulcs" },
+        "nl": { "label": "Cargus: API-sleutel" },
+        "pl": { "label": "Cargus: klucz API" }
+      }
+    },
+    {
+      "name": "cargus_username",
+      "type": "text",
+      "label": "Cargus: user",
+      "translations": {
+        "ro": { "label": "Cargus: utilizator" },
+        "de": { "label": "Cargus: Benutzer" },
+        "fr": { "label": "Cargus: utilisateur" },
+        "es": { "label": "Cargus: usuario" },
+        "it": { "label": "Cargus: utente" },
+        "hu": { "label": "Cargus: felhasználó" },
+        "nl": { "label": "Cargus: gebruiker" },
+        "pl": { "label": "Cargus: użytkownik" }
+      }
+    },
+    {
+      "name": "cargus_password",
+      "type": "secret",
+      "label": "Cargus: password",
+      "translations": {
+        "ro": { "label": "Cargus: parolă" },
+        "de": { "label": "Cargus: Passwort" },
+        "fr": { "label": "Cargus: mot de passe" },
+        "es": { "label": "Cargus: contraseña" },
+        "it": { "label": "Cargus: password" },
+        "hu": { "label": "Cargus: jelszó" },
+        "nl": { "label": "Cargus: wachtwoord" },
+        "pl": { "label": "Cargus: hasło" }
+      }
+    },
+    {
+      "name": "cargus_location",
+      "type": "text",
+      "label": "Cargus: pick-up point (empty: the first)",
+      "translations": {
+        "ro": { "label": "Cargus: punct de ridicare (gol: primul)" },
+        "de": { "label": "Cargus: Abholort (leer: der erste)" },
+        "fr": { "label": "Cargus: point d’enlèvement (vide : le premier)" },
+        "es": { "label": "Cargus: punto de recogida (vacío: el primero)" },
+        "it": { "label": "Cargus: punto di ritiro (vuoto: il primo)" },
+        "hu": { "label": "Cargus: felvételi pont (üres: az első)" },
+        "nl": { "label": "Cargus: ophaalpunt (leeg: het eerste)" },
+        "pl": { "label": "Cargus: punkt odbioru (puste: pierwszy)" }
+      }
+    },
+    {
+      "name": "fancourier_client_id",
+      "type": "text",
+      "label": "FAN Courier: client number",
+      "translations": {
+        "ro": { "label": "FAN Courier: număr de client" },
+        "de": { "label": "FAN Courier: Kundennummer" },
+        "fr": { "label": "FAN Courier: numéro de client" },
+        "es": { "label": "FAN Courier: número de cliente" },
+        "it": { "label": "FAN Courier: numero cliente" },
+        "hu": { "label": "FAN Courier: ügyfélszám" },
+        "nl": { "label": "FAN Courier: klantnummer" },
+        "pl": { "label": "FAN Courier: numer klienta" }
+      }
+    },
+    {
+      "name": "fancourier_username",
+      "type": "text",
+      "label": "FAN Courier: user",
+      "translations": {
+        "ro": { "label": "FAN Courier: utilizator" },
+        "de": { "label": "FAN Courier: Benutzer" },
+        "fr": { "label": "FAN Courier: utilisateur" },
+        "es": { "label": "FAN Courier: usuario" },
+        "it": { "label": "FAN Courier: utente" },
+        "hu": { "label": "FAN Courier: felhasználó" },
+        "nl": { "label": "FAN Courier: gebruiker" },
+        "pl": { "label": "FAN Courier: użytkownik" }
+      }
+    },
+    {
+      "name": "fancourier_password",
+      "type": "secret",
+      "label": "FAN Courier: password",
+      "translations": {
+        "ro": { "label": "FAN Courier: parolă" },
+        "de": { "label": "FAN Courier: Passwort" },
+        "fr": { "label": "FAN Courier: mot de passe" },
+        "es": { "label": "FAN Courier: contraseña" },
+        "it": { "label": "FAN Courier: password" },
+        "hu": { "label": "FAN Courier: jelszó" },
+        "nl": { "label": "FAN Courier: wachtwoord" },
+        "pl": { "label": "FAN Courier: hasło" }
+      }
+    }
+  ]
+}

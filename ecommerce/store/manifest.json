@@ -2,8 +2,8 @@
   "name": "ecommerce/store",
   "displayName": "eCommerce",
   "category": "ecommerce",
-  "description": "Product catalog, orders, card payments, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "4.1.0",
+  "description": "Product catalog, orders, card payments, couriers, coupons, shipping, carts and reviews, with checkout and moderation as actions",
+  "version": "4.2.0",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
@@ -15,7 +15,8 @@
   "package": "@zveltio/ext-ecommerce",
   "permissions": [
     "data:write",
-    "data:system"
+    "data:system",
+    "files"
   ],
   "i18nPrefixes": [
     "ecommerce",
@@ -56,6 +57,12 @@
         "schema": "schemas/order.json"
       },
       {
+        "path": "/admin/ecommerce/store/parcels/:id",
+        "label": "ecommerce.store.parcel",
+        "icon": "Package",
+        "schema": "schemas/parcel.json"
+      },
+      {
         "path": "/admin/ecommerce/store/payments/:id",
         "label": "ecommerce.store.payment",
         "icon": "CreditCard",
@@ -78,6 +85,12 @@
         "label": "ecommerce.store.paymentSettings",
         "icon": "CreditCard",
         "schema": "schemas/payment-settings.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/courier-settings",
+        "label": "ecommerce.store.courierSettings",
+        "icon": "Truck",
+        "schema": "schemas/courier-settings.json"
       }
     ],
     "navGroup": "business"
@@ -103,10 +116,13 @@
     "ec_tax_rules",
     "ec_coupons",
     "ec_order_series",
+    "ec_lockers",
     "ec_orders",
     "ec_order_items",
     "ec_payments",
     "ec_payment_settings",
+    "ec_parcels",
+    "ec_courier_settings",
     "ec_abandoned_carts",
     "ec_product_reviews"
   ],
@@ -176,6 +192,11 @@
             "type": "object",
             "description": "`country` and `region` are compared with those of the rate's zone and of the tax rules, as written there. The `shipping_…` inputs fill its keys one by one."
           },
+          "shipping_phone": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "ecommerce.store.input.shipping_phone"
+          },
           "shipping_street": {
             "type": "string",
             "maxLength": 200,
@@ -214,6 +235,11 @@
             "type": "string",
             "format": "uuid",
             "title": "ecommerce.store.input.shipping_rate_id"
+          },
+          "locker_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "ecommerce.store.input.locker_id"
           },
           "notes": {
             "type": "string",
@@ -268,7 +294,8 @@
         "ec_order_series",
         "ec_abandoned_carts",
         "ec_tax_rules",
-        "products"
+        "products",
+        "ec_lockers"
       ],
       "writes": [
         "ec_orders",
@@ -378,7 +405,8 @@
         "ec_order_items",
         "ec_products",
         "ec_product_variants",
-        "ec_coupons"
+        "ec_coupons",
+        "ec_parcels"
       ],
       "writes": [
         "ec_orders",
@@ -526,6 +554,219 @@
       ],
       "enqueues": [
         "refundPayment"
+      ]
+    },
+    {
+      "name": "sendParcel",
+      "permission": {
+        "resource": "ec_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "order_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courier": {
+            "type": "string",
+            "enum": [
+              "sameday",
+              "cargus",
+              "fancourier"
+            ],
+            "title": "ecommerce.store.input.courier"
+          },
+          "locker_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "ecommerce.store.input.locker_id"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000,
+            "title": "ecommerce.store.input.weight"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "ecommerce.store.input.phone"
+          },
+          "cash_on_delivery": {
+            "type": "boolean",
+            "title": "ecommerce.store.input.cash_on_delivery"
+          }
+        }
+      },
+      "reads": [
+        "ec_orders",
+        "ec_parcels",
+        "ec_lockers",
+        "ec_order_items",
+        "ec_products",
+        "ec_product_variants"
+      ],
+      "writes": [
+        "ec_orders",
+        "ec_parcels"
+      ],
+      "enqueues": [
+        "makeAwb"
+      ]
+    },
+    {
+      "name": "getLabel",
+      "permission": {
+        "resource": "ec_parcels",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels"
+      ],
+      "writes": [],
+      "enqueues": [
+        "fetchLabel"
+      ]
+    },
+    {
+      "name": "openLabel",
+      "permission": {
+        "resource": "ec_parcels",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels"
+      ],
+      "writes": []
+    },
+    {
+      "name": "checkParcel",
+      "permission": {
+        "resource": "ec_parcels",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels"
+      ],
+      "writes": [],
+      "enqueues": [
+        "followParcels"
+      ]
+    },
+    {
+      "name": "dropParcel",
+      "permission": {
+        "resource": "ec_parcels",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels"
+      ],
+      "writes": [
+        "ec_parcels",
+        "ec_orders"
+      ]
+    },
+    {
+      "name": "findLockers",
+      "permission": {
+        "resource": "ec_lockers",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "courier",
+          "town"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "courier": {
+            "type": "string",
+            "enum": [
+              "sameday",
+              "cargus",
+              "fancourier"
+            ],
+            "title": "ecommerce.store.input.courier"
+          },
+          "town": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "title": "ecommerce.store.input.town"
+          },
+          "county": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "ecommerce.store.input.county"
+          }
+        }
+      },
+      "reads": [
+        "ec_lockers"
+      ],
+      "writes": [],
+      "enqueues": [
+        "listLockers"
       ]
     },
     {
@@ -802,12 +1043,162 @@
         "limit": 3,
         "backoff": true
       }
+    },
+    {
+      "name": "makeAwb",
+      "input": {
+        "type": "object",
+        "required": [
+          "parcel_id",
+          "tries"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parcel_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tries": {
+            "type": "integer"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels",
+        "ec_orders",
+        "ec_lockers",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_parcels",
+        "ec_orders"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "name": "fetchLabel",
+      "input": {
+        "type": "object",
+        "required": [
+          "parcel_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parcel_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_parcels"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "retry": {
+        "limit": 0
+      }
+    },
+    {
+      "name": "followParcels",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "parcel_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels",
+        "ec_orders",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_parcels",
+        "ec_orders"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "schedule": "*/30 * * * *",
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "listLockers",
+      "input": {
+        "type": "object",
+        "required": [
+          "courier",
+          "town"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "courier": {
+            "type": "string",
+            "enum": [
+              "sameday",
+              "cargus",
+              "fancourier"
+            ]
+          },
+          "town": {
+            "type": "string"
+          },
+          "county": {
+            "type": "string"
+          }
+        }
+      },
+      "reads": [
+        "ec_lockers",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_lockers"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      },
+      "timeoutSeconds": 300
     }
   ],
   "integrity": {
-    "engineSha256": "8c77904c659c9189116c3bfa9f6d7e4595f7187dc68897c3e24d483b91071e52",
-    "sourceSha256": "b54efad4758d70388b2d024d85e8c829faffcdd024cda58268cfa9a9e154d6f9",
-    "schemaSha256": "f59165e8827630a8aea8b4b44db9743b589780d11517833045ad6a6f53c39ecc",
-    "jobsSha256": "cd0cd81c037b3b0ccd9b08c084afad5f598ce0245865fc24e9cc2b865691457e"
+    "engineSha256": "7a46f998a3c5a8f3d7bdc6bdee28e78504d38205aaf71b5c788ffd1f81eeec95",
+    "sourceSha256": "b1c3e5774c690e467361a7821cbac301ebfa4a63f87e29be1390119803e7ea8f",
+    "schemaSha256": "ecc5cc8f21740efb5ab7eca14921e26db56ba8bb9f0577b39b17ad3bdd511148",
+    "jobsSha256": "94ae05214be15554fe9a087b6b4f93f75ce6976a56793260cad69c8a4a7016a6"
   }
 }

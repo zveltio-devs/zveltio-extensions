@@ -60,6 +60,15 @@ function netopiaOutcome(status) {
   }
 }
 
+// engine/couriers.ts
+var PARCELS = "ec_parcels";
+var LOCKERS = "ec_lockers";
+function townKey(name) {
+  const plain = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return /^(bucuresti)?(sector(ul)?[1-6])?$/.test(plain) && plain ? "bucuresti" : plain;
+}
+var TITLES = { sameday: "Sameday", cargus: "Cargus", fancourier: "FAN Courier" };
+
 // engine/actions.ts
 var SHARED = "products";
 var PARTNERS = "partners";
@@ -181,7 +190,7 @@ async function listingOf(host, key) {
   return shared ? first(host, PRODUCTS, { product_id: shared.id }) : null;
 }
 var same = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
-var ADDRESS = ["street", "city", "region", "postal_code", "country"];
+var ADDRESS = ["phone", "street", "city", "region", "postal_code", "country"];
 async function taxRates(host, address) {
   const country = address.country;
   const rules = country ? (await all(host, "ec_tax_rules", { is_active: true })).filter((r) => same(r.country, country) && (!r.region || same(r.region, address.region))) : [];
@@ -216,6 +225,9 @@ var checkout = async (input, host) => {
   for (const k of ADDRESS)
     if (d[`shipping_${k}`])
       address[k] = d[`shipping_${k}`];
+  if (d.locker_id && !yes((await load(host, LOCKERS, String(d.locker_id), "locker")).is_active)) {
+    throw new ActionRefusal(409, "locker_gone", "This locker is no longer in use: choose another.");
+  }
   const rateOf = await taxRates(host, address.country ? address : d.billing_address ?? {});
   const lines = [];
   for (const l of d.lines) {
@@ -281,6 +293,7 @@ var checkout = async (input, host) => {
     shipping_address: address,
     coupon_code: d.coupon_code ?? null,
     shipping_zone_id,
+    locker_id: d.locker_id ?? null,
     notes: d.notes ?? null
   });
   for (const l of lines) {
@@ -355,7 +368,8 @@ var advanceOrder = async (input, host) => {
 var cancelOrder = async (input, host) => {
   const d = input;
   const order = await load(host, ORDERS, d.id, "order");
-  const cancelled = await step(host, d.id, BEFORE.cancelled, { status: "cancelled" });
+  const back = order.status === "shipped" && order.payment_status === "unpaid" && (await lastParcel(host, d.id))?.state === "returned";
+  const cancelled = await step(host, d.id, back ? ["shipped"] : BEFORE.cancelled, { status: "cancelled" });
   await returnStock(host, d.id);
   if (order.coupon_code)
     await unredeem(host, order.coupon_code);
@@ -413,6 +427,126 @@ var returnPayment = async (input, host) => {
     throw new ActionRefusal(409, "refund_at_provider", "Give this money back in the NETOPIA account; the payment follows by itself.");
   await giveBack(host, payment);
   return { id: payment.id };
+};
+async function lastParcel(host, orderId) {
+  const { records } = await host.collections.list(PARCELS, { filter: { order_id: orderId }, sort: "created_at", order: "desc", limit: 1, count: "none" });
+  return records[0];
+}
+var MAKING_MS = 10 * 60000;
+async function weigh(host, items) {
+  let sum = 0;
+  for (const i of items) {
+    const v = i.variant_id ? await host.collections.read(VARIANTS, String(i.variant_id)) : null;
+    const p = v?.weight == null && i.product_id ? await host.collections.read(PRODUCTS, String(i.product_id)) : null;
+    sum += n(v?.weight ?? p?.weight) * n(i.quantity);
+  }
+  return sum > 0 ? sum : 1;
+}
+var enqueueLabelled = (host, job, input) => host.enqueue(job, input, { files: true }).catch((err) => {
+  if (/carried no \$files/.test(String(err?.message)))
+    return host.enqueue(job, input);
+  throw err;
+});
+var sendParcel = async (input, host) => {
+  const d = input;
+  const order = await load(host, ORDERS, d.order_id, "order");
+  await step(host, d.order_id, ["pending", "processing", "shipped"], { status: order.status });
+  const last = await lastParcel(host, d.order_id);
+  const lost = last?.state === "making" && Date.now() - Date.parse(String(last.updated_at)) > MAKING_MS;
+  if (last && !lost && ["making", "made", "sent", "delivered"].includes(String(last.state)))
+    return last;
+  const locker_id = d.locker_id ?? order.locker_id ?? null;
+  const locker = locker_id ? await load(host, LOCKERS, String(locker_id), "locker") : null;
+  const courier = d.courier ?? locker?.courier;
+  if (!courier)
+    throw new ActionRefusal(400, "courier_needed", "Choose the courier.");
+  if (locker && locker.courier !== courier) {
+    throw new ActionRefusal(409, "locker_of_another", `The locker ${locker.name} is ${TITLES[locker.courier]}'s: send it with them, or choose another locker.`);
+  }
+  if (last && last.courier !== courier && lost) {
+    throw new ActionRefusal(409, "parcel_open", `The AWB at ${TITLES[last.courier]} may have been made: try with them again first.`);
+  }
+  const at = order.shipping_address ?? {};
+  const phone = String(d.phone || at.phone || "").trim();
+  const missing = [
+    ...phone ? [] : ["phone"],
+    ...locker ? [] : ["street", "city", "region"].filter((k) => !String(at[k] ?? "").trim())
+  ];
+  if (missing.length)
+    throw new ActionRefusal(409, "address_incomplete", `The courier needs the buyer's ${missing.join(", ")}.`);
+  if (!/^(ro|rou|rom[a\u00E2]nia)?$/i.test(String(at.country ?? "").trim()))
+    throw new ActionRefusal(409, "address_abroad", "These couriers are asked only for deliveries in Romania.");
+  let cod = 0;
+  if (d.cash_on_delivery) {
+    if (order.payment_status !== "unpaid")
+      throw new ActionRefusal(409, "order_paid", "The order is paid: there is nothing to collect.");
+    if (order.currency !== "RON")
+      throw new ActionRefusal(409, "cash_currency", "Cash is collected only in RON.");
+    cod = n(order.total);
+  }
+  const items = await all(host, ITEMS, { order_id: d.order_id });
+  const row = {
+    courier,
+    locker_id,
+    phone,
+    cod,
+    weight: d.weight ?? await weigh(host, items),
+    content: items.map((i) => `${n(i.quantity)} x ${i.product_name}`).join(", ").slice(0, 100),
+    state: "making",
+    error: null
+  };
+  const again = last && last.courier === courier && (lost || last.state === "failed");
+  const parcel = again ? await host.collections.update(PARCELS, String(last.id), { ...row, tries: n(last.tries) + 1 }, { expect: { state: [String(last.state)] } }) : await host.collections.insert(PARCELS, {
+    ...row,
+    order_id: d.order_id,
+    reference: `${order.order_number}-${crypto.randomUUID().slice(-12)}`.slice(-40),
+    tries: 1
+  });
+  await enqueueLabelled(host, "makeAwb", { parcel_id: parcel.id, tries: n(parcel.tries) });
+  return parcel;
+};
+var withAwb = async (host, id) => {
+  const parcel = await load(host, PARCELS, id, "parcel");
+  if (!parcel.awb)
+    throw new ActionRefusal(409, "parcel_state", "The parcel has no AWB yet.");
+  return parcel;
+};
+var getLabel = async (input, host) => {
+  const parcel = await withAwb(host, input.id);
+  return { file: await host.enqueue("fetchLabel", { parcel_id: parcel.id }, { files: true }) };
+};
+var openLabel = async (input, host) => {
+  const parcel = await withAwb(host, input.id);
+  if (!parcel.label)
+    throw new ActionRefusal(409, "no_label", "Bring the label from the courier first.");
+  return { file: String(parcel.label) };
+};
+var checkParcel = async (input, host) => {
+  const parcel = await withAwb(host, input.id);
+  await host.enqueue("followParcels", { parcel_id: parcel.id });
+  return { id: parcel.id };
+};
+var dropParcel = async (input, host) => {
+  const { id } = input;
+  const parcel = await load(host, PARCELS, id, "parcel");
+  await host.collections.update(PARCELS, id, { state: "cancelled", next_look_at: null }, { expect: { state: ["made", "failed"] } }).catch((err) => {
+    throw busy(err) ? new ActionRefusal(409, "parcel_state", "Only a parcel the courier has not taken yet can be dropped.") : err;
+  });
+  if (parcel.awb)
+    await host.collections.update(ORDERS, String(parcel.order_id), { tracking_number: null });
+  return { id };
+};
+var LOCKERS_MS = 24 * 3600000;
+var findLockers = async (input, host) => {
+  const d = input;
+  const town_key = townKey(d.town);
+  if (!town_key)
+    throw new ActionRefusal(400, "town", "Give the name of the town.");
+  const { records } = await host.collections.list(LOCKERS, { filter: { courier: d.courier, town_key, is_active: true }, sort: "seen_at", order: "desc", limit: 1, count: "none" });
+  const ready = Date.now() - Date.parse(String(records[0]?.seen_at)) < LOCKERS_MS;
+  if (!ready)
+    await host.enqueue("listLockers", { courier: d.courier, town: d.town, county: d.county ?? "" });
+  return { courier: d.courier, town_key, ready };
 };
 var refundOrder = async (input, host) => {
   const d = input;
@@ -484,6 +618,12 @@ var storeActions = {
   startPayment,
   checkPayment,
   returnPayment,
+  sendParcel,
+  getLabel,
+  openLabel,
+  checkParcel,
+  dropParcel,
+  findLockers,
   saveCart,
   submitReview,
   moderateReview

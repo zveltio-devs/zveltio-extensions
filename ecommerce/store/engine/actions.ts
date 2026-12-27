@@ -1,4 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
+import { type CourierName, LOCKERS, PARCELS, TITLES, townKey } from './couriers.js';
 import { PAYMENTS, STARTING_MINUTES } from './payments.js';
 
 // What a shop does beyond plain edits, as actions (`POST /ext/ecommerce/store/actions/<name>`).
@@ -163,7 +164,7 @@ async function listingOf(host: Host, key: string): Promise<Row | null> {
 const same = (a: unknown, b: unknown) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
 
 /** The parts of an address a form asks for one by one, by their key in `shipping_address`. */
-const ADDRESS = ['street', 'city', 'region', 'postal_code', 'country'];
+const ADDRESS = ['phone', 'street', 'city', 'region', 'postal_code', 'country'];
 
 /**
  * The shop's tax rules for an address, as a rate per kind of thing sold. The
@@ -220,6 +221,7 @@ const checkout: ExtensionAction = async (input, host) => {
     shipping_address?: Row;
     payment_method?: string;
     coupon_code?: string;
+    locker_id?: string;
     shipping_rate_id?: string;
     notes?: string;
     session_id?: string;
@@ -227,6 +229,9 @@ const checkout: ExtensionAction = async (input, host) => {
   } & Row;
   const address: Row = { ...d.shipping_address };
   for (const k of ADDRESS) if (d[`shipping_${k}`]) address[k] = d[`shipping_${k}`];
+  if (d.locker_id && !yes((await load(host, LOCKERS, String(d.locker_id), 'locker')).is_active)) {
+    throw new ActionRefusal(409, 'locker_gone', 'This locker is no longer in use: choose another.');
+  }
   const rateOf = await taxRates(host, address.country ? address : (d.billing_address ?? {}));
   // Prices are the shop's, never the caller's: each line is priced from the product or variant.
   const lines = [];
@@ -299,6 +304,7 @@ const checkout: ExtensionAction = async (input, host) => {
     shipping_address: address,
     coupon_code: d.coupon_code ?? null,
     shipping_zone_id,
+    locker_id: d.locker_id ?? null,
     notes: d.notes ?? null,
   });
   for (const l of lines) {
@@ -382,11 +388,13 @@ const advanceOrder: ExtensionAction = async (input, host) => {
   return step(host, d.id, BEFORE[d.status], { status: d.status, ...(d.tracking_number ? { tracking_number: d.tracking_number } : {}) });
 };
 
-/** An order that never left: its goods are back in stock and its coupon use is not counted. */
+/** An order that never left, or came back unpaid: its goods are back in stock and its coupon use is not counted. */
 const cancelOrder: ExtensionAction = async (input, host) => {
   const d = input as { id: string };
   const order = await load(host, ORDERS, d.id, 'order');
-  const cancelled = await step(host, d.id, BEFORE.cancelled, { status: 'cancelled' });
+  // One that left and came back unpaid is cancelled too; a paid one is refunded.
+  const back = order.status === 'shipped' && order.payment_status === 'unpaid' && (await lastParcel(host, d.id))?.state === 'returned';
+  const cancelled = await step(host, d.id, back ? ['shipped'] : BEFORE.cancelled, { status: 'cancelled' });
   await returnStock(host, d.id);
   if (order.coupon_code) await unredeem(host, order.coupon_code);
   return cancelled;
@@ -457,6 +465,150 @@ const returnPayment: ExtensionAction = async (input, host) => {
   if (payment.provider !== 'stripe') throw new ActionRefusal(409, 'refund_at_provider', 'Give this money back in the NETOPIA account; the payment follows by itself.');
   await giveBack(host, payment);
   return { id: payment.id };
+};
+
+/** An order's parcel, the last one: one that came back may be sent again. */
+async function lastParcel(host: Host, orderId: string): Promise<Row | undefined> {
+  const { records } = await host.collections.list(PARCELS, { filter: { order_id: orderId }, sort: 'created_at', order: 'desc', limit: 1, count: 'none' });
+  return (records as Row[])[0];
+}
+
+/** After this long, an AWB still being made is one whose run was lost. */
+const MAKING_MS = 10 * 60_000;
+
+/** What the order's goods weigh, by the weight of each product; a kilogram when they do not say. */
+async function weigh(host: Host, items: Row[]): Promise<number> {
+  let sum = 0;
+  for (const i of items) {
+    const v = i.variant_id ? await host.collections.read(VARIANTS, String(i.variant_id)) : null;
+    const p = v?.weight == null && i.product_id ? await host.collections.read(PRODUCTS, String(i.product_id)) : null;
+    sum += n(v?.weight ?? p?.weight) * n(i.quantity);
+  }
+  return sum > 0 ? sum : 1;
+}
+
+/** `enqueue`, with the place for a file the request handed, if it handed one. */
+const enqueueLabelled = (host: Host, job: string, input: Row) =>
+  host.enqueue(job, input, { files: true }).catch((err) => {
+    if (/carried no \$files/.test(String((err as Error)?.message))) return host.enqueue(job, input);
+    throw err;
+  });
+
+/**
+ * Give an order to a courier: the parcel is recorded here, and the job
+ * `makeAwb` makes its AWB. An order has one parcel under way, so a second
+ * press answers the first one's. After a failure the same parcel is tried
+ * again, under the same reference, by which the job finds an AWB made at a try
+ * whose answer was lost.
+ */
+const sendParcel: ExtensionAction = async (input, host) => {
+  const d = input as { order_id: string; courier?: CourierName; locker_id?: string; weight?: number; phone?: string; cash_on_delivery?: boolean };
+  const order = await load(host, ORDERS, d.order_id, 'order');
+  // Written as it is: two presses at once wait here for one another, and the second finds the first one's parcel.
+  await step(host, d.order_id, ['pending', 'processing', 'shipped'], { status: order.status });
+  const last = await lastParcel(host, d.order_id);
+  const lost = last?.state === 'making' && Date.now() - Date.parse(String(last.updated_at)) > MAKING_MS;
+  if (last && !lost && ['making', 'made', 'sent', 'delivered'].includes(String(last.state))) return last;
+
+  const locker_id = d.locker_id ?? order.locker_id ?? null;
+  const locker = locker_id ? await load(host, LOCKERS, String(locker_id), 'locker') : null;
+  const courier = d.courier ?? (locker?.courier as CourierName | undefined);
+  if (!courier) throw new ActionRefusal(400, 'courier_needed', 'Choose the courier.');
+  if (locker && locker.courier !== courier) {
+    throw new ActionRefusal(409, 'locker_of_another', `The locker ${locker.name} is ${TITLES[locker.courier as CourierName]}'s: send it with them, or choose another locker.`);
+  }
+  if (last && last.courier !== courier && lost) {
+    throw new ActionRefusal(409, 'parcel_open', `The AWB at ${TITLES[last.courier as CourierName]} may have been made: try with them again first.`);
+  }
+
+  const at = (order.shipping_address ?? {}) as Row;
+  const phone = String(d.phone || at.phone || '').trim();
+  const missing = [
+    ...(phone ? [] : ['phone']),
+    ...(locker ? [] : ['street', 'city', 'region'].filter((k) => !String(at[k] ?? '').trim())),
+  ];
+  if (missing.length) throw new ActionRefusal(409, 'address_incomplete', `The courier needs the buyer's ${missing.join(', ')}.`);
+  if (!/^(ro|rou|rom[aâ]nia)?$/i.test(String(at.country ?? '').trim())) throw new ActionRefusal(409, 'address_abroad', 'These couriers are asked only for deliveries in Romania.');
+
+  let cod = 0;
+  if (d.cash_on_delivery) {
+    if (order.payment_status !== 'unpaid') throw new ActionRefusal(409, 'order_paid', 'The order is paid: there is nothing to collect.');
+    if (order.currency !== 'RON') throw new ActionRefusal(409, 'cash_currency', 'Cash is collected only in RON.');
+    cod = n(order.total);
+  }
+  const items = await all(host, ITEMS, { order_id: d.order_id });
+  const row = {
+    courier,
+    locker_id,
+    phone,
+    cod,
+    weight: d.weight ?? (await weigh(host, items)),
+    content: items.map((i) => `${n(i.quantity)} x ${i.product_name}`).join(', ').slice(0, 100),
+    state: 'making',
+    error: null,
+  };
+  const again = last && last.courier === courier && (lost || last.state === 'failed');
+  const parcel = again
+    ? await host.collections.update(PARCELS, String(last.id), { ...row, tries: n(last.tries) + 1 }, { expect: { state: [String(last.state)] } })
+    : await host.collections.insert(PARCELS, {
+        ...row,
+        order_id: d.order_id,
+        // Two shops with one contract, or a shop started again, both have an order 7: hence the tail, no other's.
+        reference: `${order.order_number}-${crypto.randomUUID().slice(-12)}`.slice(-40),
+        tries: 1,
+      });
+  await enqueueLabelled(host, 'makeAwb', { parcel_id: parcel.id, tries: n(parcel.tries) });
+  return parcel;
+};
+
+const withAwb = async (host: Host, id: string) => {
+  const parcel = await load(host, PARCELS, id, 'parcel');
+  if (!parcel.awb) throw new ActionRefusal(409, 'parcel_state', 'The parcel has no AWB yet.');
+  return parcel;
+};
+
+/** Bring the label from the courier, into the files of whoever asks (`$files.write`): a stored file is its uploader's. */
+const getLabel: ExtensionAction = async (input, host) => {
+  const parcel = await withAwb(host, (input as { id: string }).id);
+  return { file: await host.enqueue('fetchLabel', { parcel_id: parcel.id }, { files: true }) };
+};
+
+const openLabel: ExtensionAction = async (input, host) => {
+  const parcel = await withAwb(host, (input as { id: string }).id);
+  if (!parcel.label) throw new ActionRefusal(409, 'no_label', 'Bring the label from the courier first.');
+  return { file: String(parcel.label) };
+};
+
+/** Ask the courier now where a parcel is, without waiting for the next look. */
+const checkParcel: ExtensionAction = async (input, host) => {
+  const parcel = await withAwb(host, (input as { id: string }).id);
+  await host.enqueue('followParcels', { parcel_id: parcel.id });
+  return { id: parcel.id };
+};
+
+/** The AWB was cancelled in the courier's own account, so another may be made. */
+const dropParcel: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const parcel = await load(host, PARCELS, id, 'parcel');
+  await host.collections.update(PARCELS, id, { state: 'cancelled', next_look_at: null }, { expect: { state: ['made', 'failed'] } }).catch((err) => {
+    throw busy(err) ? new ActionRefusal(409, 'parcel_state', 'Only a parcel the courier has not taken yet can be dropped.') : err;
+  });
+  if (parcel.awb) await host.collections.update(ORDERS, String(parcel.order_id), { tracking_number: null });
+  return { id };
+};
+
+/** How long a town's list of lockers is good for. */
+const LOCKERS_MS = 24 * 3_600_000;
+
+/** A courier's lockers in a town, for the buyer to choose from: read them in `ec_lockers` by `town_key`, once `ready`. */
+const findLockers: ExtensionAction = async (input, host) => {
+  const d = input as { courier: CourierName; town: string; county?: string };
+  const town_key = townKey(d.town);
+  if (!town_key) throw new ActionRefusal(400, 'town', 'Give the name of the town.');
+  const { records } = await host.collections.list(LOCKERS, { filter: { courier: d.courier, town_key, is_active: true }, sort: 'seen_at', order: 'desc', limit: 1, count: 'none' });
+  const ready = Date.now() - Date.parse(String((records as Row[])[0]?.seen_at)) < LOCKERS_MS;
+  if (!ready) await host.enqueue('listLockers', { courier: d.courier, town: d.town, county: d.county ?? '' });
+  return { courier: d.courier, town_key, ready };
 };
 
 /**
@@ -552,6 +704,12 @@ export const storeActions: Record<string, ExtensionAction> = {
   startPayment,
   checkPayment,
   returnPayment,
+  sendParcel,
+  getLabel,
+  openLabel,
+  checkParcel,
+  dropParcel,
+  findLockers,
   saveCart,
   submitReview,
   moderateReview,

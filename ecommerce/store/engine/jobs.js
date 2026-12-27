@@ -1,3 +1,47 @@
+// engine/ask.ts
+class Refused extends Error {
+  status;
+  code;
+  constructor(message, status, code) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+var said = (err) => (err instanceof Error ? err.message : String(err)).slice(0, 1000);
+async function reach(host, url, init) {
+  if (!host.fetch)
+    throw new Error("This engine runs jobs without fetch.");
+  return host.fetch(url, init).catch((err) => {
+    throw said(err).startsWith("[egress]") ? new Error(`The store may not reach ${new URL(url).host} yet: approve it in Studio, on the store's card under Extensions.`) : err;
+  });
+}
+function reason(body, text) {
+  const b = body && typeof body === "object" ? body : {};
+  const inner = b.error && typeof b.error === "object" ? b.error.message : b.error;
+  const words = [inner, b.message, b.Message, typeof body === "string" ? body : null].find((x) => typeof x === "string" && x);
+  return String(words ?? text).slice(0, 300);
+}
+async function ask(host, who, url, init = {}) {
+  const res = await reach(host, url, init);
+  const text = await res.text();
+  let body = text;
+  try {
+    body = JSON.parse(text);
+  } catch {}
+  if (!res.ok)
+    throw new Refused(`${who} answered ${res.status}: ${reason(body, text)}`, res.status, body?.error?.code);
+  return body;
+}
+var isPdf = (bytes) => String.fromCharCode(...bytes.subarray(0, 4)) === "%PDF";
+async function askPdf(host, who, url, init) {
+  const res = await reach(host, url, init);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (!res.ok || !isPdf(bytes))
+    throw new Error(`${who} did not give the label (${res.status}).`);
+  return bytes;
+}
+
 // engine/payments.ts
 var PAYMENTS = "ec_payments";
 var PAYMENT_SETTINGS = "ec_payment_settings";
@@ -98,35 +142,505 @@ function netopiaStart(s, payment, order, back, now) {
   };
 }
 
-// engine/jobs.ts
+// engine/couriers.ts
+var PARCELS = "ec_parcels";
+var LOCKERS = "ec_lockers";
+var COURIER_SETTINGS = "ec_courier_settings";
+var rows = (v) => Array.isArray(v) ? v : [];
+var dataOf = (v) => v?.data;
+var brief = (v) => JSON.stringify(v ?? null).slice(0, 300);
+function townKey(name) {
+  const plain = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return /^(bucuresti)?(sector(ul)?[1-6])?$/.test(plain) && plain ? "bucuresti" : plain;
+}
+var PAGE = 100;
+var PAGES_MAX = 30;
+async function findInPages(who, page, key, match) {
+  const seen = new Set;
+  for (let n = 1;n <= PAGES_MAX; n++) {
+    const list = await page(n);
+    const found = list.find((r) => key(r) && match(r));
+    if (found)
+      return key(found);
+    const before = seen.size;
+    for (const r of list)
+      seen.add(key(r));
+    if (seen.size === before)
+      return "";
+  }
+  throw new Error(`${who} lists too many AWBs to look through.`);
+}
+function once(get) {
+  let given;
+  return () => {
+    given ??= get().catch((err) => {
+      given = undefined;
+      throw err;
+    });
+    return given;
+  };
+}
+function samedayPickup(answer) {
+  const points = rows(dataOf(answer));
+  const point = points.find((p) => p.defaultPickupPoint === true) ?? points[0];
+  if (!point?.id)
+    throw new Error("Sameday has no pick-up point for this account.");
+  const people = rows(point.contactPersons);
+  const person = people.find((p) => p.defaultContactPerson === true) ?? people[0];
+  return { point: String(point.id), person: String(person?.id ?? "") };
+}
+function samedayServices(answer) {
+  const list = rows(dataOf(answer));
+  const find = (code, name) => list.find((x) => String(x.serviceCode ?? "").toUpperCase() === code) ?? list.find((x) => name.test(String(x.name ?? "")));
+  const home = find("24", /^24\s*h/i);
+  if (!home?.id)
+    throw new Error("Sameday has no 24H service on this account.");
+  return { home: String(home.id), locker: String(find("LN", /locker/i)?.id ?? "") };
+}
+function samedayWhere(answer) {
+  const a = answer ?? {};
+  const words = rows(a.expeditionHistory).map((h) => `${String(h.statusLabel ?? "")} ${String(h.status ?? "")}`.toLowerCase());
+  if (a.expeditionSummary?.delivered === true || words.some((w) => /livrat|delivered/.test(w) && !/nelivrat|not delivered/.test(w)))
+    return "delivered";
+  if (words.some((w) => /retur/.test(w)))
+    return "returned";
+  return words.some((w) => !/emis|creat|asteptare|așteptare|created/.test(w)) ? "moving" : "waiting";
+}
+function sameday(host, s) {
+  const base = s.sameday_demo === true || s.sameday_demo === "true" ? "https://sameday-api.demo.zitec.com" : "https://api.sameday.ro";
+  const token = once(async () => {
+    const answer = await ask(host, "Sameday", `${base}/api/authenticate`, {
+      method: "POST",
+      headers: { "x-auth-username": String(s.sameday_username), "x-auth-password": String(s.sameday_password), "content-type": "application/x-www-form-urlencoded" },
+      body: "remember_me=1"
+    });
+    if (!answer?.token)
+      throw new Error("Sameday did not let the store in: check the user and password.");
+    return String(answer.token);
+  });
+  const get = async (path) => ask(host, "Sameday", `${base}${path}`, { headers: { "x-auth-token": await token(), accept: "application/json" } });
+  const status = async (awb) => get(`/api/client/awb/${encodeURIComponent(awb)}/status`);
+  return {
+    async lockers() {
+      return rows(dataOf(await get("/api/client/lockers"))).map((l) => ({ id: String(l.lockerId ?? l.id ?? ""), name: String(l.name ?? ""), town: String(l.city ?? ""), address: String(l.address ?? "") }));
+    },
+    async find(reference) {
+      let awb = "";
+      try {
+        awb = String((await get(`/api/client/awb/${encodeURIComponent(reference)}`))?.awbNumber ?? "");
+      } catch (err) {
+        if (err instanceof Refused && err.status === 404)
+          return "";
+        throw err;
+      }
+      if (!awb)
+        throw new Error("Sameday did not say which AWB it has.");
+      return (await status(awb))?.expeditionSummary?.canceled === true ? "" : awb;
+    },
+    async create(p) {
+      const { point, person } = samedayPickup(await get("/api/client/pickup-points"));
+      const service = samedayServices(await get("/api/client/services"));
+      if (p.locker && !service.locker)
+        throw new Error("Sameday has no locker service on this account.");
+      const weight = Math.max(0.1, Math.ceil(p.weight * 10) / 10);
+      const values = {
+        pickupPoint: point,
+        contactPerson: person || null,
+        packageType: 0,
+        packageNumber: 1,
+        packageWeight: weight,
+        service: p.locker ? service.locker : service.home,
+        awbPayment: 1,
+        cashOnDelivery: p.cod,
+        insuredValue: 0,
+        thirdPartyPickup: 0,
+        lockerLastMile: p.locker || null,
+        awbRecipient: {
+          name: p.to.name,
+          phoneNumber: p.to.phone,
+          email: p.to.email,
+          personType: 0,
+          cityString: p.to.town,
+          countyString: p.to.county,
+          address: p.to.street,
+          postalCode: p.to.postcode || null
+        },
+        parcels: { 0: { weight } },
+        clientInternalReference: p.reference,
+        observation: p.content
+      };
+      const answer = await ask(host, "Sameday", `${base}/api/awb`, {
+        method: "POST",
+        headers: { "x-auth-token": await token(), accept: "application/json", "content-type": "application/x-www-form-urlencoded" },
+        body: form(values).join("&")
+      });
+      if (!answer?.awbNumber)
+        throw new Error(`Sameday did not make the AWB: ${brief(answer)}`);
+      return String(answer.awbNumber);
+    },
+    label: async (awb) => askPdf(host, "Sameday", `${base}/api/awb/download/${encodeURIComponent(awb)}`, { headers: { "x-auth-token": await token() } }),
+    where: async (awb) => samedayWhere(await status(awb))
+  };
+}
+var CARGUS = "https://urgentcargus.azure-api.net/api";
+var STANDARD = 34;
+var SHIP_AND_GO = 38;
+function cargusWhere(answer) {
+  const first = rows(answer)[0];
+  const events = rows(first?.Event);
+  const words = [...events.map((e) => String(e.Description ?? "")), String(first?.Status ?? "")].map((w) => w.toLowerCase());
+  if (words.some((w) => /livrat|confirmat/.test(w) && !/nelivrat/.test(w)))
+    return "delivered";
+  if (words.some((w) => /retur/.test(w)))
+    return "returned";
+  return events.length ? "moving" : "waiting";
+}
+function cargus(host, s) {
+  const key = { "ocp-apim-subscription-key": String(s.cargus_api_key), "content-type": "application/json", accept: "application/json" };
+  const token = once(async () => {
+    const answer = await ask(host, "Cargus", `${CARGUS}/LoginUser`, { method: "POST", headers: key, body: JSON.stringify({ UserName: s.cargus_username, Password: s.cargus_password }) });
+    if (typeof answer !== "string" || !answer)
+      throw new Error("Cargus did not let the store in: check the user and password.");
+    return answer;
+  });
+  const call = async (path, body) => ask(host, "Cargus", `${CARGUS}${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { ...key, authorization: `Bearer ${await token()}` },
+    ...body ? { body: JSON.stringify(body) } : {}
+  });
+  const location = async () => {
+    const own = Number(String(s.cargus_location ?? "").trim());
+    if (own > 0)
+      return own;
+    const first = rows(await call("/PickupLocations")).find((l) => Number(l.LocationId) > 0);
+    if (!first)
+      throw new Error("Cargus has no pick-up point for this account.");
+    return Number(first.LocationId);
+  };
+  return {
+    async lockers() {
+      return rows(await call("/PudoPoints")).map((p) => ({
+        id: String(p.Id ?? ""),
+        name: String(p.Name ?? ""),
+        town: String(p.City ?? ""),
+        address: String(p.Address ?? "") || [p.StreetName, p.StreetNo].filter(Boolean).join(" ")
+      }));
+    },
+    async find(reference, days) {
+      const us = (day) => `${day.slice(5)}-${day.slice(0, 4)}`;
+      const last = new Date(Date.parse(days[0]) + 86400000).toISOString().slice(0, 10);
+      const page = async (n) => {
+        const answer = await call(`/Awbs/GetByDate?${new URLSearchParams({ FromDate: us(days.at(-1)), ToDate: us(last), pageNumber: String(n), itemsPerPage: String(PAGE) })}`) || [];
+        if (!Array.isArray(answer))
+          throw new Error(`Cargus did not list its AWBs: ${brief(answer)}`);
+        return answer;
+      };
+      const gone = /anulat|[sșş]ters|cancel|delet/i;
+      return findInPages("Cargus", page, (a) => String(a.BarCode ?? ""), (a) => a.CustomString === reference && !gone.test(String(a.Status ?? "")));
+    },
+    async create(p) {
+      const weight = Math.max(1, Math.ceil(p.weight));
+      const answer = await call("/Awbs", {
+        Sender: { LocationId: await location() },
+        Recipient: {
+          Name: p.to.name,
+          ContactPerson: p.to.name,
+          CountyName: p.to.county,
+          LocalityName: p.to.town,
+          AddressText: p.to.street,
+          PostalCode: p.to.postcode,
+          PhoneNumber: p.to.phone,
+          Email: p.to.email
+        },
+        Parcels: 1,
+        Envelopes: 0,
+        TotalWeight: weight,
+        ServiceId: p.locker ? SHIP_AND_GO : STANDARD,
+        ...p.locker ? { DeliveryPudoPoint: Number(p.locker) || p.locker } : {},
+        DeclaredValue: 0,
+        CashRepayment: p.cod,
+        BankRepayment: 0,
+        OtherRepayment: "",
+        OpenPackage: false,
+        ShipmentPayer: 1,
+        Observations: p.order_number,
+        PackageContent: p.content,
+        CustomString: p.reference,
+        ParcelCodes: [{ Code: "0", Type: 1, Weight: weight, Length: 10, Width: 10, Height: 10 }]
+      });
+      const awb = typeof answer === "number" || typeof answer === "string" ? String(answer) : "";
+      if (!/^\d{6,}$/.test(awb))
+        throw new Error(`Cargus did not make the AWB: ${brief(answer)}`);
+      return awb;
+    },
+    async label(awb) {
+      const answer = await call(`/AwbDocuments?${new URLSearchParams({ barCodes: JSON.stringify([awb]), type: "PDF", format: "1" })}`);
+      const bytes = typeof answer === "string" && /^[\w+/=\s]+$/.test(answer) ? Uint8Array.from(atob(answer), (c) => c.charCodeAt(0)) : new Uint8Array;
+      if (!isPdf(bytes))
+        throw new Error("Cargus did not give the label.");
+      return bytes;
+    },
+    where: async (awb) => cargusWhere(await call(`/AwbTrace?${new URLSearchParams({ barCode: JSON.stringify([awb]) })}`))
+  };
+}
+var FAN = "https://api.fancourier.ro";
+function fanWhere(answer) {
+  const events = rows(rows(dataOf(answer))[0]?.events);
+  const ids = events.map((e) => String(e.id ?? "").toUpperCase());
+  const names = events.map((e) => String(e.name ?? "").toLowerCase());
+  if (ids.includes("S2") || names.some((n) => /^livrat/.test(n)))
+    return "delivered";
+  if (ids.some((i) => i === "S6" || i === "S7") || names.some((n) => /retur/.test(n)))
+    return "returned";
+  return events.length ? "moving" : "waiting";
+}
+function fancourier(host, s) {
+  const clientId = String(s.fancourier_client_id);
+  const token = once(async () => {
+    const query = new URLSearchParams({ username: String(s.fancourier_username), password: String(s.fancourier_password) });
+    const given = dataOf(await ask(host, "FAN Courier", `${FAN}/login?${query}`, { method: "POST" }))?.token;
+    if (!given)
+      throw new Error("FAN Courier did not let the store in: check the user and password.");
+    return String(given);
+  });
+  const headers = async () => ({ authorization: `Bearer ${await token()}`, accept: "application/json" });
+  const get = async (path, query) => ask(host, "FAN Courier", `${FAN}${path}?${new URLSearchParams(query)}`, { headers: await headers() });
+  return {
+    async lockers(town, county) {
+      const answer = await get("/reports/pickup-points", { type: "fanbox", "filters[county]": county, "filters[locality]": town });
+      return rows(dataOf(answer)).map((p) => {
+        const a = p.address ?? {};
+        return { id: String(p.id ?? ""), name: String(p.name ?? ""), town: String(a.locality ?? ""), address: [a.street, a.streetNo].filter(Boolean).join(" ") };
+      });
+    },
+    async find(reference, days) {
+      const info = (a) => a.info ?? {};
+      for (const date of days) {
+        const page = async (n) => {
+          const answer = await get("/reports/awb", { clientId, date, perPage: String(PAGE), page: String(n) });
+          const list = dataOf(answer);
+          if (!Array.isArray(list))
+            throw new Error(`FAN Courier did not list its AWBs: ${brief(answer)}`);
+          return list;
+        };
+        const awb = await findInPages("FAN Courier", page, (a) => String(info(a).awbNumber ?? ""), (a) => info(a).costCenter === reference);
+        if (awb)
+          return awb;
+      }
+      return "";
+    },
+    async create(p) {
+      const shipment = {
+        info: {
+          service: p.locker ? "FANbox" : p.cod ? "Cont Colector" : "Standard",
+          packages: { parcel: 1, envelope: 0 },
+          weight: Math.max(1, Math.ceil(p.weight)),
+          payment: "sender",
+          ...p.cod ? { cod: p.cod, declaredValue: p.cod } : {},
+          content: p.content,
+          observation: p.order_number,
+          costCenter: p.reference
+        },
+        recipient: {
+          name: p.to.name,
+          contactPerson: p.to.name,
+          phone: p.to.phone,
+          email: p.to.email,
+          address: { county: p.to.county, locality: p.to.town, street: p.to.street, streetNo: "", zipCode: p.to.postcode },
+          ...p.locker ? { pickupLocation: p.locker } : {}
+        }
+      };
+      const answer = await ask(host, "FAN Courier", `${FAN}/intern-awb`, {
+        method: "POST",
+        headers: { ...await headers(), "content-type": "application/json" },
+        body: JSON.stringify({ clientId, shipments: [shipment] })
+      });
+      const made = rows(answer?.response)[0];
+      if (!made?.awbNumber)
+        throw new Error(`FAN Courier did not make the AWB: ${brief(made?.errors ?? answer)}`);
+      return String(made.awbNumber);
+    },
+    label: async (awb) => askPdf(host, "FAN Courier", `${FAN}/awb/label?${new URLSearchParams({ clientId, "awbs[]": awb, pdf: "1" })}`, { headers: await headers() }),
+    where: async (awb) => fanWhere(await get("/reports/awb/tracking", { clientId, "awb[]": awb }))
+  };
+}
+var MAKERS = {
+  sameday: { needs: ["sameday_username", "sameday_password"], of: sameday },
+  cargus: { needs: ["cargus_api_key", "cargus_username", "cargus_password"], of: cargus },
+  fancourier: { needs: ["fancourier_username", "fancourier_password", "fancourier_client_id"], of: fancourier }
+};
+var TITLES = { sameday: "Sameday", cargus: "Cargus", fancourier: "FAN Courier" };
+function courierOf(host, s, name) {
+  if (MAKERS[name].needs.some((k) => !s[k]))
+    throw new Error(`The ${TITLES[name]} account is not filled in: do it in Courier settings.`);
+  return MAKERS[name].of(host, s);
+}
+
+// engine/parcels.ts
 var ORDERS = "ec_orders";
+var HOUR = 3600000;
+var DAY = 24 * HOUR;
+var FIND_DAYS = 7;
+var LOOK_MS = 3 * HOUR;
+var LOOK_FOR_MS = 30 * DAY;
+var PER_RUN = 40;
+var PAGE2 = 500;
+var text = (v) => String(v ?? "").trim();
+var yes = (v) => v === true || v === "true";
+var inTime = (ms) => new Date(Date.now() + ms).toISOString();
+async function settingsOf(host) {
+  const { records } = await host.collections.list(COURIER_SETTINGS, { limit: 1, count: "none" });
+  return records[0] ?? {};
+}
+function daysOf(since, now = Date.now()) {
+  const day = (at) => new Date(at).toLocaleDateString("sv-SE", { timeZone: "Europe/Bucharest" });
+  const first = day(Number.isFinite(Date.parse(since)) ? Date.parse(since) : 0);
+  const today = Date.parse(day(now));
+  return Array.from({ length: FIND_DAYS + 1 }, (_, i) => new Date(today - i * DAY).toISOString().slice(0, 10)).filter((d, i) => i === 0 || d >= first);
+}
+var attempted = (parcel) => ({ expect: { state: ["making"], tries: [Number(parcel.tries)] } });
+var makeAwb = async (input, host) => {
+  const { parcel_id, tries } = input;
+  const parcel = await host.collections.read(PARCELS, parcel_id);
+  if (parcel?.state !== "making" || Number(parcel.tries) !== tries)
+    return;
+  let courier;
+  let awb = "";
+  try {
+    const order = await host.collections.read(ORDERS, String(parcel.order_id));
+    if (!order)
+      throw new Error("The order is gone.");
+    const locker = parcel.locker_id ? await host.collections.read(LOCKERS, String(parcel.locker_id)) : null;
+    if (parcel.locker_id && !locker)
+      throw new Error("The locker is gone from the list: choose another.");
+    courier = courierOf(host, await settingsOf(host), parcel.courier);
+    const reference = String(parcel.reference);
+    const at = order.shipping_address ?? {};
+    awb = await courier.find(reference, daysOf(String(parcel.created_at))) || await courier.create({
+      reference,
+      order_number: String(order.order_number),
+      weight: Number(parcel.weight),
+      cod: Number(parcel.cod ?? 0),
+      locker: text(locker?.external_id),
+      content: text(parcel.content),
+      to: {
+        name: text(order.customer_name),
+        phone: text(parcel.phone),
+        email: text(order.customer_email),
+        street: text(at.street),
+        town: text(at.city),
+        county: text(at.region),
+        postcode: text(at.postal_code)
+      }
+    });
+  } catch (err) {
+    await host.collections.update(PARCELS, parcel_id, { state: "failed", error: said(err) }, attempted(parcel));
+    return;
+  }
+  await host.collections.update(PARCELS, parcel_id, { state: "made", awb, error: null, next_look_at: inTime(LOOK_MS) }, attempted(parcel));
+  await host.collections.update(ORDERS, String(parcel.order_id), { tracking_number: awb });
+  await label(host, courier, { ...parcel, awb });
+};
+async function label(host, courier, parcel) {
+  if (!host.files)
+    return;
+  const { files } = host;
+  const got = await (async () => ({ label: (await files.put(await courier.label(String(parcel.awb)))).id, error: null }))().catch((err) => err.code === "file_not_granted" ? null : { error: said(err) });
+  if (got)
+    await host.collections.update(PARCELS, String(parcel.id), got);
+}
+var fetchLabel = async (input, host) => {
+  const parcel = await host.collections.read(PARCELS, input.parcel_id);
+  if (!parcel?.awb)
+    return;
+  try {
+    await label(host, courierOf(host, await settingsOf(host), parcel.courier), parcel);
+  } catch (err) {
+    await host.collections.update(PARCELS, String(parcel.id), { error: said(err) });
+  }
+};
+async function moved(host, parcel, where) {
+  const next = where === "moving" ? "sent" : where === "waiting" ? String(parcel.state) : where;
+  if (next !== parcel.state) {
+    const order = await host.collections.read(ORDERS, String(parcel.order_id));
+    const before = ["pending", "processing", ...next === "delivered" ? ["shipped"] : []];
+    const patch = {};
+    if (next !== "returned" && order && before.includes(String(order.status)))
+      patch.status = next === "delivered" ? "delivered" : "shipped";
+    if (next === "delivered" && Number(parcel.cod) > 0 && order?.payment_status === "unpaid")
+      patch.payment_status = "paid";
+    if (Object.keys(patch).length) {
+      await host.collections.update(ORDERS, String(order.id), patch, { expect: { status: [String(order.status)], payment_status: [String(order.payment_status)] } });
+    }
+  }
+  const done = next === "delivered" || next === "returned" || Date.now() - Date.parse(String(parcel.created_at)) > LOOK_FOR_MS;
+  await host.collections.update(PARCELS, String(parcel.id), { state: next, error: null, next_look_at: done ? null : inTime(LOOK_MS) }, { expect: { state: [String(parcel.state)] } });
+}
+var followParcels = async (input, host) => {
+  const { parcel_id } = input;
+  const { records } = await host.collections.list(PARCELS, {
+    filter: { state: { in: ["made", "sent"] }, ...parcel_id ? { id: parcel_id } : { next_look_at: { lte: new Date().toISOString() } } },
+    sort: "next_look_at",
+    order: "asc",
+    limit: PER_RUN,
+    count: "none"
+  });
+  const due = records;
+  if (!due.length)
+    return;
+  const s = await settingsOf(host);
+  const couriers = new Map;
+  for (const parcel of due) {
+    const name = parcel.courier;
+    try {
+      const courier = couriers.get(name) ?? courierOf(host, s, name);
+      couriers.set(name, courier);
+      await moved(host, parcel, await courier.where(String(parcel.awb)));
+    } catch (err) {
+      await host.collections.update(PARCELS, String(parcel.id), { error: said(err), next_look_at: inTime(LOOK_MS) });
+    }
+  }
+};
+var listLockers = async (input, host) => {
+  const { courier, town, county } = input;
+  const key = townKey(town);
+  const asked = key === "bucuresti" ? ["Bucuresti", "Bucuresti"] : [town, county ?? ""];
+  const found = (await courierOf(host, await settingsOf(host), courier).lockers(asked[0], asked[1])).filter((l) => l.id && townKey(l.town) === key);
+  const had = new Map;
+  for (let page = 1;; page++) {
+    const { records } = await host.collections.list(LOCKERS, { filter: { courier, town_key: key }, limit: PAGE2, page, sort: "id", count: "none" });
+    for (const r of records)
+      had.set(String(r.external_id), r);
+    if (records.length < PAGE2)
+      break;
+  }
+  const seen_at = new Date().toISOString();
+  for (const l of found) {
+    const row = { name: l.name || l.id, address: l.address, town: l.town, is_active: true, seen_at };
+    const old = had.get(l.id);
+    had.delete(l.id);
+    if (old)
+      await host.collections.update(LOCKERS, String(old.id), row);
+    else
+      await host.collections.insert(LOCKERS, { ...row, courier, external_id: l.id, reference: `${courier}:${l.id}`, town_key: key });
+  }
+  for (const gone of had.values())
+    if (yes(gone.is_active))
+      await host.collections.update(LOCKERS, String(gone.id), { is_active: false });
+};
+var parcelJobs = { makeAwb, fetchLabel, followParcels, listLockers };
+
+// engine/jobs.ts
+var ORDERS2 = "ec_orders";
 var STRIPE = "https://api.stripe.com/v1";
 var NETOPIA = "https://secure.mobilpay.ro/pay";
 var NETOPIA_TEST = "https://secure.sandbox.netopia-payments.com";
-var PER_RUN = 40;
+var PER_RUN2 = 40;
 var SILENT_MS = 24 * 3600000;
-var yes = (v) => v === true || v === "true";
-var said = (err) => (err instanceof Error ? err.message : String(err)).slice(0, 1000);
-async function settingsOf(host) {
+var yes2 = (v) => v === true || v === "true";
+async function settingsOf2(host) {
   const { records } = await host.collections.list(PAYMENT_SETTINGS, { limit: 1, count: "none" });
   return records[0] ?? {};
-}
-async function ask(host, who, url, init) {
-  if (!host.fetch)
-    throw new Error("This engine runs jobs without fetch.");
-  const res = await host.fetch(url, init).catch((err) => {
-    throw said(err).startsWith("[egress]") ? new Error(`The store may not reach ${new URL(url).host} yet: approve it in Studio, on the store's card under Extensions.`) : err;
-  });
-  const text = await res.text();
-  let body = {};
-  try {
-    body = JSON.parse(text);
-  } catch {}
-  if (!res.ok) {
-    const error = body.error ?? {};
-    throw Object.assign(new Error(`${who} answered ${res.status}: ${error.message ?? text.slice(0, 300)}`), { code: error.code });
-  }
-  return body;
 }
 function stripe(host, s, method, path, body, idempotency) {
   if (!s.stripe_secret_key)
@@ -143,8 +657,8 @@ function stripe(host, s, method, path, body, idempotency) {
   });
 }
 async function atProvider(host, payment) {
-  const s = await settingsOf(host);
-  const order = await host.collections.read(ORDERS, String(payment.order_id));
+  const s = await settingsOf2(host);
+  const order = await host.collections.read(ORDERS2, String(payment.order_id));
   if (!order)
     throw new Error("The order is gone.");
   const back = String(payment.return_url || s.site_url || "");
@@ -159,7 +673,7 @@ async function atProvider(host, payment) {
   if (!s.netopia_api_key || !s.netopia_signature || !s.netopia_public_key || !s.site_url) {
     throw new Error("NETOPIA needs its API key, the signature and public key of the point of sale, and the address of this site: save them in the payment settings.");
   }
-  const started = await ask(host, "NETOPIA", `${yes(s.netopia_sandbox) ? NETOPIA_TEST : NETOPIA}/payment/card/start`, {
+  const started = await ask(host, "NETOPIA", `${yes2(s.netopia_sandbox) ? NETOPIA_TEST : NETOPIA}/payment/card/start`, {
     method: "POST",
     headers: { Authorization: String(s.netopia_api_key), "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(netopiaStart(s, payment, order, back, Date.now()))
@@ -194,14 +708,14 @@ async function settle(host, o) {
       await write({ state: o.state });
     return;
   }
-  const order = await host.collections.read(ORDERS, String(payment.order_id));
-  const onOrder = (data) => host.collections.update(ORDERS, String(payment.order_id), data, {
+  const order = await host.collections.read(ORDERS2, String(payment.order_id));
+  const onOrder = (data) => host.collections.update(ORDERS2, String(payment.order_id), data, {
     expect: { payment_status: [String(order?.payment_status)], status: [String(order?.status)] }
   });
   if (o.state === "refunded") {
     if (state === "refunded")
       return;
-    if (yes(payment.for_order))
+    if (yes2(payment.for_order))
       await onOrder({ payment_status: "refunded", status: "refunded" });
     await write({ state: "refunded", error: null, ...intent });
     return;
@@ -209,7 +723,7 @@ async function settle(host, o) {
   if (state === "paid" || state === "refunding" || state === "refunded")
     return;
   let error = null;
-  if (yes(payment.for_order)) {
+  if (yes2(payment.for_order)) {
     if (order?.payment_status === "unpaid")
       await onOrder({ payment_status: "paid" });
   } else if (order?.status === "cancelled" || order?.status === "refunded")
@@ -229,13 +743,13 @@ var checkPayments = async (input, host) => {
     filter: { state: "open", ...payment_id ? { id: payment_id } : {} },
     sort: "created_at",
     order: "asc",
-    limit: PER_RUN,
+    limit: PER_RUN2,
     count: "none"
   });
   const open = records;
   if (!open.length)
     return;
-  const s = await settingsOf(host);
+  const s = await settingsOf2(host);
   const failures = [];
   for (const p of open) {
     try {
@@ -260,19 +774,19 @@ var refundPayment = async (input, host) => {
   if (payment?.state !== "refunding")
     return;
   try {
-    await stripe(host, await settingsOf(host), "POST", "/refunds", { payment_intent: payment.intent_id, metadata: { payment: payment_id } });
+    await stripe(host, await settingsOf2(host), "POST", "/refunds", { payment_intent: payment.intent_id, metadata: { payment: payment_id } });
   } catch (err) {
     if (err.code !== "charge_already_refunded") {
       await host.collections.update(PAYMENTS, payment_id, { state: "paid", error: said(err) }, { expect: { state: ["refunding"] } });
-      const order = yes(payment.for_order) ? await host.collections.read(ORDERS, String(payment.order_id)) : null;
+      const order = yes2(payment.for_order) ? await host.collections.read(ORDERS2, String(payment.order_id)) : null;
       if (order?.payment_status === "refunded")
-        await host.collections.update(ORDERS, String(order.id), { payment_status: "paid" });
+        await host.collections.update(ORDERS2, String(order.id), { payment_status: "paid" });
       return;
     }
   }
   await settle(host, { payment_id, state: "refunded" });
 };
-var jobs_default = { openPayment, settlePayment, checkPayments, refundPayment };
+var jobs_default = { openPayment, settlePayment, checkPayments, refundPayment, ...parcelJobs };
 export {
   jobs_default as default
 };

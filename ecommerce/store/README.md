@@ -82,6 +82,61 @@ kept on the payment, and you give it back with **Give the money back**.
 - Always the whole payment. A part of it is given back in the provider's account,
   and does not change the order here.
 
+## Couriers
+
+Sameday, Cargus and FAN Courier, for deliveries in Romania. None of them was tried
+with a real account yet: make one AWB, look at it in the courier's account, and
+cancel it there before you rely on this.
+
+As for payments, approve first the addresses the store asks to reach, on its card
+under **Extensions**. Then open **Parcels → Courier settings** and fill in the
+account of each courier you work with:
+
+- **Sameday:** the user and password of the API account. **Test account** is for
+  one Sameday gives you for trying.
+- **Cargus:** the API key (the subscription key of Cargus's developer portal), the
+  user and the password. The pick-up point may stay empty: the first is used.
+- **FAN Courier:** the client number, the user and the password.
+
+### Sending a parcel
+
+On an order, press **Give to a courier** and choose which. The rest may stay empty:
+
+- **Collect the order's total at delivery** is for an order not paid yet.
+- **Locker:** empty sends it to the buyer's door.
+- **Weight:** empty adds up the weights of the products, in kilograms, or takes one
+  kilogram if they have none.
+- **Phone:** needed when the order has none.
+
+A moment later the parcel has its AWB, and **Open the label** gives the PDF to
+print. A label belongs to whoever brought it; a colleague presses **Get the label**.
+
+Pressing **Give to a courier** again shows the same parcel. If making the AWB
+failed, open the parcel, read **What went wrong**, correct it, and press again: the courier is asked
+first whether it has the AWB already, so a second one is not made.
+
+If you cancel an AWB in the courier's account, press **The AWB was cancelled** on
+the parcel, and then send it again.
+
+### What happens next
+
+Every few hours the courier is asked where the parcel is, for 30 days. **Where is
+it?** asks now.
+
+- Taken by the courier: the order becomes shipped.
+- Delivered: the order becomes delivered, and paid if cash was collected.
+- **Came back:** the order stays shipped, for you to decide: send it again, cancel
+  it if it was not paid, or refund it if it was. Cancelling puts the goods back in
+  stock.
+
+The buyer is not written to, and the price of delivery is the one in the
+**Delivery** tab: the courier is not asked for one.
+
+### Lockers
+
+In the **Lockers** tab, press **Bring a town's lockers**. They can then be chosen
+on an order.
+
 ## For the shop's site
 
 The site's server uses an API key; keep the key off the buyer's browser, because
@@ -110,3 +165,14 @@ shop uses them.
    and send the buyer to `pay_url`. `failed` says why in `error`.
 4. When the buyer is back, read the payment again. Coming back does not mean it was
    paid: only the state `paid` does.
+
+For delivery to a locker, add the action `findLockers` to the key's first scope,
+and `read` on `ec_lockers`:
+
+1. `POST …/actions/findLockers` with `courier` (`sameday`, `cargus` or
+   `fancourier`), `town` and `county` answers a `town_key` and whether the list is
+   `ready`. When it is not, ask again after a second or two.
+2. Read `/api/data/ec_lockers`, filtered by `courier`, `town_key` and `is_active`,
+   and let the buyer choose.
+3. Give `checkout` the locker's id as `locker_id`, and the buyer's phone as
+   `shipping_phone`.

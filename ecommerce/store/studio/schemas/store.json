@@ -263,6 +263,147 @@
     },
     {
       "type": "list",
+      "collection": "ec_parcels",
+      "title": "ecommerce.store.tab.parcels",
+      "sort": "-created_at",
+      "fields": [
+        "order_id",
+        "courier",
+        {
+          "field": "awb",
+          "display": "mono"
+        },
+        {
+          "field": "state",
+          "display": "badge",
+          "tones": {
+            "making": "muted",
+            "made": "info",
+            "sent": "warning",
+            "delivered": "success",
+            "returned": "danger",
+            "failed": "danger",
+            "cancelled": "muted"
+          }
+        },
+        "locker_id",
+        "weight",
+        "cod",
+        "error",
+        {
+          "field": "updated_at",
+          "label": "common.col.date"
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "openLabel",
+          "label": "ecommerce.store.btn.openLabel",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "made",
+                "sent",
+                "delivered",
+                "returned"
+              ]
+            },
+            {
+              "field": "label",
+              "op": "not_null"
+            }
+          ]
+        },
+        {
+          "action": "getLabel",
+          "label": "ecommerce.store.btn.getLabel",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "made",
+                "sent",
+                "delivered",
+                "returned"
+              ]
+            }
+          ],
+          "files": {
+            "write": {
+              "name": "awb.pdf",
+              "maxBytes": 5000000
+            }
+          }
+        },
+        {
+          "action": "checkParcel",
+          "label": "ecommerce.store.btn.checkParcel",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "made",
+                "sent"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "dropParcel",
+          "label": "ecommerce.store.btn.dropParcel",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "tone": "danger",
+          "confirm": "ecommerce.store.confirmDropParcel",
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "made",
+                "failed"
+              ]
+            }
+          ]
+        }
+      ],
+      "facets": [
+        "state",
+        "courier"
+      ],
+      "search": true,
+      "actions": [
+        {
+          "navigate": "store.courierSettings",
+          "label": "ecommerce.store.courierSettings"
+        }
+      ],
+      "open": "store.parcel"
+    },
+    {
+      "type": "list",
       "collection": "ec_categories",
       "title": "ecommerce.store.tab.categories",
       "fields": [
@@ -401,6 +542,36 @@
       "create": true,
       "edit": true,
       "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "ec_lockers",
+      "title": "ecommerce.store.tab.lockers",
+      "fields": [
+        "name",
+        "courier",
+        "town",
+        "address",
+        "is_active",
+        "seen_at"
+      ],
+      "facets": [
+        "courier"
+      ],
+      "search": true,
+      "sort": "name",
+      "actions": [
+        {
+          "action": "findLockers",
+          "label": "ecommerce.store.btn.findLockers",
+          "input": {},
+          "prompt": [
+            "courier",
+            "town",
+            "county"
+          ]
+        }
+      ]
     },
     {
       "type": "list",

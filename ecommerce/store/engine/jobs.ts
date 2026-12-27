@@ -1,9 +1,12 @@
-// The calls to the payment providers, and what their answers change. The ones
+// The calls to the payment providers, and what their answers change; the ones
+// to the couriers are in `parcels.ts`. The ones
 // that reach a provider run in the engine's job runner (ADR 0022), toward the
 // authorities the manifest's `egress` lists and the operator approved, and each
 // of their writes is its own transaction. `settlePayment` reaches nobody, so
 // what a notice changes is written whole or not at all.
 import type { ExtensionJob, JobHost } from '@zveltio/sdk/extension';
+import { ask, said } from './ask.js';
+import { parcelJobs } from './parcels.js';
 import { type Outcome, PAYMENTS, PAYMENT_SETTINGS, form, netopiaStart, openUntil, sessionOutcome, stripeSession } from './payments.js';
 
 type Row = Record<string, unknown>;
@@ -18,31 +21,10 @@ const PER_RUN = 40;
 const SILENT_MS = 24 * 3_600_000;
 
 const yes = (v: unknown) => v === true || v === 'true';
-const said = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 1000);
 
 async function settingsOf(host: JobHost): Promise<Row> {
   const { records } = await host.collections.list(PAYMENT_SETTINGS, { limit: 1, count: 'none' });
   return (records as Row[])[0] ?? {};
-}
-
-async function ask(host: JobHost, who: string, url: string, init: RequestInit): Promise<Row> {
-  if (!host.fetch) throw new Error('This engine runs jobs without fetch.');
-  const res = await host.fetch(url, init).catch((err) => {
-    // The engine lets a job reach a host only once an administrator approved it.
-    throw said(err).startsWith('[egress]') ? new Error(`The store may not reach ${new URL(url).host} yet: approve it in Studio, on the store's card under Extensions.`) : err;
-  });
-  const text = await res.text();
-  let body: Row = {};
-  try {
-    body = JSON.parse(text) as Row;
-  } catch {
-    // Not JSON: said below by the status.
-  }
-  if (!res.ok) {
-    const error = (body.error ?? {}) as { message?: string; code?: string };
-    throw Object.assign(new Error(`${who} answered ${res.status}: ${error.message ?? text.slice(0, 300)}`), { code: error.code });
-  }
-  return body;
 }
 
 function stripe(host: JobHost, s: Row, method: 'GET' | 'POST', path: string, body?: Record<string, unknown>, idempotency?: string): Promise<Row> {
@@ -56,7 +38,7 @@ function stripe(host: JobHost, s: Row, method: 'GET' | 'POST', path: string, bod
       ...(idempotency ? { 'Idempotency-Key': idempotency } : {}),
     },
     ...(body ? { body: form(body).join('&') } : {}),
-  });
+  }) as Promise<Row>;
 }
 
 /** Where the buyer pays, and what the provider calls the payment. */
@@ -74,11 +56,11 @@ async function atProvider(host: JobHost, payment: Row): Promise<{ pay_url: strin
   if (!s.netopia_api_key || !s.netopia_signature || !s.netopia_public_key || !s.site_url) {
     throw new Error('NETOPIA needs its API key, the signature and public key of the point of sale, and the address of this site: save them in the payment settings.');
   }
-  const started = await ask(host, 'NETOPIA', `${yes(s.netopia_sandbox) ? NETOPIA_TEST : NETOPIA}/payment/card/start`, {
+  const started = (await ask(host, 'NETOPIA', `${yes(s.netopia_sandbox) ? NETOPIA_TEST : NETOPIA}/payment/card/start`, {
     method: 'POST',
     headers: { Authorization: String(s.netopia_api_key), 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(netopiaStart(s, payment, order, back, Date.now())),
-  });
+  })) as Row;
   const p = (started.payment ?? {}) as Row;
   const url = p.paymentURL || ((started.customerAction ?? {}) as Row).url;
   if (!url) throw new Error(`NETOPIA gave no payment page: ${((started.error ?? {}) as Row).message ?? 'no reason said'}`);
@@ -202,4 +184,4 @@ const refundPayment: ExtensionJob = async (input, host) => {
   await settle(host, { payment_id, state: 'refunded' });
 };
 
-export default { openPayment, settlePayment, checkPayments, refundPayment };
+export default { openPayment, settlePayment, checkPayments, refundPayment, ...parcelJobs };

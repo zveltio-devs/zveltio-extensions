@@ -1,0 +1,453 @@
+{
+  "name": "ec_parcels",
+  "displayName": "Parcels",
+  "translations": {
+    "ro": { "displayName": "Colete" },
+    "de": { "displayName": "Pakete" },
+    "fr": { "displayName": "Colis" },
+    "es": { "displayName": "Paquetes" },
+    "it": { "displayName": "Pacchi" },
+    "hu": { "displayName": "Csomagok" },
+    "nl": { "displayName": "Pakketten" },
+    "pl": { "displayName": "Paczki" }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "order_id",
+      "type": "m2o",
+      "label": "Order",
+      "indexed": true,
+      "required": true,
+      "options": {
+        "related_collection": "ec_orders"
+      },
+      "translations": {
+        "ro": { "label": "Comandă" },
+        "de": { "label": "Bestellung" },
+        "fr": { "label": "Commande" },
+        "es": { "label": "Pedido" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Rendelés" },
+        "nl": { "label": "Bestelling" },
+        "pl": { "label": "Zamówienie" }
+      }
+    },
+    {
+      "name": "courier",
+      "type": "enum",
+      "label": "Courier",
+      "options": {
+        "values": [
+          "sameday",
+          "cargus",
+          "fancourier"
+        ]
+      },
+      "indexed": true,
+      "required": true,
+      "translations": {
+        "en": {
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "ro": {
+          "label": "Curier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "de": {
+          "label": "Kurier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "fr": {
+          "label": "Transporteur",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "es": {
+          "label": "Mensajería",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "it": {
+          "label": "Corriere",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "hu": {
+          "label": "Futárszolgálat",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "nl": {
+          "label": "Koerier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "pl": {
+          "label": "Kurier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        }
+      }
+    },
+    {
+      "name": "state",
+      "type": "enum",
+      "label": "Status",
+      "options": {
+        "values": [
+          "making",
+          "made",
+          "sent",
+          "delivered",
+          "returned",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "indexed": true,
+      "required": true,
+      "defaultValue": "making",
+      "translations": {
+        "en": {
+          "values": {
+            "making": "AWB being made",
+            "made": "Waiting for the courier",
+            "sent": "On its way",
+            "delivered": "Delivered",
+            "returned": "Came back",
+            "failed": "Not made",
+            "cancelled": "Dropped"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "making": "Se face AWB-ul",
+            "made": "Așteaptă curierul",
+            "sent": "Pe drum",
+            "delivered": "Livrat",
+            "returned": "Întors",
+            "failed": "Nereușit",
+            "cancelled": "Anulat"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "making": "AWB wird erstellt",
+            "made": "Wartet auf den Kurier",
+            "sent": "Unterwegs",
+            "delivered": "Zugestellt",
+            "returned": "Zurückgekommen",
+            "failed": "Nicht erstellt",
+            "cancelled": "Verworfen"
+          }
+        },
+        "fr": {
+          "label": "État",
+          "values": {
+            "making": "AWB en cours",
+            "made": "En attente du transporteur",
+            "sent": "En route",
+            "delivered": "Livré",
+            "returned": "Revenu",
+            "failed": "Non créé",
+            "cancelled": "Annulé"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "making": "AWB en curso",
+            "made": "A la espera del mensajero",
+            "sent": "En camino",
+            "delivered": "Entregado",
+            "returned": "Devuelto",
+            "failed": "No creado",
+            "cancelled": "Anulado"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "making": "AWB in corso",
+            "made": "In attesa del corriere",
+            "sent": "In viaggio",
+            "delivered": "Consegnato",
+            "returned": "Tornato indietro",
+            "failed": "Non creato",
+            "cancelled": "Annullato"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "making": "AWB készül",
+            "made": "A futárra vár",
+            "sent": "Úton",
+            "delivered": "Kézbesítve",
+            "returned": "Visszaérkezett",
+            "failed": "Sikertelen",
+            "cancelled": "Elvetve"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "making": "AWB wordt gemaakt",
+            "made": "Wacht op de koerier",
+            "sent": "Onderweg",
+            "delivered": "Bezorgd",
+            "returned": "Teruggekomen",
+            "failed": "Niet gemaakt",
+            "cancelled": "Vervallen"
+          }
+        },
+        "pl": {
+          "label": "Stan",
+          "values": {
+            "making": "Tworzenie AWB",
+            "made": "Czeka na kuriera",
+            "sent": "W drodze",
+            "delivered": "Doręczona",
+            "returned": "Zwrócona",
+            "failed": "Nieudana",
+            "cancelled": "Anulowana"
+          }
+        }
+      }
+    },
+    {
+      "name": "awb",
+      "type": "text",
+      "label": "AWB",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "AWB" },
+        "de": { "label": "AWB" },
+        "fr": { "label": "AWB" },
+        "es": { "label": "AWB" },
+        "it": { "label": "AWB" },
+        "hu": { "label": "AWB" },
+        "nl": { "label": "AWB" },
+        "pl": { "label": "AWB" }
+      }
+    },
+    {
+      "name": "weight",
+      "type": "decimal",
+      "label": "Weight (kg)",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Greutate (kg)" },
+        "de": { "label": "Gewicht (kg)" },
+        "fr": { "label": "Poids (kg)" },
+        "es": { "label": "Peso (kg)" },
+        "it": { "label": "Peso (kg)" },
+        "hu": { "label": "Súly (kg)" },
+        "nl": { "label": "Gewicht (kg)" },
+        "pl": { "label": "Waga (kg)" }
+      }
+    },
+    {
+      "name": "cod",
+      "type": "decimal",
+      "label": "Cash to collect (RON)",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": { "label": "Ramburs (RON)" },
+        "de": { "label": "Nachnahme (RON)" },
+        "fr": { "label": "Contre-remboursement (RON)" },
+        "es": { "label": "Contra reembolso (RON)" },
+        "it": { "label": "Contrassegno (RON)" },
+        "hu": { "label": "Utánvét (RON)" },
+        "nl": { "label": "Rembours (RON)" },
+        "pl": { "label": "Pobranie (RON)" }
+      }
+    },
+    {
+      "name": "locker_id",
+      "type": "m2o",
+      "label": "Locker",
+      "indexed": true,
+      "options": {
+        "related_collection": "ec_lockers"
+      },
+      "translations": {
+        "ro": { "label": "Locker" },
+        "de": { "label": "Paketautomat" },
+        "fr": { "label": "Consigne" },
+        "es": { "label": "Taquilla" },
+        "it": { "label": "Locker" },
+        "hu": { "label": "Csomagautomata" },
+        "nl": { "label": "Pakketautomaat" },
+        "pl": { "label": "Paczkomat" }
+      }
+    },
+    {
+      "name": "phone",
+      "type": "text",
+      "label": "Phone",
+      "translations": {
+        "ro": { "label": "Telefon" },
+        "de": { "label": "Telefon" },
+        "fr": { "label": "Téléphone" },
+        "es": { "label": "Teléfono" },
+        "it": { "label": "Telefono" },
+        "hu": { "label": "Telefon" },
+        "nl": { "label": "Telefoon" },
+        "pl": { "label": "Telefon" }
+      }
+    },
+    {
+      "name": "content",
+      "type": "text",
+      "label": "Content",
+      "translations": {
+        "ro": { "label": "Conținut" },
+        "de": { "label": "Inhalt" },
+        "fr": { "label": "Contenu" },
+        "es": { "label": "Contenido" },
+        "it": { "label": "Contenuto" },
+        "hu": { "label": "Tartalom" },
+        "nl": { "label": "Inhoud" },
+        "pl": { "label": "Zawartość" }
+      }
+    },
+    {
+      "name": "label",
+      "type": "file",
+      "label": "Label",
+      "ownsFile": true,
+      "translations": {
+        "ro": { "label": "Etichetă" },
+        "de": { "label": "Etikett" },
+        "fr": { "label": "Étiquette" },
+        "es": { "label": "Etiqueta" },
+        "it": { "label": "Etichetta" },
+        "hu": { "label": "Címke" },
+        "nl": { "label": "Etiket" },
+        "pl": { "label": "Etykieta" }
+      }
+    },
+    {
+      "name": "error",
+      "type": "textarea",
+      "label": "What went wrong",
+      "translations": {
+        "ro": { "label": "Ce nu a mers" },
+        "de": { "label": "Was schiefging" },
+        "fr": { "label": "Ce qui n’a pas marché" },
+        "es": { "label": "Qué falló" },
+        "it": { "label": "Che cosa è andato storto" },
+        "hu": { "label": "Mi nem sikerült" },
+        "nl": { "label": "Wat er misging" },
+        "pl": { "label": "Co się nie udało" }
+      }
+    },
+    {
+      "name": "reference",
+      "type": "text",
+      "label": "Reference",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Referință" },
+        "de": { "label": "Referenz" },
+        "fr": { "label": "Référence" },
+        "es": { "label": "Referencia" },
+        "it": { "label": "Riferimento" },
+        "hu": { "label": "Hivatkozás" },
+        "nl": { "label": "Referentie" },
+        "pl": { "label": "Numer referencyjny" }
+      }
+    },
+    {
+      "name": "tries",
+      "type": "integer",
+      "label": "Tries",
+      "required": true,
+      "defaultValue": 1,
+      "translations": {
+        "ro": { "label": "Încercări" },
+        "de": { "label": "Versuche" },
+        "fr": { "label": "Essais" },
+        "es": { "label": "Intentos" },
+        "it": { "label": "Tentativi" },
+        "hu": { "label": "Próbálkozások" },
+        "nl": { "label": "Pogingen" },
+        "pl": { "label": "Próby" }
+      }
+    },
+    {
+      "name": "next_look_at",
+      "type": "datetime",
+      "label": "Next check",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Următoarea verificare" },
+        "de": { "label": "Nächste Prüfung" },
+        "fr": { "label": "Prochaine vérification" },
+        "es": { "label": "Próxima comprobación" },
+        "it": { "label": "Prossima verifica" },
+        "hu": { "label": "Következő ellenőrzés" },
+        "nl": { "label": "Volgende controle" },
+        "pl": { "label": "Następne sprawdzenie" }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "ec_parcels_order_id",
+      "type": "m2o",
+      "field": "order_id",
+      "target": "ec_orders",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "ec_parcels_locker_id",
+      "type": "m2o",
+      "field": "locker_id",
+      "target": "ec_lockers",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

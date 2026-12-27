@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.2.0 (2026-12-27)
+
+- feat: couriers, Sameday, Cargus and FAN Courier. `sendParcel` (Give to a courier) records a parcel in the new `ec_parcels`, and a job makes its AWB, with its label and, if asked, the cash to collect. An order has one parcel under way: a second press answers the first one's, and a try after a failure asks the courier first whether it has the AWB already, so none is made twice
+- parcels are followed: taken by the courier, the order is shipped; delivered, it is delivered, and paid where the cash was collected. A parcel that came back may be sent again, or its unpaid order cancelled (`cancelOrder` refused any order that had left)
+- lockers: `findLockers` (Bring a town's lockers) lists a courier's easybox, Ship & Go or FANbox in a town, in the new `ec_lockers`; `checkout` takes the `locker_id` the buyer chose, and `shipping_phone`, which couriers ask for
+- the accounts are saved in Studio under Courier settings, a collection no role reads by default. The extension asks for a new permission, `files`, for the labels, and for access to `api.sameday.ro`, `sameday-api.demo.zitec.com`, `urgentcargus.azure-api.net` and `api.fancourier.ro`
+- what a delivery costs the buyer is still the shop's own rates; the couriers are not asked for a price
+- none of the three was tried with a real account yet
+
 ## 4.1.0 (2026-12-27)
 
 - feat: card payments, through Stripe and NETOPIA Payments. `startPayment` (Ask for a card payment) records a payment in the new `ec_payments` and a job opens it at the provider; `pay_url` is the page where the buyer pays. Asking again while that page is open answers the same payment, so a second press never makes a second one

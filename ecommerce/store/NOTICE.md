@@ -1,7 +1,8 @@
 # Third-party notice
 
 `engine/payments.ts` and `engine/signed.ts` are adapted from `stripe/index.ts` and
-`netopia/index.ts` of [uhlaka-extensions](https://github.com/uhlaka-devs/uhlaka-extensions),
+`netopia/index.ts`, and `engine/couriers.ts` from `courier/courier.ts`,
+`sameday/index.ts`, `cargus/index.ts` and `fancourier/index.ts`, of [uhlaka-extensions](https://github.com/uhlaka-devs/uhlaka-extensions),
 used under this licence:
 
 ```

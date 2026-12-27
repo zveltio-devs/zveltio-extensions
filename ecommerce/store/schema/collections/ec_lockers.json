@@ -1,0 +1,233 @@
+{
+  "name": "ec_lockers",
+  "displayName": "Lockers",
+  "translations": {
+    "ro": { "displayName": "Lockere" },
+    "de": { "displayName": "Paketautomaten" },
+    "fr": { "displayName": "Consignes" },
+    "es": { "displayName": "Taquillas" },
+    "it": { "displayName": "Locker" },
+    "hu": { "displayName": "Csomagautomaták" },
+    "nl": { "displayName": "Pakketautomaten" },
+    "pl": { "displayName": "Paczkomaty" }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Nume" },
+        "de": { "label": "Name" },
+        "fr": { "label": "Nom" },
+        "es": { "label": "Nombre" },
+        "it": { "label": "Nome" },
+        "hu": { "label": "Név" },
+        "nl": { "label": "Naam" },
+        "pl": { "label": "Nazwa" }
+      }
+    },
+    {
+      "name": "courier",
+      "type": "enum",
+      "label": "Courier",
+      "options": {
+        "values": [
+          "sameday",
+          "cargus",
+          "fancourier"
+        ]
+      },
+      "indexed": true,
+      "required": true,
+      "translations": {
+        "en": {
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "ro": {
+          "label": "Curier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "de": {
+          "label": "Kurier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "fr": {
+          "label": "Transporteur",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "es": {
+          "label": "Mensajería",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "it": {
+          "label": "Corriere",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "hu": {
+          "label": "Futárszolgálat",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "nl": {
+          "label": "Koerier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "pl": {
+          "label": "Kurier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        }
+      }
+    },
+    {
+      "name": "town",
+      "type": "text",
+      "label": "Town",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Localitate" },
+        "de": { "label": "Ort" },
+        "fr": { "label": "Ville" },
+        "es": { "label": "Localidad" },
+        "it": { "label": "Località" },
+        "hu": { "label": "Település" },
+        "nl": { "label": "Plaats" },
+        "pl": { "label": "Miejscowość" }
+      }
+    },
+    {
+      "name": "address",
+      "type": "text",
+      "label": "Address",
+      "translations": {
+        "ro": { "label": "Adresă" },
+        "de": { "label": "Adresse" },
+        "fr": { "label": "Adresse" },
+        "es": { "label": "Dirección" },
+        "it": { "label": "Indirizzo" },
+        "hu": { "label": "Cím" },
+        "nl": { "label": "Adres" },
+        "pl": { "label": "Adres" }
+      }
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "label": "Active",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": { "label": "Activ" },
+        "de": { "label": "Aktiv" },
+        "fr": { "label": "Actif" },
+        "es": { "label": "Activo" },
+        "it": { "label": "Attivo" },
+        "hu": { "label": "Aktív" },
+        "nl": { "label": "Actief" },
+        "pl": { "label": "Aktywny" }
+      }
+    },
+    {
+      "name": "seen_at",
+      "type": "datetime",
+      "label": "Last seen",
+      "translations": {
+        "ro": { "label": "Văzut ultima dată" },
+        "de": { "label": "Zuletzt gesehen" },
+        "fr": { "label": "Vu pour la dernière fois" },
+        "es": { "label": "Visto por última vez" },
+        "it": { "label": "Visto l’ultima volta" },
+        "hu": { "label": "Utoljára látva" },
+        "nl": { "label": "Laatst gezien" },
+        "pl": { "label": "Ostatnio widziany" }
+      }
+    },
+    {
+      "name": "town_key",
+      "type": "text",
+      "label": "Town, for searching",
+      "indexed": true,
+      "required": true,
+      "translations": {
+        "ro": { "label": "Localitate, pentru căutare" },
+        "de": { "label": "Ort, für die Suche" },
+        "fr": { "label": "Ville, pour la recherche" },
+        "es": { "label": "Localidad, para buscar" },
+        "it": { "label": "Località, per la ricerca" },
+        "hu": { "label": "Település, kereséshez" },
+        "nl": { "label": "Plaats, om te zoeken" },
+        "pl": { "label": "Miejscowość, do wyszukiwania" }
+      }
+    },
+    {
+      "name": "external_id",
+      "type": "text",
+      "label": "Number at the courier",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Numărul la curier" },
+        "de": { "label": "Nummer beim Kurier" },
+        "fr": { "label": "Numéro chez le transporteur" },
+        "es": { "label": "Número en la mensajería" },
+        "it": { "label": "Numero presso il corriere" },
+        "hu": { "label": "Azonosító a futárnál" },
+        "nl": { "label": "Nummer bij de koerier" },
+        "pl": { "label": "Numer u kuriera" }
+      }
+    },
+    {
+      "name": "reference",
+      "type": "text",
+      "label": "Reference",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Referință" },
+        "de": { "label": "Referenz" },
+        "fr": { "label": "Référence" },
+        "es": { "label": "Referencia" },
+        "it": { "label": "Riferimento" },
+        "hu": { "label": "Hivatkozás" },
+        "nl": { "label": "Referentie" },
+        "pl": { "label": "Numer referencyjny" }
+      }
+    }
+  ]
+}

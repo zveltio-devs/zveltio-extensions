@@ -50,6 +50,7 @@
     "currency",
     "payment_method",
     "shipping_zone_id",
+    "locker_id",
     "tracking_number",
     "shipping_address",
     "billing_address",
@@ -114,6 +115,42 @@
           "field": "status",
           "op": "in",
           "value": [
+            "shipped"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "sendParcel",
+      "label": "ecommerce.store.btn.sendParcel",
+      "input": {
+        "order_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "courier",
+        "cash_on_delivery",
+        "locker_id",
+        "weight",
+        "phone"
+      ],
+      "pick": {
+        "locker_id": "ec_lockers"
+      },
+      "files": {
+        "write": {
+          "name": "awb.pdf",
+          "maxBytes": 5000000
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "pending",
+            "processing",
             "shipped"
           ]
         }
@@ -189,7 +226,8 @@
           "op": "in",
           "value": [
             "pending",
-            "processing"
+            "processing",
+            "shipped"
           ]
         }
       ]
@@ -338,6 +376,144 @@
         }
       ],
       "open": "store.payment"
+    },
+    {
+      "type": "list",
+      "collection": "ec_parcels",
+      "title": "ecommerce.store.tab.parcels",
+      "sort": "-created_at",
+      "fields": [
+        "courier",
+        {
+          "field": "awb",
+          "display": "mono"
+        },
+        {
+          "field": "state",
+          "display": "badge",
+          "tones": {
+            "making": "muted",
+            "made": "info",
+            "sent": "warning",
+            "delivered": "success",
+            "returned": "danger",
+            "failed": "danger",
+            "cancelled": "muted"
+          }
+        },
+        "locker_id",
+        "weight",
+        "cod",
+        "error",
+        {
+          "field": "updated_at",
+          "label": "common.col.date"
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "openLabel",
+          "label": "ecommerce.store.btn.openLabel",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "made",
+                "sent",
+                "delivered",
+                "returned"
+              ]
+            },
+            {
+              "field": "label",
+              "op": "not_null"
+            }
+          ]
+        },
+        {
+          "action": "getLabel",
+          "label": "ecommerce.store.btn.getLabel",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "made",
+                "sent",
+                "delivered",
+                "returned"
+              ]
+            }
+          ],
+          "files": {
+            "write": {
+              "name": "awb.pdf",
+              "maxBytes": 5000000
+            }
+          }
+        },
+        {
+          "action": "checkParcel",
+          "label": "ecommerce.store.btn.checkParcel",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "made",
+                "sent"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "dropParcel",
+          "label": "ecommerce.store.btn.dropParcel",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "tone": "danger",
+          "confirm": "ecommerce.store.confirmDropParcel",
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "made",
+                "failed"
+              ]
+            }
+          ]
+        }
+      ],
+      "filter": [
+        {
+          "field": "order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "open": "store.parcel"
     },
     {
       "type": "list",
