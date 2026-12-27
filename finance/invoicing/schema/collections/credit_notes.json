@@ -48,17 +48,19 @@
     },
     {
       "name": "client_id",
-      "type": "uuid",
-      "label": "Client ID",
+      "type": "m2o",
+      "label": "Partner",
+      "indexed": true,
+      "options": { "related_collection": "partners" },
       "translations": {
-        "ro": { "label": "ID client" },
-        "de": { "label": "Kunden-ID" },
-        "fr": { "label": "ID du client" },
-        "es": { "label": "ID del cliente" },
-        "it": { "label": "ID cliente" },
-        "hu": { "label": "Ügyfél-azonosító" },
-        "nl": { "label": "Klant-ID" },
-        "pl": { "label": "ID klienta" }
+        "ro": { "label": "Partener" },
+        "de": { "label": "Geschäftspartner" },
+        "fr": { "label": "Partenaire" },
+        "es": { "label": "Tercero" },
+        "it": { "label": "Partner" },
+        "hu": { "label": "Partner" },
+        "nl": { "label": "Relatie" },
+        "pl": { "label": "Kontrahent" }
       }
     },
     {
@@ -240,6 +242,16 @@
       "target": "invoices",
       "targetField": "id",
       "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "credit_notes_client_id",
+      "type": "m2o",
+      "field": "client_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
       "metadata": {}
     }

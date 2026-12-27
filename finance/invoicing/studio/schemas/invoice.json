@@ -29,6 +29,7 @@
     "due_date",
     "delivery_date",
     "client_name",
+    "client_id",
     "client_tax_id",
     "client_reg_no",
     "client_address",

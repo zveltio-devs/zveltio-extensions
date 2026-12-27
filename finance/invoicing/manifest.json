@@ -3,9 +3,15 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "3.6.1",
+  "version": "4.0.0",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
+  "dependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    }
+  ],
   "package": "@zveltio/ext-invoicing",
   "permissions": [
     "documents",
@@ -57,12 +63,6 @@
         "schema": "schemas/series.json"
       },
       {
-        "path": "/admin/finance/invoicing/catalogue",
-        "label": "invoicing.catalogue",
-        "icon": "BookOpen",
-        "schema": "schemas/catalogue.json"
-      },
-      {
         "path": "/admin/finance/invoicing/invoices/:id",
         "label": "invoicing.doc.invoice",
         "icon": "FileText",
@@ -94,10 +94,10 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "51791c3f3502719e8b8fab6d3910a1da393dd22ec16f96125d40fa3462d700ca",
-    "sourceSha256": "bcb5e4ef4341d041e5bc187ea2f49c982e6a89c8284c49aa3031c994f2b54df0",
-    "schemaSha256": "96b577631ef7c547620373cdba78e3a4fc77b17b25f4da6e8128504c6b82c246",
-    "jobsSha256": "461e1f0ba00de6fa6b57296daead977dd858df21c5d84503fdd9bce5f2de03c4"
+    "engineSha256": "a8b9ed161fcc3721e89b2a16c7014b1e7ea0b7b321134f7b04653c2cf1b41861",
+    "sourceSha256": "fb362d839bbe9e1ebd4960b11605141cf69a2c342f2c16833a87f926113576e1",
+    "schemaSha256": "7555223d279cc6ff3731af0f5661937de270f806aabce543f857adee15c00050",
+    "jobsSha256": "59b0a6073bc945e857dbb49f56c835f480c68c80f6e92441193bc06c02fb6cff"
   },
   "optionalDependencies": [
     {
@@ -108,7 +108,6 @@
   "collections": [
     "company_profile",
     "document_series",
-    "catalogue_items",
     "invoices",
     "invoice_lines",
     "invoice_payments",
@@ -247,18 +246,18 @@
       "input": {
         "type": "object",
         "required": [
-          "client_name",
           "lines"
         ],
         "additionalProperties": false,
         "properties": {
           "client_id": {
-            "type": "string"
+            "type": "string",
+            "description": "The partner invoiced: the invoice copies its name, tax code, address and e-mail, where it states none. Without it, client_name names a one-off client."
           },
           "client_type": {
             "enum": [
-              "contact",
-              "organization",
+              "company",
+              "individual",
               ""
             ]
           },
@@ -409,10 +408,10 @@
               "required": [],
               "additionalProperties": false,
               "properties": {
-                "catalogue_item": {
+                "product": {
                   "type": "string",
-                  "title": "invoicing.line.fromCatalogue",
-                  "description": "The code of a catalogue item, or its id: the line takes its name, unit, price and VAT where it states none."
+                  "title": "invoicing.line.product",
+                  "description": "The code of a product or service, or its id: the line takes its name, unit, price and VAT where it states none."
                 },
                 "description": {
                   "type": "string",
@@ -455,7 +454,8 @@
         "invoice_lines",
         "document_series",
         "company_profile",
-        "catalogue_items"
+        "products",
+        "partners"
       ],
       "writes": [
         "invoices",
@@ -802,6 +802,10 @@
           "original_invoice_id": {
             "type": "string"
           },
+          "client_id": {
+            "type": "string",
+            "description": "The partner credited, when no invoice is corrected."
+          },
           "client_name": {
             "type": "string",
             "minLength": 1
@@ -862,7 +866,8 @@
         "invoices",
         "credit_notes",
         "document_series",
-        "company_profile"
+        "company_profile",
+        "partners"
       ],
       "writes": [
         "credit_notes",

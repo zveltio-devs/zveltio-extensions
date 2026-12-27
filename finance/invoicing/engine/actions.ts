@@ -12,7 +12,7 @@ import { WORDS, type Words } from './words.js';
 // paid amount, payment and series counter are written only here
 // (`writtenBy: "actions"`): quotes, banking and time-tracking reach them by
 // running these actions (`host.actions.run`), never by importing this file.
-// The company profile, catalogue, reminders and a series' name, padding and
+// The company profile, reminders and a series' name, padding and
 // default are plain edits through `/api/data`; the status rule on `invoices`
 // keeps a paid or cancelled invoice that way. Who may do what is the engine's
 // rules on these collections, not this file's.
@@ -191,7 +191,7 @@ const AMOUNTS = [
   'currency', 'subtotal', 'tax_rate', 'tax_amount', 'total', 'discount_amount', 'discount_percent', 'vat_breakdown',
   'vat_regime', 'vat_exemption_reason', 'exchange_rate', 'exchange_date', 'tax_amount_ron', 'notes', 'footer_notes', 'po_number', 'language',
 ];
-const LINE = ['description', 'quantity', 'unit', 'unit_price', 'tax_rate', 'total', 'sort_order'];
+const LINE = ['product_id', 'description', 'quantity', 'unit', 'unit_price', 'tax_rate', 'total', 'sort_order'];
 const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 
 async function copyLines(host: Data, from: string, to: string): Promise<number> {
@@ -214,12 +214,16 @@ type LineIn = {
   tax_rate?: number;
   sort_order?: number;
   metadata?: Row;
-  catalogue_item?: string;
+  product?: string;
 };
 
+/** A line with its product, if it has one, looked up. */
+type Named = Omit<LineIn, 'product'> & { product_id: string | null; description: string };
+
 type InvoiceIn = Row & {
+  client_id?: string;
   client_type?: string;
-  client_name: string;
+  client_name?: string;
   client_tax_id?: string;
   client_country?: string;
   doc_type?: string;
@@ -240,30 +244,52 @@ type InvoiceIn = Row & {
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /**
- * A line that names a catalogue item, by its code or id, takes from it what the
- * caller leaves out. The item's price is in its own currency, so it fits only
+ * What an invoice states about its client, where the caller says nothing else:
+ * copied from the partner, so a later change of the partner leaves the issued
+ * document as it was. A partner registered for VAT is named by its VAT code.
+ */
+async function clientOf(host: Host, id: string): Promise<Row> {
+  const p = await load(host, 'partners', id, 'client');
+  const foreign = String(p.country ?? 'RO').toUpperCase() !== 'RO';
+  return {
+    client_type: p.type === 'individual' ? 'individual' : 'company',
+    client_name: p.legal_name || p.name,
+    client_tax_id: p.tax_id && p.vat_payer && !foreign && /^\d/.test(String(p.tax_id)) ? `RO${p.tax_id}` : p.tax_id,
+    client_reg_no: p.registration_no,
+    client_address: p.address,
+    client_city: p.city,
+    client_county: p.county,
+    client_country: p.country,
+    client_email: p.email,
+    due_days: p.payment_terms,
+  };
+}
+
+/**
+ * A line that names a product, by its code or id, takes from it what the
+ * caller leaves out. The product's price is in its own currency, so it fits only
  * an invoice in that currency.
  */
-async function fromCatalogue(host: Host, l: LineIn, currency: string): Promise<LineIn & { description: string }> {
-  if (l.catalogue_item) {
-    const key = l.catalogue_item;
+async function fromProduct(host: Host, { product: key, ...l }: LineIn, currency: string): Promise<Named> {
+  if (key) {
     const item = UUID.test(key)
-      ? await host.collections.read('catalogue_items', key)
-      : records(await host.collections.list('catalogue_items', { filter: { code: key }, limit: 1, count: 'none' }))[0];
-    if (!item || !item.is_active) throw new ActionRefusal(404, 'catalogue_item_not_found', `The catalogue has no active item "${key}".`);
+      ? await host.collections.read('products', key)
+      : records(await host.collections.list('products', { filter: { sku: key }, limit: 1, count: 'none' }))[0];
+    if (!item || !item.is_active) throw new ActionRefusal(404, 'product_not_found', `There is no active product "${key}".`);
     if (l.unit_price === undefined && item.currency !== currency) {
-      throw new ActionRefusal(409, 'catalogue_currency', `${item.name} is priced in ${item.currency}, the invoice is in ${currency}: state the line's price.`);
+      throw new ActionRefusal(409, 'product_currency', `${item.name} is priced in ${item.currency}, the invoice is in ${currency}: state the line's price.`);
     }
     return {
       ...l,
+      product_id: String(item.id),
       description: l.description ?? String(item.name),
       unit: l.unit ?? (item.unit as string),
-      unit_price: l.unit_price ?? n(item.unit_price),
+      unit_price: l.unit_price ?? n(item.sale_price),
       tax_rate: l.tax_rate ?? n(item.tax_rate),
     };
   }
-  if (!l.description) throw new ActionRefusal(400, 'line_empty', 'A line has a description or a catalogue item.');
-  return { ...l, description: l.description };
+  if (!l.description) throw new ActionRefusal(400, 'line_empty', 'A line has a description or a product.');
+  return { ...l, product_id: null, description: l.description };
 }
 
 /**
@@ -305,7 +331,9 @@ function priced<T extends { quantity: number; unit_price: number; tax_rate: numb
 }
 
 const createInvoice: ExtensionAction = async (input, host) => {
-  const d = blankless(input as InvoiceIn);
+  const given = blankless(input as InvoiceIn);
+  const d: InvoiceIn = given.client_id ? { ...blankless(await clientOf(host, given.client_id)), ...given } : given;
+  if (!d.client_name) throw new ActionRefusal(422, 'client_required', 'Pick the client, or name a one-off one.');
   const docType = d.doc_type ?? 'invoice';
   const firm = await company(host);
   // A firm that is not registered for VAT charges none on anything it sells (Cod fiscal art. 310).
@@ -316,8 +344,8 @@ const createInvoice: ExtensionAction = async (input, host) => {
   const regime = d.vat_regime ?? (!registered ? 'not_registered' : firm?.vat_on_collection ? 'vat_on_collection' : 'standard');
   const reason = d.vat_exemption_reason ?? (registered ? null : (firm?.vat_exemption_reason ?? null));
   const currency = d.currency ?? 'RON';
-  if (d.client_type === 'organization' && !d.client_tax_id) {
-    throw new ActionRefusal(400, 'client_tax_id_required', 'An invoice to an organization names its tax code (Cod fiscal art. 319).');
+  if (d.client_type === 'company' && !d.client_tax_id) {
+    throw new ActionRefusal(400, 'client_tax_id_required', 'An invoice to a company names its tax code (Cod fiscal art. 319).');
   }
   // Only Romanian codes: a foreign buyer's identifier follows its own country's rules.
   const roClient = !d.client_country || d.client_country.toUpperCase() === 'RO';
@@ -337,8 +365,8 @@ const createInvoice: ExtensionAction = async (input, host) => {
   const issue = d.issue_date ?? todayIn(host.timezone);
   const due = d.due_date ?? addDays(issue, d.due_days ?? 30);
   const disc = d.discount_percent ?? 0;
-  const named: (LineIn & { description: string })[] = [];
-  for (const l of d.lines) named.push(await fromCatalogue(host, l, currency));
+  const named: Named[] = [];
+  for (const l of d.lines) named.push(await fromProduct(host, l, currency));
   const { lines, sums } = priced(
     named.map((l, i) => ({
       l,
@@ -372,6 +400,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
   for (const x of lines) {
     await host.collections.insert(L, {
       invoice_id: inv.id,
+      product_id: x.l.product_id,
       description: x.l.description,
       quantity: x.quantity,
       unit: x.l.unit ?? null,
@@ -379,7 +408,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
       tax_rate: x.tax_rate,
       total: round2(x.base + x.vat),
       sort_order: x.sort_order,
-      metadata: { ...(x.l.metadata ?? {}), ...(x.l.catalogue_item && { catalogue_item: x.l.catalogue_item }) },
+      metadata: x.l.metadata ?? {},
     });
   }
   return inv;
@@ -651,6 +680,7 @@ const claimQuoteNumber: ExtensionAction = async (input, host) => {
 const createCreditNote: ExtensionAction = async (input, host) => {
   const d = blankless(input as Row) as {
     original_invoice_id?: string;
+    client_id?: string;
     client_name?: string;
     client_email?: string;
     reason: string;
@@ -659,7 +689,11 @@ const createCreditNote: ExtensionAction = async (input, host) => {
     lines: { description: string; quantity?: number; unit_price?: number; tax_rate?: number }[];
   };
   const original = d.original_invoice_id ? await load(host, I, d.original_invoice_id, 'invoice') : null;
-  const client_name = d.client_name ?? original?.client_name;
+  if (original?.client_id && d.client_id && original.client_id !== d.client_id) {
+    throw new ActionRefusal(409, 'client_mismatch', 'The invoice the note corrects is of another client.');
+  }
+  const client = original ?? (d.client_id ? await clientOf(host, d.client_id) : null);
+  const client_name = d.client_name ?? client?.client_name;
   if (!client_name) throw new ActionRefusal(422, 'client_required', 'Name the client, or the invoice the note corrects.');
   // A note gives back the VAT its invoice charged, whatever the standard rate is by now.
   // One that charged none, or a firm that charges none, gives none back.
@@ -678,9 +712,9 @@ const createCreditNote: ExtensionAction = async (input, host) => {
   await findSeries(host, 'credit_note');
   const cn = await host.collections.insert(CN, {
     original_invoice_id: d.original_invoice_id ?? null,
-    client_id: original?.client_id ?? null,
+    client_id: original?.client_id ?? d.client_id ?? null,
     client_name,
-    client_email: d.client_email ?? original?.client_email ?? null,
+    client_email: d.client_email ?? client?.client_email ?? null,
     reason: d.reason,
     issue_date: d.issue_date ?? todayIn(host.timezone),
     currency: d.currency ?? original?.currency ?? 'RON',

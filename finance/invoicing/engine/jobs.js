@@ -596,7 +596,7 @@ var AMOUNTS = [
   "po_number",
   "language"
 ];
-var LINE = ["description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"];
+var LINE = ["product_id", "description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"];
 var pick = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 function priced(of, { discount, charged, exchangeRate }) {
   const lines = of.map((l) => {
