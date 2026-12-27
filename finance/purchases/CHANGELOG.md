@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (2026-12-27)
+
+- chore: the VAT sum converts its amounts explicitly, as the engine's gate asks; no result changes
+
 ## 1.0.0 (2026-12-27)
 
 - feat: supplier invoices. The e-Facturi that e-Factura RO receives through SPV are recorded by themselves every hour, with their lines, VAT by rate and credit notes, as the supplier wrote them

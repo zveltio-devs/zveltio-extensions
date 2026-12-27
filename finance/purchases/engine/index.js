@@ -484,7 +484,7 @@ var createInvoice = async (input, host) => {
   });
   const rates = new Map;
   for (const l of lines)
-    rates.set(l.vat_rate, round22((rates.get(l.vat_rate) ?? 0) + l.net_amount));
+    rates.set(l.vat_rate, round22((rates.get(l.vat_rate) ?? 0) + n(l.net_amount)));
   const vat_breakdown = [...rates].sort(([a], [b]) => b - a).map(([rate, base]) => ({ category: null, rate, base, vat: round22(base * rate / 100), reason: null }));
   const subtotal = round22(vat_breakdown.reduce((s, b) => s + b.base, 0));
   const vat_total = round22(vat_breakdown.reduce((s, b) => s + b.vat, 0));
