@@ -27,6 +27,7 @@
     "title",
     "client_name",
     "client_email",
+    "client_id",
     "issue_date",
     "valid_until",
     "subtotal",

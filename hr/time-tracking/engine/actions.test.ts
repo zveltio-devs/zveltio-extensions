@@ -289,7 +289,7 @@ describe("a timesheet's way", () => {
 describe("invoiceEntries", () => {
 	async function billable() {
 		const f = await setup();
-		f.project.client_name = "Client SRL";
+		f.project.client_id = (await f.host.collections.insert("partners", { name: "Client SRL", type: "company", tax_id: "14399840", vat_payer: true, country: "RO" })).id;
 		await f.host.collections.insert("document_series", {
 			doc_type: "invoice",
 			series: "INV",
@@ -352,7 +352,6 @@ describe("invoiceEntries", () => {
 
 	it("without entries named, bills the project's hours up to the day, with its tax code", async () => {
 		const { host, rows, project } = await billable();
-		project.client_tax_id = "RO14399840";
 		await a.logTime({ employee_id: EMP, project_id: project.id, date: "2026-08-18", duration_minutes: 60, not_billable: true }, host);
 		for (const e of rows("time_entries")) e.is_billed ??= false;
 		const first = await a.invoiceEntries({ project_id: project.id, until: "2026-08-18" }, host);
@@ -363,7 +362,7 @@ describe("invoiceEntries", () => {
 
 	it("three 20-minute entries bill one full hour", async () => {
 		const f = await setup();
-		f.project.client_name = "C";
+		f.project.client_id = (await f.host.collections.insert("partners", { name: "C", type: "individual" })).id;
 		await f.host.collections.insert("document_series", {
 			doc_type: "invoice",
 			series: "INV",

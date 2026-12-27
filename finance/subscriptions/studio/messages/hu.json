@@ -10,6 +10,7 @@
   "finance.subscriptions.btn.newSubscriber": "Új előfizető",
   "finance.subscriptions.cancelConfirm": "Most lemondod ezt az előfizetést?",
   "finance.subscriptions.col.cancelling": "Lemondás alatt",
+  "finance.subscriptions.col.client": "Ügyfél (a Partnerekből)",
   "finance.subscriptions.col.due": "Esedékes",
   "finance.subscriptions.col.metric": "Mérőszám",
   "finance.subscriptions.col.name": "Név",

@@ -99,16 +99,20 @@ var updateSubscriber = (host, s, data) => host.collections.update(S, String(s.id
 });
 var subscribe = async (input, host) => {
   const d = input;
+  const client = d.client_id ? await get(host, "partners", d.client_id, "client") : null;
+  const name = d.name || client?.name;
+  const email = d.email || client?.email;
+  if (!name || !email)
+    throw new ActionRefusal(422, "subscriber_required", "A subscriber has a name and an e-mail address: pick a client who has both, or give them.");
   const plan = await activePlan(host, d.plan_id);
   const start = d.start_date ?? todayIn(host.timezone);
   const trialEnd = n(plan.trial_days) > 0 ? addDays(start, n(plan.trial_days)) : null;
   const periodStart = trialEnd ?? start;
   return host.collections.insert(S, {
     plan_id: d.plan_id,
-    name: d.name,
-    email: d.email,
-    contact_id: d.contact_id ?? null,
-    organization_id: d.organization_id ?? null,
+    client_id: client?.id ?? null,
+    name,
+    email,
     metadata: d.metadata ?? {},
     status: trialEnd ? "trialing" : "active",
     interval: plan.interval,

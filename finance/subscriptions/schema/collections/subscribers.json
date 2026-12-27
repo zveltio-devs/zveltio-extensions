@@ -65,33 +65,20 @@
       }
     },
     {
-      "name": "contact_id",
-      "type": "text",
-      "label": "Contact",
+      "name": "client_id",
+      "type": "m2o",
+      "label": "Partner",
+      "indexed": true,
+      "options": { "related_collection": "partners" },
       "translations": {
-        "ro": { "label": "Contact" },
-        "de": { "label": "Kontakt" },
-        "fr": { "label": "Contact" },
-        "es": { "label": "Contacto" },
-        "it": { "label": "Contatto" },
-        "hu": { "label": "Kapcsolattartó" },
-        "nl": { "label": "Contact" },
-        "pl": { "label": "Kontakt" }
-      }
-    },
-    {
-      "name": "organization_id",
-      "type": "text",
-      "label": "Organization",
-      "translations": {
-        "ro": { "label": "Organizație" },
-        "de": { "label": "Organisation" },
-        "fr": { "label": "Organisation" },
-        "es": { "label": "Organización" },
-        "it": { "label": "Organizzazione" },
-        "hu": { "label": "Szervezet" },
-        "nl": { "label": "Organisatie" },
-        "pl": { "label": "Organizacja" }
+        "ro": { "label": "Partener" },
+        "de": { "label": "Geschäftspartner" },
+        "fr": { "label": "Partenaire" },
+        "es": { "label": "Tercero" },
+        "it": { "label": "Partner" },
+        "hu": { "label": "Partner" },
+        "nl": { "label": "Relatie" },
+        "pl": { "label": "Kontrahent" }
       }
     },
     {
@@ -305,6 +292,16 @@
       "type": "m2o",
       "field": "plan_id",
       "target": "subscription_plans",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "subscribers_client_id",
+      "type": "m2o",
+      "field": "client_id",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

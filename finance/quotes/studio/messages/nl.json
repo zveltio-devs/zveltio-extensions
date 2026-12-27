@@ -19,8 +19,9 @@
   "finance.quotes.ui.service_or_product": "Dienst of product",
   "finance.quotes.ui.unit_price": "Stukprijs",
   "finance.quotes.ui.valid_days": "Geldige dagen",
+  "quotes.form.client": "Klant (uit Relaties)",
   "quotes.form.clientEmail": "E-mail van klant",
-  "quotes.form.clientName": "Klant",
+  "quotes.form.clientName": "Naam eenmalige klant",
   "quotes.form.currency": "Valuta",
   "quotes.form.discount": "Korting %",
   "quotes.form.footerNotes": "Voettekst",
@@ -31,6 +32,7 @@
   "quotes.form.terms": "Voorwaarden",
   "quotes.form.title": "Titel",
   "quotes.form.validUntil": "Geldig tot",
+  "quotes.line.product": "Productcode",
   "quotes.lines": "Regels",
   "quotes.new": "Nieuwe offerte",
   "quotes.one": "Offerte"

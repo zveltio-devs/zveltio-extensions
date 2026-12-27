@@ -3,8 +3,8 @@
   "displayName": "Quotes & Proposals",
   "category": "finance",
   "description": "Quotes and proposals linked to CRM contacts, converted into invoices",
-  "version": "2.5.2",
-  "zveltioMinVersion": "3.0.0-beta.111",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quotes",
   "permissions": [
@@ -18,7 +18,11 @@
   "dependencies": [
     {
       "name": "finance/invoicing",
-      "minVersion": "2.3.0"
+      "minVersion": "4.0.0"
+    },
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
     }
   ],
   "studio": {
@@ -71,7 +75,6 @@
         "type": "object",
         "required": [
           "title",
-          "client_name",
           "lines"
         ],
         "additionalProperties": false,
@@ -80,17 +83,13 @@
             "type": "string",
             "minLength": 1
           },
+          "client_id": {
+            "type": "string",
+            "description": "The partner quoted: the quote copies its name and e-mail, where it states none. Without it, client_name names a one-off client."
+          },
           "client_name": {
             "type": "string",
             "minLength": 1
-          },
-          "contact_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "organization_id": {
-            "type": "string",
-            "format": "uuid"
           },
           "client_email": {
             "type": "string"
@@ -141,11 +140,14 @@
             "minItems": 1,
             "items": {
               "type": "object",
-              "required": [
-                "description"
-              ],
+              "required": [],
               "additionalProperties": false,
               "properties": {
+                "product": {
+                  "type": "string",
+                  "title": "quotes.line.product",
+                  "description": "The code of a product or service, or its id: the line takes its name, price and VAT where it states none."
+                },
                 "description": {
                   "type": "string",
                   "minLength": 1,
@@ -184,7 +186,9 @@
       "reads": [
         "quotes",
         "quote_lines",
-        "company_profile"
+        "company_profile",
+        "partners",
+        "products"
       ],
       "writes": [
         "quotes",
@@ -261,9 +265,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "e82b5b421307bfee23a8c2133c63a76f3ebe34b5f7f2bdccb87c6a3037dac206",
-    "sourceSha256": "fa317838f9dc8ad1a17b4502db318d36b009888b6523d1d2d26dc3de65146fbe",
-    "schemaSha256": "c45225184f6763e5fe05ee0ee985b2e6847223b00cb2d334f1ac71333f0c5815",
+    "engineSha256": "c676b09d717a9794fbdb5f583a5bb7b58c0b50a826b16ceab3482fe605769c2e",
+    "sourceSha256": "6985a7832d0bc830037eb59e678606386f62c0d50879c3ff353dc39357c35f7a",
+    "schemaSha256": "7cca1a4651b2b91571687a4a1cb223d95697aed949f0b4c5d186355a801de0bf",
     "jobsSha256": "7b08f2f64b9493438745abee5ddc523dc638bf5d32b7f6217dc5fa96e7920ffc"
   }
 }

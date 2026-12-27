@@ -487,7 +487,7 @@ var round2 = (x) => Math.round(x * 100) / 100;
 var day = (v) => v ? String(v).slice(0, 10) : "";
 var records = (res) => res.records ?? [];
 function blankless(d) {
-  const out = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== "" && v !== null));
+  const out = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== "" && v != null));
   if (Array.isArray(d.lines))
     out.lines = d.lines.map((l) => blankless(l));
   return out;
@@ -682,7 +682,7 @@ async function clientOf(host, id) {
 async function fromProduct(host, { product: key, ...l }, currency) {
   if (key) {
     const item = UUID.test(key) ? await host.collections.read("products", key) : records(await host.collections.list("products", { filter: { sku: key }, limit: 1, count: "none" }))[0];
-    if (!item || !item.is_active)
+    if (!item || !item.is_active && l.unit_price === undefined)
       throw new ActionRefusal(404, "product_not_found", `There is no active product "${key}".`);
     if (l.unit_price === undefined && item.currency !== currency) {
       throw new ActionRefusal(409, "product_currency", `${item.name} is priced in ${item.currency}, the invoice is in ${currency}: state the line's price.`);

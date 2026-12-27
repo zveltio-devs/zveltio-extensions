@@ -31,6 +31,23 @@
       }
     },
     {
+      "name": "product_id",
+      "type": "m2o",
+      "label": "Product",
+      "indexed": true,
+      "options": { "related_collection": "products" },
+      "translations": {
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
+      }
+    },
+    {
       "name": "description",
       "type": "text",
       "label": "Description",
@@ -157,6 +174,16 @@
       "target": "quotes",
       "targetField": "id",
       "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "quote_lines_product_id",
+      "type": "m2o",
+      "field": "product_id",
+      "target": "products",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
       "metadata": {}
     }

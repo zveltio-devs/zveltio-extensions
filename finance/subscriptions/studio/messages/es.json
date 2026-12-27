@@ -10,6 +10,7 @@
   "finance.subscriptions.btn.newSubscriber": "Nuevo suscriptor",
   "finance.subscriptions.cancelConfirm": "¿Cancelar esta suscripción ahora?",
   "finance.subscriptions.col.cancelling": "En cancelación",
+  "finance.subscriptions.col.client": "Cliente (de Terceros)",
   "finance.subscriptions.col.due": "Vencimiento",
   "finance.subscriptions.col.metric": "Métrica",
   "finance.subscriptions.col.name": "Nombre",

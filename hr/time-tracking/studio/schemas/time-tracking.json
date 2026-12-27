@@ -13,12 +13,8 @@
           "label": "common.col.name"
         },
         {
-          "field": "client_name",
+          "field": "client_id",
           "label": "hr.time-tracking.col.client"
-        },
-        {
-          "field": "client_tax_id",
-          "label": "hr.time-tracking.col.taxId"
         },
         {
           "field": "hourly_rate",

@@ -10,6 +10,7 @@
   "finance.subscriptions.btn.newSubscriber": "Nouvel abonné",
   "finance.subscriptions.cancelConfirm": "Résilier cet abonnement maintenant ?",
   "finance.subscriptions.col.cancelling": "Résiliation prévue",
+  "finance.subscriptions.col.client": "Client (de Partenaires)",
   "finance.subscriptions.col.due": "Échéance",
   "finance.subscriptions.col.metric": "Métrique",
   "finance.subscriptions.col.name": "Nom",

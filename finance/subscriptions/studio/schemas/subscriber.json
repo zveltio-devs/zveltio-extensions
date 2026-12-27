@@ -10,6 +10,7 @@
   "fields": [
     "name",
     "email",
+    "client_id",
     {
       "field": "status",
       "display": "badge",

@@ -19,8 +19,9 @@
   "finance.quotes.ui.service_or_product": "Dienstleistung oder Produkt",
   "finance.quotes.ui.unit_price": "Stückpreis",
   "finance.quotes.ui.valid_days": "Gültigkeitstage",
+  "quotes.form.client": "Kunde (aus Partner)",
   "quotes.form.clientEmail": "E-Mail des Kunden",
-  "quotes.form.clientName": "Kunde",
+  "quotes.form.clientName": "Name des Einmalkunden",
   "quotes.form.currency": "Währung",
   "quotes.form.discount": "Rabatt %",
   "quotes.form.footerNotes": "Fußzeile",
@@ -31,6 +32,7 @@
   "quotes.form.terms": "Bedingungen",
   "quotes.form.title": "Titel",
   "quotes.form.validUntil": "Gültig bis",
+  "quotes.line.product": "Artikelnummer",
   "quotes.lines": "Positionen",
   "quotes.new": "Neues Angebot",
   "quotes.one": "Angebot"

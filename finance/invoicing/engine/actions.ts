@@ -37,7 +37,7 @@ const records = (res: Row) => (res.records as Row[]) ?? [];
 
 /** A form's blank fields, dropped: the Studio sends `''` for every field left empty. */
 function blankless<T extends Row>(d: T): T {
-  const out = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== '' && v !== null)) as T;
+  const out = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== '' && v != null)) as T;
   if (Array.isArray(d.lines)) (out as Row).lines = d.lines.map((l) => blankless(l as Row));
   return out;
 }
@@ -275,7 +275,8 @@ async function fromProduct(host: Host, { product: key, ...l }: LineIn, currency:
     const item = UUID.test(key)
       ? await host.collections.read('products', key)
       : records(await host.collections.list('products', { filter: { sku: key }, limit: 1, count: 'none' }))[0];
-    if (!item || !item.is_active) throw new ActionRefusal(404, 'product_not_found', `There is no active product "${key}".`);
+    // A retired product still bills what was agreed on it: a line with its price, as an accepted quote's.
+    if (!item || (!item.is_active && l.unit_price === undefined)) throw new ActionRefusal(404, 'product_not_found', `There is no active product "${key}".`);
     if (l.unit_price === undefined && item.currency !== currency) {
       throw new ActionRefusal(409, 'product_currency', `${item.name} is priced in ${item.currency}, the invoice is in ${currency}: state the line's price.`);
     }

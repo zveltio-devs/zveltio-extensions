@@ -19,8 +19,9 @@
   "finance.quotes.ui.service_or_product": "Szolgáltatás vagy termék",
   "finance.quotes.ui.unit_price": "Egységár",
   "finance.quotes.ui.valid_days": "Érvényességi napok",
+  "quotes.form.client": "Ügyfél (a Partnerekből)",
   "quotes.form.clientEmail": "Ügyfél e-mail-címe",
-  "quotes.form.clientName": "Ügyfél",
+  "quotes.form.clientName": "Egyszeri ügyfél neve",
   "quotes.form.currency": "Pénznem",
   "quotes.form.discount": "Kedvezmény %",
   "quotes.form.footerNotes": "Lábléc szövege",
@@ -31,6 +32,7 @@
   "quotes.form.terms": "Feltételek",
   "quotes.form.title": "Cím",
   "quotes.form.validUntil": "Érvényes eddig",
+  "quotes.line.product": "Termékkód",
   "quotes.lines": "Tételek",
   "quotes.new": "Új árajánlat",
   "quotes.one": "Ajánlat"
