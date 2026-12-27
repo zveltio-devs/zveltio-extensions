@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 2.4.0 (2026-12-25)
 
 - feat: recurring checklists are created by themselves, every ten minutes, once their next run is due. Until now nothing ran a schedule unless someone called `runDueRecurrences`. Needs the `data:system` capability, which an administrator approves. A schedule that was due starts on the first run after the update: one checklist, however many runs were missed

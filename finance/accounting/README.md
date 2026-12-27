@@ -1,0 +1,40 @@
+# Accounting
+
+Double-entry books: the chart of accounts, entries, budgets, the reports, and the
+Romanian VAT return (D300). Invoices and payments post themselves.
+
+## First steps
+
+1. **Fiscal years**: add the current year.
+2. **Chart of accounts**: add your accounts. The ones that documents need are added
+   by the next step, with their names in the Romanian chart.
+3. **Documents → Start and stop → Post documents from a day on**. Choose the day with
+   your accountant. From that day the issued and supplier invoices, credit notes and
+   payments are posted within minutes. Nothing before it is touched.
+
+## Every month
+
+- **Documents → To check**: entries a person should look at. **It is right**, or
+  **Choose the account**, which can also hold for the supplier's next invoices.
+- **Documents → Not posted**: what is missing, and why.
+- **Journal entries**: what no document covers, such as salaries. An entry is a draft
+  until **Post entry**, and its debits equal its credits. A posted entry is not
+  edited: **Void entry** writes its reversal.
+- **Recurring entries** make the same entry again; they can run by themselves.
+- **Exchange rates**: an entry in another currency needs the rate of its day.
+
+**Reports** has the trial balance, profit and loss, balance sheet, and budget
+against actual. **Close year**, when all is posted, closes it for good.
+
+## The VAT return
+
+1. **Tax reports → Details for returns**: who signs, and the period.
+2. **Prepare the VAT return**, then open it. Look at **To check before filing** and at
+   the documents behind each row.
+3. **Balances and options** and **Change a row** are for what the documents do not
+   say.
+4. **Download** the XML, sign it and file it with ANAF yourself. Then **I filed it**,
+   and later **ANAF's answer**.
+
+ANAF's validator accepts the file, but none was filed for real yet. Have your
+accountant check the entries and the first return.

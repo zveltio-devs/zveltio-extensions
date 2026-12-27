@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.0.0 (2026-12-27)
 
 - feat!: organizations are the shared partners of the new extension Partners and products (`masterdata`), which CRM now requires: the firm a contact works for is the same record an invoice, an order or a contract names. `contacts.organization_id` and `transactions.organization_id` became `partner_id`

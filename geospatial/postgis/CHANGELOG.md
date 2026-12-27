@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.4 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 2.3.3 (2026-12-25)
 
 - feat: the name in Studio's side menu and search follows the reader's language

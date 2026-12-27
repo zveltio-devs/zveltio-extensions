@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.0.0 (2026-12-26)
 
 - feat: a file of a media collection becomes its cover (`setCover`, taken off by `clearCover`), and is tagged (`tagFile`), from the collection's page

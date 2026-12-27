@@ -3,7 +3,7 @@
   "displayName": "Partners and products",
   "category": "business",
   "description": "The one record of each customer and supplier, and of each product and service, that the other extensions point at",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-masterdata",

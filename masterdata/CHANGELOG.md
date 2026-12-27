@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 1.0.0 (2026-12-27)
 
 - feat: one record per partner (a customer, a supplier or both) and one per product or service. CRM, Invoicing, Quotes, Subscriptions, Projects, Time tracking, Inventory, Point of sale, Traceability, the shop and Procurement point at these records instead of each keeping its own list

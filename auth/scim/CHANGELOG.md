@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.0.1 (2026-11-20)
 
 - docs: `SETUP.md` says a tenant administrator mints the SCIM key in Studio (ADR 0046). No code change; the version moves because the registry keeps a published version's archive immutable and 3.0.0 is stored without this text

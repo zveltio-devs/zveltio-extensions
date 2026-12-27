@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.0.0 (2026-12-27)
 
 - feat!: a project's client is a partner picked from the new extension Partners and products (`masterdata`), which Projects now requires; before, `client_id` and `client_type` were texts nothing checked, and no screen showed them. The list and the project's page show the client

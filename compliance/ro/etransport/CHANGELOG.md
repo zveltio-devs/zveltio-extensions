@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.3 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 2.1.2 (2026-12-25)
 
 - feat: every collection, field and choice is named in Studio's nine languages, in forms, filters, badges and the data browser
