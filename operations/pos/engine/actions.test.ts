@@ -79,7 +79,7 @@ async function customer(host: any, points?: number): Promise<Row> {
   return p;
 }
 
-const COFFEE = { id: 'p1', sku: 'CAF', barcode: '594', name: 'Coffee', sale_price: 10, tax_rate: 10, is_active: true };
+const COFFEE = { id: 'p1', sku: 'CAF', barcode: '594', name: 'Coffee', sale_price: 10, tax_rate: 10, currency: 'RON', is_active: true };
 const line = { product: 'CAF', quantity: 2 };
 
 describe('checkout', () => {
@@ -121,7 +121,7 @@ describe('checkout', () => {
 
   it('starts a customer’s loyalty with their first sale; a service moves no stock', async () => {
     const { host, rows, runs } = fakeHost();
-    rows('products').push({ id: 'p3', sku: 'FIT', name: 'Fitting', kind: 'service', sale_price: 50, tax_rate: 0, is_active: true });
+    rows('products').push({ id: 'p3', sku: 'FIT', name: 'Fitting', kind: 'service', sale_price: 50, tax_rate: 0, currency: 'RON', is_active: true });
     await a.openSession({ warehouse_id: 'w1' }, host);
     const cust = await customer(host);
     for (let i = 0; i < 2; i++) await a.checkout({ customer_id: cust.id, lines: [{ product: 'FIT', quantity: 1 }] }, host);
@@ -169,6 +169,17 @@ describe('closeSession', () => {
     await refusal(a.checkout({ lines: [{ product_name: 'Bag', quantity: 1, unit_price: 1 }] }, host), 'tax_rate_missing');
     await a.openSession({}, host);
     await refusal(a.checkout({ lines: [line] }, host), 'which_session');
+  });
+
+  it('takes no price in another currency from a product', async () => {
+    const { host, rows } = fakeHost();
+    await a.openSession({}, host);
+    rows('products').push({ ...COFFEE, id: 'p3', sku: 'CAM', barcode: null, name: 'Camera', sale_price: 100, currency: 'EUR' });
+    await refusal(a.checkout({ lines: [{ product: 'CAM', quantity: 1 }] }, host), 'product_currency');
+    expect(rows('pos_orders')).toHaveLength(0);
+    // Priced on the line, in the till's own currency.
+    await a.checkout({ lines: [{ product: 'CAM', quantity: 1, unit_price: 500 }] }, host);
+    expect(rows('pos_order_lines')[0]).toMatchObject({ product_id: 'p3', unit_price: 500 });
   });
 
   it('closes once and writes a Z-report counting refunds and cash movements', async () => {

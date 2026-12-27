@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-27)
+
+- fix: a product priced in another currency was sold as if its price were in lei. The till now refuses it (`product_currency`) unless the line states its own price
+
 ## 4.0.0 (2026-12-27)
 
 - feat!: the customer of a sale is a partner picked from the new extension Partners and products (`masterdata`), which Point of sale now requires; the till keeps only what is its own, the points, the money spent and the visits, in `pos_loyalty`, made with the customer's first sale. `pos_customers` and `pos_orders.contact_id` are gone

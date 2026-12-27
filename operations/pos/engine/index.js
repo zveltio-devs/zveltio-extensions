@@ -38,6 +38,7 @@ var PAGE = 500;
 var TRIES = 5;
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var POINT_VALUE = 0.01;
+var CURRENCY = "RON";
 var n = (v) => Number(v ?? 0);
 var round2 = (v) => Math.round(v * 100) / 100;
 var busy = (err) => err.code === "precondition_failed";
@@ -143,6 +144,9 @@ async function sold(host, l) {
       throw new ActionRefusal(404, "product_not_found", `No product on sale has the barcode or SKU "${l.product}".`);
   }
   const product_name = l.product_name || p?.name;
+  if (p && l.unit_price === undefined && p.currency !== CURRENCY) {
+    throw new ActionRefusal(409, "product_currency", `${p.name} is priced in ${p.currency}, the till sells in ${CURRENCY}: state the line's price.`);
+  }
   const unit_price = l.unit_price ?? (p ? n(p.sale_price) : undefined);
   if (!product_name || unit_price === undefined)
     throw new ActionRefusal(400, "line_empty", "A line names a product, or states its own name and price.");
