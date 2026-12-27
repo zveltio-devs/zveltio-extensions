@@ -141,5 +141,6 @@
   "invoicing.action.email": "E-Mail vorbereiten",
   "invoicing.emailReady": "Die Nachricht liegt in E-Mail unter Entwürfe bereit. Lesen und senden Sie sie dort.",
   "invoicing.action.retryEmail": "E-Mail erneut senden",
-  "invoicing.retryEmailConfirm": "Diese E-Mail hat den Kunden vielleicht schon erreicht. Noch einmal senden?"
+  "invoicing.retryEmailConfirm": "Diese E-Mail hat den Kunden vielleicht schon erreicht. Noch einmal senden?",
+  "invoicing.settings.vatExemptionReason": "Rechtsgrundlage für Rechnungen ohne USt"
 }

@@ -77,6 +77,7 @@ var ro = {
   vat_on_collection: "TVA la încasare",
   exempt: "Scutit de TVA",
   non_taxable: "Operațiune neimpozabilă",
+  not_registered: "Neplătitor de TVA",
   notes: "Note",
   reason: "Motiv",
   corrects: "Corectează factura",
@@ -126,6 +127,7 @@ var WORDS = {
     vat_on_collection: "VAT on collection (cash accounting)",
     exempt: "VAT exempt",
     non_taxable: "Outside the scope of VAT",
+    not_registered: "Seller not registered for VAT",
     notes: "Notes",
     reason: "Reason",
     corrects: "Corrects invoice",
@@ -173,6 +175,7 @@ var WORDS = {
     vat_on_collection: "Besteuerung nach vereinnahmten Entgelten",
     exempt: "Umsatzsteuerfrei",
     non_taxable: "Nicht steuerbarer Umsatz",
+    not_registered: "Verkäufer nicht umsatzsteuerpflichtig",
     notes: "Anmerkungen",
     reason: "Grund",
     corrects: "Berichtigt die Rechnung",
@@ -220,6 +223,7 @@ var WORDS = {
     vat_on_collection: "TVA sur les encaissements",
     exempt: "Exonéré de TVA",
     non_taxable: "Opération hors champ de la TVA",
+    not_registered: "Vendeur non assujetti à la TVA",
     notes: "Remarques",
     reason: "Motif",
     corrects: "Corrige la facture",
@@ -267,6 +271,7 @@ var WORDS = {
     vat_on_collection: "Régimen especial del criterio de caja",
     exempt: "Exento de IVA",
     non_taxable: "Operación no sujeta a IVA",
+    not_registered: "Vendedor no sujeto a IVA",
     notes: "Notas",
     reason: "Motivo",
     corrects: "Corrige la factura",
@@ -314,6 +319,7 @@ var WORDS = {
     vat_on_collection: "IVA per cassa",
     exempt: "Esente IVA",
     non_taxable: "Operazione fuori campo IVA",
+    not_registered: "Venditore non soggetto IVA",
     notes: "Note",
     reason: "Motivo",
     corrects: "Rettifica la fattura",
@@ -361,6 +367,7 @@ var WORDS = {
     vat_on_collection: "Pénzforgalmi elszámolás",
     exempt: "ÁFA-mentes",
     non_taxable: "ÁFA hatályán kívüli ügylet",
+    not_registered: "Nem áfaalany eladó",
     notes: "Megjegyzések",
     reason: "Indok",
     corrects: "A következő számlát javítja:",
@@ -408,6 +415,7 @@ var WORDS = {
     vat_on_collection: "Kasstelsel",
     exempt: "Vrijgesteld van btw",
     non_taxable: "Buiten de werkingssfeer van de btw",
+    not_registered: "Verkoper niet btw-plichtig",
     notes: "Opmerkingen",
     reason: "Reden",
     corrects: "Corrigeert factuur",
@@ -455,6 +463,7 @@ var WORDS = {
     vat_on_collection: "Metoda kasowa",
     exempt: "Zwolnione z VAT",
     non_taxable: "Czynność niepodlegająca VAT",
+    not_registered: "Sprzedawca niebędący podatnikiem VAT",
     notes: "Uwagi",
     reason: "Powód",
     corrects: "Koryguje fakturę",
@@ -677,7 +686,7 @@ function documentHtml(inv, lines, language = inv.language) {
   const breakdown = Array.isArray(inv.vat_breakdown) ? inv.vat_breakdown : [];
   const cur = esc(inv.currency);
   const money = (v) => `${n(v).toFixed(2)} ${cur}`;
-  const regimeNote = inv.vat_regime === "reverse_charge" ? w.reverse_charge : inv.vat_regime === "vat_on_collection" ? w.vat_on_collection : inv.vat_regime === "exempt" ? `${w.exempt}${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ""}` : inv.vat_regime === "non_taxable" ? w.non_taxable : "";
+  const regimeNote = inv.vat_regime === "reverse_charge" ? w.reverse_charge : inv.vat_regime === "vat_on_collection" ? w.vat_on_collection : inv.vat_regime === "exempt" ? w.exempt : inv.vat_regime === "non_taxable" ? w.non_taxable : inv.vat_regime === "not_registered" ? w.not_registered : "";
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8">
 <style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:16px}
@@ -725,7 +734,7 @@ ${inv.delegate_name ? `<p>${w.delegate}: ${esc(inv.delegate_name)}${inv.delegate
   ${lines.map((l) => `<tr><td>${esc(l.description)}</td><td>${esc(l.unit)}</td><td class="num" align="right">${esc(l.quantity)}</td><td class="num" align="right">${money(l.unit_price)}</td><td class="num" align="right">${esc(l.tax_rate)}%</td><td class="num" align="right">${money(l.total)}</td></tr>`).join("")}
   </tbody>
 </table>
-${breakdown.length > 0 ? `<table class="vat-table">
+${breakdown.length > 0 && inv.vat_regime !== "not_registered" ? `<table class="vat-table">
   <thead><tr><th>${w.vat_rate}</th><th class="num" align="right">${w.base}</th><th class="num" align="right">${w.vat}</th></tr></thead>
   <tbody>${breakdown.map((b) => `<tr><td>${esc(b.rate)}%</td><td class="num" align="right">${money(b.base)}</td><td class="num" align="right">${money(b.vat)}</td></tr>`).join("")}</tbody>
 </table>` : ""}
@@ -736,7 +745,7 @@ ${breakdown.length > 0 ? `<table class="vat-table">
   <tr class="total-row"><td>${inv.doc_type === "credit_note" ? w.credited : w.to_pay}</td><td class="num" align="right">${money(inv.total)}</td></tr>
 </table>
 ${inv.exchange_rate ? `<p>${w.rate}: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` ${w.rate_on} ${esc(day(inv.exchange_date))}` : ""}${inv.tax_amount_ron ? ` · ${w.vat_ron}: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ""}</p>` : ""}
-${regimeNote ? `<div class="regime">${regimeNote}</div>` : ""}
+${regimeNote ? `<div class="regime">${regimeNote}${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ""}</div>` : ""}
 ${inv.notes ? `<p><strong>${w.notes}:</strong> ${esc(inv.notes)}</p>` : ""}
 ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_notes)}</p>` : ""}
 </body></html>`;

@@ -93,5 +93,8 @@
   "compliance.ro.efactura.section.sellerSaved": "Vânzător (gol: cel salvat la conexiunea ANAF)",
   "compliance.ro.efactura.section.stornos": "Storno",
   "compliance.ro.efactura.form.sellerRegCom": "Nr. registru vânzător",
-  "compliance.ro.efactura.form.sellerBank": "Banca vânzătorului"
+  "compliance.ro.efactura.form.sellerBank": "Banca vânzătorului",
+  "compliance.ro.efactura.form.exchangeRate": "Curs valutar (RON)",
+  "compliance.ro.efactura.form.vatRegime": "Regim TVA (gol: cel salvat la conexiunea ANAF)",
+  "compliance.ro.efactura.form.exemptionReason": "Temei legal al scutirii"
 }

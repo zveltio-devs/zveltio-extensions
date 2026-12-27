@@ -628,17 +628,17 @@
       "label": "VAT treatment",
       "required": true,
       "defaultValue": "standard",
-      "options": { "values": ["standard", "reverse_charge", "vat_on_collection", "exempt", "non_taxable"] },
+      "options": { "values": ["standard", "reverse_charge", "vat_on_collection", "exempt", "non_taxable", "not_registered"] },
       "translations": {
-        "en": { "values": { "standard": "Standard", "reverse_charge": "Reverse charge", "vat_on_collection": "VAT on collection", "exempt": "Exempt", "non_taxable": "Not taxable" } },
-        "ro": { "label": "Regim TVA", "values": { "standard": "Normal", "reverse_charge": "Taxare inversă", "vat_on_collection": "TVA la încasare", "exempt": "Scutit", "non_taxable": "Neimpozabil" } },
-        "de": { "label": "MwSt.-Regelung", "values": { "standard": "Standard", "reverse_charge": "Reverse-Charge", "vat_on_collection": "Ist-Besteuerung", "exempt": "Steuerbefreit", "non_taxable": "Nicht steuerbar" } },
-        "fr": { "label": "Régime de TVA", "values": { "standard": "Standard", "reverse_charge": "Autoliquidation", "vat_on_collection": "TVA sur les encaissements", "exempt": "Exonéré", "non_taxable": "Non imposable" } },
-        "es": { "label": "Régimen de IVA", "values": { "standard": "General", "reverse_charge": "Inversión del sujeto pasivo", "vat_on_collection": "Criterio de caja", "exempt": "Exento", "non_taxable": "No sujeto" } },
-        "it": { "label": "Regime IVA", "values": { "standard": "Ordinario", "reverse_charge": "Inversione contabile", "vat_on_collection": "IVA per cassa", "exempt": "Esente", "non_taxable": "Non soggetto" } },
-        "hu": { "label": "Áfa-szabály", "values": { "standard": "Általános", "reverse_charge": "Fordított adózás", "vat_on_collection": "Pénzforgalmi áfa", "exempt": "Mentes", "non_taxable": "Nem adóköteles" } },
-        "nl": { "label": "Btw-regeling", "values": { "standard": "Standaard", "reverse_charge": "Btw verlegd", "vat_on_collection": "Btw bij ontvangst", "exempt": "Vrijgesteld", "non_taxable": "Niet belast" } },
-        "pl": { "label": "Sposób opodatkowania VAT", "values": { "standard": "Standardowy", "reverse_charge": "Odwrotne obciążenie", "vat_on_collection": "Metoda kasowa VAT", "exempt": "Zwolniony", "non_taxable": "Niepodlegający opodatkowaniu" } }
+        "en": { "values": { "standard": "Standard", "reverse_charge": "Reverse charge", "vat_on_collection": "VAT on collection", "exempt": "Exempt", "non_taxable": "Not taxable", "not_registered": "Seller not registered for VAT" } },
+        "ro": { "label": "Regim TVA", "values": { "standard": "Normal", "reverse_charge": "Taxare inversă", "vat_on_collection": "TVA la încasare", "exempt": "Scutit", "non_taxable": "Neimpozabil", "not_registered": "Neplătitor de TVA" } },
+        "de": { "label": "MwSt.-Regelung", "values": { "standard": "Standard", "reverse_charge": "Reverse-Charge", "vat_on_collection": "Ist-Besteuerung", "exempt": "Steuerbefreit", "non_taxable": "Nicht steuerbar", "not_registered": "Verkäufer nicht umsatzsteuerpflichtig" } },
+        "fr": { "label": "Régime de TVA", "values": { "standard": "Standard", "reverse_charge": "Autoliquidation", "vat_on_collection": "TVA sur les encaissements", "exempt": "Exonéré", "non_taxable": "Non imposable", "not_registered": "Vendeur non assujetti à la TVA" } },
+        "es": { "label": "Régimen de IVA", "values": { "standard": "General", "reverse_charge": "Inversión del sujeto pasivo", "vat_on_collection": "Criterio de caja", "exempt": "Exento", "non_taxable": "No sujeto", "not_registered": "Vendedor no sujeto a IVA" } },
+        "it": { "label": "Regime IVA", "values": { "standard": "Ordinario", "reverse_charge": "Inversione contabile", "vat_on_collection": "IVA per cassa", "exempt": "Esente", "non_taxable": "Non soggetto", "not_registered": "Venditore non soggetto IVA" } },
+        "hu": { "label": "Áfa-szabály", "values": { "standard": "Általános", "reverse_charge": "Fordított adózás", "vat_on_collection": "Pénzforgalmi áfa", "exempt": "Mentes", "non_taxable": "Nem adóköteles", "not_registered": "Nem áfaalany eladó" } },
+        "nl": { "label": "Btw-regeling", "values": { "standard": "Standaard", "reverse_charge": "Btw verlegd", "vat_on_collection": "Btw bij ontvangst", "exempt": "Vrijgesteld", "non_taxable": "Niet belast", "not_registered": "Verkoper niet btw-plichtig" } },
+        "pl": { "label": "Sposób opodatkowania VAT", "values": { "standard": "Standardowy", "reverse_charge": "Odwrotne obciążenie", "vat_on_collection": "Metoda kasowa VAT", "exempt": "Zwolniony", "non_taxable": "Niepodlegający opodatkowaniu", "not_registered": "Sprzedawca niebędący podatnikiem VAT" } }
       }
     },
     {

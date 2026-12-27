@@ -133,7 +133,9 @@ reasons.
 
 With `finance/invoicing` installed, **From an issued invoice** on the **Invoices** tab asks for the invoice's number and
 drafts its e-Factura (the `fromInvoice` action, by `number` or `invoice_id`). Otherwise **New invoice** takes it by
-hand; a seller left empty there is the one saved on the ANAF connection page. While an e-Factura is a draft, has its XML
+hand; a seller left empty there is the one saved on the ANAF connection page. So is the
+VAT regime: a firm that is not registered for VAT, or applies VAT on collection, chooses it once there. An invoice without
+VAT names its legal basis, and one in another currency its exchange rate, because ANAF asks for the VAT in lei too. While an e-Factura is a draft, has its XML
 generated or was refused, **Edit** on its page changes its header and its lines, and saving computes the sums again.
 You open it, generate
 the XML, check it — the check is done by ANAF itself and costs nothing — and then

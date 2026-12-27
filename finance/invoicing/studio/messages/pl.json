@@ -141,5 +141,6 @@
   "invoicing.action.email": "Przygotuj e-mail",
   "invoicing.emailReady": "Wiadomość czeka w Poczcie, w Szkicach. Przeczytaj ją i wyślij stamtąd.",
   "invoicing.action.retryEmail": "Wyślij e-mail ponownie",
-  "invoicing.retryEmailConfirm": "Ten e-mail mógł już dotrzeć do klienta. Wysłać go jeszcze raz?"
+  "invoicing.retryEmailConfirm": "Ten e-mail mógł już dotrzeć do klienta. Wysłać go jeszcze raz?",
+  "invoicing.settings.vatExemptionReason": "Podstawa prawna faktur bez VAT"
 }

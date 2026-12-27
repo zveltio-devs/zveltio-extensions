@@ -173,6 +173,40 @@
       }
     },
     {
+      "name": "vat_regime",
+      "type": "enum",
+      "label": "VAT treatment",
+      "defaultValue": "standard",
+      "options": { "values": ["standard", "vat_on_collection", "not_registered"] },
+      "translations": {
+        "en": { "values": { "standard": "Standard", "vat_on_collection": "VAT on collection", "not_registered": "Seller not registered for VAT" } },
+        "ro": { "label": "Regim TVA", "values": { "standard": "Normal", "vat_on_collection": "TVA la încasare", "not_registered": "Neplătitor de TVA" } },
+        "de": { "label": "MwSt.-Regelung", "values": { "standard": "Standard", "vat_on_collection": "Ist-Besteuerung", "not_registered": "Verkäufer nicht umsatzsteuerpflichtig" } },
+        "fr": { "label": "Régime de TVA", "values": { "standard": "Standard", "vat_on_collection": "TVA sur les encaissements", "not_registered": "Vendeur non assujetti à la TVA" } },
+        "es": { "label": "Régimen de IVA", "values": { "standard": "General", "vat_on_collection": "Criterio de caja", "not_registered": "Vendedor no sujeto a IVA" } },
+        "it": { "label": "Regime IVA", "values": { "standard": "Ordinario", "vat_on_collection": "IVA per cassa", "not_registered": "Venditore non soggetto IVA" } },
+        "hu": { "label": "Áfa-szabály", "values": { "standard": "Általános", "vat_on_collection": "Pénzforgalmi áfa", "not_registered": "Nem áfaalany eladó" } },
+        "nl": { "label": "Btw-regeling", "values": { "standard": "Standaard", "vat_on_collection": "Btw bij ontvangst", "not_registered": "Verkoper niet btw-plichtig" } },
+        "pl": { "label": "Sposób opodatkowania VAT", "values": { "standard": "Standardowy", "vat_on_collection": "Metoda kasowa VAT", "not_registered": "Sprzedawca niebędący podatnikiem VAT" } }
+      }
+    },
+    {
+      "name": "vat_exemption_reason",
+      "type": "text",
+      "label": "Legal basis of invoices without VAT",
+      "defaultValue": "Regim special de scutire, art. 310 din Codul fiscal",
+      "translations": {
+        "ro": { "label": "Temeiul facturilor fără TVA" },
+        "de": { "label": "Rechtsgrundlage für Rechnungen ohne USt" },
+        "fr": { "label": "Base légale des factures sans TVA" },
+        "es": { "label": "Base legal de las facturas sin IVA" },
+        "it": { "label": "Base giuridica delle fatture senza IVA" },
+        "hu": { "label": "Az áfa nélküli számlák jogalapja" },
+        "nl": { "label": "Rechtsgrond voor facturen zonder btw" },
+        "pl": { "label": "Podstawa prawna faktur bez VAT" }
+      }
+    },
+    {
       "name": "client_id",
       "type": "text",
       "label": "Client ID",

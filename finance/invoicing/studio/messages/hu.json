@@ -141,5 +141,6 @@
   "invoicing.action.email": "E-mail előkészítése",
   "invoicing.emailReady": "Az üzenet elkészült az E-mail Piszkozatok lapján. Olvassa el, és onnan küldje el.",
   "invoicing.action.retryEmail": "E-mail újraküldése",
-  "invoicing.retryEmailConfirm": "Ez az e-mail lehet, hogy már megérkezett az ügyfélhez. Elküldi még egyszer?"
+  "invoicing.retryEmailConfirm": "Ez az e-mail lehet, hogy már megérkezett az ügyfélhez. Elküldi még egyszer?",
+  "invoicing.settings.vatExemptionReason": "Az áfa nélküli számlák jogalapja"
 }

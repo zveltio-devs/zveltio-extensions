@@ -93,5 +93,8 @@
   "compliance.ro.efactura.section.sellerSaved": "Sprzedawca (puste: zapisany przy połączeniu z ANAF)",
   "compliance.ro.efactura.section.stornos": "Storno",
   "compliance.ro.efactura.form.sellerRegCom": "Nr rejestru sprzedawcy",
-  "compliance.ro.efactura.form.sellerBank": "Bank sprzedawcy"
+  "compliance.ro.efactura.form.sellerBank": "Bank sprzedawcy",
+  "compliance.ro.efactura.form.exchangeRate": "Kurs wymiany na RON",
+  "compliance.ro.efactura.form.vatRegime": "Reżim VAT (puste: zapisany w połączeniu z ANAF)",
+  "compliance.ro.efactura.form.exemptionReason": "Podstawa prawna zwolnienia"
 }

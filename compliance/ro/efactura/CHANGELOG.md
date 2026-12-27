@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.1.0 (2026-12-27)
+
+- feat: an e-Factura has a VAT regime (`vat_regime`) and its legal basis (`vat_exemption_reason`): standard, VAT on collection, reverse charge, exempt, not taxable, or a seller not registered for VAT. A supply without VAT was filed as zero-rated, with a VAT number for a firm that has none
+- feat: an issued invoice under any of these, with a discount, or in another currency is drafted from invoicing; all three were refused. A discount is taken into the unit price, and an invoice in another currency states its VAT in lei as well (`exchange_rate`)
+- feat: the ANAF connection page keeps the firm's own VAT regime and legal basis, used for invoices entered by hand that name none
+- what the VAT regime or the currency still needs is said before the XML is written
+- fix: the seller's IBAN is filed as the account to pay into; it stood where the standard ignores it
+- fix: a foreign buyer's VAT number no longer gets "RO" in front, and a unit price keeps up to six decimals
+- fix: a county is taken by its code alone ("CJ") as well as by its name
+- an XML generated before this version is generated again before it is sent
+- not yet: an exempt supply to a buyer outside Romania (export, intra-Community)
+
 ## 5.0.1 (2026-12-27)
 
 - fix: the lines of an e-Factura go to ANAF, and are drafted from an invoice, in their order; they were read last to first

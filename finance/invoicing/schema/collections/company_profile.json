@@ -126,6 +126,22 @@
       }
     },
     {
+      "name": "vat_exemption_reason",
+      "type": "text",
+      "label": "Legal basis of invoices without VAT",
+      "defaultValue": "Regim special de scutire, art. 310 din Codul fiscal",
+      "translations": {
+        "ro": { "label": "Temeiul facturilor fără TVA" },
+        "de": { "label": "Rechtsgrundlage für Rechnungen ohne USt" },
+        "fr": { "label": "Base légale des factures sans TVA" },
+        "es": { "label": "Base legal de las facturas sin IVA" },
+        "it": { "label": "Base giuridica delle fatture senza IVA" },
+        "hu": { "label": "Az áfa nélküli számlák jogalapja" },
+        "nl": { "label": "Rechtsgrond voor facturen zonder btw" },
+        "pl": { "label": "Podstawa prawna faktur bez VAT" }
+      }
+    },
+    {
       "name": "address",
       "type": "textarea",
       "label": "Address",

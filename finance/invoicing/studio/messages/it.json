@@ -141,5 +141,6 @@
   "invoicing.action.email": "Prepara l'e-mail",
   "invoicing.emailReady": "Il messaggio è pronto in E-mail, tra le Bozze. Leggilo e invialo da lì.",
   "invoicing.action.retryEmail": "Invia di nuovo l'e-mail",
-  "invoicing.retryEmailConfirm": "Questa e-mail potrebbe essere già arrivata al cliente. Inviarla ancora?"
+  "invoicing.retryEmailConfirm": "Questa e-mail potrebbe essere già arrivata al cliente. Inviarla ancora?",
+  "invoicing.settings.vatExemptionReason": "Base giuridica delle fatture senza IVA"
 }

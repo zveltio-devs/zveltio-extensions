@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.6.0 (2026-12-27)
+
+- fix: a firm that is not registered for VAT (company profile) issues invoices without VAT, whatever rate the lines or the catalogue name, and they state why: "not registered for VAT" and the legal basis, a text kept in the company profile (`vat_exemption_reason`). The setting was saved and never read, and such a firm charged 21%
+- fix: a firm that applies VAT on collection issues its invoices under that regime unless the invoice names another; that setting was not read either
+- fix: a credit note for an invoice without VAT (exempt, not taxable, reverse charge, or a firm not registered) gives back none; it added the standard rate
+- `invoices.vat_regime` has the value `not_registered`, set by the engine side only. A regime named on an invoice of a firm that is not registered is refused
+
 ## 3.5.0 (2026-12-26)
 
 - feat: a recurring invoice can be issued and e-mailed by itself: `automatic` takes `send`. The client gets the PDF and a text in the invoice's language, through the engine's own mail server; an answer goes to the firm's e-mail. Off unless chosen, and refused for an invoice without the client's address
