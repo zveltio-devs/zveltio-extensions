@@ -54,7 +54,7 @@ for end-user applications. Import them directly:
 | `communications` | `mail` |
 | `compliance` | `gdpr`, `ro/documents`, `ro/efactura`, `ro/etransport`, `ro/procurement`, `ro/saft` |
 | `content` | `document-templates`, `documents`, `drafts`, `media`, `pages`, `pdf-viewer` |
-| `crm` | CRM module |
+| `business` | `crm`, `masterdata` (partners and products, shared by the others) |
 | `data` | `export`, `import` |
 | `developer` | `api-docs`, `byod`, `database` |
 | `ecommerce` | `store` |
@@ -71,7 +71,7 @@ for end-user applications. Import them directly:
 | `templates` | `ansvsa`, `helpdesk`, `inventory`, `invoicing`, `project` (starter apps: collections and a page, no code) |
 | `workflow` | `approvals`, `checklists` |
 
-**Catalog size:** 57 official extensions across 23 categories.
+**Catalog size:** 55 official extensions across 23 categories.
 
 Admin Studio pages are **SDUI schemas** unless listed in [STUDIO-DEFERRED.md](./STUDIO-DEFERRED.md).
 
