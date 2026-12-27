@@ -78,6 +78,7 @@ d(`${NAME}: declared collections`, () => {
        WHERE tenant_id IS NULL AND collection IN (${sql.join(COLLECTIONS)}) ORDER BY 1`.execute(db);
     expect(rules.rows.map((r: { r: string }) => r.r)).toEqual([
       'payroll_adjustments.amount:min',
+      'payroll_employer.caen:pattern',
       'payroll_meal_vouchers.face_value:min',
       'payroll_meal_vouchers.quantity:min',
       'payroll_overtime.amount:min',
@@ -104,7 +105,8 @@ d(`${NAME}: declared collections`, () => {
       'payroll_rates.meal_voucher_value:min',
       'payroll_rates.minimum_wage:min',
       'payroll_rates.personal_deduction_base:range',
-      'payroll_rates.sick_leave_rate:range',
+      'payroll_rates.untaxed_amount:min',
+      'payroll_rates.untaxed_income_limit:min',
       'payroll_sick_leave.amount:min',
       'payroll_sick_leave.days:min',
     ]);

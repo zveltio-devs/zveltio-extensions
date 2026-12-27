@@ -14,6 +14,14 @@
         {
           "field": "minimum_wage",
           "label": "hr.payroll.rates.minimumWage"
+        },
+        {
+          "field": "untaxed_amount",
+          "label": "hr.payroll.rates.untaxedAmount"
+        },
+        {
+          "field": "untaxed_income_limit",
+          "label": "hr.payroll.rates.untaxedLimit"
         }
       ]
     },
@@ -39,10 +47,6 @@
         {
           "field": "cam_employer",
           "label": "hr.payroll.rates.camEmployer"
-        },
-        {
-          "field": "sick_leave_rate",
-          "label": "hr.payroll.rates.sickLeave"
         },
         {
           "field": "meal_voucher_value",

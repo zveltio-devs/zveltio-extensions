@@ -2,14 +2,30 @@
   "name": "payroll_sick_leave",
   "displayName": "Sick leave",
   "translations": {
-    "ro": { "displayName": "Concedii medicale" },
-    "de": { "displayName": "Krankheitszeiten" },
-    "fr": { "displayName": "Arrêts maladie" },
-    "es": { "displayName": "Bajas médicas" },
-    "it": { "displayName": "Malattie" },
-    "hu": { "displayName": "Betegszabadságok" },
-    "nl": { "displayName": "Ziekteverlof" },
-    "pl": { "displayName": "Zwolnienia lekarskie" }
+    "ro": {
+      "displayName": "Concedii medicale"
+    },
+    "de": {
+      "displayName": "Krankheitszeiten"
+    },
+    "fr": {
+      "displayName": "Arrêts maladie"
+    },
+    "es": {
+      "displayName": "Bajas médicas"
+    },
+    "it": {
+      "displayName": "Malattie"
+    },
+    "hu": {
+      "displayName": "Betegszabadságok"
+    },
+    "nl": {
+      "displayName": "Ziekteverlof"
+    },
+    "pl": {
+      "displayName": "Zwolnienia lekarskie"
+    }
   },
   "writtenBy": "actions",
   "defaultGrants": false,
@@ -19,16 +35,34 @@
       "type": "m2o",
       "label": "Period",
       "required": true,
-      "options": { "related_collection": "payroll_periods" },
+      "options": {
+        "related_collection": "payroll_periods"
+      },
       "translations": {
-        "ro": { "label": "Perioadă" },
-        "de": { "label": "Zeitraum" },
-        "fr": { "label": "Période" },
-        "es": { "label": "Periodo" },
-        "it": { "label": "Periodo" },
-        "hu": { "label": "Időszak" },
-        "nl": { "label": "Periode" },
-        "pl": { "label": "Okres" }
+        "ro": {
+          "label": "Perioadă"
+        },
+        "de": {
+          "label": "Zeitraum"
+        },
+        "fr": {
+          "label": "Période"
+        },
+        "es": {
+          "label": "Periodo"
+        },
+        "it": {
+          "label": "Periodo"
+        },
+        "hu": {
+          "label": "Időszak"
+        },
+        "nl": {
+          "label": "Periode"
+        },
+        "pl": {
+          "label": "Okres"
+        }
       }
     },
     {
@@ -38,14 +72,30 @@
       "required": true,
       "indexed": true,
       "translations": {
-        "ro": { "label": "Angajat" },
-        "de": { "label": "Mitarbeiter" },
-        "fr": { "label": "Employé" },
-        "es": { "label": "Empleado" },
-        "it": { "label": "Dipendente" },
-        "hu": { "label": "Alkalmazott" },
-        "nl": { "label": "Werknemer" },
-        "pl": { "label": "Pracownik" }
+        "ro": {
+          "label": "Angajat"
+        },
+        "de": {
+          "label": "Mitarbeiter"
+        },
+        "fr": {
+          "label": "Employé"
+        },
+        "es": {
+          "label": "Empleado"
+        },
+        "it": {
+          "label": "Dipendente"
+        },
+        "hu": {
+          "label": "Alkalmazott"
+        },
+        "nl": {
+          "label": "Werknemer"
+        },
+        "pl": {
+          "label": "Pracownik"
+        }
       }
     },
     {
@@ -53,14 +103,916 @@
       "type": "text",
       "label": "Employee",
       "translations": {
-        "ro": { "label": "Angajat" },
-        "de": { "label": "Mitarbeiter" },
-        "fr": { "label": "Employé" },
-        "es": { "label": "Empleado" },
-        "it": { "label": "Dipendente" },
-        "hu": { "label": "Alkalmazott" },
-        "nl": { "label": "Werknemer" },
-        "pl": { "label": "Pracownik" }
+        "ro": {
+          "label": "Angajat"
+        },
+        "de": {
+          "label": "Mitarbeiter"
+        },
+        "fr": {
+          "label": "Employé"
+        },
+        "es": {
+          "label": "Empleado"
+        },
+        "it": {
+          "label": "Dipendente"
+        },
+        "hu": {
+          "label": "Alkalmazott"
+        },
+        "nl": {
+          "label": "Werknemer"
+        },
+        "pl": {
+          "label": "Pracownik"
+        }
+      }
+    },
+    {
+      "name": "series",
+      "type": "text",
+      "label": "Series",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Seria"
+        },
+        "de": {
+          "label": "Serie"
+        },
+        "fr": {
+          "label": "Série"
+        },
+        "es": {
+          "label": "Serie"
+        },
+        "it": {
+          "label": "Serie"
+        },
+        "hu": {
+          "label": "Sorozat"
+        },
+        "nl": {
+          "label": "Serie"
+        },
+        "pl": {
+          "label": "Seria"
+        }
+      }
+    },
+    {
+      "name": "number",
+      "type": "text",
+      "label": "Number",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Număr"
+        },
+        "de": {
+          "label": "Nummer"
+        },
+        "fr": {
+          "label": "Numéro"
+        },
+        "es": {
+          "label": "Número"
+        },
+        "it": {
+          "label": "Numero"
+        },
+        "hu": {
+          "label": "Szám"
+        },
+        "nl": {
+          "label": "Nummer"
+        },
+        "pl": {
+          "label": "Numer"
+        }
+      }
+    },
+    {
+      "name": "code",
+      "type": "enum",
+      "label": "Indemnity code",
+      "required": true,
+      "options": {
+        "values": [
+          "01",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "51",
+          "91",
+          "92"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "01": "01 Ordinary illness",
+            "05": "05 Infectious disease, group A",
+            "06": "06 Medical or surgical emergency",
+            "07": "07 Quarantine",
+            "08": "08 Maternity",
+            "09": "09 Care of a sick child",
+            "12": "12 Tuberculosis",
+            "13": "13 Cardiovascular disease",
+            "14": "14 Cancer, HIV, AIDS",
+            "15": "15 Maternal risk",
+            "16": "16 Burns",
+            "17": "17 Care of an oncology patient",
+            "51": "51 Infectious disease with isolation",
+            "91": "91 Care of a gravely ill child",
+            "92": "92 Care of a child in quarantine or isolation"
+          }
+        },
+        "ro": {
+          "label": "Cod indemnizație",
+          "values": {
+            "01": "01 Boală obișnuită",
+            "05": "05 Boală infectocontagioasă din grupa A",
+            "06": "06 Urgență medico-chirurgicală",
+            "07": "07 Carantină",
+            "08": "08 Sarcină și lăuzie",
+            "09": "09 Îngrijire copil bolnav",
+            "12": "12 Tuberculoză",
+            "13": "13 Boală cardiovasculară",
+            "14": "14 Cancer, HIV, SIDA",
+            "15": "15 Risc maternal",
+            "16": "16 Arsuri",
+            "17": "17 Îngrijire pacient oncologic",
+            "51": "51 Boală infectocontagioasă cu izolare",
+            "91": "91 Îngrijire copil cu afecțiuni grave",
+            "92": "92 Îngrijire copil în carantină sau izolare"
+          }
+        },
+        "de": {
+          "label": "Leistungscode",
+          "values": {
+            "01": "01 Gewöhnliche Krankheit",
+            "05": "05 Infektionskrankheit, Gruppe A",
+            "06": "06 Medizinischer Notfall",
+            "07": "07 Quarantäne",
+            "08": "08 Mutterschaft",
+            "09": "09 Pflege eines kranken Kindes",
+            "12": "12 Tuberkulose",
+            "13": "13 Herz-Kreislauf-Erkrankung",
+            "14": "14 Krebs, HIV, AIDS",
+            "15": "15 Mutterschaftsrisiko",
+            "16": "16 Verbrennungen",
+            "17": "17 Pflege eines Krebspatienten",
+            "51": "51 Infektionskrankheit mit Isolierung",
+            "91": "91 Pflege eines schwer kranken Kindes",
+            "92": "92 Pflege eines Kindes in Quarantäne"
+          }
+        },
+        "fr": {
+          "label": "Code d'indemnité",
+          "values": {
+            "01": "01 Maladie ordinaire",
+            "05": "05 Maladie infectieuse, groupe A",
+            "06": "06 Urgence médico-chirurgicale",
+            "07": "07 Quarantaine",
+            "08": "08 Maternité",
+            "09": "09 Soins à un enfant malade",
+            "12": "12 Tuberculose",
+            "13": "13 Maladie cardiovasculaire",
+            "14": "14 Cancer, VIH, SIDA",
+            "15": "15 Risque maternel",
+            "16": "16 Brûlures",
+            "17": "17 Soins à un patient en oncologie",
+            "51": "51 Maladie infectieuse avec isolement",
+            "91": "91 Soins à un enfant gravement malade",
+            "92": "92 Soins à un enfant en quarantaine"
+          }
+        },
+        "es": {
+          "label": "Código de prestación",
+          "values": {
+            "01": "01 Enfermedad común",
+            "05": "05 Enfermedad infecciosa, grupo A",
+            "06": "06 Urgencia médico-quirúrgica",
+            "07": "07 Cuarentena",
+            "08": "08 Maternidad",
+            "09": "09 Cuidado de hijo enfermo",
+            "12": "12 Tuberculosis",
+            "13": "13 Enfermedad cardiovascular",
+            "14": "14 Cáncer, VIH, sida",
+            "15": "15 Riesgo durante el embarazo",
+            "16": "16 Quemaduras",
+            "17": "17 Cuidado de paciente oncológico",
+            "51": "51 Enfermedad infecciosa con aislamiento",
+            "91": "91 Cuidado de hijo con enfermedad grave",
+            "92": "92 Cuidado de hijo en cuarentena"
+          }
+        },
+        "it": {
+          "label": "Codice indennità",
+          "values": {
+            "01": "01 Malattia comune",
+            "05": "05 Malattia infettiva, gruppo A",
+            "06": "06 Urgenza medico-chirurgica",
+            "07": "07 Quarantena",
+            "08": "08 Maternità",
+            "09": "09 Cura di figlio malato",
+            "12": "12 Tubercolosi",
+            "13": "13 Malattia cardiovascolare",
+            "14": "14 Cancro, HIV, AIDS",
+            "15": "15 Rischio materno",
+            "16": "16 Ustioni",
+            "17": "17 Cura di paziente oncologico",
+            "51": "51 Malattia infettiva con isolamento",
+            "91": "91 Cura di figlio gravemente malato",
+            "92": "92 Cura di figlio in quarantena"
+          }
+        },
+        "hu": {
+          "label": "Ellátás kódja",
+          "values": {
+            "01": "01 Közönséges betegség",
+            "05": "05 Fertőző betegség, A csoport",
+            "06": "06 Orvosi-sebészeti sürgősség",
+            "07": "07 Karantén",
+            "08": "08 Szülés",
+            "09": "09 Beteg gyermek ápolása",
+            "12": "12 Tuberkulózis",
+            "13": "13 Szív- és érrendszeri betegség",
+            "14": "14 Rák, HIV, AIDS",
+            "15": "15 Anyasági kockázat",
+            "16": "16 Égési sérülések",
+            "17": "17 Onkológiai beteg ápolása",
+            "51": "51 Elkülönítéssel járó fertőző betegség",
+            "91": "91 Súlyosan beteg gyermek ápolása",
+            "92": "92 Karanténban lévő gyermek ápolása"
+          }
+        },
+        "nl": {
+          "label": "Uitkeringscode",
+          "values": {
+            "01": "01 Gewone ziekte",
+            "05": "05 Infectieziekte, groep A",
+            "06": "06 Medisch-chirurgisch spoedgeval",
+            "07": "07 Quarantaine",
+            "08": "08 Zwangerschap en bevalling",
+            "09": "09 Zorg voor ziek kind",
+            "12": "12 Tuberculose",
+            "13": "13 Hart- en vaatziekte",
+            "14": "14 Kanker, hiv, aids",
+            "15": "15 Zwangerschapsrisico",
+            "16": "16 Brandwonden",
+            "17": "17 Zorg voor kankerpatiënt",
+            "51": "51 Infectieziekte met isolatie",
+            "91": "91 Zorg voor ernstig ziek kind",
+            "92": "92 Zorg voor kind in quarantaine"
+          }
+        },
+        "pl": {
+          "label": "Kod zasiłku",
+          "values": {
+            "01": "01 Zwykła choroba",
+            "05": "05 Choroba zakaźna, grupa A",
+            "06": "06 Nagły przypadek medyczny",
+            "07": "07 Kwarantanna",
+            "08": "08 Macierzyństwo",
+            "09": "09 Opieka nad chorym dzieckiem",
+            "12": "12 Gruźlica",
+            "13": "13 Choroba układu krążenia",
+            "14": "14 Nowotwór, HIV, AIDS",
+            "15": "15 Ryzyko ciążowe",
+            "16": "16 Oparzenia",
+            "17": "17 Opieka nad pacjentem onkologicznym",
+            "51": "51 Choroba zakaźna z izolacją",
+            "91": "91 Opieka nad ciężko chorym dzieckiem",
+            "92": "92 Opieka nad dzieckiem w kwarantannie"
+          }
+        }
+      }
+    },
+    {
+      "name": "issued_on",
+      "type": "date",
+      "label": "Issued on",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Acordat la"
+        },
+        "de": {
+          "label": "Ausgestellt am"
+        },
+        "fr": {
+          "label": "Délivré le"
+        },
+        "es": {
+          "label": "Expedido el"
+        },
+        "it": {
+          "label": "Rilasciato il"
+        },
+        "hu": {
+          "label": "Kiállítva"
+        },
+        "nl": {
+          "label": "Afgegeven op"
+        },
+        "pl": {
+          "label": "Wystawione dnia"
+        }
+      }
+    },
+    {
+      "name": "from_date",
+      "type": "date",
+      "label": "From",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "De la"
+        },
+        "de": {
+          "label": "Von"
+        },
+        "fr": {
+          "label": "Du"
+        },
+        "es": {
+          "label": "Desde"
+        },
+        "it": {
+          "label": "Dal"
+        },
+        "hu": {
+          "label": "Ettől"
+        },
+        "nl": {
+          "label": "Van"
+        },
+        "pl": {
+          "label": "Od"
+        }
+      }
+    },
+    {
+      "name": "to_date",
+      "type": "date",
+      "label": "To",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Până la"
+        },
+        "de": {
+          "label": "Bis"
+        },
+        "fr": {
+          "label": "Au"
+        },
+        "es": {
+          "label": "Hasta"
+        },
+        "it": {
+          "label": "Al"
+        },
+        "hu": {
+          "label": "Eddig"
+        },
+        "nl": {
+          "label": "Tot"
+        },
+        "pl": {
+          "label": "Do"
+        }
+      }
+    },
+    {
+      "name": "place",
+      "type": "enum",
+      "label": "Prescribed by",
+      "required": true,
+      "options": {
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "1": "Family doctor",
+            "2": "Hospital",
+            "3": "Outpatient clinic",
+            "4": "Health insurance house",
+            "5": "Expert commission"
+          }
+        },
+        "ro": {
+          "label": "Prescris de",
+          "values": {
+            "1": "Medic de familie",
+            "2": "Spital",
+            "3": "Ambulatoriu",
+            "4": "Casa de asigurări",
+            "5": "Comisie de expertiză"
+          }
+        },
+        "de": {
+          "label": "Verordnet von",
+          "values": {
+            "1": "Hausarzt",
+            "2": "Krankenhaus",
+            "3": "Ambulanz",
+            "4": "Krankenkasse",
+            "5": "Gutachterkommission"
+          }
+        },
+        "fr": {
+          "label": "Prescrit par",
+          "values": {
+            "1": "Médecin de famille",
+            "2": "Hôpital",
+            "3": "Consultation externe",
+            "4": "Caisse d'assurance",
+            "5": "Commission d'experts"
+          }
+        },
+        "es": {
+          "label": "Prescrito por",
+          "values": {
+            "1": "Médico de familia",
+            "2": "Hospital",
+            "3": "Consulta externa",
+            "4": "Caja de seguro",
+            "5": "Comisión de expertos"
+          }
+        },
+        "it": {
+          "label": "Prescritto da",
+          "values": {
+            "1": "Medico di famiglia",
+            "2": "Ospedale",
+            "3": "Ambulatorio",
+            "4": "Cassa assicurativa",
+            "5": "Commissione di esperti"
+          }
+        },
+        "hu": {
+          "label": "Felírta",
+          "values": {
+            "1": "Háziorvos",
+            "2": "Kórház",
+            "3": "Járóbeteg-ellátás",
+            "4": "Biztosító pénztár",
+            "5": "Szakértői bizottság"
+          }
+        },
+        "nl": {
+          "label": "Voorgeschreven door",
+          "values": {
+            "1": "Huisarts",
+            "2": "Ziekenhuis",
+            "3": "Polikliniek",
+            "4": "Zorgverzekeraar",
+            "5": "Expertcommissie"
+          }
+        },
+        "pl": {
+          "label": "Przepisane przez",
+          "values": {
+            "1": "Lekarz rodzinny",
+            "2": "Szpital",
+            "3": "Przychodnia",
+            "4": "Kasa ubezpieczenia",
+            "5": "Komisja ekspertów"
+          }
+        }
+      }
+    },
+    {
+      "name": "diagnosis",
+      "type": "text",
+      "label": "Illness code",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Cod boală"
+        },
+        "de": {
+          "label": "Krankheitscode"
+        },
+        "fr": {
+          "label": "Code de maladie"
+        },
+        "es": {
+          "label": "Código de enfermedad"
+        },
+        "it": {
+          "label": "Codice malattia"
+        },
+        "hu": {
+          "label": "Betegségkód"
+        },
+        "nl": {
+          "label": "Ziektecode"
+        },
+        "pl": {
+          "label": "Kod choroby"
+        }
+      }
+    },
+    {
+      "name": "initial_series",
+      "type": "text",
+      "label": "Series of the first certificate",
+      "translations": {
+        "ro": {
+          "label": "Seria certificatului inițial"
+        },
+        "de": {
+          "label": "Serie der ersten Bescheinigung"
+        },
+        "fr": {
+          "label": "Série du premier certificat"
+        },
+        "es": {
+          "label": "Serie del primer certificado"
+        },
+        "it": {
+          "label": "Serie del primo certificato"
+        },
+        "hu": {
+          "label": "Az első igazolás sorozata"
+        },
+        "nl": {
+          "label": "Serie van het eerste attest"
+        },
+        "pl": {
+          "label": "Seria pierwszego zaświadczenia"
+        }
+      }
+    },
+    {
+      "name": "initial_number",
+      "type": "text",
+      "label": "Number of the first certificate",
+      "translations": {
+        "ro": {
+          "label": "Numărul certificatului inițial"
+        },
+        "de": {
+          "label": "Nummer der ersten Bescheinigung"
+        },
+        "fr": {
+          "label": "Numéro du premier certificat"
+        },
+        "es": {
+          "label": "Número del primer certificado"
+        },
+        "it": {
+          "label": "Numero del primo certificato"
+        },
+        "hu": {
+          "label": "Az első igazolás száma"
+        },
+        "nl": {
+          "label": "Nummer van het eerste attest"
+        },
+        "pl": {
+          "label": "Numer pierwszego zaświadczenia"
+        }
+      }
+    },
+    {
+      "name": "initial_from",
+      "type": "date",
+      "label": "First day of the illness",
+      "translations": {
+        "ro": {
+          "label": "Prima zi a bolii"
+        },
+        "de": {
+          "label": "Erster Krankheitstag"
+        },
+        "fr": {
+          "label": "Premier jour de la maladie"
+        },
+        "es": {
+          "label": "Primer día de la enfermedad"
+        },
+        "it": {
+          "label": "Primo giorno di malattia"
+        },
+        "hu": {
+          "label": "A betegség első napja"
+        },
+        "nl": {
+          "label": "Eerste ziektedag"
+        },
+        "pl": {
+          "label": "Pierwszy dzień choroby"
+        }
+      }
+    },
+    {
+      "name": "emergency_code",
+      "type": "text",
+      "label": "Emergency code",
+      "translations": {
+        "ro": {
+          "label": "Cod urgență"
+        },
+        "de": {
+          "label": "Notfallcode"
+        },
+        "fr": {
+          "label": "Code d'urgence"
+        },
+        "es": {
+          "label": "Código de urgencia"
+        },
+        "it": {
+          "label": "Codice urgenza"
+        },
+        "hu": {
+          "label": "Sürgősségi kód"
+        },
+        "nl": {
+          "label": "Spoedcode"
+        },
+        "pl": {
+          "label": "Kod nagłego przypadku"
+        }
+      }
+    },
+    {
+      "name": "contagious_code",
+      "type": "text",
+      "label": "Infectious disease code",
+      "translations": {
+        "ro": {
+          "label": "Cod boală infectocontagioasă"
+        },
+        "de": {
+          "label": "Code der Infektionskrankheit"
+        },
+        "fr": {
+          "label": "Code de maladie infectieuse"
+        },
+        "es": {
+          "label": "Código de enfermedad infecciosa"
+        },
+        "it": {
+          "label": "Codice malattia infettiva"
+        },
+        "hu": {
+          "label": "Fertőző betegség kódja"
+        },
+        "nl": {
+          "label": "Code infectieziekte"
+        },
+        "pl": {
+          "label": "Kod choroby zakaźnej"
+        }
+      }
+    },
+    {
+      "name": "patient_id",
+      "type": "text",
+      "label": "Personal number of the child or patient",
+      "translations": {
+        "ro": {
+          "label": "CNP-ul copilului sau al pacientului"
+        },
+        "de": {
+          "label": "Personennummer des Kindes oder Patienten"
+        },
+        "fr": {
+          "label": "Numéro personnel de l'enfant ou du patient"
+        },
+        "es": {
+          "label": "Número personal del hijo o paciente"
+        },
+        "it": {
+          "label": "Numero personale del figlio o paziente"
+        },
+        "hu": {
+          "label": "A gyermek vagy beteg személyi száma"
+        },
+        "nl": {
+          "label": "Persoonsnummer van kind of patiënt"
+        },
+        "pl": {
+          "label": "Numer osobisty dziecka lub pacjenta"
+        }
+      }
+    },
+    {
+      "name": "national_programme",
+      "type": "boolean",
+      "label": "In a national health programme",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": {
+          "label": "Într-un program național de sănătate"
+        },
+        "de": {
+          "label": "In einem nationalen Gesundheitsprogramm"
+        },
+        "fr": {
+          "label": "Dans un programme national de santé"
+        },
+        "es": {
+          "label": "En un programa nacional de salud"
+        },
+        "it": {
+          "label": "In un programma sanitario nazionale"
+        },
+        "hu": {
+          "label": "Nemzeti egészségügyi programban"
+        },
+        "nl": {
+          "label": "In een nationaal gezondheidsprogramma"
+        },
+        "pl": {
+          "label": "W krajowym programie zdrowotnym"
+        }
+      }
+    },
+    {
+      "name": "income",
+      "type": "integer",
+      "label": "Income of the last six months",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Venitul din ultimele șase luni"
+        },
+        "de": {
+          "label": "Einkommen der letzten sechs Monate"
+        },
+        "fr": {
+          "label": "Revenu des six derniers mois"
+        },
+        "es": {
+          "label": "Ingresos de los últimos seis meses"
+        },
+        "it": {
+          "label": "Reddito degli ultimi sei mesi"
+        },
+        "hu": {
+          "label": "Az utolsó hat hónap jövedelme"
+        },
+        "nl": {
+          "label": "Inkomen van de laatste zes maanden"
+        },
+        "pl": {
+          "label": "Dochód z ostatnich sześciu miesięcy"
+        }
+      }
+    },
+    {
+      "name": "income_days",
+      "type": "integer",
+      "label": "Days of the last six months",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Zilele din ultimele șase luni"
+        },
+        "de": {
+          "label": "Tage der letzten sechs Monate"
+        },
+        "fr": {
+          "label": "Jours des six derniers mois"
+        },
+        "es": {
+          "label": "Días de los últimos seis meses"
+        },
+        "it": {
+          "label": "Giorni degli ultimi sei mesi"
+        },
+        "hu": {
+          "label": "Az utolsó hat hónap napjai"
+        },
+        "nl": {
+          "label": "Dagen van de laatste zes maanden"
+        },
+        "pl": {
+          "label": "Dni z ostatnich sześciu miesięcy"
+        }
+      }
+    },
+    {
+      "name": "daily_income",
+      "type": "decimal",
+      "label": "Daily average",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Media zilnică"
+        },
+        "de": {
+          "label": "Tagesdurchschnitt"
+        },
+        "fr": {
+          "label": "Moyenne journalière"
+        },
+        "es": {
+          "label": "Media diaria"
+        },
+        "it": {
+          "label": "Media giornaliera"
+        },
+        "hu": {
+          "label": "Napi átlag"
+        },
+        "nl": {
+          "label": "Daggemiddelde"
+        },
+        "pl": {
+          "label": "Średnia dzienna"
+        }
+      }
+    },
+    {
+      "name": "own_percent",
+      "type": "decimal",
+      "label": "Percentage given by hand",
+      "translations": {
+        "ro": {
+          "label": "Procent dat de mână"
+        },
+        "de": {
+          "label": "Von Hand angegebener Prozentsatz"
+        },
+        "fr": {
+          "label": "Pourcentage donné à la main"
+        },
+        "es": {
+          "label": "Porcentaje indicado a mano"
+        },
+        "it": {
+          "label": "Percentuale indicata a mano"
+        },
+        "hu": {
+          "label": "Kézzel megadott százalék"
+        },
+        "nl": {
+          "label": "Handmatig percentage"
+        },
+        "pl": {
+          "label": "Procent podany ręcznie"
+        }
+      }
+    },
+    {
+      "name": "percent",
+      "type": "decimal",
+      "label": "Percentage paid",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Procentul plătit"
+        },
+        "de": {
+          "label": "Gezahlter Prozentsatz"
+        },
+        "fr": {
+          "label": "Pourcentage payé"
+        },
+        "es": {
+          "label": "Porcentaje pagado"
+        },
+        "it": {
+          "label": "Percentuale pagata"
+        },
+        "hu": {
+          "label": "Fizetett százalék"
+        },
+        "nl": {
+          "label": "Betaald percentage"
+        },
+        "pl": {
+          "label": "Wypłacany procent"
+        }
       }
     },
     {
@@ -69,14 +1021,328 @@
       "label": "Working days",
       "required": true,
       "translations": {
-        "ro": { "label": "Zile lucrătoare" },
-        "de": { "label": "Arbeitstage" },
-        "fr": { "label": "Jours ouvrés" },
-        "es": { "label": "Días laborables" },
-        "it": { "label": "Giorni lavorativi" },
-        "hu": { "label": "Munkanapok" },
-        "nl": { "label": "Werkdagen" },
-        "pl": { "label": "Dni robocze" }
+        "ro": {
+          "label": "Zile lucrătoare"
+        },
+        "de": {
+          "label": "Arbeitstage"
+        },
+        "fr": {
+          "label": "Jours ouvrés"
+        },
+        "es": {
+          "label": "Días laborables"
+        },
+        "it": {
+          "label": "Giorni lavorativi"
+        },
+        "hu": {
+          "label": "Munkanapok"
+        },
+        "nl": {
+          "label": "Werkdagen"
+        },
+        "pl": {
+          "label": "Dni robocze"
+        }
+      },
+      "defaultValue": 0
+    },
+    {
+      "name": "cut",
+      "type": "boolean",
+      "label": "One day not paid",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": {
+          "label": "O zi neplătită"
+        },
+        "de": {
+          "label": "Ein Tag unbezahlt"
+        },
+        "fr": {
+          "label": "Un jour non payé"
+        },
+        "es": {
+          "label": "Un día sin pagar"
+        },
+        "it": {
+          "label": "Un giorno non pagato"
+        },
+        "hu": {
+          "label": "Egy nap nincs fizetve"
+        },
+        "nl": {
+          "label": "Eén dag onbetaald"
+        },
+        "pl": {
+          "label": "Jeden dzień niepłatny"
+        }
+      }
+    },
+    {
+      "name": "employer_days",
+      "type": "integer",
+      "label": "Days of the employer",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Zile ale angajatorului"
+        },
+        "de": {
+          "label": "Tage des Arbeitgebers"
+        },
+        "fr": {
+          "label": "Jours de l'employeur"
+        },
+        "es": {
+          "label": "Días de la empresa"
+        },
+        "it": {
+          "label": "Giorni del datore"
+        },
+        "hu": {
+          "label": "Munkáltatói napok"
+        },
+        "nl": {
+          "label": "Dagen van de werkgever"
+        },
+        "pl": {
+          "label": "Dni pracodawcy"
+        }
+      }
+    },
+    {
+      "name": "employer_paid_days",
+      "type": "integer",
+      "label": "Days paid by the employer",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Zile plătite de angajator"
+        },
+        "de": {
+          "label": "Vom Arbeitgeber gezahlte Tage"
+        },
+        "fr": {
+          "label": "Jours payés par l'employeur"
+        },
+        "es": {
+          "label": "Días pagados por la empresa"
+        },
+        "it": {
+          "label": "Giorni pagati dal datore"
+        },
+        "hu": {
+          "label": "Munkáltató által fizetett napok"
+        },
+        "nl": {
+          "label": "Dagen betaald door de werkgever"
+        },
+        "pl": {
+          "label": "Dni opłacone przez pracodawcę"
+        }
+      }
+    },
+    {
+      "name": "fund_days",
+      "type": "integer",
+      "label": "Days of the health fund",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Zile din FNUASS"
+        },
+        "de": {
+          "label": "Tage der Krankenkasse"
+        },
+        "fr": {
+          "label": "Jours de la caisse maladie"
+        },
+        "es": {
+          "label": "Días del fondo de salud"
+        },
+        "it": {
+          "label": "Giorni del fondo sanitario"
+        },
+        "hu": {
+          "label": "Egészségbiztosítási napok"
+        },
+        "nl": {
+          "label": "Dagen van het zorgfonds"
+        },
+        "pl": {
+          "label": "Dni funduszu zdrowia"
+        }
+      }
+    },
+    {
+      "name": "fund_paid_days",
+      "type": "integer",
+      "label": "Days paid by the health fund",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Zile plătite din FNUASS"
+        },
+        "de": {
+          "label": "Von der Krankenkasse gezahlte Tage"
+        },
+        "fr": {
+          "label": "Jours payés par la caisse maladie"
+        },
+        "es": {
+          "label": "Días pagados por el fondo de salud"
+        },
+        "it": {
+          "label": "Giorni pagati dal fondo sanitario"
+        },
+        "hu": {
+          "label": "Az egészségbiztosító által fizetett napok"
+        },
+        "nl": {
+          "label": "Dagen betaald door het zorgfonds"
+        },
+        "pl": {
+          "label": "Dni opłacone przez fundusz zdrowia"
+        }
+      }
+    },
+    {
+      "name": "employer_amount",
+      "type": "decimal",
+      "label": "Paid by the employer",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Suportat de angajator"
+        },
+        "de": {
+          "label": "Vom Arbeitgeber gezahlt"
+        },
+        "fr": {
+          "label": "Payé par l'employeur"
+        },
+        "es": {
+          "label": "Pagado por la empresa"
+        },
+        "it": {
+          "label": "Pagato dal datore"
+        },
+        "hu": {
+          "label": "Munkáltató fizeti"
+        },
+        "nl": {
+          "label": "Betaald door de werkgever"
+        },
+        "pl": {
+          "label": "Wypłacane przez pracodawcę"
+        }
+      }
+    },
+    {
+      "name": "fund_amount",
+      "type": "decimal",
+      "label": "Paid by the health fund",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Suportat din FNUASS"
+        },
+        "de": {
+          "label": "Von der Krankenkasse gezahlt"
+        },
+        "fr": {
+          "label": "Payé par la caisse maladie"
+        },
+        "es": {
+          "label": "Pagado por el fondo de salud"
+        },
+        "it": {
+          "label": "Pagato dal fondo sanitario"
+        },
+        "hu": {
+          "label": "Az egészségbiztosító fizeti"
+        },
+        "nl": {
+          "label": "Betaald door het zorgfonds"
+        },
+        "pl": {
+          "label": "Wypłacane przez fundusz zdrowia"
+        }
+      }
+    },
+    {
+      "name": "previous_employer",
+      "type": "decimal",
+      "label": "Difference for earlier months, employer",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Diferență pentru lunile dinainte, angajator"
+        },
+        "de": {
+          "label": "Differenz für frühere Monate, Arbeitgeber"
+        },
+        "fr": {
+          "label": "Écart des mois précédents, employeur"
+        },
+        "es": {
+          "label": "Diferencia de meses anteriores, empresa"
+        },
+        "it": {
+          "label": "Differenza dei mesi precedenti, datore"
+        },
+        "hu": {
+          "label": "Korábbi hónapok különbözete, munkáltató"
+        },
+        "nl": {
+          "label": "Verschil eerdere maanden, werkgever"
+        },
+        "pl": {
+          "label": "Różnica za wcześniejsze miesiące, pracodawca"
+        }
+      }
+    },
+    {
+      "name": "previous_fund",
+      "type": "decimal",
+      "label": "Difference for earlier months, health fund",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Diferență pentru lunile dinainte, FNUASS"
+        },
+        "de": {
+          "label": "Differenz für frühere Monate, Krankenkasse"
+        },
+        "fr": {
+          "label": "Écart des mois précédents, caisse maladie"
+        },
+        "es": {
+          "label": "Diferencia de meses anteriores, fondo de salud"
+        },
+        "it": {
+          "label": "Differenza dei mesi precedenti, fondo sanitario"
+        },
+        "hu": {
+          "label": "Korábbi hónapok különbözete, egészségbiztosító"
+        },
+        "nl": {
+          "label": "Verschil eerdere maanden, zorgfonds"
+        },
+        "pl": {
+          "label": "Różnica za wcześniejsze miesiące, fundusz zdrowia"
+        }
       }
     },
     {
@@ -86,14 +1352,30 @@
       "required": true,
       "defaultValue": 0,
       "translations": {
-        "ro": { "label": "Sumă" },
-        "de": { "label": "Betrag" },
-        "fr": { "label": "Montant" },
-        "es": { "label": "Importe" },
-        "it": { "label": "Importo" },
-        "hu": { "label": "Összeg" },
-        "nl": { "label": "Bedrag" },
-        "pl": { "label": "Kwota" }
+        "ro": {
+          "label": "Sumă"
+        },
+        "de": {
+          "label": "Betrag"
+        },
+        "fr": {
+          "label": "Montant"
+        },
+        "es": {
+          "label": "Importe"
+        },
+        "it": {
+          "label": "Importo"
+        },
+        "hu": {
+          "label": "Összeg"
+        },
+        "nl": {
+          "label": "Bedrag"
+        },
+        "pl": {
+          "label": "Kwota"
+        }
       }
     },
     {
@@ -101,14 +1383,30 @@
       "type": "uuid",
       "label": "Leave request",
       "translations": {
-        "ro": { "label": "Cerere de concediu" },
-        "de": { "label": "Urlaubsantrag" },
-        "fr": { "label": "Demande de congé" },
-        "es": { "label": "Solicitud de permiso" },
-        "it": { "label": "Richiesta di congedo" },
-        "hu": { "label": "Szabadságkérelem" },
-        "nl": { "label": "Verlofaanvraag" },
-        "pl": { "label": "Wniosek urlopowy" }
+        "ro": {
+          "label": "Cerere de concediu"
+        },
+        "de": {
+          "label": "Urlaubsantrag"
+        },
+        "fr": {
+          "label": "Demande de congé"
+        },
+        "es": {
+          "label": "Solicitud de permiso"
+        },
+        "it": {
+          "label": "Richiesta di congedo"
+        },
+        "hu": {
+          "label": "Szabadságkérelem"
+        },
+        "nl": {
+          "label": "Verlofaanvraag"
+        },
+        "pl": {
+          "label": "Wniosek urlopowy"
+        }
       }
     },
     {
@@ -116,14 +1414,30 @@
       "type": "textarea",
       "label": "Notes",
       "translations": {
-        "ro": { "label": "Note" },
-        "de": { "label": "Notizen" },
-        "fr": { "label": "Notes" },
-        "es": { "label": "Notas" },
-        "it": { "label": "Note" },
-        "hu": { "label": "Jegyzetek" },
-        "nl": { "label": "Notities" },
-        "pl": { "label": "Notatki" }
+        "ro": {
+          "label": "Note"
+        },
+        "de": {
+          "label": "Notizen"
+        },
+        "fr": {
+          "label": "Notes"
+        },
+        "es": {
+          "label": "Notas"
+        },
+        "it": {
+          "label": "Note"
+        },
+        "hu": {
+          "label": "Jegyzetek"
+        },
+        "nl": {
+          "label": "Notities"
+        },
+        "pl": {
+          "label": "Notatki"
+        }
       }
     }
   ],
@@ -140,7 +1454,21 @@
     }
   ],
   "validation": [
-    { "field": "days", "rule": "min", "config": { "value": 1 }, "message": "Sick leave is at least a day." },
-    { "field": "amount", "rule": "min", "config": { "value": 0 }, "message": "This figure is not negative." }
+    {
+      "field": "days",
+      "rule": "min",
+      "config": {
+        "value": 0
+      },
+      "message": "Days are not negative."
+    },
+    {
+      "field": "amount",
+      "rule": "min",
+      "config": {
+        "value": 0
+      },
+      "message": "This figure is not negative."
+    }
   ]
 }

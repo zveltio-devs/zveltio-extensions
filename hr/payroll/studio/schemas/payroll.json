@@ -105,6 +105,43 @@
           "label": "common.edit"
         }
       ]
+    },
+    {
+      "title": "hr.payroll.tab.employer",
+      "type": "form",
+      "collection": "payroll_employer",
+      "record": "singleton",
+      "fields": [
+        "name",
+        "tax_id",
+        "reg_no",
+        "caen",
+        "address",
+        "phone",
+        "email",
+        "health_house",
+        "last_name",
+        "first_name",
+        "role"
+      ]
+    },
+    {
+      "title": "hr.payroll.tab.people",
+      "type": "list",
+      "collection": "payroll_people",
+      "fields": [
+        "employee_id",
+        "health_house",
+        {
+          "field": "pensioner",
+          "display": "flag"
+        },
+        "minimum_base_exemption",
+        "notes"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }
