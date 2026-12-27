@@ -78,7 +78,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
     };
   });
   const rates = new Map<number, number>();
-  for (const l of lines) rates.set(l.vat_rate, round2((rates.get(l.vat_rate) ?? 0) + l.net_amount));
+  for (const l of lines) rates.set(l.vat_rate, round2((rates.get(l.vat_rate) ?? 0) + n(l.net_amount)));
   const vat_breakdown = [...rates]
     .sort(([a], [b]) => b - a)
     .map(([rate, base]) => ({ category: null, rate, base, vat: round2((base * rate) / 100), reason: null }));
