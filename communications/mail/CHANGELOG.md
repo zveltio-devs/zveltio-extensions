@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.1 (2026-12-27)
+
+- fix: a new message, when no account is the default, is written from the account added first; it took the one added last
+
 ## 5.0.0 (2026-12-26)
 
 - **Breaking:** a member reads only the messages, folders and attachments of the mailboxes they added; every colleague could read them all. An administrator still reads all of them. The sync on the clock now runs in the name of each mailbox's owner, so what it stores is theirs. Needs engine 3.0.0-beta.153

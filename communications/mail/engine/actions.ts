@@ -134,7 +134,7 @@ async function start(host: Host, accountId: string): Promise<{ identity: Row; si
 /** The account named, or the default one, else the first that is active. */
 async function accountOr(host: Host, id: string | undefined): Promise<Row> {
   if (id) return account(host, id);
-  const { records } = (await host.collections.list(ACCOUNTS, { filter: { is_active: { eq: true } }, sort: 'created_at', limit: 100 })) as { records?: Row[] };
+  const { records } = (await host.collections.list(ACCOUNTS, { filter: { is_active: { eq: true } }, sort: 'created_at', order: 'asc', limit: 100 })) as { records?: Row[] };
   const a = records?.find((x) => x.is_default) ?? records?.[0];
   if (!a) throw new ActionRefusal(409, 'no_account', 'Add a mail account first.');
   return a;
