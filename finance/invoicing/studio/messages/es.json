@@ -141,5 +141,6 @@
   "invoicing.action.email": "Preparar el correo",
   "invoicing.emailReady": "El mensaje está listo en Correo, en Borradores. Léalo y envíelo desde allí.",
   "invoicing.action.retryEmail": "Enviar de nuevo el correo",
-  "invoicing.retryEmailConfirm": "Es posible que este correo ya haya llegado al cliente. ¿Enviarlo otra vez?"
+  "invoicing.retryEmailConfirm": "Es posible que este correo ya haya llegado al cliente. ¿Enviarlo otra vez?",
+  "invoicing.settings.vatExemptionReason": "Base legal de las facturas sin IVA"
 }

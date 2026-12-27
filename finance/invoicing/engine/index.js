@@ -78,6 +78,7 @@ var ro = {
   vat_on_collection: "TVA la \xEEncasare",
   exempt: "Scutit de TVA",
   non_taxable: "Opera\u021Biune neimpozabil\u0103",
+  not_registered: "Nepl\u0103titor de TVA",
   notes: "Note",
   reason: "Motiv",
   corrects: "Corecteaz\u0103 factura",
@@ -127,6 +128,7 @@ var WORDS = {
     vat_on_collection: "VAT on collection (cash accounting)",
     exempt: "VAT exempt",
     non_taxable: "Outside the scope of VAT",
+    not_registered: "Seller not registered for VAT",
     notes: "Notes",
     reason: "Reason",
     corrects: "Corrects invoice",
@@ -174,6 +176,7 @@ var WORDS = {
     vat_on_collection: "Besteuerung nach vereinnahmten Entgelten",
     exempt: "Umsatzsteuerfrei",
     non_taxable: "Nicht steuerbarer Umsatz",
+    not_registered: "Verk\xE4ufer nicht umsatzsteuerpflichtig",
     notes: "Anmerkungen",
     reason: "Grund",
     corrects: "Berichtigt die Rechnung",
@@ -221,6 +224,7 @@ var WORDS = {
     vat_on_collection: "TVA sur les encaissements",
     exempt: "Exon\xE9r\xE9 de TVA",
     non_taxable: "Op\xE9ration hors champ de la TVA",
+    not_registered: "Vendeur non assujetti \xE0 la TVA",
     notes: "Remarques",
     reason: "Motif",
     corrects: "Corrige la facture",
@@ -268,6 +272,7 @@ var WORDS = {
     vat_on_collection: "R\xE9gimen especial del criterio de caja",
     exempt: "Exento de IVA",
     non_taxable: "Operaci\xF3n no sujeta a IVA",
+    not_registered: "Vendedor no sujeto a IVA",
     notes: "Notas",
     reason: "Motivo",
     corrects: "Corrige la factura",
@@ -315,6 +320,7 @@ var WORDS = {
     vat_on_collection: "IVA per cassa",
     exempt: "Esente IVA",
     non_taxable: "Operazione fuori campo IVA",
+    not_registered: "Venditore non soggetto IVA",
     notes: "Note",
     reason: "Motivo",
     corrects: "Rettifica la fattura",
@@ -362,6 +368,7 @@ var WORDS = {
     vat_on_collection: "P\xE9nzforgalmi elsz\xE1mol\xE1s",
     exempt: "\xC1FA-mentes",
     non_taxable: "\xC1FA hat\xE1ly\xE1n k\xEDv\xFCli \xFCgylet",
+    not_registered: "Nem \xE1faalany elad\xF3",
     notes: "Megjegyz\xE9sek",
     reason: "Indok",
     corrects: "A k\xF6vetkez\u0151 sz\xE1ml\xE1t jav\xEDtja:",
@@ -409,6 +416,7 @@ var WORDS = {
     vat_on_collection: "Kasstelsel",
     exempt: "Vrijgesteld van btw",
     non_taxable: "Buiten de werkingssfeer van de btw",
+    not_registered: "Verkoper niet btw-plichtig",
     notes: "Opmerkingen",
     reason: "Reden",
     corrects: "Corrigeert factuur",
@@ -456,6 +464,7 @@ var WORDS = {
     vat_on_collection: "Metoda kasowa",
     exempt: "Zwolnione z VAT",
     non_taxable: "Czynno\u015B\u0107 niepodlegaj\u0105ca VAT",
+    not_registered: "Sprzedawca nieb\u0119d\u0105cy podatnikiem VAT",
     notes: "Uwagi",
     reason: "Pow\xF3d",
     corrects: "Koryguje faktur\u0119",
@@ -550,8 +559,9 @@ async function claimNumber(host, docType, series) {
   }
   throw new ActionRefusal(409, "series_busy", "The series is being used by other requests; try again.");
 }
-async function seller(host) {
-  const c = records(await host.collections.list("company_profile", { sort: "created_at", order: "asc", limit: 1, count: "none" }))[0];
+var company = async (host) => records(await host.collections.list("company_profile", { sort: "created_at", order: "asc", limit: 1, count: "none" }))[0];
+var chargesVat = (regime) => regime === "standard" || regime === "vat_on_collection";
+function seller(c) {
   if (!c)
     return { seller_country: "RO" };
   return {
@@ -573,6 +583,7 @@ var COMPANY = [
   "reg_no",
   "vat_payer",
   "vat_on_collection",
+  "vat_exemption_reason",
   "address",
   "city",
   "county",
@@ -588,12 +599,11 @@ var COMPANY = [
 var saveCompany = async (input, host) => {
   const d = input;
   const data = Object.fromEntries(COMPANY.filter((k) => (k in d)).map((k) => [k, d[k] === "" ? null : d[k]]));
-  const current = async () => records(await host.collections.list("company_profile", { sort: "created_at", order: "asc", limit: 1, count: "none" }))[0];
-  const row = await current();
+  const row = await company(host);
   if (row)
     return host.collections.update("company_profile", String(row.id), data);
   return host.collections.insert("company_profile", { ...data, singleton: "company" }).catch(async (err) => {
-    const won = await current();
+    const won = await company(host);
     if (!won)
       throw err;
     return host.collections.update("company_profile", String(won.id), data);
@@ -676,7 +686,13 @@ async function fromCatalogue(host, l, currency) {
 var createInvoice = async (input, host) => {
   const d = blankless(input);
   const docType = d.doc_type ?? "invoice";
-  const regime = d.vat_regime ?? "standard";
+  const firm = await company(host);
+  const registered = firm?.vat_payer !== false;
+  if (!registered && d.vat_regime) {
+    throw new ActionRefusal(409, "seller_not_vat_registered", "The company profile says that the firm is not registered for VAT: its invoices carry none, so leave the VAT regime empty.");
+  }
+  const regime = d.vat_regime ?? (!registered ? "not_registered" : firm?.vat_on_collection ? "vat_on_collection" : "standard");
+  const reason = d.vat_exemption_reason ?? (registered ? null : firm?.vat_exemption_reason ?? null);
   const currency = d.currency ?? "RON";
   if (d.client_type === "organization" && !d.client_tax_id) {
     throw new ActionRefusal(400, "client_tax_id_required", "An invoice to an organization names its tax code (Cod fiscal art. 319).");
@@ -697,16 +713,16 @@ var createInvoice = async (input, host) => {
   const issue = d.issue_date ?? todayIn(host.timezone);
   const due = d.due_date ?? addDays(issue, d.due_days ?? 30);
   const disc = d.discount_percent ?? 0;
-  const chargesVat = regime === "standard" || regime === "vat_on_collection";
+  const charged = chargesVat(regime);
   const named = [];
   for (const l of d.lines)
     named.push(await fromCatalogue(host, l, currency));
   const lines = named.map((l, i) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? d.tax_rate ?? STANDARD_VAT;
+    const tax_rate = registered ? l.tax_rate ?? d.tax_rate ?? STANDARD_VAT : 0;
     const base = quantity * unit_price * (1 - disc / 100);
-    const vat = chargesVat ? round2(base * tax_rate / 100) : 0;
+    const vat = charged ? round2(base * tax_rate / 100) : 0;
     return { l, quantity, unit_price, tax_rate, base, vat, sort_order: l.sort_order ?? i };
   });
   const gross = lines.reduce((s, x) => s + x.quantity * x.unit_price, 0);
@@ -722,8 +738,9 @@ var createInvoice = async (input, host) => {
   await findSeries(host, docType, d.series);
   const inv = await host.collections.insert(I, {
     ...pick(d, PARTY.filter((k) => k.startsWith("client_"))),
-    ...await seller(host),
-    ...pick(d, ["delegate_name", "delegate_id_card", "delegate_vehicle", "delivery_date", "exchange_date", "notes", "footer_notes", "po_number", "recurring_interval", "vat_exemption_reason", "language"]),
+    ...seller(firm),
+    ...pick(d, ["delegate_name", "delegate_id_card", "delegate_vehicle", "delivery_date", "exchange_date", "notes", "footer_notes", "po_number", "recurring_interval", "language"]),
+    vat_exemption_reason: reason,
     automatic: d.automatic ?? "by_hand",
     series: d.series ?? null,
     doc_type: docType,
@@ -732,7 +749,7 @@ var createInvoice = async (input, host) => {
     currency,
     vat_regime: regime,
     exchange_rate: d.exchange_rate ?? null,
-    tax_rate: d.tax_rate ?? STANDARD_VAT,
+    tax_rate: registered ? d.tax_rate ?? STANDARD_VAT : 0,
     discount_percent: disc,
     discount_amount: round2(gross - subtotal),
     subtotal: round2(subtotal),
@@ -889,12 +906,13 @@ var createCreditNote = async (input, host) => {
   const client_name = d.client_name ?? original?.client_name;
   if (!client_name)
     throw new ActionRefusal(422, "client_required", "Name the client, or the invoice the note corrects.");
+  const withVat = original ? chargesVat(original.vat_regime ?? "standard") : (await company(host))?.vat_payer !== false;
   const charged = original?.vat_breakdown;
   const rate = charged?.length === 1 ? n(charged[0].rate) : n(original?.tax_rate ?? STANDARD_VAT);
   const lines = d.lines.map((l) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? rate;
+    const tax_rate = withVat ? l.tax_rate ?? rate : 0;
     return { description: l.description, quantity, unit_price, tax_rate, base: quantity * unit_price };
   });
   const subtotal = lines.reduce((s, l) => s + l.base, 0);
@@ -980,7 +998,7 @@ function documentHtml(inv, lines, language = inv.language) {
   const breakdown = Array.isArray(inv.vat_breakdown) ? inv.vat_breakdown : [];
   const cur = esc(inv.currency);
   const money = (v) => `${n(v).toFixed(2)} ${cur}`;
-  const regimeNote = inv.vat_regime === "reverse_charge" ? w.reverse_charge : inv.vat_regime === "vat_on_collection" ? w.vat_on_collection : inv.vat_regime === "exempt" ? `${w.exempt}${inv.vat_exemption_reason ? ` \u2014 ${esc(inv.vat_exemption_reason)}` : ""}` : inv.vat_regime === "non_taxable" ? w.non_taxable : "";
+  const regimeNote = inv.vat_regime === "reverse_charge" ? w.reverse_charge : inv.vat_regime === "vat_on_collection" ? w.vat_on_collection : inv.vat_regime === "exempt" ? w.exempt : inv.vat_regime === "non_taxable" ? w.non_taxable : inv.vat_regime === "not_registered" ? w.not_registered : "";
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8">
 <style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:16px}
@@ -1028,7 +1046,7 @@ ${inv.delegate_name ? `<p>${w.delegate}: ${esc(inv.delegate_name)}${inv.delegate
   ${lines.map((l) => `<tr><td>${esc(l.description)}</td><td>${esc(l.unit)}</td><td class="num" align="right">${esc(l.quantity)}</td><td class="num" align="right">${money(l.unit_price)}</td><td class="num" align="right">${esc(l.tax_rate)}%</td><td class="num" align="right">${money(l.total)}</td></tr>`).join("")}
   </tbody>
 </table>
-${breakdown.length > 0 ? `<table class="vat-table">
+${breakdown.length > 0 && inv.vat_regime !== "not_registered" ? `<table class="vat-table">
   <thead><tr><th>${w.vat_rate}</th><th class="num" align="right">${w.base}</th><th class="num" align="right">${w.vat}</th></tr></thead>
   <tbody>${breakdown.map((b) => `<tr><td>${esc(b.rate)}%</td><td class="num" align="right">${money(b.base)}</td><td class="num" align="right">${money(b.vat)}</td></tr>`).join("")}</tbody>
 </table>` : ""}
@@ -1039,7 +1057,7 @@ ${breakdown.length > 0 ? `<table class="vat-table">
   <tr class="total-row"><td>${inv.doc_type === "credit_note" ? w.credited : w.to_pay}</td><td class="num" align="right">${money(inv.total)}</td></tr>
 </table>
 ${inv.exchange_rate ? `<p>${w.rate}: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` ${w.rate_on} ${esc(day(inv.exchange_date))}` : ""}${inv.tax_amount_ron ? ` \xB7 ${w.vat_ron}: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ""}</p>` : ""}
-${regimeNote ? `<div class="regime">${regimeNote}</div>` : ""}
+${regimeNote ? `<div class="regime">${regimeNote}${inv.vat_exemption_reason ? ` \u2014 ${esc(inv.vat_exemption_reason)}` : ""}</div>` : ""}
 ${inv.notes ? `<p><strong>${w.notes}:</strong> ${esc(inv.notes)}</p>` : ""}
 ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_notes)}</p>` : ""}
 </body></html>`;
@@ -1113,7 +1131,8 @@ var renderCreditNote = async (input, host) => {
   const { id, language } = input;
   const cn = await load(host, CN, id, "credit_note");
   const original = cn.original_invoice_id ? await host.collections.read(I, String(cn.original_invoice_id)) : null;
-  const parties = original ? pick(original, PARTY) : await seller(host);
+  const firm = original ? undefined : await company(host);
+  const parties = original ? pick(original, [...PARTY, "vat_regime", "vat_exemption_reason"]) : { ...seller(firm), ...firm?.vat_payer === false && { vat_regime: "not_registered", vat_exemption_reason: firm.vat_exemption_reason } };
   const spoken = String(language ?? original?.language ?? "ro");
   const w = WORDS[spoken] ?? WORDS.ro;
   const reason = [`${w.reason}: ${cn.reason}`, original?.number && `${w.corrects} ${original.number} ${w.corrects_of} ${day(original.issue_date)}`];

@@ -93,5 +93,8 @@
   "compliance.ro.efactura.section.sellerSaved": "Vendeur (vide : celui enregistré avec la connexion ANAF)",
   "compliance.ro.efactura.section.stornos": "Storno",
   "compliance.ro.efactura.form.sellerRegCom": "N° registre du vendeur",
-  "compliance.ro.efactura.form.sellerBank": "Banque du vendeur"
+  "compliance.ro.efactura.form.sellerBank": "Banque du vendeur",
+  "compliance.ro.efactura.form.exchangeRate": "Taux de change en RON",
+  "compliance.ro.efactura.form.vatRegime": "Régime de TVA (vide : celui de la connexion ANAF)",
+  "compliance.ro.efactura.form.exemptionReason": "Base légale de l'exonération"
 }

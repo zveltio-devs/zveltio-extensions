@@ -141,5 +141,6 @@
   "invoicing.action.email": "Pregătește e-mailul",
   "invoicing.emailReady": "Mesajul e pregătit în E-mail, la Ciorne. Citește-l și trimite-l de acolo.",
   "invoicing.action.retryEmail": "Trimite din nou e-mailul",
-  "invoicing.retryEmailConfirm": "E-mailul poate a ajuns deja la client. Îl trimitem încă o dată?"
+  "invoicing.retryEmailConfirm": "E-mailul poate a ajuns deja la client. Îl trimitem încă o dată?",
+  "invoicing.settings.vatExemptionReason": "Temeiul facturilor fără TVA"
 }

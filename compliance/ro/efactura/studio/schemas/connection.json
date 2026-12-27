@@ -28,7 +28,9 @@
         "seller_city",
         "seller_county",
         "seller_iban",
-        "seller_bank"
+        "seller_bank",
+        "vat_regime",
+        "vat_exemption_reason"
       ]
     },
     {

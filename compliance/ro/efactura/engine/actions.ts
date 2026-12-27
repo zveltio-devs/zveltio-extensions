@@ -1,6 +1,6 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
 import { FILES, INVOICES, LINES, MESSAGES, SETTINGS, authorizeUrl, fromBase64 } from './anaf.js';
-import { addressProblems, type InvoiceData, type InvoiceLine, generateUBLXML } from './ubl-generator.js';
+import { addressProblems, chargesVat, type InvoiceData, type InvoiceLine, generateUBLXML, vatProblems } from './ubl-generator.js';
 
 // The engine runs every action as the caller, through the data API, in the
 // request's transaction. What goes to ANAF is a job (`jobs.ts`): an action
@@ -15,6 +15,7 @@ const num = (v: unknown) => {
 };
 const day = (v: unknown) => String(v ?? '').slice(0, 10);
 const round2 = (n: number) => Math.round(n * 100) / 100;
+const rate6 = (n: number) => Math.round(n * 1e6) / 1e6;
 const opt = (v: unknown) => (v === null || v === undefined || v === '' ? undefined : String(v));
 
 async function invoice(host: Host, id: string): Promise<Row> {
@@ -64,13 +65,15 @@ const differs = (a: unknown, b: number) => a === null || a === undefined || Math
 /**
  * Bring the amounts in line with what a person changed: a line whose VAT or
  * total no longer follows from its quantity, price and rate is computed again,
- * and so are the invoice's sums. Answers the lines and sums as they now stand.
+ * and so are the invoice's sums. Under a regime without VAT the lines carry no
+ * rate either. Answers the lines and sums as they now stand.
  */
 async function settle(host: Host, inv: Row): Promise<{ lines: Row[]; sums: ReturnType<typeof sums> }> {
   const ls = await linesOf(host, inv.id);
   for (const l of ls) {
-    const a = amounts(l);
-    if (!differs(l.vat_amount, a.vat_amount) && !differs(l.line_total, a.line_total)) continue;
+    const vat_rate = chargesVat(inv.vat_regime) ? num(l.vat_rate) : 0;
+    const a = { vat_rate, ...amounts({ ...l, vat_rate }) };
+    if (vat_rate === num(l.vat_rate) && !differs(l.vat_amount, a.vat_amount) && !differs(l.line_total, a.line_total)) continue;
     await host.collections.update(LINES, l.id, a);
     Object.assign(l, a);
   }
@@ -104,6 +107,9 @@ function toInvoiceData(inv: Row, ls: Row[]): InvoiceData {
     invoice_date: day(inv.invoice_date),
     due_date: inv.due_date ? day(inv.due_date) : undefined,
     currency: String(inv.currency || 'RON'),
+    exchange_rate: num(inv.exchange_rate) || undefined,
+    vat_regime: opt(inv.vat_regime),
+    vat_exemption_reason: opt(inv.vat_exemption_reason),
     seller_name: String(inv.seller_name),
     seller_cui: String(inv.seller_cui),
     seller_reg_com: opt(inv.seller_reg_com),
@@ -141,6 +147,8 @@ const generateXml: ExtensionAction = async (input, host) => {
   // ANAF refuses these after the upload; said here, while the invoice is still easy to correct.
   const problems = addressProblems(data);
   if (problems.length) throw new ActionRefusal(422, 'address_incomplete', `ANAF would refuse this invoice: ${problems.join('; ')}.`);
+  const vat = vatProblems(data);
+  if (vat.length) throw new ActionRefusal(422, 'vat_incomplete', `This invoice cannot be filed as it is: ${vat.join('; ')}.`);
   const xml = generateUBLXML(data);
   const file = await fileOf(host, id);
   // A new XML makes the PDF rendered from the old one wrong.
@@ -214,6 +222,9 @@ const storno: ExtensionAction = async (input, host) => {
   if ((records as Row[]).length) throw new ActionRefusal(409, 'storno_exists', 'This invoice already has a storno.');
   const keep = [
     'currency',
+    'exchange_rate',
+    'vat_regime',
+    'vat_exemption_reason',
     'seller_name',
     'seller_cui',
     'seller_reg_com',
@@ -279,14 +290,10 @@ const fromInvoice: ExtensionAction = async (input, host) => {
   if (src.doc_type && src.doc_type !== 'invoice') {
     throw new ActionRefusal(409, 'not_a_tax_invoice', 'Only an invoice is filed with ANAF, not a proforma or a delivery note.');
   }
-  // What the UBL generator cannot express yet is refused rather than filed wrong:
-  // a VAT regime other than standard (AE/E/K/Z categories), a discount, a foreign
-  // currency (TaxCurrencyCode and the RON VAT amount).
-  if ((src.vat_regime ?? 'standard') !== 'standard' || num(src.discount_percent) || num(src.discount_amount)) {
-    throw new ActionRefusal(422, 'not_mapped', 'Invoices with a special VAT regime or a discount are not drafted automatically yet; enter this one by hand.');
-  }
-  if ((src.currency || 'RON') !== 'RON') {
-    throw new ActionRefusal(422, 'not_mapped', 'Only RON invoices are drafted automatically yet.');
+  const discount = num(src.discount_percent);
+  // An export and an intra-Community supply have categories of their own (G, K), which nothing here tells apart yet.
+  if (['exempt', 'non_taxable'].includes(src.vat_regime) && (src.client_country || 'RO').toUpperCase() !== 'RO') {
+    throw new ActionRefusal(422, 'not_mapped', 'An exempt supply to a buyer outside Romania is not filed from here yet.');
   }
   const ls: Row[] = [];
   for (let page = 1; ; page++) {
@@ -307,6 +314,9 @@ const fromInvoice: ExtensionAction = async (input, host) => {
     invoice_date: day(src.issue_date),
     due_date: src.due_date ? day(src.due_date) : null,
     currency: src.currency || 'RON',
+    exchange_rate: src.exchange_rate ?? null,
+    vat_regime: src.vat_regime || 'standard',
+    vat_exemption_reason: src.vat_exemption_reason ?? null,
     seller_name: src.seller_name,
     seller_cui: src.seller_tax_id,
     seller_reg_com: src.seller_reg_no ?? null,
@@ -329,15 +339,20 @@ const fromInvoice: ExtensionAction = async (input, host) => {
   await insertLines(
     host,
     drafted.id,
-    ls.map((l) => ({
-      description: String(l.description),
-      quantity: num(l.quantity),
-      unit: String(l.unit || 'H87'),
-      unit_price: num(l.unit_price),
-      vat_rate: num(l.tax_rate),
-      vat_amount: round2(num(l.total) - num(l.unit_price) * num(l.quantity)),
-      line_total: num(l.total),
-    })),
+    ls.map((l) => {
+      // The price after the discount: the standard's net price, so the line's sum follows from it.
+      const unit_price = rate6(num(l.unit_price) * (1 - discount / 100));
+      return {
+        description: String(l.description),
+        quantity: num(l.quantity),
+        unit: String(l.unit || 'H87'),
+        unit_price,
+        vat_rate: chargesVat(src.vat_regime) ? num(l.tax_rate) : 0,
+        // As invoicing computed it: a difference of the rounded total would move a cent.
+        vat_amount: chargesVat(src.vat_regime) ? round2((num(l.quantity) * num(l.unit_price) * (1 - discount / 100) * num(l.tax_rate)) / 100) : 0,
+        line_total: num(l.total),
+      };
+    }),
   );
   return drafted;
 };
@@ -440,13 +455,15 @@ const SELLER_NEEDED = ['seller_name', 'seller_cui', 'seller_address', 'seller_ci
 /**
  * A draft entered by hand. A line carries what a person types; its VAT and its
  * total (with VAT, as `fromInvoice` stores it), and the invoice's sums, are
- * computed here, so they cannot disagree. A seller left out is the one saved
- * with the ANAF connection.
+ * computed here, so they cannot disagree. A seller and a VAT regime left out
+ * are the ones saved with the ANAF connection.
  */
 const createInvoice: ExtensionAction = async (input, host) => {
   const { lines: typed, ...head } = input as Row & { lines: Row[] };
+  const saved = ((await host.collections.list(SETTINGS, { limit: 1, count: 'none' })).records as Row[])[0] ?? {};
+  head.vat_regime ||= saved.vat_regime || 'standard';
+  if (head.vat_regime === 'not_registered') head.vat_exemption_reason ||= saved.vat_exemption_reason ?? undefined;
   if (SELLER_NEEDED.some((f) => !head[f])) {
-    const saved = ((await host.collections.list(SETTINGS, { limit: 1, count: 'none' })).records as Row[])[0] ?? {};
     for (const [field, from] of Object.entries(SELLER)) head[field] ||= saved[from] ?? undefined;
     const missing = SELLER_NEEDED.filter((f) => !head[f]);
     if (missing.length) {
@@ -463,7 +480,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
       quantity: num(l.quantity ?? 1),
       unit: String(l.unit || 'H87'),
       unit_price: num(l.unit_price),
-      vat_rate: num(l.vat_rate),
+      vat_rate: chargesVat(head.vat_regime) ? num(l.vat_rate) : 0,
     };
     return { ...line, ...amounts(line) };
   });

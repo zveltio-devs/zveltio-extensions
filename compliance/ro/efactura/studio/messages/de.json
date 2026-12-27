@@ -93,5 +93,8 @@
   "compliance.ro.efactura.section.sellerSaved": "Verkäufer (leer: der bei der ANAF-Verbindung gespeicherte)",
   "compliance.ro.efactura.section.stornos": "Storno",
   "compliance.ro.efactura.form.sellerRegCom": "Registernr. des Verkäufers",
-  "compliance.ro.efactura.form.sellerBank": "Bank des Verkäufers"
+  "compliance.ro.efactura.form.sellerBank": "Bank des Verkäufers",
+  "compliance.ro.efactura.form.exchangeRate": "Wechselkurs zu RON",
+  "compliance.ro.efactura.form.vatRegime": "USt-Regelung (leer: die bei der ANAF-Verbindung gespeicherte)",
+  "compliance.ro.efactura.form.exemptionReason": "Rechtsgrundlage der Befreiung"
 }

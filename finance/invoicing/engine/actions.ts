@@ -136,9 +136,15 @@ async function claimNumber(host: Data, docType: string, series?: string) {
   throw new ActionRefusal(409, 'series_busy', 'The series is being used by other requests; try again.');
 }
 
+/** The tenant's one company profile, or undefined while nobody has saved it. */
+const company = async (host: Data) =>
+  records(await host.collections.list('company_profile', { sort: 'created_at', order: 'asc', limit: 1, count: 'none' }))[0];
+
+/** Whether an invoice under this VAT regime charges VAT. */
+const chargesVat = (regime: unknown) => regime === 'standard' || regime === 'vat_on_collection';
+
 /** The issuing company as it is now; copied onto the invoice so a later edit does not rewrite it. */
-async function seller(host: Host): Promise<Row> {
-  const c = records(await host.collections.list('company_profile', { sort: 'created_at', order: 'asc', limit: 1, count: 'none' }))[0];
+function seller(c: Row | undefined): Row {
   if (!c) return { seller_country: 'RO' };
   return {
     seller_name: c.legal_name || c.name,
@@ -154,7 +160,7 @@ async function seller(host: Host): Promise<Row> {
 }
 
 const COMPANY = [
-  'name', 'legal_name', 'tax_id', 'reg_no', 'vat_payer', 'vat_on_collection', 'address', 'city', 'county', 'country',
+  'name', 'legal_name', 'tax_id', 'reg_no', 'vat_payer', 'vat_on_collection', 'vat_exemption_reason', 'address', 'city', 'county', 'country',
   'iban', 'bank', 'share_capital', 'email', 'phone', 'website', 'logo_url',
 ];
 
@@ -166,13 +172,11 @@ const COMPANY = [
 const saveCompany: ExtensionAction = async (input, host) => {
   const d = input as Row;
   const data = Object.fromEntries(COMPANY.filter((k) => k in d).map((k) => [k, d[k] === '' ? null : d[k]]));
-  const current = async () =>
-    records(await host.collections.list('company_profile', { sort: 'created_at', order: 'asc', limit: 1, count: 'none' }))[0];
-  const row = await current();
+  const row = await company(host);
   if (row) return host.collections.update('company_profile', String(row.id), data);
   // `singleton` is unique: a concurrent first save loses the insert and updates the winner's row.
   return host.collections.insert('company_profile', { ...data, singleton: 'company' }).catch(async (err) => {
-    const won = await current();
+    const won = await company(host);
     if (!won) throw err;
     return host.collections.update('company_profile', String(won.id), data);
   });
@@ -264,7 +268,14 @@ async function fromCatalogue(host: Host, l: LineIn, currency: string): Promise<L
 const createInvoice: ExtensionAction = async (input, host) => {
   const d = blankless(input as InvoiceIn);
   const docType = d.doc_type ?? 'invoice';
-  const regime = d.vat_regime ?? 'standard';
+  const firm = await company(host);
+  // A firm that is not registered for VAT charges none on anything it sells (Cod fiscal art. 310).
+  const registered = firm?.vat_payer !== false;
+  if (!registered && d.vat_regime) {
+    throw new ActionRefusal(409, 'seller_not_vat_registered', 'The company profile says that the firm is not registered for VAT: its invoices carry none, so leave the VAT regime empty.');
+  }
+  const regime = d.vat_regime ?? (!registered ? 'not_registered' : firm?.vat_on_collection ? 'vat_on_collection' : 'standard');
+  const reason = d.vat_exemption_reason ?? (registered ? null : (firm?.vat_exemption_reason ?? null));
   const currency = d.currency ?? 'RON';
   if (d.client_type === 'organization' && !d.client_tax_id) {
     throw new ActionRefusal(400, 'client_tax_id_required', 'An invoice to an organization names its tax code (Cod fiscal art. 319).');
@@ -288,15 +299,15 @@ const createInvoice: ExtensionAction = async (input, host) => {
   const due = d.due_date ?? addDays(issue, d.due_days ?? 30);
   const disc = d.discount_percent ?? 0;
   // Reverse charge and exemption charge no VAT; the line rates still describe the goods.
-  const chargesVat = regime === 'standard' || regime === 'vat_on_collection';
+  const charged = chargesVat(regime);
   const named: (LineIn & { description: string })[] = [];
   for (const l of d.lines) named.push(await fromCatalogue(host, l, currency));
   const lines = named.map((l, i) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? d.tax_rate ?? STANDARD_VAT;
+    const tax_rate = registered ? (l.tax_rate ?? d.tax_rate ?? STANDARD_VAT) : 0;
     const base = quantity * unit_price * (1 - disc / 100);
-    const vat = chargesVat ? round2((base * tax_rate) / 100) : 0;
+    const vat = charged ? round2((base * tax_rate) / 100) : 0;
     return { l, quantity, unit_price, tax_rate, base, vat, sort_order: l.sort_order ?? i };
   });
   const gross = lines.reduce((s, x) => s + x.quantity * x.unit_price, 0);
@@ -315,8 +326,9 @@ const createInvoice: ExtensionAction = async (input, host) => {
   await findSeries(host, docType, d.series);
   const inv = await host.collections.insert(I, {
     ...pick(d, PARTY.filter((k) => k.startsWith('client_'))),
-    ...(await seller(host)),
-    ...pick(d, ['delegate_name', 'delegate_id_card', 'delegate_vehicle', 'delivery_date', 'exchange_date', 'notes', 'footer_notes', 'po_number', 'recurring_interval', 'vat_exemption_reason', 'language']),
+    ...seller(firm),
+    ...pick(d, ['delegate_name', 'delegate_id_card', 'delegate_vehicle', 'delivery_date', 'exchange_date', 'notes', 'footer_notes', 'po_number', 'recurring_interval', 'language']),
+    vat_exemption_reason: reason,
     automatic: d.automatic ?? 'by_hand',
     series: d.series ?? null,
     doc_type: docType,
@@ -325,7 +337,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
     currency,
     vat_regime: regime,
     exchange_rate: d.exchange_rate ?? null,
-    tax_rate: d.tax_rate ?? STANDARD_VAT,
+    tax_rate: registered ? (d.tax_rate ?? STANDARD_VAT) : 0,
     discount_percent: disc,
     discount_amount: round2(gross - subtotal),
     subtotal: round2(subtotal),
@@ -602,12 +614,14 @@ const createCreditNote: ExtensionAction = async (input, host) => {
   const client_name = d.client_name ?? original?.client_name;
   if (!client_name) throw new ActionRefusal(422, 'client_required', 'Name the client, or the invoice the note corrects.');
   // A note gives back the VAT its invoice charged, whatever the standard rate is by now.
+  // One that charged none, or a firm that charges none, gives none back.
+  const withVat = original ? chargesVat(original.vat_regime ?? 'standard') : (await company(host))?.vat_payer !== false;
   const charged = original?.vat_breakdown as { rate: number }[] | undefined;
   const rate = charged?.length === 1 ? n(charged[0].rate) : n(original?.tax_rate ?? STANDARD_VAT);
   const lines = d.lines.map((l) => {
     const quantity = l.quantity ?? 1;
     const unit_price = l.unit_price ?? 0;
-    const tax_rate = l.tax_rate ?? rate;
+    const tax_rate = withVat ? (l.tax_rate ?? rate) : 0;
     return { description: l.description, quantity, unit_price, tax_rate, base: quantity * unit_price };
   });
   const subtotal = lines.reduce((s, l) => s + l.base, 0);
@@ -731,8 +745,9 @@ export function documentHtml(inv: Row, lines: Row[], language: unknown = inv.lan
   const regimeNote =
     inv.vat_regime === 'reverse_charge' ? w.reverse_charge
     : inv.vat_regime === 'vat_on_collection' ? w.vat_on_collection
-    : inv.vat_regime === 'exempt' ? `${w.exempt}${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ''}`
+    : inv.vat_regime === 'exempt' ? w.exempt
     : inv.vat_regime === 'non_taxable' ? w.non_taxable
+    : inv.vat_regime === 'not_registered' ? w.not_registered
     : '';
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8">
 <style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
@@ -781,7 +796,7 @@ ${inv.delegate_name ? `<p>${w.delegate}: ${esc(inv.delegate_name)}${inv.delegate
   ${lines.map((l) => `<tr><td>${esc(l.description)}</td><td>${esc(l.unit)}</td><td class="num" align="right">${esc(l.quantity)}</td><td class="num" align="right">${money(l.unit_price)}</td><td class="num" align="right">${esc(l.tax_rate)}%</td><td class="num" align="right">${money(l.total)}</td></tr>`).join('')}
   </tbody>
 </table>
-${breakdown.length > 0 ? `<table class="vat-table">
+${breakdown.length > 0 && inv.vat_regime !== 'not_registered' ? `<table class="vat-table">
   <thead><tr><th>${w.vat_rate}</th><th class="num" align="right">${w.base}</th><th class="num" align="right">${w.vat}</th></tr></thead>
   <tbody>${breakdown.map((b) => `<tr><td>${esc(b.rate)}%</td><td class="num" align="right">${money(b.base)}</td><td class="num" align="right">${money(b.vat)}</td></tr>`).join('')}</tbody>
 </table>` : ''}
@@ -792,7 +807,7 @@ ${breakdown.length > 0 ? `<table class="vat-table">
   <tr class="total-row"><td>${inv.doc_type === 'credit_note' ? w.credited : w.to_pay}</td><td class="num" align="right">${money(inv.total)}</td></tr>
 </table>
 ${inv.exchange_rate ? `<p>${w.rate}: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` ${w.rate_on} ${esc(day(inv.exchange_date))}` : ''}${inv.tax_amount_ron ? ` · ${w.vat_ron}: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ''}</p>` : ''}
-${regimeNote ? `<div class="regime">${regimeNote}</div>` : ''}
+${regimeNote ? `<div class="regime">${regimeNote}${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ''}</div>` : ''}
 ${inv.notes ? `<p><strong>${w.notes}:</strong> ${esc(inv.notes)}</p>` : ''}
 ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_notes)}</p>` : ''}
 </body></html>`;
@@ -878,7 +893,10 @@ const renderCreditNote: ExtensionAction = async (input, host) => {
   const { id, language } = input as { id: string; language?: string };
   const cn = await load(host, CN, id, 'credit_note');
   const original = cn.original_invoice_id ? await host.collections.read(I, String(cn.original_invoice_id)) : null;
-  const parties = original ? pick(original, PARTY) : await seller(host);
+  const firm = original ? undefined : await company(host);
+  const parties = original
+    ? pick(original, [...PARTY, 'vat_regime', 'vat_exemption_reason'])
+    : { ...seller(firm), ...(firm?.vat_payer === false && { vat_regime: 'not_registered', vat_exemption_reason: firm.vat_exemption_reason }) };
   const spoken = String(language ?? original?.language ?? 'ro');
   const w = WORDS[spoken] ?? WORDS.ro;
   const reason = [`${w.reason}: ${cn.reason}`, original?.number && `${w.corrects} ${original.number} ${w.corrects_of} ${day(original.issue_date)}`];

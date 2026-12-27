@@ -36,6 +36,10 @@
         {
           "field": "vat_on_collection",
           "label": "invoicing.vat.onCollection"
+        },
+        {
+          "field": "vat_exemption_reason",
+          "label": "invoicing.settings.vatExemptionReason"
         }
       ]
     },

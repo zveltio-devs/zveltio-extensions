@@ -93,5 +93,8 @@
   "compliance.ro.efactura.section.sellerSaved": "Eladó (üresen: az ANAF-kapcsolatnál mentett)",
   "compliance.ro.efactura.section.stornos": "Sztornó",
   "compliance.ro.efactura.form.sellerRegCom": "Eladó cégjegyzékszáma",
-  "compliance.ro.efactura.form.sellerBank": "Eladó bankja"
+  "compliance.ro.efactura.form.sellerBank": "Eladó bankja",
+  "compliance.ro.efactura.form.exchangeRate": "Árfolyam (RON)",
+  "compliance.ro.efactura.form.vatRegime": "ÁFA-szabály (üresen: az ANAF-kapcsolatnál mentett)",
+  "compliance.ro.efactura.form.exemptionReason": "Adómentesség jogalapja"
 }
