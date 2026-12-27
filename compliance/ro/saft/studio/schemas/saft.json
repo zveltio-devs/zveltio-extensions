@@ -1,38 +1,46 @@
 {
   "spec": "zveltio.view/2",
+  "id": "saft.list",
   "title": "compliance.ro.saft.title",
   "type": "list",
   "collection": "saft_exports",
   "fields": [
-    { "field": "period_start", "label": "compliance.ro.saft.ui.period_start", "display": "mono" },
-    { "field": "period_end", "label": "compliance.ro.saft.ui.period_end", "display": "mono" },
-    { "field": "company_name", "label": "compliance.ro.saft.col.company" },
-    { "field": "company_cui", "label": "compliance.ro.saft.col.cui", "display": "mono" },
-    { "field": "entries_count", "label": "compliance.ro.saft.col.lines" },
+    "period_start",
+    "period_end",
+    "kind",
     {
       "field": "status",
-      "label": "common.col.status",
       "display": "badge",
-      "tones": { "draft": "warning", "generated": "info" }
-    }
+      "tones": {
+        "draft": "muted",
+        "filed": "success"
+      }
+    },
+    "entries_count",
+    "notes_count",
+    "anaf_ref"
   ],
   "sort": "-period_start",
-  "rowActions": [
+  "actions": [
     {
       "action": "generate",
-      "label": "compliance.ro.saft.btn.generateXml",
-      "confirm": "compliance.ro.saft.draft",
-      "input": { "id": { "$record": "id" } }
-    },
-    {
-      "action": "download",
-      "label": "common.download",
-      "input": { "id": { "$record": "id" } },
-      "when": [{ "field": "status", "op": "eq", "value": "generated" }],
-      "files": { "write": { "name": { "$record": "file_name" }, "maxBytes": 33554432 } }
+      "label": "compliance.ro.saft.btn.generate",
+      "prompt": [
+        "year",
+        "month",
+        "kind"
+      ]
     }
   ],
-  "create": true,
-  "edit": true,
-  "delete": true
+  "rowActions": [
+    {
+      "navigate": "saft.file",
+      "params": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "label": "compliance.ro.saft.btn.open"
+    }
+  ]
 }

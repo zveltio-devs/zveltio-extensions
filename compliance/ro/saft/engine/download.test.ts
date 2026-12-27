@@ -35,8 +35,8 @@ d('compliance/ro/saft — download hands the caller the XML', () => {
       ],
     });
     [{ id: exportId }] = (
-      await e.sql`INSERT INTO zvd_saft_exports (period_start, period_end, company_name, company_cui, status, file_name)
-                VALUES ('2026-01-01', '2026-01-31', 'A', '18547290', 'generated', 'SAFT_A.xml') RETURNING id`.execute(e.db)
+      await e.sql`INSERT INTO zvd_saft_exports (kind, period_start, period_end, status, file_name)
+                VALUES ('monthly', '2026-01-01', '2026-01-31', 'draft', 'SAFT_A.xml') RETURNING id`.execute(e.db)
     ).rows;
     await e.sql`INSERT INTO zvd_saft_files (export_id, xml) VALUES (${exportId}, ${xml})`.execute(e.db);
   }, 120_000);

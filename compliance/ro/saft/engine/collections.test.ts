@@ -62,13 +62,5 @@ d(`${NAME}: declared collections`, () => {
        WHERE indisunique AND indnatts = 3
          AND indrelid::regclass::text IN (${sql.join(COLLECTIONS.map((n) => `zvd_${n}`))})`.execute(db);
     expect(uniques.rows.map((r: { t: string }) => r.t).sort()).toEqual(keyed.map((c) => `zvd_${c}`).sort());
-
-    // The CUI check is a rule in the file, applied with it.
-    const rules = await sql`
-      SELECT collection || '.' || field_name || ':' || rule_type AS r FROM zv_validation_rules
-       WHERE tenant_id IS NULL AND collection IN (${sql.join(COLLECTIONS)})`.execute(db);
-    expect(rules.rows.map((r: { r: string }) => r.r).sort()).toEqual([
-      'saft_exports.company_cui:custom',
-    ]);
   }, 120_000);
 });

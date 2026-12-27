@@ -1,135 +1,109 @@
-// `generate` over an in-memory data API that answers like the engine's: decimals
-// come back as strings, and a filter takes `eq`, or one of `gte`/`lte`/`in` per field. What the
-// data API checks is tested in the engine; this proves what the action asks of
-// it and what it writes.
+// The actions over the SDK's test host: what is read, kept and refused. What
+// the file says is tested in `d406.test.ts`.
 import { describe, expect, it } from 'bun:test';
+import { testHost } from '@zveltio/sdk/testing';
+import { month } from '../testing/month';
 import { saftActions } from './actions';
+import type { Row } from './codes';
 
-type Row = Record<string, unknown>;
+const at = (path: string) => new URL(path, import.meta.url);
+const files = { files: { write: { name: 'd406.xml', maxBytes: 9e6 } } };
 
-function fakeHost(tables: Record<string, Row[]>) {
-  let seq = 0;
-  const rows = (c: string) => (tables[c] ??= []);
-  const ok = (v: unknown, f: unknown) => {
-    if (f && typeof f === 'object' && !Array.isArray(f)) {
-      // Like the engine's parser: the first operator only.
-      const [op, x] = Object.entries(f)[0] as [string, unknown];
-      if (op === 'gte') return String(v) >= String(x);
-      if (op === 'lte') return String(v) <= String(x);
-      if (op === 'in') return (x as unknown[]).includes(v);
-      throw new Error(op);
-    }
-    return v === f;
-  };
-  const host = {
-    timezone: 'UTC',
-    enqueue: async () => '',
-    collections: {
-      read: async (c: string, id: string) => rows(c).find((x) => x.id === id) ?? null,
-      list: async (c: string, q: { filter?: Row; limit?: number; page?: number } = {}) => {
-        const all = rows(c).filter((r) => Object.entries(q.filter ?? {}).every(([k, f]) => ok(r[k], f)));
-        const limit = q.limit ?? 100;
-        const from = ((q.page ?? 1) - 1) * limit;
-        return { records: all.slice(from, from + limit) };
-      },
-      insert: async (c: string, data: Row) => {
-        const row = { id: `id-${++seq}`, ...data };
-        rows(c).push(row);
-        return row;
-      },
-      update: async (c: string, id: string, data: Row) => Object.assign(rows(c).find((r) => r.id === id)!, data),
-      delete: async () => {},
+function firm(over: { company?: Row; details?: Row; rows?: Record<string, Row[]>; change?: (r: ReturnType<typeof month>) => void } = {}) {
+  const r = month();
+  over.change?.(r);
+  const split = (prefix: string) => [...r.paid].filter(([k]) => k.startsWith(prefix)).map(([, p]) => p);
+  const lines = (prefix: string, field: string) =>
+    [...r.documentLines].filter(([k]) => k.startsWith(`${prefix}:`)).flatMap(([k, of]) => of.map((l, i) => ({ ...l, [field]: k.split(':')[1], sort_order: i })));
+  return testHost({
+    dir: at('..'),
+    actions: saftActions,
+    with: ['../../../../masterdata/', '../../../../finance/invoicing/', '../../../../finance/purchases/', '../../../../finance/accounting/'].map((dir) => ({ dir: at(dir) })),
+    rows: {
+      accounts: r.accounts,
+      journal_entries: r.entries,
+      journal_lines: r.lines,
+      posted_documents: r.posted,
+      posting_accounts: [...r.purposes].map(([purpose, account_id]) => ({ purpose, account_id })),
+      invoices: [...r.invoices.values()],
+      invoice_lines: lines('invoices', 'invoice_id'),
+      invoice_payments: split('invoice_payments'),
+      credit_notes: [...r.creditNotes.values()],
+      credit_note_lines: lines('credit_notes', 'credit_note_id'),
+      purchase_invoices: [...r.purchases.values()],
+      purchase_lines: lines('purchase_invoices', 'invoice_id'),
+      purchase_payments: split('purchase_payments'),
+      products: [...r.products.values()],
+      partners: [...r.partners.values()],
+      company_profile: [{ singleton: 'company', name: 'Firma', legal_name: 'Firma SRL', tax_id: 'RO18547290', vat_payer: true, city: 'Cluj-Napoca', county: 'Cluj', country: 'RO', phone: '0264', iban: 'RO49 AAAA 1B31 0075 9384 0000', ...over.company }],
+      tax_details: [{ singleton: 'details', last_name: 'Pop', first_name: 'Ana', return_kind: 'monthly', ...over.details }],
+      ...over.rows,
     },
-  };
-  return host as never;
+  } as Parameters<typeof testHost>[0]);
 }
-
-const ledger = () => ({
-  saft_exports: [{ id: 'x1', period_start: '2026-01-01', period_end: '2026-01-31', company_name: 'A & B', company_cui: '18547290', status: 'draft' }],
-  accounts: [
-    { id: 'a1', code: '5121', name: 'Bank', type: 'asset' },
-    { id: 'a2', code: '704', name: 'Services', type: 'revenue' },
-  ],
-  journal_entries: [
-    { id: 'e1', date: '2026-01-15', description: 'Invoice 7', reference: 'F7', status: 'posted' },
-    { id: 'e2', date: '2026-01-20', description: 'Draft', reference: null, status: 'draft' },
-    { id: 'e3', date: '2026-02-01', description: 'Next month', reference: null, status: 'posted' },
-  ],
-  journal_lines: [
-    { id: 'l1', entry_id: 'e1', account_id: 'a1', debit: '100.00', credit: '0', description: '' },
-    { id: 'l2', entry_id: 'e1', account_id: 'a2', debit: '0', credit: '100.00', description: 'Fee' },
-    { id: 'l3', entry_id: 'e2', account_id: 'a1', debit: '5.00', credit: '0', description: '' },
-    { id: 'l4', entry_id: 'e3', account_id: 'a1', debit: '9.00', credit: '0', description: '' },
-  ],
-});
+type T = ReturnType<typeof firm>;
+const run = async (t: T, name: string, input: Row) => (await t.action(name, input, name === 'download' ? files : undefined)) as Row;
+const code = (p: Promise<unknown>) => p.then(() => 'done', (e) => e.code);
+const march = { year: 2026, month: 3 };
 
 describe('generate', () => {
-  it('writes the posted lines of the period, once per export', async () => {
-    const t: Record<string, Row[]> = ledger();
-    const host = fakeHost(t);
-    await saftActions.generate({ id: 'x1' }, host);
-    await saftActions.generate({ id: 'x1' }, host);
+  it('makes the file of the month, and the same one again until it is filed', async () => {
+    const t = firm();
+    const a = await run(t, 'generate', march);
+    expect(a).toMatchObject({ kind: 'monthly', period_start: '2026-03-01', period_end: '2026-03-31', status: 'draft', entries_count: 15, sales_count: 4, purchases_count: 4, payments_count: 6, notes_count: 0, file_name: 'D406_18547290_2026-03.xml' });
+    expect((await run(t, 'generate', march)).id).toBe(a.id);
+    expect(t.rows('saft_files')).toHaveLength(1);
+    const xml = t.rows('saft_files')[0]?.xml as string;
+    expect(xml).toContain('<Name>Firma SRL</Name>');
+    expect(xml).toContain('<IBANNumber>RO49AAAA1B31007593840000</IBANNumber>');
+    expect(xml).toContain('<HeaderComment>L</HeaderComment>');
 
-    expect(t.saft_exports[0]).toMatchObject({ status: 'generated', entries_count: 2 });
-    expect(t.saft_files).toHaveLength(1);
-    const xml = t.saft_files[0].xml as string;
-    expect(xml).toContain('<NumberOfEntries>2</NumberOfEntries>');
-    expect(xml).toContain('<TotalDebit>100.00</TotalDebit>');
-    expect(xml).toContain('<AccountID>704</AccountID>');
-    expect(xml).toContain('<SourceDocumentID>F7</SourceDocumentID>');
-    expect(xml).toContain('<Name>A &amp; B</Name>');
-    expect(xml).not.toContain('l3');
-    expect(xml).not.toContain('l4');
+    expect(await run(t, 'download', { id: a.id })).toHaveProperty('file');
+    expect(await run(t, 'recordFiling', { id: a.id, anaf_ref: '123' })).toMatchObject({ status: 'filed', anaf_ref: '123' });
+    expect(await code(run(t, 'refresh', { id: a.id }))).toBe('export_filed');
+    expect(await code(run(t, 'remove', { id: a.id }))).toBe('export_filed');
+    // A correction is a whole new file for the same period.
+    const again = await run(t, 'generate', march);
+    expect(again.id).not.toBe(a.id);
+    expect(await run(t, 'remove', { id: again.id })).toEqual({ id: again.id });
   });
 
-  it('refuses a line on an account the caller cannot read', async () => {
-    const t: Record<string, Row[]> = ledger();
-    t.accounts.pop();
-    await expect(saftActions.generate({ id: 'x1' }, fakeHost(t))).rejects.toMatchObject({ code: 'account_not_readable' });
+  it('a quarter for a firm that files its VAT so, or none', async () => {
+    const t = firm({ company: { vat_payer: false } });
+    expect(await run(t, 'generate', march)).toMatchObject({ kind: 'quarterly', period_start: '2026-01-01', file_name: 'D406_18547290_2026-01_T.xml' });
+    expect(t.rows('saft_files')[0]?.xml as string).toContain('<HeaderComment>T</HeaderComment>');
+    expect(await code(run(t, 'generate', { year: 2026, month: 2 }))).toBe('bad_period');
+    expect(await run(firm({ details: { return_kind: 'quarterly' } }), 'generate', march)).toMatchObject({ kind: 'quarterly' });
   });
 
-  it('refuses a reversed period', async () => {
-    const t: Record<string, Row[]> = ledger();
-    t.saft_exports[0].period_end = '2025-12-31';
-    await expect(saftActions.generate({ id: 'x1' }, fakeHost(t))).rejects.toMatchObject({ code: 'period_reversed' });
+  it('says what is not booked, what is a draft and what the books ask to check', async () => {
+    const t = firm({
+      change: (r) => {
+        const row = (key: string) => r.posted.find((p) => p.key === key) as Row;
+        Object.assign(row('invoices:i2'), { entry_id: null, status: 'problem' });
+        row('purchase_invoices:b4').to_check = 'reverse_charge';
+        r.entries.push({ id: 'draft', date: '2026-03-30', description: 'Salarii', reference: 'S1', status: 'draft' });
+      },
+    });
+    const a = await run(t, 'generate', march);
+    expect(t.rows('saft_notes').filter((n) => ['not_posted', 'posting_check', 'drafts'].includes(String(n.note))).map((n) => [n.note, n.document_number, n.amount])).toEqual([
+      ['not_posted', 'F3', 242],
+      ['posting_check', 'EU-9', 40],
+      ['drafts', 'S1', null],
+    ]);
+    expect(a.notes_count).toBe(t.rows('saft_notes').length);
+  });
+
+  it('refuses what the file cannot be made from', async () => {
+    expect(await code(run(firm({ rows: { company_profile: [] } }), 'generate', march))).toBe('company_missing');
+    await expect(run(firm({ company: { tax_id: '123', phone: null }, details: { last_name: '' } }), 'generate', march)).rejects.toThrow("a valid tax code (CUI), the phone, the contact's last name");
+    expect(await code(run(firm({ rows: { journal_entries: [] } }), 'generate', march))).toBe('nothing_booked');
+    expect(await code(run(firm(), 'generate', { year: 2099, month: 1 }))).toBe('future_period');
+    expect(await code(run(firm({ rows: { accounts: [] } }), 'generate', march))).toBe('account_not_readable');
   });
 });
 
-describe('download', () => {
-  const withFiles = (t: Record<string, Row[]>) => {
-    const host = fakeHost(t) as Record<string, unknown>;
-    const put: { bytes: Uint8Array; contentType?: string }[] = [];
-    host.files = {
-      read: async () => {
-        throw new Error('not handed');
-      },
-      put: async (bytes: Uint8Array, o?: { contentType?: string }) => {
-        put.push({ bytes, contentType: o?.contentType });
-        return { id: 'f1', name: 'x.xml', size: bytes.byteLength, type: 'application/xml' };
-      },
-    };
-    return { host: host as never, put };
-  };
-
-  it('puts the generated XML as the caller and returns { file }', async () => {
-    const t: Record<string, Row[]> = ledger();
-    const { host, put } = withFiles(t);
-    await saftActions.generate({ id: 'x1' }, host);
-    expect(t.saft_exports[0].file_name).toBe('SAFT_18547290_2026-01-01_2026-01-31.xml');
-
-    expect(await saftActions.download({ id: 'x1' }, host)).toEqual({ file: 'f1' });
-    expect(put).toHaveLength(1);
-    expect(new TextDecoder().decode(put[0].bytes)).toBe(t.saft_files[0].xml as string);
-    expect(put[0].contentType).toBe('application/xml');
-  });
-
-  it('refuses an export never generated, storing nothing', async () => {
-    const { host, put } = withFiles(ledger());
-    await expect(saftActions.download({ id: 'x1' }, host)).rejects.toMatchObject({ code: 'not_generated' });
-    expect(put).toHaveLength(0);
-  });
-
-  it('refuses on an engine without host.files', async () => {
-    await expect(saftActions.download({ id: 'x1' }, fakeHost(ledger()))).rejects.toThrow('no host.files');
-  });
+it('download: refuses a file that was not made', async () => {
+  const t = firm();
+  expect(await code(run(t, 'download', { id: '00000000-0000-4000-8000-000000000999' }))).toBe('not_generated');
 });

@@ -2,9 +2,9 @@
   "name": "compliance/ro/saft",
   "displayName": "SAF-T RO",
   "category": "compliance/ro",
-  "description": "Romanian SAF-T (D406): a draft of the audit file XML from the finance/accounting ledger, not yet one that ANAF accepts",
-  "version": "2.1.2",
-  "zveltioMinVersion": "3.0.0-beta.129",
+  "description": "Romanian SAF-T (D406), monthly or quarterly, from the ledger, invoices and payments, as the file ANAF takes, with a list of what to check before it is filed",
+  "version": "3.0.0",
+  "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-saft",
   "permissions": [
@@ -18,9 +18,15 @@
     "pages": [
       {
         "path": "/admin/compliance/ro/saft",
-        "label": "SAF-T RO",
+        "label": "compliance.ro.saft.title",
         "icon": "FileSpreadsheet",
         "schema": "schemas/saft.json"
+      },
+      {
+        "path": "/admin/compliance/ro/saft/:id",
+        "label": "compliance.ro.saft.file",
+        "icon": "FileSpreadsheet",
+        "schema": "schemas/file.json"
       }
     ],
     "navGroup": "compliance"
@@ -38,23 +44,97 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "af55f86a7bec1f5ec99aa0b542369e376d116392d39460ed0bb93e7b11df62f7",
-    "sourceSha256": "bf9cdd79570105b2117cc53cf73ba3acf32330572e618b12baea4cbce674ac94",
-    "schemaSha256": "09239156272afeb9664cbb6a05a75755092f116067e00d7fb2646dab65353736"
+    "engineSha256": "671090a8c709bfe4c26a5589380dbb3ced3889942c2578ba6f91f8e36de5c089",
+    "sourceSha256": "4bfba93de6c479430da248285d00482eda3fb0134ccfbf580d535dd961d97eb5",
+    "schemaSha256": "0977c6b886ab1c230c5640c34511cf41c3336701e128f3bbacafeb4b4654ee08"
   },
   "dependencies": [
     {
       "name": "finance/accounting",
-      "minVersion": "2.1.1"
+      "minVersion": "4.0.0"
+    }
+  ],
+  "optionalDependencies": [
+    {
+      "name": "finance/invoicing",
+      "minVersion": "4.0.0"
+    },
+    {
+      "name": "finance/purchases",
+      "minVersion": "1.0.0"
     }
   ],
   "collections": [
     "saft_exports",
-    "saft_files"
+    "saft_files",
+    "saft_notes"
   ],
   "actions": [
     {
       "name": "generate",
+      "permission": {
+        "resource": "saft_exports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "year",
+          "month"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2100,
+            "title": "compliance.ro.saft.input.year"
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "title": "compliance.ro.saft.input.month"
+          },
+          "kind": {
+            "enum": [
+              "monthly",
+              "quarterly"
+            ],
+            "title": "compliance.ro.saft.input.kind"
+          }
+        }
+      },
+      "reads": [
+        "saft_exports",
+        "saft_files",
+        "saft_notes",
+        "company_profile",
+        "tax_details",
+        "accounts",
+        "journal_entries",
+        "journal_lines",
+        "posted_documents",
+        "posting_accounts",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_lines",
+        "purchase_payments",
+        "products",
+        "partners"
+      ],
+      "writes": [
+        "saft_exports",
+        "saft_files",
+        "saft_notes"
+      ]
+    },
+    {
+      "name": "refresh",
       "permission": {
         "resource": "saft_exports",
         "action": "execute"
@@ -74,14 +154,30 @@
       },
       "reads": [
         "saft_exports",
+        "saft_files",
+        "saft_notes",
+        "company_profile",
+        "tax_details",
         "accounts",
         "journal_entries",
         "journal_lines",
-        "saft_files"
+        "posted_documents",
+        "posting_accounts",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_lines",
+        "purchase_payments",
+        "products",
+        "partners"
       ],
       "writes": [
         "saft_exports",
-        "saft_files"
+        "saft_files",
+        "saft_notes"
       ]
     },
     {
@@ -107,6 +203,63 @@
         "saft_files"
       ],
       "writes": []
+    },
+    {
+      "name": "recordFiling",
+      "permission": {
+        "resource": "saft_exports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "anaf_ref": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "compliance.ro.saft.input.anaf_ref"
+          }
+        }
+      },
+      "reads": [
+        "saft_exports"
+      ],
+      "writes": [
+        "saft_exports"
+      ]
+    },
+    {
+      "name": "remove",
+      "permission": {
+        "resource": "saft_exports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "saft_exports"
+      ],
+      "writes": [
+        "saft_exports"
+      ]
     }
   ]
 }

@@ -1,0 +1,126 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "saft.file",
+  "title": "compliance.ro.saft.file",
+  "type": "detail",
+  "collection": "saft_exports",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "period_start",
+    "period_end",
+    "kind",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "filed": "success"
+      }
+    },
+    "entries_count",
+    "sales_count",
+    "purchases_count",
+    "payments_count",
+    "file_name",
+    "filed_at",
+    "anaf_ref"
+  ],
+  "actions": [
+    {
+      "action": "refresh",
+      "label": "compliance.ro.saft.btn.refresh",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "download",
+      "label": "common.download",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": {
+            "$record": "file_name"
+          },
+          "maxBytes": 33554432
+        }
+      }
+    },
+    {
+      "action": "recordFiling",
+      "label": "compliance.ro.saft.btn.filed",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "anaf_ref"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    },
+    {
+      "action": "remove",
+      "label": "common.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "compliance.ro.saft.confirm.remove",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "draft"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "saft_notes",
+      "title": "compliance.ro.saft.toCheck",
+      "filter": [
+        {
+          "field": "export_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "note",
+        "document_date",
+        "document_number",
+        "partner",
+        "amount"
+      ]
+    }
+  ]
+}
