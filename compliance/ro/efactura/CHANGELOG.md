@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.2.0 (2026-12-27)
+
+- feat: ANAF's answers arrive by themselves. Every hour, once connected, the invoices sent and not yet judged are asked about, so one that ANAF refused shows it the same day, and new messages (invoices from suppliers, errors) are listed. Sending an invoice stays a person's step
+- a connection that has expired says so on the ANAF connection page
+
 ## 5.1.0 (2026-12-27)
 
 - feat: an e-Factura has a VAT regime (`vat_regime`) and its legal basis (`vat_exemption_reason`): standard, VAT on collection, reverse charge, exempt, not taxable, or a seller not registered for VAT. A supply without VAT was filed as zero-rated, with a VAT number for a firm that has none

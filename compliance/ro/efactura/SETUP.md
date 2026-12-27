@@ -142,7 +142,7 @@ the XML, check it — the check is done by ANAF itself and costs nothing — and
 you submit it.
 
 After submission you receive an **upload index**. Processing takes from seconds to
-minutes. You query the state:
+minutes. The state is asked for every hour, and the new messages with it; you can also query it yourself:
 
 - **ok** — the invoice was validated and reached the buyer. You can download the
   receipt signed by the Ministry of Finance.
