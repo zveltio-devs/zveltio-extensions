@@ -9,13 +9,9 @@
       "title": "ecommerce.store.tab.products",
       "fields": [
         "name",
-        {
-          "field": "sku",
-          "display": "mono"
-        },
+        "product_id",
         "category_id",
         "price",
-        "currency",
         "stock_qty",
         {
           "field": "status",
@@ -33,8 +29,21 @@
       ],
       "search": true,
       "open": "store.product",
-      "create": true,
-      "edit": true
+      "edit": true,
+      "actions": [
+        {
+          "action": "listProduct",
+          "label": "ecommerce.store.btn.listProduct",
+          "tone": "info",
+          "prompt": [
+            "product_id",
+            "price"
+          ],
+          "pick": {
+            "product_id": "products"
+          }
+        }
+      ]
     },
     {
       "type": "list",
@@ -170,24 +179,6 @@
       ],
       "sort": "sort_order",
       "search": true,
-      "create": true,
-      "edit": true,
-      "delete": true
-    },
-    {
-      "type": "list",
-      "collection": "ec_customers",
-      "title": "ecommerce.store.tab.customers",
-      "fields": [
-        "first_name",
-        "last_name",
-        "email",
-        "phone",
-        "tags"
-      ],
-      "sort": "last_name",
-      "search": true,
-      "open": "store.customer",
       "create": true,
       "edit": true,
       "delete": true

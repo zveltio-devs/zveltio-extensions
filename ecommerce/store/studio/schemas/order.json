@@ -40,6 +40,7 @@
     },
     "customer_name",
     "customer_email",
+    "customer_id",
     "subtotal",
     "discount",
     "coupon_code",
@@ -160,6 +161,27 @@
           ]
         }
       ]
+    },
+    {
+      "action": "linkCustomer",
+      "label": "ecommerce.store.btn.linkCustomer",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "customer_id"
+      ],
+      "pick": {
+        "customer_id": "partners"
+      },
+      "when": [
+        {
+          "field": "customer_id",
+          "op": "null"
+        }
+      ]
     }
   ],
   "panels": [
@@ -189,6 +211,56 @@
           }
         }
       ]
+    },
+    {
+      "type": "list",
+      "collection": "ec_orders",
+      "title": "ecommerce.store.customerOrders",
+      "fields": [
+        {
+          "field": "order_number",
+          "display": "mono"
+        },
+        "total",
+        "currency",
+        {
+          "field": "created_at",
+          "label": "common.col.date"
+        },
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "pending": "muted",
+            "processing": "info",
+            "shipped": "warning",
+            "delivered": "success",
+            "cancelled": "danger",
+            "refunded": "danger"
+          }
+        },
+        {
+          "field": "payment_status",
+          "display": "badge",
+          "tones": {
+            "unpaid": "warning",
+            "paid": "success",
+            "partial": "info",
+            "refunded": "danger"
+          }
+        }
+      ],
+      "sort": "-created_at",
+      "filter": [
+        {
+          "field": "customer_email",
+          "op": "eq",
+          "value": {
+            "$record": "customer_email"
+          }
+        }
+      ],
+      "open": "store.order"
     }
   ]
 }

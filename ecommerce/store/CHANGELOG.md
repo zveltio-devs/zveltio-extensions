@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 (2026-12-27)
+
+- feat!: a shop product is a listing of a product of the new extension Partners and products (`masterdata`), which the shop now requires. Its name, text, pictures, stock and price stay the shop's own; its code, currency and VAT rate are the product's, so `sku`, `currency`, `tax_rate` and `cost` left `ec_products`. `listProduct` (Put a product on sale) makes the listing as a draft, with an address made from the name
+- feat!: `ec_customers` is gone, a second list nobody's purchase filled. `linkCustomer` (Keep as partner) ties an order to a partner: the one picked, the one with the order's e-mail address, or a new one made from the order; the other orders of that address follow. An order's page shows the orders of the same address
+- a storefront's API key that runs `checkout` now also needs to read `products`; it needs nothing on `partners`. A product retired from the shared list is no longer sold
+- there is no upgrade from 3.x: remove the extension with its data and install it again
+
 ## 3.2.0 (2026-12-26)
 
 - fix: the tax rules count. They were kept and never read. `checkout` taxes a product by the rule for the address's country, or its region, and by the product's own rate where no rule fits; a rule may be for physical or for digital products only

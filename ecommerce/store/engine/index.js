@@ -30,6 +30,8 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "sitemap.xml"
 ]);
 // engine/actions.ts
+var SHARED = "products";
+var PARTNERS = "partners";
 var PRODUCTS = "ec_products";
 var VARIANTS = "ec_product_variants";
 var ORDERS = "ec_orders";
@@ -140,7 +142,13 @@ async function unredeem(host, code) {
   throw new ActionRefusal(409, "coupon_busy", "The coupon is being used by other requests; try again.");
 }
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-var byIdOrSku = (host, collection, key) => UUID.test(key) ? host.collections.read(collection, key) : first(host, collection, { sku: key });
+var variantOf = (host, key) => UUID.test(key) ? host.collections.read(VARIANTS, key) : first(host, VARIANTS, { sku: key });
+async function listingOf(host, key) {
+  if (UUID.test(key))
+    return host.collections.read(PRODUCTS, key);
+  const shared = await first(host, SHARED, { sku: key });
+  return shared ? first(host, PRODUCTS, { product_id: shared.id }) : null;
+}
 var same = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
 var ADDRESS = ["street", "city", "region", "postal_code", "country"];
 async function taxRates(host, address) {
@@ -152,6 +160,25 @@ async function taxRates(host, address) {
     return fit.length ? n(fit[0].rate) : null;
   };
 }
+var slugOf = (name) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+var listProduct = async (input, host) => {
+  const d = input;
+  const p = await load(host, SHARED, d.product_id, "product");
+  if (await first(host, PRODUCTS, { product_id: p.id }))
+    throw new ActionRefusal(409, "already_listed", `${p.name} is in the shop already.`);
+  const base = slugOf(String(p.name)) || "product";
+  let slug = base;
+  for (let i = 2;await first(host, PRODUCTS, { slug }); i++)
+    slug = `${base}-${i}`;
+  return host.collections.insert(PRODUCTS, {
+    product_id: p.id,
+    name: p.name,
+    slug,
+    description: p.description ?? null,
+    price: d.price ?? n(p.sale_price),
+    images: p.image_url ? [p.image_url] : []
+  });
+};
 var checkout = async (input, host) => {
   const d = input;
   const address = { ...d.shipping_address };
@@ -162,20 +189,21 @@ var checkout = async (input, host) => {
   const lines = [];
   for (const l of d.lines) {
     const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
-    const v = named ? await byIdOrSku(host, VARIANTS, named) : null;
-    const p = await byIdOrSku(host, PRODUCTS, v && !l.variant_id ? String(v.product_id) : l.product_id);
-    if (!p || p.status !== "active")
+    const v = named ? await variantOf(host, named) : null;
+    const p = await listingOf(host, v && !l.variant_id ? String(v.product_id) : l.product_id);
+    const shared = p?.status === "active" ? await host.collections.read(SHARED, String(p.product_id)) : null;
+    if (!p || !shared || !yes(shared.is_active))
       throw new ActionRefusal(404, "product_not_found", `No product ${l.product_id} for sale.`);
     if (l.variant_id && !v || v && (v.product_id !== p.id || !yes(v.is_active))) {
       throw new ActionRefusal(404, "variant_not_found", `No variant ${named} of ${p.name}.`);
     }
     const unit_price = n(v?.price ?? p.price);
     const net = round2(unit_price * l.quantity);
-    const tax_rate = rateOf(p.digital_file_url ? "digital" : "physical") ?? n(p.tax_rate);
-    lines.push({ ...l, p, v, unit_price, net, tax_rate });
+    const tax_rate = rateOf(p.digital_file_url ? "digital" : "physical") ?? n(shared.tax_rate);
+    lines.push({ ...l, p, shared, v, unit_price, net, tax_rate });
   }
-  const currency = String(lines[0].p.currency ?? "RON");
-  if (lines.some((l) => String(l.p.currency ?? "RON") !== currency)) {
+  const currency = String(lines[0].shared.currency ?? "RON");
+  if (lines.some((l) => String(l.shared.currency ?? "RON") !== currency)) {
     throw new ActionRefusal(409, "mixed_currencies", "The products of one order are priced in one currency.");
   }
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
@@ -231,7 +259,7 @@ var checkout = async (input, host) => {
       product_id: l.p.id,
       variant_id: l.v?.id ?? null,
       product_name: l.p.name,
-      sku: l.v?.sku ?? l.p.sku,
+      sku: l.v?.sku ?? l.shared.sku ?? null,
       quantity: l.quantity,
       unit_price: l.unit_price,
       tax_rate: l.tax_rate,
@@ -249,6 +277,35 @@ var checkout = async (input, host) => {
       await host.collections.update(CARTS, String(cart.id), { recovered_at: new Date().toISOString() });
   }
   return order;
+};
+var linkCustomer = async (input, host) => {
+  const d = input;
+  const o = await load(host, ORDERS, d.id, "order");
+  let partner = d.customer_id ? await load(host, PARTNERS, d.customer_id, "customer") : null;
+  if (!partner) {
+    const res = await host.collections.list(PARTNERS, { filter: { email: o.customer_email }, limit: 2, count: "none" });
+    const known = res.records ?? [];
+    if (known.length > 1)
+      throw new ActionRefusal(409, "which_customer", `More than one partner has the address ${o.customer_email}: pick one.`);
+    const bill = o.billing_address ?? {};
+    const at = bill.city || bill.street ? bill : o.shipping_address ?? {};
+    const country = String(at.country ?? "RO").trim().toUpperCase();
+    partner = known[0] ?? await host.collections.insert(PARTNERS, {
+      name: o.customer_name,
+      type: "individual",
+      is_customer: true,
+      email: o.customer_email,
+      address: at.street ?? null,
+      city: at.city ?? null,
+      county: at.region ?? null,
+      .../^[A-Z]{2}$/.test(country) && { country }
+    });
+  }
+  for (const other of await all(host, ORDERS, { customer_email: o.customer_email })) {
+    if (other.id !== o.id && !other.customer_id)
+      await host.collections.update(ORDERS, String(other.id), { customer_id: partner.id });
+  }
+  return host.collections.update(ORDERS, d.id, { customer_id: partner.id });
 };
 var BEFORE = {
   processing: ["pending"],
@@ -331,8 +388,10 @@ var moderateReview = async (input, host) => {
   return updated;
 };
 var storeActions = {
+  listProduct,
   checkout,
   advanceOrder,
+  linkCustomer,
   cancelOrder,
   refundOrder,
   saveCart,

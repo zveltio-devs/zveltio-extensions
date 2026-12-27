@@ -10,7 +10,8 @@ import { storeActions as a } from './actions';
 type Row = Record<string, unknown>;
 
 const DEFAULTS: Record<string, Row> = {
-  ec_products: { status: 'active', currency: 'RON', tax_rate: 19, stock_qty: 0, track_stock: true, allow_backorder: false, review_count: 0 },
+  ec_products: { status: 'active', stock_qty: 0, track_stock: true, allow_backorder: false, review_count: 0 },
+  products: { currency: 'RON', tax_rate: 19, is_active: true },
   ec_product_variants: { is_active: true, stock_qty: 0 },
   ec_coupons: { is_active: true, used_count: 0, type: 'percent' },
   ec_order_series: { next_number: 1 },
@@ -59,7 +60,13 @@ function fakeHost(unreadable: string[] = []) {
       delete: async () => {},
     },
   };
-  return { host: host as never, rows, seed: (c: string, data: Row) => host.collections.insert(c, data) as Promise<Row> };
+  const seed = (c: string, data: Row) => host.collections.insert(c, data) as Promise<Row>;
+  /** A product and its listing in the shop. */
+  const listing = async ({ sku, tax_rate, currency, ...own }: Row) => {
+    const p = await seed('products', { name: own.name, ...(sku !== undefined && { sku }), ...(tax_rate !== undefined && { tax_rate }), ...(currency !== undefined && { currency }) });
+    return seed('ec_products', { ...own, product_id: p.id });
+  };
+  return { host: host as never, rows, seed, listing };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {
@@ -76,8 +83,8 @@ const buyer = { customer_email: 'ana@example.com', customer_name: 'Ana' };
 
 describe('checkout', () => {
   it('numbers the order, prices it from the shop, applies coupon and shipping, takes stock', async () => {
-    const { host, rows, seed } = fakeHost();
-    const p = await seed('ec_products', { name: 'Mug', sku: 'MUG', price: 10, tax_rate: 10, stock_qty: 5 });
+    const { host, rows, seed, listing } = fakeHost();
+    const p = await listing({ name: 'Mug', sku: 'MUG', price: 10, tax_rate: 10, stock_qty: 5 });
     const v = await seed('ec_product_variants', { product_id: p.id, name: 'Red', sku: 'MUG-R', price: 12, stock_qty: 1 });
     await seed('ec_coupons', { code: 'TEN', value: 10 });
     const zone = await seed('ec_shipping_zones', { name: 'RO', is_active: true });
@@ -102,31 +109,31 @@ describe('checkout', () => {
   });
 
   it('refuses a shortfall, an inactive product or variant, and a coupon that does not apply', async () => {
-    const { host, rows, seed } = fakeHost();
-    const p = await seed('ec_products', { name: 'Mug', price: 10, stock_qty: 1 });
+    const { host, rows, seed, listing } = fakeHost();
+    const p = await listing({ name: 'Mug', price: 10, stock_qty: 1 });
     await refusal(a.checkout({ ...buyer, lines: [{ product_id: p.id, quantity: 2 }] }, host), 'insufficient_stock');
-    const draft = await seed('ec_products', { name: 'Draft', status: 'draft' });
+    const draft = await listing({ name: 'Draft', status: 'draft' });
     await refusal(a.checkout({ ...buyer, lines: [{ product_id: draft.id, quantity: 1 }] }, host), 'product_not_found');
     const off = await seed('ec_product_variants', { product_id: p.id, name: 'Off', is_active: false });
     await refusal(a.checkout({ ...buyer, lines: [{ product_id: p.id, variant_id: off.id, quantity: 1 }] }, host), 'variant_not_found');
     await seed('ec_coupons', { code: 'ONCE', value: 5, max_uses: 1, used_count: 1 });
     await seed('ec_coupons', { code: 'BIG', value: 5, min_order_amount: 100 });
     await seed('ec_coupons', { code: 'LATER', value: 5, valid_from: new Date(Date.now() + 86_400_000).toISOString() });
-    const eur = await seed('ec_products', { name: 'Euro', price: 1, currency: 'EUR', stock_qty: 5 });
+    const eur = await listing({ name: 'Euro', price: 1, currency: 'EUR', stock_qty: 5 });
     await refusal(a.checkout({ ...buyer, lines: [{ product_id: p.id, quantity: 1 }, { product_id: eur.id, quantity: 1 }] }, host), 'mixed_currencies');
     for (const code of ['ONCE', 'BIG', 'LATER', 'NOPE']) {
       await refusal(a.checkout({ ...buyer, coupon_code: code, lines: [{ product_id: p.id, quantity: 1 }] }, host), 'coupon_invalid');
     }
     // A product sold past zero only when it allows backorders or does not track stock.
-    const back = await seed('ec_products', { name: 'Back', price: 1, allow_backorder: true });
+    const back = await listing({ name: 'Back', price: 1, allow_backorder: true });
     await a.checkout({ ...buyer, lines: [{ product_id: back.id, quantity: 3 }] }, host);
     expect(rows('ec_products').find((r) => r.id === back.id)?.stock_qty).toBe(-3);
   });
 
   it('taxes by the rule nearest to the address, and delivery only when a rule says so', async () => {
-    const { host, rows, seed } = fakeHost();
-    const mug = await seed('ec_products', { name: 'Mug', price: 100, tax_rate: 19, stock_qty: 50 });
-    const book = await seed('ec_products', { name: 'E-book', price: 100, tax_rate: 11, stock_qty: 50, digital_file_url: 'https://x.test/b' });
+    const { host, rows, seed, listing } = fakeHost();
+    const mug = await listing({ name: 'Mug', price: 100, tax_rate: 19, stock_qty: 50 });
+    const book = await listing({ name: 'E-book', price: 100, tax_rate: 11, stock_qty: 50, digital_file_url: 'https://x.test/b' });
     const zone = await seed('ec_shipping_zones', { is_active: true, regions: ['Cluj', 'Bihor', 'Tenerife'] });
     const rate = await seed('ec_shipping_rates', { zone_id: zone.id, name: 'Curier', type: 'flat', price: 10, is_active: true });
     const rule = (country: string, applies_to: string, r: number, region: string | null = null, is_active = true) =>
@@ -149,8 +156,8 @@ describe('checkout', () => {
   });
 
   it('ships free above the rate threshold', async () => {
-    const { host, seed } = fakeHost();
-    const p = await seed('ec_products', { name: 'Mug', price: 60, tax_rate: 0, stock_qty: 5 });
+    const { host, seed, listing } = fakeHost();
+    const p = await listing({ name: 'Mug', price: 60, tax_rate: 0, stock_qty: 5 });
     const zone = await seed('ec_shipping_zones', { is_active: true });
     const rate = await seed('ec_shipping_rates', { zone_id: zone.id, type: 'free_above', price: 9, free_above_amount: 100, is_active: true });
     const small = (await a.checkout({ ...buyer, shipping_rate_id: rate.id, lines: [{ product_id: p.id, quantity: 1 }] }, host)) as Row;
@@ -161,8 +168,8 @@ describe('checkout', () => {
 
 describe('an order after checkout', () => {
   it('is taken by SKU, a variant by its own, and by weight only within the bounds of the rate', async () => {
-    const { host, rows, seed } = fakeHost();
-    const p = await seed('ec_products', { name: 'Mug', sku: 'MUG', price: 10, tax_rate: 0, weight: 2, stock_qty: 9 });
+    const { host, rows, seed, listing } = fakeHost();
+    const p = await listing({ name: 'Mug', sku: 'MUG', price: 10, tax_rate: 0, weight: 2, stock_qty: 9 });
     await seed('ec_product_variants', { product_id: p.id, name: 'Red', sku: 'MUG-R', price: 12, stock_qty: 9 });
     const zone = await seed('ec_shipping_zones', { is_active: true });
     const rate = await seed('ec_shipping_rates', { zone_id: zone.id, name: 'Light', type: 'weight', price: 9, min_weight: 0, max_weight: 5, is_active: true });
@@ -175,8 +182,8 @@ describe('an order after checkout', () => {
   });
 
   it('ships only to the countries its zone lists', async () => {
-    const { host, seed } = fakeHost();
-    await seed('ec_products', { name: 'Mug', sku: 'MUG', price: 10, tax_rate: 0, stock_qty: 9 });
+    const { host, seed, listing } = fakeHost();
+    await listing({ name: 'Mug', sku: 'MUG', price: 10, tax_rate: 0, stock_qty: 9 });
     const zone = await seed('ec_shipping_zones', { is_active: true, countries: ['RO', 'BG'] });
     const rate = await seed('ec_shipping_rates', { zone_id: zone.id, name: 'Near', type: 'flat', price: 9, is_active: true });
     const order = (country?: string) => a.checkout({ ...buyer, shipping_rate_id: rate.id, shipping_address: { country }, lines: [{ product_id: 'MUG', quantity: 1 }] }, host);
@@ -186,8 +193,8 @@ describe('an order after checkout', () => {
   });
 
   it('moves forward a step at a time, and cancelling gives back stock and coupon once', async () => {
-    const { host, rows, seed } = fakeHost();
-    const p = await seed('ec_products', { name: 'Mug', sku: 'MUG', price: 10, stock_qty: 5 });
+    const { host, rows, seed, listing } = fakeHost();
+    const p = await listing({ name: 'Mug', sku: 'MUG', price: 10, stock_qty: 5 });
     const v = await seed('ec_product_variants', { product_id: p.id, name: 'Red', sku: 'MUG-R', stock_qty: 5 });
     await seed('ec_coupons', { code: 'TEN', value: 10 });
     const lines = [{ product_id: p.id, quantity: 2 }, { product_id: p.id, variant_id: v.id, quantity: 3 }];
@@ -224,6 +231,36 @@ describe('an order after checkout', () => {
   });
 });
 
+describe('the shared records', () => {
+  it('puts a product in the shop once, as a draft of its own', async () => {
+    const { host, rows, seed } = fakeHost();
+    const p = await seed('products', { sku: 'CAN', name: 'Cană roșie', sale_price: 25, image_url: 'https://x.test/c.png' });
+    const q = await seed('products', { sku: 'CAN2', name: 'Cană  Roșie!', sale_price: 30 });
+    expect(await a.listProduct({ product_id: p.id }, host)).toMatchObject({ product_id: p.id, name: 'Cană roșie', slug: 'cana-rosie', price: '25', images: ['https://x.test/c.png'] });
+    expect(await a.listProduct({ product_id: q.id, price: 28 }, host)).toMatchObject({ slug: 'cana-rosie-2', price: '28' });
+    await refusal(a.listProduct({ product_id: p.id }, host), 'already_listed');
+    // The shop does not sell what the firm retired.
+    rows('products')[0].is_active = false;
+    await refusal(a.checkout({ ...buyer, lines: [{ product_id: 'CAN', quantity: 1 }] }, host), 'product_not_found');
+  });
+
+  it('keeps who ordered as one partner, found by e-mail, for all their orders', async () => {
+    const { host, rows, seed, listing } = fakeHost();
+    await listing({ name: 'Mug', sku: 'MUG', price: 10, stock_qty: 9 });
+    const order = async (more: Row = {}) => (await a.checkout({ ...buyer, shipping_city: 'Cluj', shipping_country: 'ro', lines: [{ product_id: 'MUG', quantity: 1 }], ...more }, host)) as Row;
+    const [o1, o2] = [await order(), await order()];
+    expect(rows('partners')).toHaveLength(0);
+    const linked = (await a.linkCustomer({ id: o1.id }, host)) as Row;
+    expect(rows('partners')).toMatchObject([{ id: linked.customer_id, name: 'Ana', email: 'ana@example.com', type: 'individual', city: 'Cluj', country: 'RO' }]);
+    expect(rows('ec_orders').find((o) => o.id === o2.id)?.customer_id).toBe(linked.customer_id);
+    expect(((await a.linkCustomer({ id: (await order()).id }, host)) as Row).customer_id).toBe(linked.customer_id);
+    const firm = await seed('partners', { name: 'Ana SRL', email: 'ana@example.com' });
+    const o4 = await order();
+    await refusal(a.linkCustomer({ id: o4.id }, host), 'which_customer');
+    expect(((await a.linkCustomer({ id: o4.id, customer_id: firm.id }, host)) as Row).customer_id).toBe(firm.id);
+  });
+});
+
 describe('saveCart', () => {
   it('keeps one cart per session and its recovery token', async () => {
     const { host, rows } = fakeHost();
@@ -238,8 +275,8 @@ describe('saveCart', () => {
 
 describe('reviews', () => {
   it('verifies a purchase the caller can see, and recounts the rating on moderation', async () => {
-    const { host, rows, seed } = fakeHost();
-    const p = await seed('ec_products', { name: 'Mug', price: 10, stock_qty: 5 });
+    const { host, rows, listing } = fakeHost();
+    const p = await listing({ name: 'Mug', price: 10, stock_qty: 5 });
     const o = (await a.checkout({ ...buyer, lines: [{ product_id: p.id, quantity: 1 }] }, host)) as Row;
     const r1 = (await a.submitReview({ product_id: p.id, customer_name: 'Ana', customer_email: 'ANA@example.com', rating: 5, order_id: o.id }, host)) as Row;
     const r2 = (await a.submitReview({ product_id: p.id, customer_name: 'Bo', customer_email: 'bo@example.com', rating: 2, order_id: o.id }, host)) as Row;
@@ -252,8 +289,8 @@ describe('reviews', () => {
   });
 
   it('writes an unverified review for a caller who cannot read orders', async () => {
-    const { host, seed } = fakeHost(['ec_orders']);
-    const p = await seed('ec_products', { name: 'Mug' });
+    const { host, listing } = fakeHost(['ec_orders']);
+    const p = await listing({ name: 'Mug' });
     const r = (await a.submitReview({ product_id: p.id, customer_name: 'Ana', customer_email: 'ana@example.com', rating: 4, order_id: 'x' }, host)) as Row;
     expect(r.is_verified_purchase).toBe(false);
     await refusal(a.submitReview({ product_id: 'nope', customer_name: 'Ana', customer_email: 'a@b.c', rating: 4 }, host), 'product_not_found');
