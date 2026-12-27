@@ -1,0 +1,391 @@
+{
+  "name": "saft_notes",
+  "displayName": "To check before filing",
+  "translations": {
+    "ro": {
+      "displayName": "De verificat înainte de depunere"
+    },
+    "de": {
+      "displayName": "Vor dem Einreichen prüfen"
+    },
+    "fr": {
+      "displayName": "À vérifier avant le dépôt"
+    },
+    "es": {
+      "displayName": "Por revisar antes de presentar"
+    },
+    "it": {
+      "displayName": "Da verificare prima dell'invio"
+    },
+    "hu": {
+      "displayName": "Benyújtás előtt ellenőrizendő"
+    },
+    "nl": {
+      "displayName": "Te controleren vóór indiening"
+    },
+    "pl": {
+      "displayName": "Do sprawdzenia przed złożeniem"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "export_id",
+      "type": "m2o",
+      "label": "SAF-T file",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Fișier SAF-T"
+        },
+        "de": {
+          "label": "SAF-T-Datei"
+        },
+        "fr": {
+          "label": "Fichier SAF-T"
+        },
+        "es": {
+          "label": "Archivo SAF-T"
+        },
+        "it": {
+          "label": "File SAF-T"
+        },
+        "hu": {
+          "label": "SAF-T fájl"
+        },
+        "nl": {
+          "label": "SAF-T-bestand"
+        },
+        "pl": {
+          "label": "Plik SAF-T"
+        }
+      },
+      "options": {
+        "related_collection": "saft_exports"
+      }
+    },
+    {
+      "name": "note",
+      "type": "enum",
+      "label": "What to check",
+      "required": true,
+      "options": {
+        "values": [
+          "not_posted",
+          "drafts",
+          "posting_check",
+          "partner_code",
+          "partner_address",
+          "no_partner",
+          "account_code",
+          "vat_by_hand",
+          "exemption",
+          "zero_rate",
+          "import",
+          "foreign_vat",
+          "earlier_period"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "not_posted": "Not in the books, so not in the file",
+            "drafts": "A journal entry is still a draft",
+            "posting_check": "Accounting asks for this entry to be checked",
+            "partner_code": "The partner has no valid tax code",
+            "partner_address": "The partner's town is missing",
+            "no_partner": "Booked by hand on a customer or supplier account, without saying whose it is",
+            "account_code": "The account is not in the general chart: ANAF refuses it",
+            "vat_by_hand": "VAT booked by hand: it has no VAT code",
+            "exemption": "The invoice names no article that says its VAT code",
+            "zero_rate": "Rate 0 without a reason: written as exempt without deduction",
+            "import": "Imported goods: book the VAT of the customs declaration",
+            "foreign_vat": "Another country's VAT: written without a VAT code",
+            "earlier_period": "Cancelled now, but it is in an earlier file: correct that one too"
+          }
+        },
+        "ro": {
+          "label": "Ce trebuie verificat",
+          "values": {
+            "not_posted": "Nu este în contabilitate, deci nici în fișier",
+            "drafts": "O notă contabilă este încă ciornă",
+            "posting_check": "Contabilitatea cere verificarea acestei note",
+            "partner_code": "Partenerul nu are un cod fiscal valid",
+            "partner_address": "Lipsește localitatea partenerului",
+            "no_partner": "Notă manuală pe cont de client sau furnizor, fără partener",
+            "account_code": "Contul nu există în planul de conturi general: ANAF îl refuză",
+            "vat_by_hand": "TVA înregistrată manual: nu are cod de taxă",
+            "exemption": "Factura nu indică articolul din care să reiasă codul de taxă",
+            "zero_rate": "Cotă 0 fără motiv: trecută ca scutită fără drept de deducere",
+            "import": "Import de bunuri: înregistrează TVA din declarația vamală",
+            "foreign_vat": "TVA din altă țară: trecută fără cod de taxă",
+            "earlier_period": "Anulată acum, dar apare într-un fișier anterior: corectează-l și pe acela"
+          }
+        },
+        "de": {
+          "label": "Was zu prüfen ist",
+          "values": {
+            "not_posted": "Nicht gebucht, daher nicht in der Datei",
+            "drafts": "Eine Buchung ist noch ein Entwurf",
+            "posting_check": "Die Buchhaltung bittet um Prüfung dieser Buchung",
+            "partner_code": "Der Partner hat keine gültige Steuernummer",
+            "partner_address": "Der Ort des Partners fehlt",
+            "no_partner": "Von Hand auf ein Kunden- oder Lieferantenkonto gebucht, ohne Partner",
+            "account_code": "Das Konto fehlt im allgemeinen Kontenplan: ANAF lehnt es ab",
+            "vat_by_hand": "Von Hand gebuchte MwSt.: ohne Steuercode",
+            "exemption": "Die Rechnung nennt keinen Artikel für den Steuercode",
+            "zero_rate": "Satz 0 ohne Grund: als steuerfrei ohne Vorsteuerabzug geführt",
+            "import": "Einfuhr: Umsatzsteuer der Zollanmeldung buchen",
+            "foreign_vat": "MwSt. eines anderen Landes: ohne Steuercode",
+            "earlier_period": "Jetzt storniert, steht aber in einer früheren Datei: auch diese berichtigen"
+          }
+        },
+        "fr": {
+          "label": "Ce qu'il faut vérifier",
+          "values": {
+            "not_posted": "Pas comptabilisé, donc absent du fichier",
+            "drafts": "Une écriture est encore un brouillon",
+            "posting_check": "La comptabilité demande de vérifier cette écriture",
+            "partner_code": "Le partenaire n'a pas de numéro fiscal valide",
+            "partner_address": "La ville du partenaire manque",
+            "no_partner": "Écriture manuelle sur un compte client ou fournisseur, sans partenaire",
+            "account_code": "Le compte n'est pas dans le plan comptable général : ANAF le refuse",
+            "vat_by_hand": "TVA saisie à la main : sans code de taxe",
+            "exemption": "La facture n'indique aucun article donnant le code de taxe",
+            "zero_rate": "Taux 0 sans motif : exonéré sans droit à déduction",
+            "import": "Importation : comptabilisez la TVA de la déclaration en douane",
+            "foreign_vat": "TVA d'un autre pays : sans code de taxe",
+            "earlier_period": "Annulée maintenant, mais présente dans un fichier antérieur : corrigez-le aussi"
+          }
+        },
+        "es": {
+          "label": "Qué revisar",
+          "values": {
+            "not_posted": "No está contabilizado, por eso falta en el archivo",
+            "drafts": "Un asiento sigue en borrador",
+            "posting_check": "Contabilidad pide revisar este asiento",
+            "partner_code": "El socio no tiene un código fiscal válido",
+            "partner_address": "Falta la localidad del socio",
+            "no_partner": "Asiento manual en una cuenta de cliente o proveedor, sin socio",
+            "account_code": "La cuenta no está en el plan general: ANAF la rechaza",
+            "vat_by_hand": "IVA contabilizado a mano: sin código de impuesto",
+            "exemption": "La factura no indica el artículo que da el código de impuesto",
+            "zero_rate": "Tipo 0 sin motivo: exento sin derecho a deducción",
+            "import": "Importación: contabilice el IVA de la declaración aduanera",
+            "foreign_vat": "IVA de otro país: sin código de impuesto",
+            "earlier_period": "Anulada ahora, pero está en un archivo anterior: corríjalo también"
+          }
+        },
+        "it": {
+          "label": "Cosa verificare",
+          "values": {
+            "not_posted": "Non contabilizzato, quindi assente dal file",
+            "drafts": "Una registrazione è ancora in bozza",
+            "posting_check": "La contabilità chiede di verificare questa registrazione",
+            "partner_code": "Il partner non ha un codice fiscale valido",
+            "partner_address": "Manca la località del partner",
+            "no_partner": "Registrazione manuale su conto cliente o fornitore, senza partner",
+            "account_code": "Il conto non è nel piano generale: ANAF lo rifiuta",
+            "vat_by_hand": "IVA registrata a mano: senza codice imposta",
+            "exemption": "La fattura non indica l'articolo che dà il codice imposta",
+            "zero_rate": "Aliquota 0 senza motivo: esente senza detrazione",
+            "import": "Importazione: registrare l'IVA della bolla doganale",
+            "foreign_vat": "IVA di un altro paese: senza codice imposta",
+            "earlier_period": "Annullata ora, ma presente in un file precedente: correggere anche quello"
+          }
+        },
+        "hu": {
+          "label": "Mit kell ellenőrizni",
+          "values": {
+            "not_posted": "Nincs lekönyvelve, ezért nincs a fájlban",
+            "drafts": "Egy könyvelési tétel még piszkozat",
+            "posting_check": "A könyvelés kéri e tétel ellenőrzését",
+            "partner_code": "A partnernek nincs érvényes adószáma",
+            "partner_address": "Hiányzik a partner települése",
+            "no_partner": "Kézi tétel vevő- vagy szállítószámlán, partner nélkül",
+            "account_code": "A számla nincs az általános számlatükörben: az ANAF elutasítja",
+            "vat_by_hand": "Kézzel könyvelt áfa: nincs adókódja",
+            "exemption": "A számla nem nevezi meg az adókódot adó cikkelyt",
+            "zero_rate": "0% indok nélkül: levonási jog nélkül mentesként szerepel",
+            "import": "Import: könyvelje a vámáru-nyilatkozat áfáját",
+            "foreign_vat": "Más ország áfája: adókód nélkül szerepel",
+            "earlier_period": "Most törölve, de egy korábbi fájlban szerepel: azt is javítsa"
+          }
+        },
+        "nl": {
+          "label": "Wat te controleren",
+          "values": {
+            "not_posted": "Niet geboekt, dus niet in het bestand",
+            "drafts": "Een journaalpost is nog een concept",
+            "posting_check": "De boekhouding vraagt deze post te controleren",
+            "partner_code": "De relatie heeft geen geldig belastingnummer",
+            "partner_address": "De plaats van de relatie ontbreekt",
+            "no_partner": "Handmatig geboekt op een klant- of leveranciersrekening, zonder relatie",
+            "account_code": "De rekening staat niet in het algemene schema: ANAF weigert die",
+            "vat_by_hand": "Handmatig geboekte btw: zonder btw-code",
+            "exemption": "De factuur noemt geen artikel voor de btw-code",
+            "zero_rate": "Tarief 0 zonder reden: vrijgesteld zonder aftrek",
+            "import": "Invoer: boek de btw van de douaneaangifte",
+            "foreign_vat": "Btw van een ander land: zonder btw-code",
+            "earlier_period": "Nu geannuleerd, maar staat in een eerder bestand: corrigeer dat ook"
+          }
+        },
+        "pl": {
+          "label": "Co sprawdzić",
+          "values": {
+            "not_posted": "Nie zaksięgowano, więc brak w pliku",
+            "drafts": "Zapis księgowy jest nadal wersją roboczą",
+            "posting_check": "Księgowość prosi o sprawdzenie tego zapisu",
+            "partner_code": "Kontrahent nie ma prawidłowego numeru podatkowego",
+            "partner_address": "Brak miejscowości kontrahenta",
+            "no_partner": "Zapis ręczny na koncie odbiorcy lub dostawcy, bez kontrahenta",
+            "account_code": "Konta nie ma w ogólnym planie: ANAF je odrzuci",
+            "vat_by_hand": "VAT zaksięgowany ręcznie: bez kodu podatku",
+            "exemption": "Faktura nie podaje artykułu określającego kod podatku",
+            "zero_rate": "Stawka 0 bez powodu: zwolnione bez prawa do odliczenia",
+            "import": "Import: zaksięguj VAT ze zgłoszenia celnego",
+            "foreign_vat": "VAT innego kraju: bez kodu podatku",
+            "earlier_period": "Anulowano teraz, lecz jest w wcześniejszym pliku: popraw też tamten"
+          }
+        }
+      }
+    },
+    {
+      "name": "document_date",
+      "type": "date",
+      "label": "Date",
+      "translations": {
+        "ro": {
+          "label": "Data"
+        },
+        "de": {
+          "label": "Datum"
+        },
+        "fr": {
+          "label": "Date"
+        },
+        "es": {
+          "label": "Fecha"
+        },
+        "it": {
+          "label": "Data"
+        },
+        "hu": {
+          "label": "Dátum"
+        },
+        "nl": {
+          "label": "Datum"
+        },
+        "pl": {
+          "label": "Data"
+        }
+      }
+    },
+    {
+      "name": "document_number",
+      "type": "text",
+      "label": "Number",
+      "translations": {
+        "ro": {
+          "label": "Număr"
+        },
+        "de": {
+          "label": "Nummer"
+        },
+        "fr": {
+          "label": "Numéro"
+        },
+        "es": {
+          "label": "Número"
+        },
+        "it": {
+          "label": "Numero"
+        },
+        "hu": {
+          "label": "Szám"
+        },
+        "nl": {
+          "label": "Nummer"
+        },
+        "pl": {
+          "label": "Numer"
+        }
+      }
+    },
+    {
+      "name": "partner",
+      "type": "text",
+      "label": "Partner or description",
+      "translations": {
+        "ro": {
+          "label": "Partener sau descriere"
+        },
+        "de": {
+          "label": "Partner oder Beschreibung"
+        },
+        "fr": {
+          "label": "Partenaire ou description"
+        },
+        "es": {
+          "label": "Socio o descripción"
+        },
+        "it": {
+          "label": "Partner o descrizione"
+        },
+        "hu": {
+          "label": "Partner vagy leírás"
+        },
+        "nl": {
+          "label": "Relatie of omschrijving"
+        },
+        "pl": {
+          "label": "Kontrahent lub opis"
+        }
+      }
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "label": "Amount",
+      "translations": {
+        "ro": {
+          "label": "Sumă"
+        },
+        "de": {
+          "label": "Betrag"
+        },
+        "fr": {
+          "label": "Montant"
+        },
+        "es": {
+          "label": "Importe"
+        },
+        "it": {
+          "label": "Importo"
+        },
+        "hu": {
+          "label": "Összeg"
+        },
+        "nl": {
+          "label": "Bedrag"
+        },
+        "pl": {
+          "label": "Kwota"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "saft_notes_export_id",
+      "type": "m2o",
+      "field": "export_id",
+      "target": "saft_exports",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

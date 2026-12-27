@@ -1,114 +1,273 @@
-import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
-import { generateSAFTXML } from './saft-generator.js';
-
-// The ledger is `finance/accounting`'s: its chart of accounts and its posted
-// journal entries. This extension keeps no copy of either — a second chart and
-// a second journal, typed in by hand, is a file that disagrees with the books.
-// The engine runs `generate` as the caller, through the data API, so what goes
-// into the file is what the caller may read.
+// The D406 a person prepares, checks and files. It is worked out from the
+// ledger of `finance/accounting` and the documents behind it (`books.ts`), kept
+// with what a person should look at first, and downloaded as the XML that ANAF
+// takes. Nothing is sent from here: a person signs and files it, and records
+// that here. The engine runs each action as its caller, through the data API,
+// so what goes into the file is what the caller may read.
+import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
+import { type Note, type Records, booksOf, cents } from './books.js';
+import { type Row, cuiOf, day, text } from './codes.js';
+import { d406Xml } from './d406.js';
 
 type Host = Parameters<ExtensionAction>[1];
-type Row = Record<string, unknown>;
 
 const C = 'saft_exports';
 const FILES = 'saft_files';
+const NOTES = 'saft_notes';
 const PAGE = 500;
-
-/** A DATE value as `YYYY-MM-DD`. */
-const day = (v: unknown) => String(v ?? '').slice(0, 10);
+/** More than a person reads one by one; the first ones say what is wrong. */
+const MAX_NOTES = 150;
 
 async function all(host: Host, collection: string, filter: Row): Promise<Row[]> {
   const out: Row[] = [];
   for (let page = 1; ; page++) {
-    const res = await host.collections.list(collection, { filter, limit: PAGE, page, sort: 'id', count: 'none' });
-    const recs = res.records;
-    if (!Array.isArray(recs)) throw new Error(`The data API listed ${collection} without records.`);
-    out.push(...recs);
-    if (recs.length < PAGE) return out;
+    const { records } = await host.collections.list(collection, { filter, limit: PAGE, page, sort: 'id', count: 'none' });
+    if (!Array.isArray(records)) throw new Error(`The data API listed ${collection} without records.`);
+    out.push(...records);
+    if (records.length < PAGE) return out;
   }
 }
 
-/** Build the export's XML from the posted ledger of its period, again on every call. */
-const generate: ExtensionAction = async (input, host) => {
-  const { id } = input as { id: string };
-  const exp = await host.collections.read(C, id);
-  if (!exp) throw new ActionRefusal(404, 'export_not_found', 'No such export.');
-  const start = day(exp.period_start);
-  const end = day(exp.period_end);
-  if (end < start) throw new ActionRefusal(422, 'period_reversed', 'The period ends before it starts.');
-
-  const accounts = await all(host, 'accounts', {});
-  // One operator per field reaches the data API (it keeps the first), so the end is checked here.
-  const entries = (await all(host, 'journal_entries', { status: 'posted', date: { gte: start } })).filter(
-    (e) => day(e.date) <= end,
-  );
-  const byEntry = new Map(entries.map((e) => [e.id as string, e]));
-  const lines: Row[] = [];
-  const ids = [...byEntry.keys()];
-  for (let i = 0; i < ids.length; i += PAGE) {
-    lines.push(...(await all(host, 'journal_lines', { entry_id: { in: ids.slice(i, i + PAGE) } })));
+/** `all` of an extension that may not be installed: none then. */
+async function installed(read: Promise<Row[]>): Promise<Row[]> {
+  try {
+    return await read;
+  } catch (err) {
+    if ((err as { status?: number }).status === 404) return [];
+    throw err;
   }
-  const code = new Map(accounts.map((a) => [a.id as string, String(a.code)]));
-  const unknown = [...new Set(lines.map((l) => l.account_id as string).filter((a) => !code.has(a)))];
-  if (unknown.length) {
-    throw new ActionRefusal(422, 'account_not_readable', `Lines post to accounts this caller cannot read: ${unknown.join(', ')}.`);
-  }
+}
 
-  const xml = generateSAFTXML({
-    company_name: String(exp.company_name),
-    company_cui: String(exp.company_cui),
-    company_address: (exp.company_address as string | null) ?? undefined,
-    period_start: start,
-    period_end: end,
-    accounts: accounts.map((a) => ({
-      code: String(a.code),
-      description: String(a.name),
-      account_type: String(a.type),
-    })),
-    entries: lines
-      .map((l) => {
-        const e = byEntry.get(l.entry_id as string) as Row;
-        return {
-          id: String(l.id),
-          account_code: code.get(l.account_id as string) as string,
-          entry_date: day(e.date),
-          description: String(l.description || e.description || ''),
-          debit: Number(l.debit ?? 0),
-          credit: Number(l.credit ?? 0),
-          document_number: (e.reference as string | null) || undefined,
-        };
-      })
-      .sort((a, b) => a.entry_date.localeCompare(b.entry_date)),
-  });
+async function among(host: Host, collection: string, field: string, values: Iterable<string>): Promise<Row[]> {
+  const ids = [...new Set(values)].filter(Boolean);
+  const out: Row[] = [];
+  for (let i = 0; i < ids.length; i += 100) out.push(...(await installed(all(host, collection, { [field]: { in: ids.slice(i, i + 100) } }))));
+  return out;
+}
 
-  // The XML lives in `saft_files`, one row per export, so listing exports does not carry it.
-  // Two concurrent first runs: the second insert meets the unique export_id and fails; a retry updates.
-  const file = (await host.collections.list(FILES, { filter: { export_id: id }, limit: 1, count: 'none' }))
-    .records as Row[];
-  if (file?.[0]) await host.collections.update(FILES, file[0].id as string, { xml });
-  else await host.collections.insert(FILES, { export_id: id, xml });
-  return host.collections.update(C, id, {
-    status: 'generated',
-    entries_count: lines.length,
-    file_name: `SAFT_${exp.company_cui}_${start}_${end}.xml`,
-  });
+const first = async (host: Host, collection: string): Promise<Row | undefined> =>
+  ((await host.collections.list(collection, { sort: 'created_at', order: 'asc', limit: 1, count: 'none' })).records as Row[])[0];
+
+const byId = (rows: Row[]) => new Map(rows.map((r) => [text(r.id), r]));
+const grouped = (rows: Row[], key: (r: Row) => string) => {
+  const m = new Map<string, Row[]>();
+  for (const r of rows.sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0))) m.set(key(r), [...(m.get(key(r)) ?? []), r]);
+  return m;
 };
 
+const iso = (year: number, month: number, date: number) => new Date(Date.UTC(year, month - 1, date)).toISOString().slice(0, 10);
+
+/** The firm as the header names it; refused while something the file must have is missing. */
+async function company(host: Host) {
+  let c: Row | undefined;
+  try {
+    c = await first(host, 'company_profile');
+  } catch (err) {
+    if ((err as { status?: number }).status !== 404) throw err;
+  }
+  if (!c) throw new ActionRefusal(409, 'company_missing', 'Fill in the company details in Invoicing first: the file names the firm.');
+  const t = await first(host, 'tax_details');
+  const cui = cuiOf(c.tax_id);
+  const needs: [string, unknown][] = [
+    ['a valid tax code (CUI)', cui],
+    ['the town', text(c.city)],
+    ['the phone', text(c.phone)],
+    ["the contact's last name", text(t?.last_name)],
+    ["the contact's first name", text(t?.first_name)],
+  ];
+  const missing = needs.filter(([, v]) => !v).map(([what]) => what);
+  if (missing.length) throw new ActionRefusal(409, 'details_missing', `The file still needs ${missing.join(', ')}: fill in the company details in Invoicing and the details for returns in Accounting.`);
+  return {
+    vat: c.vat_payer !== false,
+    kind: text(t?.return_kind),
+    header: {
+      cui: cui as string,
+      name: text(c.legal_name) || text(c.name),
+      address: text(c.address),
+      city: text(c.city),
+      county: text(c.county),
+      country: (text(c.country) || 'RO').toUpperCase(),
+      first_name: text(t?.first_name),
+      last_name: text(t?.last_name),
+      phone: text(c.phone),
+      email: text(c.email) || undefined,
+      iban: text(c.iban).replace(/\s/g, '').toUpperCase() || undefined,
+    },
+  };
+}
+
 /**
- * Hand the caller the export's XML as a stored file of their own (ADR 0052): the
- * request's `$files.write` names it, and the result `{ file }` is what a front end
- * offers to save. Nothing is rebuilt; an export never generated has no file.
+ * Everything the file is worked out from, and the notes that only the raw
+ * records can give: what is not booked, and what waits for a person.
+ *
+ * ponytail: the whole ledger up to the period is read for the opening balances; balances kept per closed year are the upgrade if a firm outgrows it.
+ */
+async function records(host: Host, own: string, from: string, to: string): Promise<{ records: Records; notes: Note[] }> {
+  const upTo = (await all(host, 'journal_entries', {})).filter((e) => day(e.date) <= to);
+  const entries = upTo.filter((e) => e.status === 'posted' || e.status === 'voided');
+  const lines = await among(host, 'journal_lines', 'entry_id', entries.map((e) => text(e.id)));
+  const accounts = await all(host, 'accounts', {});
+  const known = byId(accounts);
+  if (lines.some((l) => !known.has(text(l.account_id)))) throw new ActionRefusal(422, 'account_not_readable', 'Some lines post to accounts you may not read, so the file would not be whole.');
+  const posted = await all(host, 'posted_documents', {});
+  const invoices = await installed(all(host, 'invoices', { status: { neq: 'draft' } }));
+  const creditNotes = await installed(all(host, 'credit_notes', { status: { neq: 'draft' } }));
+  const purchases = await installed(all(host, 'purchase_invoices', {}));
+
+  // The lines of the documents that the period's entries are of; an entry taken back is found by its number.
+  const inside = (d: unknown) => day(d) >= from && day(d) <= to;
+  const now = entries.filter((e) => inside(e.date));
+  const ids = new Set(now.map((e) => text(e.id)));
+  const numbers = new Set(now.map((e) => text(e.reference).replace(/^VOID-/, '')).filter(Boolean));
+  const touched = posted.filter((p) => ids.has(text(p.entry_id)) || numbers.has(text(p.document_number)));
+  const of = (collection: string, field: 'root' | 'key') =>
+    touched.map((p) => text(p[field]).split(':') as [string, string]).filter(([c]) => c === collection).map(([, id]) => id);
+  const soldLines = await among(host, 'invoice_lines', 'invoice_id', of('invoices', 'root'));
+  const noteLines = await among(host, 'credit_note_lines', 'credit_note_id', of('credit_notes', 'key'));
+  const boughtLines = await among(host, 'purchase_lines', 'invoice_id', of('purchase_invoices', 'root'));
+  const received = await among(host, 'invoice_payments', 'id', of('invoice_payments', 'key'));
+  const paid = await among(host, 'purchase_payments', 'id', of('purchase_payments', 'key'));
+  const loose = creditNotes.filter((n) => !n.original_invoice_id).map((n) => text(n.client_id));
+
+  const notes: Note[] = [];
+  const about = (d: Row): Omit<Note, 'note'> => ({ date: day(d.issue_date), number: text(d.number), partner: text(d.client_name ?? d.supplier_name), amount: cents(d.total) });
+  const row = new Map(posted.map((p) => [text(p.key), p]));
+  for (const [collection, docs] of [
+    ['invoices', invoices.filter((i) => i.doc_type === 'invoice' && i.status !== 'cancelled')],
+    ['credit_notes', creditNotes],
+    ['purchase_invoices', purchases.filter((i) => ['approved', 'partially_paid', 'paid', 'received'].includes(text(i.status)))],
+  ] as const) {
+    for (const d of docs) if (inside(d.issue_date) && !row.get(`${collection}:${d.id}`)?.entry_id) notes.push({ note: 'not_posted', ...about(d) });
+  }
+  for (const p of posted) {
+    if (!inside(p.document_date)) continue;
+    const it = { date: day(p.document_date), number: text(p.document_number), partner: text(p.partner), amount: cents(p.amount) };
+    if (p.status === 'problem' && (p.kind === 'receipt' || p.kind === 'payment')) notes.push({ note: 'not_posted', ...it });
+    else if (p.to_check) notes.push({ note: 'posting_check', ...it });
+  }
+  for (const e of upTo) if (e.status === 'draft' && inside(e.date)) notes.push({ note: 'drafts', date: day(e.date), number: text(e.reference), partner: text(e.description).slice(0, 120) });
+
+  return {
+    notes,
+    records: {
+      from,
+      to,
+      own,
+      accounts,
+      entries,
+      lines,
+      posted,
+      purposes: new Map((await all(host, 'posting_accounts', {})).map((a) => [text(a.purpose), text(a.account_id)])),
+      invoices: byId(invoices),
+      creditNotes: byId(creditNotes),
+      purchases: byId(purchases),
+      documentLines: new Map([
+        ...grouped(soldLines, (l) => `invoices:${l.invoice_id}`),
+        ...grouped(noteLines, (l) => `credit_notes:${l.credit_note_id}`),
+        ...grouped(boughtLines, (l) => `purchase_invoices:${l.invoice_id}`),
+      ]),
+      paid: new Map([...received.map((p) => [`invoice_payments:${p.id}`, p] as const), ...paid.map((p) => [`purchase_payments:${p.id}`, p] as const)]),
+      products: byId(await among(host, 'products', 'id', soldLines.map((l) => text(l.product_id)))),
+      partners: byId(await among(host, 'partners', 'id', loose)),
+    },
+  };
+}
+
+/** Work a draft out again: its file, its counts and what to look at. */
+async function compute(host: Host, exp: Row): Promise<Row> {
+  const id = text(exp.id);
+  const from = day(exp.period_start);
+  const to = day(exp.period_end);
+  const c = await company(host);
+  const read = await records(host, `00${c.header.cui}`, from, to);
+  if (!read.records.entries.length) throw new ActionRefusal(409, 'nothing_booked', 'Nothing is booked up to the end of this period. Start posting documents in Accounting first.');
+  const books = booksOf(read.records);
+  const xml = d406Xml({ company: c.header, quarterly: exp.kind === 'quarterly', from, to, created: todayIn(host.timezone), books });
+
+  // The XML lives in `saft_files`, one row per export, so listing exports does not carry it.
+  const [file] = await all(host, FILES, { export_id: id });
+  if (file) await host.collections.update(FILES, text(file.id), { xml });
+  else await host.collections.insert(FILES, { export_id: id, xml });
+  const notes = [...read.notes, ...books.notes];
+  for (const old of await all(host, NOTES, { export_id: id })) await host.collections.delete(NOTES, text(old.id));
+  for (const x of notes.slice(0, MAX_NOTES)) {
+    await host.collections.insert(NOTES, {
+      export_id: id,
+      note: x.note,
+      document_date: x.date || null,
+      document_number: x.number || null,
+      partner: x.partner || null,
+      amount: x.amount ? x.amount / 100 : null,
+    });
+  }
+  return host.collections.update(
+    C,
+    id,
+    {
+      entries_count: books.journals.flatMap((j) => j.entries).length,
+      sales_count: books.sales.length,
+      purchases_count: books.purchases.length,
+      payments_count: books.payments.length,
+      notes_count: notes.length,
+      file_name: `D406_${c.header.cui}_${from.slice(0, 7)}${exp.kind === 'quarterly' ? '_T' : ''}.xml`,
+    },
+    { expect: { status: ['draft'] } },
+  );
+}
+
+async function load(host: Host, id: string): Promise<Row> {
+  const exp = await host.collections.read(C, id);
+  if (!exp) throw new ActionRefusal(404, 'export_not_found', 'No such file.');
+  return exp;
+}
+async function draft(host: Host, id: string): Promise<Row> {
+  const exp = await load(host, id);
+  if (exp.status !== 'draft') throw new ActionRefusal(409, 'export_filed', 'A file that was filed stays as it is; make another one for the period to correct it.');
+  return exp;
+}
+
+/** The file of a month or a quarter; one begun and not filed is worked out again, and one filed is corrected by a new one. */
+const generate: ExtensionAction = async (input, host) => {
+  const { year, month, ...d } = input as { year: number; month: number; kind?: string };
+  const c = await company(host);
+  // The file follows the VAT return; a firm that is not registered for VAT files each quarter.
+  const kind = d.kind || (c.vat && (!c.kind || c.kind === 'monthly') ? 'monthly' : 'quarterly');
+  if (kind === 'quarterly' && month % 3) throw new ActionRefusal(400, 'bad_period', 'A quarterly file is for months 3, 6, 9 and 12.');
+  const from = iso(year, kind === 'quarterly' ? month - 2 : month, 1);
+  const to = iso(year, month + 1, 0);
+  if (from > todayIn(host.timezone)) throw new ActionRefusal(400, 'future_period', 'This period has not begun.');
+  const begun = (await all(host, C, { status: 'draft' })).find((e) => day(e.period_start) === from && day(e.period_end) === to);
+  return compute(host, begun ?? (await host.collections.insert(C, { kind, period_start: from, period_end: to, status: 'draft' })));
+};
+
+const refresh: ExtensionAction = async (input, host) => compute(host, await draft(host, (input as { id: string }).id));
+
+/**
+ * Hand the caller the XML as a stored file of their own (ADR 0052): the
+ * request's `$files.write` names it, and the result `{ file }` is what a front
+ * end offers to save. Nothing is worked out again.
  */
 const download: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
-  // Present from engine 3.0.0-beta.123; the manifest asks for later.
   if (!host.files) throw new Error('This engine gives actions no host.files.');
-  const file = (await host.collections.list(FILES, { filter: { export_id: id }, limit: 1, count: 'none' }))
-    .records as Row[];
-  const xml = file?.[0]?.xml;
-  if (typeof xml !== 'string') throw new ActionRefusal(404, 'not_generated', 'Generate the XML first.');
-  const stored = await host.files.put(new TextEncoder().encode(xml), { contentType: 'application/xml' });
+  const [file] = await all(host, FILES, { export_id: id });
+  if (typeof file?.xml !== 'string') throw new ActionRefusal(404, 'not_generated', 'This file has not been made yet.');
+  const stored = await host.files.put(new TextEncoder().encode(file.xml), { contentType: 'application/xml' });
   return { file: stored.id };
 };
 
-export const saftActions = { generate, download };
+/** A person filed it: from here on it is what was declared. */
+const recordFiling: ExtensionAction = async (input, host) => {
+  const { id, anaf_ref } = input as { id: string; anaf_ref?: string };
+  await draft(host, id);
+  return host.collections.update(C, id, { status: 'filed', filed_at: new Date().toISOString(), anaf_ref: anaf_ref || null }, { expect: { status: ['draft'] } });
+};
+
+const remove: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  await draft(host, id);
+  await host.collections.delete(C, id);
+  return { id };
+};
+
+export const saftActions = { generate, refresh, download, recordFiling, remove };

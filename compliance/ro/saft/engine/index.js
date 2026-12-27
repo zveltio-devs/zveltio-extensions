@@ -13,6 +13,15 @@ class ActionRefusal extends Error {
     this.name = "ActionRefusal";
   }
 }
+// /zveltio-extension/packages/sdk/src/extension/dates.ts
+function todayIn(timeZone, now = new Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(now);
+}
 // /zveltio-extension/packages/sdk/src/extension/reserved-paths.ts
 var RESERVED_PATH_SEGMENTS = Object.freeze([
   "api",
@@ -29,170 +38,959 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "robots.txt",
   "sitemap.xml"
 ]);
-// engine/saft-generator.ts
-function escapeXml(str) {
-  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+// engine/codes.ts
+var text = (v) => String(v ?? "").trim();
+var day = (v) => String(v ?? "").slice(0, 10);
+var NO_TAX = "000000";
+var TAX_CODES = {
+  310301: [0, "Livr\u0103ri intracomunitare de bunuri, scutite"],
+  310303: [0, "Livr\u0103ri intracomunitare de bunuri, scutite conform art. 294 alin. (2) lit. b) \u0219i c)"],
+  310304: [0, "Livrare de bunuri cu locul livr\u0103rii \xEEn afara Rom\xE2niei"],
+  310305: [0, "Prestare de servicii cu locul prest\u0103rii \xEEn afara UE"],
+  310307: [0, "Prest\u0103ri de servicii intracomunitare (B2B)"],
+  310312: [0, "Livr\u0103ri \u0219i prest\u0103ri supuse m\u0103surilor de simplificare (taxare invers\u0103)"],
+  310313: [0, "Livr\u0103ri de bunuri scutite cu drept de deducere (exporturi)"],
+  310314: [0, "Livr\u0103ri \u0219i prest\u0103ri scutite cu drept de deducere, altele dec\xE2t exporturile"],
+  310317: [19, "Regulariz\u0103ri tax\u0103 colectat\u0103 19%"],
+  310318: [9, "Regulariz\u0103ri tax\u0103 colectat\u0103 9%"],
+  310319: [5, "Regulariz\u0103ri tax\u0103 colectat\u0103 5%"],
+  310324: [0, "Opera\u021Biuni care nu intr\u0103 \xEEn sfera de aplicare a TVA"],
+  310326: [0, "Livr\u0103ri \u0219i prest\u0103ri scutite f\u0103r\u0103 drept de deducere"],
+  310335: [19, "Livr\u0103ri \u0219i prest\u0103ri cu TVA la \xEEncasare 19%"],
+  310336: [9, "Livr\u0103ri \u0219i prest\u0103ri cu TVA la \xEEncasare 9%"],
+  310337: [5, "Livr\u0103ri \u0219i prest\u0103ri cu TVA la \xEEncasare 5%"],
+  310344: [21, "Livr\u0103ri \u0219i prest\u0103ri taxabile cu 21%"],
+  310350: [21, "Livr\u0103ri \u0219i prest\u0103ri cu TVA la \xEEncasare 21%"],
+  310351: [11, "Livr\u0103ri \u0219i prest\u0103ri taxabile cu 11%"],
+  310354: [11, "Livr\u0103ri \u0219i prest\u0103ri cu TVA la \xEEncasare 11%"],
+  310357: [9, "Livr\u0103ri de locuin\u021Be taxabile cu 9%"],
+  310358: [9, "Livr\u0103ri de locuin\u021Be cu TVA la \xEEncasare 9%"],
+  300204: [21, "Achizi\u021Bii intracomunitare de bunuri 21%"],
+  300504: [21, "Achizi\u021Bii de servicii din afara UE, taxare invers\u0103 21%"],
+  300704: [21, "Achizi\u021Bii de servicii intracomunitare 21%"],
+  300906: [21, "Achizi\u021Bii supuse m\u0103surilor de simplificare 21%"],
+  301101: [19, "Achizi\u021Bii taxabile cu 19%"],
+  301102: [9, "Achizi\u021Bii taxabile cu 9%"],
+  301103: [5, "Achizi\u021Bii taxabile cu 5%"],
+  301104: [21, "Achizi\u021Bii taxabile cu 21%"],
+  301105: [11, "Achizi\u021Bii taxabile cu 11%"],
+  301301: [19, "Achizi\u021Bii cu TVA la \xEEncasare 19%"],
+  301302: [9, "Achizi\u021Bii cu TVA la \xEEncasare 9%"],
+  301303: [5, "Achizi\u021Bii cu TVA la \xEEncasare 5%"],
+  301305: [21, "Achizi\u021Bii cu TVA la \xEEncasare 21%"],
+  301306: [11, "Achizi\u021Bii cu TVA la \xEEncasare 11%"],
+  308302: [0, "Achizi\u021Bii scutite de tax\u0103 sau neimpozabile"],
+  380200: [0, "Not\u0103 \xEEnchidere TVA"]
+};
+var SOLD = { 21: "310344", 11: "310351", 19: "310317", 9: "310318", 5: "310319" };
+var SOLD_CASH = { 21: "310350", 11: "310354", 19: "310335", 9: "310336", 5: "310337" };
+var soldAt = (rate, on, cash) => rate === 9 && on >= "2025-08-01" ? cash ? "310358" : "310357" : (cash ? SOLD_CASH : SOLD)[rate];
+var BOUGHT = { 21: "301104", 11: "301105", 19: "301101", 9: "301102", 5: "301103" };
+var BOUGHT_CASH = { 21: "301305", 11: "301306", 19: "301301", 9: "301302", 5: "301303" };
+var boughtAt = (rate, cash) => (cash ? BOUGHT_CASH : BOUGHT)[rate];
+var dueCode = (code) => {
+  for (const [cash, due] of [
+    [SOLD_CASH, SOLD],
+    [BOUGHT_CASH, BOUGHT]
+  ]) {
+    const rate = Object.keys(cash).find((r) => cash[Number(r)] === code);
+    if (rate)
+      return due[Number(rate)];
+  }
+  return code === "310358" ? "310357" : code;
+};
+var EU = new Set("AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI".split(" "));
+var boughtAbroad = (country, goods) => EU.has(country) ? goods ? "300204" : "300704" : goods ? NO_TAX : "300504";
+function untaxed(regime, reason, country, goods) {
+  const abroad = country !== "RO";
+  const inEu = abroad && EU.has(country);
+  const outside = goods ? "310304" : inEu ? "310307" : "310305";
+  if (regime === "not_registered")
+    return { code: NO_TAX };
+  if (regime === "reverse_charge")
+    return { code: abroad ? outside : "310312" };
+  if (regime === "non_taxable")
+    return { code: abroad ? outside : "310324" };
+  const why = reason.toLowerCase();
+  if (/\b294\b/.test(why) && /alin\.?\s*\(?2\)?/.test(why))
+    return { code: /lit\.?\s*[bc]\b/.test(why) ? "310303" : "310301" };
+  if (/\b294\b/.test(why) && /alin\.?\s*\(?1\)?/.test(why) && /lit\.?\s*[ab]\b/.test(why))
+    return { code: "310313" };
+  if (/\b29[456]\b/.test(why))
+    return { code: "310314" };
+  if (/\b292\b/.test(why))
+    return { code: "310326" };
+  return { code: inEu && goods ? "310301" : "310326", note: "exemption" };
 }
-function formatDate(d) {
-  return d.split("T")[0];
+var isGoods = (account) => /^(2|3|409[1-3]|60[1-46-8])/.test(account);
+var CHART = new Set(("101 103 104 105 106 107 108 109 117 121 129 141 149 151 161 162 166 167 168 169 " + "201 203 205 206 207 208 211 212 213 214 215 216 217 223 224 227 231 235 261 262 263 264 265 266 267 269 280 281 290 291 293 296 " + "301 302 303 308 321 322 323 326 327 328 331 332 341 345 346 347 348 351 354 356 357 358 361 368 371 378 381 388 391 392 393 394 395 396 397 398 " + "401 403 404 405 408 409 411 413 418 419 421 423 424 425 426 427 428 431 436 437 438 441 442 444 445 446 447 448 451 453 455 456 457 458 461 462 463 466 467 471 472 473 475 478 481 482 490 491 495 496 " + "501 505 506 507 508 509 511 512 518 519 531 532 541 542 581 591 595 596 598 " + "601 602 603 604 605 606 607 608 609 611 612 613 614 615 616 617 618 621 622 623 624 625 626 627 628 635 641 642 643 644 645 646 651 652 654 655 658 663 664 665 666 667 668 681 686 691 694 695 697 698 " + "701 702 703 704 705 706 707 708 709 711 712 721 722 725 741 751 754 755 758 761 762 764 765 766 767 768 781 786 794 " + "801 802 803 804 805 806 807 808 809 891 892 " + "901 902 903 921 922 923 924 925 931 933").split(" "));
+var inChart = (account) => CHART.has(account.slice(0, 3));
+var EITHER = /^(103[138]|117|121|308|348|368|378|388|4428|451|453|456|473|481|482|581|711|712)/;
+var natureOf = (code, type) => EITHER.test(code) ? "Bifunctional" : type === "asset" || type === "expense" ? "Activ" : "Pasiv";
+var UNITS = {
+  buc: "H87",
+  bucata: "H87",
+  bucati: "H87",
+  bucat\u{103}: "H87",
+  buc\u{103}\u{21b}i: "H87",
+  piece: "H87",
+  pcs: "H87",
+  kg: "KGM",
+  kilogram: "KGM",
+  g: "GRM",
+  gram: "GRM",
+  t: "TNE",
+  to: "TNE",
+  tona: "TNE",
+  tone: "TNE",
+  tonne: "TNE",
+  ton\u{103}: "TNE",
+  l: "LTR",
+  litru: "LTR",
+  litri: "LTR",
+  litre: "LTR",
+  ml: "MLT",
+  m: "MTR",
+  metru: "MTR",
+  metri: "MTR",
+  km: "KMT",
+  mp: "MTK",
+  m2: "MTK",
+  mc: "MTQ",
+  m3: "MTQ",
+  ora: "HUR",
+  or\u{103}: "HUR",
+  ore: "HUR",
+  h: "HUR",
+  hour: "HUR",
+  zi: "DAY",
+  zile: "DAY",
+  day: "DAY",
+  luna: "MON",
+  lun\u{103}: "MON",
+  luni: "MON",
+  month: "MON",
+  an: "ANN",
+  ani: "ANN",
+  year: "ANN",
+  set: "SET",
+  pereche: "PR"
+};
+var UNIT_NAMES = {
+  H87: "bucat\u0103",
+  KGM: "kilogram",
+  GRM: "gram",
+  TNE: "ton\u0103",
+  LTR: "litru",
+  MLT: "mililitru",
+  MTR: "metru",
+  KMT: "kilometru",
+  MTK: "metru p\u0103trat",
+  MTQ: "metru cub",
+  HUR: "or\u0103",
+  DAY: "zi",
+  MON: "lun\u0103",
+  ANN: "an",
+  SET: "set",
+  PR: "pereche",
+  KWH: "kilowatt or\u0103",
+  MWH: "megawatt or\u0103",
+  MIN: "minut",
+  WEE: "s\u0103pt\u0103m\xE2n\u0103",
+  CMT: "centimetru",
+  MMT: "milimetru",
+  C62: "unu"
+};
+function unitCode(unit) {
+  const raw = text(unit);
+  const known = UNITS[raw.toLowerCase().replace(/[.\s]/g, "")];
+  return known ?? (raw.toUpperCase() in UNIT_NAMES ? raw.toUpperCase() : "C62");
 }
-function generateSAFTXML(data) {
-  const accounts = data.accounts.map((acc) => `
-      <Account>
-        <AccountID>${escapeXml(acc.code)}</AccountID>
-        <AccountDescription>${escapeXml(acc.description)}</AccountDescription>
-        <AccountType>${escapeXml(acc.account_type)}</AccountType>
-      </Account>`).join(`
-`);
-  const totalDebit = data.entries.reduce((s, e) => s + Number(e.debit), 0);
-  const totalCredit = data.entries.reduce((s, e) => s + Number(e.credit), 0);
-  const lines = data.entries.map((entry, i) => `
-        <Line>
-          <RecordID>${escapeXml(entry.id)}</RecordID>
-          <AccountID>${escapeXml(entry.account_code)}</AccountID>
-          <Description>${escapeXml(entry.description)}</Description>
-          <DebitAmount>
-            <Amount>${Number(entry.debit).toFixed(2)}</Amount>
-          </DebitAmount>
-          <CreditAmount>
-            <Amount>${Number(entry.credit).toFixed(2)}</Amount>
-          </CreditAmount>
-          ${entry.document_number ? `<SourceDocumentID>${escapeXml(entry.document_number)}</SourceDocumentID>` : ""}
-        </Line>`).join(`
-`);
+var PAID_BY = {
+  cash: ["01", "10"],
+  transfer: ["03", "42"],
+  card: ["03", "48"],
+  check: ["03", "20"],
+  offset: ["03", "97"],
+  other: ["99", "1"]
+};
+var COUNTIES = Object.fromEntries(("alba AB,arad AR,arges AG,bacau BC,bihor BH,bistrita-nasaud BN,botosani BT,brasov BV,braila BR,buzau BZ,caras-severin CS,calarasi CL,cluj CJ,constanta CT,covasna CV," + "dambovita DB,dolj DJ,galati GL,giurgiu GR,gorj GJ,harghita HR,hunedoara HD,ialomita IL,iasi IS,ilfov IF,maramures MM,mehedinti MH,mures MS,neamt NT,olt OT,prahova PH," + "satu mare SM,salaj SJ,sibiu SB,suceava SV,teleorman TR,timis TM,tulcea TL,vaslui VS,valcea VL,vrancea VN,bucuresti B").split(",").map((x) => [x.slice(0, x.lastIndexOf(" ")), x.slice(x.lastIndexOf(" ") + 1)]));
+var COUNTY_CODES = new Set(Object.values(COUNTIES));
+function countyCode(v) {
+  const plain = text(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^(judetul|jud\.?|municipiul|mun\.?)\s+/, "");
+  const short = plain.replace(/^ro-/, "").toUpperCase();
+  const code = COUNTIES[plain] ?? (COUNTY_CODES.has(short) ? short : /^(sector|bucharest)/.test(plain) ? "B" : "");
+  return code ? `RO-${code}` : "";
+}
+var checked = (digits, weights) => {
+  const own = digits.slice(0, -1).split("").reverse();
+  return own.reduce((s, d, i) => s + Number(d) * weights[weights.length - 1 - i], 0);
+};
+function cuiOf(v) {
+  const cui = text(v).toUpperCase().replace(/^RO/, "").replace(/\s/g, "").replace(/^0+/, "");
+  if (!/^\d{2,10}$/.test(cui))
+    return null;
+  return checked(cui, [7, 5, 3, 2, 1, 7, 5, 3, 2]) * 10 % 11 % 10 === Number(cui.at(-1)) ? cui : null;
+}
+var cnpOf = (v) => {
+  const cnp = text(v);
+  if (!/^[1-9]\d{12}$/.test(cnp))
+    return null;
+  const rest = checked(cnp, [2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9]) % 11;
+  return (rest === 10 ? 1 : rest) === Number(cnp.at(-1)) ? cnp : null;
+};
+function partnerCode(w) {
+  const country = w.country === "GR" ? "EL" : w.country;
+  const own = (w.id || w.name.normalize("NFD")).replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 30) || "X";
+  if (country === "RO") {
+    const cnp = cnpOf(w.taxId);
+    if (cnp)
+      return { code: `03${cnp}`, sure: true };
+    const cui = cuiOf(w.taxId);
+    if (cui)
+      return { code: `00${cui}`, sure: true };
+    return { code: `04${own}`, sure: w.individual === true && !text(w.taxId) };
+  }
+  const eu = EU.has(country);
+  const vat = text(w.taxId).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const bare = vat.startsWith(country) ? vat.slice(country.length) : country === "EL" && vat.startsWith("GR") ? vat.slice(2) : vat;
+  if (bare)
+    return { code: `${eu ? "01" : "02"}${country}${bare}`.slice(0, 35), sure: true };
+  return { code: `${eu ? "05" : "06"}${country}${own}`.slice(0, 35), sure: w.individual === true || !eu };
+}
+
+// engine/books.ts
+var cents = (v) => {
+  const x = Number(v ?? 0) * 100;
+  return Math.sign(x) * Math.round(Math.abs(x) + 0.000001) || 0;
+};
+var total = (of) => of.reduce((s, x) => s + x, 0);
+function share(whole, weights) {
+  const sum = total(weights);
+  let left = whole;
+  return weights.map((w, i) => {
+    const part = i === weights.length - 1 ? left : sum === 0 ? 0 : Math.round(whole * w / sum);
+    left -= part;
+    return part;
+  });
+}
+var sideOf = (account) => /^40[134589]/.test(account) ? "supplier" : /^41[1389]/.test(account) ? "customer" : null;
+var isVat = (account) => /^442[678]/.test(account);
+var isMoney = (account) => /^(511|512|531|541)/.test(account);
+var beside = (account) => /^(442|665|765|581)/.test(account);
+var KIND_OF = [
+  [/^Factura /, "sale"],
+  [/^Not\u0103 de credit /, "credit_note"],
+  [/^(\u00CEncasare|Avans) /, "receipt"],
+  [/^Primire /, "purchase"],
+  [/^Plat\u0103 /, "payment"]
+];
+var owedByBuyer = (code) => ["300204", "300504", "300704", "300906"].includes(code);
+function booksOf(r) {
+  const notes = [];
+  const seen = new Set;
+  const note = (n) => {
+    const id = `${n.note}|${n.number ?? ""}|${n.partner ?? ""}|${n.date ?? ""}`;
+    if (!seen.has(id))
+      notes.push(n);
+    seen.add(id);
+  };
+  const account = new Map(r.accounts.map((a) => [text(a.id), a]));
+  const codeOf = (id) => text(account.get(text(id))?.code).replace(/\D/g, "");
+  const parties = new Map;
+  const partyOf = (w) => {
+    const { code, sure } = partnerCode(w);
+    const party = { ...w, code };
+    parties.set(code, party);
+    if (!sure)
+      unsure.add(code);
+    return party;
+  };
+  const unsure = new Set;
+  const country = (v) => (text(v) || "RO").toUpperCase().slice(0, 2);
+  const byKey = new Map;
+  const rootParty = (root) => {
+    const had = byKey.get(root);
+    if (had)
+      return had;
+    const [collection, id] = root.split(":");
+    const o = collection === "invoices" ? r.invoices.get(id) : collection === "credit_notes" ? r.creditNotes.get(id) : r.purchases.get(id);
+    if (!o)
+      return null;
+    let w;
+    if (collection === "purchase_invoices") {
+      w = { id: text(o.supplier_id), name: text(o.supplier_name), taxId: o.supplier_tax_id, city: text(o.supplier_city), county: text(o.supplier_county), country: country(o.supplier_country) };
+    } else {
+      const i = collection === "invoices" ? o : r.invoices.get(text(o.original_invoice_id));
+      const p = r.partners.get(text(o.client_id));
+      w = i ? {
+        id: text(i.client_id),
+        name: text(i.client_name),
+        taxId: i.client_tax_id,
+        individual: i.client_type === "individual",
+        city: text(i.client_city),
+        county: text(i.client_county),
+        country: country(i.client_country)
+      } : { id: text(o.client_id), name: text(o.client_name), taxId: p?.tax_id, individual: p?.type === "individual", city: text(p?.city), county: text(p?.county), country: country(p?.country) };
+    }
+    const party = partyOf(w);
+    byKey.set(root, party);
+    return party;
+  };
+  const byEntry = new Map(r.posted.filter((p) => p.entry_id).map((p) => [text(p.entry_id), p]));
+  const byNumber = new Map;
+  for (const p of r.posted)
+    byNumber.set(text(p.document_number), [...byNumber.get(text(p.document_number)) ?? [], p]);
+  const origin = (e) => {
+    const own = byEntry.get(text(e.id));
+    if (own)
+      return { kind: own.kind, key: text(own.key), root: text(own.root) };
+    const reference = text(e.reference).replace(/^VOID-/, "");
+    if (e.status !== "voided" && !text(e.reference).startsWith("VOID-"))
+      return null;
+    const description = text(e.description).replace(/^VOID: /, "");
+    const kind = KIND_OF.find(([re]) => re.test(description))?.[1];
+    const found = (byNumber.get(reference) ?? []).filter((p) => p.partner && description.endsWith(text(p.partner)));
+    const row = found.find((p) => p.kind === kind) ?? found[0];
+    if (!row || !kind)
+      return null;
+    return { kind, key: row.kind === kind ? text(row.key) : text(row.root), root: text(row.root) };
+  };
+  const docs = new Map;
+  const products = new Map;
+  const breakdown = (o) => Array.isArray(o.vat_breakdown) ? o.vat_breakdown : [];
+  const saleItems = (key, i) => {
+    const charged = i.vat_regime == null || i.vat_regime === "standard" || i.vat_regime === "vat_on_collection";
+    const on = day(i.issue_date);
+    const about = { date: on, number: text(i.number), partner: text(i.client_name), amount: cents(i.total) };
+    const code = (rate, goods) => {
+      if (!charged) {
+        const u = untaxed(text(i.vat_regime), text(i.vat_exemption_reason), country(i.client_country), goods);
+        if (u.note)
+          note({ note: u.note, ...about });
+        return u.code;
+      }
+      if (rate === 0) {
+        note({ note: "zero_rate", ...about });
+        return "310326";
+      }
+      return soldAt(rate, on, i.vat_regime === "vat_on_collection") ?? NO_TAX;
+    };
+    const lines = r.documentLines.get(key) ?? [];
+    if (!lines.length) {
+      return breakdown(i).map((b) => ({ code: code(Number(b.rate ?? 0), false), rate: charged ? Number(b.rate ?? 0) : 0, weight: cents(b.base), description: about.number, quantity: 1, unit: "C62" }));
+    }
+    return lines.map((l) => {
+      const p = r.products.get(text(l.product_id));
+      const goods = p?.kind === "product";
+      const unit = unitCode(l.unit ?? p?.unit);
+      const product = p && (text(p.sku) || text(p.id));
+      if (p && product)
+        products.set(product, { code: product, goods, name: text(p.name), unit: unitCode(p.unit) });
+      const rate = charged ? Number(l.tax_rate ?? 0) : 0;
+      return {
+        code: code(rate, goods),
+        rate,
+        weight: cents(Number(l.quantity ?? 0) * Number(l.unit_price ?? 0)),
+        goods,
+        product: product || undefined,
+        description: text(l.description),
+        quantity: Number(l.quantity ?? 0),
+        unit
+      };
+    });
+  };
+  const noteItems = (key, n) => {
+    const i = r.invoices.get(text(n.original_invoice_id));
+    const charged = !i || i.vat_regime == null || i.vat_regime === "standard" || i.vat_regime === "vat_on_collection";
+    const lines = r.documentLines.get(key) ?? [];
+    return (lines.length ? lines : [{ quantity: 1, unit_price: n.subtotal, tax_rate: Number(n.tax_amount) ? 21 : 0, description: n.reason }]).map((l) => {
+      const rate = charged ? Number(l.tax_rate ?? 0) : 0;
+      const code = !charged ? untaxed(text(i?.vat_regime), text(i?.vat_exemption_reason), country(i?.client_country), false).code : rate === 0 ? "310326" : soldAt(rate, day(i?.issue_date ?? n.issue_date), i?.vat_regime === "vat_on_collection") ?? NO_TAX;
+      return { code, rate, weight: cents(Number(l.quantity ?? 1) * Number(l.unit_price ?? 0)), description: text(l.description), quantity: -Number(l.quantity ?? 1), unit: "C62" };
+    });
+  };
+  const purchaseItems = (key, i, bought, firm) => {
+    const from = country(i.supplier_country);
+    const about = { date: day(i.issue_date), number: text(i.number), partner: text(i.supplier_name), amount: cents(i.total) };
+    const cash = firm === "cash" || i.vat_on_collection === true;
+    const code = (rate, category) => {
+      if (firm === "none")
+        return NO_TAX;
+      if (from !== "RO") {
+        if (cents(i.vat_total) !== 0) {
+          note({ note: "foreign_vat", ...about });
+          return NO_TAX;
+        }
+        const goods = category === "K" || isGoods(bought);
+        if (goods && !EU.has(from))
+          note({ note: "import", ...about });
+        return boughtAbroad(from, goods);
+      }
+      if (category === "AE" || category === "K")
+        return "300906";
+      return rate === 0 ? "308302" : boughtAt(rate, cash) ?? NO_TAX;
+    };
+    const lines = r.documentLines.get(key) ?? [];
+    const of = lines.length ? lines.map((l) => ({ rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit) })) : breakdown(i).map((b) => ({ rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: "C62" }));
+    return of.map(({ rate, category, ...x }) => {
+      const c = code(rate, category);
+      return { ...x, code: c, rate: TAX_CODES[c]?.[0] ?? 0, goods: isGoods(bought) };
+    });
+  };
+  const docOf = (key, bought) => {
+    if (docs.has(key))
+      return docs.get(key);
+    const [collection, id] = key.split(":");
+    const party = rootParty(key);
+    let doc = null;
+    if (party && collection === "invoices") {
+      const row = r.invoices.get(id);
+      doc = { key, kind: "sale", row, party, items: saleItems(key, row) };
+    } else if (party && collection === "credit_notes") {
+      const row = r.creditNotes.get(id);
+      doc = { key, kind: "credit_note", row, party, items: noteItems(key, row) };
+    } else if (party && collection === "purchase_invoices") {
+      const row = r.purchases.get(id);
+      const firm = text(r.posted.find((p) => p.key === key)?.firm_vat);
+      doc = { key, kind: "purchase", row, party, items: purchaseItems(key, row, bought, firm) };
+    }
+    docs.set(key, doc);
+    return doc;
+  };
+  const linesOf = new Map;
+  for (const l of r.lines) {
+    const list = linesOf.get(text(l.entry_id));
+    if (list)
+      list.push(l);
+    else
+      linesOf.set(text(l.entry_id), [l]);
+  }
+  const balances = new Map;
+  const partnerBalances = { customer: new Map, supplier: new Map };
+  const move = (m, key, blank, amount, before) => {
+    const b = m.get(key) ?? blank;
+    if (before)
+      b.opening += amount;
+    b.closing += amount;
+    m.set(key, b);
+  };
+  const net = (l) => cents(l.debit) - cents(l.credit);
+  const amountOf = (l) => {
+    const lei = Math.abs(net(l));
+    const currency = text(l.currency) || "RON";
+    return currency !== "RON" && Number(l.amount_foreign) ? { lei, currency, foreign: Math.abs(cents(l.amount_foreign)) } : { lei };
+  };
+  const journals = [
+    { id: "VZ", name: "Jurnal de v\xE2nz\u0103ri", entries: [] },
+    { id: "CU", name: "Jurnal de cump\u0103r\u0103ri", entries: [] },
+    { id: "TR", name: "Jurnal de trezorerie", entries: [] },
+    { id: "DI", name: "Opera\u021Biuni diverse", entries: [] }
+  ];
+  const sales = [];
+  const purchases = [];
+  const payments = [];
+  const piecesOf = (doc, lines) => {
+    const out = new Map;
+    const plain = lines.filter((l) => !sideOf(codeOf(l.account_id)) && !isVat(codeOf(l.account_id)));
+    const base = doc.kind === "purchase" ? plain.sort((a, b) => Math.abs(net(b)) - Math.abs(net(a))).slice(0, 1) : plain;
+    const sign = doc.kind === "purchase" ? 1 : -1;
+    const goodsAccount = r.purposes.get("sales_goods");
+    const apart = doc.kind === "sale" && new Set(base.map((l) => text(l.account_id))).size > 1;
+    for (const l of base) {
+      const own = apart ? doc.items.filter((i) => i.goods === true === (text(l.account_id) === goodsAccount)) : doc.items;
+      const items = own.length ? own : doc.items;
+      const amounts = share(sign * net(l), items.map((i) => i.weight));
+      out.set(l, items.map((item, k) => ({ item, account: codeOf(l.account_id), amount: amounts[k], tax: 0 })));
+    }
+    const all = [...out.values()].flat();
+    for (const p of all)
+      if (owedByBuyer(p.item.code))
+        p.tax = Math.round(p.amount * p.item.rate / 100);
+    const vat = sign * total(lines.filter((l) => isVat(codeOf(l.account_id))).map((l) => net(l)));
+    const taxed = all.filter((p) => p.item.rate && !owedByBuyer(p.item.code));
+    share(vat, taxed.map((p) => p.amount * p.item.rate)).forEach((t, k) => {
+      taxed[k].tax = t;
+    });
+    return out;
+  };
+  const entries = [...r.entries].sort((a, b) => day(a.date).localeCompare(day(b.date)) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id)));
+  for (const e of entries) {
+    const date = day(e.date);
+    const lines = linesOf.get(text(e.id)) ?? [];
+    const from = origin(e);
+    const party = from && rootParty(from.root);
+    const before = date < r.from;
+    for (const l of lines) {
+      const code = codeOf(l.account_id);
+      move(balances, code, { account: code, opening: 0, closing: 0 }, net(l), before);
+      const side = sideOf(code);
+      if (side && party)
+        move(partnerBalances[side], `${party.code}|${code}`, { code: party.code, account: code, opening: 0, closing: 0 }, net(l), before);
+    }
+    if (before || date > r.to || !lines.length)
+      continue;
+    const taken = e.status === "voided" || text(e.reference).startsWith("VOID-");
+    const number = text(e.reference).replace(/^VOID-/, "");
+    const bought = lines.map((l) => codeOf(l.account_id)).find((c) => !sideOf(c) && !isVat(c)) ?? "";
+    const isDoc = from && (from.kind === "sale" || from.kind === "credit_note" || from.kind === "purchase");
+    const doc = from && docOf(isDoc ? from.key : from.root, bought);
+    const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map;
+    const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate).map((i) => i.code))];
+    const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
+    const out = [];
+    for (const l of lines) {
+      const code = codeOf(l.account_id);
+      const kept = sideOf(code);
+      const who = { customer: r.own, supplier: r.own };
+      if (kept && party) {
+        who.customer = kept === "customer" ? party.code : "0";
+        who.supplier = kept === "supplier" ? party.code : "0";
+      } else if (kept)
+        note({ note: "no_partner", date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
+      const amount = amountOf(l);
+      const common = { account: code, document: number, ...who, description: text(l.description) || text(e.description), side: net(l) < 0 || net(l) === 0 && cents(l.credit) ? "C" : "D" };
+      const split = pieces.get(l);
+      if (split) {
+        const sign = Math.sign(total(split.map((p) => p.amount))) || 1;
+        const by = new Map;
+        for (const p of split) {
+          const had = by.get(p.item.code) ?? { base: 0, tax: 0 };
+          had.base = total([had.base, sign * p.amount]);
+          had.tax = total([had.tax, sign * p.tax]);
+          by.set(p.item.code, had);
+        }
+        for (const [tax, x] of by)
+          if (x.base !== 0)
+            out.push({ ...common, amount: by.size === 1 ? amount : { lei: x.base }, taxes: [{ code: tax, base: x.base, amount: x.tax }] });
+        continue;
+      }
+      let own = [NO_TAX];
+      if (isVat(code)) {
+        if (codes.length)
+          own = [...new Set(codes.map((c) => code.startsWith("4428") ? c : dueCode(c)))];
+        else if (closing)
+          own = ["380200"];
+        else if (!from)
+          note({ note: "vat_by_hand", date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
+      }
+      out.push({ ...common, amount, taxes: own.map((c) => ({ code: c, base: 0, amount: 0 })) });
+    }
+    const money = lines.filter((l) => isMoney(codeOf(l.account_id)));
+    const settles = from ? from.kind === "receipt" || from.kind === "payment" : money.length > 0;
+    const sold = from?.kind === "sale" || from?.kind === "credit_note";
+    journals[sold ? 0 : from?.kind === "purchase" ? 1 : settles ? 2 : 3].entries.push({
+      id: text(e.id),
+      date,
+      entered: day(e.created_at) || date,
+      description: text(e.description),
+      customer: party && from?.root.startsWith("purchase") !== true ? party.code : party ? "0" : r.own,
+      supplier: party && from?.root.startsWith("purchase") ? party.code : party ? "0" : r.own,
+      lines: out
+    });
+    if (taken) {
+      if (isDoc && doc && text(e.reference).startsWith("VOID-") && day(doc.row.issue_date) < r.from) {
+        note({ note: "earlier_period", date: day(doc.row.issue_date), number, partner: doc.party.name, amount: total(lines.map((l) => Math.max(net(l), 0))) });
+      }
+      continue;
+    }
+    if (isDoc && doc) {
+      const row = doc.row;
+      const partner = lines.find((l) => sideOf(codeOf(l.account_id)));
+      const all = [...pieces.values()].flat().filter((p) => p.amount !== 0 || p.item.weight !== 0);
+      const base = total(all.map((p) => p.amount));
+      const tax = total(all.map((p) => owedByBuyer(p.item.code) ? 0 : p.tax));
+      const foreign = partner ? amountOf(partner) : { lei: 0 };
+      const rate = foreign.foreign ? foreign.lei / foreign.foreign : 0;
+      const issued = day(row.issue_date);
+      const delivered = doc.kind === "sale" ? day(row.delivery_date) : day(row.vat_date);
+      const invoice = {
+        number: text(row.number) || number,
+        party: doc.party,
+        account: partner ? codeOf(partner.account_id) : "",
+        date: issued,
+        taxPoint: delivered && (delivered < issued || doc.kind === "purchase") ? delivered : issued,
+        type: base < 0 ? "381" : "380",
+        corrects: doc.kind === "credit_note" ? text(r.invoices.get(text(row.original_invoice_id))?.number) || undefined : doc.kind === "purchase" ? text(row.original_ref) || undefined : undefined,
+        entry: text(e.id),
+        posted: date,
+        lines: all.map((p) => {
+          const whole = total(all.filter((x) => x.item === p.item).map((x) => x.amount));
+          return {
+            account: p.account,
+            goods: p.item.goods === true,
+            product: p.item.product,
+            description: p.item.description || text(e.description),
+            quantity: whole && whole !== p.amount ? p.item.quantity * p.amount / whole : p.item.quantity,
+            unit: p.item.unit,
+            amount: rate ? { lei: p.amount, currency: foreign.currency, foreign: Math.round(p.amount / rate) } : { lei: p.amount },
+            tax: { code: p.item.code, base: p.amount, amount: p.tax }
+          };
+        }),
+        net: base,
+        gross: total([base, tax])
+      };
+      if (invoice.lines.length)
+        (doc.kind === "purchase" ? purchases : sales).push(invoice);
+    }
+    if (settles) {
+      const paid = from && r.paid.get(from.key);
+      const at = money.map((l) => codeOf(l.account_id));
+      const how = paid ? text(paid.payment_method) : at.some((c) => /^53[12]/.test(c)) ? "cash" : at.some((c) => c.startsWith("5125")) ? "card" : "transfer";
+      const [method, mechanism] = PAID_BY[how] ?? PAID_BY.other;
+      const to = lines.filter((l) => from ? sideOf(codeOf(l.account_id)) : !isMoney(codeOf(l.account_id)) && !beside(codeOf(l.account_id)));
+      if (to.length) {
+        payments.push({
+          reference: text(paid?.reference) || number || text(e.id).replace(/-/g, ""),
+          entry: text(e.id),
+          date,
+          method,
+          mechanism,
+          description: text(e.description),
+          lines: to.map((l) => {
+            const code = codeOf(l.account_id);
+            const kept = party ? sideOf(code) : null;
+            return {
+              document: number,
+              account: code,
+              customer: kept === "customer" ? party.code : kept ? "0" : r.own,
+              supplier: kept === "supplier" ? party.code : kept ? "0" : r.own,
+              side: net(l) < 0 ? "C" : "D",
+              amount: amountOf(l)
+            };
+          })
+        });
+      }
+    }
+  }
+  const listed = (m, used) => [...m.values()].filter((b) => b.opening !== 0 || b.closing !== 0 || used.has(`${b.code}|${b.account}`)).sort((a, b) => a.code.localeCompare(b.code) || a.account.localeCompare(b.account)).map((b) => ({ ...parties.get(b.code), ...b }));
+  const used = { customer: new Set, supplier: new Set };
+  for (const t of journals.flatMap((j) => j.entries)) {
+    for (const l of t.lines) {
+      const side = sideOf(l.account);
+      if (side && l[side] !== r.own)
+        used[side].add(`${l[side]}|${l.account}`);
+    }
+  }
+  const chart = new Map([...r.accounts].reverse().map((a) => [codeOf(a.id), a]));
+  for (const code of balances.keys())
+    if (!inChart(code))
+      note({ note: "account_code", number: text(chart.get(code)?.code), partner: text(chart.get(code)?.name) });
+  const customers = listed(partnerBalances.customer, used.customer);
+  const suppliers = listed(partnerBalances.supplier, used.supplier);
+  for (const p of new Map([...customers, ...suppliers].map((x) => [x.code, x])).values()) {
+    if (unsure.has(p.code))
+      note({ note: "partner_code", partner: p.name });
+    if (!p.city)
+      note({ note: "partner_address", partner: p.name });
+  }
+  return {
+    accounts: [...balances].map(([code, b]) => ({ ...b, name: text(chart.get(code)?.name), type: text(chart.get(code)?.type), nature: natureOf(code, text(chart.get(code)?.type)) })).sort((a, b) => a.account.localeCompare(b.account)),
+    customers,
+    suppliers,
+    products: [...products.values()].sort((a, b) => a.code.localeCompare(b.code)),
+    journals: journals.filter((j) => j.entries.length),
+    sales,
+    purchases,
+    payments,
+    notes
+  };
+}
+
+// engine/d406.ts
+var NAMESPACE = "mfp:anaf:dgti:d406:declaratie:v1";
+var clean = (v) => String(v ?? "").replace(/[\u0000-\u001f\u007f-\u009f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, " ").replace(/\s+/g, " ").trim();
+var esc = (v) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
+var flat = (n) => Array.isArray(n) ? n.map(flat).join("") : n || "";
+var el = (name, ...inner) => `<${name}>${flat(inner)}</${name}>`;
+var tx = (name, value, max, or = "-") => `<${name}>${esc([...clean(value) || or].slice(0, max).join("").trim())}</${name}>`;
+var optional = (name, value, max) => clean(value) && tx(name, value, max);
+var SHORT = 18;
+var MIDDLE1 = 35;
+var MIDDLE2 = 70;
+var LONG = 256;
+var lei = (c) => (c / 100).toFixed(2);
+var num = (name, value) => `<${name}>${value}</${name}>`;
+var amount = (name, a) => el(name, num("Amount", lei(a.lei)), num("CurrencyCode", a.currency ?? "RON"), num("CurrencyAmount", lei(a.foreign ?? a.lei)), a.foreign ? num("ExchangeRate", (a.lei / a.foreign).toFixed(4)) : "");
+var tax = (t, name = "TaxInformation") => el(name, num("TaxType", t.code === NO_TAX ? "000" : "300"), num("TaxCode", t.code), t.code !== NO_TAX && t.base !== 0 && [num("TaxPercentage", TAX_CODES[t.code]?.[0] ?? 0), num("TaxBase", lei(t.base))], amount("TaxAmount", { lei: t.amount }));
+var balance = (which, v, credit) => v > 0 || v === 0 && !credit ? num(`${which}DebitBalance`, lei(v)) : num(`${which}CreditBalance`, lei(-v));
+var balances = (b, credit) => [balance("Opening", b.opening, credit), balance("Closing", b.closing, credit)];
+var address = (name, a) => el(name, optional("StreetName", a.street, MIDDLE2), tx("City", a.city, MIDDLE1), a.country === "RO" && countyCode(a.county) && num("Region", countyCode(a.county)), num("Country", a.country === "EL" ? "GR" : a.country));
+var partner = (list, p) => el(list, el("CompanyStructure", tx("RegistrationNumber", p.code, MIDDLE1), tx("Name", p.name, LONG), address("Address", p)), tx(`${list}ID`, p.code, MIDDLE1), tx("AccountID", p.account, MIDDLE2), balances(p, list === "Supplier"));
+var invoice = (i, side) => {
+  const totals = new Map;
+  for (const { tax: t } of i.lines) {
+    const had = totals.get(t.code) ?? { code: t.code, base: 0, amount: 0 };
+    totals.set(t.code, { code: t.code, base: total([had.base, t.base]), amount: total([had.amount, t.amount]) });
+  }
+  const who = side === "C" ? "Customer" : "Supplier";
+  return el("Invoice", tx("InvoiceNo", i.number, MIDDLE2), el(`${who}Info`, tx(`${who}ID`, i.party.code, MIDDLE1), address("BillingAddress", i.party)), tx("AccountID", i.account, MIDDLE2), num("InvoiceDate", i.date), num("InvoiceType", i.type), num("SelfBillingIndicator", "0"), num("GLPostingDate", i.posted), tx("TransactionID", i.entry, MIDDLE2), i.lines.map((l, k) => el("InvoiceLine", num("LineNumber", k + 1), tx("AccountID", l.account, MIDDLE2), num("GoodsServicesID", l.goods ? "01" : "02"), optional("ProductCode", l.product, MIDDLE2), num("Quantity", Number(l.quantity.toFixed(6))), num("InvoiceUOM", l.unit), num("UOMToUOMBaseConversionFactor", 1), num("UnitPrice", lei(l.quantity ? l.amount.lei / l.quantity : l.amount.lei)), num("TaxPointDate", i.taxPoint), i.type === "381" && i.corrects && el("References", el("CreditNote", tx("Reference", i.corrects, MIDDLE1))), tx("Description", l.description, LONG), amount("InvoiceLineAmount", l.amount), num("DebitCreditIndicator", side), tax(l.tax))), el("InvoiceDocumentTotals", [...totals.values()].map((t) => tax(t, "TaxInformationTotals")), num("NetTotal", lei(i.net)), num("GrossTotal", lei(i.gross))));
+};
+var totals = (count, debit, credit) => [num("NumberOfEntries", count), num("TotalDebit", lei(debit)), num("TotalCredit", lei(credit))];
+var sum = (list, of) => total(list.map(of));
+function d406Xml(o) {
+  const { company: c, books: b } = o;
+  const entries = b.journals.flatMap((j) => j.entries);
+  const codes = new Set([...entries.flatMap((t) => t.lines.flatMap((l) => l.taxes)), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.tax))].map((t) => t.code));
+  codes.add(NO_TAX);
+  const units = new Set([...b.products.map((p) => p.unit), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.unit))]);
+  const side = (s) => sum(entries, (t) => sum(t.lines, (l) => l.side === s ? l.amount.lei : 0));
+  const paid = (s) => sum(b.payments, (p) => sum(p.lines, (l) => l.side === s ? l.amount.lei : 0));
+  const vat = [...codes].filter((x) => x !== NO_TAX).sort();
+  const taxEntry = (type, description, list) => list.length > 0 && el("TaxTableEntry", num("TaxType", type), tx("Description", description, LONG), list.map((x) => el("TaxCodeDetails", num("TaxCode", x), tx("Description", TAX_CODES[x]?.[1] ?? description, LONG), num("TaxPercentage", TAX_CODES[x]?.[0] ?? 0), num("BaseRate", 1), num("Country", "RO"))));
+  let record = 0;
+  const body = [
+    el("Header", num("AuditFileVersion", "2.0"), num("AuditFileCountry", "RO"), countyCode(c.county) && num("AuditFileRegion", countyCode(c.county)), num("AuditFileDateCreated", o.created), num("SoftwareCompanyName", "Zveltio"), num("SoftwareID", "Zveltio"), num("SoftwareVersion", "3.0"), el("Company", tx("RegistrationNumber", c.cui, MIDDLE1), tx("Name", c.name, LONG), address("Address", { street: c.address, city: c.city, county: c.county, country: c.country }), el("Contact", el("ContactPerson", tx("FirstName", c.first_name, MIDDLE1), tx("LastName", c.last_name, MIDDLE2)), tx("Telephone", c.phone, SHORT), optional("Email", c.email, MIDDLE2)), el("BankAccount", c.iban ? num("IBANNumber", c.iban) : num("BankAccountNumber", "Fara cont bancar"))), num("DefaultCurrencyCode", "RON"), el("SelectionCriteria", num("SelectionStartDate", o.from), num("SelectionEndDate", o.to)), num("HeaderComment", o.quarterly ? "T" : "L"), num("SegmentIndex", 1), num("TotalSegmentsInsequence", 1), num("TaxAccountingBasis", "A")),
+    el("MasterFiles", el("GeneralLedgerAccounts", b.accounts.map((a) => el("Account", tx("AccountID", a.account, MIDDLE2), tx("AccountDescription", a.name, LONG), num("AccountType", a.nature), balances(a, natureOf("", a.type) === "Pasiv")))), el("Customers", b.customers.map((p) => partner("Customer", p))), el("Suppliers", b.suppliers.map((p) => partner("Supplier", p))), el("TaxTable", taxEntry("000", "F\u0103r\u0103 relevan\u021B\u0103 pentru taxe", [NO_TAX]), taxEntry("300", "Taxa pe valoarea ad\u0103ugat\u0103", vat)), el("UOMTable", [...units].sort().map((u) => el("UOMTableEntry", num("UnitOfMeasure", u), tx("Description", UNIT_NAMES[u], LONG)))), el("AnalysisTypeTable"), el("MovementTypeTable"), el("Products", b.products.map((p) => el("Product", tx("ProductCode", p.code, MIDDLE2), num("GoodsServicesID", p.goods ? "01" : "02"), tx("Description", p.name, LONG), num("ProductCommodityCode", "0"), num("UOMBase", p.unit), num("UOMStandard", p.unit), num("UOMToUOMBaseConversionFactor", 1)))), el("Owners"), el("Assets")),
+    el("GeneralLedgerEntries", totals(entries.length, side("D"), side("C")), b.journals.map((j) => el("Journal", num("JournalID", j.id), tx("Description", j.name, LONG), num("Type", j.id), j.entries.map((t) => el("Transaction", tx("TransactionID", t.id, MIDDLE2), num("Period", Number(t.date.slice(5, 7))), num("PeriodYear", t.date.slice(0, 4)), num("TransactionDate", t.date), tx("Description", t.description, LONG), num("SystemEntryDate", t.entered), num("GLPostingDate", t.date), tx("CustomerID", t.customer, MIDDLE1), tx("SupplierID", t.supplier, MIDDLE1), t.lines.map((l) => el("TransactionLine", num("RecordID", ++record), tx("AccountID", l.account, MIDDLE2), optional("SourceDocumentID", l.document, MIDDLE1), tx("CustomerID", l.customer, MIDDLE1), tx("SupplierID", l.supplier, MIDDLE1), tx("Description", l.description, LONG), amount(l.side === "D" ? "DebitAmount" : "CreditAmount", l.amount), l.taxes.map((x) => tax(x))))))))),
+    el("SourceDocuments", el("SalesInvoices", totals(b.sales.length, 0, sum(b.sales, (i) => i.net)), b.sales.map((i) => invoice(i, "C"))), el("PurchaseInvoices", totals(b.purchases.length, sum(b.purchases, (i) => i.net), 0), b.purchases.map((i) => invoice(i, "D"))), el("Payments", totals(b.payments.length, paid("D"), paid("C")), b.payments.map((p) => el("Payment", tx("PaymentRefNo", p.reference, MIDDLE1), tx("TransactionID", p.entry, MIDDLE2), num("TransactionDate", p.date), num("PaymentMethod", p.method), tx("Description", p.description, LONG), p.lines.map((l, k) => el("PaymentLine", num("LineNumber", k + 1), optional("SourceDocumentID", l.document, MIDDLE1), tx("AccountID", l.account, MIDDLE2), tx("CustomerID", l.customer, MIDDLE1), tx("SupplierID", l.supplier, MIDDLE1), num("DebitCreditIndicator", l.side), amount("PaymentLineAmount", l.amount), tax({ code: NO_TAX, base: 0, amount: 0 }))), el("PaymentSettlement", num("PaymentMechanism", p.mechanism))))), el("MovementOfGoods"))
+  ];
   return `<?xml version="1.0" encoding="UTF-8"?>
-<AuditFile xmlns="urn:StandardAuditFile-Taxation-Financial:RO"
-           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-
-  <Header>
-    <AuditFileVersion>2.0</AuditFileVersion>
-    <AuditFileCountry>RO</AuditFileCountry>
-    <AuditFileDateCreated>${new Date().toISOString().split("T")[0]}</AuditFileDateCreated>
-    <SoftwareCompanyName>Zveltio</SoftwareCompanyName>
-    <SoftwareID>Zveltio BaaS</SoftwareID>
-    <SoftwareVersion>2.0</SoftwareVersion>
-    <Company>
-      <RegistrationNumber>${escapeXml(data.company_cui)}</RegistrationNumber>
-      <Name>${escapeXml(data.company_name)}</Name>
-      ${data.company_address ? `<Address>
-        <StreetName>${escapeXml(data.company_address)}</StreetName>
-        <Country>RO</Country>
-      </Address>` : ""}
-    </Company>
-    <DefaultCurrencyCode>RON</DefaultCurrencyCode>
-    <SelectionCriteria>
-      <SelectionStartDate>${formatDate(data.period_start)}</SelectionStartDate>
-      <SelectionEndDate>${formatDate(data.period_end)}</SelectionEndDate>
-    </SelectionCriteria>
-  </Header>
-
-  <MasterFiles>
-    <GeneralLedgerAccounts>
-      ${accounts}
-    </GeneralLedgerAccounts>
-  </MasterFiles>
-
-  <GeneralLedgerEntries>
-    <NumberOfEntries>${data.entries.length}</NumberOfEntries>
-    <TotalDebit>${totalDebit.toFixed(2)}</TotalDebit>
-    <TotalCredit>${totalCredit.toFixed(2)}</TotalCredit>
-    <Journal>
-      <JournalID>GEN</JournalID>
-      <Description>General Ledger</Description>
-      <Type>GL</Type>
-      ${lines}
-    </Journal>
-  </GeneralLedgerEntries>
-
-</AuditFile>`;
+<AuditFile xmlns="${NAMESPACE}">${body.join(`
+`)}</AuditFile>
+`;
 }
 
 // engine/actions.ts
 var C = "saft_exports";
 var FILES = "saft_files";
+var NOTES = "saft_notes";
 var PAGE = 500;
-var day = (v) => String(v ?? "").slice(0, 10);
+var MAX_NOTES = 150;
 async function all(host, collection, filter) {
   const out = [];
   for (let page = 1;; page++) {
-    const res = await host.collections.list(collection, { filter, limit: PAGE, page, sort: "id", count: "none" });
-    const recs = res.records;
-    if (!Array.isArray(recs))
+    const { records } = await host.collections.list(collection, { filter, limit: PAGE, page, sort: "id", count: "none" });
+    if (!Array.isArray(records))
       throw new Error(`The data API listed ${collection} without records.`);
-    out.push(...recs);
-    if (recs.length < PAGE)
+    out.push(...records);
+    if (records.length < PAGE)
       return out;
   }
 }
-var generate = async (input, host) => {
-  const { id } = input;
-  const exp = await host.collections.read(C, id);
-  if (!exp)
-    throw new ActionRefusal(404, "export_not_found", "No such export.");
-  const start = day(exp.period_start);
-  const end = day(exp.period_end);
-  if (end < start)
-    throw new ActionRefusal(422, "period_reversed", "The period ends before it starts.");
+async function installed(read) {
+  try {
+    return await read;
+  } catch (err) {
+    if (err.status === 404)
+      return [];
+    throw err;
+  }
+}
+async function among(host, collection, field, values) {
+  const ids = [...new Set(values)].filter(Boolean);
+  const out = [];
+  for (let i = 0;i < ids.length; i += 100)
+    out.push(...await installed(all(host, collection, { [field]: { in: ids.slice(i, i + 100) } })));
+  return out;
+}
+var first = async (host, collection) => (await host.collections.list(collection, { sort: "created_at", order: "asc", limit: 1, count: "none" })).records[0];
+var byId = (rows) => new Map(rows.map((r) => [text(r.id), r]));
+var grouped = (rows, key) => {
+  const m = new Map;
+  for (const r of rows.sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0)))
+    m.set(key(r), [...m.get(key(r)) ?? [], r]);
+  return m;
+};
+var iso = (year, month, date) => new Date(Date.UTC(year, month - 1, date)).toISOString().slice(0, 10);
+async function company(host) {
+  let c;
+  try {
+    c = await first(host, "company_profile");
+  } catch (err) {
+    if (err.status !== 404)
+      throw err;
+  }
+  if (!c)
+    throw new ActionRefusal(409, "company_missing", "Fill in the company details in Invoicing first: the file names the firm.");
+  const t = await first(host, "tax_details");
+  const cui = cuiOf(c.tax_id);
+  const needs = [
+    ["a valid tax code (CUI)", cui],
+    ["the town", text(c.city)],
+    ["the phone", text(c.phone)],
+    ["the contact's last name", text(t?.last_name)],
+    ["the contact's first name", text(t?.first_name)]
+  ];
+  const missing = needs.filter(([, v]) => !v).map(([what]) => what);
+  if (missing.length)
+    throw new ActionRefusal(409, "details_missing", `The file still needs ${missing.join(", ")}: fill in the company details in Invoicing and the details for returns in Accounting.`);
+  return {
+    vat: c.vat_payer !== false,
+    kind: text(t?.return_kind),
+    header: {
+      cui,
+      name: text(c.legal_name) || text(c.name),
+      address: text(c.address),
+      city: text(c.city),
+      county: text(c.county),
+      country: (text(c.country) || "RO").toUpperCase(),
+      first_name: text(t?.first_name),
+      last_name: text(t?.last_name),
+      phone: text(c.phone),
+      email: text(c.email) || undefined,
+      iban: text(c.iban).replace(/\s/g, "").toUpperCase() || undefined
+    }
+  };
+}
+async function records(host, own, from, to) {
+  const upTo = (await all(host, "journal_entries", {})).filter((e) => day(e.date) <= to);
+  const entries = upTo.filter((e) => e.status === "posted" || e.status === "voided");
+  const lines = await among(host, "journal_lines", "entry_id", entries.map((e) => text(e.id)));
   const accounts = await all(host, "accounts", {});
-  const entries = (await all(host, "journal_entries", { status: "posted", date: { gte: start } })).filter((e) => day(e.date) <= end);
-  const byEntry = new Map(entries.map((e) => [e.id, e]));
-  const lines = [];
-  const ids = [...byEntry.keys()];
-  for (let i = 0;i < ids.length; i += PAGE) {
-    lines.push(...await all(host, "journal_lines", { entry_id: { in: ids.slice(i, i + PAGE) } }));
+  const known = byId(accounts);
+  if (lines.some((l) => !known.has(text(l.account_id))))
+    throw new ActionRefusal(422, "account_not_readable", "Some lines post to accounts you may not read, so the file would not be whole.");
+  const posted = await all(host, "posted_documents", {});
+  const invoices = await installed(all(host, "invoices", { status: { neq: "draft" } }));
+  const creditNotes = await installed(all(host, "credit_notes", { status: { neq: "draft" } }));
+  const purchases = await installed(all(host, "purchase_invoices", {}));
+  const inside = (d) => day(d) >= from && day(d) <= to;
+  const now = entries.filter((e) => inside(e.date));
+  const ids = new Set(now.map((e) => text(e.id)));
+  const numbers = new Set(now.map((e) => text(e.reference).replace(/^VOID-/, "")).filter(Boolean));
+  const touched = posted.filter((p) => ids.has(text(p.entry_id)) || numbers.has(text(p.document_number)));
+  const of = (collection, field) => touched.map((p) => text(p[field]).split(":")).filter(([c]) => c === collection).map(([, id]) => id);
+  const soldLines = await among(host, "invoice_lines", "invoice_id", of("invoices", "root"));
+  const noteLines = await among(host, "credit_note_lines", "credit_note_id", of("credit_notes", "key"));
+  const boughtLines = await among(host, "purchase_lines", "invoice_id", of("purchase_invoices", "root"));
+  const received = await among(host, "invoice_payments", "id", of("invoice_payments", "key"));
+  const paid = await among(host, "purchase_payments", "id", of("purchase_payments", "key"));
+  const loose = creditNotes.filter((n) => !n.original_invoice_id).map((n) => text(n.client_id));
+  const notes = [];
+  const about = (d) => ({ date: day(d.issue_date), number: text(d.number), partner: text(d.client_name ?? d.supplier_name), amount: cents(d.total) });
+  const row = new Map(posted.map((p) => [text(p.key), p]));
+  for (const [collection, docs] of [
+    ["invoices", invoices.filter((i) => i.doc_type === "invoice" && i.status !== "cancelled")],
+    ["credit_notes", creditNotes],
+    ["purchase_invoices", purchases.filter((i) => ["approved", "partially_paid", "paid", "received"].includes(text(i.status)))]
+  ]) {
+    for (const d of docs)
+      if (inside(d.issue_date) && !row.get(`${collection}:${d.id}`)?.entry_id)
+        notes.push({ note: "not_posted", ...about(d) });
   }
-  const code = new Map(accounts.map((a) => [a.id, String(a.code)]));
-  const unknown = [...new Set(lines.map((l) => l.account_id).filter((a) => !code.has(a)))];
-  if (unknown.length) {
-    throw new ActionRefusal(422, "account_not_readable", `Lines post to accounts this caller cannot read: ${unknown.join(", ")}.`);
+  for (const p of posted) {
+    if (!inside(p.document_date))
+      continue;
+    const it = { date: day(p.document_date), number: text(p.document_number), partner: text(p.partner), amount: cents(p.amount) };
+    if (p.status === "problem" && (p.kind === "receipt" || p.kind === "payment"))
+      notes.push({ note: "not_posted", ...it });
+    else if (p.to_check)
+      notes.push({ note: "posting_check", ...it });
   }
-  const xml = generateSAFTXML({
-    company_name: String(exp.company_name),
-    company_cui: String(exp.company_cui),
-    company_address: exp.company_address ?? undefined,
-    period_start: start,
-    period_end: end,
-    accounts: accounts.map((a) => ({
-      code: String(a.code),
-      description: String(a.name),
-      account_type: String(a.type)
-    })),
-    entries: lines.map((l) => {
-      const e = byEntry.get(l.entry_id);
-      return {
-        id: String(l.id),
-        account_code: code.get(l.account_id),
-        entry_date: day(e.date),
-        description: String(l.description || e.description || ""),
-        debit: Number(l.debit ?? 0),
-        credit: Number(l.credit ?? 0),
-        document_number: e.reference || undefined
-      };
-    }).sort((a, b) => a.entry_date.localeCompare(b.entry_date))
-  });
-  const file = (await host.collections.list(FILES, { filter: { export_id: id }, limit: 1, count: "none" })).records;
-  if (file?.[0])
-    await host.collections.update(FILES, file[0].id, { xml });
+  for (const e of upTo)
+    if (e.status === "draft" && inside(e.date))
+      notes.push({ note: "drafts", date: day(e.date), number: text(e.reference), partner: text(e.description).slice(0, 120) });
+  return {
+    notes,
+    records: {
+      from,
+      to,
+      own,
+      accounts,
+      entries,
+      lines,
+      posted,
+      purposes: new Map((await all(host, "posting_accounts", {})).map((a) => [text(a.purpose), text(a.account_id)])),
+      invoices: byId(invoices),
+      creditNotes: byId(creditNotes),
+      purchases: byId(purchases),
+      documentLines: new Map([
+        ...grouped(soldLines, (l) => `invoices:${l.invoice_id}`),
+        ...grouped(noteLines, (l) => `credit_notes:${l.credit_note_id}`),
+        ...grouped(boughtLines, (l) => `purchase_invoices:${l.invoice_id}`)
+      ]),
+      paid: new Map([...received.map((p) => [`invoice_payments:${p.id}`, p]), ...paid.map((p) => [`purchase_payments:${p.id}`, p])]),
+      products: byId(await among(host, "products", "id", soldLines.map((l) => text(l.product_id)))),
+      partners: byId(await among(host, "partners", "id", loose))
+    }
+  };
+}
+async function compute(host, exp) {
+  const id = text(exp.id);
+  const from = day(exp.period_start);
+  const to = day(exp.period_end);
+  const c = await company(host);
+  const read = await records(host, `00${c.header.cui}`, from, to);
+  if (!read.records.entries.length)
+    throw new ActionRefusal(409, "nothing_booked", "Nothing is booked up to the end of this period. Start posting documents in Accounting first.");
+  const books = booksOf(read.records);
+  const xml = d406Xml({ company: c.header, quarterly: exp.kind === "quarterly", from, to, created: todayIn(host.timezone), books });
+  const [file] = await all(host, FILES, { export_id: id });
+  if (file)
+    await host.collections.update(FILES, text(file.id), { xml });
   else
     await host.collections.insert(FILES, { export_id: id, xml });
+  const notes = [...read.notes, ...books.notes];
+  for (const old of await all(host, NOTES, { export_id: id }))
+    await host.collections.delete(NOTES, text(old.id));
+  for (const x of notes.slice(0, MAX_NOTES)) {
+    await host.collections.insert(NOTES, {
+      export_id: id,
+      note: x.note,
+      document_date: x.date || null,
+      document_number: x.number || null,
+      partner: x.partner || null,
+      amount: x.amount ? x.amount / 100 : null
+    });
+  }
   return host.collections.update(C, id, {
-    status: "generated",
-    entries_count: lines.length,
-    file_name: `SAFT_${exp.company_cui}_${start}_${end}.xml`
-  });
+    entries_count: books.journals.flatMap((j) => j.entries).length,
+    sales_count: books.sales.length,
+    purchases_count: books.purchases.length,
+    payments_count: books.payments.length,
+    notes_count: notes.length,
+    file_name: `D406_${c.header.cui}_${from.slice(0, 7)}${exp.kind === "quarterly" ? "_T" : ""}.xml`
+  }, { expect: { status: ["draft"] } });
+}
+async function load(host, id) {
+  const exp = await host.collections.read(C, id);
+  if (!exp)
+    throw new ActionRefusal(404, "export_not_found", "No such file.");
+  return exp;
+}
+async function draft(host, id) {
+  const exp = await load(host, id);
+  if (exp.status !== "draft")
+    throw new ActionRefusal(409, "export_filed", "A file that was filed stays as it is; make another one for the period to correct it.");
+  return exp;
+}
+var generate = async (input, host) => {
+  const { year, month, ...d } = input;
+  const c = await company(host);
+  const kind = d.kind || (c.vat && (!c.kind || c.kind === "monthly") ? "monthly" : "quarterly");
+  if (kind === "quarterly" && month % 3)
+    throw new ActionRefusal(400, "bad_period", "A quarterly file is for months 3, 6, 9 and 12.");
+  const from = iso(year, kind === "quarterly" ? month - 2 : month, 1);
+  const to = iso(year, month + 1, 0);
+  if (from > todayIn(host.timezone))
+    throw new ActionRefusal(400, "future_period", "This period has not begun.");
+  const begun = (await all(host, C, { status: "draft" })).find((e) => day(e.period_start) === from && day(e.period_end) === to);
+  return compute(host, begun ?? await host.collections.insert(C, { kind, period_start: from, period_end: to, status: "draft" }));
 };
+var refresh = async (input, host) => compute(host, await draft(host, input.id));
 var download = async (input, host) => {
   const { id } = input;
   if (!host.files)
     throw new Error("This engine gives actions no host.files.");
-  const file = (await host.collections.list(FILES, { filter: { export_id: id }, limit: 1, count: "none" })).records;
-  const xml = file?.[0]?.xml;
-  if (typeof xml !== "string")
-    throw new ActionRefusal(404, "not_generated", "Generate the XML first.");
-  const stored = await host.files.put(new TextEncoder().encode(xml), { contentType: "application/xml" });
+  const [file] = await all(host, FILES, { export_id: id });
+  if (typeof file?.xml !== "string")
+    throw new ActionRefusal(404, "not_generated", "This file has not been made yet.");
+  const stored = await host.files.put(new TextEncoder().encode(file.xml), { contentType: "application/xml" });
   return { file: stored.id };
 };
-var saftActions = { generate, download };
+var recordFiling = async (input, host) => {
+  const { id, anaf_ref } = input;
+  await draft(host, id);
+  return host.collections.update(C, id, { status: "filed", filed_at: new Date().toISOString(), anaf_ref: anaf_ref || null }, { expect: { status: ["draft"] } });
+};
+var remove = async (input, host) => {
+  const { id } = input;
+  await draft(host, id);
+  await host.collections.delete(C, id);
+  return { id };
+};
+var saftActions = { generate, refresh, download, recordFiling, remove };
 
 // engine/index.ts
 var extension = {

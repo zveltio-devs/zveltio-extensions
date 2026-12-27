@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 (2026-12-27)
+
+- feat!: the file is a whole D406, monthly or quarterly, as ANAF's validator takes it (schema 2.4.9): the firm, accounts with their balances, customers and suppliers with theirs, VAT codes, units, articles, the journal, sales and purchase invoices, payments and receipts
+- feat!: it is worked out from the ledger of `finance/accounting` (4.0.0) and the documents behind its entries; the VAT code of each line follows the same rules as the VAT return
+- feat: a list of what to check before filing: documents that are not in the books, drafts, partners without a tax code or a town, VAT booked by hand, invoices cancelled after the file they are in, and more
+- feat!: the actions are `generate` (year, month, period), `refresh`, `download`, `recordFiling` and `remove`; `saft_exports` is written by them alone. The firm's name, CUI and address are no longer typed on each file: they come from the company details in Invoicing, and the contact from the details for returns in Accounting
+- remove files made with 2.x before the update: their columns are gone
+- nothing is sent to ANAF: a person signs the file, files it and records that here
+
 ## 2.1.2 (2026-12-27)
 
 - the SAF-T file says before it is made that it is a draft, not a complete D406 that ANAF takes; the catalogue says so too

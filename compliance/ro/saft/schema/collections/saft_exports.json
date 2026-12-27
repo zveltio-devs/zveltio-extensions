@@ -1,17 +1,111 @@
 {
   "name": "saft_exports",
-  "displayName": "SAF-T exports",
+  "displayName": "SAF-T files",
   "translations": {
-    "ro": { "displayName": "Exporturi SAF-T" },
-    "de": { "displayName": "SAF-T-Exporte" },
-    "fr": { "displayName": "Exports SAF-T" },
-    "es": { "displayName": "Exportaciones SAF-T" },
-    "it": { "displayName": "Esportazioni SAF-T" },
-    "hu": { "displayName": "SAF-T exportok" },
-    "nl": { "displayName": "SAF-T-exports" },
-    "pl": { "displayName": "Eksporty SAF-T" }
+    "ro": {
+      "displayName": "Fișiere SAF-T"
+    },
+    "de": {
+      "displayName": "SAF-T-Dateien"
+    },
+    "fr": {
+      "displayName": "Fichiers SAF-T"
+    },
+    "es": {
+      "displayName": "Archivos SAF-T"
+    },
+    "it": {
+      "displayName": "File SAF-T"
+    },
+    "hu": {
+      "displayName": "SAF-T fájlok"
+    },
+    "nl": {
+      "displayName": "SAF-T-bestanden"
+    },
+    "pl": {
+      "displayName": "Pliki SAF-T"
+    }
   },
+  "writtenBy": "actions",
   "fields": [
+    {
+      "name": "kind",
+      "type": "enum",
+      "label": "Period",
+      "required": true,
+      "defaultValue": "monthly",
+      "options": {
+        "values": [
+          "monthly",
+          "quarterly"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "monthly": "Monthly",
+            "quarterly": "Quarterly"
+          }
+        },
+        "ro": {
+          "label": "Perioada",
+          "values": {
+            "monthly": "Lunar",
+            "quarterly": "Trimestrial"
+          }
+        },
+        "de": {
+          "label": "Zeitraum",
+          "values": {
+            "monthly": "Monatlich",
+            "quarterly": "Vierteljährlich"
+          }
+        },
+        "fr": {
+          "label": "Période",
+          "values": {
+            "monthly": "Mensuel",
+            "quarterly": "Trimestriel"
+          }
+        },
+        "es": {
+          "label": "Período",
+          "values": {
+            "monthly": "Mensual",
+            "quarterly": "Trimestral"
+          }
+        },
+        "it": {
+          "label": "Periodo",
+          "values": {
+            "monthly": "Mensile",
+            "quarterly": "Trimestrale"
+          }
+        },
+        "hu": {
+          "label": "Időszak",
+          "values": {
+            "monthly": "Havi",
+            "quarterly": "Negyedéves"
+          }
+        },
+        "nl": {
+          "label": "Periode",
+          "values": {
+            "monthly": "Maandelijks",
+            "quarterly": "Per kwartaal"
+          }
+        },
+        "pl": {
+          "label": "Okres",
+          "values": {
+            "monthly": "Miesięcznie",
+            "quarterly": "Kwartalnie"
+          }
+        }
+      }
+    },
     {
       "name": "period_start",
       "type": "date",
@@ -19,14 +113,30 @@
       "required": true,
       "indexed": true,
       "translations": {
-        "ro": { "label": "Început perioadă" },
-        "de": { "label": "Periodenbeginn" },
-        "fr": { "label": "Début de la période" },
-        "es": { "label": "Inicio del período" },
-        "it": { "label": "Inizio periodo" },
-        "hu": { "label": "Időszak kezdete" },
-        "nl": { "label": "Begin periode" },
-        "pl": { "label": "Początek okresu" }
+        "ro": {
+          "label": "Început perioadă"
+        },
+        "de": {
+          "label": "Periodenbeginn"
+        },
+        "fr": {
+          "label": "Début de la période"
+        },
+        "es": {
+          "label": "Inicio del período"
+        },
+        "it": {
+          "label": "Inizio periodo"
+        },
+        "hu": {
+          "label": "Időszak kezdete"
+        },
+        "nl": {
+          "label": "Begin periode"
+        },
+        "pl": {
+          "label": "Początek okresu"
+        }
       }
     },
     {
@@ -35,61 +145,30 @@
       "label": "Period end",
       "required": true,
       "translations": {
-        "ro": { "label": "Sfârșit perioadă" },
-        "de": { "label": "Periodenende" },
-        "fr": { "label": "Fin de la période" },
-        "es": { "label": "Fin del período" },
-        "it": { "label": "Fine periodo" },
-        "hu": { "label": "Időszak vége" },
-        "nl": { "label": "Einde periode" },
-        "pl": { "label": "Koniec okresu" }
-      }
-    },
-    {
-      "name": "company_name",
-      "type": "text",
-      "label": "Company",
-      "required": true,
-      "translations": {
-        "ro": { "label": "Companie" },
-        "de": { "label": "Unternehmen" },
-        "fr": { "label": "Entreprise" },
-        "es": { "label": "Empresa" },
-        "it": { "label": "Azienda" },
-        "hu": { "label": "Cég" },
-        "nl": { "label": "Bedrijf" },
-        "pl": { "label": "Firma" }
-      }
-    },
-    {
-      "name": "company_cui",
-      "type": "text",
-      "label": "CUI",
-      "required": true,
-      "translations": {
-        "ro": { "label": "CUI" },
-        "de": { "label": "CUI" },
-        "fr": { "label": "CUI" },
-        "es": { "label": "CUI" },
-        "it": { "label": "CUI" },
-        "hu": { "label": "CUI" },
-        "nl": { "label": "CUI" },
-        "pl": { "label": "CUI" }
-      }
-    },
-    {
-      "name": "company_address",
-      "type": "text",
-      "label": "Company address",
-      "translations": {
-        "ro": { "label": "Adresa firmei" },
-        "de": { "label": "Firmenadresse" },
-        "fr": { "label": "Adresse de l'entreprise" },
-        "es": { "label": "Dirección de la empresa" },
-        "it": { "label": "Indirizzo dell'azienda" },
-        "hu": { "label": "Cég címe" },
-        "nl": { "label": "Bedrijfsadres" },
-        "pl": { "label": "Adres firmy" }
+        "ro": {
+          "label": "Sfârșit perioadă"
+        },
+        "de": {
+          "label": "Periodenende"
+        },
+        "fr": {
+          "label": "Fin de la période"
+        },
+        "es": {
+          "label": "Fin del período"
+        },
+        "it": {
+          "label": "Fine periodo"
+        },
+        "hu": {
+          "label": "Időszak vége"
+        },
+        "nl": {
+          "label": "Einde periode"
+        },
+        "pl": {
+          "label": "Koniec okresu"
+        }
       }
     },
     {
@@ -97,63 +176,336 @@
       "type": "enum",
       "label": "Status",
       "required": true,
-      "indexed": true,
       "defaultValue": "draft",
-      "writtenBy": "actions",
-      "options": { "values": ["draft", "generated"] },
+      "indexed": true,
+      "options": {
+        "values": [
+          "draft",
+          "filed"
+        ]
+      },
       "translations": {
-        "en": { "values": { "draft": "Draft", "generated": "Generated" } },
-        "ro": { "label": "Status", "values": { "draft": "Ciornă", "generated": "Generat" } },
-        "de": { "label": "Status", "values": { "draft": "Entwurf", "generated": "Erstellt" } },
-        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "generated": "Généré" } },
-        "es": { "label": "Estado", "values": { "draft": "Borrador", "generated": "Generado" } },
-        "it": { "label": "Stato", "values": { "draft": "Bozza", "generated": "Generato" } },
-        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "generated": "Elkészült" } },
-        "nl": { "label": "Status", "values": { "draft": "Concept", "generated": "Gemaakt" } },
-        "pl": { "label": "Status", "values": { "draft": "Szkic", "generated": "Wygenerowany" } }
+        "en": {
+          "values": {
+            "draft": "Draft",
+            "filed": "Filed"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "draft": "Ciornă",
+            "filed": "Depus"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "draft": "Entwurf",
+            "filed": "Eingereicht"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "draft": "Brouillon",
+            "filed": "Déposé"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "draft": "Borrador",
+            "filed": "Presentado"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "draft": "Bozza",
+            "filed": "Presentato"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "draft": "Piszkozat",
+            "filed": "Benyújtva"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "draft": "Concept",
+            "filed": "Ingediend"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "draft": "Wersja robocza",
+            "filed": "Złożony"
+          }
+        }
       }
     },
     {
       "name": "entries_count",
       "type": "integer",
-      "label": "Lines",
-      "writtenBy": "actions",
+      "label": "Journal entries",
+      "required": true,
+      "defaultValue": 0,
       "translations": {
-        "ro": { "label": "Linii" },
-        "de": { "label": "Zeilen" },
-        "fr": { "label": "Lignes" },
-        "es": { "label": "Líneas" },
-        "it": { "label": "Righe" },
-        "hu": { "label": "Sorok" },
-        "nl": { "label": "Regels" },
-        "pl": { "label": "Wiersze" }
+        "ro": {
+          "label": "Note contabile"
+        },
+        "de": {
+          "label": "Buchungen"
+        },
+        "fr": {
+          "label": "Écritures"
+        },
+        "es": {
+          "label": "Asientos"
+        },
+        "it": {
+          "label": "Registrazioni"
+        },
+        "hu": {
+          "label": "Könyvelési tételek"
+        },
+        "nl": {
+          "label": "Journaalposten"
+        },
+        "pl": {
+          "label": "Zapisy księgowe"
+        }
+      }
+    },
+    {
+      "name": "sales_count",
+      "type": "integer",
+      "label": "Sales invoices",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Facturi de vânzare"
+        },
+        "de": {
+          "label": "Ausgangsrechnungen"
+        },
+        "fr": {
+          "label": "Factures de vente"
+        },
+        "es": {
+          "label": "Facturas de venta"
+        },
+        "it": {
+          "label": "Fatture di vendita"
+        },
+        "hu": {
+          "label": "Kimenő számlák"
+        },
+        "nl": {
+          "label": "Verkoopfacturen"
+        },
+        "pl": {
+          "label": "Faktury sprzedaży"
+        }
+      }
+    },
+    {
+      "name": "purchases_count",
+      "type": "integer",
+      "label": "Purchase invoices",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Facturi de achiziție"
+        },
+        "de": {
+          "label": "Eingangsrechnungen"
+        },
+        "fr": {
+          "label": "Factures d'achat"
+        },
+        "es": {
+          "label": "Facturas de compra"
+        },
+        "it": {
+          "label": "Fatture di acquisto"
+        },
+        "hu": {
+          "label": "Bejövő számlák"
+        },
+        "nl": {
+          "label": "Inkoopfacturen"
+        },
+        "pl": {
+          "label": "Faktury zakupu"
+        }
+      }
+    },
+    {
+      "name": "payments_count",
+      "type": "integer",
+      "label": "Payments and receipts",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Plăți și încasări"
+        },
+        "de": {
+          "label": "Zahlungen"
+        },
+        "fr": {
+          "label": "Paiements et encaissements"
+        },
+        "es": {
+          "label": "Pagos y cobros"
+        },
+        "it": {
+          "label": "Pagamenti e incassi"
+        },
+        "hu": {
+          "label": "Fizetések és bevételek"
+        },
+        "nl": {
+          "label": "Betalingen en ontvangsten"
+        },
+        "pl": {
+          "label": "Płatności i wpływy"
+        }
+      }
+    },
+    {
+      "name": "notes_count",
+      "type": "integer",
+      "label": "To check",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "De verificat"
+        },
+        "de": {
+          "label": "Zu prüfen"
+        },
+        "fr": {
+          "label": "À vérifier"
+        },
+        "es": {
+          "label": "Por revisar"
+        },
+        "it": {
+          "label": "Da verificare"
+        },
+        "hu": {
+          "label": "Ellenőrizendő"
+        },
+        "nl": {
+          "label": "Te controleren"
+        },
+        "pl": {
+          "label": "Do sprawdzenia"
+        }
       }
     },
     {
       "name": "file_name",
       "type": "text",
-      "label": "File",
-      "writtenBy": "actions",
+      "label": "File name",
       "translations": {
-        "ro": { "label": "Fișier" },
-        "de": { "label": "Datei" },
-        "fr": { "label": "Fichier" },
-        "es": { "label": "Archivo" },
-        "it": { "label": "File" },
-        "hu": { "label": "Fájl" },
-        "nl": { "label": "Bestand" },
-        "pl": { "label": "Plik" }
+        "ro": {
+          "label": "Nume fișier"
+        },
+        "de": {
+          "label": "Dateiname"
+        },
+        "fr": {
+          "label": "Nom du fichier"
+        },
+        "es": {
+          "label": "Nombre del archivo"
+        },
+        "it": {
+          "label": "Nome del file"
+        },
+        "hu": {
+          "label": "Fájlnév"
+        },
+        "nl": {
+          "label": "Bestandsnaam"
+        },
+        "pl": {
+          "label": "Nazwa pliku"
+        }
       }
-    }
-  ],
-  "validation": [
+    },
     {
-      "field": "company_cui",
-      "rule": "custom",
-      "config": {
-        "expression": "value == null || value == \"\" || value.matches(\"^[0-9]{2,10}$\") && (int(value) / 1000000000 % 10 * 7 + int(value) / 100000000 % 10 * 5 + int(value) / 10000000 % 10 * 3 + int(value) / 1000000 % 10 * 2 + int(value) / 100000 % 10 * 1 + int(value) / 10000 % 10 * 7 + int(value) / 1000 % 10 * 5 + int(value) / 100 % 10 * 3 + int(value) / 10 % 10 * 2) * 10 % 11 % 10 == int(value) % 10"
-      },
-      "message": "Not a valid Romanian CUI: 2 to 10 digits with a valid check digit, without the RO prefix."
+      "name": "filed_at",
+      "type": "datetime",
+      "label": "Filed on",
+      "translations": {
+        "ro": {
+          "label": "Depus la"
+        },
+        "de": {
+          "label": "Eingereicht am"
+        },
+        "fr": {
+          "label": "Déposé le"
+        },
+        "es": {
+          "label": "Presentado el"
+        },
+        "it": {
+          "label": "Presentato il"
+        },
+        "hu": {
+          "label": "Benyújtás napja"
+        },
+        "nl": {
+          "label": "Ingediend op"
+        },
+        "pl": {
+          "label": "Złożono dnia"
+        }
+      }
+    },
+    {
+      "name": "anaf_ref",
+      "type": "text",
+      "label": "ANAF number",
+      "translations": {
+        "ro": {
+          "label": "Număr ANAF"
+        },
+        "de": {
+          "label": "ANAF-Nummer"
+        },
+        "fr": {
+          "label": "Numéro ANAF"
+        },
+        "es": {
+          "label": "Número de ANAF"
+        },
+        "it": {
+          "label": "Numero ANAF"
+        },
+        "hu": {
+          "label": "ANAF-szám"
+        },
+        "nl": {
+          "label": "ANAF-nummer"
+        },
+        "pl": {
+          "label": "Numer ANAF"
+        }
+      }
     }
   ]
 }

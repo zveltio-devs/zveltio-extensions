@@ -1,34 +1,68 @@
 {
   "name": "saft_files",
-  "displayName": "SAF-T files",
+  "displayName": "SAF-T file contents",
   "translations": {
-    "ro": { "displayName": "Fișiere SAF-T" },
-    "de": { "displayName": "SAF-T-Dateien" },
-    "fr": { "displayName": "Fichiers SAF-T" },
-    "es": { "displayName": "Archivos SAF-T" },
-    "it": { "displayName": "File SAF-T" },
-    "hu": { "displayName": "SAF-T fájlok" },
-    "nl": { "displayName": "SAF-T-bestanden" },
-    "pl": { "displayName": "Pliki SAF-T" }
+    "ro": {
+      "displayName": "Conținutul fișierelor SAF-T"
+    },
+    "de": {
+      "displayName": "Inhalt der SAF-T-Dateien"
+    },
+    "fr": {
+      "displayName": "Contenu des fichiers SAF-T"
+    },
+    "es": {
+      "displayName": "Contenido de los archivos SAF-T"
+    },
+    "it": {
+      "displayName": "Contenuto dei file SAF-T"
+    },
+    "hu": {
+      "displayName": "SAF-T fájlok tartalma"
+    },
+    "nl": {
+      "displayName": "Inhoud van SAF-T-bestanden"
+    },
+    "pl": {
+      "displayName": "Zawartość plików SAF-T"
+    }
   },
   "writtenBy": "actions",
   "fields": [
     {
       "name": "export_id",
       "type": "m2o",
-      "label": "Export",
+      "label": "SAF-T file",
       "required": true,
       "unique": true,
-      "options": { "related_collection": "saft_exports" },
+      "options": {
+        "related_collection": "saft_exports"
+      },
       "translations": {
-        "ro": { "label": "Export" },
-        "de": { "label": "Export" },
-        "fr": { "label": "Export" },
-        "es": { "label": "Exportación" },
-        "it": { "label": "Esportazione" },
-        "hu": { "label": "Export" },
-        "nl": { "label": "Export" },
-        "pl": { "label": "Eksport" }
+        "ro": {
+          "label": "Fișier SAF-T"
+        },
+        "de": {
+          "label": "SAF-T-Datei"
+        },
+        "fr": {
+          "label": "Fichier SAF-T"
+        },
+        "es": {
+          "label": "Archivo SAF-T"
+        },
+        "it": {
+          "label": "File SAF-T"
+        },
+        "hu": {
+          "label": "SAF-T fájl"
+        },
+        "nl": {
+          "label": "SAF-T-bestand"
+        },
+        "pl": {
+          "label": "Plik SAF-T"
+        }
       }
     },
     {
@@ -37,14 +71,30 @@
       "label": "XML file",
       "required": true,
       "translations": {
-        "ro": { "label": "Fișier XML" },
-        "de": { "label": "XML-Datei" },
-        "fr": { "label": "Fichier XML" },
-        "es": { "label": "Archivo XML" },
-        "it": { "label": "File XML" },
-        "hu": { "label": "XML-fájl" },
-        "nl": { "label": "XML-bestand" },
-        "pl": { "label": "Plik XML" }
+        "ro": {
+          "label": "Fișier XML"
+        },
+        "de": {
+          "label": "XML-Datei"
+        },
+        "fr": {
+          "label": "Fichier XML"
+        },
+        "es": {
+          "label": "Archivo XML"
+        },
+        "it": {
+          "label": "File XML"
+        },
+        "hu": {
+          "label": "XML-fájl"
+        },
+        "nl": {
+          "label": "XML-bestand"
+        },
+        "pl": {
+          "label": "Plik XML"
+        }
       }
     }
   ],
