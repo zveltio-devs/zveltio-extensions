@@ -125,6 +125,16 @@ const QUOTE = {
 };
 
 describe("createQuote", () => {
+	it("names no VAT for a firm that is not registered, nor does its invoice", async () => {
+		const { host, rows } = await setup();
+		await host.collections.insert("company_profile", { name: "Mic SRL", vat_payer: false });
+		const q = (await a.createQuote({ ...QUOTE, tax_rate: 21 }, host as never)) as Row;
+		expect(q).toMatchObject({ tax_rate: 0, tax_amount: 0, total: 135 });
+		expect(rows("quote_lines").map((l) => l.tax_rate)).toEqual([0, 0]);
+		await host.collections.update("quotes", String(q.id), { status: "accepted" });
+		expect(await a.convertToInvoice({ id: q.id }, host as never)).toMatchObject({ vat_regime: "not_registered", total: 135 });
+	});
+
 	it("claims a quote number and totals the lines", async () => {
 		const { host, rows } = await setup();
 		const q = await a.createQuote(QUOTE, host as never);

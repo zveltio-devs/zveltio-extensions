@@ -73,14 +73,30 @@ const HEADER = [
 	"po_number",
 ];
 
+/**
+ * Whether the firm charges VAT, as invoicing's company profile says (Cod fiscal
+ * art. 310): a quote names the price its invoice will. Someone who may not read
+ * the profile still writes quotes, at the rates they state.
+ */
+async function chargesVat(host: Host): Promise<boolean> {
+	const res = await host.collections
+		.list("company_profile", { sort: "created_at", order: "asc", limit: 1, count: "none" })
+		.catch((err) => {
+			if ((err as { status?: number }).status === 403) return { records: [] };
+			throw err;
+		});
+	return (res.records as Row[])[0]?.vat_payer !== false;
+}
+
 /** A quote and its lines, its totals computed from them and its number claimed from a `quote` series. */
 const createQuote: ExtensionAction = async (input, host) => {
 	const d = input as QuoteIn;
 	const disc = d.discount_percent ?? 0;
+	const withVat = await chargesVat(host);
 	const lines = d.lines.map((l, i) => {
 		const quantity = l.quantity ?? 1;
 		const unit_price = l.unit_price ?? 0;
-		const tax_rate = l.tax_rate ?? (d.tax_rate as number | undefined) ?? STANDARD_VAT;
+		const tax_rate = withVat ? (l.tax_rate ?? (d.tax_rate as number | undefined) ?? STANDARD_VAT) : 0;
 		const discount = l.discount ?? 0;
 		const net = quantity * unit_price * (1 - discount / 100);
 		const base = net * (1 - disc / 100);
@@ -112,6 +128,7 @@ const createQuote: ExtensionAction = async (input, host) => {
 				d[k],
 			]),
 		),
+		...(!withVat && { tax_rate: 0 }),
 		number: claimed.number,
 		title: d.title,
 		client_name: d.client_name,
