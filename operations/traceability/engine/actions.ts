@@ -7,8 +7,9 @@ import { QRService } from './services/QRService.js';
 // the caller, inside the request transaction, through the data API
 // (`host.collections`): a throw rolls back everything the action wrote, so a
 // consumption, its movement and the lot it draws from change together or not
-// at all. Suppliers, items, locations and recipes are plain edits through
-// `/api/data`; lots, production orders, consumptions, movements, HACCP checks,
+// at all. Products and partners are `masterdata`'s records (ADR 0101); what this
+// extension adds to a product (`trace_products`), locations and recipes are plain
+// edits through `/api/data`; lots, production orders, consumptions, movements, HACCP checks,
 // recalls, dispatches and lot decisions are written only here (`writtenBy`).
 // Who may do what is the engine's rules on these collections, not this file's:
 // a quarantine release or a status change is a row of `trace_lot_decisions`
@@ -17,6 +18,9 @@ import { QRService } from './services/QRService.js';
 type Host = Parameters<ExtensionAction>[1];
 type Row = Record<string, unknown>;
 
+const PRODUCTS = 'products';
+/** What traceability adds to a product: its kind, allergens, shelf life, storage and alert level. */
+const PROFILES = 'trace_products';
 const LOTS = 'trace_lots';
 const MOVES = 'trace_movements';
 const ORDERS = 'trace_production_orders';
@@ -121,14 +125,14 @@ async function claim(host: Host, lotId: string, quantity: number): Promise<Row> 
 // ── Lots ────────────────────────────────────────────────────────────────────
 
 const receiveLot: ExtensionAction = async (input, host) => {
-  const d = input as Row & { item_id: string; quantity_initial: number; unit: string; lot_type?: string };
+  const d = input as Row & { product_id: string; quantity_initial: number; unit: string; lot_type?: string };
   const q = positive(d.quantity_initial);
   const type = d.lot_type ?? 'inbound';
   const lotNumber = stamp(host, type === 'inbound' ? 'IN' : type === 'outbound' ? 'OUT' : 'INT');
   // A scanned GS1 code fills what was not typed: the supplier's lot, the date, the GTIN.
   const gs1 = typeof d.gs1_scan === 'string' ? QRService.parseGS1Barcode(d.gs1_scan) : {};
   const lot = await host.collections.insert(LOTS, {
-    item_id: d.item_id,
+    product_id: d.product_id,
     lot_type: type,
     lot_number: lotNumber,
     status: 'quarantine',
@@ -199,22 +203,26 @@ const expiringLots: ExtensionAction = async (input, host) => {
   const until = new Date(`${todayIn(host.timezone)}T00:00:00Z`);
   until.setUTCDate(until.getUTCDate() + days);
   const limit = until.toISOString().slice(0, 10);
-  const lots = await all(host, LOTS, { status: 'available', best_before_date: { lte: limit } }, 'item_id,location_id');
+  const lots = await all(host, LOTS, { status: 'available', best_before_date: { lte: limit } }, 'product_id,location_id');
   return lots.sort((a, b) => String(a.best_before_date).localeCompare(String(b.best_before_date)));
 };
 
-/** Active items with an alert level, holding no more than it across their available lots. */
+/** The active products with an alert level, holding no more than it across their available lots. */
 const lowStock: ExtensionAction = async (_input, host) => {
-  const items = (await all(host, 'trace_items', { is_active: true })).filter((i) => i.min_stock_alert != null);
+  const products = new Map((await all(host, PRODUCTS, { is_active: true })).map((p) => [String(p.id), p]));
+  const items = (await all(host, PROFILES)).filter((i) => i.min_stock_alert != null && products.has(String(i.product_id)));
   const held = new Map<string, number>();
   for (const l of await all(host, LOTS, { status: 'available' })) {
-    held.set(String(l.item_id), qty((held.get(String(l.item_id)) ?? 0) + qty(l.quantity_remaining)));
+    held.set(String(l.product_id), qty((held.get(String(l.product_id)) ?? 0) + qty(l.quantity_remaining)));
   }
-  const short = (i: Row) => (held.get(String(i.id)) ?? 0) - qty(i.min_stock_alert);
+  const short = (i: Row) => (held.get(String(i.product_id)) ?? 0) - qty(i.min_stock_alert);
   return items
     .filter((i) => short(i) <= 0)
     .sort((a, b) => short(a) - short(b))
-    .map((i) => ({ ...i, total_remaining: held.get(String(i.id)) ?? 0 }));
+    .map((i) => {
+      const p = products.get(String(i.product_id))!;
+      return { ...i, sku: p.sku, name: p.name, unit: p.unit, total_remaining: held.get(String(i.product_id)) ?? 0 };
+    });
 };
 
 // ── Production ──────────────────────────────────────────────────────────────
@@ -224,14 +232,14 @@ const lowStock: ExtensionAction = async (_input, host) => {
  * completes. A recipe says what it makes and in which unit, unless the caller does.
  */
 const createProductionOrder: ExtensionAction = async (input, host) => {
-  const d = input as { output_item_id?: string; planned_quantity: number; unit?: string; recipe_id?: string; notes?: string };
+  const d = input as { output_product_id?: string; planned_quantity: number; unit?: string; recipe_id?: string; notes?: string };
   const q = positive(d.planned_quantity);
   const recipe = d.recipe_id ? await load(host, 'trace_recipes', d.recipe_id, 'recipe') : null;
-  const item = d.output_item_id ?? recipe?.output_item_id;
+  const product = d.output_product_id ?? recipe?.output_product_id;
   const unit = d.unit ?? recipe?.output_unit;
-  if (!item || !unit) throw new ActionRefusal(400, 'no_output', 'Pick a recipe, or the item and its unit.');
+  if (!product || !unit) throw new ActionRefusal(400, 'no_output', 'Pick a recipe, or the product and its unit.');
   const lot = await host.collections.insert(LOTS, {
-    item_id: item,
+    product_id: product,
     lot_type: 'internal',
     lot_number: stamp(host, 'INT'),
     status: 'quarantine',
@@ -355,9 +363,9 @@ const completeProduction: ExtensionAction = async (input, host) => {
     { status: 'completed', actual_quantity: q, completed_at: now() },
     'order_busy',
   );
-  const item = await host.collections.read('trace_items', String(lot.item_id));
+  const profile = await first(host, PROFILES, { product_id: lot.product_id });
   const made = todayIn(host.timezone);
-  const dates = { production_date: made, best_before_date: item?.shelf_life_days ? addDays(made, Number(item.shelf_life_days)) : null };
+  const dates = { production_date: made, best_before_date: profile?.shelf_life_days ? addDays(made, Number(profile.shelf_life_days)) : null };
   await move(host, LOTS, String(lot.id), 'status', 'quarantine', { quantity_initial: q, quantity_remaining: q, status: 'available', ...dates }, 'lot_busy');
   await host.collections.insert(MOVES, {
     lot_id: lot.id,
@@ -402,7 +410,7 @@ async function downstream(host: Host, lotId: string) {
       const order = await cached(host, cache, ORDERS, orderId);
       const lot = await cached(host, cache, LOTS, order?.output_lot_id);
       if (!order || !lot) continue;
-      const item = await cached(host, cache, 'trace_items', lot.item_id);
+      const item = await cached(host, cache, PRODUCTS, lot.product_id);
       affectedLots.push({
         output_lot_id: lot.id,
         order_number: order.order_number,
@@ -465,8 +473,8 @@ const traceUpstream: ExtensionAction = async (input, host) => {
     const below = new Set(path).add(id);
     const lot = await cached(host, cache, LOTS, id);
     if (!lot) return { lot_id: id };
-    const item = await cached(host, cache, 'trace_items', lot.item_id);
-    const supplier = await cached(host, cache, 'trace_suppliers', lot.supplier_id);
+    const item = await cached(host, cache, PRODUCTS, lot.product_id);
+    const supplier = await cached(host, cache, 'partners', lot.supplier_id);
     const inputs: Row[] = [];
     for (const order of await all(host, ORDERS, { output_lot_id: id })) {
       for (const c of await all(host, CONSUMPTIONS, { production_order_id: order.id })) inputs.push(await node(String(c.lot_id), below));
@@ -483,7 +491,7 @@ const traceUpstream: ExtensionAction = async (input, host) => {
       supplier_lot_ref: lot.supplier_lot_ref,
       reception_date: day(lot.reception_date),
       item_name: item?.name ?? null,
-      allergens: item?.allergens ?? [],
+      allergens: (await first(host, PROFILES, { product_id: lot.product_id }))?.allergens ?? [],
       supplier_name: supplier?.name ?? null,
       inputs,
     };
@@ -517,7 +525,7 @@ const traceLot: ExtensionAction = async (input, host) => {
     title: LABEL + title,
     collection: LOTS,
     filter: named(ids),
-    fields: ['lot_number', 'item_id', 'lot_type', 'status', 'quantity_remaining', 'unit', 'best_before_date', 'supplier_id', 'supplier_lot_ref'],
+    fields: ['lot_number', 'product_id', 'lot_type', 'status', 'quantity_remaining', 'unit', 'best_before_date', 'supplier_id', 'supplier_lot_ref'],
   });
   return {
     view: {
@@ -537,7 +545,7 @@ const traceLot: ExtensionAction = async (input, host) => {
   };
 };
 
-/** What needs attention: lots that expire within `days`, and items at or under their alert level. */
+/** What needs attention: lots that expire within `days`, and products at or under their alert level. */
 const stockAlerts: ExtensionAction = async (input, host) => {
   const lots = (await expiringLots(input, host)) as Row[];
   const items = (await lowStock({}, host)) as Row[];
@@ -551,15 +559,14 @@ const stockAlerts: ExtensionAction = async (input, host) => {
           collection: LOTS,
           filter: named(lots.map((l) => l.id)),
           sort: 'best_before_date',
-          fields: ['lot_number', 'item_id', 'best_before_date', 'quantity_remaining', 'unit', 'location_id'],
+          fields: ['lot_number', 'product_id', 'best_before_date', 'quantity_remaining', 'unit', 'location_id'],
         },
         {
           type: 'list',
           title: `${LABEL}alerts.low`,
-          collection: 'trace_items',
+          collection: PROFILES,
           filter: named(items.map((i) => i.id)),
-          sort: 'name',
-          fields: ['code', 'name', 'min_stock_alert', 'default_unit'],
+          fields: ['product_id', 'min_stock_alert'],
         },
       ],
     },
@@ -655,14 +662,17 @@ const cancelDispatch: ExtensionAction = async (input, host) => {
 
 /** Goods out without an invoice: one confirmed dispatch and its movement, at once. */
 const directDispatch: ExtensionAction = async (input, host) => {
-  const d = input as { lot_id: string; quantity_dispatched: number; customer_name: string; customer_id?: string; invoice_number?: string; notes?: string };
+  const d = input as { lot_id: string; quantity_dispatched: number; customer_name?: string; customer_id?: string; invoice_number?: string; notes?: string };
   const q = positive(d.quantity_dispatched);
+  const customer = d.customer_id ? await load(host, 'partners', d.customer_id, 'customer') : null;
+  const customer_name = d.customer_name || customer?.name;
+  if (!customer_name) throw new ActionRefusal(422, 'customer_required', 'Pick the customer, or name a one-off one: a recall must reach them.');
   const lot = await claim(host, d.lot_id, q);
   await host.collections.insert(MOVES, dispatchMove(lot, q, d, { reference_type: 'manual', reference_number: d.invoice_number ?? null }));
   return host.collections.insert(DISPATCHES, {
     invoice_number: d.invoice_number ?? null,
     customer_id: d.customer_id ?? null,
-    customer_name: d.customer_name,
+    customer_name,
     lot_id: d.lot_id,
     quantity_invoiced: q,
     quantity_dispatched: q,
@@ -712,12 +722,13 @@ const importInvoice: ExtensionAction = async (input, host) => {
 
 // ── Labels, scanning, reports ───────────────────────────────────────────────
 
-const LOT_EXPAND = 'item_id,supplier_id,location_id';
+const LOT_EXPAND = 'product_id,supplier_id,location_id';
 
 const text = (v: unknown) => (v == null ? undefined : String(v));
 
-function details(l: Row): LotWithDetails {
-  const item = (l.item_id_expanded ?? {}) as Row;
+async function details(host: Host, l: Row): Promise<LotWithDetails> {
+  const item = (l.product_id_expanded ?? {}) as Row;
+  const profile = (await first(host, PROFILES, { product_id: l.product_id })) ?? {};
   const supplier = (l.supplier_id_expanded ?? {}) as Row;
   const loc = (l.location_id_expanded ?? {}) as Row;
   return {
@@ -727,8 +738,8 @@ function details(l: Row): LotWithDetails {
     unit: String(l.unit),
     best_before_date: day(l.best_before_date) ?? undefined,
     item_name: String(item.name ?? ''),
-    allergens: Array.isArray(item.allergens) ? item.allergens.map(String) : [],
-    storage_conditions: text(item.storage_conditions),
+    allergens: Array.isArray(profile.allergens) ? profile.allergens.map(String) : [],
+    storage_conditions: text(profile.storage_conditions),
     supplier_name: text(supplier.name),
     supplier_lot_ref: text(l.supplier_lot_ref),
     warehouse: text(loc.warehouse),
@@ -760,7 +771,8 @@ const toCsv = (cols: readonly string[], rows: Row[]) => {
 
 const labels: ExtensionAction = async (input, host) => {
   const { lot_ids } = input as { lot_ids: string[] };
-  const lots = (await all(host, LOTS, { id: { in: lot_ids } }, LOT_EXPAND)).map(details);
+  const lots: LotWithDetails[] = [];
+  for (const l of await all(host, LOTS, { id: { in: lot_ids } }, LOT_EXPAND)) lots.push(await details(host, l));
   if (!lots.length) throw new ActionRefusal(404, 'lot_not_found', 'No such lot.');
   let pdf: Buffer;
   try {
@@ -773,13 +785,13 @@ const labels: ExtensionAction = async (input, host) => {
   return { file: (await putFile(host, pdf, 'application/pdf')).id };
 };
 
-/** A scanned code: the lot it names, if it is available, with its item, supplier and place. */
+/** A scanned code: the lot it names, if it is available, with its product, supplier and place. */
 const scanLot: ExtensionAction = async (input, host) => {
   const { lot_id } = input as { lot_id: string };
   const [lot] = await all(host, LOTS, { id: lot_id }, LOT_EXPAND);
   if (!lot) throw new ActionRefusal(404, 'lot_not_found', 'No such lot.');
   if (lot.status !== 'available') throw new ActionRefusal(409, 'lot_unavailable', `The lot is ${lot.status}, not available.`);
-  return { ...details(lot), status: lot.status, quantity_initial: lot.quantity_initial };
+  return { ...(await details(host, lot)), status: lot.status, quantity_initial: lot.quantity_initial };
 };
 
 const parseGs1: ExtensionAction = async (input) => QRService.parseGS1Barcode((input as { raw: string }).raw);
@@ -873,8 +885,11 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
   const cache: Cache = new Map();
   const at = (v: unknown) => localTime(v, host.timezone);
   const on = (v: unknown) => at(v)?.slice(0, 10) ?? null;
+  const types = new Map<string, unknown>();
+  if (kind === 'ansvsa' || kind === 'stock') for (const p of await all(host, PROFILES)) types.set(String(p.product_id), p.type);
   const expanded = (l: Row) => ({
-    item: (l.item_id_expanded ?? {}) as Row,
+    item: (l.product_id_expanded ?? {}) as Row,
+    type: types.get(String(l.product_id)) ?? null,
     supplier: (l.supplier_id_expanded ?? {}) as Row,
     loc: (l.location_id_expanded ?? {}) as Row,
   });
@@ -884,12 +899,12 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
     rows = lots
       .filter((l) => kind === 'stock' || inRange(day(l.reception_date) ?? on(l.created_at), from, to))
       .map((l) => {
-        const { item, supplier, loc } = expanded(l);
+        const { item, type, supplier, loc } = expanded(l);
         return kind === 'stock'
           ? {
-              Cod: item.code,
+              Cod: item.sku,
               Produs: item.name,
-              Tip: item.type,
+              Tip: type,
               Categorie: item.category,
               'Număr lot': l.lot_number,
               'Cantitate disponibilă': l.quantity_remaining,
@@ -903,12 +918,12 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
             }
           : {
               'Număr lot intern': l.lot_number,
-              'Cod produs': item.code,
+              'Cod produs': item.sku,
               'Denumire produs': item.name,
-              Tip: item.type,
+              Tip: type,
               'Tip lot': l.lot_type,
               Furnizor: supplier.name ?? null,
-              'CUI furnizor': supplier.cui ?? null,
+              'CUI furnizor': supplier.tax_id ?? null,
               'Lot furnizor': l.supplier_lot_ref,
               'Cantitate recepționată': l.quantity_initial,
               'Cantitate rămasă': l.quantity_remaining,
@@ -929,13 +944,13 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
     rows = [];
     for (const m of moves) {
       const lot = (m.lot_id_expanded ?? {}) as Row;
-      const item = await cached(host, cache, 'trace_items', lot.item_id);
-      const supplier = await cached(host, cache, 'trace_suppliers', lot.supplier_id);
+      const item = await cached(host, cache, PRODUCTS, lot.product_id);
+      const supplier = await cached(host, cache, 'partners', lot.supplier_id);
       rows.push({
         'Data/Ora': at(m.created_at),
         'Număr lot': lot.lot_number,
         Produs: item?.name ?? null,
-        Cod: item?.code ?? null,
+        Cod: item?.sku ?? null,
         Cantitate: m.quantity,
         UM: m.unit,
         Furnizor: supplier?.name ?? null,
@@ -954,12 +969,12 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
       rows.push({
         'Data/Ora': at(c.created_at),
         'Lot consumat': lot.lot_number,
-        'Materie primă': (await cached(host, cache, 'trace_items', lot.item_id))?.name ?? null,
+        'Materie primă': (await cached(host, cache, PRODUCTS, lot.product_id))?.name ?? null,
         Cantitate: c.quantity_used,
         UM: c.unit,
         'Ordin producție': order.order_number,
         'Lot finit': out?.lot_number ?? null,
-        'Produs finit': (await cached(host, cache, 'trace_items', out?.item_id))?.name ?? null,
+        'Produs finit': (await cached(host, cache, PRODUCTS, out?.product_id))?.name ?? null,
       });
     }
   } else {
@@ -971,7 +986,7 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
         'Ordin producție': o.order_number,
         'Data/Ora finalizare': at(o.completed_at),
         'Lot finit': lot.lot_number,
-        Produs: (await cached(host, cache, 'trace_items', lot.item_id))?.name ?? null,
+        Produs: (await cached(host, cache, PRODUCTS, lot.product_id))?.name ?? null,
         'Cantitate produsă': o.actual_quantity,
         UM: o.unit,
         'Verificări CCP': (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join('; '),

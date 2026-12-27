@@ -38,7 +38,8 @@
       "title": "operations.traceability.scanner.tab.directDispatch",
       "action": "directDispatch",
       "pick": {
-        "lot_id": "trace_lots"
+        "lot_id": "trace_lots",
+        "customer_id": "partners"
       }
     }
   ]

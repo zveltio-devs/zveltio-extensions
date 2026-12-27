@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 (2026-12-27)
+
+- feat!: what is traced is a product, and who delivers or receives it a partner, of the new extension Partners and products (`masterdata`), which Traceability now requires. `trace_items` and `trace_suppliers` are gone: what traceability adds to a product (raw, semi-finished or finished, allergens, shelf life, storage, alert level) is in `trace_products`. `item_id` became `product_id`, and `output_item_id` `output_product_id`, on lots, recipes and the actions
+- feat: a direct dispatch picks its customer, or names a one-off one
+- requires Invoicing 4.0.0
+- there is no upgrade from 3.x: remove the extension with its data and install it again
+
 ## 3.1.3 (2026-12-25)
 
 - fix: a production order's page lists what its recipe asks for, beside the lots used; the ingredients were on the recipe's page alone

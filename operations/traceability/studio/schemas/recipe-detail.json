@@ -10,7 +10,7 @@
   "fields": [
     "name",
     "version",
-    "output_item_id",
+    "output_product_id",
     "output_quantity",
     "output_unit",
     {
@@ -47,7 +47,7 @@
       "title": "operations.traceability.recipe.items",
       "collection": "trace_recipe_items",
       "fields": [
-        "item_id",
+        "product_id",
         "quantity_per_unit",
         "unit",
         {

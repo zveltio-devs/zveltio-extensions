@@ -12,7 +12,7 @@
           "field": "lot_number",
           "display": "mono"
         },
-        "item_id",
+        "product_id",
         "lot_type",
         {
           "field": "status",
@@ -84,7 +84,7 @@
           "label": "operations.traceability.lots.newReception",
           "tone": "info",
           "prompt": [
-            "item_id",
+            "product_id",
             "quantity_initial",
             "unit",
             "lot_type",
@@ -101,8 +101,8 @@
             "notes"
           ],
           "pick": {
-            "item_id": "trace_items",
-            "supplier_id": "trace_suppliers",
+            "product_id": "products",
+            "supplier_id": "partners",
             "location_id": "trace_locations"
           }
         },
@@ -255,14 +255,14 @@
           "tone": "info",
           "prompt": [
             "recipe_id",
-            "output_item_id",
+            "output_product_id",
             "planned_quantity",
             "unit",
             "notes"
           ],
           "pick": {
             "recipe_id": "trace_recipes",
-            "output_item_id": "trace_items"
+            "output_product_id": "products"
           }
         }
       ]
@@ -377,12 +377,14 @@
           "prompt": [
             "lot_id",
             "quantity_dispatched",
+            "customer_id",
             "customer_name",
             "invoice_number",
             "notes"
           ],
           "pick": {
-            "lot_id": "trace_lots"
+            "lot_id": "trace_lots",
+            "customer_id": "partners"
           }
         },
         {
@@ -478,27 +480,18 @@
     {
       "type": "list",
       "title": "operations.traceability.tab.items",
-      "collection": "trace_items",
+      "collection": "trace_products",
       "fields": [
-        {
-          "field": "code",
-          "display": "mono"
-        },
-        "name",
+        "product_id",
         "type",
-        "default_unit",
         "shelf_life_days",
         "min_stock_alert",
-        {
-          "field": "is_active",
-          "display": "flag"
-        }
+        "allergens"
       ],
-      "sort": "name",
+      "sort": "-created_at",
       "facets": [
         "type"
       ],
-      "search": true,
       "create": true,
       "edit": true,
       "delete": true
@@ -510,7 +503,7 @@
       "fields": [
         "name",
         "version",
-        "output_item_id",
+        "output_product_id",
         "output_quantity",
         "output_unit",
         {
@@ -521,30 +514,6 @@
       "sort": "name",
       "search": true,
       "open": "traceability.recipe",
-      "create": true,
-      "edit": true,
-      "delete": true
-    },
-    {
-      "type": "list",
-      "title": "operations.traceability.tab.suppliers",
-      "collection": "trace_suppliers",
-      "fields": [
-        "name",
-        {
-          "field": "cui",
-          "display": "mono"
-        },
-        "contact_person",
-        "phone",
-        "email",
-        {
-          "field": "is_active",
-          "display": "flag"
-        }
-      ],
-      "sort": "name",
-      "search": true,
       "create": true,
       "edit": true,
       "delete": true

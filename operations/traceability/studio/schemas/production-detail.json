@@ -154,7 +154,7 @@
       "title": "operations.traceability.recipe.items",
       "collection": "trace_recipe_items",
       "fields": [
-        "item_id",
+        "product_id",
         "quantity_per_unit",
         "unit",
         {

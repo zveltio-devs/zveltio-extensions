@@ -14,21 +14,21 @@
   "writtenBy": "actions",
   "fields": [
     {
-      "name": "item_id",
+      "name": "product_id",
       "type": "m2o",
-      "label": "Item",
+      "label": "Product",
       "required": true,
       "indexed": true,
-      "options": { "related_collection": "trace_items" },
+      "options": { "related_collection": "products" },
       "translations": {
-        "ro": { "label": "Articol" },
-        "de": { "label": "Artikel" },
-        "fr": { "label": "Article" },
-        "es": { "label": "Artículo" },
-        "it": { "label": "Articolo" },
-        "hu": { "label": "Cikk" },
-        "nl": { "label": "Artikel" },
-        "pl": { "label": "Artykuł" }
+        "ro": { "label": "Produs" },
+        "de": { "label": "Produkt" },
+        "fr": { "label": "Produit" },
+        "es": { "label": "Producto" },
+        "it": { "label": "Prodotto" },
+        "hu": { "label": "Termék" },
+        "nl": { "label": "Product" },
+        "pl": { "label": "Produkt" }
       }
     },
     {
@@ -140,7 +140,7 @@
       "type": "m2o",
       "label": "Supplier",
       "indexed": true,
-      "options": { "related_collection": "trace_suppliers" },
+      "options": { "related_collection": "partners" },
       "translations": {
         "ro": { "label": "Furnizor" },
         "de": { "label": "Lieferant" },
@@ -309,10 +309,10 @@
   ],
   "relations": [
     {
-      "name": "trace_lots_item_id",
+      "name": "trace_lots_product_id",
       "type": "m2o",
-      "field": "item_id",
-      "target": "trace_items",
+      "field": "product_id",
+      "target": "products",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
@@ -322,7 +322,7 @@
       "name": "trace_lots_supplier_id",
       "type": "m2o",
       "field": "supplier_id",
-      "target": "trace_suppliers",
+      "target": "partners",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
