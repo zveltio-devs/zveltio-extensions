@@ -2,14 +2,15 @@
   "name": "finance/accounting",
   "displayName": "Accounting",
   "category": "finance",
-  "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves",
-  "version": "3.4.0",
+  "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
+  "version": "4.0.0",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
   "permissions": [
     "data:write",
-    "data:system"
+    "data:system",
+    "files"
   ],
   "i18nPrefixes": [
     "accounting",
@@ -56,6 +57,12 @@
         "label": "finance.accounting.document",
         "icon": "FileText",
         "schema": "schemas/document.json"
+      },
+      {
+        "path": "/admin/finance/accounting/returns/:id",
+        "label": "finance.accounting.return",
+        "icon": "FileCheck",
+        "schema": "schemas/return.json"
       }
     ]
   },
@@ -76,7 +83,10 @@
     "journal_lines",
     "recurring_journals",
     "recurring_journal_lines",
+    "tax_details",
     "tax_reports",
+    "tax_report_notes",
+    "tax_report_adjustments",
     "posting_accounts",
     "supplier_accounts",
     "posting_settings",
@@ -683,27 +693,512 @@
       "input": {
         "type": "object",
         "required": [
-          "period_from",
-          "period_to"
+          "year",
+          "month"
         ],
         "additionalProperties": false,
         "properties": {
-          "period_from": {
-            "type": "string",
-            "format": "date",
-            "title": "common.col.from"
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2100,
+            "title": "finance.accounting.input.year"
           },
-          "period_to": {
-            "type": "string",
-            "format": "date",
-            "title": "finance.accounting.report.to"
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "title": "finance.accounting.input.month"
+          },
+          "kind": {
+            "enum": [
+              "monthly",
+              "quarterly",
+              "semiannual",
+              "annual"
+            ],
+            "title": "finance.accounting.input.kind"
           }
         }
       },
       "reads": [
+        "tax_reports",
+        "tax_report_adjustments",
+        "tax_report_notes",
+        "tax_details",
+        "accounts",
         "journal_entries",
         "journal_lines",
-        "accounts"
+        "posting_settings",
+        "posted_documents",
+        "exchange_rates",
+        "company_profile",
+        "products",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_payments"
+      ],
+      "writes": [
+        "tax_reports",
+        "tax_report_notes"
+      ]
+    },
+    {
+      "name": "recalculateD300",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports",
+        "tax_report_adjustments",
+        "tax_report_notes",
+        "tax_details",
+        "accounts",
+        "journal_entries",
+        "journal_lines",
+        "posting_settings",
+        "posted_documents",
+        "exchange_rates",
+        "company_profile",
+        "products",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_payments"
+      ],
+      "writes": [
+        "tax_reports",
+        "tax_report_notes"
+      ]
+    },
+    {
+      "name": "setD300Options",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "refund": {
+            "type": "boolean",
+            "title": "finance.accounting.input.refund"
+          },
+          "unpaid_vat": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "title": "finance.accounting.input.unpaid_vat"
+          },
+          "carried_vat": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "title": "finance.accounting.input.carried_vat"
+          },
+          "pro_rata": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100,
+            "title": "finance.accounting.input.pro_rata"
+          },
+          "grain": {
+            "type": "boolean",
+            "title": "finance.accounting.input.grain"
+          },
+          "phones": {
+            "type": "boolean",
+            "title": "finance.accounting.input.phones"
+          },
+          "chips": {
+            "type": "boolean",
+            "title": "finance.accounting.input.chips"
+          },
+          "consoles": {
+            "type": "boolean",
+            "title": "finance.accounting.input.consoles"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports",
+        "tax_report_adjustments",
+        "tax_report_notes",
+        "tax_details",
+        "accounts",
+        "journal_entries",
+        "journal_lines",
+        "posting_settings",
+        "posted_documents",
+        "exchange_rates",
+        "company_profile",
+        "products",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_payments"
+      ],
+      "writes": [
+        "tax_reports",
+        "tax_report_notes"
+      ]
+    },
+    {
+      "name": "adjustD300",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "row",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "row": {
+            "enum": [
+              "1",
+              "2",
+              "3",
+              "3.1",
+              "4",
+              "5",
+              "5.1",
+              "6",
+              "7",
+              "7.1",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "12.1",
+              "12.2",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "24",
+              "25",
+              "27",
+              "28",
+              "29",
+              "29.1",
+              "31",
+              "32",
+              "33",
+              "34",
+              "38",
+              "39",
+              "41",
+              "42"
+            ],
+            "title": "finance.accounting.input.row"
+          },
+          "base": {
+            "type": "integer",
+            "title": "finance.accounting.input.base"
+          },
+          "vat": {
+            "type": "integer",
+            "title": "finance.accounting.input.vat"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "title": "finance.accounting.input.reason"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports",
+        "tax_report_adjustments",
+        "tax_report_notes",
+        "tax_details",
+        "accounts",
+        "journal_entries",
+        "journal_lines",
+        "posting_settings",
+        "posted_documents",
+        "exchange_rates",
+        "company_profile",
+        "products",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_payments"
+      ],
+      "writes": [
+        "tax_reports",
+        "tax_report_notes",
+        "tax_report_adjustments"
+      ]
+    },
+    {
+      "name": "removeAdjustment",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports",
+        "tax_report_adjustments",
+        "tax_report_notes",
+        "tax_details",
+        "accounts",
+        "journal_entries",
+        "journal_lines",
+        "posting_settings",
+        "posted_documents",
+        "exchange_rates",
+        "company_profile",
+        "products",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_payments"
+      ],
+      "writes": [
+        "tax_reports",
+        "tax_report_notes",
+        "tax_report_adjustments"
+      ]
+    },
+    {
+      "name": "d300Rows",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports"
+      ],
+      "writes": []
+    },
+    {
+      "name": "d300Documents",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports"
+      ],
+      "writes": []
+    },
+    {
+      "name": "downloadD300",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports",
+        "tax_details",
+        "company_profile"
+      ],
+      "writes": [
+        "tax_reports"
+      ]
+    },
+    {
+      "name": "recordD300Filing",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "anaf_ref": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "finance.accounting.input.anaf_ref"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports"
+      ],
+      "writes": [
+        "tax_reports"
+      ]
+    },
+    {
+      "name": "recordD300Answer",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "answer"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "answer": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "finance.accounting.input.answer"
+          },
+          "anaf_ref": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "finance.accounting.input.anaf_ref"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports"
+      ],
+      "writes": [
+        "tax_reports"
+      ]
+    },
+    {
+      "name": "deleteD300",
+      "permission": {
+        "resource": "tax_reports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "tax_reports"
       ],
       "writes": [
         "tax_reports"
@@ -914,9 +1409,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "043147cb49759b2ee4c318852cdbee3d763c952a4c7fc5ba22c221c9675c54d8",
-    "sourceSha256": "c5dadee8eb18e78ad8da222828ec5ba8f82af94faee9b86ccb1651041d03e777",
-    "schemaSha256": "87f06bc47cf1d2d1f8e551dfb58a25219c278c32fdd093c272b62c551aa8207d",
+    "engineSha256": "b487c0aedad7c6976427ece3ba462341749aa4d29381e4dcb5467843a82a19fb",
+    "sourceSha256": "baf2285b467d55c3f6b050309e25757869aeb2d7f03a107d90f953198b7b8ccf",
+    "schemaSha256": "cc77e86fec20b4f01e07e66dbad1ac1bdb21c85c8019d6c757e4c89800d37d31",
     "jobsSha256": "64525f26b66e872adcf8fe0099d8e4da041338cf225fc467bf92e039a5295c23"
   }
 }

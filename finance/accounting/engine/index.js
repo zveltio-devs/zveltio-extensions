@@ -396,27 +396,6 @@ var budgetVsActual = async (input, host) => {
   }).sort((x, y) => String(x.code).localeCompare(String(y.code)) || (x.month ?? 0) - (y.month ?? 0));
   return { rows };
 };
-var xml = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
-var generateD300 = async (input, host) => {
-  const { period_from, period_to } = input;
-  if (period_from > period_to)
-    throw new ActionRefusal(400, "bad_period", "A period starts before it ends.");
-  const sums = byAccount(await bookedLines(host, { from: period_from, to: period_to }));
-  const vat = (await accounts(host)).filter((a) => /^442[67]/.test(String(a.code)) && sums.has(a.id)).sort((a, b) => String(a.code).localeCompare(String(b.code)));
-  const body = vat.map((a) => {
-    const t = sums.get(a.id);
-    const amount = String(a.code).startsWith("4426") ? t.debit - t.credit : t.credit - t.debit;
-    return `<Account code="${xml(a.code)}" name="${xml(a.name)}" amount="${money(amount)}"/>`;
-  }).join(`
-  `);
-  const content = `<?xml version="1.0" encoding="UTF-8"?>
-<Declaration xmlns="mfp:anaf:dgti:d300:declaratie:v2">
-  <Declarant/>
-  <Period from="${xml(period_from)}" to="${xml(period_to)}"/>
-  ${body}
-</Declaration>`;
-  return host.collections.insert("tax_reports", { type: "D300", period_from, period_to, xml_content: content });
-};
 var accountingActions = {
   createEntry,
   postEntry,
@@ -430,8 +409,7 @@ var accountingActions = {
   trialBalance,
   profitAndLoss,
   balanceSheet,
-  budgetVsActual,
-  generateD300
+  budgetVsActual
 };
 
 // engine/entries.ts
@@ -457,16 +435,314 @@ var PURPOSES = {
   rounding_loss: ["6588", "Alte cheltuieli de exploatare", "expense"],
   rounding_gain: ["7588", "Alte venituri din exploatare", "revenue"]
 };
+var STANDARD_VAT = 21;
 var EU = new Set("AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI".split(" "));
+var toCents = (v) => {
+  const x = Number(v ?? 0) * 100;
+  return Math.sign(x) * Math.round(Math.abs(x) + 0.000001) || 0;
+};
+var times = (cents, rate) => toCents(cents * rate / 100);
+var day2 = (v) => String(v ?? "").slice(0, 10);
+var text = (v) => String(v ?? "").trim();
+function share(total, of) {
+  const sum = of.reduce((s, [, w]) => s + w, 0);
+  let left = total;
+  return of.map(([what, w], i) => {
+    const part = i === of.length - 1 || sum === 0 ? left : Math.round(total * w / sum);
+    left -= part;
+    return [what, part];
+  });
+}
+
+class Balance {
+  open;
+  lei;
+  pending;
+  rate;
+  constructor(open, lei, pending, rate) {
+    this.open = open;
+    this.lei = lei;
+    this.pending = pending;
+    this.rate = rate;
+  }
+  settle(amount) {
+    const same = Math.sign(this.open) === Math.sign(amount);
+    const covers = !same ? 0 : Math.abs(amount) >= Math.abs(this.open) ? this.open : amount;
+    const part = (x) => covers === 0 ? 0 : covers === this.open ? x : Math.round(x * covers / this.open);
+    const vat = part(this.pending);
+    const lei = part(this.lei) + times(amount - covers, this.rate);
+    this.open -= amount;
+    this.lei -= lei;
+    this.pending -= vat;
+    return { lei, vat };
+  }
+  reduce(amount, lei, vat) {
+    const fromPending = Math.min(vat, Math.max(this.pending, 0));
+    this.open -= amount;
+    this.lei -= lei;
+    this.pending -= fromPending;
+    return fromPending;
+  }
+}
+var byDate = (field) => (a, b) => day2(a[field]).localeCompare(day2(b[field])) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id));
+var RECEIVED = { transfer: "bank", cash: "cash", card: "card", check: "cheques" };
+var PAID = { transfer: "bank", cash: "cash", card: "bank" };
+function moneyIn(method, of, currency) {
+  const to = of[text(method)] ?? "clearing";
+  if (currency === "RON" || to !== "bank" && to !== "cash")
+    return to;
+  return to === "bank" ? "bank_currency" : "cash_currency";
+}
+var drop0 = (lines) => lines.filter((l) => l.amount !== 0);
+function settlement(o) {
+  const sign = o.way === "in" ? 1 : -1;
+  const lei = o.currency === "RON" ? o.amount : times(o.amount, o.rate ?? 0);
+  const foreign = o.currency === "RON" ? {} : { foreign: o.amount };
+  const gain = sign * (lei - o.closed.lei);
+  return drop0([
+    { to: o.money, amount: sign * lei, ...foreign },
+    { to: o.partner, amount: -sign * o.closed.lei, ...foreign },
+    { to: gain > 0 ? "rate_gain" : "rate_loss", amount: -gain },
+    { to: "vat_pending", amount: sign * o.closed.vat },
+    { to: o.way === "in" ? "vat_collected" : "vat_deductible", amount: -sign * o.closed.vat }
+  ]);
+}
+var noRate = (currency, date) => `No exchange rate from ${currency} to RON for ${date}: record it in Exchange rates.`;
+var creditNote = (n, to) => {
+  const currency = text(n.currency) || "RON";
+  const total = toCents(n.total);
+  const lei = times(total, to.rate);
+  const vat = times(toCents(n.tax_amount), to.rate);
+  return {
+    key: `credit_notes:${n.id}`,
+    kind: "credit_note",
+    date: day2(n.issue_date),
+    number: text(n.number),
+    partner: text(n.client_name),
+    total,
+    currency,
+    rate: to.rate,
+    description: `Not\u0103 de credit ${text(n.number)}, ${text(n.client_name)}`,
+    lines: drop0([
+      ...share(lei - vat, to.revenue).map(([p, amount]) => ({ to: p, amount })),
+      { to: "vat_pending", amount: to.pending },
+      { to: "vat_collected", amount: vat - to.pending },
+      { to: "customers", amount: -lei, ...currency === "RON" ? {} : { foreign: total } }
+    ])
+  };
+};
+function looseNote(n, rateAt) {
+  const currency = text(n.currency) || "RON";
+  const rate = currency === "RON" ? 1 : rateAt(currency, day2(n.issue_date));
+  const e = creditNote(n, { revenue: [["sales_services", 1]], rate: rate ?? 1, pending: 0 });
+  return rate ? e : { ...e, problem: noRate(currency, e.date) };
+}
+function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
+  const currency = text(i.currency) || "RON";
+  const rate = currency === "RON" ? 1 : Number(i.exchange_rate) || 1;
+  const number = text(i.number);
+  const partner = text(i.client_name);
+  const sells = i.doc_type === "invoice" && i.status !== "cancelled";
+  const total = toCents(i.total);
+  const lei = times(total, rate);
+  const charged = i.vat_regime == null || i.vat_regime === "standard" || i.vat_regime === "vat_on_collection";
+  const cash = i.vat_regime === "vat_on_collection";
+  const vat = !charged ? 0 : currency !== "RON" && i.tax_amount_ron != null ? toCents(i.tax_amount_ron) : times(toCents(i.tax_amount), rate);
+  const goods = lines.reduce((s, l) => s + (l.goods ? l.base : 0), 0);
+  const services = lines.reduce((s, l) => s + (l.goods ? 0 : l.base), 0);
+  const parts = [["sales_goods", goods], ["sales_services", services]];
+  const kept = parts.filter(([, w]) => w !== 0);
+  const revenue = kept.length && goods + services !== 0 ? kept : [["sales_services", 1]];
+  const out = [];
+  const base = { currency, number, partner };
+  if (sells) {
+    out.push({
+      ...base,
+      key: `invoices:${i.id}`,
+      kind: "sale",
+      date: day2(i.issue_date),
+      total,
+      rate,
+      description: `Factura ${number}, ${partner}`,
+      lines: drop0([
+        { to: "customers", amount: lei, ...currency === "RON" ? {} : { foreign: total } },
+        ...share(lei - vat, revenue).map(([p, amount]) => ({ to: p, amount: -amount })),
+        { to: cash ? "vat_pending" : "vat_collected", amount: -vat }
+      ]),
+      ...cash && total < 0 ? { check: "vat_timing" } : {}
+    });
+  }
+  const balance = new Balance(total, lei, sells && cash ? vat : 0, rate);
+  const moves = [
+    ...notes.map((n) => ({ n, date: n.issue_date, created_at: n.created_at, id: n.id })),
+    ...payments.map((p) => ({ p, date: p.payment_date, created_at: p.created_at, id: p.id }))
+  ].sort(byDate("date"));
+  const own = new Set(notes.map((n) => text(n.id)));
+  for (const { n, p } of moves) {
+    if (n) {
+      const total = toCents(n.total);
+      const vat = times(toCents(n.tax_amount), rate);
+      const pending = balance.reduce(total, times(total, rate), vat);
+      out.push(creditNote(n, { revenue, rate, pending }));
+      continue;
+    }
+    if (!p)
+      continue;
+    if (p.payment_method === "credit_note" && own.has(text(p.credit_note_id)))
+      continue;
+    const amount = toCents(p.amount);
+    const date = day2(p.payment_date);
+    const closed = balance.settle(amount);
+    const receipt = {
+      ...base,
+      key: `invoice_payments:${p.id}`,
+      kind: "receipt",
+      date,
+      total: amount,
+      rate,
+      description: `\xCEncasare factura ${number}, ${partner}`
+    };
+    if (p.payment_method === "credit_note") {
+      if (closed.vat)
+        out.push({ ...receipt, lines: [{ to: "vat_pending", amount: closed.vat }, { to: "vat_collected", amount: -closed.vat }] });
+      continue;
+    }
+    const today = currency === "RON" ? 1 : rateAt(currency, date);
+    const advance = i.doc_type === "proforma";
+    out.push({
+      ...receipt,
+      ...advance ? { description: `Avans pe proforma ${number}, ${partner}`, check: "advance" } : {},
+      rate: today ?? rate,
+      lines: settlement({
+        way: "in",
+        amount,
+        currency,
+        rate: today,
+        closed: advance ? { lei: times(amount, today ?? 0), vat: 0 } : closed,
+        money: moneyIn(p.payment_method, RECEIVED, currency),
+        partner: advance ? "advances" : "customers"
+      }),
+      ...today ? {} : { problem: noRate(currency, date) }
+    });
+  }
+  return out;
+}
+function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
+  const currency = text(i.currency) || "RON";
+  const date = day2(i.issue_date);
+  const number = text(i.number);
+  const partner = text(i.supplier_name);
+  const country = (text(i.supplier_country) || "RO").toUpperCase();
+  const stated = toCents(i.vat_total);
+  const rate = currency === "RON" ? 1 : Number(i.exchange_rate) || (stated && Number(i.vat_total_ron) ? Number(i.vat_total_ron) / Number(i.vat_total) : 0) || rateAt(currency, date);
+  const r = rate ?? 0;
+  const vatLei = currency !== "RON" && i.vat_total_ron != null ? toCents(i.vat_total_ron) : times(stated, r);
+  const total = toCents(i.total);
+  const payable = toCents(i.payable ?? i.total);
+  const prepaid = toCents(i.prepaid);
+  const rounding = payable - (total - prepaid);
+  const small = Math.abs(rounding) <= 100;
+  const owed = total + (small ? rounding : 0);
+  const totalLei = times(total, r);
+  const owedLei = times(owed, r);
+  const deducts = firm !== "none" && country === "RO";
+  const vat = deducts ? vatLei : 0;
+  const waits = vat !== 0 && (firm === "cash" || Boolean(i.vat_on_collection));
+  const breakdown = Array.isArray(i.vat_breakdown) ? i.vat_breakdown : [];
+  const reversed = breakdown.filter((b) => b.category === "AE" || b.category === "K").reduce((s, b) => s + toCents(b.base), 0);
+  const fromEu = country !== "RO" && EU.has(country) && stated === 0 ? total : 0;
+  const self = firm === "none" ? 0 : times(Math.round((reversed || fromEu) * STANDARD_VAT / 100), r);
+  const check = self ? "reverse_charge" : country !== "RO" || reversed ? "foreign_vat" : prepaid !== 0 || !small ? "amounts" : undefined;
+  const base = { currency, number, partner };
+  const credit = i.doc_type === "credit_note";
+  const named = `${credit ? "not\u0103 de credit" : "factur\u0103"} furnizor ${number}, ${partner}`;
+  const out = [
+    {
+      ...base,
+      key: `purchase_invoices:${i.id}`,
+      kind: "purchase",
+      date,
+      total,
+      rate: r || 1,
+      description: `Primire ${named}`,
+      lines: drop0([
+        { to: "purchases", amount: totalLei - vat },
+        { to: waits ? "vat_pending" : "vat_deductible", amount: vat },
+        { to: "vat_deductible", amount: self },
+        { to: "vat_collected", amount: -self },
+        { to: owedLei > totalLei ? "rounding_loss" : "rounding_gain", amount: owedLei - totalLei },
+        { to: "suppliers", amount: -owedLei, ...currency === "RON" ? {} : { foreign: owed } }
+      ]),
+      ...check ? { check } : {},
+      ...rate ? {} : { problem: noRate(currency, date) }
+    }
+  ];
+  const balance = new Balance(payable, times(payable, r), waits ? vat : 0, r);
+  for (const p of [...payments].sort(byDate("payment_date"))) {
+    const amount = toCents(p.amount);
+    const paidOn = day2(p.payment_date);
+    const today = currency === "RON" ? 1 : rateAt(currency, paidOn);
+    out.push({
+      ...base,
+      key: `purchase_payments:${p.id}`,
+      kind: "payment",
+      date: paidOn,
+      total: amount,
+      rate: today ?? 1,
+      description: `Plat\u0103 ${named}`,
+      lines: settlement({
+        way: "out",
+        amount,
+        currency,
+        rate: today,
+        closed: balance.settle(amount),
+        money: moneyIn(p.payment_method, PAID, currency),
+        partner: "suppliers"
+      }),
+      ...rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }
+    });
+  }
+  return out;
+}
 
 // engine/documents.ts
 var DOCS = "posted_documents";
 var SETTINGS = "posting_settings";
 var ACCOUNTS = "posting_accounts";
 var SUPPLIERS = "supplier_accounts";
+var RATE_DAYS = 7;
 var records = (res) => res.records ?? [];
 async function settings(host) {
   return records(await host.collections.list(SETTINGS, { limit: 1, count: "none" }))[0];
+}
+var shift = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+async function installed(read) {
+  try {
+    return await read;
+  } catch (err) {
+    if (err.status === 404)
+      return null;
+    throw err;
+  }
+}
+async function ratesFor(run, currency, dates) {
+  const newest = async (from, to, date) => {
+    const filter = { from_currency: from, to_currency: to, date: { lte: date } };
+    const r = records(await run.host.collections.list("exchange_rates", { filter, limit: 1, sort: "date", order: "desc", count: "none" }))[0];
+    run.calls++;
+    return r && Number(r.rate) > 0 && day(r.date) >= shift(date, -RATE_DAYS) ? { rate: Number(r.rate), date: day(r.date) } : null;
+  };
+  if (currency !== "RON") {
+    for (const date of new Set(dates)) {
+      if (run.rates.has(`${currency}:${date}`))
+        continue;
+      const direct = await newest(currency, "RON", date);
+      const inverse = direct?.date === date ? null : await newest("RON", currency, date);
+      const rate = direct && (!inverse || direct.date >= inverse.date) ? direct.rate : inverse ? Math.round(1e6 / inverse.rate) / 1e6 : null;
+      run.rates.set(`${currency}:${date}`, rate);
+    }
+  }
+  return (c, date) => run.rates.get(`${c}:${date}`) ?? null;
 }
 var COMMON = [
   ["371", "M\u0103rfuri", "asset"],
@@ -573,12 +849,760 @@ var documentActions = {
   confirmDocument
 };
 
+// engine/d300.ts
+var ROWS = {
+  "1": { base: "R1_1", label: "Livr\u0103ri intracomunitare de bunuri, scutite conform art. 294 alin. (2) lit. a) \u0219i d)" },
+  "2": { base: "R2_1", label: "Regulariz\u0103ri livr\u0103ri intracomunitare scutite" },
+  "3": { base: "R3_1", label: "Livr\u0103ri/prest\u0103ri cu locul \xEEn afara Rom\xE2niei, din care:" },
+  "3.1": { base: "R3_1_1", label: "Prest\u0103ri de servicii intracomunitare taxabile la beneficiar" },
+  "4": { base: "R4_1", label: "Regulariz\u0103ri privind prest\u0103rile de servicii intracomunitare" },
+  "5": { base: "R5_1", vat: "R5_2", label: "Achizi\u021Bii intracomunitare de bunuri (taxare invers\u0103), din care:" },
+  "5.1": { base: "R5_1_1", vat: "R5_1_2", label: "de la furnizori \xEEnregistra\u021Bi \xEEn scopuri de TVA \xEEn alt stat membru" },
+  "6": { base: "R6_1", vat: "R6_2", label: "Regulariz\u0103ri privind achizi\u021Biile intracomunitare de bunuri" },
+  "7": { base: "R7_1", vat: "R7_2", label: "Alte achizi\u021Bii pentru care beneficiarul datoreaz\u0103 TVA (taxare invers\u0103), din care:" },
+  "7.1": { base: "R7_1_1", vat: "R7_1_2", label: "Achizi\u021Bii de servicii intracomunitare" },
+  "8": { base: "R8_1", vat: "R8_2", label: "Regulariz\u0103ri privind achizi\u021Biile de servicii intracomunitare" },
+  "9": { base: "R9_1", vat: "R9_2", label: "Livr\u0103ri de bunuri \u0219i prest\u0103ri de servicii, cota 21%" },
+  "10": { base: "R10_1", vat: "R10_2", label: "Livr\u0103ri de bunuri \u0219i prest\u0103ri de servicii, cota 11%" },
+  "11": { base: "R11_1", vat: "R11_2", label: "Livr\u0103ri de bunuri, cota 9% (art. III din Legea nr. 141/2025)" },
+  "12": { base: "R12_1", vat: "R12_2", label: "Achizi\u021Bii supuse m\u0103surilor de simplificare (taxare invers\u0103), din care:" },
+  "12.1": { base: "R12_1_1", vat: "R12_1_2", label: "cota 21%" },
+  "12.2": { base: "R12_2_1", vat: "R12_2_2", label: "cota 11%" },
+  "13": { base: "R13_1", label: "Livr\u0103ri/prest\u0103ri supuse m\u0103surilor de simplificare (taxare invers\u0103)" },
+  "14": { base: "R14_1", label: "Livr\u0103ri/prest\u0103ri scutite cu drept de deducere, altele dec\xE2t rd. 1-3" },
+  "15": { base: "R15_1", label: "Livr\u0103ri/prest\u0103ri scutite f\u0103r\u0103 drept de deducere" },
+  "16": { base: "R16_1", vat: "R16_2", label: "Regulariz\u0103ri tax\u0103 colectat\u0103" },
+  "17": { base: "R64_1", vat: "R64_2", label: "V\xE2nz\u0103ri la distan\u021B\u0103 \u0219i servicii electronice c\u0103tre persoane neimpozabile din UE" },
+  "18": { base: "R65_1", vat: "R65_2", label: "Regulariz\u0103ri privind v\xE2nz\u0103rile de la rd. 17" },
+  "19": { base: "R17_1", vat: "R17_2", label: "TOTAL TAX\u0102 COLECTAT\u0102" },
+  "20": { base: "R18_1", vat: "R18_2", label: "Achizi\u021Bii intracomunitare de bunuri (ca la rd. 5), din care:" },
+  "20.1": { base: "R18_1_1", vat: "R18_1_2", label: "ca la rd. 5.1" },
+  "21": { base: "R19_1", vat: "R19_2", label: "Regulariz\u0103ri (ca la rd. 6)" },
+  "22": { base: "R20_1", vat: "R20_2", label: "Alte achizi\u021Bii cu taxare invers\u0103 (ca la rd. 7), din care:" },
+  "22.1": { base: "R20_1_1", vat: "R20_1_2", label: "ca la rd. 7.1" },
+  "23": { base: "R21_1", vat: "R21_2", label: "Regulariz\u0103ri (ca la rd. 8)" },
+  "24": { base: "R22_1", vat: "R22_2", label: "Achizi\u021Bii de bunuri \u0219i servicii, cota 21%" },
+  "25": { base: "R23_1", vat: "R23_2", label: "Achizi\u021Bii de bunuri \u0219i servicii, cota 11%" },
+  "26": { base: "R25_1", vat: "R25_2", label: "Achizi\u021Bii supuse m\u0103surilor de simplificare (ca la rd. 12), din care:" },
+  "26.1": { base: "R25_1_1", vat: "R25_1_2", label: "ca la rd. 12.1" },
+  "26.2": { base: "R25_2_1", vat: "R25_2_2", label: "ca la rd. 12.2" },
+  "27": { vat: "R43_2", label: "Compensa\u021Bia \xEEn cot\u0103 forfetar\u0103 pentru produse agricole" },
+  "28": { vat: "R44_2", label: "Regulariz\u0103ri privind compensa\u021Bia \xEEn cot\u0103 forfetar\u0103" },
+  "29": { base: "R26_1", label: "Achizi\u021Bii scutite de tax\u0103 sau neimpozabile, din care:" },
+  "29.1": { base: "R26_1_1", label: "Achizi\u021Bii de servicii intracomunitare scutite" },
+  "30": { base: "R27_1", vat: "R27_2", label: "TOTAL TAX\u0102 DEDUCTIBIL\u0102" },
+  "31": { vat: "R28_2", label: "SUB-TOTAL TAX\u0102 DEDUS\u0102" },
+  "32": { vat: "R29_2", label: "TVA restituit\u0103 cump\u0103r\u0103torilor str\u0103ini" },
+  "33": { base: "R30_1", vat: "R30_2", label: "Regulariz\u0103ri tax\u0103 dedus\u0103" },
+  "34": { vat: "R31_2", label: "Ajust\u0103ri conform pro-rata / ajust\u0103ri de tax\u0103" },
+  "35": { vat: "R32_2", label: "TOTAL TAX\u0102 DEDUS\u0102" },
+  "36": { vat: "R33_2", label: "Suma negativ\u0103 a TVA \xEEn perioada de raportare" },
+  "37": { vat: "R34_2", label: "Taxa de plat\u0103 \xEEn perioada de raportare" },
+  "38": { vat: "R35_2", label: "Soldul TVA de plat\u0103 din decontul precedent, neachitat" },
+  "39": { vat: "R36_2", label: "Diferen\u021Be de TVA de plat\u0103 stabilite de organele fiscale" },
+  "40": { vat: "R37_2", label: "TVA de plat\u0103 cumulat" },
+  "41": { vat: "R38_2", label: "Soldul sumei negative din perioada precedent\u0103, nesolicitat la rambursare" },
+  "42": { vat: "R39_2", label: "Diferen\u021Be negative de TVA stabilite de organele fiscale" },
+  "43": { vat: "R40_2", label: "Suma negativ\u0103 a TVA cumulat\u0103" },
+  "44": { vat: "R41_2", label: "Sold TVA de plat\u0103 la sf\xE2r\u0219itul perioadei" },
+  "45": { vat: "R42_2", label: "Soldul sumei negative de TVA la sf\xE2r\u0219itul perioadei" }
+};
+var MIRROR = { "20": "5", "20.1": "5.1", "21": "6", "22": "7", "22.1": "7.1", "23": "8", "26": "12", "26.1": "12.1", "26.2": "12.2" };
+var COLLECTED = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
+var DEDUCTIBLE = ["20", "21", "22", "23", "24", "25", "26", "27", "28"];
+var SUMS = new Set(["19", "30", "35", "36", "37", "40", "43", "44", "45", ...Object.keys(MIRROR)]);
+var ADJUSTABLE = Object.keys(ROWS).filter((r) => !SUMS.has(r));
+var lei = (cents) => Math.sign(cents) * Math.round(Math.abs(cents) / 100) || 0;
+function returnRows(o) {
+  const cents = {};
+  const add = (row, base, vat) => {
+    const had = cents[row] ?? { base: 0, vat: 0 };
+    cents[row] = { base: had.base + base, vat: had.vat + vat };
+  };
+  for (const p of o.parts) {
+    if (p.row)
+      add(p.row, p.base, p.vat);
+    if (p.row === "16" && p.of === "12")
+      add("33", p.base, p.vat);
+  }
+  const typed = {};
+  for (const a of o.adjustments) {
+    const had = typed[a.row] ?? { base: 0, vat: 0 };
+    typed[a.row] = { base: had.base + a.base, vat: had.vat + a.vat };
+  }
+  const r = {};
+  for (const row of Object.keys(ROWS)) {
+    const c = cents[row] ?? { base: 0, vat: 0 };
+    const t = typed[row] ?? { base: 0, vat: 0 };
+    r[row] = { base: lei(c.base) + t.base, vat: lei(c.vat) + t.vat };
+  }
+  const at = (row) => r[row];
+  for (const [row, of] of Object.entries(MIRROR))
+    r[row] = { ...at(of) };
+  const total = (rows) => rows.reduce((s, row) => ({ base: s.base + at(row).base, vat: s.vat + at(row).vat }), { base: 0, vat: 0 });
+  const only = (vat) => ({ base: 0, vat });
+  r["19"] = total(COLLECTED);
+  r["30"] = total(DEDUCTIBLE);
+  r["31"] = only(Math.round(at("30").vat * o.proRata / 100) + at("31").vat);
+  r["35"] = total(["31", "32", "33", "34"]);
+  r["35"].base = 0;
+  r["36"] = only(Math.max(at("35").vat - at("19").vat, 0));
+  r["37"] = only(Math.max(at("19").vat - at("35").vat, 0));
+  r["38"] = only(at("38").vat + o.unpaid);
+  r["40"] = only(at("37").vat + at("38").vat + at("39").vat);
+  r["41"] = only(at("41").vat + o.carried);
+  r["43"] = only(at("36").vat + at("41").vat + at("42").vat);
+  r["44"] = only(Math.max(at("40").vat - at("43").vat, 0));
+  r["45"] = only(Math.max(at("43").vat - at("40").vat, 0));
+  return r;
+}
+var CODE = { L: "301", T: "302", S: "303", A: "304" };
+var two = (n) => String(n).padStart(2, "0");
+var iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
+function periodOf(kind, year, month) {
+  const months = kind === "L" ? 1 : kind === "T" ? month % 3 === 0 ? 3 : month % 3 === 2 ? 2 : 0 : kind === "S" ? month % 6 === 0 ? 6 : 0 : month === 12 ? 12 : 0;
+  return months ? { from: iso(year, month - months + 1, 1), to: iso(year, month + 1, 0) } : null;
+}
+function evidenceNumber(kind, year, month) {
+  const due = iso(year, month + 1, 25);
+  const head = `10${CODE[kind]}01${two(month)}${two(year % 100)}25${due.slice(5, 7)}${due.slice(2, 4)}0000`;
+  return head + two([...head].reduce((s, d) => s + Number(d), 0) % 100);
+}
+var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
+function returnXml(o) {
+  const d = o.declarant;
+  const yes = (v) => v ? "D" : "N";
+  const amounts = [];
+  for (const [row, names] of Object.entries(ROWS)) {
+    const a = o.rows[row];
+    const said = SUMS.has(row) && !(row in MIRROR);
+    if (names.base && (said || a.base || a.vat))
+      amounts.push([names.base, a.base]);
+    if (names.vat && (said || a.base || a.vat))
+      amounts.push([names.vat, a.vat]);
+  }
+  const waits = (w, k) => w.base || w.vat ? [[`valoare_${k}`, lei(w.base)], [`valoare_${k}1`, lei(w.recentBase)], [`tva_${k}`, lei(w.vat)], [`tva_${k}1`, lei(w.recentVat)]] : [];
+  const attributes = [
+    ["luna", o.month],
+    ["an", o.year],
+    ["depusReprezentant", 0],
+    ["bifa_interne", 0],
+    ["temei", 0],
+    ["nume_declar", d.last_name.slice(0, 75)],
+    ["prenume_declar", d.first_name.slice(0, 75)],
+    ["functie_declar", d.role.slice(0, 50)],
+    ["cui", d.cui],
+    ["den", d.name.slice(0, 200)],
+    ["adresa", d.address.slice(0, 1000)],
+    ...d.phone ? [["telefon", d.phone.replace(/[^\d+]/g, "").slice(0, 15)]] : [],
+    ...d.email ? [["mail", d.email.slice(0, 200)]] : [],
+    ["banca", d.bank.replace(/[,#]/g, " ").slice(0, 50)],
+    ["cont", d.iban.replace(/[\s,#]/g, "").slice(0, 50)],
+    ["caen", d.caen],
+    ["tip_decont", o.kind],
+    ["pro_rata", o.proRata],
+    ["bifa_cereale", yes(o.grain)],
+    ["bifa_mob", yes(o.phones)],
+    ["bifa_disp", yes(o.chips)],
+    ["bifa_cons", yes(o.consoles)],
+    ["solicit_ramb", yes(o.refund)],
+    ["nr_evid", evidenceNumber(o.kind, o.year, o.month)],
+    ["totalPlata_A", amounts.reduce((s, [, v]) => s + v, 0)],
+    ...amounts,
+    ...waits(o.sales, "a"),
+    ...waits(o.purchases, "b")
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<declaratie300 xmlns="mfp:anaf:dgti:d300:declaratie:v12" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="mfp:anaf:dgti:d300:declaratie:v12 D300.xsd"
+${attributes.map(([k, v]) => `  ${k}="${esc(v)}"`).join(`
+`)}/>
+`;
+}
+
+// engine/vat.ts
+var text2 = (v) => String(v ?? "").trim();
+var day3 = (v) => String(v ?? "").slice(0, 10);
+var sumOf = (e, to) => e.lines.reduce((s, l) => s + (l.to === to ? l.amount : 0), 0);
+var portion = (of, part, whole) => whole === 0 ? 0 : Math.round(of * part / whole);
+var SOLD = { 21: "9", 11: "10" };
+var soldAt = (rate, on) => SOLD[rate] ?? (rate === 9 && day3(on) >= "2025-08-01" ? "11" : "16");
+var BOUGHT = { 21: "24", 11: "25" };
+var rates = (breakdown) => (Array.isArray(breakdown) ? breakdown : []).map((b) => ({ rate: Number(b.rate ?? 0), base: toCents(b.base), vat: toCents(b.vat) }));
+function inLei(of, rate, vat) {
+  if (rate === 1 && of.reduce((s, r) => s + r.vat, 0) === vat)
+    return of;
+  const vats = share(vat, of.map((r) => [r, r.vat]));
+  return vats.map(([r, v]) => ({ rate: r.rate, base: times(r.base, rate), vat: v }));
+}
+function untaxed(i, goods) {
+  const country = (text2(i.client_country) || "RO").toUpperCase();
+  const abroad = country !== "RO";
+  const inEu = abroad && EU.has(country);
+  const outside = inEu && !goods ? ["3", "3.1"] : ["3"];
+  if (i.vat_regime === "reverse_charge")
+    return { rows: abroad ? outside : ["13"] };
+  if (i.vat_regime === "non_taxable")
+    return abroad ? { rows: outside } : { rows: [], note: "exemption" };
+  const why = text2(i.vat_exemption_reason).toLowerCase();
+  if (/\b294\b/.test(why) && /alin\.?\s*\(?2\)?/.test(why)) {
+    return { rows: [/lit\.?\s*[bc]\b/.test(why) ? "3" : "1"] };
+  }
+  if (/\b29[456]\b/.test(why))
+    return { rows: ["14"] };
+  if (/\b292\b/.test(why))
+    return { rows: ["15"] };
+  return { rows: [inEu && goods ? "1" : "15"], note: "exemption" };
+}
+var partOf = (e, date, row, base, vat) => ({
+  key: e.key,
+  date,
+  number: e.number,
+  partner: e.partner,
+  row,
+  base,
+  vat
+});
+var noted = (note, e) => ({ note, key: e.key, date: e.date, number: e.number, partner: e.partner, amount: e.total });
+function saleParts(s, rateAt) {
+  const { invoice: i } = s;
+  const out = { parts: [], notes: [], waiting: [] };
+  if (i.vat_regime === "not_registered")
+    return out;
+  const entries = saleEntries(s, rateAt);
+  const charged = i.vat_regime == null || i.vat_regime === "standard" || i.vat_regime === "vat_on_collection";
+  const goods = s.lines.reduce((t, l) => t + (l.goods ? l.base : 0), 0) !== 0;
+  const country = (text2(i.client_country) || "RO").toUpperCase();
+  const issued = entries.find((e) => e.kind === "sale");
+  const whole = issued ? inLei(rates(i.vat_breakdown), issued.rate, -sumOf(issued, "vat_collected") - sumOf(issued, "vat_pending")) : [];
+  const vatWhole = whole.reduce((t, r) => t + r.vat, 0);
+  const waiting = { side: "sales", date: day3(i.issue_date), moves: [] };
+  for (const e of entries) {
+    if (e.problem)
+      out.notes.push(noted("no_rate", e));
+    if (e.check === "advance")
+      out.notes.push(noted("advance", e));
+    if (e.check === "vat_timing")
+      out.notes.push(noted("vat_timing", e));
+    if (e.kind === "receipt") {
+      const due = -sumOf(e, "vat_collected");
+      if (due === 0)
+        continue;
+      for (const [r, vat] of share(due, whole.filter((x) => x.vat !== 0).map((x) => [x, x.vat]))) {
+        out.parts.push(partOf(e, e.date, soldAt(r.rate, i.issue_date), portion(r.base, vat, r.vat), vat));
+      }
+      waiting.moves.push({ date: e.date, base: -portion(whole.reduce((t, r) => t + (r.vat ? r.base : 0), 0), due, vatWhole), vat: -due });
+      continue;
+    }
+    const note = e.kind === "credit_note";
+    const by = note ? s.noteRates.get(e.key.slice("credit_notes:".length)) ?? [] : whole;
+    const collected = -sumOf(e, "vat_collected");
+    const pending = -sumOf(e, "vat_pending");
+    const delivered = day3(i.delivery_date);
+    const date = !note && delivered && delivered < e.date ? delivered : e.date;
+    if (!charged) {
+      const { rows, note: look } = untaxed(i, goods);
+      const base = -(sumOf(e, "sales_goods") + sumOf(e, "sales_services"));
+      for (const row of rows)
+        out.parts.push(partOf(e, date, row, base, 0));
+      if (look && !note)
+        out.notes.push(noted(look, e));
+      continue;
+    }
+    if (!note && country !== "RO")
+      out.notes.push(noted("foreign_client", e));
+    const lei = note ? inLei(by, note ? e.rate : 1, collected + pending) : by;
+    for (const r of lei) {
+      if (r.rate === 0) {
+        if (r.base !== 0) {
+          out.parts.push(partOf(e, date, "15", r.base, 0));
+          out.notes.push(noted("zero_rate", e));
+        }
+        continue;
+      }
+      const vat = portion(r.vat, collected, collected + pending);
+      if (vat !== 0 || pending === 0 && r.base !== 0)
+        out.parts.push(partOf(e, date, soldAt(r.rate, i.issue_date), portion(r.base, collected, collected + pending) || (pending === 0 ? r.base : 0), vat));
+    }
+    if (pending !== 0) {
+      const taxed = lei.reduce((t, r) => t + (r.rate ? r.base : 0), 0);
+      waiting.moves.push({ date: e.date, base: portion(taxed, pending, collected + pending), vat: pending });
+    }
+  }
+  if (waiting.moves.length)
+    out.waiting.push(waiting);
+  return out;
+}
+function noteParts(n, by, rateAt) {
+  const e = looseNote(n, rateAt);
+  const parts = inLei(by, e.rate, -sumOf(e, "vat_collected")).filter((r) => r.base !== 0).map((r) => partOf(e, e.date, r.rate === 0 ? "15" : soldAt(r.rate, n.issue_date), r.base, r.vat));
+  return { parts, notes: e.problem ? [noted("no_rate", e)] : [], waiting: [] };
+}
+function noteRates(lines, total) {
+  const by = new Map;
+  for (const l of lines)
+    by.set(Number(l.tax_rate ?? 0), (by.get(Number(l.tax_rate ?? 0)) ?? 0) + toCents(Number(l.quantity ?? 1) * Number(l.unit_price ?? 0)));
+  const bases = share(total.subtotal, [...by]);
+  const vats = share(total.vat, [...by].map(([rate, base]) => [rate, base * rate]));
+  return bases.map(([rate, base], k) => ({ rate, base: -base, vat: -(vats[k]?.[1] ?? 0) }));
+}
+var isGoods = (code) => /^(2|3|409[1-3]|60[1-46-8])/.test(code);
+function purchaseParts(o, firm, rateAt, account) {
+  const out = { parts: [], notes: [], waiting: [] };
+  if (firm === "none")
+    return out;
+  const { invoice: i } = o;
+  const [e, ...paid] = purchaseEntries(o, firm, rateAt);
+  if (e.problem) {
+    out.notes.push(noted("no_rate", e));
+    return out;
+  }
+  const country = (text2(i.supplier_country) || "RO").toUpperCase();
+  const date = day3(i.vat_date) || e.date;
+  const breakdown = Array.isArray(i.vat_breakdown) ? i.vat_breakdown : [];
+  if (country !== "RO") {
+    if (toCents(i.vat_total) !== 0)
+      return out;
+    const lei = times(toCents(i.total), e.rate);
+    const known = breakdown.some((b) => b.category === "K") ? true : account ? isGoods(account.code) : null;
+    const goods = known ?? false;
+    const inEu = EU.has(country);
+    if (known === null || !account?.chosen)
+      out.notes.push(noted("goods_or_services", e));
+    if (goods && !inEu) {
+      out.notes.push(noted("import", e));
+      return out;
+    }
+    const owed = -sumOf(e, "vat_collected") || times(lei, STANDARD_VAT / 100);
+    if (sumOf(e, "vat_collected") === 0)
+      out.notes.push(noted("not_in_books", e));
+    for (const row of goods ? ["5", "5.1"] : inEu ? ["7", "7.1"] : ["7"])
+      out.parts.push(partOf(e, date, row, lei, owed));
+    return out;
+  }
+  const own = sumOf(e, "vat_deductible") + sumOf(e, "vat_collected") + sumOf(e, "vat_pending");
+  const by = inLei(rates(breakdown), e.rate, own);
+  const waits = sumOf(e, "vat_pending") !== 0;
+  const taxed = by.filter((r) => r.vat !== 0);
+  breakdown.forEach((b, k) => {
+    const r = by[k];
+    if (r.vat !== 0) {
+      if (!waits)
+        out.parts.push(partOf(e, date, BOUGHT[r.rate] ?? "33", r.base, r.vat));
+    } else if (b.category === "AE" || b.category === "K") {
+      const owed = times(r.base, STANDARD_VAT / 100);
+      for (const row of ["12", "12.1"])
+        out.parts.push(partOf(e, date, row, r.base, owed));
+      out.notes.push(noted("reverse_charge", e));
+    } else if (r.base !== 0)
+      out.parts.push(partOf(e, date, "29", r.base, 0));
+  });
+  if (!waits)
+    return out;
+  const waiting = { side: "purchases", date: e.date, moves: [{ date: e.date, base: taxed.reduce((t, r) => t + r.base, 0), vat: own }] };
+  for (const p of paid) {
+    const due = sumOf(p, "vat_deductible");
+    if (due === 0)
+      continue;
+    for (const [r, vat] of share(due, taxed.map((x) => [x, x.vat]))) {
+      out.parts.push(partOf(p, p.date, BOUGHT[r.rate] ?? "33", portion(r.base, vat, r.vat), vat));
+    }
+    waiting.moves.push({ date: p.date, base: -portion(taxed.reduce((t, r) => t + r.base, 0), due, own), vat: -due });
+  }
+  out.waiting.push(waiting);
+  return out;
+}
+var CORRECTED = {
+  "1": "2",
+  "3.1": "4",
+  "5": "6",
+  "5.1": null,
+  "7.1": "8",
+  "9": "16",
+  "10": "16",
+  "11": "16",
+  "12": "16",
+  "12.1": null,
+  "24": "33",
+  "25": "33"
+};
+function corrections(now, declared) {
+  const left = new Map;
+  const add = (p, sign) => {
+    const of = p.of ?? p.row;
+    const id = `${p.key}|${of}`;
+    const had = left.get(id);
+    left.set(id, { ...had ?? { ...p, row: of }, base: (had?.base ?? 0) + sign * p.base, vat: (had?.vat ?? 0) + sign * p.vat });
+  };
+  for (const p of declared)
+    add(p, -1);
+  for (const p of now)
+    add(p, 1);
+  const changed = [...left.values()].filter((p) => p.base !== 0 || p.vat !== 0);
+  const out = [];
+  for (const p of changed) {
+    const { row: of, of: _, ...rest } = p;
+    const twin = of === "3" ? "3.1" : of === "7" ? "7.1" : null;
+    if (twin && changed.some((q) => q.key === p.key && q.row === twin)) {
+      out.push({ ...rest, of, row: "" });
+      continue;
+    }
+    out.push({ ...rest, of, row: of in CORRECTED ? CORRECTED[of] ?? "" : of });
+  }
+  return out;
+}
+
+// engine/returns.ts
+var REPORTS = "tax_reports";
+var ADJUSTMENTS = "tax_report_adjustments";
+var NOTES = "tax_report_notes";
+var DETAILS = "tax_details";
+var FILED = ["submitted", "accepted"];
+var MAX_NOTES = 150;
+var REFUND_OVER = 5000;
+var ROUNDING = 5;
+var KINDS = { monthly: "L", quarterly: "T", semiannual: "S", annual: "A" };
+var n = (v) => Number(v ?? 0);
+var text3 = (v) => String(v ?? "").trim();
+var first = async (host, collection) => (await host.collections.list(collection, { sort: "created_at", order: "asc", limit: 1, count: "none" })).records[0];
+async function company(host) {
+  const c = await installed(first(host, "company_profile"));
+  if (!c)
+    throw new ActionRefusal(409, "company_missing", "Fill in the company details in Invoicing first: the return names the firm.");
+  if (c.vat_payer === false)
+    throw new ActionRefusal(409, "not_vat_registered", "The company details say that the firm is not registered for VAT, so it files no D300.");
+  return c;
+}
+var by = (rows, key) => {
+  const m = new Map;
+  for (const r of rows) {
+    const k = text3(r[key]);
+    const list = m.get(k);
+    if (list)
+      list.push(r);
+    else
+      m.set(k, [r]);
+  }
+  return m;
+};
+async function among(host, collection, field, ids) {
+  const out = [];
+  for (let i = 0;i < ids.length; i += 100)
+    out.push(...await all(host, collection, { [field]: { in: ids.slice(i, i + 100) } }));
+  return out;
+}
+async function everyPart(host) {
+  const run = { host, rates: new Map, calls: 0 };
+  const out = { parts: [], notes: [], waiting: [] };
+  const take = (p) => {
+    for (const x of p.parts)
+      out.parts.push(x);
+    out.notes.push(...p.notes);
+    out.waiting.push(...p.waiting);
+  };
+  const invoices = await installed(all(host, "invoices", { status: { neq: "draft" }, doc_type: { in: ["invoice", "proforma"] } })) ?? [];
+  const received = by(await installed(all(host, "invoice_payments", {})) ?? [], "invoice_id");
+  const creditNotes = await installed(all(host, "credit_notes", { status: { in: ["issued", "partially_applied", "applied"] } })) ?? [];
+  const notesOf = by(creditNotes, "original_invoice_id");
+  const noteLines = by(await among(host, "credit_note_lines", "credit_note_id", creditNotes.map((c) => text3(c.id))), "credit_note_id");
+  const ratesOf = (c) => noteRates(noteLines.get(text3(c.id)) ?? [], { subtotal: toCents(c.subtotal), vat: toCents(c.tax_amount) });
+  const untaxed = invoices.filter((i) => ["reverse_charge", "exempt", "non_taxable"].includes(text3(i.vat_regime)));
+  const lines = by(await among(host, "invoice_lines", "invoice_id", untaxed.map((i) => text3(i.id))), "invoice_id");
+  const named = [...new Set([...lines.values()].flat().map((l) => text3(l.product_id)).filter(Boolean))];
+  const goods = new Set((await installed(among(host, "products", "id", named)) ?? []).filter((p) => p.kind === "product").map((p) => text3(p.id)));
+  for (const invoice of invoices) {
+    const id = text3(invoice.id);
+    const payments = received.get(id) ?? [];
+    const notes = notesOf.get(id) ?? [];
+    const rateAt = await ratesFor(run, text3(invoice.currency) || "RON", payments.filter((p) => p.payment_method !== "credit_note").map((p) => day(p.payment_date)));
+    take(saleParts({
+      invoice,
+      lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text3(l.product_id)) })),
+      notes,
+      payments,
+      noteRates: new Map(notes.map((c) => [text3(c.id), ratesOf(c)]))
+    }, rateAt));
+  }
+  for (const c of notesOf.get("") ?? [])
+    take(noteParts(c, ratesOf(c), await ratesFor(run, text3(c.currency) || "RON", [day(c.issue_date)])));
+  const bought = await installed(all(host, "purchase_invoices", { status: { in: ["approved", "partially_paid", "paid"] } })) ?? [];
+  const paid = by(await installed(all(host, "purchase_payments", {})) ?? [], "invoice_id");
+  const posted = new Map((await all(host, "posted_documents", { kind: "purchase" })).map((p) => [text3(p.key), p]));
+  const codes = new Map((await all(host, "accounts", {})).map((a) => [text3(a.id), text3(a.code)]));
+  const c = await company(host);
+  const now = c.vat_on_collection ? "cash" : "normal";
+  for (const invoice of bought) {
+    const payments = paid.get(text3(invoice.id)) ?? [];
+    const p = posted.get(`purchase_invoices:${invoice.id}`);
+    const code = codes.get(text3(p?.account_id));
+    const rateAt = await ratesFor(run, text3(invoice.currency) || "RON", [day(invoice.issue_date), ...payments.map((x) => day(x.payment_date))]);
+    take(purchaseParts({ invoice, payments }, p?.firm_vat ?? now, rateAt, code ? { code, chosen: p?.to_check !== "account" } : null));
+  }
+  return out;
+}
+var NAMELESS = { key: "", date: "", number: "", partner: "" };
+async function booked(host, from, to) {
+  const s = await first(host, "posting_settings");
+  if (!s?.post_from || day(s.post_from) > from)
+    return null;
+  const codes = new Map((await all(host, "accounts", {})).map((a) => [text3(a.id), text3(a.code)]));
+  const lines = await bookedLines(host, { from, to });
+  const closing = new Set(lines.filter((l) => /^442[34]/.test(codes.get(text3(l.account_id)) ?? "")).map((l) => l.entry_id));
+  const sum = (code) => lines.filter((l) => !closing.has(l.entry_id) && codes.get(text3(l.account_id))?.startsWith(code)).reduce((s, l) => s + toCents(l.debit) - toCents(l.credit), 0);
+  return { collected: -sum("4427"), deductible: sum("4426") };
+}
+var filedReturns = async (host) => (await all(host, REPORTS, { type: "D300", status: { in: FILED } })).sort((a, b) => day(a.period_from).localeCompare(day(b.period_from)));
+var months = (date, back) => {
+  const d = new Date(`${date}T00:00:00Z`);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - back + 1, 1)).toISOString().slice(0, 10);
+};
+async function compute(host, report) {
+  const id = text3(report.id);
+  const from = day(report.period_from);
+  const to = day(report.period_to);
+  const inside = (date) => date >= from && date <= to;
+  const [every, filed, details, books] = [await everyPart(host), await filedReturns(host), await first(host, DETAILS), await booked(host, from, to)];
+  const covered = (date) => filed.some((f) => date >= day(f.period_from) && date <= day(f.period_to));
+  const declared = filed.flatMap((f) => Array.isArray(f.documents) ? f.documents : []);
+  const late = filed.length ? corrections(every.parts.filter((p) => covered(p.date)), declared) : [];
+  const parts = [...every.parts.filter((p) => inside(p.date)), ...late];
+  const notes = every.notes.filter((x) => inside(x.date));
+  for (const p of late.filter((x) => x.row))
+    notes.push({ ...p, note: "late", amount: p.vat || p.base });
+  const before = filed.filter((f) => day(f.period_to) < from).at(-1);
+  if (before && new Date(Date.parse(`${day(before.period_to)}T00:00:00Z`) + 86400000).toISOString().slice(0, 10) !== from) {
+    notes.unshift({ ...NAMELESS, note: "previous_missing", date: day(before.period_to), amount: 0 });
+  }
+  if (before && n(before.to_pay) > 0 && report.unpaid_vat == null)
+    notes.unshift({ ...NAMELESS, note: "previous_balance", amount: toCents(before.to_pay) });
+  const adjustments = (await all(host, ADJUSTMENTS, { report_id: id })).map((a) => ({ row: text3(a.row), base: n(a.base), vat: n(a.vat) }));
+  const proRata = report.pro_rata == null ? n(details?.pro_rata ?? 100) : n(report.pro_rata);
+  const rows = returnRows({
+    parts,
+    adjustments,
+    proRata,
+    unpaid: Math.round(n(report.unpaid_vat)),
+    carried: Math.round(report.carried_vat == null ? before && before.refund !== true ? n(before.to_recover) : 0 : n(report.carried_vat))
+  });
+  const at = (row) => rows[row];
+  if (books) {
+    const off = Math.max(Math.abs(money(books.collected) - at("19").vat), Math.abs(money(books.deductible) - at("30").vat));
+    if (off > ROUNDING)
+      notes.unshift({ ...NAMELESS, note: "books_differ", amount: toCents(off) });
+  }
+  const recent = months(to, 6);
+  const waits = (side) => {
+    const w = { base: 0, vat: 0, recentBase: 0, recentVat: 0 };
+    for (const x of every.waiting.filter((y) => y.side === side)) {
+      for (const m of x.moves.filter((y) => y.date <= to)) {
+        w.base += m.base;
+        w.vat += m.vat;
+        if (x.date >= recent) {
+          w.recentBase += m.base;
+          w.recentVat += m.vat;
+        }
+      }
+    }
+    return w;
+  };
+  for (const old of await all(host, NOTES, { report_id: id }))
+    await host.collections.delete(NOTES, text3(old.id));
+  for (const x of notes.slice(0, MAX_NOTES)) {
+    await host.collections.insert(NOTES, {
+      report_id: id,
+      note: x.note,
+      document_date: x.date || null,
+      document_number: x.number || null,
+      partner: x.partner || null,
+      amount: x.amount ? money(x.amount) : null
+    });
+  }
+  const saved = Object.entries(rows).filter(([row, a]) => a.base || a.vat || ["19", "30", "35", "44", "45"].includes(row)).sort(([a], [b]) => Number(a) - Number(b)).map(([row, a]) => ({ row, label: ROWS[row]?.label ?? "", ...a }));
+  return host.collections.update(REPORTS, id, {
+    status: "draft",
+    pro_rata: proRata,
+    refund: report.refund === true && at("45").vat > REFUND_OVER,
+    collected: at("19").vat,
+    deducted: at("35").vat,
+    to_pay: at("44").vat,
+    to_recover: at("45").vat,
+    books_collected: books ? money(books.collected) : null,
+    books_deductible: books ? money(books.deductible) : null,
+    notes_count: notes.length,
+    rows: saved,
+    documents: parts,
+    waiting: { sales: waits("sales"), purchases: waits("purchases") },
+    xml_content: null,
+    file_name: null
+  }, { expect: { status: ["draft"] } });
+}
+async function draft(host, id) {
+  const r = await load(host, REPORTS, id, "return");
+  if (r.type !== "D300")
+    throw new ActionRefusal(409, "not_a_d300", "This is not a VAT return.");
+  if (r.status !== "draft")
+    throw new ActionRefusal(409, "return_filed", "A return that was filed stays as it is; correct it in the next one.");
+  return r;
+}
+var generateD300 = async (input, host) => {
+  const d = input;
+  await company(host);
+  const kind = d.kind || text3((await first(host, DETAILS))?.return_kind) || "monthly";
+  const code = KINDS[kind];
+  const period = periodOf(code, d.year, d.month);
+  if (!period)
+    throw new ActionRefusal(400, "bad_period", "A quarterly return is for months 3, 6, 9 and 12 (or 2, 5, 8 and 11 after an intra-Community purchase), a half-yearly one for 6 and 12, a yearly one for 12.");
+  if (period.from < "2026-01-01")
+    throw new ActionRefusal(409, "older_form", "The form in use since January 2026 is the one made here; an earlier period has another.");
+  if (period.from > todayIn(host.timezone))
+    throw new ActionRefusal(400, "future_period", "This period has not begun.");
+  const same = (await all(host, REPORTS, { type: "D300", status: { in: ["draft", ...FILED] } })).filter((r) => day(r.period_from) <= period.to && day(r.period_to) >= period.from);
+  if (same.some((r) => FILED.includes(text3(r.status))))
+    throw new ActionRefusal(409, "already_filed", "A return that covers this period was filed; what changed since goes into the next one.");
+  const begun = same.find((r) => day(r.period_from) === period.from && day(r.period_to) === period.to);
+  const report = begun ?? await host.collections.insert(REPORTS, { type: "D300", kind, period_from: period.from, period_to: period.to });
+  return compute(host, report);
+};
+var recalculateD300 = async (input, host) => compute(host, await draft(host, input.id));
+var setD300Options = async (input, host) => {
+  const { id, ...options } = input;
+  await draft(host, id);
+  const given = Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined));
+  const done = await compute(host, await host.collections.update(REPORTS, id, given, { expect: { status: ["draft"] } }));
+  if (options.refund === true && done.refund !== true)
+    throw new ActionRefusal(409, "refund_too_small", `A refund is asked for over ${REFUND_OVER} lei (row 45).`);
+  return done;
+};
+var adjustD300 = async (input, host) => {
+  const d = input;
+  const report = await draft(host, d.id);
+  const row = ROWS[d.row];
+  if (!d.base && !d.vat)
+    throw new ActionRefusal(400, "nothing_to_add", "Give the base, the VAT, or both.");
+  if (d.base && !row.base || d.vat && !row.vat)
+    throw new ActionRefusal(400, "no_such_column", `Row ${d.row} has only ${row.base ? "a base" : "VAT"}.`);
+  await host.collections.insert(ADJUSTMENTS, { report_id: d.id, row: d.row, base: d.base ?? 0, vat: d.vat ?? 0, reason: d.reason });
+  return compute(host, report);
+};
+var removeAdjustment = async (input, host) => {
+  const { id } = input;
+  const a = await load(host, ADJUSTMENTS, id, "adjustment");
+  const report = await draft(host, text3(a.report_id));
+  await host.collections.delete(ADJUSTMENTS, id);
+  return compute(host, report);
+};
+var d300Rows = async (input, host) => {
+  const r = await load(host, REPORTS, input.id, "return");
+  return { rows: Array.isArray(r.rows) ? r.rows : [] };
+};
+var d300Documents = async (input, host) => {
+  const r = await load(host, REPORTS, input.id, "return");
+  const parts = (Array.isArray(r.documents) ? r.documents : []).filter((p) => p.row);
+  return {
+    rows: parts.sort((a, b) => Number(a.row) - Number(b.row) || a.date.localeCompare(b.date) || a.number.localeCompare(b.number)).map((p) => ({ row: `${p.row}. ${ROWS[p.row]?.label ?? ""}`, document_date: p.date, document_number: p.number, partner: p.partner, base: money(p.base), vat: money(p.vat) }))
+  };
+};
+var downloadD300 = async (input, host) => {
+  const { id } = input;
+  if (!host.files)
+    throw new Error("This engine gives actions no host.files.");
+  const report = await load(host, REPORTS, id, "return");
+  let xml = report.xml_content;
+  if (report.status === "draft") {
+    const c = await company(host);
+    const t = await first(host, DETAILS);
+    const cui = text3(c.tax_id).replace(/^RO/i, "").replace(/\s/g, "");
+    const address = [c.address, c.city, c.county].map(text3).filter(Boolean).join(", ");
+    const needs = [
+      ["the tax code", cui, /^[1-9]\d{1,9}$/],
+      ["the address", address, /./],
+      ["the bank", text3(c.bank), /./],
+      ["the account (IBAN)", text3(c.iban), /./],
+      ["the declarant's last name", text3(t?.last_name), /./],
+      ["the declarant's first name", text3(t?.first_name), /./],
+      ["the declarant's role", text3(t?.role), /./],
+      ["the CAEN code of the main activity (four digits)", text3(t?.caen), /^\d{4}$/]
+    ];
+    const missing = needs.filter(([, v, ok]) => !ok.test(String(v))).map(([what]) => what);
+    if (missing.length)
+      throw new ActionRefusal(409, "details_missing", `The return still needs ${missing.join(", ")}: fill in the company details in Invoicing and the details for returns here.`);
+    const to = day(report.period_to);
+    const rows = Object.fromEntries(Object.keys(ROWS).map((row) => [row, { base: 0, vat: 0 }]));
+    for (const l of report.rows ?? [])
+      rows[l.row] = { base: n(l.base), vat: n(l.vat) };
+    const waiting = report.waiting;
+    xml = returnXml({
+      kind: KINDS[text3(report.kind)],
+      year: Number(to.slice(0, 4)),
+      month: Number(to.slice(5, 7)),
+      declarant: {
+        last_name: text3(t?.last_name),
+        first_name: text3(t?.first_name),
+        role: text3(t?.role),
+        cui,
+        name: text3(c.legal_name) || text3(c.name),
+        address,
+        phone: text3(c.phone) || undefined,
+        email: text3(c.email) || undefined,
+        bank: text3(c.bank),
+        iban: text3(c.iban),
+        caen: text3(t?.caen)
+      },
+      rows,
+      proRata: n(report.pro_rata ?? 100),
+      refund: report.refund === true,
+      grain: report.grain === true,
+      phones: report.phones === true,
+      chips: report.chips === true,
+      consoles: report.consoles === true,
+      ...waiting
+    });
+    await host.collections.update(REPORTS, id, { xml_content: xml, file_name: `D300_${cui}_${to.slice(0, 7)}.xml` }, { expect: { status: ["draft"] } });
+  }
+  if (typeof xml !== "string")
+    throw new ActionRefusal(404, "no_file", "This return has no file.");
+  const stored = await host.files.put(new TextEncoder().encode(xml), { contentType: "application/xml" });
+  return { file: stored.id };
+};
+var recordD300Filing = async (input, host) => {
+  const { id, anaf_ref } = input;
+  const r = await draft(host, id);
+  if (!r.xml_content)
+    throw new ActionRefusal(409, "not_downloaded", "Download the file first: what is recorded as filed is that file.");
+  return host.collections.update(REPORTS, id, { status: "submitted", submitted_at: new Date().toISOString(), anaf_ref: anaf_ref || null }, { expect: { status: ["draft"] } });
+};
+var recordD300Answer = async (input, host) => {
+  const { id, answer, anaf_ref } = input;
+  const r = await load(host, REPORTS, id, "return");
+  if (r.status !== "submitted")
+    throw new ActionRefusal(409, "return_not_filed", "Only a filed return has an answer.");
+  return host.collections.update(REPORTS, id, { status: answer, ...anaf_ref ? { anaf_ref } : {} }, { expect: { status: ["submitted"] } });
+};
+var deleteD300 = async (input, host) => {
+  const { id } = input;
+  await draft(host, id);
+  await host.collections.delete(REPORTS, id);
+  return { id };
+};
+var returnActions = {
+  generateD300,
+  recalculateD300,
+  setD300Options,
+  adjustD300,
+  removeAdjustment,
+  d300Rows,
+  d300Documents,
+  downloadD300,
+  recordD300Filing,
+  recordD300Answer,
+  deleteD300
+};
+
 // engine/index.ts
 var extension = {
   name: "finance/accounting",
   category: "finance",
   mountStrategy: "subapp",
-  actions: { ...accountingActions, ...documentActions },
+  actions: { ...accountingActions, ...documentActions, ...returnActions },
   async register() {}
 };
 var engine_default = extension;

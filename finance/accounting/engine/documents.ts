@@ -28,7 +28,7 @@ async function settings(host: Host): Promise<Row | undefined> {
 const shift = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 /** `read` of another extension's records, or null where that extension is not installed. */
-async function installed<T>(read: Promise<T>): Promise<T | null> {
+export async function installed<T>(read: Promise<T>): Promise<T | null> {
   try {
     return await read;
   } catch (err) {
@@ -62,7 +62,7 @@ async function firmVat(run: Run): Promise<FirmVat | null> {
 }
 
 /** The rates a document's days need, read before its entries are worked out. */
-async function ratesFor(run: Run, currency: string, dates: string[]): Promise<RateAt> {
+export async function ratesFor(run: Pick<Run, 'host' | 'rates' | 'calls'>, currency: string, dates: string[]): Promise<RateAt> {
   const newest = async (from: string, to: string, date: string) => {
     const filter = { from_currency: from, to_currency: to, date: { lte: date } };
     const r = records(await run.host.collections.list('exchange_rates', { filter, limit: 1, sort: 'date', order: 'desc', count: 'none' }))[0];

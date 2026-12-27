@@ -69,20 +69,20 @@ export interface Entry {
 export type RateAt = (currency: string, date: string) => number | null;
 
 // The standard rate since 1 August 2025 (Legea 141/2025), for a buyer who owes the VAT the invoice leaves out.
-const STANDARD_VAT = 21;
-const EU = new Set('AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI'.split(' '));
+export const STANDARD_VAT = 21;
+export const EU = new Set('AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI'.split(' '));
 
 /** Whole cents, half away from zero: 1.005 is 101, and a credit note rounds as its invoice does. */
 export const toCents = (v: unknown): number => {
   const x = Number(v ?? 0) * 100;
   return Math.sign(x) * Math.round(Math.abs(x) + 1e-6) || 0;
 };
-const times = (cents: number, rate: number) => toCents((cents * rate) / 100);
+export const times = (cents: number, rate: number) => toCents((cents * rate) / 100);
 const day = (v: unknown) => String(v ?? '').slice(0, 10);
 const text = (v: unknown) => String(v ?? '').trim();
 
 /** `total` shared by weight, to the cent: the last share takes what rounding left. */
-function share<T>(total: number, of: [T, number][]): [T, number][] {
+export function share<T>(total: number, of: [T, number][]): [T, number][] {
   const sum = of.reduce((s, [, w]) => s + w, 0);
   let left = total;
   return of.map(([what, w], i) => {

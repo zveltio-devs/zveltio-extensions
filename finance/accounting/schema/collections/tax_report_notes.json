@@ -1,0 +1,401 @@
+{
+  "name": "tax_report_notes",
+  "displayName": "To check before filing",
+  "translations": {
+    "ro": {
+      "displayName": "De verificat înainte de depunere"
+    },
+    "de": {
+      "displayName": "Vor der Abgabe zu prüfen"
+    },
+    "fr": {
+      "displayName": "À vérifier avant le dépôt"
+    },
+    "es": {
+      "displayName": "Por revisar antes de presentar"
+    },
+    "it": {
+      "displayName": "Da verificare prima dell’invio"
+    },
+    "hu": {
+      "displayName": "Beadás előtt ellenőrzendő"
+    },
+    "nl": {
+      "displayName": "Te controleren vóór indiening"
+    },
+    "pl": {
+      "displayName": "Do sprawdzenia przed złożeniem"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "report_id",
+      "type": "m2o",
+      "label": "Return",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "tax_reports"
+      },
+      "translations": {
+        "ro": {
+          "label": "Decont"
+        },
+        "de": {
+          "label": "Erklärung"
+        },
+        "fr": {
+          "label": "Déclaration"
+        },
+        "es": {
+          "label": "Declaración"
+        },
+        "it": {
+          "label": "Dichiarazione"
+        },
+        "hu": {
+          "label": "Bevallás"
+        },
+        "nl": {
+          "label": "Aangifte"
+        },
+        "pl": {
+          "label": "Deklaracja"
+        }
+      }
+    },
+    {
+      "name": "note",
+      "type": "enum",
+      "label": "What to check",
+      "required": true,
+      "options": {
+        "values": [
+          "books_differ",
+          "previous_missing",
+          "previous_balance",
+          "late",
+          "no_rate",
+          "advance",
+          "vat_timing",
+          "exemption",
+          "zero_rate",
+          "foreign_client",
+          "goods_or_services",
+          "import",
+          "not_in_books",
+          "reverse_charge"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "books_differ": "The VAT in the books differs from the return",
+            "previous_missing": "No return was filed for the period before",
+            "previous_balance": "The previous return had VAT to pay: was it paid?",
+            "late": "Belongs to a return already filed; put in the rows for corrections",
+            "no_rate": "No exchange rate: left out",
+            "advance": "Advance received: issue its invoice, its VAT is left out",
+            "vat_timing": "Reversal under VAT on collection: check the VAT already due",
+            "exemption": "The invoice names no article that says its row",
+            "zero_rate": "Rate 0 without a reason: put in row 15",
+            "foreign_client": "Romanian VAT to a client abroad: is it row 17?",
+            "goods_or_services": "Bought abroad: goods or services? Choose its account",
+            "import": "Imported goods: add the VAT of the customs declaration",
+            "not_in_books": "Reverse charge that is not in the books (4426 = 4427)",
+            "reverse_charge": "Reverse charge at 21%: does 11% apply?"
+          }
+        },
+        "ro": {
+          "label": "Ce trebuie verificat",
+          "values": {
+            "books_differ": "TVA din contabilitate diferă de decont",
+            "previous_missing": "Lipsește decontul pentru perioada dinainte",
+            "previous_balance": "Decontul precedent avea TVA de plată: a fost achitată?",
+            "late": "Ține de un decont deja depus; trecut la regularizări",
+            "no_rate": "Lipsește cursul valutar: nu a fost inclus",
+            "advance": "Avans încasat: emite factura de avans, TVA nu este inclusă",
+            "vat_timing": "Stornare cu TVA la încasare: verifică TVA deja exigibilă",
+            "exemption": "Factura nu indică articolul din care să reiasă rândul",
+            "zero_rate": "Cotă 0 fără motiv: trecută la rândul 15",
+            "foreign_client": "TVA românească unui client din străinătate: ține de rândul 17?",
+            "goods_or_services": "Achiziție din străinătate: bunuri sau servicii? Alege-i contul",
+            "import": "Import de bunuri: adaugă TVA din declarația vamală",
+            "not_in_books": "Taxare inversă neînregistrată în contabilitate (4426 = 4427)",
+            "reverse_charge": "Taxare inversă cu 21%: se aplică 11%?"
+          }
+        },
+        "de": {
+          "label": "Was zu prüfen ist",
+          "values": {
+            "books_differ": "Die USt. in den Büchern weicht ab",
+            "previous_missing": "Für den Zeitraum davor fehlt die Erklärung",
+            "previous_balance": "Aus der vorigen Erklärung war USt. zu zahlen: bezahlt?",
+            "late": "Gehört zu einer abgegebenen Erklärung; bei den Berichtigungen",
+            "no_rate": "Kein Wechselkurs: nicht enthalten",
+            "advance": "Anzahlung erhalten: Rechnung ausstellen, USt. fehlt",
+            "vat_timing": "Storno bei Ist-Versteuerung: fällige USt. prüfen",
+            "exemption": "Die Rechnung nennt keinen Artikel für die Zeile",
+            "zero_rate": "Satz 0 ohne Grund: in Zeile 15",
+            "foreign_client": "Rumänische USt. an Auslandskunden: Zeile 17?",
+            "goods_or_services": "Auslandseinkauf: Waren oder Leistungen? Konto wählen",
+            "import": "Wareneinfuhr: USt. der Zollanmeldung ergänzen",
+            "not_in_books": "Reverse-Charge fehlt in den Büchern (4426 = 4427)",
+            "reverse_charge": "Reverse-Charge zu 21 %: gelten 11 %?"
+          }
+        },
+        "fr": {
+          "label": "Quoi vérifier",
+          "values": {
+            "books_differ": "La TVA comptabilisée diffère de la déclaration",
+            "previous_missing": "Aucune déclaration pour la période précédente",
+            "previous_balance": "La déclaration précédente avait une TVA à payer : est-elle réglée ?",
+            "late": "Relève d’une déclaration déjà déposée ; porté en régularisation",
+            "no_rate": "Pas de taux de change : non inclus",
+            "advance": "Acompte reçu : émettre la facture, TVA non incluse",
+            "vat_timing": "Annulation avec TVA sur encaissement : vérifier la TVA déjà exigible",
+            "exemption": "La facture ne cite aucun article indiquant sa ligne",
+            "zero_rate": "Taux 0 sans motif : porté ligne 15",
+            "foreign_client": "TVA roumaine à un client étranger : ligne 17 ?",
+            "goods_or_services": "Achat à l’étranger : biens ou services ? Choisir le compte",
+            "import": "Importation de biens : ajouter la TVA de la déclaration en douane",
+            "not_in_books": "Autoliquidation absente de la comptabilité (4426 = 4427)",
+            "reverse_charge": "Autoliquidation à 21 % : 11 % s’applique-t-il ?"
+          }
+        },
+        "es": {
+          "label": "Qué revisar",
+          "values": {
+            "books_differ": "El IVA contabilizado difiere de la declaración",
+            "previous_missing": "Falta la declaración del periodo anterior",
+            "previous_balance": "La declaración anterior tenía IVA a pagar: ¿se pagó?",
+            "late": "Pertenece a una declaración ya presentada; va a regularizaciones",
+            "no_rate": "Sin tipo de cambio: no incluido",
+            "advance": "Anticipo cobrado: emita la factura, IVA no incluido",
+            "vat_timing": "Anulación con IVA de caja: revise el IVA ya exigible",
+            "exemption": "La factura no cita el artículo que indique su casilla",
+            "zero_rate": "Tipo 0 sin motivo: en la casilla 15",
+            "foreign_client": "IVA rumano a un cliente extranjero: ¿casilla 17?",
+            "goods_or_services": "Compra en el extranjero: ¿bienes o servicios? Elija la cuenta",
+            "import": "Importación de bienes: añada el IVA de la declaración aduanera",
+            "not_in_books": "Inversión del sujeto pasivo sin contabilizar (4426 = 4427)",
+            "reverse_charge": "Inversión al 21 %: ¿corresponde el 11 %?"
+          }
+        },
+        "it": {
+          "label": "Cosa verificare",
+          "values": {
+            "books_differ": "L’IVA in contabilità differisce dalla dichiarazione",
+            "previous_missing": "Manca la dichiarazione del periodo precedente",
+            "previous_balance": "La dichiarazione precedente aveva IVA da pagare: è stata pagata?",
+            "late": "Appartiene a una dichiarazione già inviata; messo nelle rettifiche",
+            "no_rate": "Manca il cambio: non incluso",
+            "advance": "Acconto ricevuto: emettere la fattura, IVA non inclusa",
+            "vat_timing": "Storno con IVA per cassa: verificare l’IVA già esigibile",
+            "exemption": "La fattura non cita l’articolo che indichi la riga",
+            "zero_rate": "Aliquota 0 senza motivo: nella riga 15",
+            "foreign_client": "IVA rumena a un cliente estero: riga 17?",
+            "goods_or_services": "Acquisto dall’estero: beni o servizi? Scegliere il conto",
+            "import": "Importazione di beni: aggiungere l’IVA della dichiarazione doganale",
+            "not_in_books": "Inversione contabile non registrata (4426 = 4427)",
+            "reverse_charge": "Inversione contabile al 21%: si applica l’11%?"
+          }
+        },
+        "hu": {
+          "label": "Mit kell ellenőrizni",
+          "values": {
+            "books_differ": "A könyvelt ÁFA eltér a bevallástól",
+            "previous_missing": "Az előző időszakról nincs bevallás",
+            "previous_balance": "Az előző bevallás fizetendő ÁFÁT tartalmazott: befizették?",
+            "late": "Már beadott bevalláshoz tartozik; a helyesbítések közé került",
+            "no_rate": "Nincs árfolyam: kimaradt",
+            "advance": "Előleg érkezett: állítson ki számlát, az ÁFA kimaradt",
+            "vat_timing": "Sztornó pénzforgalmi ÁFÁVAL: ellenőrizze a már esedékes ÁFÁT",
+            "exemption": "A számla nem nevezi meg a sort eldöntő cikkelyt",
+            "zero_rate": "0% indok nélkül: a 15. sorban",
+            "foreign_client": "Román ÁFA külföldi vevőnek: 17. sor?",
+            "goods_or_services": "Külföldi beszerzés: termék vagy szolgáltatás? Válasszon számlát",
+            "import": "Termékimport: adja hozzá a vámáru-nyilatkozat ÁFÁJÁT",
+            "not_in_books": "A fordított adózás nincs könyvelve (4426 = 4427)",
+            "reverse_charge": "Fordított adózás 21%-kal: 11% jár?"
+          }
+        },
+        "nl": {
+          "label": "Wat te controleren",
+          "values": {
+            "books_differ": "De btw in de boeken wijkt af van de aangifte",
+            "previous_missing": "Geen aangifte voor het vorige tijdvak",
+            "previous_balance": "De vorige aangifte had btw te betalen: is die betaald?",
+            "late": "Hoort bij een ingediende aangifte; bij de correcties gezet",
+            "no_rate": "Geen wisselkoers: niet opgenomen",
+            "advance": "Voorschot ontvangen: maak de factuur, btw ontbreekt",
+            "vat_timing": "Storno bij kasstelsel: controleer reeds verschuldigde btw",
+            "exemption": "De factuur noemt geen artikel dat de regel bepaalt",
+            "zero_rate": "Tarief 0 zonder reden: in regel 15",
+            "foreign_client": "Roemeense btw aan buitenlandse klant: regel 17?",
+            "goods_or_services": "Inkoop buitenland: goederen of diensten? Kies de rekening",
+            "import": "Invoer van goederen: voeg de btw van de douaneaangifte toe",
+            "not_in_books": "Verlegging niet geboekt (4426 = 4427)",
+            "reverse_charge": "Verlegging tegen 21%: geldt 11%?"
+          }
+        },
+        "pl": {
+          "label": "Co sprawdzić",
+          "values": {
+            "books_differ": "VAT w księgach różni się od deklaracji",
+            "previous_missing": "Brak deklaracji za poprzedni okres",
+            "previous_balance": "Poprzednia deklaracja miała VAT do zapłaty: czy zapłacono?",
+            "late": "Należy do złożonej deklaracji; ujęto w korektach",
+            "no_rate": "Brak kursu: pominięto",
+            "advance": "Otrzymano zaliczkę: wystaw fakturę, VAT pominięto",
+            "vat_timing": "Storno przy metodzie kasowej: sprawdź wymagalny VAT",
+            "exemption": "Faktura nie podaje artykułu wskazującego wiersz",
+            "zero_rate": "Stawka 0 bez powodu: w wierszu 15",
+            "foreign_client": "Rumuński VAT dla klienta zagranicznego: wiersz 17?",
+            "goods_or_services": "Zakup z zagranicy: towary czy usługi? Wybierz konto",
+            "import": "Import towarów: dodaj VAT ze zgłoszenia celnego",
+            "not_in_books": "Odwrotne obciążenie nie jest zaksięgowane (4426 = 4427)",
+            "reverse_charge": "Odwrotne obciążenie 21%: czy właściwe jest 11%?"
+          }
+        }
+      }
+    },
+    {
+      "name": "document_date",
+      "type": "date",
+      "label": "Date",
+      "translations": {
+        "ro": {
+          "label": "Data"
+        },
+        "de": {
+          "label": "Datum"
+        },
+        "fr": {
+          "label": "Date"
+        },
+        "es": {
+          "label": "Fecha"
+        },
+        "it": {
+          "label": "Data"
+        },
+        "hu": {
+          "label": "Dátum"
+        },
+        "nl": {
+          "label": "Datum"
+        },
+        "pl": {
+          "label": "Data"
+        }
+      }
+    },
+    {
+      "name": "document_number",
+      "type": "text",
+      "label": "Document",
+      "translations": {
+        "ro": {
+          "label": "Document"
+        },
+        "de": {
+          "label": "Beleg"
+        },
+        "fr": {
+          "label": "Document"
+        },
+        "es": {
+          "label": "Documento"
+        },
+        "it": {
+          "label": "Documento"
+        },
+        "hu": {
+          "label": "Bizonylat"
+        },
+        "nl": {
+          "label": "Document"
+        },
+        "pl": {
+          "label": "Dokument"
+        }
+      }
+    },
+    {
+      "name": "partner",
+      "type": "text",
+      "label": "Partner",
+      "translations": {
+        "ro": {
+          "label": "Partener"
+        },
+        "de": {
+          "label": "Geschäftspartner"
+        },
+        "fr": {
+          "label": "Partenaire"
+        },
+        "es": {
+          "label": "Tercero"
+        },
+        "it": {
+          "label": "Partner"
+        },
+        "hu": {
+          "label": "Partner"
+        },
+        "nl": {
+          "label": "Relatie"
+        },
+        "pl": {
+          "label": "Kontrahent"
+        }
+      }
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "label": "Amount",
+      "translations": {
+        "ro": {
+          "label": "Sumă"
+        },
+        "de": {
+          "label": "Betrag"
+        },
+        "fr": {
+          "label": "Montant"
+        },
+        "es": {
+          "label": "Importe"
+        },
+        "it": {
+          "label": "Importo"
+        },
+        "hu": {
+          "label": "Összeg"
+        },
+        "nl": {
+          "label": "Bedrag"
+        },
+        "pl": {
+          "label": "Kwota"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "tax_report_notes_report_id",
+      "type": "m2o",
+      "field": "report_id",
+      "target": "tax_reports",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

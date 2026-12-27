@@ -25,7 +25,7 @@ export const money = (c: number) => c / 100;
 /** A date as `YYYY-MM-DD`: the data API answers a `date` column as an ISO timestamp. */
 export const day = (v: unknown) => String(v ?? '').slice(0, 10);
 
-async function load(host: Host, collection: string, id: string, what: string) {
+export async function load(host: Host, collection: string, id: string, what: string) {
   const row = await host.collections.read(collection, id);
   if (!row) throw new ActionRefusal(404, `${what}_not_found`, `No such ${what.replace('_', ' ')}.`);
   return row;
@@ -384,7 +384,7 @@ export async function runDue(host: Host) {
  *
  * ponytail: summed in memory over paged reads; an aggregate read in the data API is the upgrade if ledgers outgrow it.
  */
-async function bookedLines(host: Host, q: { from?: string; to?: string; fiscal_year_id?: string }) {
+export async function bookedLines(host: Host, q: { from?: string; to?: string; fiscal_year_id?: string }) {
   // One operator per field reaches the data API, so the upper bound is applied here.
   const entries = (
     await all(host, E, {
@@ -523,38 +523,6 @@ const budgetVsActual: ExtensionAction = async (input, host) => {
   return { rows };
 };
 
-const xml = (v: unknown) =>
-  String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[ch] as string);
-
-/**
- * A D300 draft from the VAT accounts (4426 deductible, 4427 collected) over a
- * period. A skeleton for the accountant to complete, not a filing: the
- * declarant and the ANAF fields are not in the books.
- */
-const generateD300: ExtensionAction = async (input, host) => {
-  const { period_from, period_to } = input as { period_from: string; period_to: string };
-  if (period_from > period_to) throw new ActionRefusal(400, 'bad_period', 'A period starts before it ends.');
-  const sums = byAccount(await bookedLines(host, { from: period_from, to: period_to }));
-  const vat = (await accounts(host))
-    .filter((a) => /^442[67]/.test(String(a.code)) && sums.has(a.id as string))
-    .sort((a, b) => String(a.code).localeCompare(String(b.code)));
-  const body = vat
-    .map((a) => {
-      const t = sums.get(a.id as string)!;
-      // 4427 (collected) is credit-normal, 4426 (deductible) debit-normal.
-      const amount = String(a.code).startsWith('4426') ? t.debit - t.credit : t.credit - t.debit;
-      return `<Account code="${xml(a.code)}" name="${xml(a.name)}" amount="${money(amount)}"/>`;
-    })
-    .join('\n  ');
-  const content = `<?xml version="1.0" encoding="UTF-8"?>
-<Declaration xmlns="mfp:anaf:dgti:d300:declaratie:v2">
-  <Declarant/>
-  <Period from="${xml(period_from)}" to="${xml(period_to)}"/>
-  ${body}
-</Declaration>`;
-  return host.collections.insert('tax_reports', { type: 'D300', period_from, period_to, xml_content: content });
-};
-
 export const accountingActions: Record<string, ExtensionAction> = {
   createEntry,
   postEntry,
@@ -569,5 +537,4 @@ export const accountingActions: Record<string, ExtensionAction> = {
   profitAndLoss,
   balanceSheet,
   budgetVsActual,
-  generateD300,
 };

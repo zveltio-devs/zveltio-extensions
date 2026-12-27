@@ -2,31 +2,70 @@
   "name": "tax_reports",
   "displayName": "Tax reports",
   "translations": {
-    "ro": { "displayName": "Declarații fiscale" },
-    "de": { "displayName": "Steuermeldungen" },
-    "fr": { "displayName": "Déclarations fiscales" },
-    "es": { "displayName": "Declaraciones fiscales" },
-    "it": { "displayName": "Dichiarazioni fiscali" },
-    "hu": { "displayName": "Adóbevallások" },
-    "nl": { "displayName": "Belastingaangiften" },
-    "pl": { "displayName": "Deklaracje podatkowe" }
+    "ro": {
+      "displayName": "Declarații fiscale"
+    },
+    "de": {
+      "displayName": "Steuermeldungen"
+    },
+    "fr": {
+      "displayName": "Déclarations fiscales"
+    },
+    "es": {
+      "displayName": "Declaraciones fiscales"
+    },
+    "it": {
+      "displayName": "Dichiarazioni fiscali"
+    },
+    "hu": {
+      "displayName": "Adóbevallások"
+    },
+    "nl": {
+      "displayName": "Belastingaangiften"
+    },
+    "pl": {
+      "displayName": "Deklaracje podatkowe"
+    }
   },
+  "writtenBy": "actions",
   "fields": [
     {
       "name": "type",
       "type": "enum",
       "label": "Type",
       "required": true,
-      "options": { "values": ["D300", "D394", "D390"] },
+      "options": {
+        "values": [
+          "D300",
+          "D394",
+          "D390"
+        ]
+      },
       "translations": {
-        "ro": { "label": "Tip" },
-        "de": { "label": "Typ" },
-        "fr": { "label": "Type" },
-        "es": { "label": "Tipo" },
-        "it": { "label": "Tipo" },
-        "hu": { "label": "Típus" },
-        "nl": { "label": "Type" },
-        "pl": { "label": "Typ" }
+        "ro": {
+          "label": "Tip"
+        },
+        "de": {
+          "label": "Typ"
+        },
+        "fr": {
+          "label": "Type"
+        },
+        "es": {
+          "label": "Tipo"
+        },
+        "it": {
+          "label": "Tipo"
+        },
+        "hu": {
+          "label": "Típus"
+        },
+        "nl": {
+          "label": "Type"
+        },
+        "pl": {
+          "label": "Typ"
+        }
       }
     },
     {
@@ -35,14 +74,30 @@
       "label": "From",
       "required": true,
       "translations": {
-        "ro": { "label": "De la" },
-        "de": { "label": "Von" },
-        "fr": { "label": "De" },
-        "es": { "label": "De" },
-        "it": { "label": "Da" },
-        "hu": { "label": "Feladó" },
-        "nl": { "label": "Van" },
-        "pl": { "label": "Od" }
+        "ro": {
+          "label": "De la"
+        },
+        "de": {
+          "label": "Von"
+        },
+        "fr": {
+          "label": "De"
+        },
+        "es": {
+          "label": "De"
+        },
+        "it": {
+          "label": "Da"
+        },
+        "hu": {
+          "label": "Feladó"
+        },
+        "nl": {
+          "label": "Van"
+        },
+        "pl": {
+          "label": "Od"
+        }
       }
     },
     {
@@ -51,14 +106,30 @@
       "label": "To",
       "required": true,
       "translations": {
-        "ro": { "label": "Către" },
-        "de": { "label": "An" },
-        "fr": { "label": "À" },
-        "es": { "label": "Para" },
-        "it": { "label": "A" },
-        "hu": { "label": "Címzett" },
-        "nl": { "label": "Aan" },
-        "pl": { "label": "Do" }
+        "ro": {
+          "label": "Către"
+        },
+        "de": {
+          "label": "An"
+        },
+        "fr": {
+          "label": "À"
+        },
+        "es": {
+          "label": "Para"
+        },
+        "it": {
+          "label": "A"
+        },
+        "hu": {
+          "label": "Címzett"
+        },
+        "nl": {
+          "label": "Aan"
+        },
+        "pl": {
+          "label": "Do"
+        }
       }
     },
     {
@@ -68,17 +139,95 @@
       "required": true,
       "indexed": true,
       "defaultValue": "draft",
-      "options": { "values": ["draft", "submitted", "accepted", "rejected"] },
+      "options": {
+        "values": [
+          "draft",
+          "submitted",
+          "accepted",
+          "rejected"
+        ]
+      },
       "translations": {
-        "en": { "values": { "draft": "Draft", "submitted": "Submitted", "accepted": "Accepted", "rejected": "Rejected" } },
-        "ro": { "label": "Status", "values": { "draft": "Ciornă", "submitted": "Trimis", "accepted": "Acceptată", "rejected": "Respins" } },
-        "de": { "label": "Status", "values": { "draft": "Entwurf", "submitted": "Eingereicht", "accepted": "Angenommen", "rejected": "Abgelehnt" } },
-        "fr": { "label": "Statut", "values": { "draft": "Brouillon", "submitted": "Soumis", "accepted": "Accepté", "rejected": "Refusé" } },
-        "es": { "label": "Estado", "values": { "draft": "Borrador", "submitted": "Presentado", "accepted": "Aceptado", "rejected": "Rechazado" } },
-        "it": { "label": "Stato", "values": { "draft": "Bozza", "submitted": "Inviato", "accepted": "Accettato", "rejected": "Respinto" } },
-        "hu": { "label": "Állapot", "values": { "draft": "Piszkozat", "submitted": "Benyújtva", "accepted": "Elfogadva", "rejected": "Elutasítva" } },
-        "nl": { "label": "Status", "values": { "draft": "Concept", "submitted": "Ingediend", "accepted": "Geaccepteerd", "rejected": "Afgewezen" } },
-        "pl": { "label": "Status", "values": { "draft": "Szkic", "submitted": "Złożony", "accepted": "Zaakceptowana", "rejected": "Odrzucony" } }
+        "en": {
+          "values": {
+            "draft": "Draft",
+            "submitted": "Submitted",
+            "accepted": "Accepted",
+            "rejected": "Rejected"
+          }
+        },
+        "ro": {
+          "label": "Status",
+          "values": {
+            "draft": "Ciornă",
+            "submitted": "Trimis",
+            "accepted": "Acceptată",
+            "rejected": "Respins"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "draft": "Entwurf",
+            "submitted": "Eingereicht",
+            "accepted": "Angenommen",
+            "rejected": "Abgelehnt"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "draft": "Brouillon",
+            "submitted": "Soumis",
+            "accepted": "Accepté",
+            "rejected": "Refusé"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "draft": "Borrador",
+            "submitted": "Presentado",
+            "accepted": "Aceptado",
+            "rejected": "Rechazado"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "draft": "Bozza",
+            "submitted": "Inviato",
+            "accepted": "Accettato",
+            "rejected": "Respinto"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "draft": "Piszkozat",
+            "submitted": "Benyújtva",
+            "accepted": "Elfogadva",
+            "rejected": "Elutasítva"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "draft": "Concept",
+            "submitted": "Ingediend",
+            "accepted": "Geaccepteerd",
+            "rejected": "Afgewezen"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "draft": "Szkic",
+            "submitted": "Złożony",
+            "accepted": "Zaakceptowana",
+            "rejected": "Odrzucony"
+          }
+        }
       }
     },
     {
@@ -86,14 +235,30 @@
       "type": "textarea",
       "label": "XML content",
       "translations": {
-        "ro": { "label": "Conținut XML" },
-        "de": { "label": "XML-Inhalt" },
-        "fr": { "label": "Contenu XML" },
-        "es": { "label": "Contenido XML" },
-        "it": { "label": "Contenuto XML" },
-        "hu": { "label": "XML-tartalom" },
-        "nl": { "label": "XML-inhoud" },
-        "pl": { "label": "Treść XML" }
+        "ro": {
+          "label": "Conținut XML"
+        },
+        "de": {
+          "label": "XML-Inhalt"
+        },
+        "fr": {
+          "label": "Contenu XML"
+        },
+        "es": {
+          "label": "Contenido XML"
+        },
+        "it": {
+          "label": "Contenuto XML"
+        },
+        "hu": {
+          "label": "XML-tartalom"
+        },
+        "nl": {
+          "label": "XML-inhoud"
+        },
+        "pl": {
+          "label": "Treść XML"
+        }
       }
     },
     {
@@ -101,14 +266,30 @@
       "type": "datetime",
       "label": "Submitted on",
       "translations": {
-        "ro": { "label": "Trimis la" },
-        "de": { "label": "Eingereicht am" },
-        "fr": { "label": "Soumis le" },
-        "es": { "label": "Presentado el" },
-        "it": { "label": "Inviato il" },
-        "hu": { "label": "Benyújtva ekkor" },
-        "nl": { "label": "Ingediend op" },
-        "pl": { "label": "Złożono" }
+        "ro": {
+          "label": "Trimis la"
+        },
+        "de": {
+          "label": "Eingereicht am"
+        },
+        "fr": {
+          "label": "Soumis le"
+        },
+        "es": {
+          "label": "Presentado el"
+        },
+        "it": {
+          "label": "Inviato il"
+        },
+        "hu": {
+          "label": "Benyújtva ekkor"
+        },
+        "nl": {
+          "label": "Ingediend op"
+        },
+        "pl": {
+          "label": "Złożono"
+        }
       }
     },
     {
@@ -116,14 +297,714 @@
       "type": "text",
       "label": "ANAF reference",
       "translations": {
-        "ro": { "label": "Referință ANAF" },
-        "de": { "label": "ANAF-Referenz" },
-        "fr": { "label": "Référence ANAF" },
-        "es": { "label": "Referencia ANAF" },
-        "it": { "label": "Riferimento ANAF" },
-        "hu": { "label": "ANAF-hivatkozás" },
-        "nl": { "label": "ANAF-referentie" },
-        "pl": { "label": "Numer ANAF" }
+        "ro": {
+          "label": "Referință ANAF"
+        },
+        "de": {
+          "label": "ANAF-Referenz"
+        },
+        "fr": {
+          "label": "Référence ANAF"
+        },
+        "es": {
+          "label": "Referencia ANAF"
+        },
+        "it": {
+          "label": "Riferimento ANAF"
+        },
+        "hu": {
+          "label": "ANAF-hivatkozás"
+        },
+        "nl": {
+          "label": "ANAF-referentie"
+        },
+        "pl": {
+          "label": "Numer ANAF"
+        }
+      }
+    },
+    {
+      "name": "kind",
+      "type": "enum",
+      "label": "VAT period",
+      "options": {
+        "values": [
+          "monthly",
+          "quarterly",
+          "semiannual",
+          "annual"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "monthly": "Monthly",
+            "quarterly": "Quarterly",
+            "semiannual": "Half-yearly",
+            "annual": "Yearly"
+          }
+        },
+        "ro": {
+          "label": "Perioada fiscală",
+          "values": {
+            "monthly": "Lunar",
+            "quarterly": "Trimestrial",
+            "semiannual": "Semestrial",
+            "annual": "Anual"
+          }
+        },
+        "de": {
+          "label": "USt.-Zeitraum",
+          "values": {
+            "monthly": "Monatlich",
+            "quarterly": "Vierteljährlich",
+            "semiannual": "Halbjährlich",
+            "annual": "Jährlich"
+          }
+        },
+        "fr": {
+          "label": "Période de TVA",
+          "values": {
+            "monthly": "Mensuel",
+            "quarterly": "Trimestriel",
+            "semiannual": "Semestriel",
+            "annual": "Annuel"
+          }
+        },
+        "es": {
+          "label": "Periodo de IVA",
+          "values": {
+            "monthly": "Mensual",
+            "quarterly": "Trimestral",
+            "semiannual": "Semestral",
+            "annual": "Anual"
+          }
+        },
+        "it": {
+          "label": "Periodo IVA",
+          "values": {
+            "monthly": "Mensile",
+            "quarterly": "Trimestrale",
+            "semiannual": "Semestrale",
+            "annual": "Annuale"
+          }
+        },
+        "hu": {
+          "label": "ÁFA-időszak",
+          "values": {
+            "monthly": "Havi",
+            "quarterly": "Negyedéves",
+            "semiannual": "Féléves",
+            "annual": "Éves"
+          }
+        },
+        "nl": {
+          "label": "Btw-tijdvak",
+          "values": {
+            "monthly": "Maandelijks",
+            "quarterly": "Per kwartaal",
+            "semiannual": "Halfjaarlijks",
+            "annual": "Jaarlijks"
+          }
+        },
+        "pl": {
+          "label": "Okres VAT",
+          "values": {
+            "monthly": "Miesięczna",
+            "quarterly": "Kwartalna",
+            "semiannual": "Półroczna",
+            "annual": "Roczna"
+          }
+        }
+      }
+    },
+    {
+      "name": "pro_rata",
+      "type": "decimal",
+      "label": "Pro-rata (%)",
+      "translations": {
+        "ro": {
+          "label": "Pro-rata (%)"
+        },
+        "de": {
+          "label": "Pro-rata-Satz (%)"
+        },
+        "fr": {
+          "label": "Prorata (%)"
+        },
+        "es": {
+          "label": "Prorrata (%)"
+        },
+        "it": {
+          "label": "Pro rata (%)"
+        },
+        "hu": {
+          "label": "Arányosítás (%)"
+        },
+        "nl": {
+          "label": "Pro rata (%)"
+        },
+        "pl": {
+          "label": "Proporcja (%)"
+        }
+      }
+    },
+    {
+      "name": "refund",
+      "type": "boolean",
+      "label": "Refund asked for",
+      "translations": {
+        "ro": {
+          "label": "Se cere rambursarea"
+        },
+        "de": {
+          "label": "Erstattung beantragt"
+        },
+        "fr": {
+          "label": "Remboursement demandé"
+        },
+        "es": {
+          "label": "Se pide la devolución"
+        },
+        "it": {
+          "label": "Rimborso richiesto"
+        },
+        "hu": {
+          "label": "Visszatérítés kérve"
+        },
+        "nl": {
+          "label": "Teruggaaf gevraagd"
+        },
+        "pl": {
+          "label": "Wniosek o zwrot"
+        }
+      }
+    },
+    {
+      "name": "unpaid_vat",
+      "type": "decimal",
+      "label": "Still owed from the previous return",
+      "translations": {
+        "ro": {
+          "label": "TVA neachitată din decontul precedent"
+        },
+        "de": {
+          "label": "Offen aus der vorigen Erklärung"
+        },
+        "fr": {
+          "label": "Reste dû de la déclaration précédente"
+        },
+        "es": {
+          "label": "Pendiente de la declaración anterior"
+        },
+        "it": {
+          "label": "Ancora dovuto dalla dichiarazione precedente"
+        },
+        "hu": {
+          "label": "Az előző bevallásból még tartozik"
+        },
+        "nl": {
+          "label": "Nog verschuldigd uit vorige aangifte"
+        },
+        "pl": {
+          "label": "Do zapłaty z poprzedniej deklaracji"
+        }
+      }
+    },
+    {
+      "name": "carried_vat",
+      "type": "decimal",
+      "label": "Negative sum carried over",
+      "translations": {
+        "ro": {
+          "label": "Suma negativă reportată"
+        },
+        "de": {
+          "label": "Übertragener Vorsteuerüberhang"
+        },
+        "fr": {
+          "label": "Crédit de TVA reporté"
+        },
+        "es": {
+          "label": "Saldo negativo arrastrado"
+        },
+        "it": {
+          "label": "Credito riportato"
+        },
+        "hu": {
+          "label": "Áthozott negatív összeg"
+        },
+        "nl": {
+          "label": "Overgedragen negatief saldo"
+        },
+        "pl": {
+          "label": "Przeniesiona nadwyżka"
+        }
+      }
+    },
+    {
+      "name": "grain",
+      "type": "boolean",
+      "label": "Reverse charge on grain",
+      "translations": {
+        "ro": {
+          "label": "Taxare inversă la cereale și plante tehnice"
+        },
+        "de": {
+          "label": "Reverse-Charge bei Getreide"
+        },
+        "fr": {
+          "label": "Autoliquidation sur les céréales"
+        },
+        "es": {
+          "label": "Inversión del sujeto pasivo en cereales"
+        },
+        "it": {
+          "label": "Inversione contabile sui cereali"
+        },
+        "hu": {
+          "label": "Fordított adózás gabonára"
+        },
+        "nl": {
+          "label": "Verlegging bij granen"
+        },
+        "pl": {
+          "label": "Odwrotne obciążenie: zboża"
+        }
+      }
+    },
+    {
+      "name": "phones",
+      "type": "boolean",
+      "label": "Reverse charge on mobile phones",
+      "translations": {
+        "ro": {
+          "label": "Taxare inversă la telefoane mobile"
+        },
+        "de": {
+          "label": "Reverse-Charge bei Mobiltelefonen"
+        },
+        "fr": {
+          "label": "Autoliquidation sur les téléphones mobiles"
+        },
+        "es": {
+          "label": "Inversión del sujeto pasivo en móviles"
+        },
+        "it": {
+          "label": "Inversione contabile sui cellulari"
+        },
+        "hu": {
+          "label": "Fordított adózás mobiltelefonokra"
+        },
+        "nl": {
+          "label": "Verlegging bij mobiele telefoons"
+        },
+        "pl": {
+          "label": "Odwrotne obciążenie: telefony"
+        }
+      }
+    },
+    {
+      "name": "chips",
+      "type": "boolean",
+      "label": "Reverse charge on integrated circuits",
+      "translations": {
+        "ro": {
+          "label": "Taxare inversă la circuite integrate"
+        },
+        "de": {
+          "label": "Reverse-Charge bei integrierten Schaltkreisen"
+        },
+        "fr": {
+          "label": "Autoliquidation sur les circuits intégrés"
+        },
+        "es": {
+          "label": "Inversión del sujeto pasivo en circuitos integrados"
+        },
+        "it": {
+          "label": "Inversione contabile sui circuiti integrati"
+        },
+        "hu": {
+          "label": "Fordított adózás integrált áramkörökre"
+        },
+        "nl": {
+          "label": "Verlegging bij geïntegreerde schakelingen"
+        },
+        "pl": {
+          "label": "Odwrotne obciążenie: układy scalone"
+        }
+      }
+    },
+    {
+      "name": "consoles",
+      "type": "boolean",
+      "label": "Reverse charge on consoles, tablets and laptops",
+      "translations": {
+        "ro": {
+          "label": "Taxare inversă la console, tablete și laptopuri"
+        },
+        "de": {
+          "label": "Reverse-Charge bei Konsolen, Tablets und Laptops"
+        },
+        "fr": {
+          "label": "Autoliquidation sur consoles, tablettes et portables"
+        },
+        "es": {
+          "label": "Inversión del sujeto pasivo en consolas, tabletas y portátiles"
+        },
+        "it": {
+          "label": "Inversione contabile su console, tablet e portatili"
+        },
+        "hu": {
+          "label": "Fordított adózás konzolokra, táblagépekre, laptopokra"
+        },
+        "nl": {
+          "label": "Verlegging bij consoles, tablets en laptops"
+        },
+        "pl": {
+          "label": "Odwrotne obciążenie: konsole, tablety, laptopy"
+        }
+      }
+    },
+    {
+      "name": "collected",
+      "type": "decimal",
+      "label": "VAT collected",
+      "translations": {
+        "ro": {
+          "label": "TVA colectată"
+        },
+        "de": {
+          "label": "Umsatzsteuer"
+        },
+        "fr": {
+          "label": "TVA collectée"
+        },
+        "es": {
+          "label": "IVA repercutido"
+        },
+        "it": {
+          "label": "IVA a debito"
+        },
+        "hu": {
+          "label": "Fizetendő ÁFA"
+        },
+        "nl": {
+          "label": "Af te dragen btw"
+        },
+        "pl": {
+          "label": "VAT należny"
+        }
+      }
+    },
+    {
+      "name": "deducted",
+      "type": "decimal",
+      "label": "VAT deducted",
+      "translations": {
+        "ro": {
+          "label": "TVA dedusă"
+        },
+        "de": {
+          "label": "Abgezogene Vorsteuer"
+        },
+        "fr": {
+          "label": "TVA déduite"
+        },
+        "es": {
+          "label": "IVA deducido"
+        },
+        "it": {
+          "label": "IVA detratta"
+        },
+        "hu": {
+          "label": "Levont ÁFA"
+        },
+        "nl": {
+          "label": "Afgetrokken btw"
+        },
+        "pl": {
+          "label": "VAT odliczony"
+        }
+      }
+    },
+    {
+      "name": "to_pay",
+      "type": "decimal",
+      "label": "To pay",
+      "translations": {
+        "ro": {
+          "label": "De plată"
+        },
+        "de": {
+          "label": "Zu zahlen"
+        },
+        "fr": {
+          "label": "À payer"
+        },
+        "es": {
+          "label": "A pagar"
+        },
+        "it": {
+          "label": "Da pagare"
+        },
+        "hu": {
+          "label": "Fizetendő"
+        },
+        "nl": {
+          "label": "Te betalen"
+        },
+        "pl": {
+          "label": "Do zapłaty"
+        }
+      }
+    },
+    {
+      "name": "to_recover",
+      "type": "decimal",
+      "label": "Negative sum",
+      "translations": {
+        "ro": {
+          "label": "Sumă negativă de TVA"
+        },
+        "de": {
+          "label": "Überhang"
+        },
+        "fr": {
+          "label": "Crédit de TVA"
+        },
+        "es": {
+          "label": "Saldo negativo"
+        },
+        "it": {
+          "label": "Credito IVA"
+        },
+        "hu": {
+          "label": "Negatív összeg"
+        },
+        "nl": {
+          "label": "Negatief saldo"
+        },
+        "pl": {
+          "label": "Nadwyżka VAT"
+        }
+      }
+    },
+    {
+      "name": "books_collected",
+      "type": "decimal",
+      "label": "Collected in the books (4427)",
+      "translations": {
+        "ro": {
+          "label": "Colectată în contabilitate (4427)"
+        },
+        "de": {
+          "label": "In den Büchern: Umsatzsteuer (4427)"
+        },
+        "fr": {
+          "label": "Collectée en comptabilité (4427)"
+        },
+        "es": {
+          "label": "Repercutido en la contabilidad (4427)"
+        },
+        "it": {
+          "label": "A debito in contabilità (4427)"
+        },
+        "hu": {
+          "label": "Fizetendő a könyvekben (4427)"
+        },
+        "nl": {
+          "label": "Af te dragen in de boeken (4427)"
+        },
+        "pl": {
+          "label": "Należny w księgach (4427)"
+        }
+      }
+    },
+    {
+      "name": "books_deductible",
+      "type": "decimal",
+      "label": "Deductible in the books (4426)",
+      "translations": {
+        "ro": {
+          "label": "Deductibilă în contabilitate (4426)"
+        },
+        "de": {
+          "label": "In den Büchern: Vorsteuer (4426)"
+        },
+        "fr": {
+          "label": "Déductible en comptabilité (4426)"
+        },
+        "es": {
+          "label": "Soportado en la contabilidad (4426)"
+        },
+        "it": {
+          "label": "Detraibile in contabilità (4426)"
+        },
+        "hu": {
+          "label": "Levonható a könyvekben (4426)"
+        },
+        "nl": {
+          "label": "Aftrekbaar in de boeken (4426)"
+        },
+        "pl": {
+          "label": "Naliczony w księgach (4426)"
+        }
+      }
+    },
+    {
+      "name": "notes_count",
+      "type": "integer",
+      "label": "To check",
+      "translations": {
+        "ro": {
+          "label": "De verificat"
+        },
+        "de": {
+          "label": "Zu prüfen"
+        },
+        "fr": {
+          "label": "À vérifier"
+        },
+        "es": {
+          "label": "Por revisar"
+        },
+        "it": {
+          "label": "Da verificare"
+        },
+        "hu": {
+          "label": "Ellenőrzendő"
+        },
+        "nl": {
+          "label": "Te controleren"
+        },
+        "pl": {
+          "label": "Do sprawdzenia"
+        }
+      }
+    },
+    {
+      "name": "rows",
+      "type": "json",
+      "label": "Rows of the form",
+      "translations": {
+        "ro": {
+          "label": "Rândurile formularului"
+        },
+        "de": {
+          "label": "Zeilen des Formulars"
+        },
+        "fr": {
+          "label": "Lignes du formulaire"
+        },
+        "es": {
+          "label": "Casillas del formulario"
+        },
+        "it": {
+          "label": "Righe del modulo"
+        },
+        "hu": {
+          "label": "A nyomtatvány sorai"
+        },
+        "nl": {
+          "label": "Regels van het formulier"
+        },
+        "pl": {
+          "label": "Wiersze formularza"
+        }
+      }
+    },
+    {
+      "name": "documents",
+      "type": "json",
+      "label": "Documents",
+      "translations": {
+        "ro": {
+          "label": "Documente"
+        },
+        "de": {
+          "label": "Belege"
+        },
+        "fr": {
+          "label": "Documents"
+        },
+        "es": {
+          "label": "Documentos"
+        },
+        "it": {
+          "label": "Documenti"
+        },
+        "hu": {
+          "label": "Bizonylatok"
+        },
+        "nl": {
+          "label": "Documenten"
+        },
+        "pl": {
+          "label": "Dokumenty"
+        }
+      }
+    },
+    {
+      "name": "waiting",
+      "type": "json",
+      "label": "VAT not yet due",
+      "translations": {
+        "ro": {
+          "label": "TVA neexigibilă"
+        },
+        "de": {
+          "label": "Noch nicht fällige USt."
+        },
+        "fr": {
+          "label": "TVA non encore exigible"
+        },
+        "es": {
+          "label": "IVA aún no exigible"
+        },
+        "it": {
+          "label": "IVA non ancora esigibile"
+        },
+        "hu": {
+          "label": "Még nem esedékes ÁFA"
+        },
+        "nl": {
+          "label": "Nog niet verschuldigde btw"
+        },
+        "pl": {
+          "label": "VAT jeszcze niewymagalny"
+        }
+      }
+    },
+    {
+      "name": "file_name",
+      "type": "text",
+      "label": "File name",
+      "translations": {
+        "ro": {
+          "label": "Numele fișierului"
+        },
+        "de": {
+          "label": "Dateiname"
+        },
+        "fr": {
+          "label": "Nom du fichier"
+        },
+        "es": {
+          "label": "Nombre del archivo"
+        },
+        "it": {
+          "label": "Nome del file"
+        },
+        "hu": {
+          "label": "Fájlnév"
+        },
+        "nl": {
+          "label": "Bestandsnaam"
+        },
+        "pl": {
+          "label": "Nazwa pliku"
+        }
       }
     }
   ],
