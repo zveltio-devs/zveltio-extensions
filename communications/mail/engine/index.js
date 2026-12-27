@@ -168,7 +168,7 @@ async function start(host, accountId) {
 async function accountOr(host, id) {
   if (id)
     return account(host, id);
-  const { records } = await host.collections.list(ACCOUNTS, { filter: { is_active: { eq: true } }, sort: "created_at", limit: 100 });
+  const { records } = await host.collections.list(ACCOUNTS, { filter: { is_active: { eq: true } }, sort: "created_at", order: "asc", limit: 100 });
   const a = records?.find((x) => x.is_default) ?? records?.[0];
   if (!a)
     throw new ActionRefusal(409, "no_account", "Add a mail account first.");

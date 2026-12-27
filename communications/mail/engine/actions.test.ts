@@ -20,9 +20,13 @@ function host(rows: Row[], handed = false) {
     collections: {
       read: async (_c: string, id: string) => rows.find((r) => r.id === id) ?? null,
       // A row with `in` belongs to that collection alone. The data API's `{ field: { eq } }` filter, which is all these actions ask.
-      list: async (c: string, q: { filter?: Record<string, { eq: unknown }> }) => ({
-        records: rows.filter((r) => (r.in ?? c) === c && Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v.eq)),
-      }),
+      // Without `order`, a sorted list is descending, as the data API's.
+      list: async (c: string, q: { filter?: Record<string, { eq: unknown }>; sort?: string; order?: 'asc' | 'desc' }) => {
+        const records = rows.filter((r) => (r.in ?? c) === c && Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v.eq));
+        const by = q.sort;
+        if (by) records.sort((x, y) => String(x[by] ?? '').localeCompare(String(y[by] ?? '')) * (q.order === 'asc' ? 1 : -1));
+        return { records };
+      },
       insert: async (collection: string, data: Row) => {
         inserted.push({ collection, data });
         return { id: `new${inserted.length}`, ...data };
@@ -199,6 +203,12 @@ describe('compose (ADR 0042 slice 5: an action answers a view)', () => {
     await run('newDraft', { to: ['c@x.test'], subject: 'Invoice', text: 'Hello <you>\nBye', attachments: [file] }, h);
     expect(h.inserted[0]!.data).toEqual({ account_id: 'a2', to_recipients: ['c@x.test'], subject: 'Invoice', body_html: '<p>Hello &lt;you&gt;<br>Bye</p>', attachments: [file] });
     await expect(run('newDraft', {}, host([]))).rejects.toMatchObject({ code: 'no_account' });
+  });
+
+  it('newDraft without a default account takes the one added first', async () => {
+    const h = host([{ ...mailAcct, id: 'a2', created_at: '2026-02-01' }, { ...mailAcct, created_at: '2026-01-01' }]);
+    await run('newDraft', {}, h);
+    expect(h.inserted[0]!.data).toMatchObject({ account_id: 'a1' });
   });
 
   it('a draft starts from the default identity of its account, with its signature', async () => {
