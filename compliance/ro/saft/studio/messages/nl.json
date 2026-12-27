@@ -12,5 +12,6 @@
   "compliance.ro.saft.title": "SAF-T RO",
   "compliance.ro.saft.ui.address_optional": "Adres (optioneel)",
   "compliance.ro.saft.ui.period_end": "Einde periode",
-  "compliance.ro.saft.ui.period_start": "Begin periode"
+  "compliance.ro.saft.ui.period_start": "Begin periode",
+  "compliance.ro.saft.draft": "Het bestand is een concept: de rekeningen en boekingen van de periode. Het is nog geen volledige D406 en ANAF accepteert het niet. Doorgaan?"
 }

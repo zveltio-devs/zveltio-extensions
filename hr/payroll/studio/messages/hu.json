@@ -71,5 +71,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Hónap (1-12)",
   "payroll.form.notes": "Megjegyzések",
-  "payroll.form.year": "Év"
+  "payroll.form.year": "Év",
+  "hr.payroll.revisalDraft": "A fájl a szerződések listája, ellenőrzésre. A Revisal 2026. január 1-jén megszűnt; a szerződéseket a REGES-Online rendszerben kell bejelenteni, amely ezt a fájlt nem fogadja. Folytatja?"
 }

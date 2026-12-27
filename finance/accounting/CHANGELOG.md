@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.1 (2026-12-27)
+
+- the D300 draft says before it is made that it is a draft for the accountant, not the return ANAF takes
+
 ## 3.3.0 (2026-12-26)
 
 - feat: a recurring entry runs by itself when its template says so (`automatic`: `by_hand`, the default, `draft` or `post`). Every hour the engine makes the entries due by today, one per missed period, and posts them for `post`; `automateRecurring` changes the choice

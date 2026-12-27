@@ -12,5 +12,6 @@
   "compliance.ro.saft.title": "SAF-T RO",
   "compliance.ro.saft.ui.address_optional": "Cím (opcionális)",
   "compliance.ro.saft.ui.period_end": "Időszak vége",
-  "compliance.ro.saft.ui.period_start": "Időszak kezdete"
+  "compliance.ro.saft.ui.period_start": "Időszak kezdete",
+  "compliance.ro.saft.draft": "A fájl vázlat: az időszak számlái és tételei. Még nem teljes D406, az ANAF nem fogadja el. Folytatja?"
 }

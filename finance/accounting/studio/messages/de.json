@@ -81,5 +81,6 @@
   "finance.accounting.ui.revenue": "Umsatz",
   "finance.accounting.ui.totals": "Summen",
   "finance.accounting.voidConfirm": "Diese Buchung stornieren? Eine Gegenbuchung mit heutigem Datum nimmt sie aus den Büchern.",
-  "finance.accounting.voidEntry": "Buchung stornieren"
+  "finance.accounting.voidEntry": "Buchung stornieren",
+  "finance.accounting.d300Draft": "Die Datei ist ein Entwurf für die Buchhaltung: die Beträge der USt-Konten im Zeitraum. Sie ist nicht die D300-Erklärung und wird von ANAF nicht angenommen. Fortfahren?"
 }

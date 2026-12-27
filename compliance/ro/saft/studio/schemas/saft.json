@@ -21,6 +21,7 @@
     {
       "action": "generate",
       "label": "compliance.ro.saft.btn.generateXml",
+      "confirm": "compliance.ro.saft.draft",
       "input": { "id": { "$record": "id" } }
     },
     {

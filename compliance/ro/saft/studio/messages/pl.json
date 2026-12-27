@@ -12,5 +12,6 @@
   "compliance.ro.saft.title": "SAF-T RO",
   "compliance.ro.saft.ui.address_optional": "Adres (opcjonalnie)",
   "compliance.ro.saft.ui.period_end": "Koniec okresu",
-  "compliance.ro.saft.ui.period_start": "Początek okresu"
+  "compliance.ro.saft.ui.period_start": "Początek okresu",
+  "compliance.ro.saft.draft": "Plik jest szkicem: konta i zapisy z okresu. Nie jest to jeszcze pełny D406 i ANAF go nie przyjmie. Kontynuować?"
 }

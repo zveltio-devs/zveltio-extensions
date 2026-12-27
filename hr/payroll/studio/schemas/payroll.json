@@ -44,7 +44,8 @@
         },
         {
           "action": "exportRevisal",
-          "label": "hr.payroll.btn.revisal"
+          "label": "hr.payroll.btn.revisal",
+          "confirm": "hr.payroll.revisalDraft"
         }
       ],
       "open": "payroll.period"

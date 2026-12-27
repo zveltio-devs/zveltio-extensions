@@ -81,5 +81,6 @@
   "finance.accounting.ui.revenue": "Przychód",
   "finance.accounting.ui.totals": "Sumy",
   "finance.accounting.voidConfirm": "Stornować ten zapis? Zapis stornujący z dzisiejszą datą wycofa go z ksiąg.",
-  "finance.accounting.voidEntry": "Storno zapisu"
+  "finance.accounting.voidEntry": "Storno zapisu",
+  "finance.accounting.d300Draft": "Plik jest szkicem dla księgowego: kwoty z kont VAT w okresie. Nie jest to deklaracja D300 i ANAF jej nie przyjmie. Kontynuować?"
 }

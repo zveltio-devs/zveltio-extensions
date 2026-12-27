@@ -12,5 +12,6 @@
   "compliance.ro.saft.title": "SAF-T RO",
   "compliance.ro.saft.ui.address_optional": "Adresse (facultatif)",
   "compliance.ro.saft.ui.period_end": "Fin de la période",
-  "compliance.ro.saft.ui.period_start": "Début de la période"
+  "compliance.ro.saft.ui.period_start": "Début de la période",
+  "compliance.ro.saft.draft": "Le fichier est un brouillon : les comptes et écritures de la période. Ce n’est pas encore un D406 complet et l’ANAF ne l’accepte pas. Continuer ?"
 }

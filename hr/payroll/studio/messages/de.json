@@ -71,5 +71,6 @@
   "hr.payroll.ui.pay_date": "Zahlungsdatum",
   "payroll.form.month": "Monat (1-12)",
   "payroll.form.notes": "Notizen",
-  "payroll.form.year": "Jahr"
+  "payroll.form.year": "Jahr",
+  "hr.payroll.revisalDraft": "Die Datei ist eine Liste der Verträge zur Kontrolle. Revisal wurde am 1. Januar 2026 geschlossen; Verträge werden in REGES-Online gemeldet, das diese Datei nicht annimmt. Fortfahren?"
 }
