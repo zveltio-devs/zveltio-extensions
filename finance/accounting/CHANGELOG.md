@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.2 (2026-12-27)
+
+- requires engine 3.0.0-beta.154. On an engine before it, with Valkey, a list inside an action or a job could miss a record the same run had just written: an adjustment of the VAT return was left out of the return, and the job that posts documents could post one twice or fail
+
 ## 4.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

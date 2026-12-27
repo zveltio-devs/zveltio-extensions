@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.2 (2026-12-27)
+
+- requires engine 3.0.0-beta.154. On an engine before it, with Valkey, a list inside an action could miss a record the same action had just written: a medical certificate could be recorded without its amounts. Certificates recorded with no amount are to be removed and recorded again
+
 ## 4.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`
