@@ -3,7 +3,7 @@
   "displayName": "Point of Sale",
   "category": "operations",
   "description": "Till sessions, sales, receipts numbering, loyalty, cash movements and Z-reports, with stock moved through inventory",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pos",
@@ -354,8 +354,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "db25c3f41ccd3c2140076a3320cc79da90b1d4f01c03eac1d717d89cd714e94d",
-    "sourceSha256": "29ab923548fcc4aac51798e475f718b8a7ba0dc2cd87ff2ba2791ddde5338a1e",
+    "engineSha256": "0485552ecb29d163c5525bc48843553be57589284634d6c97e15111b73a6bb04",
+    "sourceSha256": "62c86ef9660797d0dc4073e432f3d107d30d0c9b49d98810dc1c26bb6655a6d9",
     "schemaSha256": "6afc26cc2069f9ba3f5bc7544c516db8cc2dc7c632e803273522b8348cc63297"
   }
 }

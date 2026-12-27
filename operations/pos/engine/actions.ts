@@ -26,6 +26,8 @@ const TRIES = 5;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** 1 point per currency unit spent; 1 point is worth 0.01. */
 const POINT_VALUE = 0.01;
+/** What the till takes its money in: what the shared products and invoices are in unless they say otherwise. */
+const CURRENCY = 'RON';
 
 const n = (v: unknown) => Number(v ?? 0);
 const round2 = (v: number) => Math.round(v * 100) / 100;
@@ -167,6 +169,9 @@ async function sold(host: Host, l: LineIn) {
     if (!p || !p.is_active) throw new ActionRefusal(404, 'product_not_found', `No product on sale has the barcode or SKU "${l.product}".`);
   }
   const product_name = l.product_name || (p?.name as string | undefined);
+  if (p && l.unit_price === undefined && p.currency !== CURRENCY) {
+    throw new ActionRefusal(409, 'product_currency', `${p.name} is priced in ${p.currency}, the till sells in ${CURRENCY}: state the line's price.`);
+  }
   const unit_price = l.unit_price ?? (p ? n(p.sale_price) : undefined);
   if (!product_name || unit_price === undefined) throw new ActionRefusal(400, 'line_empty', 'A line names a product, or states its own name and price.');
   const tax_rate = l.tax_rate ?? (p ? n(p.tax_rate) : undefined);
