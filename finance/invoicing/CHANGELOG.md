@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.1 (2026-12-27)
+
+- fix: the next invoice of a recurring one names the firm as the company profile has it now: it repeated the old address and bank account
+- fix: when the firm was registered for VAT since the last invoice, or left it, the next one follows: the standard rate on every line, or no VAT. The scheduled job leaves that one a draft, because the client pays another amount
+
 ## 3.6.0 (2026-12-27)
 
 - fix: a firm that is not registered for VAT (company profile) issues invoices without VAT, whatever rate the lines or the catalogue name, and they state why: "not registered for VAT" and the legal basis, a text kept in the company profile (`vat_exemption_reason`). The setting was saved and never read, and such a firm charged 21%

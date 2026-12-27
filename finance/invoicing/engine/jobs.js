@@ -478,8 +478,10 @@ var WORDS = {
 var I = "invoices";
 var L = "invoice_lines";
 var PAGE = 500;
+var STANDARD_VAT = 21;
 var PAYABLE = ["sent", "overdue", "partially_paid"];
 var n = (v) => Number(v ?? 0);
+var round2 = (x) => Math.round(x * 100) / 100;
 var day = (v) => v ? String(v).slice(0, 10) : "";
 var records = (res) => res.records ?? [];
 async function load(host, collection, id, what) {
@@ -538,6 +540,22 @@ async function claimNumber(host, docType, series) {
   }
   throw new ActionRefusal(409, "series_busy", "The series is being used by other requests; try again.");
 }
+var company = async (host) => records(await host.collections.list("company_profile", { sort: "created_at", order: "asc", limit: 1, count: "none" }))[0];
+function seller(c) {
+  if (!c)
+    return { seller_country: "RO" };
+  return {
+    seller_name: c.legal_name || c.name,
+    seller_tax_id: c.tax_id ?? null,
+    seller_reg_no: c.reg_no ?? null,
+    seller_address: c.address ?? null,
+    seller_city: c.city ?? null,
+    seller_county: c.county ?? null,
+    seller_country: c.country ?? "RO",
+    seller_iban: c.iban ?? null,
+    seller_bank: c.bank ?? null
+  };
+}
 var PARTY = [
   "client_id",
   "client_type",
@@ -578,17 +596,34 @@ var AMOUNTS = [
   "po_number",
   "language"
 ];
+var LINE = ["description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"];
 var pick = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
-async function copyLines(host, from, to) {
-  const lines = await all(host, L, { invoice_id: from }, "sort_order");
-  for (const l of lines) {
-    await host.collections.insert(L, {
-      invoice_id: to,
-      ...pick(l, ["description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"]),
-      metadata: l.metadata ?? {}
-    });
+function priced(of, { discount, charged, exchangeRate }) {
+  const lines = of.map((l) => {
+    const base = l.quantity * l.unit_price * (1 - discount / 100);
+    return { ...l, base, vat: charged ? round2(base * l.tax_rate / 100) : 0 };
+  });
+  const gross = lines.reduce((s, x) => s + x.quantity * x.unit_price, 0);
+  const subtotal = lines.reduce((s, x) => s + x.base, 0);
+  const tax = lines.reduce((s, x) => s + x.vat, 0);
+  const byRate = new Map;
+  for (const x of lines) {
+    const e = byRate.get(x.tax_rate) ?? { rate: x.tax_rate, base: 0, vat: 0 };
+    e.base += x.base;
+    e.vat += x.vat;
+    byRate.set(x.tax_rate, e);
   }
-  return lines.length;
+  return {
+    lines,
+    sums: {
+      discount_amount: round2(gross - subtotal),
+      subtotal: round2(subtotal),
+      tax_amount: round2(tax),
+      total: round2(subtotal + tax),
+      tax_amount_ron: exchangeRate ? round2(tax * exchangeRate) : null,
+      vat_breakdown: [...byRate.values()].sort((a, b) => b.rate - a.rate).map((e) => ({ rate: e.rate, base: round2(e.base), vat: round2(e.vat) }))
+    }
+  };
 }
 async function passDue(host) {
   const late = records(await host.collections.list(I, {
@@ -619,8 +654,27 @@ async function makeNext(host, id) {
   if (next)
     throw new ActionRefusal(409, "already_generated", `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}.`);
   const term = Math.round((Date.parse(day(i.due_date)) - Date.parse(day(i.issue_date))) / 86400000);
+  const firm = await company(host);
+  const registered = firm?.vat_payer !== false;
+  const repriced = Boolean(firm) && registered === (i.vat_regime === "not_registered");
+  const rate = registered ? STANDARD_VAT : 0;
+  const lines = (await all(host, L, { invoice_id: id }, "sort_order")).map((l) => ({
+    ...pick(l, LINE),
+    metadata: l.metadata ?? {},
+    quantity: n(l.quantity),
+    unit_price: n(l.unit_price),
+    tax_rate: repriced ? rate : n(l.tax_rate)
+  }));
+  const again = priced(lines, { discount: n(i.discount_percent), charged: registered, exchangeRate: i.exchange_rate ? n(i.exchange_rate) : null });
   const inv = await host.collections.insert(I, {
     ...pick(i, [...PARTY, ...AMOUNTS, "recurring_interval"]),
+    ...firm && seller(firm),
+    ...repriced && {
+      ...again.sums,
+      tax_rate: rate,
+      vat_regime: registered ? firm?.vat_on_collection ? "vat_on_collection" : "standard" : "not_registered",
+      vat_exemption_reason: registered ? null : firm?.vat_exemption_reason ?? null
+    },
     automatic: i.automatic ?? "by_hand",
     series: i.series ?? null,
     doc_type: i.doc_type,
@@ -628,7 +682,10 @@ async function makeNext(host, id) {
     due_date: addDays(issue, term),
     generated_from_id: id
   });
-  return { invoice: inv, lines: await copyLines(host, id, String(inv.id)) };
+  for (const { base, vat, ...l } of again.lines) {
+    await host.collections.insert(L, { ...l, invoice_id: inv.id, ...repriced && { total: round2(base + vat) } });
+  }
+  return { invoice: inv, lines: lines.length, repriced };
 }
 async function issueDraft(host, id, also = {}) {
   const inv = await load(host, I, id, "invoice");
@@ -660,8 +717,8 @@ async function runDue(host) {
       continue;
     }
     made++;
-    calls += 10 + next.lines;
-    if (i.automatic === "draft" || date !== today || next.invoice.currency !== "RON")
+    calls += 11 + next.lines;
+    if (i.automatic === "draft" || date !== today || next.invoice.currency !== "RON" || next.repriced)
       continue;
     try {
       await issueDraft(host, String(next.invoice.id), i.automatic === "send" ? { email_status: "queued" } : {});

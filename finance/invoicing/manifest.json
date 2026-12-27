@@ -3,7 +3,7 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-invoicing",
@@ -94,10 +94,10 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "0bb9f1b289ce6fd05ee9d9e1960c636956af2be303ce7057070f579b4aa3aaff",
-    "sourceSha256": "fcd47cb261ba76b28677b4c75dbb7041787ce678423588c7d20dc3b687f01949",
+    "engineSha256": "51791c3f3502719e8b8fab6d3910a1da393dd22ec16f96125d40fa3462d700ca",
+    "sourceSha256": "bcb5e4ef4341d041e5bc187ea2f49c982e6a89c8284c49aa3031c994f2b54df0",
     "schemaSha256": "96b577631ef7c547620373cdba78e3a4fc77b17b25f4da6e8128504c6b82c246",
-    "jobsSha256": "621b86733ae2c807ed6f3a1f30005c00901db2d8c14eeeefbb743e8a0f720eb5"
+    "jobsSha256": "461e1f0ba00de6fa6b57296daead977dd858df21c5d84503fdd9bce5f2de03c4"
   },
   "optionalDependencies": [
     {
@@ -584,6 +584,7 @@
       },
       "reads": [
         "invoices",
+        "company_profile",
         "invoice_lines"
       ],
       "writes": [
@@ -1100,6 +1101,7 @@
       },
       "reads": [
         "invoices",
+        "company_profile",
         "invoice_lines",
         "document_series"
       ],
