@@ -67,6 +67,7 @@ export async function workingDays(host: Host, start: string, end: string): Promi
   const after = await host.collections.list('public_holidays', {
     filter: { date: { gte: start } },
     sort: 'date',
+    order: 'asc',
     limit: PAGE,
     count: 'none',
   });

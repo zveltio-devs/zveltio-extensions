@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 (2026-12-27)
+
+- fix: quotes expire oldest first; a run that stopped at its limit left the oldest waiting
+
 ## 2.5.0 (2026-12-26)
 
 - feat: a sent quote becomes expired by itself, within the hour, once its validity date has passed. The status existed and nothing set it

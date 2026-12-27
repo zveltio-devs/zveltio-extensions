@@ -22,8 +22,10 @@ function fakeHost(tables: Record<string, Row[]>) {
         if (!(c in tables)) throw Object.assign(new Error('no such collection'), { status: 404 });
         return rows(c).find((x) => x.id === id) ?? null;
       },
-      list: async (c: string, q: { filter?: Row; limit?: number; page?: number } = {}) => {
+      list: async (c: string, q: { filter?: Row; sort?: string; order?: 'asc' | 'desc'; limit?: number; page?: number } = {}) => {
         const all = rows(c).filter((r) => Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v));
+        // As the data API: without `order`, descending.
+        if (q.sort) all.sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!]), 'en', { numeric: true }) * (q.order === 'asc' ? 1 : -1));
         const limit = q.limit ?? 100;
         const from = ((q.page ?? 1) - 1) * limit;
         return { records: all.slice(from, from + limit) };
@@ -93,6 +95,16 @@ describe('generateXml', () => {
     expect(t.efactura_files[0].xml).toContain('<cbc:ID>F-7</cbc:ID>');
     expect(t.efactura_files[0].xml).toContain('Buyer &amp; Co');
     expect(t.efactura_invoices[0].status).toBe('xml_generated');
+  });
+
+  it('writes the lines in their order', async () => {
+    const t: Record<string, Row[]> = {
+      efactura_invoices: [draft()],
+      efactura_files: [],
+      efactura_lines: [work({ description: 'Prima' }), work({ id: 'l2', position: 1, description: 'A doua' })],
+    };
+    await A.generateXml({ id: 'i1' }, fakeHost(t).host);
+    expect(String(t.efactura_files[0].xml).match(/(?<=<cbc:Name>)(Prima|A doua)/g)).toEqual(['Prima', 'A doua']);
   });
 
   it('names what ANAF would refuse in the addresses, and writes no XML', async () => {

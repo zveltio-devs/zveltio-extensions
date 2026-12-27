@@ -173,6 +173,7 @@ const convertToInvoice: ExtensionAction = async (input, host) => {
 		const res = await host.collections.list(QL, {
 			filter: { quote_id: d.id },
 			sort: "sort_order",
+			order: "asc",
 			limit: 500,
 			page,
 			count: "none",
@@ -231,6 +232,7 @@ export async function expireQuotes(host: Pick<Host, "collections" | "timezone">)
 	const late = await host.collections.list("quotes", {
 		filter: { status: "sent", valid_until: { lt: todayIn(host.timezone) } },
 		sort: "valid_until",
+		order: "asc",
 		limit: MAX_EXPIRED,
 		count: "none",
 	});

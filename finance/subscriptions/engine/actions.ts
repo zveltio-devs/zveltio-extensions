@@ -405,6 +405,7 @@ export async function endCancelled(host: Host) {
 		filter: { cancel_at_period_end: true, current_period_start: { lte: today } },
 		// The longest due first, so subscribers still in an unbilled period never hold back the ones to end.
 		sort: "current_period_end",
+		order: "asc",
 		limit: MAX_ENDS,
 		count: "none",
 	});

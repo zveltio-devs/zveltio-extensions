@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1 (2026-12-27)
+
+- fix: maintenance becomes overdue oldest first; a run that stopped at its limit left the oldest waiting
+
 ## 3.2.0 (2026-12-26)
 
 - feat: scheduled maintenance becomes overdue by itself, within the hour, once its date has passed. The status existed and nothing set it
