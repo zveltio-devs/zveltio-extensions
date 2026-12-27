@@ -191,6 +191,7 @@ const AMOUNTS = [
   'currency', 'subtotal', 'tax_rate', 'tax_amount', 'total', 'discount_amount', 'discount_percent', 'vat_breakdown',
   'vat_regime', 'vat_exemption_reason', 'exchange_rate', 'exchange_date', 'tax_amount_ron', 'notes', 'footer_notes', 'po_number', 'language',
 ];
+const LINE = ['description', 'quantity', 'unit', 'unit_price', 'tax_rate', 'total', 'sort_order'];
 const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 
 async function copyLines(host: Data, from: string, to: string): Promise<number> {
@@ -198,7 +199,7 @@ async function copyLines(host: Data, from: string, to: string): Promise<number> 
   for (const l of lines) {
     await host.collections.insert(L, {
       invoice_id: to,
-      ...pick(l, ['description', 'quantity', 'unit', 'unit_price', 'tax_rate', 'total', 'sort_order']),
+      ...pick(l, LINE),
       metadata: l.metadata ?? {},
     });
   }
@@ -265,6 +266,44 @@ async function fromCatalogue(host: Host, l: LineIn, currency: string): Promise<L
   return { ...l, description: l.description };
 }
 
+/**
+ * Lines with their amounts, and the invoice's totals. Reverse charge and
+ * exemption charge no VAT; the line rates still describe the goods.
+ */
+function priced<T extends { quantity: number; unit_price: number; tax_rate: number }>(
+  of: T[],
+  { discount, charged, exchangeRate }: { discount: number; charged: boolean; exchangeRate?: number | null },
+) {
+  const lines = of.map((l) => {
+    const base = l.quantity * l.unit_price * (1 - discount / 100);
+    return { ...l, base, vat: charged ? round2((base * l.tax_rate) / 100) : 0 };
+  });
+  const gross = lines.reduce((s, x) => s + x.quantity * x.unit_price, 0);
+  const subtotal = lines.reduce((s, x) => s + x.base, 0);
+  const tax = lines.reduce((s, x) => s + x.vat, 0);
+  // The taxable base per rate, grouped from the lines so it cannot disagree with them.
+  const byRate = new Map<number, { rate: number; base: number; vat: number }>();
+  for (const x of lines) {
+    const e = byRate.get(x.tax_rate) ?? { rate: x.tax_rate, base: 0, vat: 0 };
+    e.base += x.base;
+    e.vat += x.vat;
+    byRate.set(x.tax_rate, e);
+  }
+  return {
+    lines,
+    sums: {
+      discount_amount: round2(gross - subtotal),
+      subtotal: round2(subtotal),
+      tax_amount: round2(tax),
+      total: round2(subtotal + tax),
+      tax_amount_ron: exchangeRate ? round2(tax * exchangeRate) : null,
+      vat_breakdown: [...byRate.values()]
+        .sort((a, b) => b.rate - a.rate)
+        .map((e) => ({ rate: e.rate, base: round2(e.base), vat: round2(e.vat) })),
+    },
+  };
+}
+
 const createInvoice: ExtensionAction = async (input, host) => {
   const d = blankless(input as InvoiceIn);
   const docType = d.doc_type ?? 'invoice';
@@ -298,29 +337,18 @@ const createInvoice: ExtensionAction = async (input, host) => {
   const issue = d.issue_date ?? todayIn(host.timezone);
   const due = d.due_date ?? addDays(issue, d.due_days ?? 30);
   const disc = d.discount_percent ?? 0;
-  // Reverse charge and exemption charge no VAT; the line rates still describe the goods.
-  const charged = chargesVat(regime);
   const named: (LineIn & { description: string })[] = [];
   for (const l of d.lines) named.push(await fromCatalogue(host, l, currency));
-  const lines = named.map((l, i) => {
-    const quantity = l.quantity ?? 1;
-    const unit_price = l.unit_price ?? 0;
-    const tax_rate = registered ? (l.tax_rate ?? d.tax_rate ?? STANDARD_VAT) : 0;
-    const base = quantity * unit_price * (1 - disc / 100);
-    const vat = charged ? round2((base * tax_rate) / 100) : 0;
-    return { l, quantity, unit_price, tax_rate, base, vat, sort_order: l.sort_order ?? i };
-  });
-  const gross = lines.reduce((s, x) => s + x.quantity * x.unit_price, 0);
-  const subtotal = lines.reduce((s, x) => s + x.base, 0);
-  const tax = lines.reduce((s, x) => s + x.vat, 0);
-  // The taxable base per rate, grouped from the lines so it cannot disagree with them.
-  const byRate = new Map<number, { rate: number; base: number; vat: number }>();
-  for (const x of lines) {
-    const e = byRate.get(x.tax_rate) ?? { rate: x.tax_rate, base: 0, vat: 0 };
-    e.base += x.base;
-    e.vat += x.vat;
-    byRate.set(x.tax_rate, e);
-  }
+  const { lines, sums } = priced(
+    named.map((l, i) => ({
+      l,
+      quantity: l.quantity ?? 1,
+      unit_price: l.unit_price ?? 0,
+      tax_rate: registered ? (l.tax_rate ?? d.tax_rate ?? STANDARD_VAT) : 0,
+      sort_order: l.sort_order ?? i,
+    })),
+    { discount: disc, charged: chargesVat(regime), exchangeRate: d.exchange_rate },
+  );
 
   // The series must exist now; its number is claimed when the draft is sent.
   await findSeries(host, docType, d.series);
@@ -339,14 +367,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
     exchange_rate: d.exchange_rate ?? null,
     tax_rate: registered ? (d.tax_rate ?? STANDARD_VAT) : 0,
     discount_percent: disc,
-    discount_amount: round2(gross - subtotal),
-    subtotal: round2(subtotal),
-    tax_amount: round2(tax),
-    total: round2(subtotal + tax),
-    tax_amount_ron: d.exchange_rate ? round2(tax * d.exchange_rate) : null,
-    vat_breakdown: [...byRate.values()]
-      .sort((a, b) => b.rate - a.rate)
-      .map((e) => ({ rate: e.rate, base: round2(e.base), vat: round2(e.vat) })),
+    ...sums,
   });
   for (const x of lines) {
     await host.collections.insert(L, {
@@ -458,8 +479,12 @@ function nextIssue(i: Row): string | null {
  * call is refused, unless that next was deleted or cancelled. What makes the one
  * after it (`automatic`) moves on to the new invoice, so only the last of a
  * chain is looked at, and a next one that a person deletes is not made again.
+ *
+ * The seller is the company as it is now, its bank account included. When the
+ * firm was registered for VAT since, or left it, the amounts follow
+ * (`repriced`): without VAT, or with the standard rate on every line.
  */
-async function makeNext(host: Data, id: string): Promise<{ invoice: Row; lines: number }> {
+async function makeNext(host: Data, id: string): Promise<{ invoice: Row; lines: number; repriced: boolean }> {
   const i = await load(host, I, id, 'invoice');
   const issue = nextIssue(i);
   if (!issue) throw new ActionRefusal(409, 'not_recurring', 'This invoice does not recur.');
@@ -471,8 +496,27 @@ async function makeNext(host: Data, id: string): Promise<{ invoice: Row; lines: 
   const next = records(await host.collections.list(I, { filter: { generated_from_id: id, status: { neq: 'cancelled' } }, limit: 1, count: 'none' }))[0];
   if (next) throw new ActionRefusal(409, 'already_generated', `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}.`);
   const term = Math.round((Date.parse(day(i.due_date)) - Date.parse(day(i.issue_date))) / 86_400_000);
+  const firm = await company(host);
+  const registered = firm?.vat_payer !== false;
+  const repriced = Boolean(firm) && registered === (i.vat_regime === 'not_registered');
+  const rate = registered ? STANDARD_VAT : 0;
+  const lines = (await all(host, L, { invoice_id: id }, 'sort_order')).map((l) => ({
+    ...pick(l, LINE),
+    metadata: l.metadata ?? {},
+    quantity: n(l.quantity),
+    unit_price: n(l.unit_price),
+    tax_rate: repriced ? rate : n(l.tax_rate),
+  }));
+  const again = priced(lines, { discount: n(i.discount_percent), charged: registered, exchangeRate: i.exchange_rate ? n(i.exchange_rate) : null });
   const inv = await host.collections.insert(I, {
     ...pick(i, [...PARTY, ...AMOUNTS, 'recurring_interval']),
+    ...(firm && seller(firm)),
+    ...(repriced && {
+      ...again.sums,
+      tax_rate: rate,
+      vat_regime: registered ? (firm?.vat_on_collection ? 'vat_on_collection' : 'standard') : 'not_registered',
+      vat_exemption_reason: registered ? null : (firm?.vat_exemption_reason ?? null),
+    }),
     automatic: i.automatic ?? 'by_hand',
     series: i.series ?? null,
     doc_type: i.doc_type,
@@ -480,7 +524,10 @@ async function makeNext(host: Data, id: string): Promise<{ invoice: Row; lines: 
     due_date: addDays(issue, term),
     generated_from_id: id,
   });
-  return { invoice: inv, lines: await copyLines(host, id, String(inv.id)) };
+  for (const { base, vat, ...l } of again.lines) {
+    await host.collections.insert(L, { ...l, invoice_id: inv.id, ...(repriced && { total: round2(base + vat) }) });
+  }
+  return { invoice: inv, lines: lines.length, repriced };
 }
 
 const generateNext: ExtensionAction = async (input, host) => (await makeNext(host, (input as { id: string }).id)).invoice;
@@ -529,8 +576,9 @@ const RUN_CALLS = 700;
  * The next invoice of every recurring one that asks for it (`automatic`), on
  * its issue date. It is issued for `issue` and `send`, and stays a draft for a person when
  * issuing it unseen would be wrong: its date has passed, so its number would
- * follow later ones; it is in another currency, whose rate is the old one's; or
- * its series is gone. A draft holds the chain until it is sent. For `send` the
+ * follow later ones; it is in another currency, whose rate is the old one's;
+ * the firm's VAT registration changed, so the client pays another amount; or its
+ * series is gone. A draft holds the chain until it is sent. For `send` the
  * issued one also waits for `sendQueued`, which e-mails it.
  */
 export async function runDue(host: Data) {
@@ -553,8 +601,8 @@ export async function runDue(host: Data) {
       continue;
     }
     made++;
-    calls += 10 + next.lines;
-    if (i.automatic === 'draft' || date !== today || next.invoice.currency !== 'RON') continue;
+    calls += 11 + next.lines;
+    if (i.automatic === 'draft' || date !== today || next.invoice.currency !== 'RON' || next.repriced) continue;
     try {
       await issueDraft(host, String(next.invoice.id), i.automatic === 'send' ? { email_status: 'queued' } : {});
       issued++;

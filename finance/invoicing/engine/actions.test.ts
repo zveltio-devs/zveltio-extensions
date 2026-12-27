@@ -346,6 +346,36 @@ describe('documents from documents', () => {
     await refusal(a.generateNext({ id: once.id }, host as never), 'not_recurring');
   });
 
+  it('makes the next invoice with the firm as it is now: its bank account and its VAT registration', async () => {
+    const { host, rows } = await setup();
+    const change = (x: Row) => a.saveCompany(x, host as never);
+    await change({ name: 'Mic SRL', iban: 'RO49AAAA1B31007593840000', vat_payer: false, vat_exemption_reason: 'art. 310' });
+    const today = todayIn('UTC');
+    const issue_date = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`.replace('02-29', '02-28');
+    const make = async () => {
+      const inv = (await a.createInvoice({ ...BASE, discount_percent: 10, lines: [{ description: 'Abonament', quantity: 2, unit_price: 50, tax_rate: 21 }], issue_date, recurring_interval: 'yearly', automatic: 'issue' }, host as never)) as Row;
+      return (await a.sendInvoice({ id: inv.id }, host as never)) as Row;
+    };
+    const nextOf = (r: Row) => rows('invoices').find((x) => x.generated_from_id === r.id) as Row;
+    const lineOf = (r: Row) => rows('invoice_lines').find((l) => l.invoice_id === r.id);
+
+    const free = await make();
+    expect(free).toMatchObject({ total: 90, vat_regime: 'not_registered' });
+    await change({ vat_payer: true, iban: 'RO09BCYP0000001234567890' });
+    await runDue(host as never);
+    expect(nextOf(free)).toMatchObject({
+      status: 'draft', seller_iban: 'RO09BCYP0000001234567890', vat_regime: 'standard', vat_exemption_reason: null,
+      tax_rate: 21, subtotal: 90, discount_amount: 10, tax_amount: 18.9, total: 108.9, vat_breakdown: [{ rate: 21, base: 90, vat: 18.9 }],
+    });
+    expect(lineOf(nextOf(free))).toMatchObject({ tax_rate: 21, total: 108.9, description: 'Abonament' });
+
+    const taxed = await make();
+    await change({ vat_payer: false });
+    await runDue(host as never);
+    expect(nextOf(taxed)).toMatchObject({ status: 'draft', vat_regime: 'not_registered', vat_exemption_reason: 'art. 310', tax_rate: 0, tax_amount: 0, total: 90 });
+    expect(lineOf(nextOf(taxed))).toMatchObject({ tax_rate: 0, total: 90 });
+  });
+
   it('makes the next invoice on its date, and issues it only when that is safe unseen', async () => {
     const { host, rows } = await setup();
     const today = todayIn('UTC');
