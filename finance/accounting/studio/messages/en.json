@@ -82,5 +82,21 @@
   "finance.accounting.ui.totals": "Totals",
   "finance.accounting.voidConfirm": "Void this entry? A reversing entry dated today takes it back out of the books.",
   "finance.accounting.voidEntry": "Void entry",
-  "finance.accounting.d300Draft": "The file is a draft for the accountant: the amounts of the VAT accounts over the period. It is not the D300 return and ANAF does not accept it. Continue?"
+  "finance.accounting.d300Draft": "The file is a draft for the accountant: the amounts of the VAT accounts over the period. It is not the D300 return and ANAF does not accept it. Continue?",
+  "finance.accounting.btn.checked": "It is right",
+  "finance.accounting.btn.postNow": "Post now",
+  "finance.accounting.btn.setAccount": "Choose the account",
+  "finance.accounting.btn.startPosting": "Post documents from a day on",
+  "finance.accounting.btn.stopPosting": "Stop",
+  "finance.accounting.input.from": "From",
+  "finance.accounting.input.remember": "Also for this supplier’s next invoices",
+  "finance.accounting.stopConfirm": "Stop posting documents? What is posted stays in the books.",
+  "finance.accounting.tab.documents": "Documents",
+  "finance.accounting.tab.posted": "Posted",
+  "finance.accounting.tab.toCheck": "To check",
+  "finance.accounting.tab.notPosted": "Not posted",
+  "finance.accounting.tab.supplierAccounts": "Accounts by supplier",
+  "finance.accounting.tab.postingAccounts": "Accounts for documents",
+  "finance.accounting.tab.posting": "Start and stop",
+  "finance.accounting.document": "Document in the books"
 }

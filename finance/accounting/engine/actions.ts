@@ -11,19 +11,19 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 // not this file's.
 
 /** What an action and the scheduled job (`jobs.ts`) both have. */
-type Host = Pick<Parameters<ExtensionAction>[1], 'collections' | 'timezone'>;
-type Row = Record<string, unknown>;
-type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string };
+export type Host = Pick<Parameters<ExtensionAction>[1], 'collections' | 'timezone'>;
+export type Row = Record<string, unknown>;
+export type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string };
 
-const E = 'journal_entries';
+export const E = 'journal_entries';
 const L = 'journal_lines';
 const PAGE = 500;
 
 /** Money as whole cents: sums in cents are exact, sums in floats are not. */
 const cents = (v: unknown) => Math.round(Number(v ?? 0) * 100);
-const money = (c: number) => c / 100;
+export const money = (c: number) => c / 100;
 /** A date as `YYYY-MM-DD`: the data API answers a `date` column as an ISO timestamp. */
-const day = (v: unknown) => String(v ?? '').slice(0, 10);
+export const day = (v: unknown) => String(v ?? '').slice(0, 10);
 
 async function load(host: Host, collection: string, id: string, what: string) {
   const row = await host.collections.read(collection, id);
@@ -32,7 +32,7 @@ async function load(host: Host, collection: string, id: string, what: string) {
 }
 
 /** Every record matching `filter`, page by page. */
-async function all(host: Host, collection: string, filter: Row): Promise<Row[]> {
+export async function all(host: Host, collection: string, filter: Row): Promise<Row[]> {
   const out: Row[] = [];
   for (let page = 1; ; page++) {
     const res = await host.collections.list(collection, { filter, limit: PAGE, page, sort: 'id', count: 'none' });
@@ -48,7 +48,7 @@ async function all(host: Host, collection: string, filter: Row): Promise<Row[]> 
  * scale: two lines of 10.005 sum to 20.01 against a credit of 20.01, and a
  * ledger rounded later is out by a cent that every check said balanced.
  */
-function balanced(lines: Line[]) {
+export function balanced(lines: Line[]) {
   if (lines.length < 2) throw new ActionRefusal(400, 'too_few_lines', 'An entry has at least two lines.');
   let d = 0;
   let c = 0;
@@ -69,7 +69,7 @@ function balanced(lines: Line[]) {
  * The fiscal year a date falls in. Refused when two years cover the date (which
  * one the entry belongs to would be a guess) or when the year is closed.
  */
-async function openYear(host: Host, date: string): Promise<string | null> {
+export async function openYear(host: Host, date: string): Promise<string | null> {
   // One operator per field reaches the data API, so the end bound is applied here.
   const years = (await all(host, 'fiscal_years', { start_date: { lte: date } })).filter((y) => day(y.end_date) >= date);
   if (years.length > 1) {
@@ -136,7 +136,7 @@ async function rated(host: Host, lines: Line[], date: string): Promise<Line[]> {
   return out;
 }
 
-async function writeLines(host: Host, entryId: string, lines: Line[]) {
+export async function writeLines(host: Host, entryId: string, lines: Line[]) {
   for (const l of lines) {
     await host.collections.insert(L, {
       entry_id: entryId,
@@ -190,11 +190,16 @@ const voidEntry: ExtensionAction = async (input, host) => {
   if (e.status !== 'posted') throw new ActionRefusal(409, 'entry_not_posted', 'Only a posted entry is voided.');
   // The original's year may be closed: the reversal is booked today, in the open
   // year, and the closed year is never reopened (a storno in the current period).
-  const today = todayIn(host.timezone);
-  const fy = await openYear(host, today);
+  return takeBack(host, e, todayIn(host.timezone));
+};
+
+/** The reversal of a posted entry on `date`, posted; refused before anything is written when its year is closed. */
+export async function takeBack(host: Host, e: Row, date: string) {
+  const id = String(e.id);
+  const fy = await openYear(host, date);
   const original = await host.collections.update(E, id, { status: 'voided' }, { expect: { status: ['posted'] } });
   const reversal = await host.collections.insert(E, {
-    date: today,
+    date,
     description: `VOID: ${e.description}`,
     reference: `VOID-${e.reference ?? e.id}`,
     fiscal_year_id: fy,
@@ -202,7 +207,7 @@ const voidEntry: ExtensionAction = async (input, host) => {
   const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...(l as Line), debit: Number(l.credit), credit: Number(l.debit), amount_foreign: undefined }));
   await writeLines(host, reversal.id as string, lines);
   return { reversal: await host.collections.update(E, reversal.id as string, { status: 'posted' }), original };
-};
+}
 
 /** A draft removed; a posted entry is voided instead. Its lines go with it. */
 const deleteEntry: ExtensionAction = async (input, host) => {

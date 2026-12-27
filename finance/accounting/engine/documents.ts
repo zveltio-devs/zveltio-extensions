@@ -1,0 +1,501 @@
+// Invoices into the books by themselves: what `finance/invoicing` issued, what
+// `finance/purchases` approved, and the money on both. The job compares each
+// document with what it posted for it (`posted_documents`) and settles the
+// difference: a new one is posted, a changed or withdrawn one is taken back with
+// a reversal and posted again as it is now. Neither extension knows of it; a firm
+// that installed only one gets that one's entries.
+import { ActionRefusal, type ExtensionAction, type ExtensionJob, todayIn } from '@zveltio/sdk/extension';
+import { E, type Host, type Line, type Row, all, balanced, day, money, openYear, takeBack, writeLines } from './actions.js';
+import { type Entry, type FirmVat, PURPOSES, type Purpose, type RateAt, looseNote, purchaseEntries, saleEntries } from './entries.js';
+
+const DOCS = 'posted_documents';
+const SETTINGS = 'posting_settings';
+const ACCOUNTS = 'posting_accounts';
+const SUPPLIERS = 'supplier_accounts';
+
+/** The data API calls one run may make, under the engine's 1,000, and its time; the rest waits for the next run. */
+const RUN_CALLS = 700;
+const RUN_MS = 35_000;
+/** The BNR publishes no rate on days off; one older than this is another week's. */
+const RATE_DAYS = 7;
+
+const records = (res: Row) => (res.records as Row[]) ?? [];
+
+async function settings(host: Host): Promise<Row | undefined> {
+  return records(await host.collections.list(SETTINGS, { limit: 1, count: 'none' }))[0];
+}
+
+const shift = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** `read` of another extension's records, or null where that extension is not installed. */
+async function installed<T>(read: Promise<T>): Promise<T | null> {
+  try {
+    return await read;
+  } catch (err) {
+    if ((err as { status?: number }).status === 404) return null;
+    throw err;
+  }
+}
+
+interface Run {
+  host: Host;
+  from: string;
+  today: string;
+  accounts: Map<string, string>;
+  /** Set when purchases need it: how the firm stands with VAT, or null while its details are not filled in. */
+  firm?: FirmVat | null;
+  rates: Map<string, number | null>;
+  calls: number;
+  until: number;
+}
+
+const spent = (run: Run) => run.calls >= RUN_CALLS || Date.now() > run.until;
+
+async function firmVat(run: Run): Promise<FirmVat | null> {
+  if (run.firm === undefined) {
+    const found = await installed(run.host.collections.list('company_profile', { sort: 'created_at', order: 'asc', limit: 1, count: 'none' }));
+    const c = found && records(found)[0];
+    run.firm = !c ? null : c.vat_payer === false ? 'none' : c.vat_on_collection ? 'cash' : 'normal';
+    run.calls++;
+  }
+  return run.firm;
+}
+
+/** The rates a document's days need, read before its entries are worked out. */
+async function ratesFor(run: Run, currency: string, dates: string[]): Promise<RateAt> {
+  const newest = async (from: string, to: string, date: string) => {
+    const filter = { from_currency: from, to_currency: to, date: { lte: date } };
+    const r = records(await run.host.collections.list('exchange_rates', { filter, limit: 1, sort: 'date', order: 'desc', count: 'none' }))[0];
+    run.calls++;
+    return r && Number(r.rate) > 0 && day(r.date) >= shift(date, -RATE_DAYS) ? { rate: Number(r.rate), date: day(r.date) } : null;
+  };
+  if (currency !== 'RON') {
+    for (const date of new Set(dates)) {
+      if (run.rates.has(`${currency}:${date}`)) continue;
+      const direct = await newest(currency, 'RON', date);
+      const inverse = direct?.date === date ? null : await newest('RON', currency, date);
+      const rate = direct && (!inverse || direct.date >= inverse.date) ? direct.rate : inverse ? Math.round(1e6 / inverse.rate) / 1e6 : null;
+      run.rates.set(`${currency}:${date}`, rate);
+    }
+  }
+  return (c, date) => run.rates.get(`${c}:${date}`) ?? null;
+}
+
+const currencyOf = (r: Row) => String(r.currency ?? 'RON');
+
+/** What a document is known by before anything is posted for it. */
+interface Root {
+  key: string;
+  /** Changes whenever the document does, or the day posting starts from. */
+  seen: string;
+  doc: Row;
+  entries: Entry[];
+  /** The same mark for the credit notes settled with an invoice, by their row's key. */
+  notes?: Map<string, string>;
+  /** Kept from the first posting: a firm that registers for VAT later does not change what it bought before. */
+  firm?: FirmVat;
+}
+
+/** The ledger lines of an entry, each on its account; refused while one of its accounts is not chosen. */
+function ledger(run: Run, e: Entry, purchases?: string | null): Line[] {
+  return e.lines.map((l) => {
+    const account = (l.to === 'purchases' && purchases) || run.accounts.get(l.to);
+    if (!account) throw new ActionRefusal(409, 'account_not_chosen', `Choose the account for "${l.to}" (${PURPOSES[l.to][0]}) in Accounts for documents.`);
+    return {
+      account_id: account,
+      debit: money(Math.max(l.amount, 0)),
+      credit: money(Math.max(-l.amount, 0)),
+      ...(l.foreign ? { currency: e.currency, exchange_rate: e.rate, amount_foreign: money(Math.abs(l.foreign)) } : {}),
+    };
+  });
+}
+
+/**
+ * Take back what a document's row posted, on the entry's own day, or today when
+ * its year is closed since or the document itself was cancelled today. One a
+ * person voided already is left as it is. Refuses before it writes.
+ */
+async function takeBackPosted(run: Run, entryId: unknown, cancelled: boolean): Promise<void> {
+  const e = await run.host.collections.read(E, String(entryId));
+  run.calls++;
+  if (!e || e.status !== 'posted') return;
+  const own = day(e.date);
+  let on = cancelled && run.today > own ? run.today : own;
+  if (on === own) {
+    await openYear(run.host, own).catch((err) => {
+      if (!(err instanceof ActionRefusal)) throw err;
+      on = run.today;
+    });
+  }
+  await takeBack(run.host, e, on);
+  run.calls += 10;
+}
+
+/** Bring what is posted for one document to what it asks for now. */
+async function settle(run: Run, root: Root): Promise<void> {
+  const { host } = run;
+  const rows = await all(host, DOCS, { root: root.key });
+  run.calls++;
+  const known = new Map(rows.map((r) => [String(r.key), r]));
+  const supplier = root.doc.supplier_id ? String(root.doc.supplier_id) : null;
+  let problems = false;
+
+  for (const e of root.entries) {
+    const row = known.get(e.key);
+    if ((e.lines.length === 0 && !e.problem) || (e.date < run.from && !row?.entry_id)) continue;
+    known.delete(e.key);
+    const fingerprint = JSON.stringify([e.date, e.number, e.currency, e.rate, e.lines]);
+    const head: Row = {
+      key: e.key,
+      root: root.key,
+      kind: e.kind,
+      document_date: e.date,
+      document_number: e.number,
+      partner: e.partner,
+      amount: money(e.total),
+      currency: e.currency,
+      ...(e.kind === 'purchase' ? { supplier_id: supplier, firm_vat: root.firm } : {}),
+    };
+    const save = async (data: Row) => {
+      run.calls++;
+      return row ? host.collections.update(DOCS, String(row.id), data) : host.collections.insert(DOCS, { ...head, ...data });
+    };
+    if (row?.entry_id && row.fingerprint === fingerprint && !e.problem) {
+      if (row.status !== 'posted') await save({ status: 'posted', problem: null });
+      continue;
+    }
+    try {
+      if (e.problem) throw new ActionRefusal(409, 'no_rate', e.problem);
+      // An account a person chose for this invoice stays; else the supplier's; else the general one, to be looked at.
+      let chosen = (row?.account_id as string | null | undefined) ?? null;
+      let guessed = false;
+      if (e.kind === 'purchase' && !chosen) {
+        const rule = supplier && records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: supplier }, limit: 1, count: 'none' }))[0];
+        run.calls++;
+        if (rule) chosen = String(rule.account_id);
+        else guessed = true;
+      }
+      const lines = ledger(run, e, chosen);
+      balanced(lines);
+      const fy = await openYear(host, e.date);
+      run.calls++;
+      if (row?.entry_id) await takeBackPosted(run, row.entry_id, false);
+      const entry = await post(run, e, lines, fy);
+      await save({
+        ...head,
+        status: 'posted',
+        problem: null,
+        entry_id: entry,
+        fingerprint,
+        to_check: e.check ?? (guessed ? 'account' : null),
+        ...(e.kind === 'purchase' ? { account_id: chosen ?? run.accounts.get('purchases') } : {}),
+      });
+    } catch (err) {
+      // Every refusal comes before the first write, so the run goes on with the rest.
+      if (!(err instanceof ActionRefusal)) throw err;
+      problems = true;
+      if (row?.status !== 'problem' || row.problem !== err.message) await save({ status: 'problem', problem: err.message, ...(row ? {} : { fingerprint: null }) });
+    }
+  }
+
+  // Not asked for any more: a payment deleted, an invoice cancelled or sent back to be checked.
+  for (const [key, row] of known) {
+    if (row.status === 'not_posted') continue;
+    try {
+      if (row.entry_id) await takeBackPosted(run, row.entry_id, key === root.key && root.doc.status === 'cancelled');
+    } catch (err) {
+      if (!(err instanceof ActionRefusal)) throw err;
+      problems = true;
+      if (row.problem !== err.message) await host.collections.update(DOCS, String(row.id), { status: 'problem', problem: err.message });
+      continue;
+    }
+    if (key === root.key) await host.collections.update(DOCS, String(row.id), { status: 'not_posted', entry_id: null, fingerprint: null, problem: null, to_check: null });
+    else await host.collections.delete(DOCS, String(row.id));
+    run.calls++;
+  }
+
+  // Each document's row says how it was when it was settled, so the next run passes it by until it changes.
+  const marks = new Map([[root.key, root.seen], ...(root.notes ?? [])]);
+  for (const row of await all(host, DOCS, { root: root.key })) {
+    const seen = problems ? null : marks.get(String(row.key));
+    marks.delete(String(row.key));
+    if (seen === undefined || (row.seen ?? null) === seen) continue;
+    await host.collections.update(DOCS, String(row.id), { seen });
+    run.calls++;
+  }
+  run.calls++;
+  if (!marks.has(root.key)) return;
+  const { doc } = root;
+  await host.collections.insert(DOCS, {
+    key: root.key,
+    root: root.key,
+    kind: root.key.startsWith('purchase') ? 'purchase' : root.key.startsWith('credit') ? 'credit_note' : 'sale',
+    document_date: day(doc.issue_date),
+    document_number: doc.number ?? null,
+    partner: doc.client_name ?? doc.supplier_name ?? null,
+    amount: Number(doc.total ?? 0),
+    currency: currencyOf(doc),
+    status: 'not_posted',
+    // One of its payments could not be posted: that row is tried again, and this one with it.
+    seen: problems ? null : root.seen,
+  });
+  run.calls++;
+}
+
+async function post(run: Run, e: Entry, lines: Line[], fy: string | null): Promise<string> {
+  const { host } = run;
+  const entry = await host.collections.insert(E, { date: e.date, description: e.description.slice(0, 2000), reference: e.number || null, fiscal_year_id: fy });
+  const id = String(entry.id);
+  await writeLines(host, id, lines);
+  await host.collections.update(E, id, { status: 'posted' }, { expect: { status: ['draft'] } });
+  run.calls += 2 + lines.length;
+  return id;
+}
+
+/** One invoice, credit note or supplier invoice, read whole and settled. */
+async function document(run: Run, collection: string, id: string): Promise<void> {
+  const { host } = run;
+  const c = host.collections;
+  const doc = await c.read(collection, id);
+  run.calls++;
+  if (!doc) return;
+  const seen = `${doc.updated_at}|${run.from}`;
+  const key = `${collection}:${id}`;
+
+  if (collection === 'purchase_invoices') {
+    const approved = ['approved', 'partially_paid', 'paid'].includes(String(doc.status));
+    const payments = await all(host, 'purchase_payments', { invoice_id: id });
+    const before = records(await c.list(DOCS, { filter: { key }, limit: 1, count: 'none' }))[0];
+    run.calls += 2;
+    const firm = (before?.entry_id && (before.firm_vat as FirmVat)) || (await firmVat(run));
+    if (!firm && approved) {
+      const problem = 'Fill in the company details in Invoicing: whether the firm is registered for VAT decides how its purchases are posted.';
+      const entry = purchaseEntries({ invoice: doc, payments: [] }, 'none', () => null)[0] as Entry;
+      return settle(run, { key, seen, doc, entries: [{ ...entry, problem }] });
+    }
+    const rateAt = await ratesFor(run, currencyOf(doc), [day(doc.issue_date), ...payments.map((p) => day(p.payment_date))]);
+    const entries = approved ? purchaseEntries({ invoice: doc, payments }, firm ?? 'none', rateAt) : [];
+    return settle(run, { key, seen, doc, entries, firm: firm ?? undefined });
+  }
+
+  if (collection === 'credit_notes') {
+    const rateAt = await ratesFor(run, currencyOf(doc), [day(doc.issue_date)]);
+    return settle(run, { key, seen, doc, entries: [looseNote(doc, rateAt)] });
+  }
+
+  const [lines, payments, notes] = [
+    await all(host, 'invoice_lines', { invoice_id: id }),
+    await all(host, 'invoice_payments', { invoice_id: id }),
+    await all(host, 'credit_notes', { original_invoice_id: id, status: { in: ['issued', 'partially_applied', 'applied'] } }),
+  ];
+  const named = [...new Set(lines.map((l) => l.product_id).filter(Boolean).map(String))];
+  const products = named.length ? await installed(all(host, 'products', { id: { in: named } })) : [];
+  run.calls += 4;
+  const goods = new Set((products ?? []).filter((p) => p.kind === 'product').map((p) => String(p.id)));
+  const rateAt = await ratesFor(run, currencyOf(doc), payments.filter((p) => p.payment_method !== 'credit_note').map((p) => day(p.payment_date)));
+  const sale = {
+    invoice: doc,
+    lines: lines.map((l) => ({ base: Number(l.quantity ?? 0) * Number(l.unit_price ?? 0), goods: goods.has(String(l.product_id)) })),
+    notes,
+    payments,
+  };
+  return settle(run, {
+    key,
+    seen,
+    doc,
+    entries: saleEntries(sale, rateAt),
+    notes: new Map(notes.map((n) => [`credit_notes:${n.id}`, `${n.updated_at}|${run.from}`])),
+  });
+}
+
+/** Whether a document that has nothing posted has nothing to post: most of what a firm issued before the start. */
+function idle(collection: string, d: Row, from: string): boolean {
+  if (d.status === 'received' || d.status === 'rejected') return true;
+  const old = day(d.issue_date) < from;
+  if (collection === 'credit_notes') return old;
+  const unpaid = Number(d.amount_paid ?? 0) === 0;
+  if (unpaid) return old || d.status === 'cancelled' || d.doc_type === 'proforma';
+  return old && Boolean(d.paid_at) && day(d.paid_at) < from;
+}
+
+const SCAN: Record<string, { filter: Row; fields: string }> = {
+  invoices: {
+    filter: { status: { neq: 'draft' }, doc_type: { in: ['invoice', 'proforma'] } },
+    fields: 'id,updated_at,issue_date,status,doc_type,amount_paid,paid_at',
+  },
+  credit_notes: { filter: { status: { neq: 'draft' } }, fields: 'id,updated_at,issue_date,status,original_invoice_id' },
+  purchase_invoices: { filter: {}, fields: 'id,updated_at,issue_date,status,doc_type,amount_paid,paid_at' },
+};
+
+/** Settle what changed in one collection since a day; false when the run has to stop before the end. */
+async function changed(run: Run, collection: string, since: string | null): Promise<boolean> {
+  const { host } = run;
+  const { filter, fields } = SCAN[collection] as { filter: Row; fields: string };
+  const f = { ...filter, ...(since ? { updated_at: { gte: `${since}T00:00:00.000Z` } } : {}) };
+  for (let page = 1; ; page++) {
+    const res = await installed(host.collections.list(collection, { filter: f, fields, sort: 'created_at', order: 'asc', limit: 500, page, count: 'none' }));
+    run.calls++;
+    if (!res) return true;
+    const found = records(res);
+    const keys = found.map((d) => `${collection}:${d.id}`);
+    const rows = keys.length ? records(await host.collections.list(DOCS, { filter: { key: { in: keys } }, limit: 500, count: 'none' })) : [];
+    run.calls++;
+    const known = new Map(rows.map((r) => [String(r.key), r]));
+    for (const d of found) {
+      const row = known.get(`${collection}:${d.id}`);
+      // One with a problem is tried again after everything new.
+      if (row ? !row.seen || row.seen === `${d.updated_at}|${run.from}` : idle(collection, d, run.from)) continue;
+      if (spent(run)) return false;
+      // A note on an invoice is settled with it: the note changes what is open there.
+      if (d.original_invoice_id) await document(run, 'invoices', String(d.original_invoice_id));
+      else await document(run, collection, String(d.id));
+    }
+    if (found.length < 500) return true;
+  }
+}
+
+/** Post every document that is new or changed; then try again those that could not be posted. */
+export async function postAll(host: Host): Promise<void> {
+  const s = await settings(host);
+  if (!s?.post_from) return;
+  const accounts = new Map((await all(host, ACCOUNTS, {})).filter((r) => r.account_id).map((r) => [String(r.purpose), String(r.account_id)]));
+  const run: Run = {
+    host,
+    from: day(s.post_from),
+    today: todayIn(host.timezone),
+    accounts,
+    rates: new Map(),
+    calls: 3,
+    until: Date.now() + RUN_MS,
+  };
+  const now = new Date().toISOString().slice(0, 10);
+  // A day's overlap: a change made in a long transaction is written with the time that one began.
+  const since = s.checked_on ? shift(day(s.checked_on), -1) : null;
+  for (const collection of Object.keys(SCAN)) if (!(await changed(run, collection, since))) return;
+  if (day(s.checked_on) !== now) await host.collections.update(SETTINGS, String(s.id), { checked_on: now });
+  const again = new Set((await all(host, DOCS, { status: 'problem' })).map((r) => String(r.root)));
+  for (const root of again) {
+    if (spent(run)) return;
+    const [collection, id] = root.split(':') as [string, string];
+    await document(run, collection, id);
+  }
+}
+
+export const postDocumentsJob: ExtensionJob = async (_input, host) => {
+  await postAll(host);
+};
+
+// ── What a person does ─────────────────────────────────────────
+
+/** Accounts a supplier's invoice is often posted to, so that one can be picked at once. */
+const COMMON: [string, string, string][] = [
+  ['371', 'Mărfuri', 'asset'],
+  ['3021', 'Materiale auxiliare', 'asset'],
+  ['303', 'Materiale de natura obiectelor de inventar', 'asset'],
+  ['409', 'Furnizori - debitori', 'asset'],
+  ['6022', 'Cheltuieli privind combustibilii', 'expense'],
+  ['604', 'Cheltuieli privind materialele nestocate', 'expense'],
+  ['605', 'Cheltuieli privind utilitățile', 'expense'],
+  ['611', 'Cheltuieli cu întreținerea și reparațiile', 'expense'],
+  ['612', 'Cheltuieli cu redevențele, locațiile de gestiune și chiriile', 'expense'],
+  ['613', 'Cheltuieli cu primele de asigurare', 'expense'],
+  ['622', 'Cheltuieli privind comisioanele și onorariile', 'expense'],
+  ['623', 'Cheltuieli de protocol, reclamă și publicitate', 'expense'],
+  ['624', 'Cheltuieli cu transportul de bunuri și personal', 'expense'],
+  ['626', 'Cheltuieli poștale și taxe de telecomunicații', 'expense'],
+  ['627', 'Cheltuieli cu serviciile bancare și asimilate', 'expense'],
+];
+
+/**
+ * Start posting from a day on. The accounts the entries need are added where
+ * the chart lacks them, with their names in Romania's general chart; one that
+ * is there, and an account already chosen for a purpose, stay as they are.
+ */
+const startPosting: ExtensionAction = async (input, host) => {
+  const { from } = input as { from: string };
+  const wanted: [string, string, string][] = [...Object.values(PURPOSES).map((p) => [...p] as [string, string, string]), ...COMMON];
+  const byCode = new Map((await all(host, 'accounts', { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
+  for (const [code, name, type] of wanted) {
+    if (!byCode.has(code)) byCode.set(code, String((await host.collections.insert('accounts', { code, name, type })).id));
+  }
+  const chosen = new Set((await all(host, ACCOUNTS, {})).map((r) => String(r.purpose)));
+  for (const purpose of Object.keys(PURPOSES) as Purpose[]) {
+    if (!chosen.has(purpose)) await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
+  }
+  const s = await settings(host);
+  // `checked_on` empty: everything is looked at again from the new day.
+  if (s) await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null });
+  else await host.collections.insert(SETTINGS, { singleton: 'posting', post_from: from });
+  return { job: await enqueue(host) };
+};
+
+const enqueue = (host: Host) => (host as Parameters<ExtensionAction>[1]).enqueue('postDocuments', {});
+
+/** What is posted stays; nothing more is, until it is started again. */
+const stopPosting: ExtensionAction = async (_input, host) => {
+  const s = await settings(host);
+  if (!s?.post_from) throw new ActionRefusal(409, 'not_started', 'Documents are not being posted.');
+  return host.collections.update(SETTINGS, String(s.id), { post_from: null });
+};
+
+const postDocuments: ExtensionAction = async (_input, host) => {
+  if (!(await settings(host))?.post_from) throw new ActionRefusal(409, 'not_started', 'Say first from which day documents are posted.');
+  return { job: await enqueue(host) };
+};
+
+async function posted(host: Host, id: string): Promise<Row> {
+  const row = await host.collections.read(DOCS, id);
+  if (!row) throw new ActionRefusal(404, 'document_not_found', 'No such document.');
+  return row;
+}
+
+/**
+ * Another account for a supplier's invoice: its entry is taken back and posted
+ * again on the same day, and the supplier's next invoices go there too.
+ */
+const setPurchaseAccount: ExtensionAction = async (input, host) => {
+  const { id, account_id, remember } = input as { id: string; account_id: string; remember?: boolean };
+  const row = await posted(host, id);
+  if (row.kind !== 'purchase') throw new ActionRefusal(409, 'not_a_purchase', 'Only a supplier invoice has an account to choose.');
+  const account = await host.collections.read('accounts', account_id);
+  if (!account) throw new ActionRefusal(404, 'account_not_found', 'No such account.');
+  if (remember !== false && row.supplier_id) {
+    const rule = records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: row.supplier_id }, limit: 1, count: 'none' }))[0];
+    if (rule) await host.collections.update(SUPPLIERS, String(rule.id), { account_id });
+    else await host.collections.insert(SUPPLIERS, { supplier_id: row.supplier_id, supplier_name: row.partner, account_id });
+  }
+  const to_check = row.to_check === 'account' ? null : (row.to_check ?? null);
+  if (row.account_id === account_id || !row.entry_id) return host.collections.update(DOCS, id, { account_id, to_check });
+  const e = await host.collections.read(E, String(row.entry_id));
+  if (e?.status !== 'posted') throw new ActionRefusal(409, 'entry_not_posted', 'The entry of this invoice was voided by hand; book it by hand too.');
+  const date = day(e.date);
+  const fy = await openYear(host, date);
+  const lines = (await all(host, 'journal_lines', { entry_id: e.id })).map((l) => ({
+    ...(l as unknown as Line),
+    debit: Number(l.debit),
+    credit: Number(l.credit),
+    exchange_rate: Number(l.exchange_rate ?? 1),
+    amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign),
+    account_id: l.account_id === row.account_id ? account_id : String(l.account_id),
+  }));
+  await takeBack(host, e, date);
+  const again = await host.collections.insert(E, { date, description: e.description, reference: e.reference ?? null, fiscal_year_id: fy });
+  await writeLines(host, String(again.id), lines);
+  await host.collections.update(E, String(again.id), { status: 'posted' }, { expect: { status: ['draft'] } });
+  return host.collections.update(DOCS, id, { account_id, to_check, entry_id: again.id }, { expect: { entry_id: [String(row.entry_id)] } });
+};
+
+/** A person looked at the entry and it is right. */
+const confirmDocument: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  await posted(host, id);
+  return host.collections.update(DOCS, id, { to_check: null });
+};
+
+export const documentActions: Record<string, ExtensionAction> = {
+  startPosting,
+  stopPosting,
+  postDocuments,
+  setPurchaseAccount,
+  confirmDocument,
+};

@@ -179,11 +179,14 @@ var voidEntry = async (input, host) => {
   const e = await load(host, E, id, "entry");
   if (e.status !== "posted")
     throw new ActionRefusal(409, "entry_not_posted", "Only a posted entry is voided.");
-  const today = todayIn(host.timezone);
-  const fy = await openYear(host, today);
+  return takeBack(host, e, todayIn(host.timezone));
+};
+async function takeBack(host, e, date) {
+  const id = String(e.id);
+  const fy = await openYear(host, date);
   const original = await host.collections.update(E, id, { status: "voided" }, { expect: { status: ["posted"] } });
   const reversal = await host.collections.insert(E, {
-    date: today,
+    date,
     description: `VOID: ${e.description}`,
     reference: `VOID-${e.reference ?? e.id}`,
     fiscal_year_id: fy
@@ -191,7 +194,7 @@ var voidEntry = async (input, host) => {
   const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...l, debit: Number(l.credit), credit: Number(l.debit), amount_foreign: undefined }));
   await writeLines(host, reversal.id, lines);
   return { reversal: await host.collections.update(E, reversal.id, { status: "posted" }), original };
-};
+}
 var deleteEntry = async (input, host) => {
   const { id } = input;
   const e = await load(host, E, id, "entry");
@@ -431,12 +434,151 @@ var accountingActions = {
   generateD300
 };
 
+// engine/entries.ts
+var PURPOSES = {
+  customers: ["4111", "Clien\u021Bi", "asset"],
+  advances: ["419", "Clien\u021Bi - creditori", "liability"],
+  sales_goods: ["707", "Venituri din v\xE2nzarea m\u0103rfurilor", "revenue"],
+  sales_services: ["704", "Venituri din servicii prestate", "revenue"],
+  suppliers: ["401", "Furnizori", "liability"],
+  purchases: ["628", "Alte cheltuieli cu serviciile executate de ter\u021Bi", "expense"],
+  vat_collected: ["4427", "TVA colectat\u0103", "liability"],
+  vat_deductible: ["4426", "TVA deductibil\u0103", "asset"],
+  vat_pending: ["4428", "TVA neexigibil\u0103", "liability"],
+  bank: ["5121", "Conturi la b\u0103nci \xEEn lei", "asset"],
+  bank_currency: ["5124", "Conturi la b\u0103nci \xEEn valut\u0103", "asset"],
+  cash: ["5311", "Casa \xEEn lei", "asset"],
+  cash_currency: ["5314", "Casa \xEEn valut\u0103", "asset"],
+  card: ["5125", "Sume \xEEn curs de decontare", "asset"],
+  cheques: ["5112", "Cecuri de \xEEncasat", "asset"],
+  clearing: ["473", "Decont\u0103ri din opera\u021Biuni \xEEn curs de clarificare", "asset"],
+  rate_loss: ["6651", "Diferen\u021Be nefavorabile de curs valutar", "expense"],
+  rate_gain: ["7651", "Diferen\u021Be favorabile de curs valutar", "revenue"],
+  rounding_loss: ["6588", "Alte cheltuieli de exploatare", "expense"],
+  rounding_gain: ["7588", "Alte venituri din exploatare", "revenue"]
+};
+var EU = new Set("AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI".split(" "));
+
+// engine/documents.ts
+var DOCS = "posted_documents";
+var SETTINGS = "posting_settings";
+var ACCOUNTS = "posting_accounts";
+var SUPPLIERS = "supplier_accounts";
+var records = (res) => res.records ?? [];
+async function settings(host) {
+  return records(await host.collections.list(SETTINGS, { limit: 1, count: "none" }))[0];
+}
+var COMMON = [
+  ["371", "M\u0103rfuri", "asset"],
+  ["3021", "Materiale auxiliare", "asset"],
+  ["303", "Materiale de natura obiectelor de inventar", "asset"],
+  ["409", "Furnizori - debitori", "asset"],
+  ["6022", "Cheltuieli privind combustibilii", "expense"],
+  ["604", "Cheltuieli privind materialele nestocate", "expense"],
+  ["605", "Cheltuieli privind utilit\u0103\u021Bile", "expense"],
+  ["611", "Cheltuieli cu \xEEntre\u021Binerea \u0219i repara\u021Biile", "expense"],
+  ["612", "Cheltuieli cu redeven\u021Bele, loca\u021Biile de gestiune \u0219i chiriile", "expense"],
+  ["613", "Cheltuieli cu primele de asigurare", "expense"],
+  ["622", "Cheltuieli privind comisioanele \u0219i onorariile", "expense"],
+  ["623", "Cheltuieli de protocol, reclam\u0103 \u0219i publicitate", "expense"],
+  ["624", "Cheltuieli cu transportul de bunuri \u0219i personal", "expense"],
+  ["626", "Cheltuieli po\u0219tale \u0219i taxe de telecomunica\u021Bii", "expense"],
+  ["627", "Cheltuieli cu serviciile bancare \u0219i asimilate", "expense"]
+];
+var startPosting = async (input, host) => {
+  const { from } = input;
+  const wanted = [...Object.values(PURPOSES).map((p) => [...p]), ...COMMON];
+  const byCode = new Map((await all(host, "accounts", { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
+  for (const [code, name, type] of wanted) {
+    if (!byCode.has(code))
+      byCode.set(code, String((await host.collections.insert("accounts", { code, name, type })).id));
+  }
+  const chosen = new Set((await all(host, ACCOUNTS, {})).map((r) => String(r.purpose)));
+  for (const purpose of Object.keys(PURPOSES)) {
+    if (!chosen.has(purpose))
+      await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
+  }
+  const s = await settings(host);
+  if (s)
+    await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null });
+  else
+    await host.collections.insert(SETTINGS, { singleton: "posting", post_from: from });
+  return { job: await enqueue(host) };
+};
+var enqueue = (host) => host.enqueue("postDocuments", {});
+var stopPosting = async (_input, host) => {
+  const s = await settings(host);
+  if (!s?.post_from)
+    throw new ActionRefusal(409, "not_started", "Documents are not being posted.");
+  return host.collections.update(SETTINGS, String(s.id), { post_from: null });
+};
+var postDocuments = async (_input, host) => {
+  if (!(await settings(host))?.post_from)
+    throw new ActionRefusal(409, "not_started", "Say first from which day documents are posted.");
+  return { job: await enqueue(host) };
+};
+async function posted(host, id) {
+  const row = await host.collections.read(DOCS, id);
+  if (!row)
+    throw new ActionRefusal(404, "document_not_found", "No such document.");
+  return row;
+}
+var setPurchaseAccount = async (input, host) => {
+  const { id, account_id, remember } = input;
+  const row = await posted(host, id);
+  if (row.kind !== "purchase")
+    throw new ActionRefusal(409, "not_a_purchase", "Only a supplier invoice has an account to choose.");
+  const account = await host.collections.read("accounts", account_id);
+  if (!account)
+    throw new ActionRefusal(404, "account_not_found", "No such account.");
+  if (remember !== false && row.supplier_id) {
+    const rule = records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: row.supplier_id }, limit: 1, count: "none" }))[0];
+    if (rule)
+      await host.collections.update(SUPPLIERS, String(rule.id), { account_id });
+    else
+      await host.collections.insert(SUPPLIERS, { supplier_id: row.supplier_id, supplier_name: row.partner, account_id });
+  }
+  const to_check = row.to_check === "account" ? null : row.to_check ?? null;
+  if (row.account_id === account_id || !row.entry_id)
+    return host.collections.update(DOCS, id, { account_id, to_check });
+  const e = await host.collections.read(E, String(row.entry_id));
+  if (e?.status !== "posted")
+    throw new ActionRefusal(409, "entry_not_posted", "The entry of this invoice was voided by hand; book it by hand too.");
+  const date = day(e.date);
+  const fy = await openYear(host, date);
+  const lines = (await all(host, "journal_lines", { entry_id: e.id })).map((l) => ({
+    ...l,
+    debit: Number(l.debit),
+    credit: Number(l.credit),
+    exchange_rate: Number(l.exchange_rate ?? 1),
+    amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign),
+    account_id: l.account_id === row.account_id ? account_id : String(l.account_id)
+  }));
+  await takeBack(host, e, date);
+  const again = await host.collections.insert(E, { date, description: e.description, reference: e.reference ?? null, fiscal_year_id: fy });
+  await writeLines(host, String(again.id), lines);
+  await host.collections.update(E, String(again.id), { status: "posted" }, { expect: { status: ["draft"] } });
+  return host.collections.update(DOCS, id, { account_id, to_check, entry_id: again.id }, { expect: { entry_id: [String(row.entry_id)] } });
+};
+var confirmDocument = async (input, host) => {
+  const { id } = input;
+  await posted(host, id);
+  return host.collections.update(DOCS, id, { to_check: null });
+};
+var documentActions = {
+  startPosting,
+  stopPosting,
+  postDocuments,
+  setPurchaseAccount,
+  confirmDocument
+};
+
 // engine/index.ts
 var extension = {
   name: "finance/accounting",
   category: "finance",
   mountStrategy: "subapp",
-  actions: accountingActions,
+  actions: { ...accountingActions, ...documentActions },
   async register() {}
 };
 var engine_default = extension;

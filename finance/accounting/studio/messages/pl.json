@@ -82,5 +82,21 @@
   "finance.accounting.ui.totals": "Sumy",
   "finance.accounting.voidConfirm": "Stornować ten zapis? Zapis stornujący z dzisiejszą datą wycofa go z ksiąg.",
   "finance.accounting.voidEntry": "Storno zapisu",
-  "finance.accounting.d300Draft": "Plik jest szkicem dla księgowego: kwoty z kont VAT w okresie. Nie jest to deklaracja D300 i ANAF jej nie przyjmie. Kontynuować?"
+  "finance.accounting.d300Draft": "Plik jest szkicem dla księgowego: kwoty z kont VAT w okresie. Nie jest to deklaracja D300 i ANAF jej nie przyjmie. Kontynuować?",
+  "finance.accounting.btn.checked": "Jest poprawnie",
+  "finance.accounting.btn.postNow": "Zaksięguj teraz",
+  "finance.accounting.btn.setAccount": "Wybierz konto",
+  "finance.accounting.btn.startPosting": "Księguj dokumenty od dnia",
+  "finance.accounting.btn.stopPosting": "Zatrzymaj",
+  "finance.accounting.input.from": "Od dnia",
+  "finance.accounting.input.remember": "Także dla kolejnych faktur tego dostawcy",
+  "finance.accounting.stopConfirm": "Zatrzymać księgowanie dokumentów? To, co zaksięgowano, pozostaje.",
+  "finance.accounting.tab.documents": "Dokumenty",
+  "finance.accounting.tab.posted": "Zaksięgowane",
+  "finance.accounting.tab.toCheck": "Do sprawdzenia",
+  "finance.accounting.tab.notPosted": "Niezaksięgowane",
+  "finance.accounting.tab.supplierAccounts": "Konta według dostawcy",
+  "finance.accounting.tab.postingAccounts": "Konta dla dokumentów",
+  "finance.accounting.tab.posting": "Start i zatrzymanie",
+  "finance.accounting.document": "Dokument w księgach"
 }

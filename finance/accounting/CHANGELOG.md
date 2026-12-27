@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.4.0 (2026-12-27)
+
+- feat: invoices post themselves. From the day given in "Documents, Start and stop", every five minutes the engine posts what `finance/invoicing` issued, its credit notes and receipts, and what `finance/purchases` approved and its payments. A document that changed, was cancelled or lost a payment has its entry taken back and posted again
+- feat: VAT follows the firm (registered, not registered, on collection), the supplier (on collection) and reverse charge; an amount in another currency is posted at its day's rate, with the exchange difference apart
+- feat: starting adds the accounts the entries need where the chart lacks them; each can be changed in "Accounts for documents"
+- feat: a supplier's invoice goes to the account chosen for that supplier, else to 628 and to the "To check" list; "Choose the account" moves it and remembers the choice
+- a document that cannot be posted is listed with the reason and tried again by itself
+- not done: cost of goods sold and stock, fixed assets, VAT that is only partly deductible, VAT on advances, month-end revaluation of balances in other currencies, and the declarations
+
 ## 3.3.1 (2026-12-27)
 
 - the D300 draft says before it is made that it is a draft for the accountant, not the return ANAF takes

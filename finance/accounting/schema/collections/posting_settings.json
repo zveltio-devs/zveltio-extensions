@@ -1,0 +1,128 @@
+{
+  "name": "posting_settings",
+  "displayName": "Posting of documents",
+  "translations": {
+    "ro": {
+      "displayName": "Înregistrarea documentelor"
+    },
+    "de": {
+      "displayName": "Buchung der Belege"
+    },
+    "fr": {
+      "displayName": "Comptabilisation des documents"
+    },
+    "es": {
+      "displayName": "Contabilización de documentos"
+    },
+    "it": {
+      "displayName": "Registrazione dei documenti"
+    },
+    "hu": {
+      "displayName": "Bizonylatok könyvelése"
+    },
+    "nl": {
+      "displayName": "Boeken van documenten"
+    },
+    "pl": {
+      "displayName": "Księgowanie dokumentów"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "singleton",
+      "type": "text",
+      "label": "Key",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": {
+          "label": "Cheie"
+        },
+        "de": {
+          "label": "Schlüssel"
+        },
+        "fr": {
+          "label": "Clé"
+        },
+        "es": {
+          "label": "Clave"
+        },
+        "it": {
+          "label": "Chiave"
+        },
+        "hu": {
+          "label": "Kulcs"
+        },
+        "nl": {
+          "label": "Sleutel"
+        },
+        "pl": {
+          "label": "Klucz"
+        }
+      }
+    },
+    {
+      "name": "post_from",
+      "type": "date",
+      "label": "Posted from",
+      "translations": {
+        "ro": {
+          "label": "Înregistrate de la"
+        },
+        "de": {
+          "label": "Gebucht ab"
+        },
+        "fr": {
+          "label": "Comptabilisés à partir du"
+        },
+        "es": {
+          "label": "Contabilizados desde"
+        },
+        "it": {
+          "label": "Registrati dal"
+        },
+        "hu": {
+          "label": "Könyvelés kezdete"
+        },
+        "nl": {
+          "label": "Geboekt vanaf"
+        },
+        "pl": {
+          "label": "Księgowane od"
+        }
+      }
+    },
+    {
+      "name": "checked_on",
+      "type": "date",
+      "label": "Last looked at",
+      "translations": {
+        "ro": {
+          "label": "Ultima verificare"
+        },
+        "de": {
+          "label": "Zuletzt geprüft"
+        },
+        "fr": {
+          "label": "Dernière vérification"
+        },
+        "es": {
+          "label": "Última revisión"
+        },
+        "it": {
+          "label": "Ultimo controllo"
+        },
+        "hu": {
+          "label": "Utolsó ellenőrzés"
+        },
+        "nl": {
+          "label": "Laatst bekeken"
+        },
+        "pl": {
+          "label": "Ostatnio sprawdzono"
+        }
+      }
+    }
+  ]
+}

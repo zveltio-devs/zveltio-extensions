@@ -82,5 +82,21 @@
   "finance.accounting.ui.totals": "Totali",
   "finance.accounting.voidConfirm": "Stornare questa registrazione? Una registrazione di storno con data odierna la toglie dai libri.",
   "finance.accounting.voidEntry": "Storna registrazione",
-  "finance.accounting.d300Draft": "Il file è una bozza per il contabile: gli importi dei conti IVA nel periodo. Non è la dichiarazione D300 e l’ANAF non lo accetta. Continuare?"
+  "finance.accounting.d300Draft": "Il file è una bozza per il contabile: gli importi dei conti IVA nel periodo. Non è la dichiarazione D300 e l’ANAF non lo accetta. Continuare?",
+  "finance.accounting.btn.checked": "È corretto",
+  "finance.accounting.btn.postNow": "Registra ora",
+  "finance.accounting.btn.setAccount": "Scegli il conto",
+  "finance.accounting.btn.startPosting": "Registra i documenti da una data",
+  "finance.accounting.btn.stopPosting": "Ferma",
+  "finance.accounting.input.from": "Dal",
+  "finance.accounting.input.remember": "Anche per le prossime fatture di questo fornitore",
+  "finance.accounting.stopConfirm": "Fermare la registrazione dei documenti? Quanto registrato resta.",
+  "finance.accounting.tab.documents": "Documenti",
+  "finance.accounting.tab.posted": "Registrati",
+  "finance.accounting.tab.toCheck": "Da verificare",
+  "finance.accounting.tab.notPosted": "Non registrati",
+  "finance.accounting.tab.supplierAccounts": "Conti per fornitore",
+  "finance.accounting.tab.postingAccounts": "Conti per i documenti",
+  "finance.accounting.tab.posting": "Avvio e arresto",
+  "finance.accounting.document": "Documento in contabilità"
 }

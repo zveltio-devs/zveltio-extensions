@@ -176,6 +176,243 @@
       ]
     },
     {
+      "type": "tabs",
+      "title": "finance.accounting.tab.documents",
+      "items": [
+        {
+          "type": "list",
+          "title": "finance.accounting.tab.posted",
+          "collection": "posted_documents",
+          "filter": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "posted"
+              ]
+            }
+          ],
+          "fields": [
+            "document_date",
+            "kind",
+            {
+              "field": "document_number",
+              "display": "mono"
+            },
+            "partner",
+            "amount",
+            "currency",
+            "account_id"
+          ],
+          "sort": "-document_date",
+          "search": true,
+          "facets": [
+            "kind"
+          ],
+          "open": "accounting.document",
+          "actions": [
+            {
+              "action": "postDocuments",
+              "label": "finance.accounting.btn.postNow",
+              "input": {}
+            }
+          ],
+          "rowActions": [
+            {
+              "action": "setPurchaseAccount",
+              "label": "finance.accounting.btn.setAccount",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "prompt": [
+                "account_id",
+                "remember"
+              ],
+              "pick": {
+                "account_id": "accounts"
+              },
+              "prefill": {
+                "account_id": {
+                  "$record": "account_id"
+                },
+                "remember": true
+              },
+              "when": [
+                {
+                  "field": "kind",
+                  "op": "eq",
+                  "value": "purchase"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "finance.accounting.tab.toCheck",
+          "collection": "posted_documents",
+          "filter": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "posted"
+              ]
+            },
+            {
+              "field": "to_check",
+              "op": "not_null"
+            }
+          ],
+          "fields": [
+            "document_date",
+            "kind",
+            {
+              "field": "document_number",
+              "display": "mono"
+            },
+            "partner",
+            "amount",
+            "currency",
+            "to_check",
+            "account_id"
+          ],
+          "open": "accounting.document",
+          "sort": "-document_date",
+          "facets": [
+            "kind"
+          ],
+          "rowActions": [
+            {
+              "action": "setPurchaseAccount",
+              "label": "finance.accounting.btn.setAccount",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "prompt": [
+                "account_id",
+                "remember"
+              ],
+              "pick": {
+                "account_id": "accounts"
+              },
+              "prefill": {
+                "account_id": {
+                  "$record": "account_id"
+                },
+                "remember": true
+              },
+              "when": [
+                {
+                  "field": "kind",
+                  "op": "eq",
+                  "value": "purchase"
+                }
+              ]
+            },
+            {
+              "action": "confirmDocument",
+              "label": "finance.accounting.btn.checked",
+              "tone": "success",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "finance.accounting.tab.notPosted",
+          "collection": "posted_documents",
+          "filter": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "problem"
+              ]
+            }
+          ],
+          "fields": [
+            "document_date",
+            "kind",
+            {
+              "field": "document_number",
+              "display": "mono"
+            },
+            "partner",
+            "amount",
+            "currency",
+            "problem"
+          ],
+          "sort": "-document_date",
+          "actions": [
+            {
+              "action": "postDocuments",
+              "label": "finance.accounting.btn.postNow",
+              "input": {}
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "finance.accounting.tab.supplierAccounts",
+          "collection": "supplier_accounts",
+          "fields": [
+            "supplier_name",
+            "account_id"
+          ],
+          "sort": "supplier_name",
+          "edit": true,
+          "delete": true
+        },
+        {
+          "type": "list",
+          "title": "finance.accounting.tab.postingAccounts",
+          "collection": "posting_accounts",
+          "fields": [
+            "purpose",
+            "account_id"
+          ],
+          "sort": "purpose",
+          "edit": true
+        },
+        {
+          "type": "list",
+          "title": "finance.accounting.tab.posting",
+          "collection": "posting_settings",
+          "fields": [
+            "post_from",
+            "checked_on"
+          ],
+          "actions": [
+            {
+              "action": "startPosting",
+              "label": "finance.accounting.btn.startPosting",
+              "prompt": [
+                "from"
+              ]
+            }
+          ],
+          "rowActions": [
+            {
+              "action": "stopPosting",
+              "label": "finance.accounting.btn.stopPosting",
+              "tone": "warning",
+              "input": {},
+              "confirm": "finance.accounting.stopConfirm"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "type": "split",
       "title": "finance.accounting.tab.recurring",
       "panes": [

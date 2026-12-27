@@ -82,5 +82,21 @@
   "finance.accounting.ui.totals": "Totaluri",
   "finance.accounting.voidConfirm": "Anulezi nota? O notă de stornare datată azi o scoate din evidență.",
   "finance.accounting.voidEntry": "Anulează nota",
-  "finance.accounting.d300Draft": "Fișierul e o ciornă pentru contabil: sumele din conturile de TVA pe perioada aleasă. Nu este declarația D300 și ANAF nu îl acceptă. Continui?"
+  "finance.accounting.d300Draft": "Fișierul e o ciornă pentru contabil: sumele din conturile de TVA pe perioada aleasă. Nu este declarația D300 și ANAF nu îl acceptă. Continui?",
+  "finance.accounting.btn.checked": "Este corect",
+  "finance.accounting.btn.postNow": "Înregistrează acum",
+  "finance.accounting.btn.setAccount": "Alege contul",
+  "finance.accounting.btn.startPosting": "Înregistrează documentele de la o dată",
+  "finance.accounting.btn.stopPosting": "Oprește",
+  "finance.accounting.input.from": "De la data",
+  "finance.accounting.input.remember": "Și pentru următoarele facturi ale furnizorului",
+  "finance.accounting.stopConfirm": "Oprești înregistrarea documentelor? Ce este înregistrat rămâne în contabilitate.",
+  "finance.accounting.tab.documents": "Documente",
+  "finance.accounting.tab.posted": "Înregistrate",
+  "finance.accounting.tab.toCheck": "De verificat",
+  "finance.accounting.tab.notPosted": "Neînregistrate",
+  "finance.accounting.tab.supplierAccounts": "Conturi pe furnizor",
+  "finance.accounting.tab.postingAccounts": "Conturi pentru documente",
+  "finance.accounting.tab.posting": "Pornire și oprire",
+  "finance.accounting.document": "Document în contabilitate"
 }
