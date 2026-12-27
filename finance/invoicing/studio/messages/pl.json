@@ -139,5 +139,7 @@
   "invoicing.vat.reverseCharge": "Odwrotne obciążenie",
   "invoicing.vat.standard": "Standardowy",
   "invoicing.action.email": "Przygotuj e-mail",
-  "invoicing.emailReady": "Wiadomość czeka w Poczcie, w Szkicach. Przeczytaj ją i wyślij stamtąd."
+  "invoicing.emailReady": "Wiadomość czeka w Poczcie, w Szkicach. Przeczytaj ją i wyślij stamtąd.",
+  "invoicing.action.retryEmail": "Wyślij e-mail ponownie",
+  "invoicing.retryEmailConfirm": "Ten e-mail mógł już dotrzeć do klienta. Wysłać go jeszcze raz?"
 }

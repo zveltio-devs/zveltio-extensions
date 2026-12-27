@@ -1,4 +1,4 @@
-import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
+import { ActionRefusal, type ExtensionAction, type JobHost, todayIn } from '@zveltio/sdk/extension';
 import { WORDS, type Words } from './words.js';
 
 // What invoicing does beyond plain edits, as actions (`POST /ext/finance/invoicing/actions/<name>`).
@@ -48,11 +48,11 @@ async function load(host: Data, collection: string, id: string, what: string) {
   return row;
 }
 
-/** Every record the filter matches, page by page. */
+/** Every record the filter matches, page by page, in ascending order (a list without `order` is descending). */
 async function all(host: Data, collection: string, filter: Row, sort = 'id'): Promise<Row[]> {
   const out: Row[] = [];
   for (let page = 1; ; page++) {
-    const recs = records(await host.collections.list(collection, { filter, limit: PAGE, page, sort, count: 'none' }));
+    const recs = records(await host.collections.list(collection, { filter, limit: PAGE, page, sort, order: 'asc', count: 'none' }));
     out.push(...recs);
     if (recs.length < PAGE) return out;
   }
@@ -138,7 +138,7 @@ async function claimNumber(host: Data, docType: string, series?: string) {
 
 /** The issuing company as it is now; copied onto the invoice so a later edit does not rewrite it. */
 async function seller(host: Host): Promise<Row> {
-  const c = records(await host.collections.list('company_profile', { sort: 'created_at', limit: 1, count: 'none' }))[0];
+  const c = records(await host.collections.list('company_profile', { sort: 'created_at', order: 'asc', limit: 1, count: 'none' }))[0];
   if (!c) return { seller_country: 'RO' };
   return {
     seller_name: c.legal_name || c.name,
@@ -167,7 +167,7 @@ const saveCompany: ExtensionAction = async (input, host) => {
   const d = input as Row;
   const data = Object.fromEntries(COMPANY.filter((k) => k in d).map((k) => [k, d[k] === '' ? null : d[k]]));
   const current = async () =>
-    records(await host.collections.list('company_profile', { sort: 'created_at', limit: 1, count: 'none' }))[0];
+    records(await host.collections.list('company_profile', { sort: 'created_at', order: 'asc', limit: 1, count: 'none' }))[0];
   const row = await current();
   if (row) return host.collections.update('company_profile', String(row.id), data);
   // `singleton` is unique: a concurrent first save loses the insert and updates the winner's row.
@@ -399,6 +399,7 @@ export async function passDue(host: Data) {
     await host.collections.list(I, {
       filter: { status: 'sent', due_date: { lt: todayIn(host.timezone) } },
       sort: 'due_date',
+      order: 'asc',
       limit: PAGE,
       count: 'none',
     }),
@@ -481,6 +482,9 @@ const automateNext: ExtensionAction = async (input, host) => {
     const next = records(await host.collections.list(I, { filter: { generated_from_id: id, status: { neq: 'cancelled' } }, limit: 1, count: 'none' }))[0];
     if (next) throw new ActionRefusal(409, 'already_generated', `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}. Choose it there.`);
   }
+  if (automatic === 'send' && !i.client_email) {
+    throw new ActionRefusal(409, 'no_client_email', "The client has no e-mail address on this invoice, so the next one cannot be sent.");
+  }
   return host.collections.update(I, id, { automatic });
 };
 
@@ -489,7 +493,7 @@ const automateNext: ExtensionAction = async (input, host) => {
  * create, else its type's default) and becomes `sent`. The status moves only
  * from draft (`expect`), so a draft is numbered once.
  */
-async function issueDraft(host: Data, id: string): Promise<Row> {
+async function issueDraft(host: Data, id: string, also: Row = {}): Promise<Row> {
   const inv = await load(host, I, id, 'invoice');
   if (inv.status !== 'draft') throw new ActionRefusal(409, 'invoice_not_draft', 'Only a draft is sent.');
   // A draft numbered at create (1.x, 2.0.0) keeps its number.
@@ -499,7 +503,7 @@ async function issueDraft(host: Data, id: string): Promise<Row> {
   return host.collections.update(
     I,
     id,
-    { status: 'sent', number: claimed.number, series: claimed.series },
+    { status: 'sent', number: claimed.number, series: claimed.series, ...also },
     { expect: { status: ['draft'] } },
   );
 }
@@ -511,14 +515,15 @@ const RUN_CALLS = 700;
 
 /**
  * The next invoice of every recurring one that asks for it (`automatic`), on
- * its issue date. It is issued for `issue`, and stays a draft for a person when
+ * its issue date. It is issued for `issue` and `send`, and stays a draft for a person when
  * issuing it unseen would be wrong: its date has passed, so its number would
  * follow later ones; it is in another currency, whose rate is the old one's; or
- * its series is gone. A draft holds the chain until it is sent.
+ * its series is gone. A draft holds the chain until it is sent. For `send` the
+ * issued one also waits for `sendQueued`, which e-mails it.
  */
 export async function runDue(host: Data) {
   const today = todayIn(host.timezone);
-  const last = await all(host, I, { automatic: { in: ['draft', 'issue'] }, status: { in: [...PAYABLE, 'paid'] } }, 'issue_date');
+  const last = await all(host, I, { automatic: { in: ['draft', 'issue', 'send'] }, status: { in: [...PAYABLE, 'paid'] } }, 'issue_date');
   let calls = 0;
   let made = 0;
   let issued = 0;
@@ -537,9 +542,9 @@ export async function runDue(host: Data) {
     }
     made++;
     calls += 10 + next.lines;
-    if (i.automatic !== 'issue' || date !== today || next.invoice.currency !== 'RON') continue;
+    if (i.automatic === 'draft' || date !== today || next.invoice.currency !== 'RON') continue;
     try {
-      await issueDraft(host, String(next.invoice.id));
+      await issueDraft(host, String(next.invoice.id), i.automatic === 'send' ? { email_status: 'queued' } : {});
       issued++;
     } catch (err) {
       // No series to number it from: the refusal came before any write.
@@ -566,8 +571,8 @@ const deleteDraft: ExtensionAction = async (input, host) => {
 /** Cancel an invoice not yet paid; the status rule refuses a paid or cancelled one. */
 const cancelInvoice: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
-  await load(host, I, id, 'invoice');
-  return host.collections.update(I, id, { status: 'cancelled' }, { expect: { status: ['draft', ...PAYABLE] } });
+  const inv = await load(host, I, id, 'invoice');
+  return host.collections.update(I, id, { status: 'cancelled', ...(inv.email_status === 'queued' ? { email_status: null } : {}) }, { expect: { status: ['draft', ...PAYABLE] } });
 };
 
 /** A new series, counting from `next_number` (a series carried over from another system starts past 1). */
@@ -793,10 +798,13 @@ ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_note
 </body></html>`;
 }
 
+const pdfOf = (host: Pick<JobHost, 'pdf'>, doc: Row, lines: Row[], language: unknown) =>
+  host.pdf.render(documentHtml(doc, lines, language), { pageSize: 'A4', margin: 40 });
+
 /** The document as a stored PDF. Answered as it is, it is the file the front end hands to the person. */
 async function print(host: Host, doc: Row, lines: Row[], language: unknown): Promise<{ file: string }> {
   if (!host.pdf || !host.files) throw new Error('This engine gives actions no host.pdf or host.files.');
-  const pdf = await host.pdf.render(documentHtml(doc, lines, language), { pageSize: 'A4', margin: 40 });
+  const pdf = await pdfOf({ pdf: host.pdf }, doc, lines, language);
   return { file: (await host.files.put(pdf, { contentType: 'application/pdf' })).id };
 }
 
@@ -805,6 +813,28 @@ const renderInvoice: ExtensionAction = async (input, host) => {
   const inv = await load(host, I, id, 'invoice');
   return print(host, inv, await all(host, L, { invoice_id: id }, 'sort_order'), language ?? inv.language);
 };
+
+/** What an issued document's e-mail says to its client, in the document's language, and its PDF's name. */
+function messageOf(inv: Row): { subject: string; text: string; filename: string } {
+  const w = WORDS[String(inv.language)] ?? WORDS.ro;
+  const name = `${titleOf(inv, w)} ${inv.number}`;
+  const text = [
+    w.hello,
+    '',
+    `${w.attached} ${name}`,
+    `${w.issued}: ${day(inv.issue_date)}`,
+    ...(inv.doc_type === 'delivery_note' ? [] : [`${w.to_pay}: ${n(inv.total).toFixed(2)} ${inv.currency}`]),
+    ...(inv.due_date && inv.doc_type !== 'delivery_note' ? [`${w.due}: ${day(inv.due_date)}`] : []),
+    '',
+    w.regards,
+    String(inv.seller_name ?? ''),
+  ].join('\n');
+  return {
+    subject: inv.seller_name ? `${name}, ${inv.seller_name}` : name,
+    text,
+    filename: `${String(inv.number).replace(/[^\p{L}\p{N}._-]+/gu, '-')}.pdf`,
+  };
+}
 
 /**
  * An issued document as a message to its client, left among the Mail
@@ -819,26 +849,14 @@ const emailInvoice: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'invoice_not_issued', 'Only an issued invoice is sent to its client.');
   }
   if (!host.actions) throw new Error('This engine gives actions no host.actions.');
-  const w = WORDS[String(inv.language)] ?? WORDS.ro;
-  const name = `${titleOf(inv, w)} ${inv.number}`;
   const { file } = await print(host, inv, await all(host, L, { invoice_id: id }, 'sort_order'), inv.language);
-  const text = [
-    w.hello,
-    '',
-    `${w.attached} ${name}`,
-    `${w.issued}: ${day(inv.issue_date)}`,
-    ...(inv.doc_type === 'delivery_note' ? [] : [`${w.to_pay}: ${n(inv.total).toFixed(2)} ${inv.currency}`]),
-    ...(inv.due_date && inv.doc_type !== 'delivery_note' ? [`${w.due}: ${day(inv.due_date)}`] : []),
-    '',
-    w.regards,
-    String(inv.seller_name ?? ''),
-  ].join('\n');
+  const { subject, text, filename } = messageOf(inv);
   try {
     const made = (await host.actions.run('communications/mail', 'newDraft', {
       ...(inv.client_email ? { to: [String(inv.client_email)] } : {}),
-      subject: inv.seller_name ? `${name}, ${inv.seller_name}` : name,
+      subject,
       text,
-      attachments: [{ id: file, name: `${String(inv.number).replace(/[^\p{L}\p{N}._-]+/gu, '-')}.pdf`, type: 'application/pdf' }],
+      attachments: [{ id: file, name: filename, type: 'application/pdf' }],
     })) as { params: { id: string } };
     return {
       view: {
@@ -872,6 +890,85 @@ const renderCreditNote: ExtensionAction = async (input, host) => {
   );
 };
 
+/** Messages one run sends, under the engine's 50: the rest waits an hour. */
+const RUN_MAILS = 40;
+/** A run ends well within this, so a message still "sending" after it was cut short. */
+const CUT_SHORT_MS = 30 * 60_000;
+
+/**
+ * E-mail every invoice that waits for it (`email_status: queued`) to its
+ * client, with the PDF, through the engine's mail server. Each is claimed
+ * before it is sent and its outcome is written after, so no two runs send the
+ * same one. One whose run was cut short in between may have gone or not: it
+ * becomes `unknown`, and a person decides (`retryEmail`).
+ */
+export async function sendQueued(host: Data & Pick<JobHost, 'pdf' | 'mail'>) {
+  for (const i of await all(host, I, { email_status: 'sending' })) {
+    if (Date.now() - Date.parse(String(i.emailed_at)) < CUT_SHORT_MS) continue;
+    await host.collections.update(I, String(i.id), { email_status: 'unknown' }, { expect: { email_status: ['sending'] } });
+  }
+  const issued = [...PAYABLE, 'paid'];
+  const waiting = records(
+    await host.collections.list(I, { filter: { email_status: 'queued', status: { in: issued } }, sort: 'issue_date', order: 'asc', limit: RUN_MAILS, count: 'none' }),
+  );
+  if (!waiting.length) return { sent: 0, failed: 0 };
+  const company = records(await host.collections.list('company_profile', { sort: 'created_at', order: 'asc', limit: 1, count: 'none' }))[0];
+  let sent = 0;
+  let failed = 0;
+  for (const { id } of waiting as { id: string }[]) {
+    let inv: Row;
+    try {
+      inv = await host.collections.update(
+        I,
+        id,
+        { email_status: 'sending', emailed_at: new Date().toISOString(), email_error: null },
+        { expect: { email_status: ['queued'], status: issued } },
+      );
+    } catch (err) {
+      // Cancelled or claimed since it was read.
+      if ((err as { code?: unknown }).code === 'precondition_failed') continue;
+      throw err;
+    }
+    let outcome: Row = { email_status: 'sent' };
+    if (!inv.client_email) outcome = { email_status: 'no_address' };
+    else {
+      try {
+        const { subject, text, filename } = messageOf(inv);
+        const content = await pdfOf(host, inv, await all(host, L, { invoice_id: id }, 'sort_order'), inv.language);
+        await host.mail.send({
+          to: [String(inv.client_email)],
+          subject,
+          text,
+          ...(company?.email ? { replyTo: String(company.email) } : {}),
+          attachments: [{ filename, contentType: 'application/pdf', content }],
+        });
+      } catch (err) {
+        outcome = { email_status: 'failed', email_error: (err instanceof Error ? err.message : String(err)).slice(0, 500) };
+      }
+    }
+    await host.collections.update(I, id, outcome, { expect: { email_status: ['sending'] } });
+    if (outcome.email_status === 'sent') sent++;
+    else failed++;
+  }
+  return { sent, failed };
+}
+
+/** Put an e-mail that did not go, or may not have, back in the queue, to the address on the invoice or a corrected one. */
+const retryEmail: ExtensionAction = async (input, host) => {
+  const { id, client_email } = blankless(input as Row) as { id: string; client_email?: string };
+  const inv = await load(host, I, id, 'invoice');
+  if (!client_email && !inv.client_email) throw new ActionRefusal(409, 'no_client_email', 'Give the address to send the invoice to.');
+  if (!['failed', 'no_address', 'unknown'].includes(String(inv.email_status))) {
+    throw new ActionRefusal(409, 'email_not_failed', 'Only an e-mail that did not go is sent again.');
+  }
+  return host.collections.update(
+    I,
+    id,
+    { email_status: 'queued', email_error: null, ...(client_email ? { client_email } : {}) },
+    { expect: { email_status: [String(inv.email_status)], status: [...PAYABLE, 'paid'] } },
+  );
+};
+
 export const invoicingActions: Record<string, ExtensionAction> = {
   saveCompany,
   createInvoice,
@@ -890,5 +987,6 @@ export const invoicingActions: Record<string, ExtensionAction> = {
   applyCreditNote,
   renderInvoice,
   emailInvoice,
+  retryEmail,
   renderCreditNote,
 };

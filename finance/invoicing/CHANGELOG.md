@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.5.0 (2026-12-26)
+
+- feat: a recurring invoice can be issued and e-mailed by itself: `automatic` takes `send`. The client gets the PDF and a text in the invoice's language, through the engine's own mail server; an answer goes to the firm's e-mail. Off unless chosen, and refused for an invoice without the client's address
+- the invoice says whether the e-mail went, when, and why not (`email_status`, `emailed_at`, `email_error`), and the list filters by it. `retryEmail` sends one that did not go again, to a corrected address if need be
+- fix: a document is printed with its lines in the order they were typed; they came out last to first
+- fix: overdue invoices and those due to repeat are taken oldest first; a run that stopped at its limit left the oldest waiting
+- needs the capability `mail:send`, which an administrator approves at the update
+
 ## 3.4.0 (2026-12-26)
 
 - feat: "Prepare e-mail" on an issued invoice leaves a message to the client among the Mail extension's drafts, with the invoice as PDF and a text in the invoice's language. A person reads it and sends it from there; without the Mail extension the button says so
