@@ -29,21 +29,364 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "robots.txt",
   "sitemap.xml"
 ]);
+// engine/calendar.ts
+var DAY = 86400000;
+var at = (day) => Date.parse(`${day}T00:00:00Z`);
+var iso = (t) => new Date(t).toISOString().slice(0, 10);
+function easter(year) {
+  const d = (19 * (year % 19) + 15) % 30;
+  const e = (2 * (year % 4) + 4 * (year % 7) - d + 34) % 7;
+  const month = Math.floor((d + e + 114) / 31);
+  return iso(Date.UTC(year, month - 1, (d + e + 114) % 31 + 1) + 13 * DAY);
+}
+var known = new Map;
+function holidays(year) {
+  let set = known.get(year);
+  if (!set) {
+    const fixed = ["01-01", "01-02", "01-06", "01-07", "01-24", "05-01", "06-01", "08-15", "11-30", "12-01", "12-25", "12-26"];
+    const sunday = at(easter(year));
+    set = new Set([...fixed.map((d) => `${year}-${d}`), ...[-2, 0, 1, 49, 50].map((n) => iso(sunday + n * DAY))]);
+    known.set(year, set);
+  }
+  return set;
+}
+var span = (from, to) => Math.round((at(to) - at(from)) / DAY) + 1;
+function workingDays(from, to) {
+  const out = [];
+  for (let t = at(from);t <= at(to); t += DAY) {
+    const weekday = new Date(t).getUTCDay();
+    const day = iso(t);
+    if (weekday > 0 && weekday < 6 && !holidays(Number(day.slice(0, 4))).has(day))
+      out.push(day);
+  }
+  return out;
+}
+var monthStart = (year, month) => `${year}-${String(month).padStart(2, "0")}-01`;
+var monthEnd = (year, month) => iso(Date.UTC(year, month, 0));
+
+// engine/d112.ts
+var whole = (v) => v > 0 ? Math.max(1, Math.round(Math.round(v * 1e6) / 1e6)) : 0;
+var esc = (v) => String(v).replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
+var tag = (name, attrs, inside = "") => {
+  const list = Object.entries(attrs).filter(([, v]) => v !== null && v !== undefined && v !== "").map(([k, v]) => ` ${k}="${esc(v)}"`).join("");
+  return inside ? `<${name}${list}>${inside}</${name}>` : `<${name}${list}/>`;
+};
+var date = (iso) => iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : null;
+var add = (...amounts) => amounts.reduce((s, a) => s + a, 0);
+var sum = (rows, f) => rows.reduce((s, r) => s + f(r), 0);
+var fromEmployer = (l) => add(l.employer_amount, l.previous_employer);
+var fromFund = (l) => add(l.fund_amount, l.previous_fund);
+var sickTotal = (s) => sum(s.sick, (l) => add(fromEmployer(l), fromFund(l)));
+var kind = (s) => s.untaxed_minimum > 0 ? 51 : 1;
+var contract = (s) => s.day_hours >= 8 ? "N" : `P${s.day_hours}`;
+function sectionA(s) {
+  const jobless = s.pensioner ? 0 : s.cas_base;
+  return tag("asiguratA", {
+    A_1: kind(s),
+    A_sal1: Math.round(s.base_salary),
+    A_sal2: Math.round(add(s.gross, s.vouchers)),
+    A_2: s.pensioner ? 1 : 0,
+    A_3: contract(s),
+    A_4: 8,
+    A_5: s.cas_base,
+    A_6: s.worked_days * s.day_hours,
+    A_7: s.suspended_days * s.day_hours,
+    A_8: s.worked_days,
+    A_9: jobless,
+    A_11: s.cass_base,
+    A_12: s.cass,
+    A_13: s.cas_base,
+    A_14: s.cas,
+    A_13P: s.minimum_cas_base,
+    A_14P: whole(s.minimum_cas_base * 0.25),
+    A_11P: s.minimum_cass_base,
+    A_12P: whole(s.minimum_cass_base * 0.1),
+    A_14D: s.cas_difference,
+    A_12D: s.cass_difference,
+    A_13S: s.untaxed_minimum,
+    A_13C: s.untaxed_minimum > 0 ? add(s.cas_base, s.untaxed_minimum) : 0
+  });
+}
+function sectionB(s) {
+  const jobless = s.pensioner ? 0 : s.cas_base;
+  const sick = sickTotal(s);
+  const days = sum(s.sick, (l) => add(l.employer_days, l.fund_days));
+  const paid = sum(s.sick, (l) => add(l.employer_paid_days, l.fund_paid_days));
+  const untaxed = s.untaxed_minimum;
+  return [
+    tag("asiguratB1", {
+      B1_1: kind(s),
+      B1_sal1: Math.round(s.base_salary),
+      B1_sal2: Math.round(add(s.gross, s.vouchers, sick)),
+      B1_2: s.pensioner ? 1 : 0,
+      B1_3: contract(s),
+      B1_4: 8,
+      B1_5: s.cas_base,
+      B1_6: s.worked_days * s.day_hours,
+      B1_7: add(s.suspended_days, days) * s.day_hours,
+      B1_10: jobless,
+      B1_15: s.worked_days
+    }),
+    tag("asiguratB2", { B2_2: s.worked_days, B2_5: s.cas_base, B2_5P: s.minimum_cas_base, B2_5S: untaxed, B2_5C: untaxed > 0 ? add(s.cas_base, untaxed) : 0 }),
+    tag("asiguratB3", {
+      B3_1: paid,
+      B3_6: paid,
+      B3_7: sick,
+      B3_7C: untaxed > 0 ? sick : 0,
+      B3_7D: sum(s.sick, (l) => add(l.previous_employer, l.previous_fund)),
+      B3_12: sum(s.sick, fromEmployer),
+      B3_13: sum(s.sick, fromFund)
+    }),
+    tag("asiguratB4", {
+      B4_1: s.worked_days,
+      B4_3: jobless,
+      B4_5: s.cass_base,
+      B4_6: s.cass,
+      B4_7: add(s.cas_base, sick),
+      B4_8: s.cas,
+      B4_7P: s.minimum_cas_base,
+      B4_8P: whole(s.minimum_cas_base * 0.25),
+      B4_5P: s.minimum_cass_base,
+      B4_6P: whole(s.minimum_cass_base * 0.1),
+      B4_7S: untaxed,
+      B4_7C: untaxed > 0 ? add(s.cas_base, sick, untaxed) : 0,
+      B4_8D: s.cas_difference,
+      B4_6D: s.cass_difference,
+      B4_14: s.cas_base
+    }),
+    ...s.sick.map((l) => tag("asiguratD", {
+      Data_CMI: date(l.initial_from),
+      D_1: l.series,
+      D_2: l.number,
+      D_3: l.initial_series,
+      D_4: l.initial_number,
+      D_5: date(l.issued_on),
+      D_6: date(l.from_date),
+      D_7: date(l.to_date),
+      D_8: ["09", "91", "92"].includes(l.code) ? l.patient_id : null,
+      D_8a: l.code === "17" ? l.patient_id : null,
+      D_9: l.code,
+      D_9a: l.national_programme ? 1 : null,
+      D_9b: l.cut ? 1 : null,
+      D_10: l.place,
+      D_11: l.emergency_code,
+      D_12: l.contagious_code,
+      D_14a: l.employer_days,
+      D_14: l.employer_paid_days,
+      D_15a: l.fund_days,
+      D_15: l.fund_paid_days,
+      D_16a: add(l.employer_days, l.fund_days),
+      D_16: add(l.employer_paid_days, l.fund_paid_days),
+      D_17: l.income,
+      D_18: l.income_days,
+      D_19: l.daily.toFixed(2),
+      D_20: fromEmployer(l),
+      D_20a: l.previous_employer,
+      D_21: fromFund(l),
+      D_21a: l.previous_fund,
+      D_23: l.diagnosis,
+      D_28: l.code === "01" ? l.percent : null
+    }))
+  ].join("");
+}
+function person(s, i) {
+  const sick = sickTotal(s);
+  const gross = Math.round(add(s.gross, s.vouchers, s.untaxed_bonuses, sick));
+  const partial = s.day_hours < 8;
+  const extra = add(s.young_deduction, s.child_deduction);
+  const deduction = add(s.basic_deduction, extra);
+  const main = s.main_workplace;
+  const contributions = add(s.cas, s.cass);
+  return tag("asigurat", {
+    cnpAsig: s.national_id,
+    idAsig: i + 1,
+    numeAsig: s.last_name,
+    prenAsig: s.first_name,
+    dataAng: date(s.hired_on),
+    dataSf: date(s.left_on),
+    casaSn: s.health_house,
+    asigCI: 1,
+    asigSO: s.pensioner ? 2 : 1,
+    asigExc: partial && s.exemption ? 1 : s.below_minimum ? 2 : null,
+    motivExc: partial ? s.exemption : null,
+    Timp_E3: s.income_tax
+  }, [
+    s.sick.length > 0 ? sectionB(s) : sectionA(s),
+    main ? tag("asiguratE1", {
+      E1_1: gross,
+      E1_2: contributions,
+      E1_3: s.dependents,
+      E1_4: deduction,
+      E1_41: s.basic_deduction,
+      E1_42: extra,
+      E1_421: s.young_deduction,
+      E1_422: s.child_deduction,
+      E1_5: 0,
+      E1_6: s.taxable_income,
+      E1_7: s.income_tax
+    }) : tag("asiguratE2", { E2_1: gross, E2_2: contributions, E2_3: s.taxable_income, E2_4: s.income_tax }),
+    tag("asiguratE3", {
+      E3_1: s.sick.length > 0 ? "B" : "A",
+      E3_2: kind(s),
+      E3_3: main ? 1 : 2,
+      E3_4: "P",
+      E3_8: gross,
+      E3_61: Math.round(s.bonuses),
+      E3_60: Math.round(s.vouchers),
+      E3_10: Math.round(s.vouchers),
+      E3_69: Math.round(s.untaxed_bonuses),
+      E3_9: contributions,
+      E3_19: 0,
+      E3_11: main ? s.dependents : 0,
+      E3_12: deduction,
+      E3_121: s.basic_deduction,
+      E3_122: extra,
+      E3_1221: s.young_deduction,
+      E3_1222: s.child_deduction,
+      E3_13: 0,
+      E3_14: s.taxable_income,
+      E3_15: s.income_tax,
+      E3_16: Math.round(s.net)
+    })
+  ].join(""));
+}
+function leaveTotals(all) {
+  const out = {};
+  const group = (key, codes, shape) => {
+    const rows = all.filter(typeof codes === "function" ? codes : (l) => codes.includes(l.code));
+    out[`${key}1`] = rows.length;
+    out[`${key}2`] = sum(rows, (l) => add(l.employer_paid_days, l.fund_paid_days));
+    if (shape === "full")
+      out[`${key}3`] = sum(rows, (l) => l.employer_paid_days);
+    out[`${key}4`] = sum(rows, (l) => l.fund_paid_days);
+    if (shape === "full")
+      out[`${key}5`] = sum(rows, fromEmployer);
+    out[`${key}6`] = sum(rows, fromFund);
+    return rows;
+  };
+  group("C2_1", ["01", "05", "51", "06", "12", "13", "14", "16"], "full");
+  group("C2_11", (l) => l.code === "51" || l.code === "05" && l.contagious_code === "35", "full");
+  for (const [key, percent] of [["C2_12", 55], ["C2_13", 65], ["C2_14", 75]])
+    group(key, (l) => l.code === "01" && l.percent === percent, "full");
+  out.C2_155 = sum(all, (l) => l.previous_employer);
+  out.C2_156 = sum(all, (l) => l.previous_fund);
+  group("C2_2", ["07"], "full");
+  group("C2_21", ["07"], "full");
+  group("C2_3", ["08"], "fund");
+  group("C2_4", ["09", "91", "92"], "fund");
+  for (const k of ["1", "2", "4", "6"])
+    out[`C2_4${k}a`] = sum(all.filter((l) => l.code === "17"), (l) => k === "1" ? 1 : k === "6" ? fromFund(l) : l.fund_paid_days);
+  group("C2_5", ["15"], "fund");
+  return out;
+}
+function d112Xml(employer, period, slips, rectifies) {
+  const all = slips.flatMap((s) => s.sick);
+  const cam = sum(slips, (s) => s.cas_base);
+  const tax = sum(slips, (s) => s.income_tax);
+  const owed = [
+    ["602", "5503XXXXXX", tax],
+    ["412", "5503XXXXXX", sum(slips, (s) => s.cas)],
+    ["432", "5503XXXXXX", sum(slips, (s) => s.cass)],
+    ["480", "20470300XX", whole(cam * 0.0225)],
+    ["458", "5503XXXXXX", sum(slips, (s) => s.cas_difference)],
+    ["459", "5503XXXXXX", sum(slips, (s) => s.cass_difference)]
+  ];
+  const due = owed.filter(([code, , amount]) => amount > 0 || code === "602");
+  const earned = sum(slips, (s) => add(s.cas_base, s.untaxed_minimum));
+  const sick = sum(slips, sickTotal);
+  const fund = sum(all, fromFund);
+  const insured = slips.length;
+  const body = [
+    ...due.map(([code, budget, amount]) => tag("angajatorA", { A_codOblig: code, A_codBugetar: budget, A_datorat: amount, A_deductibil: 0, A_scutit: 0, A_plata: amount })),
+    tag("angajatorB", {
+      B_cnp: slips.filter((s) => !s.pensioner).length,
+      B_sanatate: insured,
+      B_pensie: slips.filter((s) => s.cas > 0).length,
+      B_sal: insured,
+      B_brutSalarii: sum(slips, (s) => s.cass_base)
+    }),
+    tag("angajatorC1", { C1_11: earned, C1_12: sick, C1_T1: earned, C1_T2: sick, C1_T: 0, C1_T3: 0 }),
+    all.length > 0 ? tag("angajatorC2", { ...leaveTotals(all), C2_T6: fund, C2_10: fund, C2_140: fund }) : "",
+    tag("angajatorC4", { C4_baza: cam, C4_ct: whole(cam * 0.0225) }),
+    tag("angajatorF1", { F1_suma: tax, F1_suma_ded: 0, F1_suma_scut: 0, F1_deplata: tax })
+  ].join("");
+  const head = tag("angajator", {
+    cif: employer.tax_id,
+    rgCom: employer.reg_no,
+    caen: employer.caen,
+    den: employer.name,
+    adrFisc: employer.address,
+    telFisc: employer.phone,
+    mailFisc: employer.email,
+    casaAng: employer.health_house,
+    datCAM: 1,
+    totalPlata_A: sum(due, ([, , amount]) => amount)
+  }, body);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+${tag("declaratieUnica", {
+    xmlns: "mfp:anaf:dgti:declaratie_unica:declaratie:v7",
+    luna_r: period.month,
+    an_r: period.year,
+    d_rec: rectifies ? 1 : 0,
+    nume_declar: employer.last_name,
+    prenume_declar: employer.first_name,
+    functie_declar: employer.role
+  }, head + slips.map(person).join(""))}
+`;
+}
+
+// engine/sick.ts
+var CODES = {
+  "01": { percent: 0, cass: true },
+  "05": { percent: 100 },
+  "06": { percent: 100 },
+  "07": { percent: 75, fund: true, cass: true },
+  "08": { percent: 85, fund: true, untaxed: true, whole: true },
+  "09": { percent: 85, fund: true, untaxed: true },
+  "12": { percent: 100 },
+  "13": { percent: 75 },
+  "14": { percent: 100 },
+  "15": { percent: 75, fund: true, untaxed: true, whole: true },
+  "16": { percent: 100 },
+  "17": { percent: 85, fund: true, untaxed: true, whole: true },
+  "51": { percent: 100, fund: true, whole: true },
+  "91": { percent: 85, fund: true, untaxed: true },
+  "92": { percent: 85, fund: true, untaxed: true }
+};
+var HOSPITAL = "2";
+function pays(c, start, end) {
+  const rule = CODES[c.code];
+  const length = span(start, end);
+  const percent = c.percent ?? (c.code === "01" ? length <= 7 ? 55 : length <= 14 ? 65 : 75 : rule.percent);
+  const cuts = c.issued >= "2026-02-01" && c.issued <= "2027-12-31" && !rule.whole && !c.national_programme && c.place !== HOSPITAL;
+  const days = workingDays(c.from, c.to);
+  const employer_days = rule.fund ? 0 : days.filter((d) => span(start, d) <= (cuts ? 6 : 5)).length;
+  const fund_days = days.length - employer_days;
+  const cut = cuts && days.length > 0 && workingDays(start, days[0]).length === 1;
+  const employer_paid_days = employer_days - (cut && employer_days > 0 ? 1 : 0);
+  const fund_paid_days = fund_days - (cut && employer_days === 0 ? 1 : 0);
+  const amount = (n) => Math.round(c.daily * n * percent / 100);
+  return { percent, cut, employer_days, employer_paid_days, fund_days, fund_paid_days, employer_amount: amount(employer_paid_days), fund_amount: amount(fund_paid_days) };
+}
+
 // engine/actions.ts
 var PER = "payroll_periods";
 var ENT = "payroll_entries";
 var SICK = "payroll_sick_leave";
 var VOUCHERS = "payroll_meal_vouchers";
 var OVERTIME = "payroll_overtime";
+var EMPLOYER = "payroll_employer";
+var PEOPLE = "payroll_people";
 var PAGE = 500;
 var FIGURES = [
   "minimum_wage",
+  "untaxed_amount",
+  "untaxed_income_limit",
   "cas_employee",
   "cass_employee",
   "income_tax",
   "cas_employer",
   "cam_employer",
-  "sick_leave_rate",
   "meal_voucher_value",
   "personal_deduction_base",
   "deduction_percent_1",
@@ -57,7 +400,6 @@ var FIGURES = [
   "deduction_young_percent",
   "deduction_child_amount"
 ];
-var WORKING_DAYS = 21.75;
 var n = (v) => Number(v ?? 0);
 var cents = (v) => Math.round(v * 100) / 100;
 var day = (v) => String(v ?? "").slice(0, 10);
@@ -94,7 +436,8 @@ async function ratesOn(host, on) {
     meal_vouchers_income_tax: r.meal_vouchers_income_tax === true
   };
 }
-var firstDay = (p) => `${p.year}-${String(p.month).padStart(2, "0")}-01`;
+var firstDay = (p) => monthStart(n(p.year), n(p.month));
+var lastDay = (p) => monthEnd(n(p.year), n(p.month));
 var periodRates = (host, p) => ratesOn(host, firstDay(p));
 function personalDeduction(income, person, rates) {
   if (person.main_workplace === false)
@@ -121,54 +464,76 @@ function computeRO(input, rates) {
   const {
     gross,
     sick_leave_amount = 0,
+    sick_taxed = sick_leave_amount,
+    sick_cass = sick_leave_amount,
     meal_vouchers = 0,
     overtime_amount = 0,
     night_shift_bonus = 0,
     taxable_bonuses = 0,
     untaxed_bonuses = 0,
-    deductions = 0
+    deductions = 0,
+    untaxed_minimum = 0,
+    minimum_cas = 0,
+    minimum_cass = 0
   } = input;
   const total_gross = gross + overtime_amount + night_shift_bonus + taxable_bonuses;
-  const income = total_gross + (rates.meal_vouchers_income_tax ? meal_vouchers : 0);
+  const income = total_gross + sick_taxed + (rates.meal_vouchers_income_tax ? meal_vouchers : 0);
   const { basic_deduction: basic, extra_deduction: extra } = personalDeduction(income, input, rates);
   const personal_deduction = input.personal_deduction ?? basic + extra;
-  const pct = (base, rate) => base * rate / 100;
-  const cas_employee = pct(total_gross, rates.cas_employee);
-  const cass_salary = pct(total_gross, rates.cass_employee);
-  const cass_vouchers = rates.meal_vouchers_cass ? pct(meal_vouchers, rates.cass_employee) : 0;
-  const cass_employee = cass_salary + cass_vouchers;
-  const taxed_vouchers = rates.meal_vouchers_income_tax ? meal_vouchers - cass_vouchers : 0;
-  const taxable_income = Math.max(0, total_gross - cas_employee - cass_salary + taxed_vouchers - personal_deduction);
-  const income_tax = pct(taxable_income, rates.income_tax);
+  const owed = (base, rate) => whole(base * rate / 100);
+  const cas_base = Math.max(0, Math.round(cents(total_gross)) - untaxed_minimum);
+  const cass_salary = cas_base + sick_cass;
+  const cass_base = cass_salary + (rates.meal_vouchers_cass ? Math.round(meal_vouchers) : 0);
+  const cas_employee = owed(cas_base + sick_leave_amount, rates.cas_employee);
+  const cass_employee = owed(cass_base, rates.cass_employee);
+  const cas_taxed = owed(cas_base + sick_taxed, rates.cas_employee);
+  const cass_taxed = rates.meal_vouchers_income_tax ? cass_employee : owed(cass_salary, rates.cass_employee);
+  const taxed = cas_base + sick_taxed + (rates.meal_vouchers_income_tax ? Math.round(meal_vouchers) : 0);
+  const taxable_income = Math.max(0, taxed - cas_taxed - cass_taxed - personal_deduction);
+  const income_tax = owed(taxable_income, rates.income_tax);
   const net_salary = total_gross - cas_employee - cass_employee - income_tax + meal_vouchers + sick_leave_amount + untaxed_bonuses - deductions;
-  const cas_employer = pct(total_gross, rates.cas_employer);
-  const cam = pct(total_gross, rates.cam_employer);
+  const raised = (base, least) => base > 0 && base < least ? least : 0;
+  const difference = (base, rate, withheld) => Math.max(0, owed(base, rate) - withheld);
+  const minimum_cas_base = raised(cas_base, minimum_cas);
+  const minimum_cass_base = raised(sick_leave_amount > 0 ? cas_base : cass_base, minimum_cass);
+  const cas_difference = minimum_cas_base ? difference(minimum_cas_base, rates.cas_employee, cas_employee) : 0;
+  const cass_difference = minimum_cass_base ? difference(minimum_cass_base, rates.cass_employee, cass_employee) : 0;
+  const cas_employer = cas_base * rates.cas_employer / 100;
+  const cam = cas_base * rates.cam_employer / 100;
   return {
     gross_salary: gross,
-    cas_employee: cents(cas_employee),
-    cass_employee: cents(cass_employee),
+    untaxed_minimum,
+    cas_base,
+    cass_base,
+    cas_employee,
+    cass_employee,
+    minimum_cas_base,
+    minimum_cass_base,
+    cas_difference,
+    cass_difference,
     basic_deduction: basic,
     extra_deduction: extra,
     personal_deduction,
-    taxable_income: cents(taxable_income),
-    income_tax: cents(income_tax),
+    taxable_income,
+    income_tax,
     net_salary: cents(net_salary),
     cas_employer: cents(cas_employer),
     cam: cents(cam),
-    total_employer_cost: cents(total_gross + cas_employer + cam)
+    total_employer_cost: cents(total_gross + cas_employer + cam + cas_difference + cass_difference)
   };
 }
-async function terms(host, emp, own = {}) {
-  const [c] = await all(host, "employment_contracts", { employee_id: emp.id, status: "active" });
+var dayHours = (weekly) => weekly >= 40 ? 8 : Math.min(7, Math.max(1, Math.round(weekly / 5)));
+function terms(emp, own = {}, c) {
   return {
     employee_id: emp.id,
     employee_name: `${emp.first_name} ${emp.last_name}`,
+    contract_id: c?.id,
     salary: n(c?.salary ?? own.salary),
     salary_period: c?.salary_period ?? "month",
     weekly_hours: n(c?.weekly_hours ?? 40) || 40,
     national_id: own.national_id ?? "",
-    hire_date: c?.start_date ?? emp.hire_date ?? "",
-    end_date: c?.end_date ?? emp.end_date ?? "",
+    hire_date: day(c?.start_date ?? emp.hire_date),
+    end_date: day(c?.end_date ?? c?.ended_at ?? emp.end_date),
     contract_type: c?.contract_type ?? "",
     position_id: c?.position_id ?? emp.position_id ?? "",
     main_workplace: own.main_workplace !== false,
@@ -177,20 +542,32 @@ async function terms(host, emp, own = {}) {
     birth_date: day(own.birth_date)
   };
 }
-async function subjects(host) {
-  const suspended = new Set((await all(host, "employment_contracts", { status: "suspended" })).map((c) => c.employee_id));
+async function subjects(host, from, to) {
+  const contracts = await all(host, "employment_contracts", { status: { in: ["active", "suspended", "ended"] } });
+  const suspensions = await all(host, "contract_suspensions", {});
   const own = new Map((await all(host, "employee_private", {})).map((p) => [p.employee_id, p]));
   const out = [];
-  for (const e of await all(host, "employees", { status: "active" })) {
-    if (e.employment_type === "contractor" || suspended.has(e.id))
+  for (const e of await all(host, "employees", {})) {
+    if (e.employment_type === "contractor")
       continue;
-    out.push(await terms(host, e, own.get(e.id)));
+    const mine = contracts.filter((c) => c.employee_id === e.id);
+    const c = mine.filter((c) => day(c.start_date) <= to && (!day(c.end_date ?? c.ended_at) || day(c.end_date ?? c.ended_at) >= from)).sort((a, b) => day(b.start_date).localeCompare(day(a.start_date)))[0];
+    if (!c && (mine.length > 0 || e.status !== "active"))
+      continue;
+    const t = terms(e, own.get(e.id), c);
+    if (t.end_date && t.end_date < from || t.hire_date > to)
+      continue;
+    const off = suspensions.filter((s) => s.contract_id === c?.id).map((s) => [day(s.start_date), day(s.end_date) || to]);
+    if (c?.status === "suspended" && off.length === 0)
+      off.push([from, to]);
+    out.push({ ...t, off });
   }
   return out.sort((a, b) => a.employee_name.localeCompare(b.employee_name));
 }
 async function termsOf(host, employee_id) {
   const [own] = await all(host, "employee_private", { employee_id });
-  return terms(host, await load(host, "employees", employee_id, "employee"), own);
+  const [c] = await all(host, "employment_contracts", { employee_id, status: "active" });
+  return terms(await load(host, "employees", employee_id, "employee"), own, c);
 }
 async function openPeriod(host, id) {
   const p = await load(host, PER, id, "period");
@@ -199,52 +576,87 @@ async function openPeriod(host, id) {
   }
   return p;
 }
-var sum = (rows, k) => rows.reduce((s, r) => s + n(r[k]), 0);
+var sum2 = (rows, k) => rows.reduce((s, r) => s + n(r[k]), 0);
 async function payslips(host, p) {
   const period_id = p.id;
   const rates = await periodRates(host, p);
   const of = async (c) => all(host, c, { period_id });
-  const [sick, vouchers, overtime, existing] = await Promise.all([
-    of(SICK),
-    of(VOUCHERS),
-    of(OVERTIME),
-    of(ENT)
-  ]);
+  const [sick, vouchers, overtime, existing] = await Promise.all([of(SICK), of(VOUCHERS), of(OVERTIME), of(ENT)]);
+  const people = new Map((await all(host, PEOPLE, {})).map((x) => [x.employee_id, x]));
+  const [employer] = await all(host, EMPLOYER, {});
   const mine = (rows, id) => rows.filter((r) => r.employee_id === id);
+  const month = workingDays(firstDay(p), lastDay(p));
   const slips = [];
   const skipped = [];
-  for (const emp of await subjects(host)) {
+  for (const emp of await subjects(host, firstDay(p), lastDay(p))) {
     if (emp.salary_period !== "month") {
       skipped.push({ employee: emp.employee_name, reason: `salary_period=${emp.salary_period}` });
+      continue;
+    }
+    const leaves = mine(sick, emp.employee_id);
+    const ill = new Set(leaves.flatMap((l) => workingDays(day(l.from_date), day(l.to_date))));
+    const employed = month.filter((d) => d >= emp.hire_date && (!emp.end_date || d <= emp.end_date) && !ill.has(d));
+    const worked = employed.filter((d) => !emp.off.some(([from, to]) => d >= from && d <= to));
+    if (worked.length === 0 && leaves.length === 0) {
+      skipped.push({ employee: emp.employee_name, reason: "no_days" });
       continue;
     }
     const entry = existing.find((e) => e.employee_id === emp.employee_id);
     const adjs = entry ? await all(host, "payroll_adjustments", { entry_id: entry.id }) : [];
     const bonuses = (taxable) => adjs.filter((a) => a.type === "bonus" && a.taxable !== false === taxable);
     const ot = mine(overtime, emp.employee_id);
+    const indemnity = (rows) => rows.reduce((t, l) => t + n(l.amount), 0);
     const figures = {
-      sick_leave_days: sum(mine(sick, emp.employee_id), "days"),
-      sick_leave_amount: cents(sum(mine(sick, emp.employee_id), "amount")),
+      sick_leave_days: sum2(leaves, "days"),
+      sick_leave_amount: indemnity(leaves),
       meal_vouchers_amount: cents(mine(vouchers, emp.employee_id).reduce((s, v) => s + n(v.quantity) * n(v.face_value), 0)),
-      overtime_amount: cents(sum(ot.filter((o) => !o.is_night_shift), "amount")),
-      night_shift_bonus: cents(sum(ot.filter((o) => o.is_night_shift), "amount")),
-      taxable_bonuses: cents(sum(bonuses(true), "amount")),
-      untaxed_bonuses: cents(sum(bonuses(false), "amount")),
-      deductions: cents(sum(adjs.filter((a) => a.type === "deduction" || a.type === "advance"), "amount"))
+      overtime_amount: cents(sum2(ot.filter((o) => !o.is_night_shift), "amount")),
+      night_shift_bonus: cents(sum2(ot.filter((o) => o.is_night_shift), "amount")),
+      taxable_bonuses: cents(sum2(bonuses(true), "amount")),
+      untaxed_bonuses: cents(sum2(bonuses(false), "amount")),
+      deductions: cents(sum2(adjs.filter((a) => a.type === "deduction" || a.type === "advance"), "amount"))
     };
-    const gross = cents(Math.max(0, emp.salary - emp.salary / WORKING_DAYS * figures.sick_leave_days));
+    const gross = cents(emp.salary * worked.length / month.length);
+    const extra = people.get(emp.employee_id);
+    const full = dayHours(emp.weekly_hours) === 8;
+    const earned = add(gross, figures.overtime_amount, figures.night_shift_bonus, figures.taxable_bonuses, figures.sick_leave_amount);
+    const free = full && emp.main_workplace && cents(emp.salary) === cents(rates.minimum_wage) && earned <= rates.untaxed_income_limit;
+    const exemption = extra?.minimum_base_exemption || null;
+    const least = (days) => full || exemption ? 0 : Math.round((rates.minimum_wage - rates.untaxed_amount) * days / month.length);
     const person = {
       main_workplace: emp.main_workplace,
       dependents: emp.dependents,
       school_children: emp.school_children,
       age: emp.birth_date ? yearsBetween(emp.birth_date, firstDay(p)) : null
     };
-    const calc = computeRO({ gross, ...figures, ...person, meal_vouchers: figures.meal_vouchers_amount }, rates);
+    const calc = computeRO({
+      gross,
+      ...figures,
+      ...person,
+      meal_vouchers: figures.meal_vouchers_amount,
+      sick_taxed: indemnity(leaves.filter((l) => !CODES[l.code]?.untaxed)),
+      sick_cass: indemnity(leaves.filter((l) => CODES[l.code]?.cass)),
+      untaxed_minimum: free ? Math.round(rates.untaxed_amount * worked.length / month.length) : 0,
+      minimum_cas: least(add(worked.length, figures.sick_leave_days)),
+      minimum_cass: least(worked.length)
+    }, rates);
     const row = {
       ...figures,
       ...calc,
       employee_name: emp.employee_name,
+      base_salary: cents(emp.salary),
+      day_hours: dayHours(emp.weekly_hours),
+      month_days: month.length,
+      worked_days: worked.length,
+      suspended_days: employed.length - worked.length,
+      hired_on: emp.hire_date || firstDay(p),
+      left_on: emp.end_date && emp.end_date <= lastDay(p) ? emp.end_date : null,
+      main_workplace: emp.main_workplace,
+      pensioner: extra?.pensioner === true,
+      minimum_base_exemption: exemption,
+      health_house: extra?.health_house || employer?.health_house || null,
       dependents: emp.dependents,
+      child_deduction: Math.min(calc.extra_deduction, emp.school_children * rates.deduction_child_amount),
       cas_employee_rate: rates.cas_employee,
       cass_employee_rate: rates.cass_employee,
       income_tax_rate: rates.income_tax,
@@ -255,12 +667,15 @@ async function payslips(host, p) {
     };
     slips.push({ employee_id: emp.employee_id, entry, row });
   }
-  return { slips, skipped };
+  const paid = new Set(slips.map((s) => s.entry?.id));
+  return { slips, skipped, gone: existing.filter((e) => !paid.has(e.id)) };
 }
 var generatePayroll = async (input, host) => {
   const { period_id } = input;
   const p = await openPeriod(host, period_id);
-  const { slips, skipped } = await payslips(host, p);
+  const { slips, skipped, gone } = await payslips(host, p);
+  for (const e of gone)
+    await host.collections.delete(ENT, e.id);
   for (const { employee_id, entry, row } of slips) {
     if (entry)
       await host.collections.update(ENT, entry.id, row, { expect: { status: ["draft"] } });
@@ -270,7 +685,11 @@ var generatePayroll = async (input, host) => {
   await host.collections.update(PER, period_id, { status: "calculated" }, { expect: { status: [p.status] } });
   return { generated: slips.length, skipped };
 };
-var isCurrent = (entry, row) => entry !== undefined && Object.entries(row).every(([k, v]) => typeof v === "number" ? cents(n(entry[k])) === cents(v) : entry[k] === v);
+var isCurrent = (entry, row) => entry !== undefined && Object.entries(row).every(([k, v]) => {
+  if (typeof v === "number")
+    return cents(n(entry[k])) === cents(v);
+  return (k.endsWith("_on") && entry[k] ? day(entry[k]) : entry[k] ?? null) === v;
+});
 async function advance(host, id, from, to, stamp, entries) {
   const p = await load(host, PER, id, "period");
   if (p.status !== from)
@@ -284,9 +703,10 @@ var approvePeriod = async (input, host) => {
   const { id } = input;
   const p = await load(host, PER, id, "period");
   if (p.status === "calculated") {
-    const old = (await payslips(host, p)).slips.filter(({ entry, row }) => !isCurrent(entry, row));
+    const { slips, gone } = await payslips(host, p);
+    const old = [...slips.filter(({ entry, row }) => !isCurrent(entry, row)).map(({ row }) => row), ...gone];
     if (old.length > 0) {
-      const names = old.map(({ row }) => row.employee_name).join(", ");
+      const names = old.map((row) => row.employee_name).join(", ");
       throw new ActionRefusal(409, "payslips_out_of_date", `Something changed since the payslips were computed (${names}). Generate them again, then approve.`);
     }
   }
@@ -296,11 +716,114 @@ var payPeriod = async (input, host) => advance(host, input.id, "approved", "clos
   "approved",
   { paid_at: new Date().toISOString() }
 ]);
+var certificate = (r) => ({
+  from: day(r.from_date),
+  to: day(r.to_date),
+  issued: day(r.issued_on),
+  code: r.code,
+  place: r.place,
+  national_programme: r.national_programme === true,
+  percent: r.own_percent == null ? null : n(r.own_percent),
+  daily: n(r.daily_income)
+});
+async function illness(host, c) {
+  const first = c.initial_number ? [c.initial_series, c.initial_number] : [c.series, c.number];
+  const all_ = await all(host, SICK, { employee_id: c.employee_id });
+  return all_.filter((r) => r.series === first[0] && r.number === first[1] || r.initial_series === first[0] && r.initial_number === first[1]).sort((a, b) => day(a.from_date).localeCompare(day(b.from_date)));
+}
+async function price(host, period_id, rows) {
+  if (rows.length === 0)
+    return;
+  const start = day(rows[0].initial_from) || day(rows[0].from_date);
+  const here = rows.filter((r) => r.period_id === period_id);
+  const last = here.at(-1);
+  if (!last)
+    return;
+  const end = day(last.to_date);
+  const earlier = rows.filter((r) => r.period_id !== period_id && day(r.from_date) < day(last.from_date));
+  const owed = { employer: 0, fund: 0 };
+  for (const r of earlier) {
+    if (r.code !== "01")
+      continue;
+    const now = pays(certificate(r), start, end);
+    owed.employer = add(owed.employer, now.employer_amount, -n(r.employer_amount), -n(r.previous_employer));
+    owed.fund = add(owed.fund, now.fund_amount, -n(r.fund_amount), -n(r.previous_fund));
+  }
+  for (const [i, r] of here.entries()) {
+    const now = pays(certificate(r), start, end);
+    const previous = i === 0 && r.code === "01" ? owed : { employer: 0, fund: 0 };
+    await host.collections.update(SICK, r.id, {
+      ...now,
+      days: add(now.employer_days, now.fund_days),
+      previous_employer: previous.employer,
+      previous_fund: previous.fund,
+      amount: add(now.employer_amount, now.fund_amount, previous.employer, previous.fund)
+    });
+  }
+}
+async function lastSixMonths(host, p, employee_id, rates) {
+  const index = (x) => n(x.year) * 12 + n(x.month);
+  const before = (await all(host, PER, {})).filter((x) => index(x) < index(p) && index(x) >= index(p) - 6);
+  const ids = new Set(before.map((x) => x.id));
+  const entries = (await all(host, ENT, { employee_id })).filter((e) => ids.has(e.period_id));
+  if (entries.length !== 6)
+    return null;
+  const monthly = (e) => n(e.gross_salary) + n(e.overtime_amount) + n(e.night_shift_bonus) + n(e.taxable_bonuses) + n(e.sick_leave_amount);
+  return {
+    income: Math.round(entries.reduce((t, e) => t + Math.min(monthly(e), 12 * rates.minimum_wage), 0)),
+    income_days: entries.reduce((t, e) => t + n(e.worked_days) + n(e.sick_leave_days), 0)
+  };
+}
 var recordSickLeave = async (input, host) => {
   const d = input;
-  const rates = await periodRates(host, await openPeriod(host, d.period_id));
-  const t = await termsOf(host, d.employee_id);
-  return host.collections.insert(SICK, { ...d, employee_name: t.employee_name, amount: cents(t.salary / WORKING_DAYS * d.days * rates.sick_leave_rate / 100) });
+  const p = await openPeriod(host, d.period_id);
+  if (d.from_date > d.to_date || d.from_date < firstDay(p) || d.to_date > lastDay(p)) {
+    throw new ActionRefusal(400, "dates_outside_period", "A certificate begins and ends in the month it is declared in.");
+  }
+  if (["09", "91", "92", "17"].includes(d.code) && !d.patient_id) {
+    throw new ActionRefusal(400, "patient_required", "This code needs the personal number of the child or patient cared for.");
+  }
+  if (d.code === "06" !== Boolean(d.emergency_code) || ["05", "51"].includes(d.code) !== Boolean(d.contagious_code)) {
+    throw new ActionRefusal(400, "illness_code", "Code 06 needs the emergency code, 05 and 51 the code of the infectious disease, the others neither.");
+  }
+  if (n(d.contagious_code) > (d.code === "51" ? 25 : 36))
+    throw new ActionRefusal(400, "illness_code", "The list of these infectious diseases has no such code.");
+  const known = await all(host, SICK, { employee_id: d.employee_id });
+  if (known.some((r) => r.series === d.series && r.number === d.number))
+    throw new ActionRefusal(409, "already_recorded", "This certificate is recorded already.");
+  if (known.some((r) => day(r.from_date) <= d.to_date && day(r.to_date) >= d.from_date)) {
+    throw new ActionRefusal(409, "certificate_overlaps", "Another certificate covers some of these days.");
+  }
+  const first = d.initial_number ? known.find((r) => r.series === d.initial_series && r.number === d.initial_number) : undefined;
+  const initial_from = first ? day(first.initial_from) || day(first.from_date) : d.initial_from;
+  if (d.initial_number && (!initial_from || !d.initial_series)) {
+    throw new ActionRefusal(400, "initial_from_required", "Give the series and the first day of the certificate this one continues: it is not recorded here.");
+  }
+  const { income, income_days, percent, ...given } = d;
+  const rates = await periodRates(host, p);
+  const base = income !== undefined && income_days !== undefined ? { income: Math.min(n(income), 72 * rates.minimum_wage), income_days: n(income_days) } : first ? { income: n(first.income), income_days: n(first.income_days) } : await lastSixMonths(host, p, d.employee_id, rates);
+  if (!base) {
+    throw new ActionRefusal(409, "income_required", "The last six months are not all in Payroll: give the income and the days of those months.");
+  }
+  const { employee_name } = await termsOf(host, d.employee_id);
+  const row = await host.collections.insert(SICK, {
+    ...given,
+    ...base,
+    initial_from: d.initial_number ? initial_from : null,
+    own_percent: percent ?? null,
+    employee_name,
+    daily_income: base.income_days > 0 ? cents(base.income / base.income_days) : 0
+  });
+  await price(host, d.period_id, await illness(host, row));
+  return load(host, SICK, row.id, "certificate");
+};
+var removeSickLeave = async (input, host) => {
+  const { id } = input;
+  const row = await load(host, SICK, id, "certificate");
+  await openPeriod(host, row.period_id);
+  await host.collections.delete(SICK, id);
+  await price(host, row.period_id, await illness(host, row));
+  return { removed: id };
 };
 var recordOvertime = async (input, host) => {
   const d = input;
@@ -336,45 +859,125 @@ var remove = (collection) => async (input, host) => {
   await host.collections.delete(collection, id);
   return { removed: id };
 };
-var xml = (v) => String(v ?? "").replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
-var exportD112 = async (input, host) => {
-  const { period_id } = input;
+var downloadD112 = async (input, host) => {
+  const { period_id, rectifies } = input;
+  if (!host.files)
+    throw new Error("This engine gives actions no host.files.");
   const p = await load(host, PER, period_id, "period");
+  if (p.status !== "approved" && p.status !== "closed")
+    throw new ActionRefusal(409, "period_not_ready", "Approve the period first: the declaration is made of what was approved.");
+  if (firstDay(p) < "2026-07-01")
+    throw new ActionRefusal(409, "form_too_old", "The form is the one in use from July 2026.");
+  const [e] = await all(host, EMPLOYER, {});
+  const text = (v) => String(v ?? "").trim();
+  const tax_id = text(e?.tax_id).replace(/^RO/i, "").replace(/\s/g, "");
+  const missing = ["name", "address", "caen", "health_house", "last_name", "first_name", "role"].filter((k) => !text(e?.[k]));
+  if (!/^[1-9]\d{1,12}$/.test(tax_id))
+    missing.unshift("tax_id");
+  if (missing.length > 0)
+    throw new ActionRefusal(409, "employer_details_missing", `Fill in the employer's details for declaration 112: ${missing.join(", ")}.`);
+  const entries = (await all(host, ENT, { period_id })).sort((a, b) => text(a.employee_name).localeCompare(text(b.employee_name)));
+  if (entries.length === 0)
+    throw new ActionRefusal(409, "no_payslips", "This period has no payslips.");
   const own = new Map((await all(host, "employee_private", {})).map((r) => [r.employee_id, r]));
-  const lines = [];
-  for (const e of await all(host, ENT, { period_id })) {
-    const gross = n(e.gross_salary) + n(e.overtime_amount) + n(e.night_shift_bonus) + n(e.taxable_bonuses);
-    lines.push(`
-    <Declarant>
-      <CIF>${xml(own.get(e.employee_id)?.national_id)}</CIF>
-      <Nume>${xml(e.employee_name)}</Nume>
-      <VenBrut>${gross.toFixed(2)}</VenBrut>
-      <CASAngajat>${n(e.cas_employee).toFixed(2)}</CASAngajat>
-      <CASSAngajat>${n(e.cass_employee).toFixed(2)}</CASSAngajat>
-      <ImpozitVenit>${n(e.income_tax).toFixed(2)}</ImpozitVenit>
-      <CASAngajator>${n(e.cas_employer).toFixed(2)}</CASAngajator>
-      <CAM>${n(e.cam).toFixed(2)}</CAM>
-      <NetPlata>${n(e.net_salary).toFixed(2)}</NetPlata>
-    </Declarant>`);
-  }
-  const file_content = `<?xml version="1.0" encoding="UTF-8"?>
-<D112 xmlns="mfp:anaf:dgti:d112:declaratie:v3">
-  <Antet>
-    <PerioadaRaportare>${p.year}-${String(p.month).padStart(2, "0")}</PerioadaRaportare>
-    <TipDeclaratie>N</TipDeclaratie>
-  </Antet>
-  <Declaranti>${lines.join("")}
-  </Declaranti>
-</D112>`;
-  return host.collections.insert("payroll_exports", { period_id, type: "d112", file_content });
+  const people = new Map((await all(host, "employees", {})).map((r) => [r.id, r]));
+  const sick = await all(host, SICK, { period_id });
+  const refuse = (code, why, rows) => {
+    if (rows.length > 0)
+      throw new ActionRefusal(409, code, `${why}: ${rows.map((r) => r.employee_name).join(", ")}.`);
+  };
+  refuse("national_id_missing", "The personal number (CNP) is missing or wrong", entries.filter((r) => !validCnp(text(own.get(r.employee_id)?.national_id))));
+  refuse("rates_not_declarable", "Declaration 112 is made here for normal working conditions, at 25% CAS, 10% CASS, 10% tax and 2.25% CAM; these payslips have other rates", entries.filter((r) => n(r.cas_employee_rate) !== 25 || n(r.cass_employee_rate) !== 10 || n(r.income_tax_rate) !== 10 || n(r.cam_rate) !== 2.25 || n(r.cas_employer_rate) !== 0));
+  const slips = entries.map((r) => {
+    const who = people.get(r.employee_id);
+    const child = n(r.child_deduction);
+    return {
+      national_id: text(own.get(r.employee_id)?.national_id),
+      last_name: text(who?.last_name),
+      first_name: text(who?.first_name),
+      hired_on: day(r.hired_on),
+      left_on: day(r.left_on) || null,
+      health_house: text(r.health_house) || text(e?.health_house),
+      main_workplace: r.main_workplace !== false,
+      pensioner: r.pensioner === true,
+      exemption: text(r.minimum_base_exemption) || null,
+      below_minimum: n(r.minimum_cas_base) > 0 || n(r.minimum_cass_base) > 0,
+      base_salary: n(r.base_salary),
+      day_hours: n(r.day_hours),
+      worked_days: n(r.worked_days),
+      suspended_days: n(r.suspended_days),
+      gross: n(r.gross_salary) + n(r.overtime_amount) + n(r.night_shift_bonus) + n(r.taxable_bonuses),
+      bonuses: n(r.night_shift_bonus) + n(r.taxable_bonuses),
+      vouchers: n(r.meal_vouchers_amount),
+      untaxed_bonuses: n(r.untaxed_bonuses),
+      untaxed_minimum: n(r.untaxed_minimum),
+      cas_base: n(r.cas_base),
+      cass_base: n(r.cass_base),
+      cas: n(r.cas_employee),
+      cass: n(r.cass_employee),
+      minimum_cas_base: n(r.minimum_cas_base),
+      minimum_cass_base: n(r.minimum_cass_base),
+      cas_difference: n(r.cas_difference),
+      cass_difference: n(r.cass_difference),
+      dependents: n(r.dependents),
+      basic_deduction: n(r.basic_deduction),
+      young_deduction: n(r.extra_deduction) - child,
+      child_deduction: child,
+      taxable_income: n(r.taxable_income),
+      income_tax: n(r.income_tax),
+      net: n(r.net_salary),
+      sick: sick.filter((l) => l.employee_id === r.employee_id).map((l) => ({
+        series: text(l.series),
+        number: text(l.number),
+        initial_series: text(l.initial_series) || null,
+        initial_number: text(l.initial_number) || null,
+        initial_from: day(l.initial_from) || null,
+        issued_on: day(l.issued_on),
+        from_date: day(l.from_date),
+        to_date: day(l.to_date),
+        code: text(l.code),
+        place: text(l.place),
+        emergency_code: text(l.emergency_code) || null,
+        contagious_code: text(l.contagious_code) || null,
+        patient_id: text(l.patient_id) || null,
+        diagnosis: l.code === "15" ? "RM" : text(l.diagnosis),
+        national_programme: l.national_programme === true,
+        cut: l.cut === true,
+        percent: n(l.percent),
+        income: n(l.income),
+        income_days: n(l.income_days),
+        daily: n(l.daily_income),
+        employer_days: n(l.employer_days),
+        employer_paid_days: n(l.employer_paid_days),
+        fund_days: n(l.fund_days),
+        fund_paid_days: n(l.fund_paid_days),
+        employer_amount: n(l.employer_amount),
+        fund_amount: n(l.fund_amount),
+        previous_employer: n(l.previous_employer),
+        previous_fund: n(l.previous_fund)
+      }))
+    };
+  });
+  const employer = { ...Object.fromEntries(Object.entries(e).map(([k, v]) => [k, text(v)])), tax_id };
+  const file_content = d112Xml(employer, { year: n(p.year), month: n(p.month) }, slips, rectifies === true);
+  await host.collections.insert("payroll_exports", { period_id, type: "d112", file_content });
+  const stored = await host.files.put(new TextEncoder().encode(file_content), { contentType: "application/xml" });
+  return { file: stored.id };
 };
+function validCnp(cnp) {
+  if (!/^[1-9]\d{12}$/.test(cnp))
+    return false;
+  const control = [..."279146358279"].reduce((t, w, i) => t + Number(w) * Number(cnp[i]), 0) % 11;
+  return (control === 10 ? 1 : control) === Number(cnp[12]);
+}
 var csv = (v) => {
   const raw = String(v ?? "");
   const safe = /^[=+\-@\t\r]/.test(raw) && !/^[+-]?\d+(\.\d+)?$/.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
 };
 var exportRevisal = async (_input, host) => {
-  const rows = (await subjects(host)).map((e) => {
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = (await subjects(host, today, today)).map((e) => {
     const cut = e.employee_name.lastIndexOf(" ");
     const first = cut === -1 ? e.employee_name : e.employee_name.slice(0, cut);
     const last = cut === -1 ? "" : e.employee_name.slice(cut + 1);
@@ -387,7 +990,10 @@ var exportRevisal = async (_input, host) => {
 var simulate = async (input, host) => {
   const { date, ...d } = input;
   const rates = await ratesOn(host, date ?? new Date().toISOString().slice(0, 10));
-  return { ...computeRO({ ...d, gross: d.gross_salary }, rates), rates };
+  const gross = d.gross_salary;
+  const earned = gross + (d.overtime_amount ?? 0) + (d.night_shift_bonus ?? 0) + (d.taxable_bonuses ?? 0);
+  const untaxed_minimum = cents(gross) === cents(rates.minimum_wage) && earned <= rates.untaxed_income_limit ? rates.untaxed_amount : 0;
+  return { ...computeRO({ ...d, gross, untaxed_minimum }, rates), rates };
 };
 var payrollActions = {
   generatePayroll,
@@ -398,10 +1004,10 @@ var payrollActions = {
   recordMealVouchers,
   recordAdjustment,
   removeAdjustment: remove("payroll_adjustments"),
-  removeSickLeave: remove(SICK),
+  removeSickLeave,
   removeOvertime: remove(OVERTIME),
   removeMealVouchers: remove(VOUCHERS),
-  exportD112,
+  downloadD112,
   exportRevisal,
   simulate
 };

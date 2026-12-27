@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.0 (2026-12-27)
+
+- feat!: declaration 112 is the file ANAF takes (schema v7, in use from July 2026), made from an approved period and downloaded from its page. `exportD112`, whose XML no declaration used, is gone; `downloadD112` replaces it. Nothing is sent: a person files it
+- feat!: contributions, their bases and the income tax are whole lei, as they are declared, so a payslip withholds what the declaration says
+- feat!: a sick leave is the medical certificate, with its series, number, code and dates. `recordSickLeave` works out the working days, who bears them, the percentage and the day not paid since February 2026; `days` alone is no longer taken. A longer illness raises the earlier certificates, and the difference for an earlier month is paid in this one. The rate `sick_leave_rate` is gone
+- feat: the 200 lei of the minimum wage that owe nothing (`untaxed_amount`, up to `untaxed_income_limit`), for the part of the month worked. The rates must be entered again each time the law changes them
+- feat: part-time contributions are raised to the minimum wage at the employer's cost, unless the person is excepted (`payroll_people`)
+- feat: the salary follows the working days between hiring and leaving, less the days on which the contract is suspended; who has no day in the month gets no payslip, and a payslip left from before is taken out
+- feat: `payroll_employer`, what the declaration says of the employer, and `payroll_people`, what it asks of a person: health insurance house, pensioner, exception from the minimum base
+
 ## 3.0.1 (2026-12-27)
 
 - the Revisal CSV says before it is made that Revisal closed on 1 January 2026 and that REGES-Online does not take the file

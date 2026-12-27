@@ -76,9 +76,10 @@ const RATES = {
   income_tax: 10,
   cas_employer: 4,
   cam_employer: 2.25,
-  sick_leave_rate: 75,
   meal_voucher_value: 40,
   minimum_wage: 4325,
+  untaxed_amount: 200,
+  untaxed_income_limit: 4600,
   personal_deduction_base: 20,
   deduction_percent_1: 25,
   deduction_percent_2: 30,
@@ -96,6 +97,11 @@ const RATES = {
 
 const EMP = '10000000-0000-0000-0000-000000000001';
 
+/** Three days of an ordinary illness, on the income of 36,000 lei in 125 days. */
+const sick = (period: Row) => ({
+  period_id: period.id, employee_id: EMP, series: 'AB', number: '0000001', code: '01', issued_on: '2026-08-03', from_date: '2026-08-03', to_date: '2026-08-05', place: '1', diagnosis: '487', income: 36000, income_days: 125,
+});
+
 async function setup() {
   const f = fakeHost();
   const r = f.rows;
@@ -111,8 +117,8 @@ async function setup() {
   );
   r('employment_contracts').push(
     { id: 'k1', employee_id: EMP, status: 'active', salary: 6000, salary_period: 'month', weekly_hours: 40, contract_type: 'indefinite', position_id: 'p1', start_date: '2026-01-05T00:00:00.000Z' },
-    { id: 'k2', employee_id: 's', status: 'suspended', salary: 9000, salary_period: 'month' },
-    { id: 'k3', employee_id: 'h', status: 'active', salary: 50, salary_period: 'hour' },
+    { id: 'k2', employee_id: 's', status: 'suspended', salary: 9000, salary_period: 'month', start_date: '2026-01-05T00:00:00.000Z' },
+    { id: 'k3', employee_id: 'h', status: 'active', salary: 50, salary_period: 'hour', start_date: '2026-01-05T00:00:00.000Z' },
   );
   r('payroll_rates').push({ id: 'r1', ...RATES });
   const period = await f.host.collections.insert('payroll_periods', { year: 2026, month: 8 });
@@ -138,7 +144,7 @@ describe('hr/payroll actions', () => {
     const { host, rows, period } = await setup();
     await host.collections.insert('payroll_meal_vouchers', { period_id: period.id, employee_id: EMP, quantity: 20, face_value: 40 });
     const res = await a.generatePayroll({ period_id: period.id }, host);
-    expect(res).toEqual({ generated: 1, skipped: [{ employee: 'Eva Hourly', reason: 'salary_period=hour' }] });
+    expect(res).toEqual({ generated: 1, skipped: [{ employee: 'Dan Suspended', reason: 'no_days' }, { employee: 'Eva Hourly', reason: 'salary_period=hour' }] });
     const [e] = rows('payroll_entries');
     expect(e).toMatchObject({ employee_id: EMP, gross_salary: 6000, meal_vouchers_amount: 800, net_salary: 4323, cas_employee_rate: 25 });
     expect(period.status).toBe('calculated');
@@ -171,8 +177,10 @@ describe('hr/payroll actions', () => {
   });
 
   it('the net of the minimum wage is the published one', () => {
-    // 4325 - 1081.25 - 432.50 - 10% of (2811.25 - 865).
-    expect(computeRO({ gross: 4325 }, RATES).net_salary).toBe(2616.63);
+    // CAS 1031 and CASS 413 on 4125, tax 182 on 4125 - 1031 - 413 - 865 = 1816.
+    expect(computeRO({ gross: 4325, untaxed_minimum: 200 }, RATES)).toMatchObject({ cas_employee: 1031, cass_employee: 413, income_tax: 182, net_salary: 2699, cam: 92.81 });
+    // Without the facility: 1081, 433 and 195.
+    expect(computeRO({ gross: 4325 }, RATES).net_salary).toBe(2616);
   });
 
   it('a payslip counts the dependents, the children in school and the age on the first day', async () => {
@@ -201,14 +209,13 @@ describe('hr/payroll actions', () => {
     const { host, rows, period } = await setup();
     rows('payroll_rates').push(
       { id: 'r2', ...RATES, valid_from: '2026-08-15T00:00:00.000Z', cas_employee: 30 },
-      { id: 'r3', ...RATES, valid_from: '2027-01-01T00:00:00.000Z', cas_employee: 20, sick_leave_rate: 50 },
+      { id: 'r3', ...RATES, valid_from: '2027-01-01T00:00:00.000Z', cas_employee: 20 },
     );
     await a.generatePayroll({ period_id: period.id }, host);
     expect(rows('payroll_entries')[0]).toMatchObject({ cas_employee: 1500, cas_employee_rate: 25 });
     const february = await host.collections.insert('payroll_periods', { year: 2027, month: 2 });
     await a.generatePayroll({ period_id: february.id }, host);
     expect(rows('payroll_entries')[1]).toMatchObject({ cas_employee: 1200, cas_employee_rate: 20 });
-    expect((await a.recordSickLeave({ period_id: february.id, employee_id: EMP, days: 2 }, host)).amount).toBe(275.86);
     expect((await a.simulate({ gross_salary: 1000, date: '2026-09-01' }, host)).cas_employee).toBe(300);
   });
 
@@ -233,29 +240,26 @@ describe('hr/payroll actions', () => {
     expect(rows('payroll_entries')[0].paid_at).toBeString();
   });
 
-  it('sick leave and overtime are priced from the terms', async () => {
+  it('overtime is priced from the terms', async () => {
     const { host, period } = await setup();
-    const s = await a.recordSickLeave({ period_id: period.id, employee_id: EMP, days: 2 }, host);
-    expect(s.amount).toBe(413.79); // 6000 / 21.75 × 2 × 0.75
     const o = await a.recordOvertime({ period_id: period.id, employee_id: EMP, hours: 4 }, host);
     expect(o).toMatchObject({ rate_multiplier: 1.75, amount: 242.31 }); // 6000 / 173.33 × 4 × 1.75
   });
 
   it('days on sick leave are paid by the indemnity instead of the salary', async () => {
     const { host, rows, period } = await setup();
-    await a.recordSickLeave({ period_id: period.id, employee_id: EMP, days: 2 }, host);
+    await a.recordSickLeave(sick(period), host);
     await a.generatePayroll({ period_id: period.id }, host);
-    // 6000 - 6000 / 21.75 × 2 = 5448.28, taxed; the indemnity of 413.79 is added to the net.
-    expect(rows('payroll_entries')[0]).toMatchObject({ gross_salary: 5448.28, sick_leave_days: 2, sick_leave_amount: 413.79, personal_deduction: 368, net_salary: 3637.83 });
+    // August has 21 working days: 6000 × 18 / 21 = 5142.86. Three days of illness, one not paid: 288 × 2 × 55% = 316.8.
+    // CAS on 5143 + 317, CASS too (code 01); the deduction at 5459.86 is 8.5% of 4325; the tax on 5460 - 1365 - 546 - 368.
+    expect(rows('payroll_entries')[0]).toMatchObject({
+      gross_salary: 5142.86, worked_days: 18, month_days: 21, sick_leave_days: 3, sick_leave_amount: 317,
+      cas_employee: 1365, cass_employee: 546, personal_deduction: 368, income_tax: 318, net_salary: 3230.86,
+    });
   });
 
-  it('D112 escapes what it embeds; Revisal neutralises formulas', async () => {
-    const { host, rows, period } = await setup();
-    rows('employee_private')[0].national_id = '=cmd';
-    await a.generatePayroll({ period_id: period.id }, host);
-    rows('employee_private')[0].national_id = '<1>';
-    const d = await a.exportD112({ period_id: period.id }, host);
-    expect(d.file_content).toContain('<CIF>&#60;1&#62;</CIF>');
+  it('Revisal neutralises formulas', async () => {
+    const { host, rows } = await setup();
     rows('employee_private')[0].national_id = '=cmd';
     const r = await a.exportRevisal({}, host);
     expect(r.file_content).toContain(`"'=cmd","Pop","Ana","2026-01-05","p1","6000","indefinite",""`);
@@ -281,7 +285,7 @@ describe('hr/payroll actions', () => {
   it('a period is not approved while a payslip is out of date', async () => {
     const { host, rows, period } = await setup();
     await a.generatePayroll({ period_id: period.id }, host);
-    await a.recordSickLeave({ period_id: period.id, employee_id: EMP, days: 2 }, host);
+    await a.recordSickLeave(sick(period), host);
     await refusal(a.approvePeriod({ id: period.id }, host), 'payslips_out_of_date');
     expect(period.status).toBe('calculated');
     await a.generatePayroll({ period_id: period.id }, host);
@@ -294,7 +298,7 @@ describe('hr/payroll actions', () => {
   it('a recorded row is taken out while the period is worked on, and kept once it is approved', async () => {
     const { host, rows, period } = await setup();
     const voucher = (await a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 5 }, host)) as Row;
-    await a.recordSickLeave({ period_id: period.id, employee_id: EMP, days: 2 }, host);
+    await a.recordSickLeave(sick(period), host);
     const overtime = (await a.recordOvertime({ period_id: period.id, employee_id: EMP, hours: 2 }, host)) as Row;
     await a.generatePayroll({ period_id: period.id }, host);
     await a.removeOvertime({ id: overtime.id }, host);

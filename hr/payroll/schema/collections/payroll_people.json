@@ -1,0 +1,735 @@
+{
+  "name": "payroll_people",
+  "displayName": "People, for declaration 112",
+  "translations": {
+    "ro": {
+      "displayName": "Persoane, pentru declarația 112"
+    },
+    "de": {
+      "displayName": "Personen, für Erklärung 112"
+    },
+    "fr": {
+      "displayName": "Personnes, pour la déclaration 112"
+    },
+    "es": {
+      "displayName": "Personas, para la declaración 112"
+    },
+    "it": {
+      "displayName": "Persone, per la dichiarazione 112"
+    },
+    "hu": {
+      "displayName": "Személyek, a 112-es bevalláshoz"
+    },
+    "nl": {
+      "displayName": "Personen, voor aangifte 112"
+    },
+    "pl": {
+      "displayName": "Osoby, do deklaracji 112"
+    }
+  },
+  "fields": [
+    {
+      "name": "employee_id",
+      "type": "m2o",
+      "label": "Employee",
+      "required": true,
+      "unique": true,
+      "options": {
+        "related_collection": "employees"
+      },
+      "translations": {
+        "ro": {
+          "label": "Angajat"
+        },
+        "de": {
+          "label": "Mitarbeiter"
+        },
+        "fr": {
+          "label": "Employé"
+        },
+        "es": {
+          "label": "Empleado"
+        },
+        "it": {
+          "label": "Dipendente"
+        },
+        "hu": {
+          "label": "Alkalmazott"
+        },
+        "nl": {
+          "label": "Werknemer"
+        },
+        "pl": {
+          "label": "Pracownik"
+        }
+      }
+    },
+    {
+      "name": "health_house",
+      "type": "enum",
+      "label": "Health insurance house",
+      "options": {
+        "values": [
+          "AB",
+          "AR",
+          "AG",
+          "BC",
+          "BH",
+          "BN",
+          "BT",
+          "BR",
+          "BV",
+          "BZ",
+          "CL",
+          "CS",
+          "CJ",
+          "CT",
+          "CV",
+          "DB",
+          "DJ",
+          "GL",
+          "GR",
+          "GJ",
+          "HR",
+          "HD",
+          "IL",
+          "IS",
+          "IF",
+          "MM",
+          "MH",
+          "MS",
+          "NT",
+          "OT",
+          "PH",
+          "SJ",
+          "SM",
+          "SB",
+          "SV",
+          "TR",
+          "TM",
+          "TL",
+          "VL",
+          "VS",
+          "VN",
+          "_B",
+          "_A"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "ro": {
+          "label": "Casa de asigurări de sănătate",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "de": {
+          "label": "Krankenkasse",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "fr": {
+          "label": "Caisse d'assurance maladie",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "es": {
+          "label": "Caja del seguro de salud",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "it": {
+          "label": "Cassa di assicurazione malattia",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "hu": {
+          "label": "Egészségbiztosító pénztár",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "nl": {
+          "label": "Zorgverzekeringskas",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "pl": {
+          "label": "Kasa ubezpieczenia zdrowotnego",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        }
+      }
+    },
+    {
+      "name": "pensioner",
+      "type": "boolean",
+      "label": "Pensioner",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": {
+          "label": "Pensionar"
+        },
+        "de": {
+          "label": "Rentner"
+        },
+        "fr": {
+          "label": "Retraité"
+        },
+        "es": {
+          "label": "Pensionista"
+        },
+        "it": {
+          "label": "Pensionato"
+        },
+        "hu": {
+          "label": "Nyugdíjas"
+        },
+        "nl": {
+          "label": "Gepensioneerd"
+        },
+        "pl": {
+          "label": "Emeryt"
+        }
+      }
+    },
+    {
+      "name": "minimum_base_exemption",
+      "type": "enum",
+      "label": "Part-time contributions not raised to the minimum wage, because",
+      "options": {
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "1": "Pupil or student under 26",
+            "2": "Apprentice under 18",
+            "3": "Disability, less than 8 hours by law",
+            "4": "Old-age pensioner",
+            "5": "Several contracts reaching the minimum wage"
+          }
+        },
+        "ro": {
+          "label": "Contribuțiile la timp parțial nu se ridică la salariul minim, pentru că",
+          "values": {
+            "1": "Elev sau student sub 26 de ani",
+            "2": "Ucenic sub 18 ani",
+            "3": "Dizabilitate, sub 8 ore prin lege",
+            "4": "Pensionar pentru limită de vârstă",
+            "5": "Mai multe contracte, cumulat cel puțin salariul minim"
+          }
+        },
+        "de": {
+          "label": "Teilzeitbeiträge nicht auf Mindestlohn angehoben, weil",
+          "values": {
+            "1": "Schüler oder Student unter 26",
+            "2": "Lehrling unter 18",
+            "3": "Behinderung, weniger als 8 Stunden",
+            "4": "Altersrentner",
+            "5": "Mehrere Verträge, zusammen Mindestlohn"
+          }
+        },
+        "fr": {
+          "label": "Cotisations à temps partiel non portées au salaire minimum, car",
+          "values": {
+            "1": "Élève ou étudiant de moins de 26 ans",
+            "2": "Apprenti de moins de 18 ans",
+            "3": "Handicap, moins de 8 heures",
+            "4": "Retraité par limite d'âge",
+            "5": "Plusieurs contrats atteignant le salaire minimum"
+          }
+        },
+        "es": {
+          "label": "Cotizaciones a tiempo parcial no elevadas al mínimo, porque",
+          "values": {
+            "1": "Alumno o estudiante menor de 26",
+            "2": "Aprendiz menor de 18",
+            "3": "Discapacidad, menos de 8 horas",
+            "4": "Jubilado por edad",
+            "5": "Varios contratos que alcanzan el salario mínimo"
+          }
+        },
+        "it": {
+          "label": "Contributi part-time non portati al minimo, perché",
+          "values": {
+            "1": "Studente sotto i 26 anni",
+            "2": "Apprendista sotto i 18 anni",
+            "3": "Disabilità, meno di 8 ore",
+            "4": "Pensionato di vecchiaia",
+            "5": "Più contratti che raggiungono il salario minimo"
+          }
+        },
+        "hu": {
+          "label": "Részmunkaidős járulék nem emelkedik a minimálbérre, mert",
+          "values": {
+            "1": "26 év alatti tanuló vagy hallgató",
+            "2": "18 év alatti tanonc",
+            "3": "Fogyatékosság, 8 óránál kevesebb",
+            "4": "Öregségi nyugdíjas",
+            "5": "Több szerződés, együtt eléri a minimálbért"
+          }
+        },
+        "nl": {
+          "label": "Deeltijdpremies niet verhoogd tot minimumloon, omdat",
+          "values": {
+            "1": "Leerling of student onder 26",
+            "2": "Leerling-werknemer onder 18",
+            "3": "Handicap, minder dan 8 uur",
+            "4": "Ouderdomsgepensioneerde",
+            "5": "Meerdere contracten tot het minimumloon"
+          }
+        },
+        "pl": {
+          "label": "Składki niepełnoetatowe nie podniesione do minimum, bo",
+          "values": {
+            "1": "Uczeń lub student poniżej 26 lat",
+            "2": "Praktykant poniżej 18 lat",
+            "3": "Niepełnosprawność, poniżej 8 godzin",
+            "4": "Emeryt",
+            "5": "Kilka umów, łącznie płaca minimalna"
+          }
+        }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": {
+          "label": "Note"
+        },
+        "de": {
+          "label": "Notizen"
+        },
+        "fr": {
+          "label": "Notes"
+        },
+        "es": {
+          "label": "Notas"
+        },
+        "it": {
+          "label": "Note"
+        },
+        "hu": {
+          "label": "Jegyzetek"
+        },
+        "nl": {
+          "label": "Notities"
+        },
+        "pl": {
+          "label": "Notatki"
+        }
+      }
+    }
+  ],
+  "defaultGrants": false,
+  "relations": [
+    {
+      "name": "payroll_people_employee_id",
+      "type": "m2o",
+      "field": "employee_id",
+      "target": "employees",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

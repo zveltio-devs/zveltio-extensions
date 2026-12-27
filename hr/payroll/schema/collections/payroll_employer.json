@@ -1,0 +1,880 @@
+{
+  "name": "payroll_employer",
+  "displayName": "Employer details",
+  "translations": {
+    "ro": {
+      "displayName": "Datele angajatorului"
+    },
+    "de": {
+      "displayName": "Arbeitgeberdaten"
+    },
+    "fr": {
+      "displayName": "Données de l'employeur"
+    },
+    "es": {
+      "displayName": "Datos de la empresa"
+    },
+    "it": {
+      "displayName": "Dati del datore di lavoro"
+    },
+    "hu": {
+      "displayName": "Munkáltatói adatok"
+    },
+    "nl": {
+      "displayName": "Werkgeversgegevens"
+    },
+    "pl": {
+      "displayName": "Dane pracodawcy"
+    }
+  },
+  "fields": [
+    {
+      "name": "singleton",
+      "type": "text",
+      "label": "Record",
+      "required": true,
+      "defaultValue": "employer",
+      "unique": true,
+      "translations": {
+        "ro": {
+          "label": "Înregistrare"
+        },
+        "de": {
+          "label": "Datensatz"
+        },
+        "fr": {
+          "label": "Enregistrement"
+        },
+        "es": {
+          "label": "Registro"
+        },
+        "it": {
+          "label": "Registrazione"
+        },
+        "hu": {
+          "label": "Rekord"
+        },
+        "nl": {
+          "label": "Record"
+        },
+        "pl": {
+          "label": "Rekord"
+        }
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Company name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Denumirea firmei"
+        },
+        "de": {
+          "label": "Firmenname"
+        },
+        "fr": {
+          "label": "Nom de l'entreprise"
+        },
+        "es": {
+          "label": "Nombre de la empresa"
+        },
+        "it": {
+          "label": "Ragione sociale"
+        },
+        "hu": {
+          "label": "Cégnév"
+        },
+        "nl": {
+          "label": "Bedrijfsnaam"
+        },
+        "pl": {
+          "label": "Nazwa firmy"
+        }
+      }
+    },
+    {
+      "name": "tax_id",
+      "type": "text",
+      "label": "Tax code",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Cod fiscal"
+        },
+        "de": {
+          "label": "Steuernummer"
+        },
+        "fr": {
+          "label": "Code fiscal"
+        },
+        "es": {
+          "label": "Código fiscal"
+        },
+        "it": {
+          "label": "Codice fiscale"
+        },
+        "hu": {
+          "label": "Adószám"
+        },
+        "nl": {
+          "label": "Fiscaal nummer"
+        },
+        "pl": {
+          "label": "Kod podatkowy"
+        }
+      }
+    },
+    {
+      "name": "reg_no",
+      "type": "text",
+      "label": "Trade register number",
+      "translations": {
+        "ro": {
+          "label": "Număr la registrul comerțului"
+        },
+        "de": {
+          "label": "Handelsregisternummer"
+        },
+        "fr": {
+          "label": "Numéro au registre du commerce"
+        },
+        "es": {
+          "label": "Número del registro mercantil"
+        },
+        "it": {
+          "label": "Numero del registro imprese"
+        },
+        "hu": {
+          "label": "Cégjegyzékszám"
+        },
+        "nl": {
+          "label": "Handelsregisternummer"
+        },
+        "pl": {
+          "label": "Numer rejestru handlowego"
+        }
+      }
+    },
+    {
+      "name": "caen",
+      "type": "text",
+      "label": "CAEN code",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Cod CAEN"
+        },
+        "de": {
+          "label": "CAEN-Code"
+        },
+        "fr": {
+          "label": "Code CAEN"
+        },
+        "es": {
+          "label": "Código CAEN"
+        },
+        "it": {
+          "label": "Codice CAEN"
+        },
+        "hu": {
+          "label": "CAEN-kód"
+        },
+        "nl": {
+          "label": "CAEN-code"
+        },
+        "pl": {
+          "label": "Kod CAEN"
+        }
+      }
+    },
+    {
+      "name": "address",
+      "type": "text",
+      "label": "Address",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Adresa"
+        },
+        "de": {
+          "label": "Adresse"
+        },
+        "fr": {
+          "label": "Adresse"
+        },
+        "es": {
+          "label": "Dirección"
+        },
+        "it": {
+          "label": "Indirizzo"
+        },
+        "hu": {
+          "label": "Cím"
+        },
+        "nl": {
+          "label": "Adres"
+        },
+        "pl": {
+          "label": "Adres"
+        }
+      }
+    },
+    {
+      "name": "phone",
+      "type": "text",
+      "label": "Phone",
+      "translations": {
+        "ro": {
+          "label": "Telefon"
+        },
+        "de": {
+          "label": "Telefon"
+        },
+        "fr": {
+          "label": "Téléphone"
+        },
+        "es": {
+          "label": "Teléfono"
+        },
+        "it": {
+          "label": "Telefono"
+        },
+        "hu": {
+          "label": "Telefon"
+        },
+        "nl": {
+          "label": "Telefoon"
+        },
+        "pl": {
+          "label": "Telefon"
+        }
+      }
+    },
+    {
+      "name": "email",
+      "type": "text",
+      "label": "E-mail",
+      "translations": {
+        "ro": {
+          "label": "E-mail"
+        },
+        "de": {
+          "label": "E-Mail"
+        },
+        "fr": {
+          "label": "E-mail"
+        },
+        "es": {
+          "label": "Correo electrónico"
+        },
+        "it": {
+          "label": "E-mail"
+        },
+        "hu": {
+          "label": "E-mail"
+        },
+        "nl": {
+          "label": "E-mail"
+        },
+        "pl": {
+          "label": "E-mail"
+        }
+      }
+    },
+    {
+      "name": "health_house",
+      "type": "enum",
+      "label": "Health insurance house",
+      "required": true,
+      "options": {
+        "values": [
+          "AB",
+          "AR",
+          "AG",
+          "BC",
+          "BH",
+          "BN",
+          "BT",
+          "BR",
+          "BV",
+          "BZ",
+          "CL",
+          "CS",
+          "CJ",
+          "CT",
+          "CV",
+          "DB",
+          "DJ",
+          "GL",
+          "GR",
+          "GJ",
+          "HR",
+          "HD",
+          "IL",
+          "IS",
+          "IF",
+          "MM",
+          "MH",
+          "MS",
+          "NT",
+          "OT",
+          "PH",
+          "SJ",
+          "SM",
+          "SB",
+          "SV",
+          "TR",
+          "TM",
+          "TL",
+          "VL",
+          "VS",
+          "VN",
+          "_B",
+          "_A"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "ro": {
+          "label": "Casa de asigurări de sănătate",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "de": {
+          "label": "Krankenkasse",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "fr": {
+          "label": "Caisse d'assurance maladie",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "es": {
+          "label": "Caja del seguro de salud",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "it": {
+          "label": "Cassa di assicurazione malattia",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "hu": {
+          "label": "Egészségbiztosító pénztár",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "nl": {
+          "label": "Zorgverzekeringskas",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        },
+        "pl": {
+          "label": "Kasa ubezpieczenia zdrowotnego",
+          "values": {
+            "AB": "Alba",
+            "AR": "Arad",
+            "AG": "Argeș",
+            "BC": "Bacău",
+            "BH": "Bihor",
+            "BN": "Bistrița-Năsăud",
+            "BT": "Botoșani",
+            "BR": "Brăila",
+            "BV": "Brașov",
+            "BZ": "Buzău",
+            "CL": "Călărași",
+            "CS": "Caraș-Severin",
+            "CJ": "Cluj",
+            "CT": "Constanța",
+            "CV": "Covasna",
+            "DB": "Dâmbovița",
+            "DJ": "Dolj",
+            "GL": "Galați",
+            "GR": "Giurgiu",
+            "GJ": "Gorj",
+            "HR": "Harghita",
+            "HD": "Hunedoara",
+            "IL": "Ialomița",
+            "IS": "Iași",
+            "IF": "Ilfov",
+            "MM": "Maramureș",
+            "MH": "Mehedinți",
+            "MS": "Mureș",
+            "NT": "Neamț",
+            "OT": "Olt",
+            "PH": "Prahova",
+            "SJ": "Sălaj",
+            "SM": "Satu Mare",
+            "SB": "Sibiu",
+            "SV": "Suceava",
+            "TR": "Teleorman",
+            "TM": "Timiș",
+            "TL": "Tulcea",
+            "VL": "Vâlcea",
+            "VS": "Vaslui",
+            "VN": "Vrancea",
+            "_B": "București",
+            "_A": "CASAOPSNAJ"
+          }
+        }
+      }
+    },
+    {
+      "name": "last_name",
+      "type": "text",
+      "label": "Declarant's last name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Numele declarantului"
+        },
+        "de": {
+          "label": "Nachname des Erklärenden"
+        },
+        "fr": {
+          "label": "Nom du déclarant"
+        },
+        "es": {
+          "label": "Apellido del declarante"
+        },
+        "it": {
+          "label": "Cognome del dichiarante"
+        },
+        "hu": {
+          "label": "A bevalló vezetékneve"
+        },
+        "nl": {
+          "label": "Achternaam van de aangever"
+        },
+        "pl": {
+          "label": "Nazwisko składającego"
+        }
+      }
+    },
+    {
+      "name": "first_name",
+      "type": "text",
+      "label": "Declarant's first name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Prenumele declarantului"
+        },
+        "de": {
+          "label": "Vorname des Erklärenden"
+        },
+        "fr": {
+          "label": "Prénom du déclarant"
+        },
+        "es": {
+          "label": "Nombre del declarante"
+        },
+        "it": {
+          "label": "Nome del dichiarante"
+        },
+        "hu": {
+          "label": "A bevalló keresztneve"
+        },
+        "nl": {
+          "label": "Voornaam van de aangever"
+        },
+        "pl": {
+          "label": "Imię składającego"
+        }
+      }
+    },
+    {
+      "name": "role",
+      "type": "text",
+      "label": "Declarant's role",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Funcția declarantului"
+        },
+        "de": {
+          "label": "Funktion des Erklärenden"
+        },
+        "fr": {
+          "label": "Fonction du déclarant"
+        },
+        "es": {
+          "label": "Cargo del declarante"
+        },
+        "it": {
+          "label": "Funzione del dichiarante"
+        },
+        "hu": {
+          "label": "A bevalló beosztása"
+        },
+        "nl": {
+          "label": "Functie van de aangever"
+        },
+        "pl": {
+          "label": "Funkcja składającego"
+        }
+      }
+    }
+  ],
+  "defaultGrants": false,
+  "validation": [
+    {
+      "field": "caen",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^[0-9]{4}$"
+      },
+      "message": "A CAEN code has four digits."
+    }
+  ]
+}

@@ -85,6 +85,34 @@
         }
       ],
       "tone": "success"
+    },
+    {
+      "action": "downloadD112",
+      "label": "hr.payroll.btn.d112",
+      "input": {
+        "period_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "rectifies"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "approved",
+            "closed"
+          ]
+        }
+      ],
+      "files": {
+        "write": {
+          "name": "D112.xml",
+          "maxBytes": 16777216
+        }
+      }
     }
   ],
   "panels": [
@@ -106,6 +134,10 @@
         {
           "field": "employee_name",
           "label": "common.col.employee"
+        },
+        {
+          "field": "worked_days",
+          "label": "hr.payroll.col.workedDays"
         },
         {
           "field": "gross_salary",
@@ -225,6 +257,26 @@
           "label": "common.col.employee"
         },
         {
+          "field": "series",
+          "label": "hr.payroll.sick.series"
+        },
+        {
+          "field": "number",
+          "label": "hr.payroll.sick.number"
+        },
+        {
+          "field": "code",
+          "label": "hr.payroll.sick.code"
+        },
+        {
+          "field": "from_date",
+          "label": "hr.payroll.sick.from_date"
+        },
+        {
+          "field": "to_date",
+          "label": "hr.payroll.sick.to_date"
+        },
+        {
           "field": "days",
           "label": "hr.payroll.col.sickDays"
         },
@@ -248,7 +300,24 @@
           },
           "prompt": [
             "employee_id",
-            "days",
+            "series",
+            "number",
+            "code",
+            "issued_on",
+            "from_date",
+            "to_date",
+            "place",
+            "diagnosis",
+            "national_programme",
+            "initial_series",
+            "initial_number",
+            "initial_from",
+            "emergency_code",
+            "contagious_code",
+            "patient_id",
+            "income",
+            "income_days",
+            "percent",
             "notes"
           ],
           "pick": {
