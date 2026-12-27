@@ -166,6 +166,103 @@
     },
     {
       "type": "list",
+      "collection": "ec_payments",
+      "title": "ecommerce.store.tab.payments",
+      "fields": [
+        "provider",
+        {
+          "field": "reference",
+          "display": "mono"
+        },
+        {
+          "field": "state",
+          "display": "badge",
+          "tones": {
+            "starting": "muted",
+            "open": "warning",
+            "paid": "success",
+            "failed": "danger",
+            "expired": "muted",
+            "refunding": "info",
+            "refunded": "danger"
+          }
+        },
+        "amount",
+        "currency",
+        "expires_at",
+        "paid_at",
+        "error"
+      ],
+      "sort": "-created_at",
+      "rowActions": [
+        {
+          "action": "checkPayment",
+          "label": "ecommerce.store.btn.checkPayment",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "open"
+              ]
+            },
+            {
+              "field": "provider",
+              "op": "in",
+              "value": [
+                "stripe"
+              ]
+            }
+          ]
+        },
+        {
+          "action": "returnPayment",
+          "label": "ecommerce.store.btn.returnPayment",
+          "tone": "danger",
+          "confirm": "ecommerce.store.confirmReturnPayment",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "state",
+              "op": "in",
+              "value": [
+                "paid"
+              ]
+            },
+            {
+              "field": "provider",
+              "op": "in",
+              "value": [
+                "stripe"
+              ]
+            }
+          ]
+        }
+      ],
+      "facets": [
+        "state",
+        "provider"
+      ],
+      "search": true,
+      "actions": [
+        {
+          "navigate": "store.paymentSettings",
+          "label": "ecommerce.store.paymentSettings"
+        }
+      ],
+      "open": "store.payment"
+    },
+    {
+      "type": "list",
       "collection": "ec_categories",
       "title": "ecommerce.store.tab.categories",
       "fields": [

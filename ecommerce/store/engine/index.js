@@ -29,6 +29,37 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "robots.txt",
   "sitemap.xml"
 ]);
+// engine/payments.ts
+var PAYMENTS = "ec_payments";
+var PAYMENT_SETTINGS = "ec_payment_settings";
+var STARTING_MINUTES = 5;
+var WHOLE = new Set(["BIF", "CLP", "DJF", "GNF", "JPY", "KMF", "KRW", "MGA", "PYG", "RWF", "VND", "VUV", "XAF", "XOF", "XPF"]);
+function sessionOutcome(session) {
+  const intent = typeof session.payment_intent === "string" ? { intent_id: session.payment_intent } : {};
+  if (session.payment_status === "paid")
+    return { state: "paid", ...intent };
+  return session.status === "expired" ? { state: "expired" } : null;
+}
+function netopiaOutcome(status) {
+  switch (Number(status)) {
+    case 3:
+    case 5:
+      return "paid";
+    case 8:
+    case 17:
+      return "refunded";
+    case 4:
+    case 11:
+    case 12:
+    case 13:
+      return "failed";
+    case 23:
+      return "expired";
+    default:
+      return null;
+  }
+}
+
 // engine/actions.ts
 var SHARED = "products";
 var PARTNERS = "partners";
@@ -330,6 +361,59 @@ var cancelOrder = async (input, host) => {
     await unredeem(host, order.coupon_code);
   return cancelled;
 };
+var startPayment = async (input, host) => {
+  const d = input;
+  if (d.return_url && !/^https?:\/\/[^/\s]/i.test(d.return_url)) {
+    throw new ActionRefusal(400, "return_url", "The address to come back to starts with https://.");
+  }
+  await load(host, ORDERS, d.order_id, "order");
+  const order = await host.collections.update(ORDERS, d.order_id, { payment_status: "unpaid" }, { expect: { payment_status: ["unpaid"], status: ["pending", "processing", "shipped", "delivered"] } }).catch((err) => {
+    throw busy(err) ? new ActionRefusal(409, "order_not_payable", "The order is paid, cancelled or refunded.") : err;
+  });
+  if (n(order.total) <= 0)
+    throw new ActionRefusal(409, "nothing_to_pay", "The order has nothing to pay.");
+  const asked = await all(host, PAYMENTS, { order_id: d.order_id });
+  const live = asked.find((p) => (p.state === "starting" || p.state === "open") && Date.parse(String(p.expires_at)) > Date.now());
+  if (live) {
+    if (live.provider === d.provider)
+      return live;
+    throw new ActionRefusal(409, "payment_open", `A payment through ${live.provider} is open for this order until ${live.expires_at}.`);
+  }
+  const payment = await host.collections.insert(PAYMENTS, {
+    order_id: d.order_id,
+    provider: d.provider,
+    reference: `${order.order_number}-${asked.length + 1}`,
+    amount: order.total,
+    currency: order.currency,
+    state: "starting",
+    return_url: d.return_url ?? null,
+    expires_at: new Date(Date.now() + STARTING_MINUTES * 60000).toISOString()
+  });
+  await host.enqueue("openPayment", { payment_id: payment.id });
+  return payment;
+};
+var checkPayment = async (input, host) => {
+  const { id } = input;
+  const payment = await load(host, PAYMENTS, id, "payment");
+  if (payment.provider !== "stripe" || payment.state !== "open") {
+    throw new ActionRefusal(409, "payment_state", "Only an open Stripe payment can be asked about.");
+  }
+  await host.enqueue("checkPayments", { payment_id: id });
+  return { id };
+};
+async function giveBack(host, payment) {
+  await host.collections.update(PAYMENTS, String(payment.id), { state: "refunding", error: null }, { expect: { state: ["paid"] } }).catch((err) => {
+    throw busy(err) ? new ActionRefusal(409, "payment_state", "Only a payment that was made can be given back.") : err;
+  });
+  await host.enqueue("refundPayment", { payment_id: payment.id });
+}
+var returnPayment = async (input, host) => {
+  const payment = await load(host, PAYMENTS, input.id, "payment");
+  if (payment.provider !== "stripe")
+    throw new ActionRefusal(409, "refund_at_provider", "Give this money back in the NETOPIA account; the payment follows by itself.");
+  await giveBack(host, payment);
+  return { id: payment.id };
+};
 var refundOrder = async (input, host) => {
   const d = input;
   const order = await load(host, ORDERS, d.id, "order");
@@ -341,6 +425,9 @@ var refundOrder = async (input, host) => {
   const refunded = await step(host, d.id, [String(order.status)], { status: "refunded", payment_status: "refunded" });
   if (d.restock && order.status !== "cancelled")
     await returnStock(host, d.id);
+  for (const p of await all(host, PAYMENTS, { order_id: d.id, state: "paid" }))
+    if (p.provider === "stripe")
+      await giveBack(host, p);
   return refunded;
 };
 var saveCart = async (input, host) => {
@@ -394,9 +481,97 @@ var storeActions = {
   linkCustomer,
   cancelOrder,
   refundOrder,
+  startPayment,
+  checkPayment,
+  returnPayment,
   saveCart,
   submitReview,
   moderateReview
+};
+
+// engine/signed.ts
+import { createHash, createHmac, createPublicKey, timingSafeEqual, verify } from "crypto";
+var TOLERANCE_SECONDS = 300;
+function stripeSigned(header, body, secret, now = Date.now()) {
+  const parts = header.split(",").map((p) => p.trim().split("="));
+  const t = parts.find(([k]) => k === "t")?.[1] ?? "";
+  if (!/^\d+$/.test(t) || Math.abs(now / 1000 - Number(t)) > TOLERANCE_SECONDS)
+    return false;
+  const mac = createHmac("sha256", secret).update(`${t}.${body}`).digest();
+  return parts.some(([k, v]) => {
+    const given = k === "v1" ? Buffer.from(v ?? "", "hex") : null;
+    return given?.length === mac.length && timingSafeEqual(given, mac);
+  });
+}
+function netopiaSigned(token, body, s, now = Date.now()) {
+  try {
+    const [head, payload, signature] = token.split(".");
+    if (!head || !payload || !signature)
+      return false;
+    const read = (part) => JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+    if (read(head).alg !== "RS512")
+      return false;
+    const saved = String(s.netopia_public_key ?? "").trim();
+    const key = createPublicKey(saved.startsWith("-----") ? saved : `-----BEGIN PUBLIC KEY-----
+${saved}
+-----END PUBLIC KEY-----`);
+    if (!verify("sha512", Buffer.from(`${head}.${payload}`), key, Buffer.from(signature, "base64url")))
+      return false;
+    const claims = read(payload);
+    if (claims.iss !== "NETOPIA Payments" || !s.netopia_signature)
+      return false;
+    if (![claims.aud].flat().includes(s.netopia_signature))
+      return false;
+    if (typeof claims.exp === "number" && claims.exp * 1000 < now)
+      return false;
+    return claims.sub === createHash("sha512").update(body).digest("base64");
+  } catch {
+    return false;
+  }
+}
+
+// engine/routes.ts
+var say = (status, message) => Response.json({ message }, { status });
+async function own(host, collection, filter) {
+  if (!host.own)
+    throw new Error("ecommerce/store: a payment notice needs data:system");
+  const { records } = await host.own.list(collection, { filter, limit: 1, count: "none" });
+  return records[0];
+}
+async function hand(host, filter, outcome) {
+  if (!outcome)
+    return;
+  const payment = await own(host, PAYMENTS, filter);
+  if (payment)
+    await host.enqueue("settlePayment", { payment_id: payment.id, ...outcome });
+}
+var stripeWebhook = async (request, { host }) => {
+  const body = await request.text();
+  const s = await own(host, PAYMENT_SETTINGS, {});
+  if (!s?.stripe_webhook_secret)
+    return say(503, "The signing secret of the webhook is not saved.");
+  if (!stripeSigned(request.headers.get("stripe-signature") ?? "", body, String(s.stripe_webhook_secret)))
+    return say(400, "Not signed by Stripe.");
+  const event = JSON.parse(body);
+  const object = event.data?.object ?? {};
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.expired") {
+    await hand(host, { external_id: String(object.id), provider: "stripe" }, sessionOutcome(object));
+  } else if (event.type === "charge.refunded" && object.refunded === true && object.payment_intent) {
+    await hand(host, { intent_id: String(object.payment_intent), provider: "stripe" }, { state: "refunded" });
+  }
+  return say(200, "ok");
+};
+var netopiaWebhook = async (request, { host }) => {
+  const body = await request.text();
+  const s = await own(host, PAYMENT_SETTINGS, {});
+  if (!s?.netopia_public_key)
+    return say(503, "The public key of NETOPIA is not saved.");
+  if (!netopiaSigned(request.headers.get("verification-token") ?? "", body, s))
+    return say(400, "Not signed by NETOPIA.");
+  const notice = JSON.parse(body);
+  const state = netopiaOutcome(notice.payment?.status);
+  await hand(host, { reference: String(notice.order?.orderID), provider: "netopia" }, state && { state });
+  return Response.json({ errorType: 0, errorCode: null, errorMessage: "" });
 };
 
 // engine/index.ts
@@ -405,6 +580,7 @@ var extension = {
   category: "ecommerce",
   mountStrategy: "subapp",
   actions: storeActions,
+  routes: { stripeWebhook, netopiaWebhook },
   async register() {}
 };
 var engine_default = extension;

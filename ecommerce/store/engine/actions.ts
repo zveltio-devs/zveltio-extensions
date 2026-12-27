@@ -1,4 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
+import { PAYMENTS, STARTING_MINUTES } from './payments.js';
 
 // What a shop does beyond plain edits, as actions (`POST /ext/ecommerce/store/actions/<name>`).
 // The engine runs each as the caller, inside the request transaction, through
@@ -392,9 +393,77 @@ const cancelOrder: ExtensionAction = async (input, host) => {
 };
 
 /**
+ * Ask a card payment for an order: recorded here, opened at the provider by the
+ * job `openPayment`, which writes on it the page where the buyer pays
+ * (`pay_url`). Asking again while that page is open answers the same payment,
+ * so a second press never makes a second one.
+ */
+const startPayment: ExtensionAction = async (input, host) => {
+  const d = input as { order_id: string; provider: 'stripe' | 'netopia'; return_url?: string };
+  if (d.return_url && !/^https?:\/\/[^/\s]/i.test(d.return_url)) {
+    throw new ActionRefusal(400, 'return_url', 'The address to come back to starts with https://.');
+  }
+  await load(host, ORDERS, d.order_id, 'order');
+  // Written as it is: two asks at once wait here for one another, and the second finds the first one's payment.
+  const order = await host.collections
+    .update(ORDERS, d.order_id, { payment_status: 'unpaid' }, { expect: { payment_status: ['unpaid'], status: ['pending', 'processing', 'shipped', 'delivered'] } })
+    .catch((err) => {
+      throw busy(err) ? new ActionRefusal(409, 'order_not_payable', 'The order is paid, cancelled or refunded.') : err;
+    });
+  if (n(order.total) <= 0) throw new ActionRefusal(409, 'nothing_to_pay', 'The order has nothing to pay.');
+  const asked = await all(host, PAYMENTS, { order_id: d.order_id });
+  const live = asked.find((p) => (p.state === 'starting' || p.state === 'open') && Date.parse(String(p.expires_at)) > Date.now());
+  if (live) {
+    if (live.provider === d.provider) return live;
+    throw new ActionRefusal(409, 'payment_open', `A payment through ${live.provider} is open for this order until ${live.expires_at}.`);
+  }
+  const payment = await host.collections.insert(PAYMENTS, {
+    order_id: d.order_id,
+    provider: d.provider,
+    // NETOPIA refuses an order number it has seen, so each try has its own.
+    reference: `${order.order_number}-${asked.length + 1}`,
+    amount: order.total,
+    currency: order.currency,
+    state: 'starting',
+    return_url: d.return_url ?? null,
+    expires_at: new Date(Date.now() + STARTING_MINUTES * 60_000).toISOString(),
+  });
+  await host.enqueue('openPayment', { payment_id: payment.id });
+  return payment;
+};
+
+/** Ask Stripe now whether an open payment was made, without waiting for the next check. */
+const checkPayment: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const payment = await load(host, PAYMENTS, id, 'payment');
+  if (payment.provider !== 'stripe' || payment.state !== 'open') {
+    throw new ActionRefusal(409, 'payment_state', 'Only an open Stripe payment can be asked about.');
+  }
+  await host.enqueue('checkPayments', { payment_id: id });
+  return { id };
+};
+
+/** Start giving a payment back to the card: `refundPayment` does it, and says on the payment how it went. */
+async function giveBack(host: Host, payment: Row) {
+  await host.collections.update(PAYMENTS, String(payment.id), { state: 'refunding', error: null }, { expect: { state: ['paid'] } }).catch((err) => {
+    throw busy(err) ? new ActionRefusal(409, 'payment_state', 'Only a payment that was made can be given back.') : err;
+  });
+  await host.enqueue('refundPayment', { payment_id: payment.id });
+}
+
+/** Give one card payment back: one made twice, one made for a cancelled order, or one whose refund failed. */
+const returnPayment: ExtensionAction = async (input, host) => {
+  const payment = await load(host, PAYMENTS, (input as { id: string }).id, 'payment');
+  if (payment.provider !== 'stripe') throw new ActionRefusal(409, 'refund_at_provider', 'Give this money back in the NETOPIA account; the payment follows by itself.');
+  await giveBack(host, payment);
+  return { id: payment.id };
+};
+
+/**
  * The customer's money went back. The goods return to stock only when they
  * came back sellable (`restock`); a cancelled order gave them back already.
- * Recorded here, paid back wherever the customer paid.
+ * What was paid by card through Stripe is given back to the card; any other
+ * money is recorded here and paid back wherever the customer paid.
  */
 const refundOrder: ExtensionAction = async (input, host) => {
   const d = input as { id: string; restock?: boolean };
@@ -405,6 +474,7 @@ const refundOrder: ExtensionAction = async (input, host) => {
   if (order.status === 'refunded') throw new ActionRefusal(409, 'order_status', 'The order is already refunded.');
   const refunded = await step(host, d.id, [String(order.status)], { status: 'refunded', payment_status: 'refunded' });
   if (d.restock && order.status !== 'cancelled') await returnStock(host, d.id);
+  for (const p of await all(host, PAYMENTS, { order_id: d.id, state: 'paid' })) if (p.provider === 'stripe') await giveBack(host, p);
   return refunded;
 };
 
@@ -479,6 +549,9 @@ export const storeActions: Record<string, ExtensionAction> = {
   linkCustomer,
   cancelOrder,
   refundOrder,
+  startPayment,
+  checkPayment,
+  returnPayment,
   saveCart,
   submitReview,
   moderateReview,

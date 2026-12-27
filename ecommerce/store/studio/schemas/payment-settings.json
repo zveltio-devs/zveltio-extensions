@@ -1,0 +1,38 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.paymentSettings",
+  "title": "ecommerce.store.paymentSettings",
+  "type": "form",
+  "collection": "ec_payment_settings",
+  "record": "singleton",
+  "sections": [
+    {
+      "title": "ecommerce.store.section.site",
+      "fields": [
+        "site_url"
+      ]
+    },
+    {
+      "title": "Stripe",
+      "fields": [
+        "stripe_secret_key",
+        "stripe_webhook_secret"
+      ]
+    },
+    {
+      "title": "NETOPIA Payments",
+      "fields": [
+        "netopia_api_key",
+        "netopia_signature",
+        "netopia_public_key",
+        "netopia_sandbox"
+      ]
+    }
+  ],
+  "submit": [
+    {
+      "save": true,
+      "label": "common.save"
+    }
+  ]
+}

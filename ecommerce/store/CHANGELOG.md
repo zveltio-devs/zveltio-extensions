@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.1.0 (2026-12-27)
+
+- feat: card payments, through Stripe and NETOPIA Payments. `startPayment` (Ask for a card payment) records a payment in the new `ec_payments` and a job opens it at the provider; `pay_url` is the page where the buyer pays. Asking again while that page is open answers the same payment, so a second press never makes a second one
+- the provider's signed notice (`/webhook/stripe`, `/webhook/netopia`) marks the order paid. Stripe is also asked every ten minutes, or at once with `checkPayment` (Check now). Money that comes for an order already paid or cancelled is kept on the payment and pointed out
+- `refundOrder` now also gives back what was paid by card through Stripe, and `returnPayment` (Give the money back) gives back one payment. NETOPIA money is given back in the NETOPIA account; the order follows
+- the accounts are saved in Studio under Card payment settings, a collection no role reads by default. The extension asks for a new permission, `data:system`, for the two webhooks, and for access to `api.stripe.com`, `secure.mobilpay.ro` and `secure.sandbox.netopia-payments.com`
+- neither provider was tried with a real account yet
+- docs: a guide for shop keepers, `README.md`
+
 ## 4.0.0 (2026-12-27)
 
 - feat!: a shop product is a listing of a product of the new extension Partners and products (`masterdata`), which the shop now requires. Its name, text, pictures, stock and price stay the shop's own; its code, currency and VAT rate are the product's, so `sku`, `currency`, `tax_rate` and `cost` left `ec_products`. `listProduct` (Put a product on sale) makes the listing as a draft, with an address made from the name
