@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { DEFAULT_FOOTER, DEFAULT_HEADER, DEFAULT_LAYOUT } from '@zveltio/sdk/page';
-import { loadMenus, loadPage, loadSite, ownTheme, siteTheme } from './load.js';
+import { loadMenus, loadPage, loadSite, movedTo, ownTheme, siteTheme } from './load.js';
 import { filterJson, listUrl } from './query.js';
 
 /** A data API double: `collection -> rows`, filtered by equality (a scalar, or an `eq` operator). */
@@ -12,7 +12,8 @@ function api(data: Record<string, Record<string, unknown>[]>, status = 200): typ
     const records = (data[collection] ?? []).filter((r) =>
       Object.entries(filter).every(([k, v]) =>
         v && typeof v === 'object'
-          ? (!('eq' in v) || r[k] === v.eq) && (!('in' in v) || (v.in as unknown[]).includes(r[k]))
+          ? (!('eq' in v) || r[k] === v.eq) && (!('in' in v) || (v.in as unknown[]).includes(r[k])) &&
+            (!('contains' in v) || String(r[k] ?? '').includes(v.contains as string))
           : r[k] === v,
       ),
     );
@@ -40,6 +41,52 @@ describe('listUrl', () => {
   test('a name that is not a collection or field name asks nothing', () => {
     expect(listUrl({ collection: '../users' })).toBeNull();
     expect(filterJson([{ field: 'a b', op: 'eq', value: 1 }])).toBeNull();
+  });
+});
+
+describe('movedTo', () => {
+  const f = api({
+    page_publications: [
+      pub({ slug: 'about-us', former_slugs: '|about|who|' }),
+      pub({ id: 'h', slug: 'start', is_homepage: true, former_slugs: '|home-old|' }),
+    ],
+    page_sites: [site],
+  });
+
+  test('an address a page had leads to where it is', async () => {
+    expect(await movedTo(f, 'about')).toEqual({ slug: 'about-us', is_homepage: false });
+    expect(await movedTo(f, 'who', { site: 'shop' })).toEqual({ slug: 'about-us', is_homepage: false });
+    expect(await movedTo(f, 'home-old')).toEqual({ slug: 'start', is_homepage: true });
+  });
+
+  test('no page had it, only part of it matches, or it is no address: nothing', async () => {
+    for (const slug of ['never', 'abou', 'about|who', '']) expect(await movedTo(f, slug)).toBeNull();
+    expect(await movedTo(f, 'about', { site: 'other' })).toBeNull();
+    expect(await movedTo(api({}, 403), 'about')).toBeNull();
+  });
+});
+
+describe('alternates', () => {
+  const lang = (page_id: string, slug: string, locale: unknown, over = {}) =>
+    pub({ id: page_id, page_id, slug, translation_group: 'pg', content: { blocks: [], locale }, ...over });
+  const at = async (pubs: Record<string, unknown>[], slug = 'about') =>
+    (await loadPage(api({ page_publications: pubs, page_sites: [site] }), slug))?.alternates;
+
+  test('a page names each language it is published in, itself among them, and the main one for the rest', async () => {
+    const pubs = [lang('pg', 'about', 'ro'), lang('p2', 'about-en', 'en'), lang('p3', 'x', 'not a language'), lang('p4', 'y', 'de', { is_noindex: true })];
+    const all = [
+      { language: 'ro', slug: 'about', is_homepage: false },
+      { language: 'en', slug: 'about-en', is_homepage: false },
+      { language: 'x-default', slug: 'about', is_homepage: false },
+    ];
+    expect(await at(pubs)).toEqual(all);
+    expect(await at(pubs, 'about-en')).toEqual(all);
+    expect(await at(pubs, 'y')).toEqual([]);
+  });
+
+  test('a page in one language names none, and so does one published before translations were grouped', async () => {
+    expect(await at([lang('pg', 'about', 'ro')])).toEqual([]);
+    expect(await at([pub({}), pub({ id: 'q', slug: 'b' })])).toEqual([]);
   });
 });
 

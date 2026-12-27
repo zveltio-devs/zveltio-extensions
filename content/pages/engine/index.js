@@ -11233,6 +11233,45 @@ var DEFAULT_LAYOUT = Object.freeze({
   sections_after: []
 });
 
+// client/addresses.ts
+var ADDRESS = /^[a-z0-9/-]+$/;
+function groupedAddresses(slugs) {
+  const known = [...new Set(slugs)].filter((s) => ADDRESS.test(s));
+  return known.length ? `|${known.join("|")}|` : null;
+}
+function formerAddresses(value) {
+  return typeof value === "string" ? value.split("|").filter(Boolean) : [];
+}
+function languageTag(locale) {
+  if (typeof locale !== "string")
+    return null;
+  try {
+    return Intl.getCanonicalLocales(locale.trim().replaceAll("_", "-"))[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+function alternatesOf(pubs) {
+  const at = (p, language) => ({
+    language,
+    slug: String(p.slug),
+    is_homepage: p.is_homepage === true
+  });
+  const out = new Map;
+  let main;
+  for (const p of pubs) {
+    const language = p.is_noindex === true ? null : languageTag(p.content?.locale);
+    if (!language || out.has(language))
+      continue;
+    out.set(language, at(p, language));
+    if (p.page_id === p.translation_group)
+      main = p;
+  }
+  if (out.size < 2)
+    return [];
+  return [...out.values(), ...main ? [at(main, "x-default")] : []];
+}
+
 // client/query.ts
 var NAME = /^[a-z_][a-z0-9_]*$/;
 var UNARY = new Set(["null", "not_null", "is_null", "is_not_null"]);
@@ -11459,16 +11498,36 @@ function requireSound(issues, whose) {
   const more = issues.length > 1 ? ` (and ${issues.length - 1} more)` : "";
   throw new ActionRefusal(422, "invalid_blocks", `The ${whose}'s blocks do not follow the page model: ${first.pointer}: ${first.detail}${more}`);
 }
+async function translationGroup(host, page) {
+  const id = String(page.id);
+  const main = page.translation_of ? await host.collections.read("pages", String(page.translation_of)) : null;
+  if (main && main.site_id !== page.site_id) {
+    throw new ActionRefusal(400, "translation_other_site", "A page can only be the translation of a page of the same site.");
+  }
+  const group = String(main ? main.translation_of ?? main.id : id);
+  const language = languageTag(page.locale);
+  const others = await host.collections.list("page_publications", {
+    filter: { translation_group: group, site_id: page.site_id },
+    limit: 100,
+    count: "none"
+  });
+  const taken = (others.records ?? []).find((o) => o.page_id !== id && language !== null && languageTag(o.content?.locale) === language);
+  if (taken) {
+    throw new ActionRefusal(409, "language_taken", `"${taken.title}" is already this page in the language ${language}. Give one of them another language.`);
+  }
+  return group;
+}
 var publish = async (input, host) => {
   const { id } = input;
   const page = await one(host, "pages", id, "page");
   const slug = String(page.slug);
-  if (!/^[a-z0-9/-]+$/.test(slug) || isReservedPath(slug)) {
+  if (!ADDRESS.test(slug) || isReservedPath(slug)) {
     throw new ActionRefusal(400, "reserved_slug", 'The slug must be lowercase letters, digits, "-" and "/", and not start with a path the engine reserves (api, ext, admin, app, auth, \u2026).');
   }
   const blocks = page.blocks ?? [];
   requireSound(validateBlocks(blocks, "/blocks"), "page");
   const parent = page.parent_id ? await host.collections.read("pages", String(page.parent_id)) : null;
+  const group = await translationGroup(host, page);
   const content = {
     blocks: sanitizeBlocksForWrite(blocks),
     meta: page.meta ?? {},
@@ -11493,11 +11552,15 @@ var publish = async (input, host) => {
     is_homepage: page.is_homepage,
     is_noindex: page.is_noindex,
     sort_order: page.sort_order,
+    translation_group: group,
     content,
     published_at: new Date().toISOString()
   };
   const existing = await first(host, "page_publications", { page_id: id });
-  const publication = existing ? await host.collections.update("page_publications", String(existing.id), snapshot) : await host.collections.insert("page_publications", { page_id: id, ...snapshot });
+  const publication = existing ? await host.collections.update("page_publications", String(existing.id), {
+    ...snapshot,
+    former_slugs: existing.site_id === page.site_id ? groupedAddresses([...formerAddresses(existing.former_slugs), String(existing.slug)].filter((s) => s !== slug)) : null
+  }) : await host.collections.insert("page_publications", { page_id: id, ...snapshot });
   await host.collections.insert("page_revisions", { page_id: id, content });
   return publication;
 };
@@ -11662,14 +11725,23 @@ var sitemap = async (request, { host }) => {
     const pubs = await all(list, "page_publications", { site_id: site.id, kind: "page", is_noindex: false });
     const path = String(site.base_path ?? "/").replace(/^\/*/, "/").replace(/\/+$/, "");
     const root = `${base}${path}/`;
+    const loc = (p) => escapeXml(p.is_homepage ? root : root + encodeURI(String(p.slug)));
+    const groups = new Map;
+    for (const p of pubs)
+      if (p.translation_group)
+        groups.set(p.translation_group, [...groups.get(p.translation_group) ?? [], p]);
+    const links = new Map([...groups].map(([group, of]) => [
+      group,
+      alternatesOf(of).map((a) => `<xhtml:link rel="alternate" hreflang="${escapeXml(a.language)}" href="${loc(a)}"/>`).join("")
+    ]));
     for (const p of pubs) {
       const at = new Date(String(p.published_at));
       const lastmod = Number.isNaN(at.getTime()) ? "" : `<lastmod>${at.toISOString().slice(0, 10)}</lastmod>`;
-      urls.add(`  <url><loc>${escapeXml(p.is_homepage ? root : root + encodeURI(String(p.slug)))}</loc>${lastmod}</url>`);
+      urls.add(`  <url><loc>${loc(p)}</loc>${lastmod}${links.get(p.translation_group) ?? ""}</url>`);
     }
   }
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[...urls].slice(0, MAX_URLS).join(`
 `)}
 </urlset>

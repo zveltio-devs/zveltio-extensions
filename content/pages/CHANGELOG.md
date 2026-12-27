@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.17.0 (2026-12-27)
+
+- feat: a page that is published at a new address keeps the ones it had (`former_slugs` of `page_publications`), and a visitor who follows an old link is taken to it. `movedTo` answers where to; Zveltio's own site host asks it and answers 301. A page that takes an old address over is shown there instead. Needs nothing new from the operator: whoever reads the published pages follows their old addresses
+- feat: a page can be the translation of another ("Translation of", `translation_of`). Each published language of a page then names the others to search engines (`hreflang`), in the page's head (`alternates` of `loadPage`) and in `sitemap.xml`, and the page the others translate is the one for every other language (`x-default`). `publish` refuses a second page of the group in the same language
+- a page published before this version names its translations once it is published again
+- docs: a guide (`README.md`)
+
 ## 2.16.1 (2026-12-27)
 
 - fix: the rules of `page_sections` read an attribute's value to its closing quote, so they take only the markup the sanitizer returns. Sections saved in Studio are not affected: `saveSection` sanitizes them

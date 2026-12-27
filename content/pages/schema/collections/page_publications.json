@@ -139,6 +139,39 @@
       }
     },
     {
+      "name": "translation_group",
+      "type": "text",
+      "label": "Translations of",
+      "writtenBy": "actions",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Traduceri ale paginii" },
+        "de": { "label": "Übersetzungen von" },
+        "fr": { "label": "Traductions de" },
+        "es": { "label": "Traducciones de" },
+        "it": { "label": "Traduzioni di" },
+        "hu": { "label": "Fordítások csoportja" },
+        "nl": { "label": "Vertalingen van" },
+        "pl": { "label": "Tłumaczenia strony" }
+      }
+    },
+    {
+      "name": "former_slugs",
+      "type": "text",
+      "label": "Former addresses",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Adrese vechi" },
+        "de": { "label": "Frühere Adressen" },
+        "fr": { "label": "Anciennes adresses" },
+        "es": { "label": "Direcciones anteriores" },
+        "it": { "label": "Indirizzi precedenti" },
+        "hu": { "label": "Korábbi címek" },
+        "nl": { "label": "Eerdere adressen" },
+        "pl": { "label": "Poprzednie adresy" }
+      }
+    },
+    {
       "name": "is_homepage",
       "type": "boolean",
       "label": "Home page",

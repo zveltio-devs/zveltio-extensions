@@ -60,6 +60,25 @@ describe('sitemap.xml', () => {
     expect(xml).toContain('<lastmod>2026-11-01</lastmod>');
   });
 
+  it('names the other languages of a page, on each of them', async () => {
+    const of = (page_id: string, slug: string, locale: string, over: Row = {}) => ({
+      site_id: 's1', kind: 'page', is_noindex: false, is_homepage: false, page_id, slug, translation_group: 'p1', content: { locale }, ...over,
+    });
+    const { a } = app({
+      page_sites: sites,
+      page_publications: [of('p1', 'start', 'ro', { is_homepage: true }), of('p2', 'start-en', 'en_GB'), of('p9', 'alone', 'ro', { translation_group: 'p9' })],
+    });
+    const xml = await (await get(a, '/sitemap.xml')).text();
+    const links =
+      '<xhtml:link rel="alternate" hreflang="ro" href="http://cms.test/"/>' +
+      '<xhtml:link rel="alternate" hreflang="en-GB" href="http://cms.test/start-en"/>' +
+      '<xhtml:link rel="alternate" hreflang="x-default" href="http://cms.test/"/>';
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect(xml).toContain(`<loc>http://cms.test/</loc>${links}</url>`);
+    expect(xml).toContain(`<loc>http://cms.test/start-en</loc>${links}</url>`);
+    expect(xml).toContain('<loc>http://cms.test/alone</loc></url>');
+  });
+
   it('names one site with ?site=', async () => {
     const { a, calls } = app({ page_sites: sites, page_publications: pubs });
     const xml = await (await get(a, '/sitemap.xml?site=docs')).text();

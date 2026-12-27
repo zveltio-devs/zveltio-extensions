@@ -1,4 +1,5 @@
 import type { DataApiReadQuery, RouteHandler } from '@zveltio/sdk/extension';
+import { alternatesOf } from '../client/addresses.js';
 
 type Row = Record<string, unknown>;
 type List = (collection: string, query?: DataApiReadQuery) => Promise<{ records?: unknown }>;
@@ -39,7 +40,8 @@ function origin(request: Request): string {
 }
 
 /**
- * `GET /sitemap.xml`, a declared public route (ADR 0039). It lists the published
+ * `GET /sitemap.xml`, a declared public route (ADR 0039), with each page's
+ * other languages (`hreflang`). It lists the published
  * pages of the active sites (`?site=<slug>` names one) that the anonymous
  * visitor may read: on a public route `host.collections` reads as the tenant's
  * `public` role (ADR 0020), so the operator's grants and row rules on
@@ -57,16 +59,29 @@ export const sitemap: RouteHandler = async (request, { host }) => {
     const pubs = await all(list, 'page_publications', { site_id: site.id, kind: 'page', is_noindex: false });
     const path = String(site.base_path ?? '/').replace(/^\/*/, '/').replace(/\/+$/, '');
     const root = `${base}${path}/`;
+    const loc = (p: { slug?: unknown; is_homepage?: unknown }) =>
+      escapeXml(p.is_homepage ? root : root + encodeURI(String(p.slug)));
+    const groups = new Map<unknown, Row[]>();
+    for (const p of pubs) if (p.translation_group) groups.set(p.translation_group, [...(groups.get(p.translation_group) ?? []), p]);
+    // Every page of a group names all of them, itself included, as search engines ask.
+    const links = new Map(
+      [...groups].map(([group, of]) => [
+        group,
+        alternatesOf(of)
+          .map((a) => `<xhtml:link rel="alternate" hreflang="${escapeXml(a.language)}" href="${loc(a)}"/>`)
+          .join(''),
+      ]),
+    );
     for (const p of pubs) {
       const at = new Date(String(p.published_at));
       const lastmod = Number.isNaN(at.getTime()) ? '' : `<lastmod>${at.toISOString().slice(0, 10)}</lastmod>`;
-      urls.add(`  <url><loc>${escapeXml(p.is_homepage ? root : root + encodeURI(String(p.slug)))}</loc>${lastmod}</url>`);
+      urls.add(`  <url><loc>${loc(p)}</loc>${lastmod}${links.get(p.translation_group) ?? ''}</url>`);
     }
   }
 
   // ponytail: past 50,000 URLs the rest is cut; a sitemap index when a tenant publishes that many.
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].slice(0, MAX_URLS).join('\n')}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...urls].slice(0, MAX_URLS).join('\n')}\n</urlset>\n`,
     { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
   );
 };
