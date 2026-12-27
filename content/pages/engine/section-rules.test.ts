@@ -49,6 +49,10 @@ const MARKUP = [
   '<img src="data:image/svg+xml,x" alt="">',
   '<img src="/a.png" alt="A" width="10" height="20" loading="lazy">',
   '<img src=x onerror=alert(1)>',
+  '<img src="x" onerror=alert(1)>',
+  '<a href="" onclick=alert(1)>x</a>',
+  '<a href="/x?a#b" onclick=alert(1)>x</a>',
+  '<a href="https://x.example/" onclick=alert(1)>x</a>',
   '<img src="x"onerror="alert(1)">',
   '<img src=x onerror=alert(1)',
   '<svg onload=alert(1)>',
@@ -79,7 +83,7 @@ describe('markup', () => {
   });
 
   it('refuses what the sanitizer would strip', async () => {
-    const lost = MARKUP.filter((h) => /script|onerror|onload|url\(|data:|iframe|<!--|<form|<style|<h7/i.test(h));
+    const lost = MARKUP.filter((h) => /script|onerror|onload|onclick|url\(|data:|iframe|<!--|<form|<style|<h7/i.test(h));
     expect(lost.length).toBeGreaterThan(15);
     for (const html of lost) expect({ html, ok: await accepts(rich(html)) }).toEqual({ html, ok: false });
   });
