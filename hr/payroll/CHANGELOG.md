@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 4.0.0 (2026-12-27)
 
 - feat!: declaration 112 is the file ANAF takes (schema v7, in use from July 2026), made from an approved period and downloaded from its page. `exportD112`, whose XML no declaration used, is gone; `downloadD112` replaces it. Nothing is sent: a person files it

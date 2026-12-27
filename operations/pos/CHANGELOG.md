@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.2 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 4.0.1 (2026-12-27)
 
 - fix: a product priced in another currency was sold as if its price were in lei. The till now refuses it (`product_currency`) unless the line states its own price

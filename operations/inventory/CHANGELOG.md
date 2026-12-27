@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 4.0.0 (2026-12-27)
 
 - feat!: products and suppliers are the shared ones of the new extension Partners and products (`masterdata`), which this one now requires. Inventory keeps what is its own about a product, its cost price, average cost and reorder point, in `stock_items`; the row is made with the product's first movement, or by hand to set a reorder point first

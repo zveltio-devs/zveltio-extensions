@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 4.0.0 (2026-12-27)
 
 - feat!: an invoice or credit note is made out to a partner picked from the new extension Partners and products (`masterdata`), which Invoicing now requires. It copies the partner's name, tax code, registration number, address and e-mail, and its payment terms where no due date is given, so a later change of the partner leaves the document as it was. A client named by hand still works, for a one-off sale

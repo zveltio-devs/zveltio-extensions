@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.5.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 5.5.0 (2026-12-27)
 
 - feat: an invoice not filed yet shows the last day it can reach ANAF in time, five working days after its date, and whether that is soon or past. The new tab "To send" lists them. An invoice or a credit note issued in invoicing is drafted there by itself every hour, so one nobody thought of is seen too

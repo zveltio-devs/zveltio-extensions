@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 4.0.0 (2026-12-27)
 
 - feat!: the VAT return (D300) is a return, not a draft of account balances. `generateD300` takes the year, the last month of the period and the VAT period, and works out every row of the form in use since January 2026 (OPANAF 174/2026) from the invoices, credit notes, supplier invoices, receipts and payments

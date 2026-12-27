@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.2.0 (2026-12-25)
 
 - feat: editing a draft report opens with what is stored; claimant and notes may be emptied

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 4.0.0 (2026-12-27)
 
 - feat!: what is traced is a product, and who delivers or receives it a partner, of the new extension Partners and products (`masterdata`), which Traceability now requires. `trace_items` and `trace_suppliers` are gone: what traceability adds to a product (raw, semi-finished or finished, allergens, shelf life, storage, alert level) is in `trace_products`. `item_id` became `product_id`, and `output_item_id` `output_product_id`, on lots, recipes and the actions

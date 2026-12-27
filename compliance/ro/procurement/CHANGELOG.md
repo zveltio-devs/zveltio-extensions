@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 5.0.0 (2026-12-27)
 
 - feat!: a supplier is a partner picked from the new extension Partners and products (`masterdata`), which Procurement now requires; `procurement_suppliers` is gone. Documents keep the supplier's name and CUI as they were when written, the CUI with RO in front where the supplier is registered for VAT

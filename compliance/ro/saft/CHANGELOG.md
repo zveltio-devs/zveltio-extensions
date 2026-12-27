@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.0.0 (2026-12-27)
 
 - feat!: the file is a whole D406, monthly or quarterly, as ANAF's validator takes it (schema 2.4.9): the firm, accounts with their balances, customers and suppliers with theirs, VAT codes, units, articles, the journal, sales and purchase invoices, payments and receipts

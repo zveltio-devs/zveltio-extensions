@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 4.0.0 (2026-12-25)
 
 - feat!: retention rules delete files. A rule names a folder, an age in days and, if wanted, a file extension; it is off until someone turns it on. Every night, and on "Apply the active rules now", each active rule deletes the files directly in its folder that were uploaded longer ago than that, whoever uploaded them, for good. "Deleted by rules" lists what each run removed, and a rule whose folder does not exist

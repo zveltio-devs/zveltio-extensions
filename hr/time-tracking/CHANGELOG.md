@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.0.0 (2026-12-27)
 
 - feat!: a project's client is a partner picked from the new extension Partners and products (`masterdata`), which Time tracking now requires; `client_name` and `client_tax_id` are gone from the project and from `invoiceEntries`, whose invoice is made out to that partner, with its tax code, address and payment terms

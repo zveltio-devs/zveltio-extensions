@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.0.0 (2026-12-27)
 
 - feat!: a subscriber can be a partner picked from the new extension Partners and products (`masterdata`), which Subscriptions now requires, and takes the partner's name and e-mail; `client_id` replaces `contact_id` and `organization_id`, two texts nothing checked

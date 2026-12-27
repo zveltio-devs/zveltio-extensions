@@ -3,7 +3,7 @@
   "displayName": "Data Import",
   "category": "data",
   "description": "Import collection data from CSV, JSON or NDJSON files through the data API, as the importing user",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-import",

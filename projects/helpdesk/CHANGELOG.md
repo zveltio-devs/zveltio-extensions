@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 2.5.0 (2026-12-25)
 
 - feat: escalation rules run by themselves, every ten minutes; they ran only from the button or for a scheduler with an API key. The button stays. Needs the `data:system` capability, which an administrator approves

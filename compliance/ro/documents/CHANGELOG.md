@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (2026-12-27)
+
+- docs: a user's guide, `README.md`
+
 ## 3.1.0 (2026-12-25)
 
 - feat: editing a draft's details or its text opens with what is stored; category, notes and text may be emptied
