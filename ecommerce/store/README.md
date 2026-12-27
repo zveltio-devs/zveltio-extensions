@@ -32,7 +32,7 @@ a country or a region, for goods, digital products or delivery.
 Neither provider was tried with a real account yet. Make a small payment and give
 it back before you rely on it.
 
-First, on the store's card under **Extensions**, approve the addresses it asks to
+First, on the store's card under **Marketplace**, approve the addresses it asks to
 reach. Without this no payment opens, and the payment says so.
 
 Then open **Card payments → Card payment settings** and fill in **Address of this
@@ -89,7 +89,7 @@ with a real account yet: make one AWB, look at it in the courier's account, and
 cancel it there before you rely on this.
 
 As for payments, approve first the addresses the store asks to reach, on its card
-under **Extensions**. Then open **Parcels → Courier settings** and fill in the
+under **Marketplace**. Then open **Parcels → Courier settings** and fill in the
 account of each courier you work with:
 
 - **Sameday:** the user and password of the API account. **Test account** is for
