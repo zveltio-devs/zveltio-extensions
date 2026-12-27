@@ -311,6 +311,17 @@ describe('the job', () => {
     expect(w.books.rows('journal_entries')).toHaveLength(n);
   });
 
+  it('more documents than one run takes are posted over the next ones, each once', async () => {
+    const id = (i: number) => `44444444-0000-4000-8000-${String(i).padStart(12, '0')}`;
+    const many = Array.from({ length: 120 }, (_, i) => invoice({ id: id(i), number: `FCT-${i}` }));
+    const w = await world({}, { invoices: many, invoice_lines: many.map((m) => ({ ...line, invoice_id: m.id })) });
+    const first = w.books.rows('journal_entries').length;
+    expect(first).toBeGreaterThan(20);
+    expect(first).toBeLessThan(120);
+    for (let i = 0; i < 6; i++) await w.run();
+    expect(w.books.rows('journal_entries')).toHaveLength(120);
+  });
+
   it('stopped, it posts nothing', async () => {
     const w = await world();
     await w.books.action('stopPosting', {});

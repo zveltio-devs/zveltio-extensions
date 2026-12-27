@@ -29,8 +29,7 @@
     "to_check",
     "account_id",
     "firm_vat",
-    "problem",
-    "entry_id"
+    "problem"
   ],
   "actions": [
     {
