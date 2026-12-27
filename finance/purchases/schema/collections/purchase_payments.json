@@ -1,0 +1,317 @@
+{
+  "name": "purchase_payments",
+  "displayName": "Payments to suppliers",
+  "translations": {
+    "ro": {
+      "displayName": "Plăți către furnizori"
+    },
+    "de": {
+      "displayName": "Zahlungen an Lieferanten"
+    },
+    "fr": {
+      "displayName": "Paiements aux fournisseurs"
+    },
+    "es": {
+      "displayName": "Pagos a proveedores"
+    },
+    "it": {
+      "displayName": "Pagamenti ai fornitori"
+    },
+    "hu": {
+      "displayName": "Szállítói kifizetések"
+    },
+    "nl": {
+      "displayName": "Betalingen aan leveranciers"
+    },
+    "pl": {
+      "displayName": "Płatności dla dostawców"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "invoice_id",
+      "type": "m2o",
+      "label": "Invoice",
+      "options": {
+        "related_collection": "purchase_invoices"
+      },
+      "indexed": true,
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Factură"
+        },
+        "de": {
+          "label": "Rechnung"
+        },
+        "fr": {
+          "label": "Facture"
+        },
+        "es": {
+          "label": "Factura"
+        },
+        "it": {
+          "label": "Fattura"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Factuur"
+        },
+        "pl": {
+          "label": "Faktura"
+        }
+      }
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Sumă"
+        },
+        "de": {
+          "label": "Betrag"
+        },
+        "fr": {
+          "label": "Montant"
+        },
+        "es": {
+          "label": "Importe"
+        },
+        "it": {
+          "label": "Importo"
+        },
+        "hu": {
+          "label": "Összeg"
+        },
+        "nl": {
+          "label": "Bedrag"
+        },
+        "pl": {
+          "label": "Kwota"
+        }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": {
+          "label": "Monedă"
+        },
+        "de": {
+          "label": "Währung"
+        },
+        "fr": {
+          "label": "Devise"
+        },
+        "es": {
+          "label": "Moneda"
+        },
+        "it": {
+          "label": "Valuta"
+        },
+        "hu": {
+          "label": "Pénznem"
+        },
+        "nl": {
+          "label": "Valuta"
+        },
+        "pl": {
+          "label": "Waluta"
+        }
+      }
+    },
+    {
+      "name": "payment_date",
+      "type": "date",
+      "label": "Payment date",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Data plății"
+        },
+        "de": {
+          "label": "Zahlungsdatum"
+        },
+        "fr": {
+          "label": "Date de paiement"
+        },
+        "es": {
+          "label": "Fecha de pago"
+        },
+        "it": {
+          "label": "Data di pagamento"
+        },
+        "hu": {
+          "label": "Fizetés dátuma"
+        },
+        "nl": {
+          "label": "Betaaldatum"
+        },
+        "pl": {
+          "label": "Data płatności"
+        }
+      }
+    },
+    {
+      "name": "payment_method",
+      "type": "enum",
+      "label": "Method",
+      "required": true,
+      "defaultValue": "transfer",
+      "options": {
+        "values": [
+          "transfer",
+          "cash",
+          "card",
+          "offset",
+          "other"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "transfer": "Bank transfer",
+            "cash": "Cash",
+            "card": "Card",
+            "offset": "Set off",
+            "other": "Other"
+          }
+        },
+        "ro": {
+          "label": "Metodă",
+          "values": {
+            "transfer": "Transfer bancar",
+            "cash": "Numerar",
+            "card": "Card",
+            "offset": "Compensare",
+            "other": "Alta"
+          }
+        },
+        "de": {
+          "label": "Zahlungsart",
+          "values": {
+            "transfer": "Überweisung",
+            "cash": "Bar",
+            "card": "Karte",
+            "offset": "Verrechnung",
+            "other": "Andere"
+          }
+        },
+        "fr": {
+          "label": "Mode",
+          "values": {
+            "transfer": "Virement",
+            "cash": "Espèces",
+            "card": "Carte",
+            "offset": "Compensation",
+            "other": "Autre"
+          }
+        },
+        "es": {
+          "label": "Método",
+          "values": {
+            "transfer": "Transferencia",
+            "cash": "Efectivo",
+            "card": "Tarjeta",
+            "offset": "Compensación",
+            "other": "Otro"
+          }
+        },
+        "it": {
+          "label": "Metodo",
+          "values": {
+            "transfer": "Bonifico",
+            "cash": "Contanti",
+            "card": "Carta",
+            "offset": "Compensazione",
+            "other": "Altro"
+          }
+        },
+        "hu": {
+          "label": "Mód",
+          "values": {
+            "transfer": "Átutalás",
+            "cash": "Készpénz",
+            "card": "Kártya",
+            "offset": "Beszámítás",
+            "other": "Egyéb"
+          }
+        },
+        "nl": {
+          "label": "Methode",
+          "values": {
+            "transfer": "Overschrijving",
+            "cash": "Contant",
+            "card": "Kaart",
+            "offset": "Verrekening",
+            "other": "Anders"
+          }
+        },
+        "pl": {
+          "label": "Metoda",
+          "values": {
+            "transfer": "Przelew",
+            "cash": "Gotówka",
+            "card": "Karta",
+            "offset": "Kompensata",
+            "other": "Inna"
+          }
+        }
+      }
+    },
+    {
+      "name": "reference",
+      "type": "text",
+      "label": "Reference",
+      "translations": {
+        "ro": {
+          "label": "Referință"
+        },
+        "de": {
+          "label": "Referenz"
+        },
+        "fr": {
+          "label": "Référence"
+        },
+        "es": {
+          "label": "Referencia"
+        },
+        "it": {
+          "label": "Riferimento"
+        },
+        "hu": {
+          "label": "Hivatkozás"
+        },
+        "nl": {
+          "label": "Referentie"
+        },
+        "pl": {
+          "label": "Numer referencyjny"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "purchase_payments_invoice_id",
+      "type": "m2o",
+      "field": "invoice_id",
+      "target": "purchase_invoices",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

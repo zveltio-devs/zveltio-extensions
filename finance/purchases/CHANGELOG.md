@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.0.0 (2026-12-27)
+
+- feat: supplier invoices. The e-Facturi that e-Factura RO receives through SPV are recorded by themselves every hour, with their lines, VAT by rate and credit notes, as the supplier wrote them
+- each is tied to the shared partner by tax code; a supplier met for the first time becomes a partner
+- an e-Factura saved from SPV can be read from its file, and an invoice from abroad or on paper entered by hand. When the e-Factura of an invoice typed by hand arrives, it completes that one and does not make a second
+- an invoice is checked, approved, then paid, in full or in parts; a refused one keeps the reason
+- an e-Factura that cannot be recorded is listed with what went wrong

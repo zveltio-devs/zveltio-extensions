@@ -1,0 +1,517 @@
+{
+  "name": "finance/purchases",
+  "displayName": "Supplier invoices",
+  "category": "finance",
+  "description": "Invoices from suppliers: recorded from the e-Facturi received through SPV, a file or by hand, tied to the shared partner, then approved and paid",
+  "version": "1.0.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
+  "zveltioMaxVersion": "4.0.0",
+  "package": "@zveltio/ext-purchases",
+  "permissions": [
+    "data:write",
+    "data:system",
+    "files"
+  ],
+  "i18nPrefixes": [
+    "purchases"
+  ],
+  "dependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    }
+  ],
+  "optionalDependencies": [
+    {
+      "name": "compliance/ro/efactura",
+      "minVersion": "5.3.0"
+    }
+  ],
+  "collections": [
+    "purchase_invoices",
+    "purchase_lines",
+    "purchase_payments",
+    "purchase_problems"
+  ],
+  "studio": {
+    "pages": [
+      {
+        "path": "/admin/finance/purchases",
+        "label": "purchases.title",
+        "icon": "FileInput",
+        "schema": "schemas/purchases.json"
+      },
+      {
+        "path": "/admin/finance/purchases/new",
+        "label": "purchases.new",
+        "icon": "FilePlus",
+        "schema": "schemas/invoice-new.json"
+      },
+      {
+        "path": "/admin/finance/purchases/invoices/:id",
+        "label": "purchases.invoice",
+        "icon": "FileText",
+        "schema": "schemas/invoice.json"
+      }
+    ],
+    "navGroup": "finance"
+  },
+  "contributes": {
+    "engine": true,
+    "studio": true,
+    "fieldTypes": []
+  },
+  "engine": {
+    "entry": "engine/index.js",
+    "format": "esm",
+    "target": "bun",
+    "bundled": true,
+    "bundlePeers": false
+  },
+  "actions": [
+    {
+      "name": "createInvoice",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "supplier_id",
+          "number",
+          "issue_date",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "purchases.field.supplier_id"
+          },
+          "doc_type": {
+            "enum": [
+              "invoice",
+              "credit_note"
+            ],
+            "title": "purchases.field.doc_type"
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "title": "purchases.field.number"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "purchases.field.issue_date"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "purchases.field.due_date"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "purchases.field.currency"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "purchases.field.exchange_rate"
+          },
+          "vat_on_collection": {
+            "type": "boolean",
+            "title": "purchases.field.vat_on_collection"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "purchases.field.notes"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "title": "purchases.lines",
+            "items": {
+              "type": "object",
+              "required": [
+                "description",
+                "unit_price",
+                "vat_rate"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "purchases.field.description"
+                },
+                "quantity": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "title": "purchases.field.quantity"
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 10,
+                  "title": "purchases.field.unit"
+                },
+                "unit_price": {
+                  "type": "number",
+                  "title": "purchases.field.unit_price"
+                },
+                "vat_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "title": "purchases.field.vat_rate"
+                }
+              }
+            }
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices",
+        "partners"
+      ],
+      "writes": [
+        "purchase_invoices",
+        "purchase_lines",
+        "partners"
+      ]
+    },
+    {
+      "name": "importFile",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid",
+            "title": "purchases.file"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices",
+        "purchase_lines",
+        "partners"
+      ],
+      "writes": [
+        "purchase_invoices",
+        "purchase_lines",
+        "partners"
+      ]
+    },
+    {
+      "name": "receive",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "reads": [
+        "purchase_invoices"
+      ],
+      "writes": [],
+      "enqueues": [
+        "receive"
+      ]
+    },
+    {
+      "name": "editInvoice",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "purchases.field.supplier_id"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "purchases.field.due_date"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "purchases.field.exchange_rate"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "purchases.field.notes"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices",
+        "partners"
+      ],
+      "writes": [
+        "purchase_invoices",
+        "partners"
+      ]
+    },
+    {
+      "name": "approve",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices"
+      ],
+      "writes": [
+        "purchase_invoices"
+      ]
+    },
+    {
+      "name": "reject",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "title": "purchases.field.rejection_reason"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices"
+      ],
+      "writes": [
+        "purchase_invoices"
+      ]
+    },
+    {
+      "name": "reopen",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices"
+      ],
+      "writes": [
+        "purchase_invoices"
+      ]
+    },
+    {
+      "name": "recordPayment",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "title": "purchases.field.amount"
+          },
+          "payment_date": {
+            "type": "string",
+            "format": "date",
+            "title": "purchases.field.payment_date"
+          },
+          "payment_method": {
+            "enum": [
+              "transfer",
+              "cash",
+              "card",
+              "offset",
+              "other"
+            ],
+            "title": "purchases.field.payment_method"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "purchases.field.reference"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices"
+      ],
+      "writes": [
+        "purchase_invoices",
+        "purchase_payments"
+      ]
+    },
+    {
+      "name": "deletePayment",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices",
+        "purchase_payments"
+      ],
+      "writes": [
+        "purchase_invoices",
+        "purchase_payments"
+      ]
+    },
+    {
+      "name": "deleteInvoice",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices"
+      ],
+      "writes": [
+        "purchase_invoices"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "name": "receive",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "again": {
+            "type": "boolean"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices",
+        "purchase_lines",
+        "purchase_problems",
+        "partners",
+        "efactura_messages"
+      ],
+      "writes": [
+        "purchase_invoices",
+        "purchase_lines",
+        "purchase_problems",
+        "partners"
+      ],
+      "schedule": "45 * * * *",
+      "retry": {
+        "limit": 2,
+        "backoff": true
+      },
+      "timeoutSeconds": 60
+    }
+  ],
+  "integrity": {
+    "engineSha256": "355491ce6bfdb23f20ae38357da9a7ad60881245b3e952e1e9c5621dc2495639",
+    "sourceSha256": "52043bb18751e591593fdc97e9b6a6d885176cb895dd8b213cbdee7e285cf383",
+    "schemaSha256": "fbf04f406983bb1d8283e5fa84d5ab9e10f08f759139d43c0f6ef5039aa64d44",
+    "jobsSha256": "125fdba4174e5676334f1c3d7d61f93717fab49818b5b3f24ee708839cefe234"
+  }
+}

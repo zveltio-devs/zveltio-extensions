@@ -58,7 +58,7 @@ for end-user applications. Import them directly:
 | `data` | `export`, `import` |
 | `developer` | `api-docs`, `byod`, `database` |
 | `ecommerce` | `store` |
-| `finance` | `accounting`, `banking`, `expenses`, `invoicing`, `quotes`, `subscriptions` |
+| `finance` | `accounting`, `banking`, `expenses`, `invoicing`, `purchases`, `quotes`, `subscriptions` |
 | `forms` | `forms` |
 | `geospatial` | `postgis` |
 | `hr` | `employees`, `leave`, `payroll`, `time-tracking` |
@@ -71,7 +71,7 @@ for end-user applications. Import them directly:
 | `templates` | `ansvsa`, `helpdesk`, `inventory`, `invoicing`, `project` (starter apps: collections and a page, no code) |
 | `workflow` | `approvals`, `checklists` |
 
-**Catalog size:** 55 official extensions across 23 categories.
+**Catalog size:** 56 official extensions across 23 categories.
 
 Admin Studio pages are **SDUI schemas** unless listed in [STUDIO-DEFERRED.md](./STUDIO-DEFERRED.md).
 

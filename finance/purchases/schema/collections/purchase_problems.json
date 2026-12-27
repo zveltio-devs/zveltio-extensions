@@ -1,0 +1,129 @@
+{
+  "name": "purchase_problems",
+  "displayName": "e-Facturi not recorded",
+  "translations": {
+    "ro": {
+      "displayName": "e-Facturi neînregistrate"
+    },
+    "de": {
+      "displayName": "Nicht erfasste e-Facturi"
+    },
+    "fr": {
+      "displayName": "e-Facturi non enregistrées"
+    },
+    "es": {
+      "displayName": "e-Facturi no registradas"
+    },
+    "it": {
+      "displayName": "e-Facturi non registrate"
+    },
+    "hu": {
+      "displayName": "Nem rögzített e-Facturák"
+    },
+    "nl": {
+      "displayName": "Niet-vastgelegde e-Facturi"
+    },
+    "pl": {
+      "displayName": "Niezapisane e-Faktury"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "efactura_id",
+      "type": "text",
+      "label": "ANAF message ID",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": {
+          "label": "ID mesaj ANAF"
+        },
+        "de": {
+          "label": "ANAF-Nachrichten-ID"
+        },
+        "fr": {
+          "label": "ID du message ANAF"
+        },
+        "es": {
+          "label": "ID del mensaje ANAF"
+        },
+        "it": {
+          "label": "ID messaggio ANAF"
+        },
+        "hu": {
+          "label": "ANAF-üzenetazonosító"
+        },
+        "nl": {
+          "label": "ANAF-bericht-ID"
+        },
+        "pl": {
+          "label": "ID wiadomości ANAF"
+        }
+      }
+    },
+    {
+      "name": "details",
+      "type": "textarea",
+      "label": "What ANAF says of it",
+      "translations": {
+        "ro": {
+          "label": "Ce spune ANAF despre ea"
+        },
+        "de": {
+          "label": "Angaben von ANAF"
+        },
+        "fr": {
+          "label": "Ce qu’en dit l’ANAF"
+        },
+        "es": {
+          "label": "Lo que dice ANAF"
+        },
+        "it": {
+          "label": "Cosa ne dice ANAF"
+        },
+        "hu": {
+          "label": "Az ANAF adatai"
+        },
+        "nl": {
+          "label": "Wat ANAF erover zegt"
+        },
+        "pl": {
+          "label": "Informacje ANAF"
+        }
+      }
+    },
+    {
+      "name": "problem",
+      "type": "textarea",
+      "label": "What went wrong",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Ce nu a mers"
+        },
+        "de": {
+          "label": "Was schiefging"
+        },
+        "fr": {
+          "label": "Ce qui n’a pas marché"
+        },
+        "es": {
+          "label": "Qué ha fallado"
+        },
+        "it": {
+          "label": "Cosa non ha funzionato"
+        },
+        "hu": {
+          "label": "Mi volt a hiba"
+        },
+        "nl": {
+          "label": "Wat er misging"
+        },
+        "pl": {
+          "label": "Co poszło nie tak"
+        }
+      }
+    }
+  ]
+}
