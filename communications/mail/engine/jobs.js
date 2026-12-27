@@ -12953,6 +12953,7 @@ function recipients(v) {
   }
   return { to, bad };
 }
+var othersMailbox = (updated) => !!updated.created_by && updated.created_by !== updated.updated_by;
 
 // engine/jobs.ts
 var CALL_BUDGET = 850;
@@ -13307,6 +13308,19 @@ var syncAll = async (_input, host) => {
       await syncAccount(run, acct);
   }
 };
+var dropUnowned = async (_input, host) => {
+  const run = new Run(host);
+  const unowned = { created_by: { null: true } };
+  while (!run.spent) {
+    const folders = await run.rows(FOLDERS, unowned, { limit: 100, fields: "id" });
+    const messages = await run.rows(MESSAGES, unowned, { limit: PAGE, fields: "id,folder_id" });
+    const ids = new Set([...folders.map((f) => String(f.id)), ...messages.map((m) => String(m.folder_id))]);
+    if (!ids.size)
+      return;
+    for (const id of ids)
+      await run.delete(FOLDERS, id);
+  }
+};
 var SAVES_SENT = /(^|\.)(gmail\.com|googlemail\.com|office365\.com|outlook\.com)$/i;
 var send = async (input, host) => {
   const run = new Run(host);
@@ -13395,6 +13409,9 @@ var send = async (input, host) => {
   } catch {}
   await run.delete(DRAFTS, draft.id);
 };
+async function owns(run, acct) {
+  return !othersMailbox(await run.update(ACCOUNTS, acct.id, { sync_error: acct.sync_error ?? null }));
+}
 var apply = async (input, host) => {
   const i = input;
   const run = new Run(host);
@@ -13431,7 +13448,8 @@ var apply = async (input, host) => {
         await imap.rename(String(f.path), path);
         await run.update(FOLDERS, f.id, { path, name });
       }
-      await syncFolders(run, imap, acct);
+      if (await owns(run, acct))
+        await syncFolders(run, imap, acct);
       return;
     }
     const groups = new Map;
@@ -13467,7 +13485,7 @@ var apply = async (input, host) => {
       for (const m of msgs)
         await run.delete(MESSAGES, m.id);
     }
-    if (target && i.op !== "flags")
+    if (target && i.op !== "flags" && await owns(run, acct))
       await syncFolder(run, imap, acct, await run.read(FOLDERS, target.id), []);
   } catch (err) {
     await run.update(ACCOUNTS, acct.id, { sync_error: message(err) });
@@ -13506,7 +13524,7 @@ var fetchAttachment = async (input, host) => {
     await imap?.logout();
   }
 };
-var jobs_default = { sync, syncAll, send, apply, fetchAttachment };
+var jobs_default = { sync, syncAll, dropUnowned, send, apply, fetchAttachment };
 export {
   ACCOUNTS_PER_RUN,
   jobs_default as default,

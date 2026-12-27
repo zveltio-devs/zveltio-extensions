@@ -12,6 +12,7 @@
     "pl": { "displayName": "Foldery poczty" }
   },
   "writtenBy": "actions",
+  "rowRules": [{ "role": "tenant_member", "field": "created_by", "op": "eq", "value": "user_id" }],
   "fields": [
     {
       "name": "account_id",
