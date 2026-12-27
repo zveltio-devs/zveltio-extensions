@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 (2026-12-27)
+
+- requires engine 3.0.0-beta.154. On beta.153 with Valkey, two invoices from the same new supplier in one run made the hourly job fail: a list inside a job could miss a record the job had just written
+
 ## 1.0.1 (2026-12-27)
 
 - chore: the VAT sum converts its amounts explicitly, as the engine's gate asks; no result changes
