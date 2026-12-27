@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.1 (2026-12-27)
+
+- fix: the lines of an e-Factura go to ANAF, and are drafted from an invoice, in their order; they were read last to first
+
 ## 5.0.0 (2026-12-25)
 
 - feat: an e-Factura has a page: its parties, its lines, its sums, ANAF's answer in full and its storno; the list had no way to read a line or why ANAF refused

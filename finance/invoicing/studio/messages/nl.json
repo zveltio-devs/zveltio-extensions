@@ -139,5 +139,7 @@
   "invoicing.vat.reverseCharge": "Verlegd",
   "invoicing.vat.standard": "Standaard",
   "invoicing.action.email": "E-mail voorbereiden",
-  "invoicing.emailReady": "Het bericht staat klaar in E-mail, bij Concepten. Lees het en verstuur het daar."
+  "invoicing.emailReady": "Het bericht staat klaar in E-mail, bij Concepten. Lees het en verstuur het daar.",
+  "invoicing.action.retryEmail": "E-mail opnieuw verzenden",
+  "invoicing.retryEmailConfirm": "Deze e-mail heeft de klant misschien al bereikt. Nog een keer verzenden?"
 }

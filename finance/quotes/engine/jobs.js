@@ -31,6 +31,7 @@ async function expireQuotes(host) {
   const late = await host.collections.list("quotes", {
     filter: { status: "sent", valid_until: { lt: todayIn(host.timezone) } },
     sort: "valid_until",
+    order: "asc",
     limit: MAX_EXPIRED,
     count: "none"
   });

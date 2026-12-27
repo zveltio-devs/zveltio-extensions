@@ -492,7 +492,7 @@ async function load(host, collection, id, what) {
 async function all(host, collection, filter, sort = "id") {
   const out = [];
   for (let page = 1;; page++) {
-    const recs = records(await host.collections.list(collection, { filter, limit: PAGE, page, sort, count: "none" }));
+    const recs = records(await host.collections.list(collection, { filter, limit: PAGE, page, sort, order: "asc", count: "none" }));
     out.push(...recs);
     if (recs.length < PAGE)
       return out;
@@ -551,7 +551,7 @@ async function claimNumber(host, docType, series) {
   throw new ActionRefusal(409, "series_busy", "The series is being used by other requests; try again.");
 }
 async function seller(host) {
-  const c = records(await host.collections.list("company_profile", { sort: "created_at", limit: 1, count: "none" }))[0];
+  const c = records(await host.collections.list("company_profile", { sort: "created_at", order: "asc", limit: 1, count: "none" }))[0];
   if (!c)
     return { seller_country: "RO" };
   return {
@@ -588,7 +588,7 @@ var COMPANY = [
 var saveCompany = async (input, host) => {
   const d = input;
   const data = Object.fromEntries(COMPANY.filter((k) => (k in d)).map((k) => [k, d[k] === "" ? null : d[k]]));
-  const current = async () => records(await host.collections.list("company_profile", { sort: "created_at", limit: 1, count: "none" }))[0];
+  const current = async () => records(await host.collections.list("company_profile", { sort: "created_at", order: "asc", limit: 1, count: "none" }))[0];
   const row = await current();
   if (row)
     return host.collections.update("company_profile", String(row.id), data);
@@ -785,6 +785,7 @@ async function passDue(host) {
   const late = records(await host.collections.list(I, {
     filter: { status: "sent", due_date: { lt: todayIn(host.timezone) } },
     sort: "due_date",
+    order: "asc",
     limit: PAGE,
     count: "none"
   }));
@@ -850,14 +851,17 @@ var automateNext = async (input, host) => {
     if (next)
       throw new ActionRefusal(409, "already_generated", `The next invoice exists already: ${next.number ?? `a draft for ${day(next.issue_date)}`}. Choose it there.`);
   }
+  if (automatic === "send" && !i.client_email) {
+    throw new ActionRefusal(409, "no_client_email", "The client has no e-mail address on this invoice, so the next one cannot be sent.");
+  }
   return host.collections.update(I, id, { automatic });
 };
-async function issueDraft(host, id) {
+async function issueDraft(host, id, also = {}) {
   const inv = await load(host, I, id, "invoice");
   if (inv.status !== "draft")
     throw new ActionRefusal(409, "invoice_not_draft", "Only a draft is sent.");
   const claimed = inv.number ? { number: inv.number, series: inv.series } : await claimNumber(host, String(inv.doc_type), inv.series ? String(inv.series) : undefined);
-  return host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series }, { expect: { status: ["draft"] } });
+  return host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series, ...also }, { expect: { status: ["draft"] } });
 }
 var sendInvoice = (input, host) => issueDraft(host, input.id);
 var deleteDraft = async (input, host) => {
@@ -871,8 +875,8 @@ var deleteDraft = async (input, host) => {
 };
 var cancelInvoice = async (input, host) => {
   const { id } = input;
-  await load(host, I, id, "invoice");
-  return host.collections.update(I, id, { status: "cancelled" }, { expect: { status: ["draft", ...PAYABLE] } });
+  const inv = await load(host, I, id, "invoice");
+  return host.collections.update(I, id, { status: "cancelled", ...inv.email_status === "queued" ? { email_status: null } : {} }, { expect: { status: ["draft", ...PAYABLE] } });
 };
 var createSeries = async (input, host) => host.collections.insert("document_series", blankless(input));
 var claimQuoteNumber = async (input, host) => {
@@ -1040,10 +1044,11 @@ ${inv.notes ? `<p><strong>${w.notes}:</strong> ${esc(inv.notes)}</p>` : ""}
 ${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_notes)}</p>` : ""}
 </body></html>`;
 }
+var pdfOf = (host, doc, lines, language) => host.pdf.render(documentHtml(doc, lines, language), { pageSize: "A4", margin: 40 });
 async function print(host, doc, lines, language) {
   if (!host.pdf || !host.files)
     throw new Error("This engine gives actions no host.pdf or host.files.");
-  const pdf = await host.pdf.render(documentHtml(doc, lines, language), { pageSize: "A4", margin: 40 });
+  const pdf = await pdfOf({ pdf: host.pdf }, doc, lines, language);
   return { file: (await host.files.put(pdf, { contentType: "application/pdf" })).id };
 }
 var renderInvoice = async (input, host) => {
@@ -1051,17 +1056,9 @@ var renderInvoice = async (input, host) => {
   const inv = await load(host, I, id, "invoice");
   return print(host, inv, await all(host, L, { invoice_id: id }, "sort_order"), language ?? inv.language);
 };
-var emailInvoice = async (input, host) => {
-  const { id } = input;
-  const inv = await load(host, I, id, "invoice");
-  if (inv.status === "draft" || inv.status === "cancelled") {
-    throw new ActionRefusal(409, "invoice_not_issued", "Only an issued invoice is sent to its client.");
-  }
-  if (!host.actions)
-    throw new Error("This engine gives actions no host.actions.");
+function messageOf(inv) {
   const w = WORDS[String(inv.language)] ?? WORDS.ro;
   const name = `${titleOf(inv, w)} ${inv.number}`;
-  const { file } = await print(host, inv, await all(host, L, { invoice_id: id }, "sort_order"), inv.language);
   const text = [
     w.hello,
     "",
@@ -1074,12 +1071,28 @@ var emailInvoice = async (input, host) => {
     String(inv.seller_name ?? "")
   ].join(`
 `);
+  return {
+    subject: inv.seller_name ? `${name}, ${inv.seller_name}` : name,
+    text,
+    filename: `${String(inv.number).replace(/[^\p{L}\p{N}._-]+/gu, "-")}.pdf`
+  };
+}
+var emailInvoice = async (input, host) => {
+  const { id } = input;
+  const inv = await load(host, I, id, "invoice");
+  if (inv.status === "draft" || inv.status === "cancelled") {
+    throw new ActionRefusal(409, "invoice_not_issued", "Only an issued invoice is sent to its client.");
+  }
+  if (!host.actions)
+    throw new Error("This engine gives actions no host.actions.");
+  const { file } = await print(host, inv, await all(host, L, { invoice_id: id }, "sort_order"), inv.language);
+  const { subject, text, filename } = messageOf(inv);
   try {
     const made = await host.actions.run("communications/mail", "newDraft", {
       ...inv.client_email ? { to: [String(inv.client_email)] } : {},
-      subject: inv.seller_name ? `${name}, ${inv.seller_name}` : name,
+      subject,
       text,
-      attachments: [{ id: file, name: `${String(inv.number).replace(/[^\p{L}\p{N}._-]+/gu, "-")}.pdf`, type: "application/pdf" }]
+      attachments: [{ id: file, name: filename, type: "application/pdf" }]
     });
     return {
       view: {
@@ -1106,6 +1119,17 @@ var renderCreditNote = async (input, host) => {
   const reason = [`${w.reason}: ${cn.reason}`, original?.number && `${w.corrects} ${original.number} ${w.corrects_of} ${day(original.issue_date)}`];
   return print(host, { ...parties, ...cn, doc_type: "credit_note", notes: reason.filter(Boolean).join(". ") }, await all(host, "credit_note_lines", { credit_note_id: id }, "sort_order"), spoken);
 };
+var CUT_SHORT_MS = 30 * 60000;
+var retryEmail = async (input, host) => {
+  const { id, client_email } = blankless(input);
+  const inv = await load(host, I, id, "invoice");
+  if (!client_email && !inv.client_email)
+    throw new ActionRefusal(409, "no_client_email", "Give the address to send the invoice to.");
+  if (!["failed", "no_address", "unknown"].includes(String(inv.email_status))) {
+    throw new ActionRefusal(409, "email_not_failed", "Only an e-mail that did not go is sent again.");
+  }
+  return host.collections.update(I, id, { email_status: "queued", email_error: null, ...client_email ? { client_email } : {} }, { expect: { email_status: [String(inv.email_status)], status: [...PAYABLE, "paid"] } });
+};
 var invoicingActions = {
   saveCompany,
   createInvoice,
@@ -1124,6 +1148,7 @@ var invoicingActions = {
   applyCreditNote,
   renderInvoice,
   emailInvoice,
+  retryEmail,
   renderCreditNote
 };
 

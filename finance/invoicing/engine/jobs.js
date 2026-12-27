@@ -37,6 +37,434 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "robots.txt",
   "sitemap.xml"
 ]);
+// engine/words.ts
+var ro = {
+  invoice: "FACTURĂ",
+  proforma: "FACTURĂ PROFORMĂ",
+  delivery_note: "AVIZ DE ÎNSOȚIRE A MĂRFII",
+  credit_note: "NOTĂ DE CREDIT",
+  series: "Seria",
+  no: "nr.",
+  draft: "CIORNĂ, fără număr",
+  issued: "Data emiterii",
+  delivered: "Data livrării",
+  due: "Scadență",
+  seller: "Furnizor",
+  client: "Client",
+  tax_id: "CUI",
+  reg_no: "Nr. Reg. Com.",
+  bank: "Banca",
+  order: "Nr. comandă",
+  delegate: "Delegat",
+  id_card: "act identitate",
+  vehicle: "mijloc de transport",
+  description: "Descriere",
+  unit: "U.M.",
+  quantity: "Cantitate",
+  price: "Preț unitar",
+  vat: "TVA",
+  line_total: "Total cu TVA",
+  vat_rate: "Cotă TVA",
+  base: "Bază impozabilă",
+  subtotal: "Subtotal",
+  discount: "Reducere",
+  to_pay: "TOTAL DE PLATĂ",
+  credited: "TOTAL CREDITAT",
+  rate: "Curs valutar",
+  rate_on: "la data de",
+  vat_ron: "TVA în lei",
+  reverse_charge: "Taxare inversă (art. 331 Cod fiscal)",
+  vat_on_collection: "TVA la încasare",
+  exempt: "Scutit de TVA",
+  non_taxable: "Operațiune neimpozabilă",
+  notes: "Note",
+  reason: "Motiv",
+  corrects: "Corectează factura",
+  corrects_of: "din",
+  hello: "Bună ziua,",
+  attached: "Atașat găsiți documentul:",
+  regards: "Cu stimă,"
+};
+var WORDS = {
+  ro,
+  en: {
+    invoice: "INVOICE",
+    proforma: "PRO FORMA INVOICE",
+    delivery_note: "DELIVERY NOTE",
+    credit_note: "CREDIT NOTE",
+    series: "Series",
+    no: "no.",
+    draft: "DRAFT, not numbered",
+    issued: "Issue date",
+    delivered: "Delivery date",
+    due: "Due date",
+    seller: "Seller",
+    client: "Customer",
+    tax_id: "Tax ID",
+    reg_no: "Trade register no.",
+    bank: "Bank",
+    order: "Order no.",
+    delegate: "Delegate",
+    id_card: "identity card",
+    vehicle: "vehicle",
+    description: "Description",
+    unit: "Unit",
+    quantity: "Quantity",
+    price: "Unit price",
+    vat: "VAT",
+    line_total: "Total incl. VAT",
+    vat_rate: "VAT rate",
+    base: "Taxable amount",
+    subtotal: "Subtotal",
+    discount: "Discount",
+    to_pay: "TOTAL DUE",
+    credited: "TOTAL CREDITED",
+    rate: "Exchange rate",
+    rate_on: "on",
+    vat_ron: "VAT in lei",
+    reverse_charge: "Reverse charge (Romanian Fiscal Code, art. 331)",
+    vat_on_collection: "VAT on collection (cash accounting)",
+    exempt: "VAT exempt",
+    non_taxable: "Outside the scope of VAT",
+    notes: "Notes",
+    reason: "Reason",
+    corrects: "Corrects invoice",
+    corrects_of: "of",
+    hello: "Hello,",
+    attached: "Please find attached:",
+    regards: "Kind regards,"
+  },
+  de: {
+    invoice: "RECHNUNG",
+    proforma: "PROFORMARECHNUNG",
+    delivery_note: "LIEFERSCHEIN",
+    credit_note: "GUTSCHRIFT",
+    series: "Serie",
+    no: "Nr.",
+    draft: "ENTWURF, ohne Nummer",
+    issued: "Rechnungsdatum",
+    delivered: "Lieferdatum",
+    due: "Fällig am",
+    seller: "Verkäufer",
+    client: "Kunde",
+    tax_id: "Steuernummer",
+    reg_no: "Handelsregisternummer",
+    bank: "Bank",
+    order: "Bestellnummer",
+    delegate: "Abholer",
+    id_card: "Ausweis",
+    vehicle: "Fahrzeug",
+    description: "Beschreibung",
+    unit: "Einheit",
+    quantity: "Menge",
+    price: "Einzelpreis",
+    vat: "MwSt.",
+    line_total: "Gesamt inkl. MwSt.",
+    vat_rate: "Steuersatz",
+    base: "Bemessungsgrundlage",
+    subtotal: "Zwischensumme",
+    discount: "Rabatt",
+    to_pay: "ZU ZAHLEN",
+    credited: "GUTGESCHRIEBEN",
+    rate: "Wechselkurs",
+    rate_on: "vom",
+    vat_ron: "MwSt. in Lei",
+    reverse_charge: "Steuerschuldnerschaft des Leistungsempfängers (rumänisches Steuergesetzbuch, Art. 331)",
+    vat_on_collection: "Besteuerung nach vereinnahmten Entgelten",
+    exempt: "Umsatzsteuerfrei",
+    non_taxable: "Nicht steuerbarer Umsatz",
+    notes: "Anmerkungen",
+    reason: "Grund",
+    corrects: "Berichtigt die Rechnung",
+    corrects_of: "vom",
+    hello: "Guten Tag,",
+    attached: "anbei erhalten Sie:",
+    regards: "Mit freundlichen Grüßen"
+  },
+  fr: {
+    invoice: "FACTURE",
+    proforma: "FACTURE PRO FORMA",
+    delivery_note: "BON DE LIVRAISON",
+    credit_note: "AVOIR",
+    series: "Série",
+    no: "n°",
+    draft: "BROUILLON, sans numéro",
+    issued: "Date d'émission",
+    delivered: "Date de livraison",
+    due: "Échéance",
+    seller: "Vendeur",
+    client: "Client",
+    tax_id: "N° d'identification fiscale",
+    reg_no: "N° du registre du commerce",
+    bank: "Banque",
+    order: "N° de commande",
+    delegate: "Délégué",
+    id_card: "pièce d'identité",
+    vehicle: "véhicule",
+    description: "Désignation",
+    unit: "Unité",
+    quantity: "Quantité",
+    price: "Prix unitaire",
+    vat: "TVA",
+    line_total: "Total TTC",
+    vat_rate: "Taux de TVA",
+    base: "Base d'imposition",
+    subtotal: "Sous-total",
+    discount: "Remise",
+    to_pay: "TOTAL À PAYER",
+    credited: "TOTAL CRÉDITÉ",
+    rate: "Taux de change",
+    rate_on: "au",
+    vat_ron: "TVA en lei",
+    reverse_charge: "Autoliquidation (Code fiscal roumain, art. 331)",
+    vat_on_collection: "TVA sur les encaissements",
+    exempt: "Exonéré de TVA",
+    non_taxable: "Opération hors champ de la TVA",
+    notes: "Remarques",
+    reason: "Motif",
+    corrects: "Corrige la facture",
+    corrects_of: "du",
+    hello: "Bonjour,",
+    attached: "Veuillez trouver ci-joint :",
+    regards: "Cordialement,"
+  },
+  es: {
+    invoice: "FACTURA",
+    proforma: "FACTURA PROFORMA",
+    delivery_note: "ALBARÁN",
+    credit_note: "NOTA DE CRÉDITO",
+    series: "Serie",
+    no: "n.º",
+    draft: "BORRADOR, sin número",
+    issued: "Fecha de emisión",
+    delivered: "Fecha de entrega",
+    due: "Vencimiento",
+    seller: "Vendedor",
+    client: "Cliente",
+    tax_id: "NIF",
+    reg_no: "N.º de registro mercantil",
+    bank: "Banco",
+    order: "N.º de pedido",
+    delegate: "Delegado",
+    id_card: "documento de identidad",
+    vehicle: "vehículo",
+    description: "Descripción",
+    unit: "Unidad",
+    quantity: "Cantidad",
+    price: "Precio unitario",
+    vat: "IVA",
+    line_total: "Total con IVA",
+    vat_rate: "Tipo de IVA",
+    base: "Base imponible",
+    subtotal: "Subtotal",
+    discount: "Descuento",
+    to_pay: "TOTAL A PAGAR",
+    credited: "TOTAL ABONADO",
+    rate: "Tipo de cambio",
+    rate_on: "a fecha de",
+    vat_ron: "IVA en lei",
+    reverse_charge: "Inversión del sujeto pasivo (Código Fiscal rumano, art. 331)",
+    vat_on_collection: "Régimen especial del criterio de caja",
+    exempt: "Exento de IVA",
+    non_taxable: "Operación no sujeta a IVA",
+    notes: "Notas",
+    reason: "Motivo",
+    corrects: "Corrige la factura",
+    corrects_of: "de",
+    hello: "Buenos días:",
+    attached: "Adjuntamos el documento:",
+    regards: "Un saludo,"
+  },
+  it: {
+    invoice: "FATTURA",
+    proforma: "FATTURA PROFORMA",
+    delivery_note: "DOCUMENTO DI TRASPORTO",
+    credit_note: "NOTA DI CREDITO",
+    series: "Serie",
+    no: "n.",
+    draft: "BOZZA, senza numero",
+    issued: "Data di emissione",
+    delivered: "Data di consegna",
+    due: "Scadenza",
+    seller: "Fornitore",
+    client: "Cliente",
+    tax_id: "Codice fiscale",
+    reg_no: "N. registro imprese",
+    bank: "Banca",
+    order: "N. ordine",
+    delegate: "Delegato",
+    id_card: "documento d'identità",
+    vehicle: "veicolo",
+    description: "Descrizione",
+    unit: "U.M.",
+    quantity: "Quantità",
+    price: "Prezzo unitario",
+    vat: "IVA",
+    line_total: "Totale IVA inclusa",
+    vat_rate: "Aliquota IVA",
+    base: "Imponibile",
+    subtotal: "Subtotale",
+    discount: "Sconto",
+    to_pay: "TOTALE DA PAGARE",
+    credited: "TOTALE ACCREDITATO",
+    rate: "Tasso di cambio",
+    rate_on: "al",
+    vat_ron: "IVA in lei",
+    reverse_charge: "Inversione contabile (Codice fiscale rumeno, art. 331)",
+    vat_on_collection: "IVA per cassa",
+    exempt: "Esente IVA",
+    non_taxable: "Operazione fuori campo IVA",
+    notes: "Note",
+    reason: "Motivo",
+    corrects: "Rettifica la fattura",
+    corrects_of: "del",
+    hello: "Buongiorno,",
+    attached: "in allegato trova il documento:",
+    regards: "Cordiali saluti,"
+  },
+  hu: {
+    invoice: "SZÁMLA",
+    proforma: "PROFORMA SZÁMLA",
+    delivery_note: "SZÁLLÍTÓLEVÉL",
+    credit_note: "JÓVÁÍRÓ SZÁMLA",
+    series: "Sorozat",
+    no: "sz.",
+    draft: "PISZKOZAT, szám nélkül",
+    issued: "Kiállítás dátuma",
+    delivered: "Teljesítés dátuma",
+    due: "Fizetési határidő",
+    seller: "Eladó",
+    client: "Vevő",
+    tax_id: "Adószám",
+    reg_no: "Cégjegyzékszám",
+    bank: "Bank",
+    order: "Rendelésszám",
+    delegate: "Átvevő",
+    id_card: "igazolvány",
+    vehicle: "jármű",
+    description: "Megnevezés",
+    unit: "M.e.",
+    quantity: "Mennyiség",
+    price: "Egységár",
+    vat: "ÁFA",
+    line_total: "Bruttó összeg",
+    vat_rate: "ÁFA-kulcs",
+    base: "Adóalap",
+    subtotal: "Részösszeg",
+    discount: "Kedvezmény",
+    to_pay: "FIZETENDŐ",
+    credited: "JÓVÁÍRT ÖSSZEG",
+    rate: "Árfolyam",
+    rate_on: "dátum:",
+    vat_ron: "ÁFA lejben",
+    reverse_charge: "Fordított adózás (román adótörvénykönyv 331. cikk)",
+    vat_on_collection: "Pénzforgalmi elszámolás",
+    exempt: "ÁFA-mentes",
+    non_taxable: "ÁFA hatályán kívüli ügylet",
+    notes: "Megjegyzések",
+    reason: "Indok",
+    corrects: "A következő számlát javítja:",
+    corrects_of: "kelte:",
+    hello: "Tisztelt Ügyfelünk!",
+    attached: "Mellékelten küldjük:",
+    regards: "Üdvözlettel,"
+  },
+  nl: {
+    invoice: "FACTUUR",
+    proforma: "PRO-FORMAFACTUUR",
+    delivery_note: "PAKBON",
+    credit_note: "CREDITNOTA",
+    series: "Serie",
+    no: "nr.",
+    draft: "CONCEPT, zonder nummer",
+    issued: "Factuurdatum",
+    delivered: "Leverdatum",
+    due: "Vervaldatum",
+    seller: "Verkoper",
+    client: "Klant",
+    tax_id: "Btw-/fiscaal nummer",
+    reg_no: "Handelsregisternummer",
+    bank: "Bank",
+    order: "Bestelnummer",
+    delegate: "Afhaler",
+    id_card: "identiteitsbewijs",
+    vehicle: "voertuig",
+    description: "Omschrijving",
+    unit: "Eenheid",
+    quantity: "Aantal",
+    price: "Stukprijs",
+    vat: "Btw",
+    line_total: "Totaal incl. btw",
+    vat_rate: "Btw-tarief",
+    base: "Maatstaf van heffing",
+    subtotal: "Subtotaal",
+    discount: "Korting",
+    to_pay: "TE BETALEN",
+    credited: "TOTAAL GECREDITEERD",
+    rate: "Wisselkoers",
+    rate_on: "op",
+    vat_ron: "Btw in lei",
+    reverse_charge: "Btw verlegd (Roemeens belastingwetboek, art. 331)",
+    vat_on_collection: "Kasstelsel",
+    exempt: "Vrijgesteld van btw",
+    non_taxable: "Buiten de werkingssfeer van de btw",
+    notes: "Opmerkingen",
+    reason: "Reden",
+    corrects: "Corrigeert factuur",
+    corrects_of: "van",
+    hello: "Goedendag,",
+    attached: "In de bijlage vindt u:",
+    regards: "Met vriendelijke groet,"
+  },
+  pl: {
+    invoice: "FAKTURA",
+    proforma: "FAKTURA PRO FORMA",
+    delivery_note: "DOWÓD DOSTAWY",
+    credit_note: "NOTA KREDYTOWA",
+    series: "Seria",
+    no: "nr",
+    draft: "SZKIC, bez numeru",
+    issued: "Data wystawienia",
+    delivered: "Data dostawy",
+    due: "Termin płatności",
+    seller: "Sprzedawca",
+    client: "Nabywca",
+    tax_id: "Numer podatkowy",
+    reg_no: "Nr w rejestrze handlowym",
+    bank: "Bank",
+    order: "Nr zamówienia",
+    delegate: "Odbierający",
+    id_card: "dokument tożsamości",
+    vehicle: "pojazd",
+    description: "Opis",
+    unit: "J.m.",
+    quantity: "Ilość",
+    price: "Cena jednostkowa",
+    vat: "VAT",
+    line_total: "Wartość brutto",
+    vat_rate: "Stawka VAT",
+    base: "Podstawa opodatkowania",
+    subtotal: "Suma częściowa",
+    discount: "Rabat",
+    to_pay: "DO ZAPŁATY",
+    credited: "KWOTA KREDYTOWANA",
+    rate: "Kurs wymiany",
+    rate_on: "z dnia",
+    vat_ron: "VAT w lejach",
+    reverse_charge: "Odwrotne obciążenie (rumuński kodeks podatkowy, art. 331)",
+    vat_on_collection: "Metoda kasowa",
+    exempt: "Zwolnione z VAT",
+    non_taxable: "Czynność niepodlegająca VAT",
+    notes: "Uwagi",
+    reason: "Powód",
+    corrects: "Koryguje fakturę",
+    corrects_of: "z dnia",
+    hello: "Dzień dobry,",
+    attached: "w załączniku przesyłamy dokument:",
+    regards: "Z poważaniem,"
+  }
+};
+
 // engine/actions.ts
 var I = "invoices";
 var L = "invoice_lines";
@@ -54,7 +482,7 @@ async function load(host, collection, id, what) {
 async function all(host, collection, filter, sort = "id") {
   const out = [];
   for (let page = 1;; page++) {
-    const recs = records(await host.collections.list(collection, { filter, limit: PAGE, page, sort, count: "none" }));
+    const recs = records(await host.collections.list(collection, { filter, limit: PAGE, page, sort, order: "asc", count: "none" }));
     out.push(...recs);
     if (recs.length < PAGE)
       return out;
@@ -157,6 +585,7 @@ async function passDue(host) {
   const late = records(await host.collections.list(I, {
     filter: { status: "sent", due_date: { lt: todayIn(host.timezone) } },
     sort: "due_date",
+    order: "asc",
     limit: PAGE,
     count: "none"
   }));
@@ -192,17 +621,17 @@ async function makeNext(host, id) {
   });
   return { invoice: inv, lines: await copyLines(host, id, String(inv.id)) };
 }
-async function issueDraft(host, id) {
+async function issueDraft(host, id, also = {}) {
   const inv = await load(host, I, id, "invoice");
   if (inv.status !== "draft")
     throw new ActionRefusal(409, "invoice_not_draft", "Only a draft is sent.");
   const claimed = inv.number ? { number: inv.number, series: inv.series } : await claimNumber(host, String(inv.doc_type), inv.series ? String(inv.series) : undefined);
-  return host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series }, { expect: { status: ["draft"] } });
+  return host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series, ...also }, { expect: { status: ["draft"] } });
 }
 var RUN_CALLS = 700;
 async function runDue(host) {
   const today = todayIn(host.timezone);
-  const last = await all(host, I, { automatic: { in: ["draft", "issue"] }, status: { in: [...PAYABLE, "paid"] } }, "issue_date");
+  const last = await all(host, I, { automatic: { in: ["draft", "issue", "send"] }, status: { in: [...PAYABLE, "paid"] } }, "issue_date");
   let calls = 0;
   let made = 0;
   let issued = 0;
@@ -223,10 +652,10 @@ async function runDue(host) {
     }
     made++;
     calls += 10 + next.lines;
-    if (i.automatic !== "issue" || date !== today || next.invoice.currency !== "RON")
+    if (i.automatic === "draft" || date !== today || next.invoice.currency !== "RON")
       continue;
     try {
-      await issueDraft(host, String(next.invoice.id));
+      await issueDraft(host, String(next.invoice.id), i.automatic === "send" ? { email_status: "queued" } : {});
       issued++;
     } catch (err) {
       if (!(err instanceof ActionRefusal))
@@ -234,6 +663,155 @@ async function runDue(host) {
     }
   }
   return { made, issued };
+}
+function esc(value) {
+  if (value === null || value === undefined)
+    return "";
+  return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+var titleOf = (doc, w) => ({ proforma: w.proforma, delivery_note: w.delivery_note, credit_note: w.credit_note })[String(doc.doc_type)] ?? w.invoice;
+var numberOf = (doc, w) => doc.number ? `${doc.series ? `${w.series} ${doc.series} ` : ""}${w.no} ${doc.number}` : w.draft;
+function documentHtml(inv, lines, language = inv.language) {
+  const lang = String(language) in WORDS ? String(language) : "ro";
+  const w = WORDS[lang];
+  const breakdown = Array.isArray(inv.vat_breakdown) ? inv.vat_breakdown : [];
+  const cur = esc(inv.currency);
+  const money = (v) => `${n(v).toFixed(2)} ${cur}`;
+  const regimeNote = inv.vat_regime === "reverse_charge" ? w.reverse_charge : inv.vat_regime === "vat_on_collection" ? w.vat_on_collection : inv.vat_regime === "exempt" ? `${w.exempt}${inv.vat_exemption_reason ? ` — ${esc(inv.vat_exemption_reason)}` : ""}` : inv.vat_regime === "non_taxable" ? w.non_taxable : "";
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8">
+<style>body{font-family:Arial,sans-serif;margin:40px;color:#222;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{padding:7px 10px;border:1px solid #ddd;text-align:left}
+th{background:#f5f5f5}.total-row{font-weight:bold;background:#fafafa}
+.parties{display:flex;gap:40px;margin-top:24px}.party{flex:1}
+.party h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;color:#666}
+.num{text-align:right}.dates{text-align:right}
+.regime{margin-top:14px;padding:8px 10px;border-left:3px solid #444;background:#f7f7f7}
+.vat-table{width:auto;min-width:320px}</style></head>
+<body>
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+  <div><h1 style="margin:0">${titleOf(inv, w)}</h1>
+    <div style="font-size:16px">${esc(numberOf(inv, w))}</div></div>
+  <div class="dates">
+    <strong>${w.issued}:</strong> ${esc(day(inv.issue_date))}<br>
+    ${inv.delivery_date ? `<strong>${w.delivered}:</strong> ${esc(day(inv.delivery_date))}<br>` : ""}
+    ${inv.due_date ? `<strong>${w.due}:</strong> ${esc(day(inv.due_date))}` : ""}
+  </div>
+</div>
+<div class="parties">
+  <div class="party">
+    <h3>${w.seller}</h3>
+    <strong>${esc(inv.seller_name ?? "—")}</strong><br>
+    ${inv.seller_tax_id ? `${w.tax_id}: ${esc(inv.seller_tax_id)}<br>` : ""}
+    ${inv.seller_reg_no ? `${w.reg_no}: ${esc(inv.seller_reg_no)}<br>` : ""}
+    ${inv.seller_address ? `${esc(inv.seller_address)}<br>` : ""}
+    ${inv.seller_iban ? `IBAN: ${esc(inv.seller_iban)}<br>` : ""}
+    ${inv.seller_bank ? `${w.bank}: ${esc(inv.seller_bank)}` : ""}
+  </div>
+  <div class="party">
+    <h3>${w.client}</h3>
+    <strong>${esc(inv.client_name)}</strong><br>
+    ${inv.client_tax_id ? `${w.tax_id}: ${esc(inv.client_tax_id)}<br>` : ""}
+    ${inv.client_reg_no ? `${w.reg_no}: ${esc(inv.client_reg_no)}<br>` : ""}
+    ${inv.client_address ? `${esc(inv.client_address)}<br>` : ""}
+    ${inv.client_email ? `${esc(inv.client_email)}<br>` : ""}
+    ${inv.po_number ? `${w.order}: ${esc(inv.po_number)}` : ""}
+  </div>
+</div>
+${inv.delegate_name ? `<p>${w.delegate}: ${esc(inv.delegate_name)}${inv.delegate_id_card ? `, ${w.id_card} ${esc(inv.delegate_id_card)}` : ""}${inv.delegate_vehicle ? `, ${w.vehicle} ${esc(inv.delegate_vehicle)}` : ""}</p>` : ""}
+<table>
+  <thead><tr><th>${w.description}</th><th>${w.unit}</th><th class="num" align="right">${w.quantity}</th><th class="num" align="right">${w.price}</th><th class="num" align="right">${w.vat} %</th><th class="num" align="right">${w.line_total}</th></tr></thead>
+  <tbody>
+  ${lines.map((l) => `<tr><td>${esc(l.description)}</td><td>${esc(l.unit)}</td><td class="num" align="right">${esc(l.quantity)}</td><td class="num" align="right">${money(l.unit_price)}</td><td class="num" align="right">${esc(l.tax_rate)}%</td><td class="num" align="right">${money(l.total)}</td></tr>`).join("")}
+  </tbody>
+</table>
+${breakdown.length > 0 ? `<table class="vat-table">
+  <thead><tr><th>${w.vat_rate}</th><th class="num" align="right">${w.base}</th><th class="num" align="right">${w.vat}</th></tr></thead>
+  <tbody>${breakdown.map((b) => `<tr><td>${esc(b.rate)}%</td><td class="num" align="right">${money(b.base)}</td><td class="num" align="right">${money(b.vat)}</td></tr>`).join("")}</tbody>
+</table>` : ""}
+<table style="width:auto;min-width:320px;margin-left:auto">
+  <tr><td>${w.subtotal}</td><td class="num" align="right">${money(inv.subtotal)}</td></tr>
+  ${n(inv.discount_amount) > 0 ? `<tr><td>${w.discount} (${esc(inv.discount_percent)}%)</td><td class="num" align="right">-${money(inv.discount_amount)}</td></tr>` : ""}
+  <tr><td>${w.vat}</td><td class="num" align="right">${money(inv.tax_amount)}</td></tr>
+  <tr class="total-row"><td>${inv.doc_type === "credit_note" ? w.credited : w.to_pay}</td><td class="num" align="right">${money(inv.total)}</td></tr>
+</table>
+${inv.exchange_rate ? `<p>${w.rate}: 1 ${cur} = ${esc(inv.exchange_rate)} RON${inv.exchange_date ? ` ${w.rate_on} ${esc(day(inv.exchange_date))}` : ""}${inv.tax_amount_ron ? ` · ${w.vat_ron}: ${n(inv.tax_amount_ron).toFixed(2)} RON` : ""}</p>` : ""}
+${regimeNote ? `<div class="regime">${regimeNote}</div>` : ""}
+${inv.notes ? `<p><strong>${w.notes}:</strong> ${esc(inv.notes)}</p>` : ""}
+${inv.footer_notes ? `<p style="font-size:11px;color:#666">${esc(inv.footer_notes)}</p>` : ""}
+</body></html>`;
+}
+var pdfOf = (host, doc, lines, language) => host.pdf.render(documentHtml(doc, lines, language), { pageSize: "A4", margin: 40 });
+function messageOf(inv) {
+  const w = WORDS[String(inv.language)] ?? WORDS.ro;
+  const name = `${titleOf(inv, w)} ${inv.number}`;
+  const text = [
+    w.hello,
+    "",
+    `${w.attached} ${name}`,
+    `${w.issued}: ${day(inv.issue_date)}`,
+    ...inv.doc_type === "delivery_note" ? [] : [`${w.to_pay}: ${n(inv.total).toFixed(2)} ${inv.currency}`],
+    ...inv.due_date && inv.doc_type !== "delivery_note" ? [`${w.due}: ${day(inv.due_date)}`] : [],
+    "",
+    w.regards,
+    String(inv.seller_name ?? "")
+  ].join(`
+`);
+  return {
+    subject: inv.seller_name ? `${name}, ${inv.seller_name}` : name,
+    text,
+    filename: `${String(inv.number).replace(/[^\p{L}\p{N}._-]+/gu, "-")}.pdf`
+  };
+}
+var RUN_MAILS = 40;
+var CUT_SHORT_MS = 30 * 60000;
+async function sendQueued(host) {
+  for (const i of await all(host, I, { email_status: "sending" })) {
+    if (Date.now() - Date.parse(String(i.emailed_at)) < CUT_SHORT_MS)
+      continue;
+    await host.collections.update(I, String(i.id), { email_status: "unknown" }, { expect: { email_status: ["sending"] } });
+  }
+  const issued = [...PAYABLE, "paid"];
+  const waiting = records(await host.collections.list(I, { filter: { email_status: "queued", status: { in: issued } }, sort: "issue_date", order: "asc", limit: RUN_MAILS, count: "none" }));
+  if (!waiting.length)
+    return { sent: 0, failed: 0 };
+  const company = records(await host.collections.list("company_profile", { sort: "created_at", order: "asc", limit: 1, count: "none" }))[0];
+  let sent = 0;
+  let failed = 0;
+  for (const { id } of waiting) {
+    let inv;
+    try {
+      inv = await host.collections.update(I, id, { email_status: "sending", emailed_at: new Date().toISOString(), email_error: null }, { expect: { email_status: ["queued"], status: issued } });
+    } catch (err) {
+      if (err.code === "precondition_failed")
+        continue;
+      throw err;
+    }
+    let outcome = { email_status: "sent" };
+    if (!inv.client_email)
+      outcome = { email_status: "no_address" };
+    else {
+      try {
+        const { subject, text, filename } = messageOf(inv);
+        const content = await pdfOf(host, inv, await all(host, L, { invoice_id: id }, "sort_order"), inv.language);
+        await host.mail.send({
+          to: [String(inv.client_email)],
+          subject,
+          text,
+          ...company?.email ? { replyTo: String(company.email) } : {},
+          attachments: [{ filename, contentType: "application/pdf", content }]
+        });
+      } catch (err) {
+        outcome = { email_status: "failed", email_error: (err instanceof Error ? err.message : String(err)).slice(0, 500) };
+      }
+    }
+    await host.collections.update(I, id, outcome, { expect: { email_status: ["sending"] } });
+    if (outcome.email_status === "sent")
+      sent++;
+    else
+      failed++;
+  }
+  return { sent, failed };
 }
 
 // engine/jobs.ts
@@ -243,7 +821,10 @@ var overdue = async (_input, host) => {
 var recurring = async (_input, host) => {
   await runDue(host);
 };
-var jobs_default = { overdue, recurring };
+var emails = async (_input, host) => {
+  await sendQueued(host);
+};
+var jobs_default = { overdue, recurring, emails };
 export {
   jobs_default as default
 };

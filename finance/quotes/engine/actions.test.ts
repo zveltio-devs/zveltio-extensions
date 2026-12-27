@@ -24,18 +24,19 @@ function fakeHost() {
 			},
 			list: async (
 				c: string,
-				q: { filter?: Row; sort?: string; limit?: number; page?: number } = {},
+				q: { filter?: Row; sort?: string; order?: "asc" | "desc"; limit?: number; page?: number } = {},
 			) => {
 				let out = rows(c).filter((r) =>
 					Object.entries(q.filter ?? {}).every(([k, v]) =>
 						typeof v === "object" && v && "lt" in v ? r[k] != null && String(r[k]) < String(v.lt) : r[k] === v,
 					),
 				);
+				// As the data API: without `order`, descending.
 				if (q.sort)
 					out = [...out].sort((x, y) =>
 						String(x[q.sort!]).localeCompare(String(y[q.sort!]), "en", {
 							numeric: true,
-						}),
+						}) * (q.order === "asc" ? 1 : -1),
 					);
 				const lim = q.limit ?? 100;
 				const from = ((q.page ?? 1) - 1) * lim;

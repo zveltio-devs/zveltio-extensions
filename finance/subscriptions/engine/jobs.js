@@ -55,6 +55,7 @@ async function endCancelled(host) {
   const due = await host.collections.list(S, {
     filter: { cancel_at_period_end: true, current_period_start: { lte: today } },
     sort: "current_period_end",
+    order: "asc",
     limit: MAX_ENDS,
     count: "none"
   });

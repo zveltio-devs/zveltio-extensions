@@ -49,6 +49,20 @@
     "po_number",
     "recurring_interval",
     "automatic",
+    {
+      "field": "email_status",
+      "display": "badge",
+      "tones": {
+        "queued": "info",
+        "sending": "info",
+        "sent": "success",
+        "no_address": "warning",
+        "failed": "danger",
+        "unknown": "warning"
+      }
+    },
+    "emailed_at",
+    "email_error",
     "converted_from_id",
     "generated_from_id",
     "notes"
@@ -129,6 +143,70 @@
           ]
         }
       ]
+    },
+    {
+      "action": "retryEmail",
+      "label": "invoicing.action.retryEmail",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "client_email"
+      ],
+      "prefill": {
+        "client_email": {
+          "$record": "client_email"
+        }
+      },
+      "when": [
+        {
+          "field": "email_status",
+          "op": "in",
+          "value": [
+            "failed",
+            "no_address"
+          ]
+        },
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "cancelled"
+        }
+      ]
+    },
+    {
+      "action": "retryEmail",
+      "label": "invoicing.action.retryEmail",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "client_email"
+      ],
+      "prefill": {
+        "client_email": {
+          "$record": "client_email"
+        }
+      },
+      "when": [
+        {
+          "field": "email_status",
+          "op": "in",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "cancelled"
+        }
+      ],
+      "confirm": "invoicing.retryEmailConfirm"
     },
     {
       "action": "recordPayment",

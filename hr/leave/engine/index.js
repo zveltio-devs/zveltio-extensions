@@ -79,6 +79,7 @@ async function workingDays(host, start, end) {
   const after = await host.collections.list("public_holidays", {
     filter: { date: { gte: start } },
     sort: "date",
+    order: "asc",
     limit: PAGE,
     count: "none"
   });

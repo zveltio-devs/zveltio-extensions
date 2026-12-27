@@ -27,7 +27,7 @@ function fakeHost() {
 			},
 			list: async (
 				c: string,
-				q: { filter?: Row; limit?: number; page?: number } = {},
+				q: { filter?: Row; sort?: string; order?: "asc" | "desc"; limit?: number; page?: number } = {},
 			) => {
 				const out = rows(c).filter((r) =>
 					Object.entries(q.filter ?? {}).every(([k, v]) =>
@@ -39,6 +39,8 @@ function fakeHost() {
 								: v !== null && r[k] === v,
 					),
 				);
+				// As the data API: without `order`, descending.
+				if (q.sort) out.sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])) * (q.order === "asc" ? 1 : -1));
 				const lim = q.limit ?? 100;
 				const from = ((q.page ?? 1) - 1) * lim;
 				return { records: out.slice(from, from + lim).map((r) => ({ ...r })) };

@@ -18,7 +18,7 @@ const TAGS =
   'fig(ure|caption)|t(able|head|body|foot|[rhd])|caption|col(group)?';
 const PLAIN = '(title|alt|width|height|loading|(col|row)?span|scope|class|rel)(="[^"<>]*")?';
 /** A named scheme, or nothing before the first `/`, `?` or `#` that could be one. */
-const URL = '(href|src)="((?i:https?|mailto|tel):|([^":&<>]|&amp;)*[/?#"])[^"<>]*"?';
+const URL = '(href|src)="((?i:https?|mailto|tel):[^"<>]*|([^":&<>]|&amp;)*([/?#][^"<>]*)?)"';
 /** The only function a value may call is one of plain numbers (`rgb(…)`), so never `url(…)`. */
 const STYLE =
   'style="(((background-)?color|text-align|font-weight|font-style|text-decoration):[\\w#%., -]*(\\([\\d\\s.,%]+\\))?;?)*"';

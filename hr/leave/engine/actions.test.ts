@@ -31,9 +31,10 @@ function fakeHost() {
     enqueue: async () => '',
     collections: {
       read: async (c: string, id: string) => rows(c).find((r) => r.id === id) ?? null,
-      list: async (c: string, q: { filter?: Row; sort?: string; limit?: number; page?: number } = {}) => {
+      list: async (c: string, q: { filter?: Row; sort?: string; order?: 'asc' | 'desc'; limit?: number; page?: number } = {}) => {
         let out = rows(c).filter((r) => match(r, q.filter ?? {}));
-        if (q.sort) out = [...out].sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])));
+        // As the data API: without `order`, descending.
+        if (q.sort) out = [...out].sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])) * (q.order === 'asc' ? 1 : -1));
         const lim = q.limit ?? 100;
         const from = ((q.page ?? 1) - 1) * lim;
         return { records: out.slice(from, from + lim) };

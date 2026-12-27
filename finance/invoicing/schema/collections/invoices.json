@@ -913,17 +913,67 @@
       "type": "enum",
       "label": "Next invoice",
       "defaultValue": "by_hand",
-      "options": { "values": ["by_hand", "draft", "issue"] },
+      "options": { "values": ["by_hand", "draft", "issue", "send"] },
       "translations": {
-        "en": { "values": { "by_hand": "By hand", "draft": "Prepare a draft", "issue": "Issue by itself" } },
-        "ro": { "label": "Următoarea factură", "values": { "by_hand": "Manual", "draft": "Pregătește o ciornă", "issue": "Emite singură" } },
-        "de": { "label": "Nächste Rechnung", "values": { "by_hand": "Von Hand", "draft": "Entwurf vorbereiten", "issue": "Selbst ausstellen" } },
-        "fr": { "label": "Facture suivante", "values": { "by_hand": "À la main", "draft": "Préparer un brouillon", "issue": "Émettre seule" } },
-        "es": { "label": "Factura siguiente", "values": { "by_hand": "A mano", "draft": "Preparar un borrador", "issue": "Emitir sola" } },
-        "it": { "label": "Fattura successiva", "values": { "by_hand": "A mano", "draft": "Preparare una bozza", "issue": "Emettere da sola" } },
-        "hu": { "label": "Következő számla", "values": { "by_hand": "Kézzel", "draft": "Vázlat készítése", "issue": "Magától kiállítja" } },
-        "nl": { "label": "Volgende factuur", "values": { "by_hand": "Handmatig", "draft": "Concept klaarzetten", "issue": "Zelf uitgeven" } },
-        "pl": { "label": "Następna faktura", "values": { "by_hand": "Ręcznie", "draft": "Przygotuj szkic", "issue": "Wystaw samodzielnie" } }
+        "en": { "values": { "by_hand": "By hand", "draft": "Prepare a draft", "issue": "Issue by itself", "send": "Issue and e-mail it" } },
+        "ro": { "label": "Următoarea factură", "values": { "by_hand": "Manual", "draft": "Pregătește o ciornă", "issue": "Emite singură", "send": "Emite și trimite pe e-mail" } },
+        "de": { "label": "Nächste Rechnung", "values": { "by_hand": "Von Hand", "draft": "Entwurf vorbereiten", "issue": "Selbst ausstellen", "send": "Ausstellen und per E-Mail senden" } },
+        "fr": { "label": "Facture suivante", "values": { "by_hand": "À la main", "draft": "Préparer un brouillon", "issue": "Émettre seule", "send": "Émettre et envoyer par e-mail" } },
+        "es": { "label": "Factura siguiente", "values": { "by_hand": "A mano", "draft": "Preparar un borrador", "issue": "Emitir sola", "send": "Emitir y enviar por correo" } },
+        "it": { "label": "Fattura successiva", "values": { "by_hand": "A mano", "draft": "Preparare una bozza", "issue": "Emettere da sola", "send": "Emettere e inviare per e-mail" } },
+        "hu": { "label": "Következő számla", "values": { "by_hand": "Kézzel", "draft": "Vázlat készítése", "issue": "Magától kiállítja", "send": "Kiállítja és elküldi e-mailben" } },
+        "nl": { "label": "Volgende factuur", "values": { "by_hand": "Handmatig", "draft": "Concept klaarzetten", "issue": "Zelf uitgeven", "send": "Uitgeven en e-mailen" } },
+        "pl": { "label": "Następna faktura", "values": { "by_hand": "Ręcznie", "draft": "Przygotuj szkic", "issue": "Wystaw samodzielnie", "send": "Wystaw i wyślij e-mailem" } }
+      }
+    },
+    {
+      "name": "email_status",
+      "type": "enum",
+      "label": "Automatic e-mail",
+      "options": { "values": ["queued", "sending", "sent", "no_address", "failed", "unknown"] },
+      "writtenBy": "actions",
+      "translations": {
+        "en": { "values": { "queued": "Waiting to be sent", "sending": "Being sent", "sent": "Sent", "no_address": "No address", "failed": "Not sent", "unknown": "May have been sent" } },
+        "ro": { "label": "E-mail automat", "values": { "queued": "Așteaptă trimiterea", "sending": "Se trimite", "sent": "Trimis", "no_address": "Fără adresă", "failed": "Netrimis", "unknown": "Poate a fost trimis" } },
+        "de": { "label": "Automatische E-Mail", "values": { "queued": "Wartet auf Versand", "sending": "Wird gesendet", "sent": "Gesendet", "no_address": "Keine Adresse", "failed": "Nicht gesendet", "unknown": "Möglicherweise gesendet" } },
+        "fr": { "label": "E-mail automatique", "values": { "queued": "En attente d'envoi", "sending": "Envoi en cours", "sent": "Envoyé", "no_address": "Pas d'adresse", "failed": "Non envoyé", "unknown": "Peut-être envoyé" } },
+        "es": { "label": "Correo automático", "values": { "queued": "Pendiente de envío", "sending": "Enviándose", "sent": "Enviado", "no_address": "Sin dirección", "failed": "No enviado", "unknown": "Quizá enviado" } },
+        "it": { "label": "E-mail automatica", "values": { "queued": "In attesa di invio", "sending": "Invio in corso", "sent": "Inviata", "no_address": "Nessun indirizzo", "failed": "Non inviata", "unknown": "Forse inviata" } },
+        "hu": { "label": "Automatikus e-mail", "values": { "queued": "Küldésre vár", "sending": "Küldés folyamatban", "sent": "Elküldve", "no_address": "Nincs cím", "failed": "Nem ment el", "unknown": "Lehet, hogy elment" } },
+        "nl": { "label": "Automatische e-mail", "values": { "queued": "Wacht op verzending", "sending": "Wordt verzonden", "sent": "Verzonden", "no_address": "Geen adres", "failed": "Niet verzonden", "unknown": "Mogelijk verzonden" } },
+        "pl": { "label": "Automatyczny e-mail", "values": { "queued": "Czeka na wysłanie", "sending": "Wysyłany", "sent": "Wysłany", "no_address": "Brak adresu", "failed": "Nie wysłano", "unknown": "Mógł zostać wysłany" } }
+      }
+    },
+    {
+      "name": "emailed_at",
+      "type": "datetime",
+      "label": "Last e-mail attempt",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Ultima încercare de trimitere" },
+        "de": { "label": "Letzter E-Mail-Versuch" },
+        "fr": { "label": "Dernière tentative d'envoi" },
+        "es": { "label": "Último intento de envío" },
+        "it": { "label": "Ultimo tentativo di invio" },
+        "hu": { "label": "Utolsó küldési kísérlet" },
+        "nl": { "label": "Laatste verzendpoging" },
+        "pl": { "label": "Ostatnia próba wysłania" }
+      }
+    },
+    {
+      "name": "email_error",
+      "type": "text",
+      "label": "Why the e-mail did not go",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "De ce nu a plecat e-mailul" },
+        "de": { "label": "Warum die E-Mail nicht ging" },
+        "fr": { "label": "Pourquoi l'e-mail n'est pas parti" },
+        "es": { "label": "Por qué no salió el correo" },
+        "it": { "label": "Perché l'e-mail non è partita" },
+        "hu": { "label": "Miért nem ment el az e-mail" },
+        "nl": { "label": "Waarom de e-mail niet is verzonden" },
+        "pl": { "label": "Dlaczego e-mail nie wyszedł" }
       }
     },
     {

@@ -3,15 +3,16 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "3.4.0",
-  "zveltioMinVersion": "3.0.0-beta.147",
+  "version": "3.5.0",
+  "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-invoicing",
   "permissions": [
     "documents",
     "data:write",
     "files",
-    "data:system"
+    "data:system",
+    "mail:send"
   ],
   "i18nPrefixes": [
     "finance.invoicing",
@@ -93,10 +94,10 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "5047ee3aeafbdfffe343b62b61f27eefff310dd12371c47b9072fd8ee4d81b84",
-    "sourceSha256": "b4fd29d7ed7ef051883524fbf2ce88736cb1b1f64f040a04a366fcd693a32e89",
-    "schemaSha256": "42535121d8ed41e1cd753f49ecf48a3b5453cfb6f91c09d4fe6461e355c7aedb",
-    "jobsSha256": "3f714866ac71315424555771e462dd294bc06406b6b590eb32d6d894795d6369"
+    "engineSha256": "97821a28218f1e7f7c9a68e8ca2403c5a090538c4a19a97fc79174c17911b7d9",
+    "sourceSha256": "f3ae25fd62e1c5642a911c08ff36adc7c45cb2a198911b144988907152dea112",
+    "schemaSha256": "75efe81de08022b144244e7cc40d1bca6641b523f397f11e634f69ced2accb5a",
+    "jobsSha256": "d8a89efa751a5d93102fbfa84e77456fe195ba6ee657f9c2c2b2a019ebfe6dcf"
   },
   "optionalDependencies": [
     {
@@ -374,7 +375,8 @@
             "enum": [
               "by_hand",
               "draft",
-              "issue"
+              "issue",
+              "send"
             ],
             "title": "invoicing.form.automatic"
           },
@@ -605,7 +607,8 @@
             "enum": [
               "by_hand",
               "draft",
-              "issue"
+              "issue",
+              "send"
             ],
             "title": "invoicing.form.automatic"
           }
@@ -990,6 +993,37 @@
       ]
     },
     {
+      "name": "retryEmail",
+      "permission": {
+        "resource": "invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "client_email": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "invoicing.form.clientEmail"
+          }
+        }
+      },
+      "reads": [
+        "invoices"
+      ],
+      "writes": [
+        "invoices"
+      ]
+    },
+    {
       "name": "renderCreditNote",
       "permission": {
         "resource": "credit_notes",
@@ -1072,6 +1106,27 @@
         "limit": 1,
         "backoff": true
       }
+    },
+    {
+      "name": "emails",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "invoices",
+        "invoice_lines",
+        "company_profile"
+      ],
+      "writes": [
+        "invoices"
+      ],
+      "schedule": "35 * * * *",
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 600,
+      "mail": true
     }
   ]
 }

@@ -139,6 +139,7 @@ var convertToInvoice = async (input, host) => {
     const res = await host.collections.list(QL, {
       filter: { quote_id: d.id },
       sort: "sort_order",
+      order: "asc",
       limit: 500,
       page,
       count: "none"
