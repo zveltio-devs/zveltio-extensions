@@ -65,6 +65,14 @@
           ]
         },
         {
+          "action": "fromCreditNote",
+          "label": "compliance.ro.efactura.btn.fromCreditNote",
+          "input": {},
+          "prompt": [
+            "number"
+          ]
+        },
+        {
           "navigate": "efactura.connection",
           "label": "efactura.settings.title"
         }

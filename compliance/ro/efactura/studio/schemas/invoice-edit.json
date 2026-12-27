@@ -17,13 +17,16 @@
         "currency",
         "exchange_rate",
         "vat_regime",
-        "vat_exemption_reason"
+        "vat_exemption_reason",
+        "corrects_number",
+        "corrects_date"
       ]
     },
     {
       "title": "compliance.ro.efactura.section.buyer",
       "fields": [
         "buyer_name",
+        "buyer_type",
         "buyer_cui",
         "buyer_address",
         "buyer_city",

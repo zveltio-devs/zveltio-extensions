@@ -19,6 +19,7 @@ import {
   toBase64,
   xmlAttr,
 } from './anaf.js';
+import { isPrivatePerson } from './ubl-generator.js';
 
 type Row = Record<string, any>;
 
@@ -163,8 +164,11 @@ const submit = settled(async (input, host) => {
   }
   let status: number;
   let body: string;
+  // ANAF takes an invoice to a private person at an address of its own, and is told when the buyer is outside Romania.
+  const service = isPrivatePerson(inv) ? 'uploadb2c' : 'upload';
+  const abroad = String(inv.buyer_country || 'RO').toUpperCase() !== 'RO' ? '&extern=DA' : '';
   try {
-    const res = await fetchOf(host)(`${anafApi(s.environment)}/upload?standard=UBL&cif=${encodeURIComponent(cif)}`, {
+    const res = await fetchOf(host)(`${anafApi(s.environment)}/${service}?standard=UBL&cif=${encodeURIComponent(cif)}${abroad}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/xml' },
       body: String(file!.xml),

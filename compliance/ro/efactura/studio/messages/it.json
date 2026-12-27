@@ -96,5 +96,8 @@
   "compliance.ro.efactura.form.sellerBank": "Banca del venditore",
   "compliance.ro.efactura.form.exchangeRate": "Tasso di cambio in RON",
   "compliance.ro.efactura.form.vatRegime": "Regime IVA (vuoto: quello salvato nella connessione ANAF)",
-  "compliance.ro.efactura.form.exemptionReason": "Base giuridica dell'esenzione"
+  "compliance.ro.efactura.form.exemptionReason": "Base giuridica dell'esenzione",
+  "compliance.ro.efactura.btn.fromCreditNote": "Da una nota di credito",
+  "compliance.ro.efactura.form.creditNoteNumber": "Numero della nota di credito",
+  "compliance.ro.efactura.form.buyerType": "Tipo di acquirente"
 }

@@ -127,6 +127,36 @@
       }
     },
     {
+      "name": "corrects_number",
+      "type": "text",
+      "label": "Corrects invoice no.",
+      "translations": {
+        "ro": { "label": "Corectează factura nr." },
+        "de": { "label": "Berichtigt Rechnung Nr." },
+        "fr": { "label": "Corrige la facture n°" },
+        "es": { "label": "Corrige la factura n.º" },
+        "it": { "label": "Corregge la fattura n." },
+        "hu": { "label": "Javított számla száma" },
+        "nl": { "label": "Corrigeert factuur nr." },
+        "pl": { "label": "Koryguje fakturę nr" }
+      }
+    },
+    {
+      "name": "corrects_date",
+      "type": "date",
+      "label": "Date of the corrected invoice",
+      "translations": {
+        "ro": { "label": "Data facturii corectate" },
+        "de": { "label": "Datum der berichtigten Rechnung" },
+        "fr": { "label": "Date de la facture corrigée" },
+        "es": { "label": "Fecha de la factura corregida" },
+        "it": { "label": "Data della fattura corretta" },
+        "hu": { "label": "A javított számla dátuma" },
+        "nl": { "label": "Datum van de gecorrigeerde factuur" },
+        "pl": { "label": "Data korygowanej faktury" }
+      }
+    },
+    {
       "name": "seller_name",
       "type": "text",
       "label": "Seller",
@@ -279,6 +309,24 @@
         "hu": { "label": "Vevő" },
         "nl": { "label": "Koper" },
         "pl": { "label": "Kupujący" }
+      }
+    },
+    {
+      "name": "buyer_type",
+      "type": "enum",
+      "label": "Type of buyer",
+      "defaultValue": "company",
+      "options": { "values": ["company", "individual"] },
+      "translations": {
+        "en": { "values": { "company": "Company", "individual": "Person" } },
+        "ro": { "label": "Tip de cumpărător", "values": { "company": "Firmă", "individual": "Persoană" } },
+        "de": { "label": "Käufertyp", "values": { "company": "Firma", "individual": "Person" } },
+        "fr": { "label": "Type d'acheteur", "values": { "company": "Entreprise", "individual": "Personne" } },
+        "es": { "label": "Tipo de comprador", "values": { "company": "Empresa", "individual": "Persona" } },
+        "it": { "label": "Tipo di acquirente", "values": { "company": "Azienda", "individual": "Persona" } },
+        "hu": { "label": "Vevő típusa", "values": { "company": "Cég", "individual": "Személy" } },
+        "nl": { "label": "Type koper", "values": { "company": "Bedrijf", "individual": "Persoon" } },
+        "pl": { "label": "Typ nabywcy", "values": { "company": "Firma", "individual": "Osoba" } }
       }
     },
     {
@@ -544,6 +592,23 @@
         "hu": { "label": "Eredeti számla" },
         "nl": { "label": "Bronfactuur" },
         "pl": { "label": "Faktura źródłowa" }
+      }
+    },
+    {
+      "name": "source_credit_note_id",
+      "type": "uuid",
+      "label": "Credit note",
+      "unique": true,
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Notă de creditare" },
+        "de": { "label": "Gutschrift" },
+        "fr": { "label": "Avoir" },
+        "es": { "label": "Nota de crédito" },
+        "it": { "label": "Nota di credito" },
+        "hu": { "label": "Jóváíró számla" },
+        "nl": { "label": "Creditnota" },
+        "pl": { "label": "Nota kredytowa" }
       }
     },
     {

@@ -46,6 +46,10 @@
           "label": "compliance.ro.efactura.form.buyerName"
         },
         {
+          "field": "buyer_type",
+          "label": "compliance.ro.efactura.form.buyerType"
+        },
+        {
           "field": "buyer_cui",
           "label": "compliance.ro.efactura.form.buyerCui"
         },

@@ -19,6 +19,13 @@ function toBase64(bytes) {
   return btoa(s);
 }
 
+// engine/ubl-generator.ts
+var NO_TAX_CODE = "0".repeat(13);
+function isPrivatePerson(inv) {
+  const code = String(inv.buyer_cui ?? "").trim();
+  return code ? /^\d{13}$/.test(code) : inv.buyer_type === "individual";
+}
+
 // engine/jobs.ts
 class Settled extends Error {
 }
@@ -133,8 +140,10 @@ var submit = settled(async (input, host) => {
   }
   let status;
   let body;
+  const service = isPrivatePerson(inv) ? "uploadb2c" : "upload";
+  const abroad = String(inv.buyer_country || "RO").toUpperCase() !== "RO" ? "&extern=DA" : "";
   try {
-    const res = await fetchOf(host)(`${anafApi(s.environment)}/upload?standard=UBL&cif=${encodeURIComponent(cif)}`, {
+    const res = await fetchOf(host)(`${anafApi(s.environment)}/${service}?standard=UBL&cif=${encodeURIComponent(cif)}${abroad}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/xml" },
       body: String(file.xml)

@@ -3,7 +3,7 @@
   "displayName": "e-Factura RO",
   "category": "compliance/ro",
   "description": "Romanian e-Invoice (e-Factura): build the UBL XML (CIUS-RO), submit it to ANAF, follow its state and keep ANAF's signed answer",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "zveltioMinVersion": "3.0.0-beta.130",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-efactura",
@@ -172,6 +172,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255
+          },
+          "buyer_type": {
+            "enum": [
+              "",
+              "company",
+              "individual"
+            ]
           },
           "buyer_cui": {
             "type": "string",
@@ -485,6 +492,40 @@
         "efactura_invoices",
         "invoices",
         "invoice_lines",
+        "efactura_lines"
+      ],
+      "writes": [
+        "efactura_invoices",
+        "efactura_lines"
+      ]
+    },
+    {
+      "name": "fromCreditNote",
+      "permission": {
+        "resource": "efactura_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "credit_note_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "title": "compliance.ro.efactura.form.creditNoteNumber"
+          }
+        }
+      },
+      "reads": [
+        "efactura_invoices",
+        "credit_notes",
+        "credit_note_lines",
+        "invoices",
         "efactura_lines"
       ],
       "writes": [
@@ -968,9 +1009,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "9c332c29fafaa373751e7386faf074292ef8627d08426401b0a1011fc729bbd6",
-    "sourceSha256": "e3eba3a4736bb1002f3cdcead04b13578dc97befa70538d7d19815ae255e78b5",
-    "schemaSha256": "8a5c2a669cac1876ab42b9f28afa6e4057ae6a0f62c162e15e1bbc8a7b99df83",
-    "jobsSha256": "eff5e390378bce74ef291254654c8cb097084dd4ddd6f032e7a82026ca36c610"
+    "engineSha256": "9c9b19a00019d4a880bcba743214330c1cd4fd46499d696ea194d2a7f0917014",
+    "sourceSha256": "0a21bb09e5fd7ba75cdb184abcacab02a009acf1e780dd4635c650b282e22694",
+    "schemaSha256": "48bf1e4c76b8a5b26b9cff71cc1c630394b68f4bba110e1746afb3ab43f5e7fb",
+    "jobsSha256": "d5d2cb183d3a4c6d2c92f150ee927c2a580a6aa49b0d73067e1b461f8767bed4"
   }
 }

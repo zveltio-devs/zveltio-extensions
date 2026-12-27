@@ -96,5 +96,8 @@
   "compliance.ro.efactura.form.sellerBank": "Seller's bank",
   "compliance.ro.efactura.form.exchangeRate": "Exchange rate to RON",
   "compliance.ro.efactura.form.vatRegime": "VAT regime (blank: the one saved on the ANAF connection)",
-  "compliance.ro.efactura.form.exemptionReason": "Legal basis for exemption"
+  "compliance.ro.efactura.form.exemptionReason": "Legal basis for exemption",
+  "compliance.ro.efactura.btn.fromCreditNote": "From a credit note",
+  "compliance.ro.efactura.form.creditNoteNumber": "Credit note number",
+  "compliance.ro.efactura.form.buyerType": "Type of buyer"
 }

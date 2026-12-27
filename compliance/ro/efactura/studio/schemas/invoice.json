@@ -28,6 +28,7 @@
     "invoice_date",
     "due_date",
     "buyer_name",
+    "buyer_type",
     {
       "field": "buyer_cui",
       "display": "mono"
@@ -64,6 +65,8 @@
     },
     "submitted_at",
     "anaf_response",
+    "corrects_number",
+    "corrects_date",
     "storno_of",
     "storno_reason"
   ],

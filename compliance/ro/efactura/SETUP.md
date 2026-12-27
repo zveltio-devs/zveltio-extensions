@@ -132,12 +132,18 @@ reasons.
 ## From here on
 
 With `finance/invoicing` installed, **From an issued invoice** on the **Invoices** tab asks for the invoice's number and
-drafts its e-Factura (the `fromInvoice` action, by `number` or `invoice_id`). Otherwise **New invoice** takes it by
+drafts its e-Factura (the `fromInvoice` action, by `number` or `invoice_id`). **From a credit note** does the same for an
+issued credit note, whole or partial, and names the invoice it corrects. Otherwise **New invoice** takes it by
 hand; a seller left empty there is the one saved on the ANAF connection page. So is the
 VAT regime: a firm that is not registered for VAT, or applies VAT on collection, chooses it once there. An invoice without
 VAT names its legal basis, and one in another currency its exchange rate, because ANAF asks for the VAT in lei too. While an e-Factura is a draft, has its XML
 generated or was refused, **Edit** on its page changes its header and its lines, and saving computes the sums again.
-You open it, generate
+
+**Type of buyer** says whether the buyer is a firm or a private person. A firm needs its tax code, written with `RO` when it
+is registered for VAT. A person's code may stay empty: the XML then carries the thirteen zeros the law asks for. An export,
+an intra-Community supply and a service taxed abroad are not filed in e-Factura.
+
+You open the draft, generate
 the XML, check it — the check is done by ANAF itself and costs nothing — and then
 you submit it.
 
