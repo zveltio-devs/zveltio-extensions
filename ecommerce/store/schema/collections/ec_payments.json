@@ -1,0 +1,426 @@
+{
+  "name": "ec_payments",
+  "displayName": "Card payments",
+  "translations": {
+    "ro": { "displayName": "Plăți cu cardul" },
+    "de": { "displayName": "Kartenzahlungen" },
+    "fr": { "displayName": "Paiements par carte" },
+    "es": { "displayName": "Pagos con tarjeta" },
+    "it": { "displayName": "Pagamenti con carta" },
+    "hu": { "displayName": "Kártyás fizetések" },
+    "nl": { "displayName": "Kaartbetalingen" },
+    "pl": { "displayName": "Płatności kartą" }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "order_id",
+      "type": "m2o",
+      "label": "Order",
+      "indexed": true,
+      "required": true,
+      "options": {
+        "related_collection": "ec_orders"
+      },
+      "translations": {
+        "ro": { "label": "Comandă" },
+        "de": { "label": "Bestellung" },
+        "fr": { "label": "Commande" },
+        "es": { "label": "Pedido" },
+        "it": { "label": "Ordine" },
+        "hu": { "label": "Rendelés" },
+        "nl": { "label": "Bestelling" },
+        "pl": { "label": "Zamówienie" }
+      }
+    },
+    {
+      "name": "provider",
+      "type": "enum",
+      "label": "Through",
+      "options": {
+        "values": [
+          "stripe",
+          "netopia"
+        ]
+      },
+      "required": true,
+      "translations": {
+        "en": {
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        },
+        "ro": {
+          "label": "Prin",
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        },
+        "de": {
+          "label": "Über",
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        },
+        "fr": {
+          "label": "Via",
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        },
+        "es": {
+          "label": "Mediante",
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        },
+        "it": {
+          "label": "Tramite",
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        },
+        "hu": {
+          "label": "Szolgáltató",
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        },
+        "nl": {
+          "label": "Via",
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        },
+        "pl": {
+          "label": "Przez",
+          "values": {
+            "stripe": "Stripe",
+            "netopia": "NETOPIA Payments"
+          }
+        }
+      }
+    },
+    {
+      "name": "reference",
+      "type": "text",
+      "label": "Reference",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": { "label": "Referință" },
+        "de": { "label": "Referenz" },
+        "fr": { "label": "Référence" },
+        "es": { "label": "Referencia" },
+        "it": { "label": "Riferimento" },
+        "hu": { "label": "Hivatkozás" },
+        "nl": { "label": "Referentie" },
+        "pl": { "label": "Numer" }
+      }
+    },
+    {
+      "name": "state",
+      "type": "enum",
+      "label": "Status",
+      "options": {
+        "values": [
+          "starting",
+          "open",
+          "paid",
+          "failed",
+          "expired",
+          "refunding",
+          "refunded"
+        ]
+      },
+      "indexed": true,
+      "required": true,
+      "defaultValue": "starting",
+      "translations": {
+        "en": {
+          "values": {
+            "starting": "Being prepared",
+            "open": "Waiting for the buyer",
+            "paid": "Paid",
+            "failed": "Failed",
+            "expired": "Expired",
+            "refunding": "Being given back",
+            "refunded": "Given back"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "starting": "Se pregătește",
+            "open": "Așteaptă cumpărătorul",
+            "paid": "Plătită",
+            "failed": "Eșuată",
+            "expired": "Expirată",
+            "refunding": "Se returnează",
+            "refunded": "Returnată"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "starting": "Wird vorbereitet",
+            "open": "Wartet auf den Käufer",
+            "paid": "Bezahlt",
+            "failed": "Fehlgeschlagen",
+            "expired": "Abgelaufen",
+            "refunding": "Wird erstattet",
+            "refunded": "Erstattet"
+          }
+        },
+        "fr": {
+          "label": "État",
+          "values": {
+            "starting": "En préparation",
+            "open": "En attente de l’acheteur",
+            "paid": "Payé",
+            "failed": "Échoué",
+            "expired": "Expiré",
+            "refunding": "Remboursement en cours",
+            "refunded": "Remboursé"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "starting": "En preparación",
+            "open": "A la espera del comprador",
+            "paid": "Pagado",
+            "failed": "Fallido",
+            "expired": "Caducado",
+            "refunding": "Devolución en curso",
+            "refunded": "Devuelto"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "starting": "In preparazione",
+            "open": "In attesa dell’acquirente",
+            "paid": "Pagato",
+            "failed": "Non riuscito",
+            "expired": "Scaduto",
+            "refunding": "Rimborso in corso",
+            "refunded": "Rimborsato"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "starting": "Előkészítés alatt",
+            "open": "A vevőre vár",
+            "paid": "Kifizetve",
+            "failed": "Sikertelen",
+            "expired": "Lejárt",
+            "refunding": "Visszatérítés alatt",
+            "refunded": "Visszatérítve"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "starting": "Wordt voorbereid",
+            "open": "Wacht op de koper",
+            "paid": "Betaald",
+            "failed": "Mislukt",
+            "expired": "Verlopen",
+            "refunding": "Wordt terugbetaald",
+            "refunded": "Terugbetaald"
+          }
+        },
+        "pl": {
+          "label": "Stan",
+          "values": {
+            "starting": "W przygotowaniu",
+            "open": "Czeka na kupującego",
+            "paid": "Opłacona",
+            "failed": "Nieudana",
+            "expired": "Wygasła",
+            "refunding": "W trakcie zwrotu",
+            "refunded": "Zwrócona"
+          }
+        }
+      }
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "label": "Amount",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Sumă" },
+        "de": { "label": "Betrag" },
+        "fr": { "label": "Montant" },
+        "es": { "label": "Importe" },
+        "it": { "label": "Importo" },
+        "hu": { "label": "Összeg" },
+        "nl": { "label": "Bedrag" },
+        "pl": { "label": "Kwota" }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "translations": {
+        "ro": { "label": "Monedă" },
+        "de": { "label": "Währung" },
+        "fr": { "label": "Devise" },
+        "es": { "label": "Moneda" },
+        "it": { "label": "Valuta" },
+        "hu": { "label": "Pénznem" },
+        "nl": { "label": "Valuta" },
+        "pl": { "label": "Waluta" }
+      }
+    },
+    {
+      "name": "pay_url",
+      "type": "textarea",
+      "label": "Payment page",
+      "translations": {
+        "ro": { "label": "Pagina de plată" },
+        "de": { "label": "Zahlungsseite" },
+        "fr": { "label": "Page de paiement" },
+        "es": { "label": "Página de pago" },
+        "it": { "label": "Pagina di pagamento" },
+        "hu": { "label": "Fizetési oldal" },
+        "nl": { "label": "Betaalpagina" },
+        "pl": { "label": "Strona płatności" }
+      }
+    },
+    {
+      "name": "return_url",
+      "type": "textarea",
+      "label": "Address to come back to",
+      "translations": {
+        "ro": { "label": "Adresa de întoarcere" },
+        "de": { "label": "Rückkehradresse" },
+        "fr": { "label": "Adresse de retour" },
+        "es": { "label": "Dirección de regreso" },
+        "it": { "label": "Indirizzo di ritorno" },
+        "hu": { "label": "Visszatérési cím" },
+        "nl": { "label": "Terugkeeradres" },
+        "pl": { "label": "Adres powrotu" }
+      }
+    },
+    {
+      "name": "expires_at",
+      "type": "datetime",
+      "label": "Open until",
+      "translations": {
+        "ro": { "label": "Deschisă până la" },
+        "de": { "label": "Offen bis" },
+        "fr": { "label": "Ouvert jusqu’au" },
+        "es": { "label": "Abierto hasta" },
+        "it": { "label": "Aperto fino al" },
+        "hu": { "label": "Nyitva eddig" },
+        "nl": { "label": "Open tot" },
+        "pl": { "label": "Otwarta do" }
+      }
+    },
+    {
+      "name": "paid_at",
+      "type": "datetime",
+      "label": "Paid on",
+      "translations": {
+        "ro": { "label": "Plătită la" },
+        "de": { "label": "Bezahlt am" },
+        "fr": { "label": "Payé le" },
+        "es": { "label": "Pagado el" },
+        "it": { "label": "Pagato il" },
+        "hu": { "label": "Fizetés ideje" },
+        "nl": { "label": "Betaald op" },
+        "pl": { "label": "Opłacono" }
+      }
+    },
+    {
+      "name": "error",
+      "type": "textarea",
+      "label": "What went wrong",
+      "translations": {
+        "ro": { "label": "Ce nu a mers" },
+        "de": { "label": "Was schiefging" },
+        "fr": { "label": "Ce qui n’a pas marché" },
+        "es": { "label": "Qué falló" },
+        "it": { "label": "Che cosa è andato storto" },
+        "hu": { "label": "Mi nem sikerült" },
+        "nl": { "label": "Wat er misging" },
+        "pl": { "label": "Co się nie udało" }
+      }
+    },
+    {
+      "name": "for_order",
+      "type": "boolean",
+      "label": "Paid the order",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "A plătit comanda" },
+        "de": { "label": "Hat die Bestellung bezahlt" },
+        "fr": { "label": "A payé la commande" },
+        "es": { "label": "Pagó el pedido" },
+        "it": { "label": "Ha pagato l’ordine" },
+        "hu": { "label": "Ezzel fizették ki a rendelést" },
+        "nl": { "label": "Heeft de bestelling betaald" },
+        "pl": { "label": "Opłaciła zamówienie" }
+      }
+    },
+    {
+      "name": "external_id",
+      "type": "text",
+      "label": "Number at the provider",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Numărul la furnizor" },
+        "de": { "label": "Nummer beim Anbieter" },
+        "fr": { "label": "Numéro chez le prestataire" },
+        "es": { "label": "Número del proveedor" },
+        "it": { "label": "Numero presso il fornitore" },
+        "hu": { "label": "Szolgáltatói azonosító" },
+        "nl": { "label": "Nummer bij de aanbieder" },
+        "pl": { "label": "Numer u dostawcy" }
+      }
+    },
+    {
+      "name": "intent_id",
+      "type": "text",
+      "label": "Card transaction",
+      "indexed": true,
+      "translations": {
+        "ro": { "label": "Tranzacția cu cardul" },
+        "de": { "label": "Kartentransaktion" },
+        "fr": { "label": "Transaction par carte" },
+        "es": { "label": "Transacción con tarjeta" },
+        "it": { "label": "Transazione con carta" },
+        "hu": { "label": "Kártyatranzakció" },
+        "nl": { "label": "Kaarttransactie" },
+        "pl": { "label": "Transakcja kartą" }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "ec_payments_order_id",
+      "type": "m2o",
+      "field": "order_id",
+      "target": "ec_orders",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

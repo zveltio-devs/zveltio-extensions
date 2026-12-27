@@ -315,6 +315,26 @@
       }
     },
     {
+      "name": "locker_id",
+      "type": "m2o",
+      "label": "Locker",
+      "indexed": true,
+      "options": {
+        "related_collection": "ec_lockers"
+      },
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Locker" },
+        "de": { "label": "Paketautomat" },
+        "fr": { "label": "Consigne" },
+        "es": { "label": "Taquilla" },
+        "it": { "label": "Locker" },
+        "hu": { "label": "Csomagautomata" },
+        "nl": { "label": "Pakketautomaat" },
+        "pl": { "label": "Paczkomat" }
+      }
+    },
+    {
       "name": "tracking_number",
       "type": "text",
       "label": "Tracking number",
@@ -346,6 +366,16 @@
     }
   ],
   "relations": [
+    {
+      "name": "ec_orders_locker_id",
+      "type": "m2o",
+      "field": "locker_id",
+      "target": "ec_lockers",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
     {
       "name": "ec_orders_shipping_zone_id",
       "type": "m2o",

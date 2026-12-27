@@ -1,0 +1,92 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.payment",
+  "title": "ecommerce.store.payment",
+  "type": "detail",
+  "collection": "ec_payments",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "order_id",
+    "provider",
+    {
+      "field": "reference",
+      "display": "mono"
+    },
+    {
+      "field": "state",
+      "display": "badge",
+      "tones": {
+        "starting": "muted",
+        "open": "warning",
+        "paid": "success",
+        "failed": "danger",
+        "expired": "muted",
+        "refunding": "info",
+        "refunded": "danger"
+      }
+    },
+    "error",
+    "amount",
+    "currency",
+    "pay_url",
+    "expires_at",
+    "paid_at",
+    "return_url"
+  ],
+  "actions": [
+    {
+      "action": "checkPayment",
+      "label": "ecommerce.store.btn.checkPayment",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "state",
+          "op": "in",
+          "value": [
+            "open"
+          ]
+        },
+        {
+          "field": "provider",
+          "op": "in",
+          "value": [
+            "stripe"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "returnPayment",
+      "label": "ecommerce.store.btn.returnPayment",
+      "tone": "danger",
+      "confirm": "ecommerce.store.confirmReturnPayment",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "state",
+          "op": "in",
+          "value": [
+            "paid"
+          ]
+        },
+        {
+          "field": "provider",
+          "op": "in",
+          "value": [
+            "stripe"
+          ]
+        }
+      ]
+    }
+  ]
+}

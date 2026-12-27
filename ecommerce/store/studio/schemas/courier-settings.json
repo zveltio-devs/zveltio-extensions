@@ -1,0 +1,41 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.courierSettings",
+  "title": "ecommerce.store.courierSettings",
+  "type": "form",
+  "collection": "ec_courier_settings",
+  "record": "singleton",
+  "sections": [
+    {
+      "title": "Sameday",
+      "fields": [
+        "sameday_username",
+        "sameday_password",
+        "sameday_demo"
+      ]
+    },
+    {
+      "title": "Cargus",
+      "fields": [
+        "cargus_api_key",
+        "cargus_username",
+        "cargus_password",
+        "cargus_location"
+      ]
+    },
+    {
+      "title": "FAN Courier",
+      "fields": [
+        "fancourier_client_id",
+        "fancourier_username",
+        "fancourier_password"
+      ]
+    }
+  ],
+  "submit": [
+    {
+      "save": true,
+      "label": "common.save"
+    }
+  ]
+}

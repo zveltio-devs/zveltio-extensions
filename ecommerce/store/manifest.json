@@ -2,8 +2,8 @@
   "name": "ecommerce/store",
   "displayName": "eCommerce",
   "category": "ecommerce",
-  "description": "Product catalog, orders, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "4.0.0",
+  "description": "Product catalog, orders, card payments, couriers, coupons, shipping, carts and reviews, with checkout and moderation as actions",
+  "version": "4.2.0",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
@@ -14,11 +14,27 @@
   ],
   "package": "@zveltio/ext-ecommerce",
   "permissions": [
-    "data:write"
+    "data:write",
+    "data:system",
+    "files"
   ],
   "i18nPrefixes": [
     "ecommerce",
     "store"
+  ],
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/webhook/stripe",
+      "access": "public",
+      "handler": "stripeWebhook"
+    },
+    {
+      "method": "POST",
+      "path": "/webhook/netopia",
+      "access": "public",
+      "handler": "netopiaWebhook"
+    }
   ],
   "studio": {
     "pages": [
@@ -41,6 +57,18 @@
         "schema": "schemas/order.json"
       },
       {
+        "path": "/admin/ecommerce/store/parcels/:id",
+        "label": "ecommerce.store.parcel",
+        "icon": "Package",
+        "schema": "schemas/parcel.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/payments/:id",
+        "label": "ecommerce.store.payment",
+        "icon": "CreditCard",
+        "schema": "schemas/payment.json"
+      },
+      {
         "path": "/admin/ecommerce/store/products/:id",
         "label": "ecommerce.store.product",
         "icon": "Package",
@@ -51,6 +79,18 @@
         "label": "ecommerce.store.zone",
         "icon": "Truck",
         "schema": "schemas/zone.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/payment-settings",
+        "label": "ecommerce.store.paymentSettings",
+        "icon": "CreditCard",
+        "schema": "schemas/payment-settings.json"
+      },
+      {
+        "path": "/admin/ecommerce/store/courier-settings",
+        "label": "ecommerce.store.courierSettings",
+        "icon": "Truck",
+        "schema": "schemas/courier-settings.json"
       }
     ],
     "navGroup": "business"
@@ -76,8 +116,13 @@
     "ec_tax_rules",
     "ec_coupons",
     "ec_order_series",
+    "ec_lockers",
     "ec_orders",
     "ec_order_items",
+    "ec_payments",
+    "ec_payment_settings",
+    "ec_parcels",
+    "ec_courier_settings",
     "ec_abandoned_carts",
     "ec_product_reviews"
   ],
@@ -147,6 +192,11 @@
             "type": "object",
             "description": "`country` and `region` are compared with those of the rate's zone and of the tax rules, as written there. The `shipping_…` inputs fill its keys one by one."
           },
+          "shipping_phone": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "ecommerce.store.input.shipping_phone"
+          },
           "shipping_street": {
             "type": "string",
             "maxLength": 200,
@@ -185,6 +235,11 @@
             "type": "string",
             "format": "uuid",
             "title": "ecommerce.store.input.shipping_rate_id"
+          },
+          "locker_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "ecommerce.store.input.locker_id"
           },
           "notes": {
             "type": "string",
@@ -239,7 +294,8 @@
         "ec_order_series",
         "ec_abandoned_carts",
         "ec_tax_rules",
-        "products"
+        "products",
+        "ec_lockers"
       ],
       "writes": [
         "ec_orders",
@@ -349,7 +405,8 @@
         "ec_order_items",
         "ec_products",
         "ec_product_variants",
-        "ec_coupons"
+        "ec_coupons",
+        "ec_parcels"
       ],
       "writes": [
         "ec_orders",
@@ -385,12 +442,331 @@
         "ec_orders",
         "ec_order_items",
         "ec_products",
-        "ec_product_variants"
+        "ec_product_variants",
+        "ec_payments"
       ],
       "writes": [
         "ec_orders",
         "ec_products",
+        "ec_product_variants",
+        "ec_payments"
+      ],
+      "enqueues": [
+        "refundPayment"
+      ]
+    },
+    {
+      "name": "startPayment",
+      "permission": {
+        "resource": "ec_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "order_id",
+          "provider"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "stripe",
+              "netopia"
+            ],
+            "title": "ecommerce.store.input.provider"
+          },
+          "return_url": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "ecommerce.store.input.return_url"
+          }
+        }
+      },
+      "reads": [
+        "ec_orders",
+        "ec_payments"
+      ],
+      "writes": [
+        "ec_orders",
+        "ec_payments"
+      ],
+      "enqueues": [
+        "openPayment"
+      ]
+    },
+    {
+      "name": "checkPayment",
+      "permission": {
+        "resource": "ec_payments",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_payments"
+      ],
+      "writes": [],
+      "enqueues": [
+        "checkPayments"
+      ]
+    },
+    {
+      "name": "returnPayment",
+      "permission": {
+        "resource": "ec_payments",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_payments"
+      ],
+      "writes": [
+        "ec_payments"
+      ],
+      "enqueues": [
+        "refundPayment"
+      ]
+    },
+    {
+      "name": "sendParcel",
+      "permission": {
+        "resource": "ec_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "order_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courier": {
+            "type": "string",
+            "enum": [
+              "sameday",
+              "cargus",
+              "fancourier"
+            ],
+            "title": "ecommerce.store.input.courier"
+          },
+          "locker_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "ecommerce.store.input.locker_id"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000,
+            "title": "ecommerce.store.input.weight"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "ecommerce.store.input.phone"
+          },
+          "cash_on_delivery": {
+            "type": "boolean",
+            "title": "ecommerce.store.input.cash_on_delivery"
+          }
+        }
+      },
+      "reads": [
+        "ec_orders",
+        "ec_parcels",
+        "ec_lockers",
+        "ec_order_items",
+        "ec_products",
         "ec_product_variants"
+      ],
+      "writes": [
+        "ec_orders",
+        "ec_parcels"
+      ],
+      "enqueues": [
+        "makeAwb"
+      ]
+    },
+    {
+      "name": "getLabel",
+      "permission": {
+        "resource": "ec_parcels",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels"
+      ],
+      "writes": [],
+      "enqueues": [
+        "fetchLabel"
+      ]
+    },
+    {
+      "name": "openLabel",
+      "permission": {
+        "resource": "ec_parcels",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels"
+      ],
+      "writes": []
+    },
+    {
+      "name": "checkParcel",
+      "permission": {
+        "resource": "ec_parcels",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels"
+      ],
+      "writes": [],
+      "enqueues": [
+        "followParcels"
+      ]
+    },
+    {
+      "name": "dropParcel",
+      "permission": {
+        "resource": "ec_parcels",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels"
+      ],
+      "writes": [
+        "ec_parcels",
+        "ec_orders"
+      ]
+    },
+    {
+      "name": "findLockers",
+      "permission": {
+        "resource": "ec_lockers",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "courier",
+          "town"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "courier": {
+            "type": "string",
+            "enum": [
+              "sameday",
+              "cargus",
+              "fancourier"
+            ],
+            "title": "ecommerce.store.input.courier"
+          },
+          "town": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "title": "ecommerce.store.input.town"
+          },
+          "county": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "ecommerce.store.input.county"
+          }
+        }
+      },
+      "reads": [
+        "ec_lockers"
+      ],
+      "writes": [],
+      "enqueues": [
+        "listLockers"
       ]
     },
     {
@@ -527,9 +903,302 @@
       ]
     }
   ],
+  "jobs": [
+    {
+      "name": "openPayment",
+      "input": {
+        "type": "object",
+        "required": [
+          "payment_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_payments",
+        "ec_payment_settings",
+        "ec_orders"
+      ],
+      "writes": [
+        "ec_payments"
+      ],
+      "egress": [
+        "api.stripe.com",
+        "secure.mobilpay.ro",
+        "secure.sandbox.netopia-payments.com"
+      ],
+      "retry": {
+        "limit": 2,
+        "backoff": true
+      }
+    },
+    {
+      "name": "settlePayment",
+      "input": {
+        "type": "object",
+        "required": [
+          "payment_id",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "failed",
+              "expired",
+              "refunded"
+            ]
+          },
+          "intent_id": {
+            "type": "string"
+          }
+        }
+      },
+      "reads": [
+        "ec_payments",
+        "ec_orders"
+      ],
+      "writes": [
+        "ec_payments",
+        "ec_orders"
+      ],
+      "fromPublicRoutes": [
+        "/webhook/stripe",
+        "/webhook/netopia"
+      ],
+      "retry": {
+        "limit": 5,
+        "backoff": true
+      }
+    },
+    {
+      "name": "checkPayments",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_payments",
+        "ec_payment_settings",
+        "ec_orders"
+      ],
+      "writes": [
+        "ec_payments",
+        "ec_orders"
+      ],
+      "egress": [
+        "api.stripe.com"
+      ],
+      "schedule": "*/10 * * * *",
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "refundPayment",
+      "input": {
+        "type": "object",
+        "required": [
+          "payment_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_payments",
+        "ec_payment_settings",
+        "ec_orders"
+      ],
+      "writes": [
+        "ec_payments",
+        "ec_orders"
+      ],
+      "egress": [
+        "api.stripe.com"
+      ],
+      "retry": {
+        "limit": 3,
+        "backoff": true
+      }
+    },
+    {
+      "name": "makeAwb",
+      "input": {
+        "type": "object",
+        "required": [
+          "parcel_id",
+          "tries"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parcel_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tries": {
+            "type": "integer"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels",
+        "ec_orders",
+        "ec_lockers",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_parcels",
+        "ec_orders"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "name": "fetchLabel",
+      "input": {
+        "type": "object",
+        "required": [
+          "parcel_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parcel_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_parcels"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "retry": {
+        "limit": 0
+      }
+    },
+    {
+      "name": "followParcels",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "parcel_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_parcels",
+        "ec_orders",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_parcels",
+        "ec_orders"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "schedule": "*/30 * * * *",
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "listLockers",
+      "input": {
+        "type": "object",
+        "required": [
+          "courier",
+          "town"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "courier": {
+            "type": "string",
+            "enum": [
+              "sameday",
+              "cargus",
+              "fancourier"
+            ]
+          },
+          "town": {
+            "type": "string"
+          },
+          "county": {
+            "type": "string"
+          }
+        }
+      },
+      "reads": [
+        "ec_lockers",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_lockers"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      },
+      "timeoutSeconds": 300
+    }
+  ],
   "integrity": {
-    "engineSha256": "82a7cb64e9af815248c76e393235d60fcd47c3fb3dbf70f2a14bb122bd557fe8",
-    "sourceSha256": "1ae0162888a35b3556a6910b69e037f29ed72a63dd07e3c630dbe2a623eb84f3",
-    "schemaSha256": "a31fd7b4d223c82665072cf014cafa19ebc27e9fec3a64465ca051871a176594"
+    "engineSha256": "7a46f998a3c5a8f3d7bdc6bdee28e78504d38205aaf71b5c788ffd1f81eeec95",
+    "sourceSha256": "b1c3e5774c690e467361a7821cbac301ebfa4a63f87e29be1390119803e7ea8f",
+    "schemaSha256": "ecc5cc8f21740efb5ab7eca14921e26db56ba8bb9f0577b39b17ad3bdd511148",
+    "jobsSha256": "94ae05214be15554fe9a087b6b4f93f75ce6976a56793260cad69c8a4a7016a6"
   }
 }

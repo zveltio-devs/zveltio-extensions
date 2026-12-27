@@ -1,0 +1,134 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "store.parcel",
+  "title": "ecommerce.store.parcel",
+  "type": "detail",
+  "collection": "ec_parcels",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "order_id",
+    "courier",
+    {
+      "field": "awb",
+      "display": "mono"
+    },
+    {
+      "field": "state",
+      "display": "badge",
+      "tones": {
+        "making": "muted",
+        "made": "info",
+        "sent": "warning",
+        "delivered": "success",
+        "returned": "danger",
+        "failed": "danger",
+        "cancelled": "muted"
+      }
+    },
+    "error",
+    "locker_id",
+    "weight",
+    "cod",
+    "phone",
+    "content",
+    "label",
+    "reference",
+    "next_look_at"
+  ],
+  "actions": [
+    {
+      "action": "openLabel",
+      "label": "ecommerce.store.btn.openLabel",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "state",
+          "op": "in",
+          "value": [
+            "made",
+            "sent",
+            "delivered",
+            "returned"
+          ]
+        },
+        {
+          "field": "label",
+          "op": "not_null"
+        }
+      ]
+    },
+    {
+      "action": "getLabel",
+      "label": "ecommerce.store.btn.getLabel",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "state",
+          "op": "in",
+          "value": [
+            "made",
+            "sent",
+            "delivered",
+            "returned"
+          ]
+        }
+      ],
+      "files": {
+        "write": {
+          "name": "awb.pdf",
+          "maxBytes": 5000000
+        }
+      }
+    },
+    {
+      "action": "checkParcel",
+      "label": "ecommerce.store.btn.checkParcel",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "state",
+          "op": "in",
+          "value": [
+            "made",
+            "sent"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "dropParcel",
+      "label": "ecommerce.store.btn.dropParcel",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "tone": "danger",
+      "confirm": "ecommerce.store.confirmDropParcel",
+      "when": [
+        {
+          "field": "state",
+          "op": "in",
+          "value": [
+            "made",
+            "failed"
+          ]
+        }
+      ]
+    }
+  ]
+}

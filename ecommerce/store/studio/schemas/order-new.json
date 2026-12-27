@@ -5,7 +5,8 @@
   "type": "form",
   "action": "checkout",
   "pick": {
-    "shipping_rate_id": "ec_shipping_rates"
+    "shipping_rate_id": "ec_shipping_rates",
+    "locker_id": "ec_lockers"
   },
   "fields": [
     {
@@ -23,6 +24,10 @@
     {
       "field": "coupon_code",
       "label": "ecommerce.store.input.coupon_code"
+    },
+    {
+      "field": "shipping_phone",
+      "label": "ecommerce.store.input.shipping_phone"
     },
     {
       "field": "shipping_street",
@@ -47,6 +52,10 @@
     {
       "field": "shipping_rate_id",
       "label": "ecommerce.store.input.shipping_rate_id"
+    },
+    {
+      "field": "locker_id",
+      "label": "ecommerce.store.input.locker_id"
     },
     {
       "field": "notes",
