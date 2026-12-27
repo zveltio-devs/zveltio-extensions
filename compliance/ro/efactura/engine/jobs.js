@@ -157,13 +157,14 @@ var submit = settled(async (input, host) => {
   await host.collections.update(INVOICES, id, { status: "submitted", anaf_index: index, anaf_response: body.slice(0, 2000), submitted_at: new Date().toISOString() }, { expect });
 });
 var checkStatus = settled(async (input, host) => {
-  const { id } = input;
-  const inv = await host.collections.read(INVOICES, id);
+  const inv = await host.collections.read(INVOICES, input.id);
   if (!inv?.anaf_index)
     return;
   const s = await settingsOf(host);
-  const token = await bearer(host, s);
-  const api = anafApi(s.environment);
+  await verdict(host, anafApi(s.environment), await bearer(host, s), inv);
+});
+async function verdict(host, api, token, inv) {
+  const id = String(inv.id);
   const res = await fetchOf(host)(`${api}/stareMesaj?id_incarcare=${encodeURIComponent(String(inv.anaf_index))}`, {
     headers: { Authorization: `Bearer ${token}` }
   });
@@ -185,7 +186,7 @@ var checkStatus = settled(async (input, host) => {
   const file = await fileOf(host, id);
   if (file)
     await host.collections.update(FILES, file.id, { archive });
-});
+}
 async function download(host, api, token, downloadId) {
   const res = await fetchOf(host)(`${api}/descarcare?id=${encodeURIComponent(downloadId)}`, {
     headers: { Authorization: `Bearer ${token}` }
@@ -217,7 +218,9 @@ var syncMessages = settled(async (input, host) => {
   const cif = filingCif(s.seller_cif);
   if (!cif)
     throw new Settled("No filing CIF is configured.");
-  const token = await bearer(host, s);
+  await listMessages(host, s, cif, await bearer(host, s), days, filter);
+});
+async function listMessages(host, s, cif, token, days, filter) {
   let url = `${anafApi(s.environment)}/listaMesajeFactura?zile=${days}&cif=${encodeURIComponent(cif)}`;
   if (filter)
     url += `&filtru=${filter}`;
@@ -250,7 +253,40 @@ var syncMessages = settled(async (input, host) => {
       });
     }
   }
-});
+}
+var FOLLOWED = 100;
+var FOLLOW_DAYS = 7;
+var follow = async (_input, host) => {
+  const { records } = await host.collections.list(SETTINGS, { limit: 1, count: "none" });
+  const s = records[0];
+  if (!s?.access_token)
+    return;
+  let token;
+  try {
+    token = await bearer(host, s);
+  } catch (err) {
+    if (!(err instanceof Settled))
+      throw err;
+    if (s.last_error !== err.message)
+      await fail(host, s, err.message);
+    return;
+  }
+  const waiting = await host.collections.list(INVOICES, {
+    filter: { status: "submitted" },
+    sort: "submitted_at",
+    order: "asc",
+    limit: FOLLOWED,
+    count: "none"
+  });
+  for (const inv of waiting.records) {
+    if (!inv.anaf_index)
+      continue;
+    await verdict(host, anafApi(s.environment), token, inv).catch((err) => console.error(`[efactura] ${inv.invoice_number}: ${err.message}`));
+  }
+  const cif = filingCif(s.seller_cif);
+  if (cif)
+    await settled(() => listMessages(host, s, cif, token, FOLLOW_DAYS))({}, host);
+};
 var downloadMessage = settled(async (input, host) => {
   const { id } = input;
   const m = await host.collections.read(MESSAGES, id);
@@ -261,7 +297,7 @@ var downloadMessage = settled(async (input, host) => {
   const archive = await download(host, anafApi(s.environment), token, String(m.anaf_id));
   await host.collections.update(MESSAGES, id, { archive, downloaded_at: new Date().toISOString() });
 });
-var jobs_default = { connect, submit, checkStatus, renderPdf, syncMessages, downloadMessage };
+var jobs_default = { connect, submit, checkStatus, renderPdf, syncMessages, downloadMessage, follow };
 export {
   jobs_default as default
 };

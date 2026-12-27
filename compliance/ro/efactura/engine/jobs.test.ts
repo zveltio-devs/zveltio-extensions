@@ -313,3 +313,35 @@ describe('syncMessages and renderPdf', () => {
     expect(Buffer.from(w.table('efactura_files').get(file.id)!.pdf, 'base64').toString()).toBe('%PDF-1.4 fake');
   }, 30_000);
 });
+
+describe('follow', () => {
+  it('asks for each waiting verdict and the new messages, and one failure holds back nothing', async () => {
+    const w = world({
+      [`GET ${API}/stareMesaj`]: ({ url }) =>
+        url.searchParams.get('id_incarcare') === '1' ? { status: 500, body: 'down' } : { body: '<header stare="nok"/>' },
+      [`GET ${API}/listaMesajeFactura`]: ({ url }) => {
+        expect(url.searchParams.get('zile')).toBe('7');
+        return { type: 'application/json', body: JSON.stringify({ mesaje: [{ id: '5', tip: 'FACTURA PRIMITA' }] }) };
+      },
+    });
+    w.put('efactura_settings', settingsRow());
+    const a = w.put('efactura_invoices', { status: 'submitted', anaf_index: '1' });
+    const b = w.put('efactura_invoices', { status: 'submitted', anaf_index: '2' });
+    const draft = w.put('efactura_invoices', { status: 'xml_generated' });
+    await w.run('follow', {});
+    const status = (r: Row) => w.table('efactura_invoices').get(r.id)!.status;
+    expect([status(a), status(b), status(draft)]).toEqual(['submitted', 'rejected', 'xml_generated']);
+    expect([...w.table('efactura_messages').values()].map((m) => m.anaf_id)).toEqual(['5']);
+  }, 30_000);
+
+  it('does nothing before the connection, and says on its page when it has expired', async () => {
+    const w = world({});
+    await w.run('follow', {});
+    const s = w.put('efactura_settings', settingsRow({ access_token: null }));
+    await w.run('follow', {});
+    expect(w.table('efactura_settings').get(s.id)!.last_error ?? null).toBeNull();
+    w.table('efactura_settings').set(s.id, { ...s, access_token: 'a', refresh_token: null, token_expires_at: '2020-01-01T00:00:00Z' });
+    await w.run('follow', {});
+    expect(w.table('efactura_settings').get(s.id)!.last_error).toMatch(/expired/);
+  }, 30_000);
+});

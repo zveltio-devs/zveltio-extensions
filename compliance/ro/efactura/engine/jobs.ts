@@ -211,12 +211,14 @@ const submit = settled(async (input, host) => {
  * invoice's file row. Anything else (`in prelucrare`) is recorded as it is.
  */
 const checkStatus = settled(async (input, host) => {
-  const { id } = input as { id: string };
-  const inv = (await host.collections.read(INVOICES, id)) as Row | null;
+  const inv = (await host.collections.read(INVOICES, (input as { id: string }).id)) as Row | null;
   if (!inv?.anaf_index) return;
   const s = await settingsOf(host);
-  const token = await bearer(host, s);
-  const api = anafApi(s.environment);
+  await verdict(host, anafApi(s.environment), await bearer(host, s), inv);
+});
+
+async function verdict(host: JobHost, api: string, token: string, inv: Row): Promise<void> {
+  const id = String(inv.id);
   const res = await fetchOf(host)(`${api}/stareMesaj?id_incarcare=${encodeURIComponent(String(inv.anaf_index))}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -237,7 +239,7 @@ const checkStatus = settled(async (input, host) => {
   const archive = await download(host, api, token, downloadId);
   const file = await fileOf(host, id);
   if (file) await host.collections.update(FILES, file.id, { archive });
-});
+}
 
 async function download(host: JobHost, api: string, token: string, downloadId: string): Promise<string> {
   const res = await fetchOf(host)(`${api}/descarcare?id=${encodeURIComponent(downloadId)}`, {
@@ -275,7 +277,10 @@ const syncMessages = settled(async (input, host) => {
   const s = await settingsOf(host);
   const cif = filingCif(s.seller_cif);
   if (!cif) throw new Settled('No filing CIF is configured.');
-  const token = await bearer(host, s);
+  await listMessages(host, s, cif, await bearer(host, s), days, filter);
+});
+
+async function listMessages(host: JobHost, s: Row, cif: string, token: string, days: number, filter?: string): Promise<void> {
   let url = `${anafApi(s.environment)}/listaMesajeFactura?zile=${days}&cif=${encodeURIComponent(cif)}`;
   if (filter) url += `&filtru=${filter}`;
   const res = await fetchOf(host)(url, { headers: { Authorization: `Bearer ${token}` } });
@@ -305,7 +310,48 @@ const syncMessages = settled(async (input, host) => {
       });
     }
   }
-});
+}
+
+/** Invoices one hourly run asks ANAF about; the rest waits for the next. */
+const FOLLOWED = 100;
+/** How far back an hourly run lists messages: a server that was off for days misses none. */
+const FOLLOW_DAYS = 7;
+
+/**
+ * Every hour, for a tenant connected to ANAF: the verdict on each invoice that
+ * waits for one, the longest waiting first, then the new messages. It only
+ * reads from ANAF; an invoice is filed by a person. One that ANAF cannot answer
+ * for now is asked about again an hour later, and does not hold back the rest.
+ */
+const follow: ExtensionJob = async (_input, host) => {
+  const { records } = await host.collections.list(SETTINGS, { limit: 1, count: 'none' });
+  const s = (records as Row[])[0];
+  if (!s?.access_token) return;
+  let token: string;
+  try {
+    token = await bearer(host, s);
+  } catch (err) {
+    if (!(err instanceof Settled)) throw err;
+    // Shown on the connection page, once: it stays so until a person connects again.
+    if (s.last_error !== err.message) await fail(host, s, err.message);
+    return;
+  }
+  const waiting = await host.collections.list(INVOICES, {
+    filter: { status: 'submitted' },
+    sort: 'submitted_at',
+    order: 'asc',
+    limit: FOLLOWED,
+    count: 'none',
+  });
+  for (const inv of waiting.records as Row[]) {
+    if (!inv.anaf_index) continue;
+    await verdict(host, anafApi(s.environment), token, inv).catch((err) =>
+      console.error(`[efactura] ${inv.invoice_number}: ${(err as Error).message}`),
+    );
+  }
+  const cif = filingCif(s.seller_cif);
+  if (cif) await settled(() => listMessages(host, s, cif, token, FOLLOW_DAYS))({}, host);
+};
 
 /** One message's archive (the signed XML and ANAF's signature), into its row. */
 const downloadMessage = settled(async (input, host) => {
@@ -318,4 +364,4 @@ const downloadMessage = settled(async (input, host) => {
   await host.collections.update(MESSAGES, id, { archive, downloaded_at: new Date().toISOString() });
 });
 
-export default { connect, submit, checkStatus, renderPdf, syncMessages, downloadMessage };
+export default { connect, submit, checkStatus, renderPdf, syncMessages, downloadMessage, follow };
