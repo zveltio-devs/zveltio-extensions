@@ -96,5 +96,8 @@
   "compliance.ro.efactura.form.sellerBank": "Bank verkoper",
   "compliance.ro.efactura.form.exchangeRate": "Wisselkoers naar RON",
   "compliance.ro.efactura.form.vatRegime": "Btw-regeling (leeg: die van de ANAF-verbinding)",
-  "compliance.ro.efactura.form.exemptionReason": "Wettelijke grondslag vrijstelling"
+  "compliance.ro.efactura.form.exemptionReason": "Wettelijke grondslag vrijstelling",
+  "compliance.ro.efactura.btn.fromCreditNote": "Vanuit een creditnota",
+  "compliance.ro.efactura.form.creditNoteNumber": "Nummer van de creditnota",
+  "compliance.ro.efactura.form.buyerType": "Type koper"
 }

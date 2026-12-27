@@ -62,6 +62,7 @@ const draft = (extra: Row = {}): Row => ({
   seller_city: 'Brașov',
   seller_county: 'Brașov',
   buyer_name: 'Buyer & Co',
+  buyer_cui: 'RO14399840',
   buyer_address: 'Str. Mică 2',
   buyer_city: 'Sector 3',
   buyer_county: 'București',
@@ -102,7 +103,7 @@ describe('generateXml', () => {
       const t: Record<string, Row[]> = { efactura_invoices: [draft(extra)], efactura_files: [], efactura_lines: [work()] };
       return { t, err: await A.generateXml({ id: 'i1' }, fakeHost(t).host).then(() => null, (e) => e) };
     };
-    for (const extra of [{ vat_regime: 'exempt' }, { vat_regime: 'reverse_charge' }, { currency: 'EUR' }, { vat_regime: 'exempt', vat_exemption_reason: 'x', buyer_country: 'DE' }]) {
+    for (const extra of [{ vat_regime: 'exempt' }, { vat_regime: 'reverse_charge', buyer_cui: null }, { currency: 'EUR' }, { vat_regime: 'exempt', vat_exemption_reason: 'x', buyer_country: 'DE' }]) {
       const { t, err } = await make(extra);
       expect(err).toMatchObject({ code: 'vat_incomplete' });
       expect(t.efactura_files).toHaveLength(0);
@@ -215,6 +216,8 @@ describe('storno', () => {
     expect(s).toMatchObject({
       invoice_number: 'STORNO-F-7',
       storno_of: 'i1',
+      corrects_number: 'F-7',
+      corrects_date: '2026-11-06',
       storno_reason: 'wrong buyer',
       total: -119,
       buyer_name: 'Buyer & Co',
@@ -307,7 +310,7 @@ describe('fromInvoice', () => {
   it('refuses a draft invoice, and says when invoicing is not installed', async () => {
     for (const [extra, code] of [
       [{ doc_type: 'proforma' }, 'not_a_tax_invoice'],
-      [{ vat_regime: 'exempt', client_country: 'DE' }, 'not_mapped'],
+      [{ vat_regime: 'exempt', client_country: 'DE' }, 'not_filed_here'],
     ] as const) {
       const t = { invoices: [{ ...issued, ...extra }], invoice_lines: [], efactura_invoices: [] };
       await expect(A.fromInvoice({ invoice_id: 'v1' }, fakeHost(t).host)).rejects.toMatchObject({ code });
@@ -322,6 +325,36 @@ describe('fromInvoice', () => {
     const none = { invoices: [issued], efactura_invoices: [] };
     await expect(A.fromInvoice({ number: 'X-1' }, fakeHost(none).host)).rejects.toMatchObject({ code: 'invoice_not_found' });
     await expect(A.fromInvoice({}, fakeHost(none).host)).rejects.toMatchObject({ code: 'invoice_needed' });
+  });
+});
+
+describe('fromCreditNote', () => {
+  const tables = (note: Row = {}, invoice: Row = {}): Record<string, Row[]> => ({
+    credit_notes: [{ id: 'c1', number: 'NC-3', status: 'applied', original_invoice_id: 'v1', reason: 'one camera returned', issue_date: '2026-11-20', currency: 'RON', ...note }],
+    credit_note_lines: [{ id: 'cl', credit_note_id: 'c1', sort_order: 0, description: 'Camera', quantity: '1', unit_price: '50', tax_rate: '21', total: '60.5' }],
+    invoices: [{ id: 'v1', number: 'FCT-7', issue_date: '2026-11-05', currency: 'RON', seller_name: 'S', seller_cui: '18547290', seller_tax_id: '18547290', client_name: 'Ana Pop', client_type: 'individual', client_address: 'Str. 2', ...invoice }],
+    efactura_invoices: [],
+    efactura_lines: [],
+  });
+
+  it('drafts a negative invoice that names the one it corrects, once', async () => {
+    const t = tables();
+    const { host } = fakeHost(t);
+    const d = (await A.fromCreditNote({ number: 'NC-3' }, host)) as Row;
+    expect(d).toMatchObject({ invoice_number: 'NC-3', corrects_number: 'FCT-7', corrects_date: '2026-11-05', buyer_type: 'individual', buyer_address: 'Str. 2', vat_total: -10.5, total: -60.5 });
+    expect(t.efactura_lines[0]).toMatchObject({ quantity: -1, unit_price: 50, vat_amount: -10.5, line_total: -60.5 });
+    expect(await A.fromCreditNote({ credit_note_id: 'c1' }, host)).toBe(d);
+    expect(t.efactura_invoices).toHaveLength(1);
+  });
+
+  it('gives back no VAT when the invoice charged none', async () => {
+    const d = (await A.fromCreditNote({ number: 'NC-3' }, fakeHost(tables({}, { vat_regime: 'not_registered' })).host)) as Row;
+    expect(d).toMatchObject({ vat_regime: 'not_registered', vat_total: 0, total: -50 });
+  });
+
+  it('refuses a draft note and one that corrects no invoice', async () => {
+    await expect(A.fromCreditNote({ number: 'NC-3' }, fakeHost(tables({ status: 'draft' })).host)).rejects.toMatchObject({ code: 'credit_note_not_issued' });
+    await expect(A.fromCreditNote({ number: 'NC-3' }, fakeHost(tables({ original_invoice_id: null })).host)).rejects.toMatchObject({ code: 'corrects_nothing' });
   });
 });
 

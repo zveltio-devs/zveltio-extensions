@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.4.0 (2026-12-27)
+
+- feat: an invoice to a private person can be filed. "Type of buyer" says whether the buyer is a firm or a person; for a person who gives no tax code the XML carries the thirteen zeros the law asks for, and it is sent to ANAF's own service for private persons
+- feat: an issued credit note of invoicing is drafted as an e-Factura from Studio by its number (`fromCreditNote`), whole or partial, once
+- fix: a reversal names the invoice it corrects, by number and date (`corrects_number`, `corrects_date`), which ANAF's guide requires; it named none
+- fix: a Romanian buyer whose tax code is written without "RO" is not filed as registered for VAT
+- fix: an invoice to a firm without a tax code is refused before the XML is written; ANAF refused it after the upload
+- fix: ANAF is told when the buyer is outside Romania
+- an XML generated before this version is generated again before it is sent
+
 ## 5.2.0 (2026-12-27)
 
 - feat: ANAF's answers arrive by themselves. Every hour, once connected, the invoices sent and not yet judged are asked about, so one that ANAF refused shows it the same day, and new messages (invoices from suppliers, errors) are listed. Sending an invoice stays a person's step

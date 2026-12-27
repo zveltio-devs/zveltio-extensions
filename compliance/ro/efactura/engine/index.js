@@ -68,6 +68,19 @@ function vatId(cui, country) {
   const prefix = of === "GR" ? "EL" : of;
   return v.startsWith(prefix) ? v : `${prefix}${v}`;
 }
+var NO_TAX_CODE = "0".repeat(13);
+function isPrivatePerson(inv) {
+  const code = String(inv.buyer_cui ?? "").trim();
+  return code ? /^\d{13}$/.test(code) : inv.buyer_type === "individual";
+}
+function buyerVatId(inv) {
+  if (inv.vat_regime === "not_registered" || isPrivatePerson(inv))
+    return "";
+  const romanian = (inv.buyer_country || "RO").toUpperCase() === "RO";
+  if (romanian && inv.vat_regime !== "reverse_charge" && !/^\s*RO/i.test(inv.buyer_cui ?? ""))
+    return "";
+  return vatId(inv.buyer_cui, inv.buyer_country);
+}
 var chargesVat = (regime) => !regime || regime === "standard" || regime === "vat_on_collection";
 function vatCategory(regime, rate) {
   if (regime === "not_registered")
@@ -241,11 +254,14 @@ function vatProblems(inv) {
     if (!inv.vat_exemption_reason?.trim())
       out.push("vat_exemption_reason must state the legal basis for charging no VAT");
     if ((inv.buyer_country || "RO").toUpperCase() !== "RO") {
-      out.push("an exempt supply to a buyer outside Romania (an export or an intra-Community supply) cannot be filed from here yet");
+      out.push("a supply without VAT to a buyer outside Romania (an export, an intra-Community supply or a service taxed abroad) is not filed in e-Factura");
     }
   }
-  if (regime === "reverse_charge" && !inv.buyer_cui?.trim())
-    out.push("buyer_cui is missing: a reverse charge names who pays the VAT");
+  if (regime === "reverse_charge" && (isPrivatePerson(inv) || !inv.buyer_cui?.trim())) {
+    out.push("buyer_cui must be the tax code of a firm: a reverse charge names who pays the VAT");
+  } else if (!inv.buyer_cui?.trim() && !isPrivatePerson(inv)) {
+    out.push('buyer_cui is missing: a firm is named by its tax code; for a private person choose "Person" as the type of buyer');
+  }
   if (inv.currency !== "RON" && !((inv.exchange_rate ?? 0) > 0))
     out.push("exchange_rate is missing: the VAT is stated in lei too");
   return out;
@@ -255,6 +271,8 @@ function generateUBLXML(invoice) {
   const currency = escapeXml(invoice.currency);
   const regime = invoice.vat_regime;
   const registered = regime !== "not_registered";
+  const buyerVat = buyerVatId(invoice);
+  const buyerCode = invoice.buyer_cui?.trim() || (isPrivatePerson(invoice) ? NO_TAX_CODE : "");
   const foreign = invoice.currency !== "RON";
   const vatGroups = new Map;
   for (const line of lines) {
@@ -321,6 +339,7 @@ function generateUBLXML(invoice) {
   ${regime === "vat_on_collection" ? "<cbc:Note>TVA la \xEEncasare</cbc:Note>" : ""}
   <cbc:DocumentCurrencyCode>${currency}</cbc:DocumentCurrencyCode>
   ${foreign ? "<cbc:TaxCurrencyCode>RON</cbc:TaxCurrencyCode>" : ""}
+  ${invoice.corrects_number ? `<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${escapeXml(invoice.corrects_number)}</cbc:ID>${invoice.corrects_date ? `<cbc:IssueDate>${formatDate(invoice.corrects_date)}</cbc:IssueDate>` : ""}</cac:InvoiceDocumentReference></cac:BillingReference>` : ""}
 
   <cac:AccountingSupplierParty>
     <cac:Party>
@@ -342,10 +361,10 @@ function generateUBLXML(invoice) {
         <cbc:Name>${escapeXml(invoice.buyer_name)}</cbc:Name>
       </cac:PartyName>
       ${postalAddress(invoice.buyer_address, invoice.buyer_city, invoice.buyer_county, invoice.buyer_country)}
-      ${registered && invoice.buyer_cui ? `<cac:PartyTaxScheme><cbc:CompanyID>${escapeXml(vatId(invoice.buyer_cui, invoice.buyer_country))}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
+      ${buyerVat ? `<cac:PartyTaxScheme><cbc:CompanyID>${escapeXml(buyerVat)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>${escapeXml(invoice.buyer_name)}</cbc:RegistrationName>
-        ${invoice.buyer_cui ? `<cbc:CompanyID>${escapeXml(invoice.buyer_cui)}</cbc:CompanyID>` : ""}
+        ${buyerCode ? `<cbc:CompanyID>${escapeXml(buyerCode)}</cbc:CompanyID>` : ""}
       </cac:PartyLegalEntity>
     </cac:Party>
   </cac:AccountingCustomerParty>
@@ -466,7 +485,10 @@ function toInvoiceData(inv, ls) {
     seller_country: opt(inv.seller_country),
     seller_iban: opt(inv.seller_iban),
     seller_bank: opt(inv.seller_bank),
+    corrects_number: opt(inv.corrects_number),
+    corrects_date: inv.corrects_date ? day(inv.corrects_date) : undefined,
     buyer_name: String(inv.buyer_name),
+    buyer_type: opt(inv.buyer_type),
     buyer_cui: opt(inv.buyer_cui),
     buyer_address: opt(inv.buyer_address),
     buyer_city: opt(inv.buyer_city),
@@ -561,6 +583,7 @@ var storno = async (input, host) => {
     "seller_iban",
     "seller_bank",
     "buyer_name",
+    "buyer_type",
     "buyer_cui",
     "buyer_address",
     "buyer_city",
@@ -580,61 +603,52 @@ var storno = async (input, host) => {
     subtotal: -num(o.subtotal),
     vat_total: -num(o.vat_total),
     total: -num(o.total),
+    corrects_number: o.invoice_number,
+    corrects_date: day(o.invoice_date),
     storno_of: id,
     storno_reason: reason
   });
   await insertLines(host, reversed.id, ls);
   return reversed;
 };
-var fromInvoice = async (input, host) => {
-  const { invoice_id, number } = input;
-  if (!invoice_id && !number?.trim())
-    throw new ActionRefusal(422, "invoice_needed", "Say which invoice: its number.");
-  let src;
+async function issued(host, collection, id, number) {
   try {
-    src = invoice_id ? await host.collections.read("invoices", invoice_id) : (await host.collections.list("invoices", { filter: { number: number?.trim() }, limit: 1, count: "none" })).records[0] ?? null;
+    if (id)
+      return await host.collections.read(collection, id);
+    const { records } = await host.collections.list(collection, { filter: { number: number?.trim() }, limit: 1, count: "none" });
+    return records[0] ?? null;
   } catch (err) {
     if (err.status === 404) {
       throw new ActionRefusal(404, "invoicing_not_installed", "finance/invoicing is not installed.");
     }
     throw err;
   }
-  if (!src)
-    throw new ActionRefusal(404, "invoice_not_found", "No such invoice.");
-  const done = await host.collections.list(INVOICES, { filter: { source_invoice_id: src.id }, limit: 1, count: "none" });
-  if (done.records[0])
-    return done.records[0];
-  if (!src.number)
-    throw new ActionRefusal(409, "invoice_not_issued", "A draft invoice has no number yet; send it first.");
-  if (src.status === "cancelled")
-    throw new ActionRefusal(409, "invoice_cancelled", "This invoice is cancelled.");
-  if (src.doc_type && src.doc_type !== "invoice") {
-    throw new ActionRefusal(409, "not_a_tax_invoice", "Only an invoice is filed with ANAF, not a proforma or a delivery note.");
-  }
-  const discount = num(src.discount_percent);
-  if (["exempt", "non_taxable"].includes(src.vat_regime) && (src.client_country || "RO").toUpperCase() !== "RO") {
-    throw new ActionRefusal(422, "not_mapped", "An exempt supply to a buyer outside Romania is not filed from here yet.");
-  }
+}
+async function draftedFrom(host, field, id) {
+  const { records } = await host.collections.list(INVOICES, { filter: { [field]: id }, limit: 1, count: "none" });
+  return records[0];
+}
+async function issuedLines(host, collection, field, id) {
   const ls = [];
   for (let page = 1;; page++) {
-    const res = await host.collections.list("invoice_lines", {
-      filter: { invoice_id: src.id },
+    const { records } = await host.collections.list(collection, {
+      filter: { [field]: id },
       sort: "sort_order",
       order: "asc",
       limit: 500,
       page,
       count: "none"
     });
-    ls.push(...res.records);
-    if (res.records.length < 500)
-      break;
+    ls.push(...records);
+    if (records.length < 500)
+      return ls;
   }
-  const drafted = await host.collections.insert(INVOICES, {
-    source_invoice_id: src.id,
-    invoice_number: String(src.number),
-    invoice_date: day(src.issue_date),
-    due_date: src.due_date ? day(src.due_date) : null,
-    currency: src.currency || "RON",
+}
+function issuedUnder(src) {
+  if (["exempt", "non_taxable"].includes(src.vat_regime) && (src.client_country || "RO").toUpperCase() !== "RO") {
+    throw new ActionRefusal(422, "not_filed_here", "A supply without VAT to a buyer outside Romania is not filed in e-Factura.");
+  }
+  return {
     exchange_rate: src.exchange_rate ?? null,
     vat_regime: src.vat_regime || "standard",
     vat_exemption_reason: src.vat_exemption_reason ?? null,
@@ -648,11 +662,41 @@ var fromInvoice = async (input, host) => {
     seller_iban: src.seller_iban ?? null,
     seller_bank: src.seller_bank ?? null,
     buyer_name: src.client_name,
+    buyer_type: src.client_type || "company",
     buyer_cui: src.client_tax_id ?? null,
     buyer_address: src.client_address ?? null,
     buyer_city: src.client_city ?? null,
     buyer_county: src.client_county ?? null,
-    buyer_country: src.client_country || "RO",
+    buyer_country: src.client_country || "RO"
+  };
+}
+var fromInvoice = async (input, host) => {
+  const { invoice_id, number } = input;
+  if (!invoice_id && !number?.trim())
+    throw new ActionRefusal(422, "invoice_needed", "Say which invoice: its number.");
+  const src = await issued(host, "invoices", invoice_id, number);
+  if (!src)
+    throw new ActionRefusal(404, "invoice_not_found", "No such invoice.");
+  const done = await draftedFrom(host, "source_invoice_id", src.id);
+  if (done)
+    return done;
+  if (!src.number)
+    throw new ActionRefusal(409, "invoice_not_issued", "A draft invoice has no number yet; send it first.");
+  if (src.status === "cancelled")
+    throw new ActionRefusal(409, "invoice_cancelled", "This invoice is cancelled.");
+  if (src.doc_type && src.doc_type !== "invoice") {
+    throw new ActionRefusal(409, "not_a_tax_invoice", "Only an invoice is filed with ANAF, not a proforma or a delivery note.");
+  }
+  const discount = num(src.discount_percent);
+  const parties = issuedUnder(src);
+  const ls = await issuedLines(host, "invoice_lines", "invoice_id", src.id);
+  const drafted = await host.collections.insert(INVOICES, {
+    ...parties,
+    source_invoice_id: src.id,
+    invoice_number: String(src.number),
+    invoice_date: day(src.issue_date),
+    due_date: src.due_date ? day(src.due_date) : null,
+    currency: src.currency || "RON",
     subtotal: num(src.subtotal),
     vat_total: num(src.tax_amount),
     total: num(src.total)
@@ -669,6 +713,49 @@ var fromInvoice = async (input, host) => {
       line_total: num(l.total)
     };
   }));
+  return drafted;
+};
+var fromCreditNote = async (input, host) => {
+  const { credit_note_id, number } = input;
+  if (!credit_note_id && !number?.trim())
+    throw new ActionRefusal(422, "credit_note_needed", "Say which credit note: its number.");
+  const cn = await issued(host, "credit_notes", credit_note_id, number);
+  if (!cn)
+    throw new ActionRefusal(404, "credit_note_not_found", "No such credit note.");
+  const done = await draftedFrom(host, "source_credit_note_id", cn.id);
+  if (done)
+    return done;
+  if (!cn.number || !["issued", "partially_applied", "applied"].includes(cn.status)) {
+    throw new ActionRefusal(409, "credit_note_not_issued", "Only an issued credit note is filed with ANAF.");
+  }
+  const src = cn.original_invoice_id ? await issued(host, "invoices", String(cn.original_invoice_id)) : null;
+  if (!src?.number) {
+    throw new ActionRefusal(409, "corrects_nothing", "This credit note names no issued invoice, and ANAF asks which one it corrects.");
+  }
+  const parties = issuedUnder(src);
+  const ls = (await issuedLines(host, "credit_note_lines", "credit_note_id", cn.id)).map((l) => {
+    const line = {
+      description: String(l.description),
+      quantity: -num(l.quantity),
+      unit: "H87",
+      unit_price: num(l.unit_price),
+      vat_rate: chargesVat(src.vat_regime) ? num(l.tax_rate) : 0
+    };
+    return { ...line, ...amounts(line) };
+  });
+  const drafted = await host.collections.insert(INVOICES, {
+    ...parties,
+    source_credit_note_id: cn.id,
+    invoice_number: String(cn.number),
+    invoice_date: day(cn.issue_date),
+    currency: cn.currency || "RON",
+    corrects_number: String(src.number),
+    corrects_date: day(src.issue_date),
+    storno_reason: cn.reason ?? null,
+    ...(cn.currency || "RON") === (src.currency || "RON") ? {} : { exchange_rate: null },
+    ...sums(ls)
+  });
+  await insertLines(host, drafted.id, ls);
   return drafted;
 };
 var verify = async (input, host) => {
@@ -742,6 +829,7 @@ var createInvoice = async (input, host) => {
   const { lines: typed, ...head } = input;
   const saved = (await host.collections.list(SETTINGS, { limit: 1, count: "none" })).records[0] ?? {};
   head.vat_regime ||= saved.vat_regime || "standard";
+  head.buyer_type ||= "company";
   if (head.vat_regime === "not_registered")
     head.vat_exemption_reason ||= saved.vat_exemption_reason ?? undefined;
   if (SELLER_NEEDED.some((f) => !head[f])) {
@@ -815,6 +903,7 @@ var efacturaActions = {
   renderPdf,
   storno,
   fromInvoice,
+  fromCreditNote,
   verify,
   startSignIn,
   finishSignIn,

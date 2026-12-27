@@ -96,5 +96,8 @@
   "compliance.ro.efactura.form.sellerBank": "Eladó bankja",
   "compliance.ro.efactura.form.exchangeRate": "Árfolyam (RON)",
   "compliance.ro.efactura.form.vatRegime": "ÁFA-szabály (üresen: az ANAF-kapcsolatnál mentett)",
-  "compliance.ro.efactura.form.exemptionReason": "Adómentesség jogalapja"
+  "compliance.ro.efactura.form.exemptionReason": "Adómentesség jogalapja",
+  "compliance.ro.efactura.btn.fromCreditNote": "Jóváíró számlából",
+  "compliance.ro.efactura.form.creditNoteNumber": "Jóváíró számla száma",
+  "compliance.ro.efactura.form.buyerType": "Vevő típusa"
 }

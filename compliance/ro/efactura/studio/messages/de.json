@@ -96,5 +96,8 @@
   "compliance.ro.efactura.form.sellerBank": "Bank des Verkäufers",
   "compliance.ro.efactura.form.exchangeRate": "Wechselkurs zu RON",
   "compliance.ro.efactura.form.vatRegime": "USt-Regelung (leer: die bei der ANAF-Verbindung gespeicherte)",
-  "compliance.ro.efactura.form.exemptionReason": "Rechtsgrundlage der Befreiung"
+  "compliance.ro.efactura.form.exemptionReason": "Rechtsgrundlage der Befreiung",
+  "compliance.ro.efactura.btn.fromCreditNote": "Aus einer Gutschrift",
+  "compliance.ro.efactura.form.creditNoteNumber": "Gutschriftnummer",
+  "compliance.ro.efactura.form.buyerType": "Käufertyp"
 }

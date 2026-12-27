@@ -35,7 +35,13 @@ export interface InvoiceData {
   seller_iban?: string;
   seller_bank?: string;
 
+  /** The invoice this one corrects or reverses, which ANAF wants named. */
+  corrects_number?: string;
+  corrects_date?: string;
+
   buyer_name: string;
+  /** `company` when left out. */
+  buyer_type?: string;
   buyer_cui?: string;
   buyer_address?: string;
   buyer_city?: string;
@@ -96,6 +102,31 @@ function vatId(cui: string | null | undefined, country?: string): string {
   const of = (country || 'RO').toUpperCase();
   const prefix = of === 'GR' ? 'EL' : of;
   return v.startsWith(prefix) ? v : `${prefix}${v}`;
+}
+
+/** What stands for the buyer's tax code when a private person gives none (OUG 120/2021, art. 10^1). */
+const NO_TAX_CODE = '0'.repeat(13);
+
+/**
+ * Whether the buyer is a private person: one who gives no tax code, or gives
+ * their personal numeric code (CNP). A sole trader has a company's code and is
+ * a business buyer.
+ */
+export function isPrivatePerson(inv: { buyer_type?: string | null; buyer_cui?: string | null }): boolean {
+  const code = String(inv.buyer_cui ?? '').trim();
+  return code ? /^\d{13}$/.test(code) : inv.buyer_type === 'individual';
+}
+
+/**
+ * The buyer's VAT number, empty for one who has none. A Romanian code is a VAT
+ * number only when written with "RO"; a reverse charge is between registered
+ * firms, so there it is one either way.
+ */
+function buyerVatId(inv: InvoiceData): string {
+  if (inv.vat_regime === 'not_registered' || isPrivatePerson(inv)) return '';
+  const romanian = (inv.buyer_country || 'RO').toUpperCase() === 'RO';
+  if (romanian && inv.vat_regime !== 'reverse_charge' && !/^\s*RO/i.test(inv.buyer_cui ?? '')) return '';
+  return vatId(inv.buyer_cui, inv.buyer_country);
 }
 
 /** Whether an invoice under this VAT regime charges VAT. */
@@ -278,10 +309,14 @@ export function vatProblems(inv: InvoiceData): string[] {
   if (regime === 'exempt' || regime === 'non_taxable') {
     if (!inv.vat_exemption_reason?.trim()) out.push('vat_exemption_reason must state the legal basis for charging no VAT');
     if ((inv.buyer_country || 'RO').toUpperCase() !== 'RO') {
-      out.push('an exempt supply to a buyer outside Romania (an export or an intra-Community supply) cannot be filed from here yet');
+      out.push('a supply without VAT to a buyer outside Romania (an export, an intra-Community supply or a service taxed abroad) is not filed in e-Factura');
     }
   }
-  if (regime === 'reverse_charge' && !inv.buyer_cui?.trim()) out.push('buyer_cui is missing: a reverse charge names who pays the VAT');
+  if (regime === 'reverse_charge' && (isPrivatePerson(inv) || !inv.buyer_cui?.trim())) {
+    out.push('buyer_cui must be the tax code of a firm: a reverse charge names who pays the VAT');
+  } else if (!inv.buyer_cui?.trim() && !isPrivatePerson(inv)) {
+    out.push('buyer_cui is missing: a firm is named by its tax code; for a private person choose "Person" as the type of buyer');
+  }
   if (inv.currency !== 'RON' && !((inv.exchange_rate ?? 0) > 0)) out.push('exchange_rate is missing: the VAT is stated in lei too');
   return out;
 }
@@ -298,6 +333,8 @@ export function generateUBLXML(invoice: InvoiceData): string {
   const regime = invoice.vat_regime;
   // Category O is only for a seller without a VAT number, and forbids the buyer's too (BR-O-02).
   const registered = regime !== 'not_registered';
+  const buyerVat = buyerVatId(invoice);
+  const buyerCode = invoice.buyer_cui?.trim() || (isPrivatePerson(invoice) ? NO_TAX_CODE : '');
 
   // In another currency, the VAT total is stated in lei as well (BR-RO-030).
   const foreign = invoice.currency !== 'RON';
@@ -370,6 +407,7 @@ export function generateUBLXML(invoice: InvoiceData): string {
   ${regime === 'vat_on_collection' ? '<cbc:Note>TVA la încasare</cbc:Note>' : ''}
   <cbc:DocumentCurrencyCode>${currency}</cbc:DocumentCurrencyCode>
   ${foreign ? '<cbc:TaxCurrencyCode>RON</cbc:TaxCurrencyCode>' : ''}
+  ${invoice.corrects_number ? `<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${escapeXml(invoice.corrects_number)}</cbc:ID>${invoice.corrects_date ? `<cbc:IssueDate>${formatDate(invoice.corrects_date)}</cbc:IssueDate>` : ''}</cac:InvoiceDocumentReference></cac:BillingReference>` : ''}
 
   <cac:AccountingSupplierParty>
     <cac:Party>
@@ -391,10 +429,10 @@ export function generateUBLXML(invoice: InvoiceData): string {
         <cbc:Name>${escapeXml(invoice.buyer_name)}</cbc:Name>
       </cac:PartyName>
       ${postalAddress(invoice.buyer_address, invoice.buyer_city, invoice.buyer_county, invoice.buyer_country)}
-      ${registered && invoice.buyer_cui ? `<cac:PartyTaxScheme><cbc:CompanyID>${escapeXml(vatId(invoice.buyer_cui, invoice.buyer_country))}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ''}
+      ${buyerVat ? `<cac:PartyTaxScheme><cbc:CompanyID>${escapeXml(buyerVat)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ''}
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>${escapeXml(invoice.buyer_name)}</cbc:RegistrationName>
-        ${invoice.buyer_cui ? `<cbc:CompanyID>${escapeXml(invoice.buyer_cui)}</cbc:CompanyID>` : ''}
+        ${buyerCode ? `<cbc:CompanyID>${escapeXml(buyerCode)}</cbc:CompanyID>` : ''}
       </cac:PartyLegalEntity>
     </cac:Party>
   </cac:AccountingCustomerParty>

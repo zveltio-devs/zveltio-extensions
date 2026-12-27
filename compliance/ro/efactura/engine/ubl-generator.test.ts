@@ -8,7 +8,7 @@
  * Unit-level, no database: the generator is a pure function of InvoiceData.
  */
 import { describe, expect, it } from 'bun:test';
-import { generateUBLXML } from './ubl-generator';
+import { generateUBLXML, vatProblems } from './ubl-generator';
 
 const base = {
   invoice_number: 'INV-1',
@@ -82,6 +82,27 @@ describe('ubl-generator: VAT regimes', () => {
 
   it("a foreign buyer's VAT number keeps its own country", () => {
     const vat = (buyer_cui: string, buyer_country: string) => generateUBLXML({ ...base, currency: 'RON', buyer_cui, buyer_country }).match(/AccountingCustomerParty>[\s\S]*?<cac:PartyTaxScheme><cbc:CompanyID>([^<]+)/)?.[1];
-    expect([vat('DE129273398', 'DE'), vat('129273398', 'DE'), vat('14399840', 'RO'), vat('094259216', 'GR')]).toEqual(['DE129273398', 'DE129273398', 'RO14399840', 'EL094259216']);
+    expect([vat('DE129273398', 'DE'), vat('129273398', 'DE'), vat('RO14399840', 'RO'), vat('094259216', 'GR')]).toEqual(['DE129273398', 'DE129273398', 'RO14399840', 'EL094259216']);
+  });
+
+  it('a private person without a code is thirteen zeros, and never a VAT number', () => {
+    const party = (extra: object) => generateUBLXML({ ...base, currency: 'RON', ...extra }).match(/<cac:AccountingCustomerParty>[\s\S]*<\/cac:AccountingCustomerParty>/)![0];
+    const none = party({ buyer_type: 'individual', buyer_cui: undefined });
+    expect(none).toContain('<cbc:CompanyID>0000000000000</cbc:CompanyID>');
+    expect(none).not.toContain('PartyTaxScheme');
+    expect(party({ buyer_cui: '1800101221144' })).not.toContain('PartyTaxScheme');
+    // A Romanian firm that is not registered for VAT: its code carries no "RO".
+    expect(party({ buyer_cui: '14399840', buyer_country: 'RO' })).not.toContain('PartyTaxScheme');
+    expect(party({ buyer_cui: '14399840', buyer_country: 'RO', vat_regime: 'reverse_charge' })).toContain('<cbc:CompanyID>RO14399840<');
+  });
+
+  it('a firm must have a tax code, and a reverse charge must have a firm', () => {
+    expect(vatProblems({ ...base, currency: 'RON', buyer_cui: undefined })).toHaveLength(1);
+    expect(vatProblems({ ...base, currency: 'RON', buyer_cui: undefined, buyer_type: 'individual' })).toEqual([]);
+    expect(vatProblems({ ...free, vat_regime: 'reverse_charge', buyer_cui: undefined, buyer_type: 'individual' })).toHaveLength(1);
+  });
+
+  it('names the invoice it corrects', () => {
+    expect(generateUBLXML({ ...base, currency: 'RON', corrects_number: 'F-1', corrects_date: '2026-11-01' })).toContain('<cac:InvoiceDocumentReference><cbc:ID>F-1</cbc:ID><cbc:IssueDate>2026-11-01</cbc:IssueDate>');
   });
 });

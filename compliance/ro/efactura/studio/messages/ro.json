@@ -96,5 +96,8 @@
   "compliance.ro.efactura.form.sellerBank": "Banca vânzătorului",
   "compliance.ro.efactura.form.exchangeRate": "Curs valutar (RON)",
   "compliance.ro.efactura.form.vatRegime": "Regim TVA (gol: cel salvat la conexiunea ANAF)",
-  "compliance.ro.efactura.form.exemptionReason": "Temei legal al scutirii"
+  "compliance.ro.efactura.form.exemptionReason": "Temei legal al scutirii",
+  "compliance.ro.efactura.btn.fromCreditNote": "Dintr-o notă de creditare",
+  "compliance.ro.efactura.form.creditNoteNumber": "Numărul notei de creditare",
+  "compliance.ro.efactura.form.buyerType": "Tip de cumpărător"
 }

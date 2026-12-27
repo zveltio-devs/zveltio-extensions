@@ -179,6 +179,20 @@ describe('submit', () => {
     expect(new URLSearchParams(w.seen[0]!.body).get('grant_type')).toBe('refresh_token');
   }, 30_000);
 
+  it('a private person goes to the B2C service, a buyer abroad is said to be one', async () => {
+    const asked: string[] = [];
+    const taken = ({ url }: { url: URL }) => {
+      asked.push(`${url.pathname.split('/').pop()}${url.searchParams.get('extern') ?? ''}`);
+      return { body: '<header ExecutionStatus="0" index_incarcare="1"/>' };
+    };
+    const w = world({ [`POST ${API}/upload`]: taken, [`POST ${API}/uploadb2c`]: taken });
+    w.put('efactura_settings', settingsRow());
+    for (const buyer of [{ buyer_type: 'individual' }, { buyer_type: 'individual', buyer_cui: '14399840' }, { buyer_cui: 'DE129273398', buyer_country: 'DE' }]) {
+      await w.run('submit', { id: filed(w, buyer).id });
+    }
+    expect(asked).toEqual(['uploadb2c', 'upload', 'uploadDA']);
+  }, 60_000);
+
   it('a refused upload goes back to xml_generated with ANAF answer', async () => {
     const w = world({ [`POST ${API}/upload`]: () => ({ status: 400, body: 'Fisierul nu respecta' }) });
     w.put('efactura_settings', settingsRow());
