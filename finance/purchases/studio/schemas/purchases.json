@@ -1,0 +1,225 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "purchases.invoices",
+  "title": "purchases.title",
+  "type": "tabs",
+  "items": [
+    {
+      "type": "list",
+      "collection": "purchase_invoices",
+      "title": "purchases.tab.check",
+      "filter": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "received"
+          ]
+        }
+      ],
+      "fields": [
+        "issue_date",
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "doc_type",
+        "supplier_name",
+        "supplier_id",
+        "total",
+        "currency",
+        "due_date",
+        "source"
+      ],
+      "sort": "-issue_date",
+      "open": "purchases.invoice",
+      "actions": [
+        {
+          "navigate": "purchases.new",
+          "label": "purchases.new"
+        },
+        {
+          "action": "receive",
+          "label": "purchases.btn.receive",
+          "input": {}
+        },
+        {
+          "action": "importFile",
+          "label": "purchases.btn.import",
+          "input": {},
+          "files": {
+            "prompt": {
+              "input": "file",
+              "label": "purchases.file"
+            }
+          }
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "approve",
+          "label": "common.approve",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "received"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "purchase_invoices",
+      "title": "purchases.tab.pay",
+      "filter": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "approved",
+            "partially_paid"
+          ]
+        }
+      ],
+      "fields": [
+        "due_date",
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "supplier_name",
+        "payable",
+        "amount_paid",
+        "currency",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "received": "warning",
+            "approved": "info",
+            "partially_paid": "warning",
+            "paid": "success",
+            "rejected": "muted"
+          }
+        }
+      ],
+      "sort": "due_date",
+      "open": "purchases.invoice",
+      "rowActions": [
+        {
+          "action": "recordPayment",
+          "label": "purchases.btn.pay",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "amount",
+            "payment_date",
+            "payment_method",
+            "reference"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "approved",
+                "partially_paid"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "purchase_invoices",
+      "title": "purchases.tab.all",
+      "fields": [
+        "issue_date",
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "doc_type",
+        "supplier_name",
+        "total",
+        "currency",
+        "due_date",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "received": "warning",
+            "approved": "info",
+            "partially_paid": "warning",
+            "paid": "success",
+            "rejected": "muted"
+          }
+        }
+      ],
+      "sort": "-issue_date",
+      "open": "purchases.invoice",
+      "actions": [
+        {
+          "navigate": "purchases.new",
+          "label": "purchases.new"
+        },
+        {
+          "action": "receive",
+          "label": "purchases.btn.receive",
+          "input": {}
+        },
+        {
+          "action": "importFile",
+          "label": "purchases.btn.import",
+          "input": {},
+          "files": {
+            "prompt": {
+              "input": "file",
+              "label": "purchases.file"
+            }
+          }
+        }
+      ],
+      "facets": [
+        "status",
+        "doc_type",
+        "source"
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "purchase_problems",
+      "title": "purchases.tab.problems",
+      "fields": [
+        "created_at",
+        "details",
+        "problem",
+        {
+          "field": "efactura_id",
+          "display": "mono"
+        }
+      ],
+      "sort": "-created_at",
+      "actions": [
+        {
+          "action": "receive",
+          "label": "common.retry",
+          "input": {}
+        }
+      ]
+    }
+  ]
+}

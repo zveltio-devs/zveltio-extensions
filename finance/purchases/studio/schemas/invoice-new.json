@@ -1,0 +1,22 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "purchases.new",
+  "title": "purchases.new",
+  "type": "form",
+  "action": "createInvoice",
+  "pick": {
+    "supplier_id": "partners"
+  },
+  "fields": [
+    "supplier_id",
+    "doc_type",
+    "number",
+    "issue_date",
+    "due_date",
+    "currency",
+    "exchange_rate",
+    "vat_on_collection",
+    "notes",
+    "lines"
+  ]
+}

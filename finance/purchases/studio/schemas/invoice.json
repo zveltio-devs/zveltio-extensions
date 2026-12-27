@@ -1,0 +1,303 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "purchases.invoice",
+  "title": "purchases.invoice",
+  "type": "detail",
+  "collection": "purchase_invoices",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    {
+      "field": "number",
+      "display": "mono"
+    },
+    "doc_type",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "received": "warning",
+        "approved": "info",
+        "partially_paid": "warning",
+        "paid": "success",
+        "rejected": "muted"
+      }
+    },
+    "source",
+    "supplier_id",
+    "supplier_name",
+    "supplier_tax_id",
+    "supplier_reg_no",
+    "supplier_address",
+    "supplier_city",
+    "supplier_county",
+    "supplier_country",
+    "supplier_iban",
+    "buyer_name",
+    "buyer_tax_id",
+    "issue_date",
+    "due_date",
+    "vat_date",
+    "subtotal",
+    "vat_total",
+    "total",
+    "prepaid",
+    "payable",
+    "amount_paid",
+    "currency",
+    "exchange_rate",
+    "vat_total_ron",
+    "vat_on_collection",
+    "order_ref",
+    "original_ref",
+    "payment_ref",
+    "notes",
+    "rejection_reason",
+    "approved_at",
+    "paid_at",
+    {
+      "field": "efactura_id",
+      "display": "mono"
+    }
+  ],
+  "actions": [
+    {
+      "action": "approve",
+      "label": "common.approve",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "received"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "editInvoice",
+      "label": "purchases.btn.supplier",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "supplier_id"
+      ],
+      "pick": {
+        "supplier_id": "partners"
+      },
+      "prefill": {
+        "supplier_id": {
+          "$record": "supplier_id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "received"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "editInvoice",
+      "label": "purchases.btn.edit",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "due_date",
+        "exchange_rate",
+        "notes"
+      ],
+      "prefill": {
+        "due_date": {
+          "$record": "due_date"
+        },
+        "exchange_rate": {
+          "$record": "exchange_rate"
+        },
+        "notes": {
+          "$record": "notes"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "received",
+            "approved",
+            "partially_paid"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "recordPayment",
+      "label": "purchases.btn.pay",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "amount",
+        "payment_date",
+        "payment_method",
+        "reference"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "approved",
+            "partially_paid"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "reject",
+      "label": "common.reject",
+      "tone": "warning",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "reason"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "received",
+            "approved"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "reopen",
+      "label": "purchases.btn.reopen",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "approved",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "deleteInvoice",
+      "label": "common.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "purchases.confirm.delete",
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "received",
+            "rejected"
+          ]
+        },
+        {
+          "field": "source",
+          "op": "neq",
+          "value": "efactura"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "title": "purchases.lines",
+      "type": "list",
+      "collection": "purchase_lines",
+      "filter": [
+        {
+          "field": "invoice_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "description",
+        "item_code",
+        "quantity",
+        "unit",
+        "unit_price",
+        "vat_rate",
+        "net_amount"
+      ],
+      "sort": "sort_order"
+    },
+    {
+      "title": "purchases.payments",
+      "type": "list",
+      "collection": "purchase_payments",
+      "filter": [
+        {
+          "field": "invoice_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "payment_date",
+        "amount",
+        "currency",
+        "payment_method",
+        "reference"
+      ],
+      "sort": "payment_date",
+      "rowActions": [
+        {
+          "action": "deletePayment",
+          "label": "common.delete",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "purchases.confirm.deletePayment"
+        }
+      ]
+    }
+  ]
+}

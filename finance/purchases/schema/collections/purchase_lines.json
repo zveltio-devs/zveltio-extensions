@@ -1,0 +1,371 @@
+{
+  "name": "purchase_lines",
+  "displayName": "Supplier invoice lines",
+  "translations": {
+    "ro": {
+      "displayName": "Linii ale facturilor de la furnizori"
+    },
+    "de": {
+      "displayName": "Eingangsrechnungspositionen"
+    },
+    "fr": {
+      "displayName": "Lignes de factures fournisseurs"
+    },
+    "es": {
+      "displayName": "Líneas de facturas de proveedores"
+    },
+    "it": {
+      "displayName": "Righe fatture fornitori"
+    },
+    "hu": {
+      "displayName": "Szállítói számlatételek"
+    },
+    "nl": {
+      "displayName": "Inkoopfactuurregels"
+    },
+    "pl": {
+      "displayName": "Pozycje faktur zakupu"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "invoice_id",
+      "type": "m2o",
+      "label": "Invoice",
+      "options": {
+        "related_collection": "purchase_invoices"
+      },
+      "indexed": true,
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Factură"
+        },
+        "de": {
+          "label": "Rechnung"
+        },
+        "fr": {
+          "label": "Facture"
+        },
+        "es": {
+          "label": "Factura"
+        },
+        "it": {
+          "label": "Fattura"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Factuur"
+        },
+        "pl": {
+          "label": "Faktura"
+        }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Omschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
+    },
+    {
+      "name": "item_code",
+      "type": "text",
+      "label": "Supplier's code",
+      "translations": {
+        "ro": {
+          "label": "Codul furnizorului"
+        },
+        "de": {
+          "label": "Artikelnr. des Lieferanten"
+        },
+        "fr": {
+          "label": "Code du fournisseur"
+        },
+        "es": {
+          "label": "Código del proveedor"
+        },
+        "it": {
+          "label": "Codice del fornitore"
+        },
+        "hu": {
+          "label": "Szállítói cikkszám"
+        },
+        "nl": {
+          "label": "Artikelcode leverancier"
+        },
+        "pl": {
+          "label": "Kod dostawcy"
+        }
+      }
+    },
+    {
+      "name": "quantity",
+      "type": "decimal",
+      "label": "Quantity",
+      "required": true,
+      "defaultValue": 1,
+      "translations": {
+        "ro": {
+          "label": "Cantitate"
+        },
+        "de": {
+          "label": "Menge"
+        },
+        "fr": {
+          "label": "Quantité"
+        },
+        "es": {
+          "label": "Cantidad"
+        },
+        "it": {
+          "label": "Quantità"
+        },
+        "hu": {
+          "label": "Mennyiség"
+        },
+        "nl": {
+          "label": "Aantal"
+        },
+        "pl": {
+          "label": "Ilość"
+        }
+      }
+    },
+    {
+      "name": "unit",
+      "type": "text",
+      "label": "Unit",
+      "translations": {
+        "ro": {
+          "label": "Unitate"
+        },
+        "de": {
+          "label": "Einheit"
+        },
+        "fr": {
+          "label": "Unité"
+        },
+        "es": {
+          "label": "Unidad"
+        },
+        "it": {
+          "label": "Unità"
+        },
+        "hu": {
+          "label": "Egység"
+        },
+        "nl": {
+          "label": "Eenheid"
+        },
+        "pl": {
+          "label": "Jednostka"
+        }
+      }
+    },
+    {
+      "name": "unit_price",
+      "type": "decimal",
+      "label": "Unit price",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Preț unitar"
+        },
+        "de": {
+          "label": "Einzelpreis"
+        },
+        "fr": {
+          "label": "Prix unitaire"
+        },
+        "es": {
+          "label": "Precio unitario"
+        },
+        "it": {
+          "label": "Prezzo unitario"
+        },
+        "hu": {
+          "label": "Egységár"
+        },
+        "nl": {
+          "label": "Stuksprijs"
+        },
+        "pl": {
+          "label": "Cena jednostkowa"
+        }
+      }
+    },
+    {
+      "name": "vat_category",
+      "type": "text",
+      "label": "VAT category",
+      "translations": {
+        "ro": {
+          "label": "Categoria TVA"
+        },
+        "de": {
+          "label": "USt.-Kategorie"
+        },
+        "fr": {
+          "label": "Catégorie de TVA"
+        },
+        "es": {
+          "label": "Categoría de IVA"
+        },
+        "it": {
+          "label": "Categoria IVA"
+        },
+        "hu": {
+          "label": "ÁFA-kategória"
+        },
+        "nl": {
+          "label": "Btw-categorie"
+        },
+        "pl": {
+          "label": "Kategoria VAT"
+        }
+      }
+    },
+    {
+      "name": "vat_rate",
+      "type": "decimal",
+      "label": "VAT %",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "TVA %"
+        },
+        "de": {
+          "label": "USt. %"
+        },
+        "fr": {
+          "label": "TVA %"
+        },
+        "es": {
+          "label": "IVA %"
+        },
+        "it": {
+          "label": "IVA %"
+        },
+        "hu": {
+          "label": "ÁFA %"
+        },
+        "nl": {
+          "label": "Btw %"
+        },
+        "pl": {
+          "label": "VAT %"
+        }
+      }
+    },
+    {
+      "name": "net_amount",
+      "type": "decimal",
+      "label": "Amount without VAT",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Valoare fără TVA"
+        },
+        "de": {
+          "label": "Nettobetrag"
+        },
+        "fr": {
+          "label": "Montant hors TVA"
+        },
+        "es": {
+          "label": "Importe sin IVA"
+        },
+        "it": {
+          "label": "Importo senza IVA"
+        },
+        "hu": {
+          "label": "Nettó összeg"
+        },
+        "nl": {
+          "label": "Bedrag zonder btw"
+        },
+        "pl": {
+          "label": "Kwota netto"
+        }
+      }
+    },
+    {
+      "name": "sort_order",
+      "type": "integer",
+      "label": "Order",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Ordine"
+        },
+        "de": {
+          "label": "Reihenfolge"
+        },
+        "fr": {
+          "label": "Ordre"
+        },
+        "es": {
+          "label": "Orden"
+        },
+        "it": {
+          "label": "Ordine"
+        },
+        "hu": {
+          "label": "Sorrend"
+        },
+        "nl": {
+          "label": "Volgorde"
+        },
+        "pl": {
+          "label": "Kolejność"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "purchase_lines_invoice_id",
+      "type": "m2o",
+      "field": "invoice_id",
+      "target": "purchase_invoices",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}
