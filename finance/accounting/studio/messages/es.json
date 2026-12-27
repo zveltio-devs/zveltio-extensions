@@ -82,5 +82,21 @@
   "finance.accounting.ui.totals": "Totales",
   "finance.accounting.voidConfirm": "¿Anular este asiento? Un asiento de reversión con fecha de hoy lo retira de los libros.",
   "finance.accounting.voidEntry": "Anular asiento",
-  "finance.accounting.d300Draft": "El archivo es un borrador para el contable: los importes de las cuentas de IVA del periodo. No es la declaración D300 y la ANAF no lo acepta. ¿Continuar?"
+  "finance.accounting.d300Draft": "El archivo es un borrador para el contable: los importes de las cuentas de IVA del periodo. No es la declaración D300 y la ANAF no lo acepta. ¿Continuar?",
+  "finance.accounting.btn.checked": "Es correcto",
+  "finance.accounting.btn.postNow": "Contabilizar ahora",
+  "finance.accounting.btn.setAccount": "Elegir la cuenta",
+  "finance.accounting.btn.startPosting": "Contabilizar documentos desde una fecha",
+  "finance.accounting.btn.stopPosting": "Detener",
+  "finance.accounting.input.from": "Desde",
+  "finance.accounting.input.remember": "También para las próximas facturas de este proveedor",
+  "finance.accounting.stopConfirm": "¿Detener la contabilización? Lo contabilizado permanece.",
+  "finance.accounting.tab.documents": "Documentos",
+  "finance.accounting.tab.posted": "Contabilizados",
+  "finance.accounting.tab.toCheck": "Por revisar",
+  "finance.accounting.tab.notPosted": "Sin contabilizar",
+  "finance.accounting.tab.supplierAccounts": "Cuentas por proveedor",
+  "finance.accounting.tab.postingAccounts": "Cuentas para documentos",
+  "finance.accounting.tab.posting": "Iniciar y detener",
+  "finance.accounting.document": "Documento en contabilidad"
 }

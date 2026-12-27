@@ -82,5 +82,21 @@
   "finance.accounting.ui.totals": "Totalen",
   "finance.accounting.voidConfirm": "Deze boeking tegenboeken? Een tegenboeking van vandaag haalt haar uit de boeken.",
   "finance.accounting.voidEntry": "Boeking tegenboeken",
-  "finance.accounting.d300Draft": "Het bestand is een concept voor de boekhouder: de bedragen van de btw-rekeningen over de periode. Het is niet de D300-aangifte en ANAF accepteert het niet. Doorgaan?"
+  "finance.accounting.d300Draft": "Het bestand is een concept voor de boekhouder: de bedragen van de btw-rekeningen over de periode. Het is niet de D300-aangifte en ANAF accepteert het niet. Doorgaan?",
+  "finance.accounting.btn.checked": "Het klopt",
+  "finance.accounting.btn.postNow": "Nu boeken",
+  "finance.accounting.btn.setAccount": "Rekening kiezen",
+  "finance.accounting.btn.startPosting": "Documenten boeken vanaf een dag",
+  "finance.accounting.btn.stopPosting": "Stoppen",
+  "finance.accounting.input.from": "Vanaf",
+  "finance.accounting.input.remember": "Ook voor volgende facturen van deze leverancier",
+  "finance.accounting.stopConfirm": "Stoppen met boeken van documenten? Wat geboekt is, blijft staan.",
+  "finance.accounting.tab.documents": "Documenten",
+  "finance.accounting.tab.posted": "Geboekt",
+  "finance.accounting.tab.toCheck": "Te controleren",
+  "finance.accounting.tab.notPosted": "Niet geboekt",
+  "finance.accounting.tab.supplierAccounts": "Rekeningen per leverancier",
+  "finance.accounting.tab.postingAccounts": "Rekeningen voor documenten",
+  "finance.accounting.tab.posting": "Starten en stoppen",
+  "finance.accounting.document": "Document in de boekhouding"
 }

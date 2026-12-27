@@ -1,0 +1,338 @@
+{
+  "name": "posting_accounts",
+  "displayName": "Accounts for documents",
+  "translations": {
+    "ro": {
+      "displayName": "Conturi pentru documente"
+    },
+    "de": {
+      "displayName": "Konten für Belege"
+    },
+    "fr": {
+      "displayName": "Comptes pour les documents"
+    },
+    "es": {
+      "displayName": "Cuentas para documentos"
+    },
+    "it": {
+      "displayName": "Conti per i documenti"
+    },
+    "hu": {
+      "displayName": "Számlák a bizonylatokhoz"
+    },
+    "nl": {
+      "displayName": "Rekeningen voor documenten"
+    },
+    "pl": {
+      "displayName": "Konta dla dokumentów"
+    }
+  },
+  "fields": [
+    {
+      "name": "purpose",
+      "type": "enum",
+      "label": "What for",
+      "required": true,
+      "unique": true,
+      "writtenBy": "actions",
+      "options": {
+        "values": [
+          "customers",
+          "advances",
+          "sales_goods",
+          "sales_services",
+          "suppliers",
+          "purchases",
+          "vat_collected",
+          "vat_deductible",
+          "vat_pending",
+          "bank",
+          "bank_currency",
+          "cash",
+          "cash_currency",
+          "card",
+          "cheques",
+          "clearing",
+          "rate_loss",
+          "rate_gain",
+          "rounding_loss",
+          "rounding_gain"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "customers": "Customers",
+            "advances": "Advances from customers",
+            "sales_goods": "Sales of goods",
+            "sales_services": "Sales of services",
+            "suppliers": "Suppliers",
+            "purchases": "Purchases, when nothing else is chosen",
+            "vat_collected": "VAT collected",
+            "vat_deductible": "VAT deductible",
+            "vat_pending": "VAT not yet due",
+            "bank": "Bank",
+            "bank_currency": "Bank, foreign currency",
+            "cash": "Cash",
+            "cash_currency": "Cash, foreign currency",
+            "card": "Card receipts on their way",
+            "cheques": "Cheques to cash",
+            "clearing": "To be cleared",
+            "rate_loss": "Exchange losses",
+            "rate_gain": "Exchange gains",
+            "rounding_loss": "Rounding, expense",
+            "rounding_gain": "Rounding, income"
+          }
+        },
+        "ro": {
+          "label": "Pentru ce",
+          "values": {
+            "customers": "Clienți",
+            "advances": "Avansuri de la clienți",
+            "sales_goods": "Vânzări de mărfuri",
+            "sales_services": "Vânzări de servicii",
+            "suppliers": "Furnizori",
+            "purchases": "Achiziții, dacă nu se alege altceva",
+            "vat_collected": "TVA colectată",
+            "vat_deductible": "TVA deductibilă",
+            "vat_pending": "TVA neexigibilă",
+            "bank": "Bancă",
+            "bank_currency": "Bancă în valută",
+            "cash": "Casă",
+            "cash_currency": "Casă în valută",
+            "card": "Încasări cu cardul în curs",
+            "cheques": "Cecuri de încasat",
+            "clearing": "În curs de clarificare",
+            "rate_loss": "Pierderi din curs valutar",
+            "rate_gain": "Câștiguri din curs valutar",
+            "rounding_loss": "Rotunjiri, cheltuială",
+            "rounding_gain": "Rotunjiri, venit"
+          }
+        },
+        "de": {
+          "label": "Wofür",
+          "values": {
+            "customers": "Kunden",
+            "advances": "Anzahlungen von Kunden",
+            "sales_goods": "Warenverkäufe",
+            "sales_services": "Dienstleistungserlöse",
+            "suppliers": "Lieferanten",
+            "purchases": "Einkäufe, wenn nichts anderes gewählt ist",
+            "vat_collected": "Umsatzsteuer",
+            "vat_deductible": "Vorsteuer",
+            "vat_pending": "Noch nicht fällige USt",
+            "bank": "Bank",
+            "bank_currency": "Bank, Fremdwährung",
+            "cash": "Kasse",
+            "cash_currency": "Kasse, Fremdwährung",
+            "card": "Kartenzahlungen unterwegs",
+            "cheques": "Einzulösende Schecks",
+            "clearing": "Zu klären",
+            "rate_loss": "Kursverluste",
+            "rate_gain": "Kursgewinne",
+            "rounding_loss": "Rundung, Aufwand",
+            "rounding_gain": "Rundung, Ertrag"
+          }
+        },
+        "fr": {
+          "label": "Pour quoi",
+          "values": {
+            "customers": "Clients",
+            "advances": "Acomptes de clients",
+            "sales_goods": "Ventes de marchandises",
+            "sales_services": "Ventes de services",
+            "suppliers": "Fournisseurs",
+            "purchases": "Achats, sauf autre choix",
+            "vat_collected": "TVA collectée",
+            "vat_deductible": "TVA déductible",
+            "vat_pending": "TVA non exigible",
+            "bank": "Banque",
+            "bank_currency": "Banque en devises",
+            "cash": "Caisse",
+            "cash_currency": "Caisse en devises",
+            "card": "Encaissements carte en cours",
+            "cheques": "Chèques à encaisser",
+            "clearing": "À régulariser",
+            "rate_loss": "Pertes de change",
+            "rate_gain": "Gains de change",
+            "rounding_loss": "Arrondis, charge",
+            "rounding_gain": "Arrondis, produit"
+          }
+        },
+        "es": {
+          "label": "Para qué",
+          "values": {
+            "customers": "Clientes",
+            "advances": "Anticipos de clientes",
+            "sales_goods": "Ventas de mercancías",
+            "sales_services": "Ventas de servicios",
+            "suppliers": "Proveedores",
+            "purchases": "Compras, si no se elige otra",
+            "vat_collected": "IVA repercutido",
+            "vat_deductible": "IVA soportado",
+            "vat_pending": "IVA aún no exigible",
+            "bank": "Banco",
+            "bank_currency": "Banco en divisas",
+            "cash": "Caja",
+            "cash_currency": "Caja en divisas",
+            "card": "Cobros con tarjeta en curso",
+            "cheques": "Cheques por cobrar",
+            "clearing": "Por aclarar",
+            "rate_loss": "Pérdidas de cambio",
+            "rate_gain": "Ganancias de cambio",
+            "rounding_loss": "Redondeo, gasto",
+            "rounding_gain": "Redondeo, ingreso"
+          }
+        },
+        "it": {
+          "label": "Per cosa",
+          "values": {
+            "customers": "Clienti",
+            "advances": "Acconti da clienti",
+            "sales_goods": "Vendite di merci",
+            "sales_services": "Vendite di servizi",
+            "suppliers": "Fornitori",
+            "purchases": "Acquisti, se non si sceglie altro",
+            "vat_collected": "IVA a debito",
+            "vat_deductible": "IVA a credito",
+            "vat_pending": "IVA a esigibilità differita",
+            "bank": "Banca",
+            "bank_currency": "Banca in valuta",
+            "cash": "Cassa",
+            "cash_currency": "Cassa in valuta",
+            "card": "Incassi con carta in corso",
+            "cheques": "Assegni da incassare",
+            "clearing": "Da chiarire",
+            "rate_loss": "Perdite su cambi",
+            "rate_gain": "Utili su cambi",
+            "rounding_loss": "Arrotondamenti, costo",
+            "rounding_gain": "Arrotondamenti, ricavo"
+          }
+        },
+        "hu": {
+          "label": "Mire",
+          "values": {
+            "customers": "Vevők",
+            "advances": "Vevői előlegek",
+            "sales_goods": "Áruértékesítés",
+            "sales_services": "Szolgáltatásértékesítés",
+            "suppliers": "Szállítók",
+            "purchases": "Beszerzések, ha nincs más kiválasztva",
+            "vat_collected": "Fizetendő áfa",
+            "vat_deductible": "Levonható áfa",
+            "vat_pending": "Még nem esedékes áfa",
+            "bank": "Bank",
+            "bank_currency": "Devizabankszámla",
+            "cash": "Pénztár",
+            "cash_currency": "Valutapénztár",
+            "card": "Úton lévő kártyás bevételek",
+            "cheques": "Beváltandó csekkek",
+            "clearing": "Tisztázandó",
+            "rate_loss": "Árfolyamveszteség",
+            "rate_gain": "Árfolyamnyereség",
+            "rounding_loss": "Kerekítés, költség",
+            "rounding_gain": "Kerekítés, bevétel"
+          }
+        },
+        "nl": {
+          "label": "Waarvoor",
+          "values": {
+            "customers": "Klanten",
+            "advances": "Voorschotten van klanten",
+            "sales_goods": "Verkoop van goederen",
+            "sales_services": "Verkoop van diensten",
+            "suppliers": "Leveranciers",
+            "purchases": "Inkopen, als niets anders is gekozen",
+            "vat_collected": "Verschuldigde btw",
+            "vat_deductible": "Aftrekbare btw",
+            "vat_pending": "Nog niet verschuldigde btw",
+            "bank": "Bank",
+            "bank_currency": "Bank, vreemde valuta",
+            "cash": "Kas",
+            "cash_currency": "Kas, vreemde valuta",
+            "card": "Kaartontvangsten onderweg",
+            "cheques": "Te innen cheques",
+            "clearing": "Te verduidelijken",
+            "rate_loss": "Koersverliezen",
+            "rate_gain": "Koerswinsten",
+            "rounding_loss": "Afronding, kosten",
+            "rounding_gain": "Afronding, opbrengst"
+          }
+        },
+        "pl": {
+          "label": "Do czego",
+          "values": {
+            "customers": "Klienci",
+            "advances": "Zaliczki od klientów",
+            "sales_goods": "Sprzedaż towarów",
+            "sales_services": "Sprzedaż usług",
+            "suppliers": "Dostawcy",
+            "purchases": "Zakupy, jeśli nie wybrano inaczej",
+            "vat_collected": "VAT należny",
+            "vat_deductible": "VAT naliczony",
+            "vat_pending": "VAT jeszcze niewymagalny",
+            "bank": "Bank",
+            "bank_currency": "Bank, waluta obca",
+            "cash": "Kasa",
+            "cash_currency": "Kasa, waluta obca",
+            "card": "Wpływy z kart w drodze",
+            "cheques": "Czeki do realizacji",
+            "clearing": "Do wyjaśnienia",
+            "rate_loss": "Ujemne różnice kursowe",
+            "rate_gain": "Dodatnie różnice kursowe",
+            "rounding_loss": "Zaokrąglenia, koszt",
+            "rounding_gain": "Zaokrąglenia, przychód"
+          }
+        }
+      }
+    },
+    {
+      "name": "account_id",
+      "type": "m2o",
+      "label": "Account",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "accounts"
+      },
+      "translations": {
+        "ro": {
+          "label": "Cont"
+        },
+        "de": {
+          "label": "Konto"
+        },
+        "fr": {
+          "label": "Compte"
+        },
+        "es": {
+          "label": "Cuenta"
+        },
+        "it": {
+          "label": "Conto"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Rekening"
+        },
+        "pl": {
+          "label": "Konto"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "posting_accounts_account_id",
+      "type": "m2o",
+      "field": "account_id",
+      "target": "accounts",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

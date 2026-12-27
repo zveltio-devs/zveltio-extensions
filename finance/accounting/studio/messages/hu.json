@@ -82,5 +82,21 @@
   "finance.accounting.ui.totals": "Összegek",
   "finance.accounting.voidConfirm": "Sztornózza ezt a tételt? Egy mai keltezésű ellentétel kiveszi a könyvekből.",
   "finance.accounting.voidEntry": "Tétel sztornózása",
-  "finance.accounting.d300Draft": "A fájl vázlat a könyvelőnek: az áfaszámlák összegei az időszakban. Nem a D300 bevallás, az ANAF nem fogadja el. Folytatja?"
+  "finance.accounting.d300Draft": "A fájl vázlat a könyvelőnek: az áfaszámlák összegei az időszakban. Nem a D300 bevallás, az ANAF nem fogadja el. Folytatja?",
+  "finance.accounting.btn.checked": "Rendben van",
+  "finance.accounting.btn.postNow": "Könyvelés most",
+  "finance.accounting.btn.setAccount": "Számla kiválasztása",
+  "finance.accounting.btn.startPosting": "Bizonylatok könyvelése adott naptól",
+  "finance.accounting.btn.stopPosting": "Leállítás",
+  "finance.accounting.input.from": "Kezdőnap",
+  "finance.accounting.input.remember": "A szállító következő számláihoz is",
+  "finance.accounting.stopConfirm": "Leállítja a bizonylatok könyvelését? A könyvelt tételek megmaradnak.",
+  "finance.accounting.tab.documents": "Bizonylatok",
+  "finance.accounting.tab.posted": "Könyvelve",
+  "finance.accounting.tab.toCheck": "Ellenőrzendő",
+  "finance.accounting.tab.notPosted": "Nem könyvelt",
+  "finance.accounting.tab.supplierAccounts": "Számlák szállítónként",
+  "finance.accounting.tab.postingAccounts": "Számlák a bizonylatokhoz",
+  "finance.accounting.tab.posting": "Indítás és leállítás",
+  "finance.accounting.document": "Bizonylat a könyvelésben"
 }

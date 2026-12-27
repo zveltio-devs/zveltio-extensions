@@ -2,8 +2,8 @@
   "name": "finance/accounting",
   "displayName": "Accounting",
   "category": "finance",
-  "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet",
-  "version": "3.3.1",
+  "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves",
+  "version": "3.4.0",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -14,6 +14,16 @@
   "i18nPrefixes": [
     "accounting",
     "finance.accounting"
+  ],
+  "optionalDependencies": [
+    {
+      "name": "finance/invoicing",
+      "minVersion": "4.0.0"
+    },
+    {
+      "name": "finance/purchases",
+      "minVersion": "1.0.0"
+    }
   ],
   "contributes": {
     "engine": true,
@@ -40,6 +50,12 @@
         "label": "finance.accounting.newRecurring",
         "icon": "FilePlus",
         "schema": "schemas/recurring-new.json"
+      },
+      {
+        "path": "/admin/finance/accounting/documents/:id",
+        "label": "finance.accounting.document",
+        "icon": "FileText",
+        "schema": "schemas/document.json"
       }
     ]
   },
@@ -60,7 +76,11 @@
     "journal_lines",
     "recurring_journals",
     "recurring_journal_lines",
-    "tax_reports"
+    "tax_reports",
+    "posting_accounts",
+    "supplier_accounts",
+    "posting_settings",
+    "posted_documents"
   ],
   "actions": [
     {
@@ -688,6 +708,147 @@
       "writes": [
         "tax_reports"
       ]
+    },
+    {
+      "name": "startPosting",
+      "permission": {
+        "resource": "posting_settings",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "from"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "title": "finance.accounting.input.from"
+          }
+        }
+      },
+      "reads": [
+        "accounts",
+        "posting_accounts",
+        "posting_settings"
+      ],
+      "writes": [
+        "accounts",
+        "posting_accounts",
+        "posting_settings"
+      ],
+      "enqueues": [
+        "postDocuments"
+      ]
+    },
+    {
+      "name": "stopPosting",
+      "permission": {
+        "resource": "posting_settings",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "reads": [
+        "posting_settings"
+      ],
+      "writes": [
+        "posting_settings"
+      ]
+    },
+    {
+      "name": "postDocuments",
+      "permission": {
+        "resource": "posting_settings",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "reads": [
+        "posting_settings"
+      ],
+      "writes": [],
+      "enqueues": [
+        "postDocuments"
+      ]
+    },
+    {
+      "name": "setPurchaseAccount",
+      "permission": {
+        "resource": "posted_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "account_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "common.col.account"
+          },
+          "remember": {
+            "type": "boolean",
+            "title": "finance.accounting.input.remember"
+          }
+        }
+      },
+      "reads": [
+        "posted_documents",
+        "supplier_accounts",
+        "accounts",
+        "journal_entries",
+        "journal_lines",
+        "fiscal_years"
+      ],
+      "writes": [
+        "posted_documents",
+        "supplier_accounts",
+        "journal_entries",
+        "journal_lines"
+      ]
+    },
+    {
+      "name": "confirmDocument",
+      "permission": {
+        "resource": "posted_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "posted_documents"
+      ],
+      "writes": [
+        "posted_documents"
+      ]
     }
   ],
   "jobs": [
@@ -713,12 +874,49 @@
         "limit": 1,
         "backoff": true
       }
+    },
+    {
+      "name": "postDocuments",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "posting_settings",
+        "posting_accounts",
+        "supplier_accounts",
+        "posted_documents",
+        "journal_entries",
+        "journal_lines",
+        "fiscal_years",
+        "exchange_rates",
+        "company_profile",
+        "products",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "purchase_invoices",
+        "purchase_payments"
+      ],
+      "writes": [
+        "posting_settings",
+        "posted_documents",
+        "journal_entries",
+        "journal_lines"
+      ],
+      "schedule": "*/5 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      },
+      "timeoutSeconds": 60
     }
   ],
   "integrity": {
-    "engineSha256": "d6117cbad0365adce8988f9c18894fea4fe24854d133674382e663b5d355ccfa",
-    "sourceSha256": "ac399d0c0a256c27f8ce98fe231f03244e62fc8009a2817171ff76c9f9ba514c",
-    "schemaSha256": "9e3e2ab7134f662be3e0fd5424f8b093314e58b7a0d1997847c1517f020cd4c1",
-    "jobsSha256": "360745c887fcdd262725beeea41147694106e5f5ab0d86d5a609b5050bc30a9a"
+    "engineSha256": "043147cb49759b2ee4c318852cdbee3d763c952a4c7fc5ba22c221c9675c54d8",
+    "sourceSha256": "c5dadee8eb18e78ad8da222828ec5ba8f82af94faee9b86ccb1651041d03e777",
+    "schemaSha256": "87f06bc47cf1d2d1f8e551dfb58a25219c278c32fdd093c272b62c551aa8207d",
+    "jobsSha256": "64525f26b66e872adcf8fe0099d8e4da041338cf225fc467bf92e039a5295c23"
   }
 }

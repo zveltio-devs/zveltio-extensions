@@ -1,0 +1,402 @@
+// The entries an invoice, its credit notes and its payments ask for, worked out
+// from the documents alone: no reads, no writes. Amounts are whole cents, a
+// debit positive and a credit negative, so a reversal is its invoice with the
+// sign changed. Each line names what it stands for; `documents.ts` finds the account.
+//
+// The rules are Romanian (OMFP 1802/2014, Codul fiscal art. 282, 297, 307, 331),
+// and so are the entries' words: Legea contabilității 82/1991 art. 4 keeps the
+// books in Romanian and in lei.
+
+export type Row = Record<string, unknown>;
+
+/** What a line stands for. The operator ties each to an account (`posting_accounts`). */
+export const PURPOSES = {
+  customers: ['4111', 'Clienți', 'asset'],
+  advances: ['419', 'Clienți - creditori', 'liability'],
+  sales_goods: ['707', 'Venituri din vânzarea mărfurilor', 'revenue'],
+  sales_services: ['704', 'Venituri din servicii prestate', 'revenue'],
+  suppliers: ['401', 'Furnizori', 'liability'],
+  purchases: ['628', 'Alte cheltuieli cu serviciile executate de terți', 'expense'],
+  vat_collected: ['4427', 'TVA colectată', 'liability'],
+  vat_deductible: ['4426', 'TVA deductibilă', 'asset'],
+  vat_pending: ['4428', 'TVA neexigibilă', 'liability'],
+  bank: ['5121', 'Conturi la bănci în lei', 'asset'],
+  bank_currency: ['5124', 'Conturi la bănci în valută', 'asset'],
+  cash: ['5311', 'Casa în lei', 'asset'],
+  cash_currency: ['5314', 'Casa în valută', 'asset'],
+  card: ['5125', 'Sume în curs de decontare', 'asset'],
+  cheques: ['5112', 'Cecuri de încasat', 'asset'],
+  clearing: ['473', 'Decontări din operațiuni în curs de clarificare', 'asset'],
+  rate_loss: ['6651', 'Diferențe nefavorabile de curs valutar', 'expense'],
+  rate_gain: ['7651', 'Diferențe favorabile de curs valutar', 'revenue'],
+  rounding_loss: ['6588', 'Alte cheltuieli de exploatare', 'expense'],
+  rounding_gain: ['7588', 'Alte venituri din exploatare', 'revenue'],
+} as const;
+export type Purpose = keyof typeof PURPOSES;
+
+/** What a person should look at, though the entry is posted. */
+export type Check = 'account' | 'reverse_charge' | 'foreign_vat' | 'advance' | 'amounts' | 'vat_timing';
+/** How the firm itself stands with VAT: not registered, registered, on collection. */
+export type FirmVat = 'none' | 'normal' | 'cash';
+export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment';
+
+export interface Line {
+  to: Purpose;
+  /** Cents of lei: a debit is positive, a credit negative. */
+  amount: number;
+  /** Cents of the document's own currency, when it is not lei. */
+  foreign?: number;
+}
+
+export interface Entry {
+  key: string;
+  kind: Kind;
+  date: string;
+  number: string;
+  partner: string;
+  /** Cents of the document's currency. */
+  total: number;
+  currency: string;
+  rate: number;
+  description: string;
+  lines: Line[];
+  check?: Check;
+  /** Why it cannot be posted: there is no rate for its day. */
+  problem?: string;
+}
+
+/** Lei for one unit of a currency on a day, or null while nobody recorded it. */
+export type RateAt = (currency: string, date: string) => number | null;
+
+// The standard rate since 1 August 2025 (Legea 141/2025), for a buyer who owes the VAT the invoice leaves out.
+const STANDARD_VAT = 21;
+const EU = new Set('AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI'.split(' '));
+
+/** Whole cents, half away from zero: 1.005 is 101, and a credit note rounds as its invoice does. */
+export const toCents = (v: unknown): number => {
+  const x = Number(v ?? 0) * 100;
+  return Math.sign(x) * Math.round(Math.abs(x) + 1e-6) || 0;
+};
+const times = (cents: number, rate: number) => toCents((cents * rate) / 100);
+const day = (v: unknown) => String(v ?? '').slice(0, 10);
+const text = (v: unknown) => String(v ?? '').trim();
+
+/** `total` shared by weight, to the cent: the last share takes what rounding left. */
+function share<T>(total: number, of: [T, number][]): [T, number][] {
+  const sum = of.reduce((s, [, w]) => s + w, 0);
+  let left = total;
+  return of.map(([what, w], i) => {
+    const part = i === of.length - 1 || sum === 0 ? left : Math.round((total * w) / sum);
+    left -= part;
+    return [what, part];
+  });
+}
+
+/**
+ * What is still open on an invoice, moved on by each settlement: the amount in
+ * its currency, the same at the invoice's rate, and the VAT that waits for the
+ * money. The settlement that closes it takes all that is left of each.
+ */
+class Balance {
+  constructor(
+    private open: number,
+    private lei: number,
+    private pending: number,
+    private rate: number,
+  ) {}
+
+  settle(amount: number): { lei: number; vat: number } {
+    const same = Math.sign(this.open) === Math.sign(amount);
+    const covers = !same ? 0 : Math.abs(amount) >= Math.abs(this.open) ? this.open : amount;
+    const part = (x: number) => (covers === 0 ? 0 : covers === this.open ? x : Math.round((x * covers) / this.open));
+    const vat = part(this.pending);
+    // What goes past the balance (a credit note took it first) is at the invoice's own rate.
+    const lei = part(this.lei) + times(amount - covers, this.rate);
+    this.open -= amount;
+    this.lei -= lei;
+    this.pending -= vat;
+    return { lei, vat };
+  }
+
+  /** A credit note takes from the invoice; its VAT comes first out of what is not due yet (Cod fiscal art. 282 alin. (10)). */
+  reduce(amount: number, lei: number, vat: number): number {
+    const fromPending = Math.min(vat, Math.max(this.pending, 0));
+    this.open -= amount;
+    this.lei -= lei;
+    this.pending -= fromPending;
+    return fromPending;
+  }
+}
+
+const byDate = (field: string) => (a: Row, b: Row) =>
+  day(a[field]).localeCompare(day(b[field])) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id));
+
+const RECEIVED: Record<string, Purpose> = { transfer: 'bank', cash: 'cash', card: 'card', check: 'cheques' };
+const PAID: Record<string, Purpose> = { transfer: 'bank', cash: 'cash', card: 'bank' };
+/** Where the money is. A set-off, or a method that says nothing, waits in the clearing account for its other half. */
+function moneyIn(method: unknown, of: Record<string, Purpose>, currency: string): Purpose {
+  const to = of[text(method)] ?? 'clearing';
+  if (currency === 'RON' || (to !== 'bank' && to !== 'cash')) return to;
+  return to === 'bank' ? 'bank_currency' : 'cash_currency';
+}
+
+const drop0 = (lines: Line[]) => lines.filter((l) => l.amount !== 0);
+
+/** One payment: the money, the partner's account at the invoice's rate, the rate difference, and the VAT that falls due. */
+function settlement(o: {
+  way: 'in' | 'out';
+  amount: number;
+  currency: string;
+  rate: number | null;
+  closed: { lei: number; vat: number };
+  money: Purpose;
+  partner: Purpose;
+}): Line[] {
+  const sign = o.way === 'in' ? 1 : -1;
+  const lei = o.currency === 'RON' ? o.amount : times(o.amount, o.rate ?? 0);
+  const foreign = o.currency === 'RON' ? {} : { foreign: o.amount };
+  // More lei received than the invoice was booked at is a gain; more paid is a loss.
+  const gain = sign * (lei - o.closed.lei);
+  return drop0([
+    { to: o.money, amount: sign * lei, ...foreign },
+    { to: o.partner, amount: -sign * o.closed.lei, ...foreign },
+    { to: gain > 0 ? 'rate_gain' : 'rate_loss', amount: -gain },
+    { to: 'vat_pending', amount: sign * o.closed.vat },
+    { to: o.way === 'in' ? 'vat_collected' : 'vat_deductible', amount: -sign * o.closed.vat },
+  ]);
+}
+
+const noRate = (currency: string, date: string) =>
+  `No exchange rate from ${currency} to RON for ${date}: record it in Exchange rates.`;
+
+export interface Sale {
+  invoice: Row;
+  /** What each line adds to the invoice's base, and whether it sells goods. */
+  lines: { base: number; goods: boolean }[];
+  notes: Row[];
+  payments: Row[];
+}
+
+const creditNote = (n: Row, to: { revenue: [Purpose, number][]; rate: number; pending: number }): Entry => {
+  const currency = text(n.currency) || 'RON';
+  const total = toCents(n.total);
+  const lei = times(total, to.rate);
+  const vat = times(toCents(n.tax_amount), to.rate);
+  return {
+    key: `credit_notes:${n.id}`,
+    kind: 'credit_note',
+    date: day(n.issue_date),
+    number: text(n.number),
+    partner: text(n.client_name),
+    total,
+    currency,
+    rate: to.rate,
+    description: `Notă de credit ${text(n.number)}, ${text(n.client_name)}`,
+    lines: drop0([
+      ...share(lei - vat, to.revenue).map(([p, amount]) => ({ to: p, amount })),
+      { to: 'vat_pending', amount: to.pending },
+      { to: 'vat_collected', amount: vat - to.pending },
+      { to: 'customers', amount: -lei, ...(currency === 'RON' ? {} : { foreign: total }) },
+    ]),
+  };
+};
+
+/** A credit note that names no invoice, at the rate of its day. */
+export function looseNote(n: Row, rateAt: RateAt): Entry {
+  const currency = text(n.currency) || 'RON';
+  const rate = currency === 'RON' ? 1 : rateAt(currency, day(n.issue_date));
+  const e = creditNote(n, { revenue: [['sales_services', 1]], rate: rate ?? 1, pending: 0 });
+  return rate ? e : { ...e, problem: noRate(currency, e.date) };
+}
+
+/**
+ * An issued invoice with its credit notes and the money received on it. A
+ * proforma sells nothing: what is paid on it is an advance. A cancelled invoice
+ * asks for no entry; money already received on it stays received.
+ */
+export function saleEntries({ invoice: i, lines, notes, payments }: Sale, rateAt: RateAt): Entry[] {
+  const currency = text(i.currency) || 'RON';
+  const rate = currency === 'RON' ? 1 : Number(i.exchange_rate) || 1;
+  const number = text(i.number);
+  const partner = text(i.client_name);
+  const sells = i.doc_type === 'invoice' && i.status !== 'cancelled';
+  const total = toCents(i.total);
+  const lei = times(total, rate);
+  const charged = i.vat_regime == null || i.vat_regime === 'standard' || i.vat_regime === 'vat_on_collection';
+  const cash = i.vat_regime === 'vat_on_collection';
+  const vat = !charged ? 0 : currency !== 'RON' && i.tax_amount_ron != null ? toCents(i.tax_amount_ron) : times(toCents(i.tax_amount), rate);
+
+  const goods = lines.reduce((s, l) => s + (l.goods ? l.base : 0), 0);
+  const services = lines.reduce((s, l) => s + (l.goods ? 0 : l.base), 0);
+  const parts: [Purpose, number][] = [['sales_goods', goods], ['sales_services', services]];
+  const kept = parts.filter(([, w]) => w !== 0);
+  // Weights that cancel out (goods returned against a service) cannot share a sum.
+  const revenue: [Purpose, number][] = kept.length && goods + services !== 0 ? kept : [['sales_services', 1]];
+
+  const out: Entry[] = [];
+  const base = { currency, number, partner };
+  if (sells) {
+    out.push({
+      ...base,
+      key: `invoices:${i.id}`,
+      kind: 'sale',
+      date: day(i.issue_date),
+      total,
+      rate,
+      description: `Factura ${number}, ${partner}`,
+      lines: drop0([
+        { to: 'customers', amount: lei, ...(currency === 'RON' ? {} : { foreign: total }) },
+        ...share(lei - vat, revenue).map(([p, amount]) => ({ to: p, amount: -amount })),
+        { to: cash ? 'vat_pending' : 'vat_collected', amount: -vat },
+      ]),
+      // A reversal of an invoice on collection: how much of its VAT was already due is not on the document.
+      ...(cash && total < 0 ? { check: 'vat_timing' as const } : {}),
+    });
+  }
+
+  const balance = new Balance(total, lei, sells && cash ? vat : 0, rate);
+  const moves = [
+    ...notes.map((n) => ({ n, date: n.issue_date, created_at: n.created_at, id: n.id })),
+    ...payments.map((p) => ({ p, date: p.payment_date, created_at: p.created_at, id: p.id })),
+  ].sort(byDate('date')) as { n?: Row; p?: Row }[];
+  const own = new Set(notes.map((n) => text(n.id)));
+  for (const { n, p } of moves) {
+    if (n) {
+      const total = toCents(n.total);
+      const vat = times(toCents(n.tax_amount), rate);
+      const pending = balance.reduce(total, times(total, rate), vat);
+      out.push(creditNote(n, { revenue, rate, pending }));
+      continue;
+    }
+    if (!p) continue;
+    // The note was taken off when it was issued.
+    if (p.payment_method === 'credit_note' && own.has(text(p.credit_note_id))) continue;
+    const amount = toCents(p.amount);
+    const date = day(p.payment_date);
+    const closed = balance.settle(amount);
+    const receipt = {
+      ...base,
+      key: `invoice_payments:${p.id}`,
+      kind: 'receipt' as const,
+      date,
+      total: amount,
+      rate,
+      description: `Încasare factura ${number}, ${partner}`,
+    };
+    if (p.payment_method === 'credit_note') {
+      // Another invoice's note settles this one: no money moves, but the VAT falls due.
+      if (closed.vat) out.push({ ...receipt, lines: [{ to: 'vat_pending', amount: closed.vat }, { to: 'vat_collected', amount: -closed.vat }] });
+      continue;
+    }
+    const today = currency === 'RON' ? 1 : rateAt(currency, date);
+    const advance = i.doc_type === 'proforma';
+    out.push({
+      ...receipt,
+      ...(advance ? { description: `Avans pe proforma ${number}, ${partner}`, check: 'advance' as const } : {}),
+      rate: today ?? rate,
+      lines: settlement({
+        way: 'in',
+        amount,
+        currency,
+        rate: today,
+        // An advance is worth what the bank received.
+        closed: advance ? { lei: times(amount, today ?? 0), vat: 0 } : closed,
+        money: moneyIn(p.payment_method, RECEIVED, currency),
+        partner: advance ? 'advances' : 'customers',
+      }),
+      ...(today ? {} : { problem: noRate(currency, date) }),
+    });
+  }
+  return out;
+}
+
+/** A supplier's invoice or credit note (kept negative) with what was paid on it. */
+export function purchaseEntries({ invoice: i, payments }: { invoice: Row; payments: Row[] }, firm: FirmVat, rateAt: RateAt): Entry[] {
+  const currency = text(i.currency) || 'RON';
+  const date = day(i.issue_date);
+  const number = text(i.number);
+  const partner = text(i.supplier_name);
+  const country = (text(i.supplier_country) || 'RO').toUpperCase();
+  const stated = toCents(i.vat_total);
+  // The rate the invoice states, by itself or through its VAT in lei; else the day's.
+  const rate =
+    currency === 'RON' ? 1 : Number(i.exchange_rate) || (stated && Number(i.vat_total_ron) ? Number(i.vat_total_ron) / Number(i.vat_total) : 0) || rateAt(currency, date);
+  const r = rate ?? 0;
+  const vatLei = currency !== 'RON' && i.vat_total_ron != null ? toCents(i.vat_total_ron) : times(stated, r);
+  const total = toCents(i.total);
+  const payable = toCents(i.payable ?? i.total);
+  const prepaid = toCents(i.prepaid);
+  // What the supplier rounded the total by, so that paying the invoice closes its account.
+  const rounding = payable - (total - prepaid);
+  const small = Math.abs(rounding) <= 100;
+  const owed = total + (small ? rounding : 0);
+  const totalLei = times(total, r);
+  const owedLei = times(owed, r);
+
+  // VAT is taken back only by a firm registered for it, and only Romanian VAT; any other is part of the cost.
+  const deducts = firm !== 'none' && country === 'RO';
+  const vat = deducts ? vatLei : 0;
+  const waits = vat !== 0 && (firm === 'cash' || Boolean(i.vat_on_collection));
+  const breakdown = (Array.isArray(i.vat_breakdown) ? i.vat_breakdown : []) as Row[];
+  const reversed = breakdown.filter((b) => b.category === 'AE' || b.category === 'K').reduce((s, b) => s + toCents(b.base), 0);
+  const fromEu = country !== 'RO' && EU.has(country) && stated === 0 ? total : 0;
+  const self = firm === 'none' ? 0 : times(Math.round(((reversed || fromEu) * STANDARD_VAT) / 100), r);
+
+  const check: Check | undefined = self
+    ? 'reverse_charge'
+    : country !== 'RO' || reversed
+      ? 'foreign_vat'
+      : prepaid !== 0 || !small
+        ? 'amounts'
+        : undefined;
+  const base = { currency, number, partner };
+  const credit = i.doc_type === 'credit_note';
+  const named = `${credit ? 'notă de credit' : 'factură'} furnizor ${number}, ${partner}`;
+  const out: Entry[] = [
+    {
+      ...base,
+      key: `purchase_invoices:${i.id}`,
+      kind: 'purchase',
+      date,
+      total,
+      rate: r || 1,
+      description: `Primire ${named}`,
+      lines: drop0([
+        { to: 'purchases', amount: totalLei - vat },
+        { to: waits ? 'vat_pending' : 'vat_deductible', amount: vat },
+        { to: 'vat_deductible', amount: self },
+        { to: 'vat_collected', amount: -self },
+        { to: owedLei > totalLei ? 'rounding_loss' : 'rounding_gain', amount: owedLei - totalLei },
+        { to: 'suppliers', amount: -owedLei, ...(currency === 'RON' ? {} : { foreign: owed }) },
+      ]),
+      ...(check ? { check } : {}),
+      ...(rate ? {} : { problem: noRate(currency, date) }),
+    },
+  ];
+  const balance = new Balance(payable, times(payable, r), waits ? vat : 0, r);
+  for (const p of [...payments].sort(byDate('payment_date'))) {
+    const amount = toCents(p.amount);
+    const paidOn = day(p.payment_date);
+    const today = currency === 'RON' ? 1 : rateAt(currency, paidOn);
+    out.push({
+      ...base,
+      key: `purchase_payments:${p.id}`,
+      kind: 'payment',
+      date: paidOn,
+      total: amount,
+      rate: today ?? 1,
+      description: `Plată ${named}`,
+      lines: settlement({
+        way: 'out',
+        amount,
+        currency,
+        rate: today,
+        closed: balance.settle(amount),
+        money: moneyIn(p.payment_method, PAID, currency),
+        partner: 'suppliers',
+      }),
+      ...(rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }),
+    });
+  }
+  return out;
+}

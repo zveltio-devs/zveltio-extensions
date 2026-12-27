@@ -1,0 +1,104 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "accounting.document",
+  "title": "finance.accounting.document",
+  "type": "detail",
+  "collection": "posted_documents",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "document_date",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "posted": "success",
+        "problem": "danger",
+        "not_posted": "muted"
+      }
+    },
+    "kind",
+    {
+      "field": "document_number",
+      "display": "mono"
+    },
+    "partner",
+    "amount",
+    "currency",
+    "to_check",
+    "account_id",
+    "firm_vat",
+    "problem"
+  ],
+  "actions": [
+    {
+      "action": "setPurchaseAccount",
+      "label": "finance.accounting.btn.setAccount",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "account_id",
+        "remember"
+      ],
+      "pick": {
+        "account_id": "accounts"
+      },
+      "prefill": {
+        "account_id": {
+          "$record": "account_id"
+        },
+        "remember": true
+      },
+      "when": [
+        {
+          "field": "kind",
+          "op": "eq",
+          "value": "purchase"
+        }
+      ]
+    },
+    {
+      "action": "confirmDocument",
+      "label": "finance.accounting.btn.checked",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "to_check",
+          "op": "not_null"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "journal_lines",
+      "title": "finance.accounting.ui.lines",
+      "filter": [
+        {
+          "field": "entry_id",
+          "op": "eq",
+          "value": {
+            "$record": "entry_id"
+          }
+        }
+      ],
+      "fields": [
+        "account_id",
+        "debit",
+        "credit",
+        "currency",
+        "amount_foreign"
+      ]
+    }
+  ]
+}

@@ -82,5 +82,21 @@
   "finance.accounting.ui.totals": "Totaux",
   "finance.accounting.voidConfirm": "Annuler cette écriture ? Une écriture d'extourne datée d'aujourd'hui la retire des livres.",
   "finance.accounting.voidEntry": "Annuler l'écriture",
-  "finance.accounting.d300Draft": "Le fichier est un brouillon pour le comptable : les montants des comptes de TVA sur la période. Ce n’est pas la déclaration D300 et l’ANAF ne l’accepte pas. Continuer ?"
+  "finance.accounting.d300Draft": "Le fichier est un brouillon pour le comptable : les montants des comptes de TVA sur la période. Ce n’est pas la déclaration D300 et l’ANAF ne l’accepte pas. Continuer ?",
+  "finance.accounting.btn.checked": "C’est correct",
+  "finance.accounting.btn.postNow": "Comptabiliser maintenant",
+  "finance.accounting.btn.setAccount": "Choisir le compte",
+  "finance.accounting.btn.startPosting": "Comptabiliser les documents à partir d’une date",
+  "finance.accounting.btn.stopPosting": "Arrêter",
+  "finance.accounting.input.from": "À partir du",
+  "finance.accounting.input.remember": "Aussi pour les prochaines factures de ce fournisseur",
+  "finance.accounting.stopConfirm": "Arrêter la comptabilisation des documents ? Ce qui est comptabilisé reste.",
+  "finance.accounting.tab.documents": "Documents",
+  "finance.accounting.tab.posted": "Comptabilisés",
+  "finance.accounting.tab.toCheck": "À vérifier",
+  "finance.accounting.tab.notPosted": "Non comptabilisés",
+  "finance.accounting.tab.supplierAccounts": "Comptes par fournisseur",
+  "finance.accounting.tab.postingAccounts": "Comptes pour les documents",
+  "finance.accounting.tab.posting": "Démarrer et arrêter",
+  "finance.accounting.document": "Document en comptabilité"
 }

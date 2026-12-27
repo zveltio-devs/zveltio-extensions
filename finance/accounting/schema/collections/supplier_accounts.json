@@ -1,0 +1,146 @@
+{
+  "name": "supplier_accounts",
+  "displayName": "Accounts by supplier",
+  "translations": {
+    "ro": {
+      "displayName": "Conturi pe furnizor"
+    },
+    "de": {
+      "displayName": "Konten je Lieferant"
+    },
+    "fr": {
+      "displayName": "Comptes par fournisseur"
+    },
+    "es": {
+      "displayName": "Cuentas por proveedor"
+    },
+    "it": {
+      "displayName": "Conti per fornitore"
+    },
+    "hu": {
+      "displayName": "Számlák szállítónként"
+    },
+    "nl": {
+      "displayName": "Rekeningen per leverancier"
+    },
+    "pl": {
+      "displayName": "Konta według dostawcy"
+    }
+  },
+  "fields": [
+    {
+      "name": "supplier_id",
+      "type": "uuid",
+      "label": "Supplier ID",
+      "required": true,
+      "unique": true,
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "ID furnizor"
+        },
+        "de": {
+          "label": "Lieferanten-ID"
+        },
+        "fr": {
+          "label": "ID fournisseur"
+        },
+        "es": {
+          "label": "ID de proveedor"
+        },
+        "it": {
+          "label": "ID fornitore"
+        },
+        "hu": {
+          "label": "Szállítóazonosító"
+        },
+        "nl": {
+          "label": "Leveranciers-ID"
+        },
+        "pl": {
+          "label": "ID dostawcy"
+        }
+      }
+    },
+    {
+      "name": "supplier_name",
+      "type": "text",
+      "label": "Supplier",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "Furnizor"
+        },
+        "de": {
+          "label": "Lieferant"
+        },
+        "fr": {
+          "label": "Fournisseur"
+        },
+        "es": {
+          "label": "Proveedor"
+        },
+        "it": {
+          "label": "Fornitore"
+        },
+        "hu": {
+          "label": "Szállító"
+        },
+        "nl": {
+          "label": "Leverancier"
+        },
+        "pl": {
+          "label": "Dostawca"
+        }
+      }
+    },
+    {
+      "name": "account_id",
+      "type": "m2o",
+      "label": "Account",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "accounts"
+      },
+      "translations": {
+        "ro": {
+          "label": "Cont"
+        },
+        "de": {
+          "label": "Konto"
+        },
+        "fr": {
+          "label": "Compte"
+        },
+        "es": {
+          "label": "Cuenta"
+        },
+        "it": {
+          "label": "Conto"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Rekening"
+        },
+        "pl": {
+          "label": "Konto"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "supplier_accounts_account_id",
+      "type": "m2o",
+      "field": "account_id",
+      "target": "accounts",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

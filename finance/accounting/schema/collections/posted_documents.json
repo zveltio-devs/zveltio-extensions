@@ -1,0 +1,872 @@
+{
+  "name": "posted_documents",
+  "displayName": "Documents in the books",
+  "translations": {
+    "ro": {
+      "displayName": "Documente în contabilitate"
+    },
+    "de": {
+      "displayName": "Belege in der Buchhaltung"
+    },
+    "fr": {
+      "displayName": "Documents en comptabilité"
+    },
+    "es": {
+      "displayName": "Documentos en contabilidad"
+    },
+    "it": {
+      "displayName": "Documenti in contabilità"
+    },
+    "hu": {
+      "displayName": "Bizonylatok a könyvelésben"
+    },
+    "nl": {
+      "displayName": "Documenten in de boekhouding"
+    },
+    "pl": {
+      "displayName": "Dokumenty w księgach"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "key",
+      "type": "text",
+      "label": "Record",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": {
+          "label": "Înregistrare"
+        },
+        "de": {
+          "label": "Datensatz"
+        },
+        "fr": {
+          "label": "Enregistrement"
+        },
+        "es": {
+          "label": "Registro"
+        },
+        "it": {
+          "label": "Record"
+        },
+        "hu": {
+          "label": "Rekord"
+        },
+        "nl": {
+          "label": "Record"
+        },
+        "pl": {
+          "label": "Rekord"
+        }
+      }
+    },
+    {
+      "name": "root",
+      "type": "text",
+      "label": "Settled with",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Tratat împreună cu"
+        },
+        "de": {
+          "label": "Verarbeitet mit"
+        },
+        "fr": {
+          "label": "Traité avec"
+        },
+        "es": {
+          "label": "Tratado con"
+        },
+        "it": {
+          "label": "Gestito con"
+        },
+        "hu": {
+          "label": "Együtt kezelve"
+        },
+        "nl": {
+          "label": "Verwerkt met"
+        },
+        "pl": {
+          "label": "Rozliczane z"
+        }
+      }
+    },
+    {
+      "name": "kind",
+      "type": "enum",
+      "label": "Document",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "values": [
+          "sale",
+          "credit_note",
+          "receipt",
+          "purchase",
+          "payment"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "sale": "Invoice",
+            "credit_note": "Credit note",
+            "receipt": "Receipt",
+            "purchase": "Supplier invoice",
+            "payment": "Payment"
+          }
+        },
+        "ro": {
+          "label": "Document",
+          "values": {
+            "sale": "Factură emisă",
+            "credit_note": "Notă de credit",
+            "receipt": "Încasare",
+            "purchase": "Factură de la furnizor",
+            "payment": "Plată"
+          }
+        },
+        "de": {
+          "label": "Beleg",
+          "values": {
+            "sale": "Ausgangsrechnung",
+            "credit_note": "Gutschrift",
+            "receipt": "Zahlungseingang",
+            "purchase": "Eingangsrechnung",
+            "payment": "Zahlung"
+          }
+        },
+        "fr": {
+          "label": "Document",
+          "values": {
+            "sale": "Facture émise",
+            "credit_note": "Avoir",
+            "receipt": "Encaissement",
+            "purchase": "Facture fournisseur",
+            "payment": "Paiement"
+          }
+        },
+        "es": {
+          "label": "Documento",
+          "values": {
+            "sale": "Factura emitida",
+            "credit_note": "Nota de crédito",
+            "receipt": "Cobro",
+            "purchase": "Factura de proveedor",
+            "payment": "Pago"
+          }
+        },
+        "it": {
+          "label": "Documento",
+          "values": {
+            "sale": "Fattura emessa",
+            "credit_note": "Nota di credito",
+            "receipt": "Incasso",
+            "purchase": "Fattura fornitore",
+            "payment": "Pagamento"
+          }
+        },
+        "hu": {
+          "label": "Bizonylat",
+          "values": {
+            "sale": "Kimenő számla",
+            "credit_note": "Jóváíró számla",
+            "receipt": "Bevétel",
+            "purchase": "Szállítói számla",
+            "payment": "Kifizetés"
+          }
+        },
+        "nl": {
+          "label": "Document",
+          "values": {
+            "sale": "Verkoopfactuur",
+            "credit_note": "Creditnota",
+            "receipt": "Ontvangst",
+            "purchase": "Inkoopfactuur",
+            "payment": "Betaling"
+          }
+        },
+        "pl": {
+          "label": "Dokument",
+          "values": {
+            "sale": "Faktura sprzedaży",
+            "credit_note": "Faktura korygująca",
+            "receipt": "Wpływ",
+            "purchase": "Faktura zakupu",
+            "payment": "Płatność"
+          }
+        }
+      }
+    },
+    {
+      "name": "document_date",
+      "type": "date",
+      "label": "Date",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Dată"
+        },
+        "de": {
+          "label": "Datum"
+        },
+        "fr": {
+          "label": "Date"
+        },
+        "es": {
+          "label": "Fecha"
+        },
+        "it": {
+          "label": "Data"
+        },
+        "hu": {
+          "label": "Dátum"
+        },
+        "nl": {
+          "label": "Datum"
+        },
+        "pl": {
+          "label": "Data"
+        }
+      }
+    },
+    {
+      "name": "document_number",
+      "type": "text",
+      "label": "Number",
+      "translations": {
+        "ro": {
+          "label": "Număr"
+        },
+        "de": {
+          "label": "Nummer"
+        },
+        "fr": {
+          "label": "Numéro"
+        },
+        "es": {
+          "label": "Número"
+        },
+        "it": {
+          "label": "Numero"
+        },
+        "hu": {
+          "label": "Szám"
+        },
+        "nl": {
+          "label": "Nummer"
+        },
+        "pl": {
+          "label": "Numer"
+        }
+      }
+    },
+    {
+      "name": "partner",
+      "type": "text",
+      "label": "Partner",
+      "translations": {
+        "ro": {
+          "label": "Partener"
+        },
+        "de": {
+          "label": "Geschäftspartner"
+        },
+        "fr": {
+          "label": "Partenaire"
+        },
+        "es": {
+          "label": "Tercero"
+        },
+        "it": {
+          "label": "Partner"
+        },
+        "hu": {
+          "label": "Partner"
+        },
+        "nl": {
+          "label": "Relatie"
+        },
+        "pl": {
+          "label": "Kontrahent"
+        }
+      }
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "label": "Amount",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Sumă"
+        },
+        "de": {
+          "label": "Betrag"
+        },
+        "fr": {
+          "label": "Montant"
+        },
+        "es": {
+          "label": "Importe"
+        },
+        "it": {
+          "label": "Importo"
+        },
+        "hu": {
+          "label": "Összeg"
+        },
+        "nl": {
+          "label": "Bedrag"
+        },
+        "pl": {
+          "label": "Kwota"
+        }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": {
+          "label": "Monedă"
+        },
+        "de": {
+          "label": "Währung"
+        },
+        "fr": {
+          "label": "Devise"
+        },
+        "es": {
+          "label": "Moneda"
+        },
+        "it": {
+          "label": "Valuta"
+        },
+        "hu": {
+          "label": "Pénznem"
+        },
+        "nl": {
+          "label": "Valuta"
+        },
+        "pl": {
+          "label": "Waluta"
+        }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "indexed": true,
+      "defaultValue": "not_posted",
+      "options": {
+        "values": [
+          "posted",
+          "problem",
+          "not_posted"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "posted": "Posted",
+            "problem": "Problem",
+            "not_posted": "Nothing to post"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "posted": "Înregistrat",
+            "problem": "Cu problemă",
+            "not_posted": "Fără înregistrare"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "posted": "Gebucht",
+            "problem": "Problem",
+            "not_posted": "Nichts zu buchen"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "posted": "Comptabilisé",
+            "problem": "Problème",
+            "not_posted": "Rien à comptabiliser"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "posted": "Contabilizado",
+            "problem": "Con problema",
+            "not_posted": "Nada que contabilizar"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "posted": "Registrato",
+            "problem": "Con problema",
+            "not_posted": "Niente da registrare"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "posted": "Könyvelve",
+            "problem": "Hibás",
+            "not_posted": "Nincs mit könyvelni"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "posted": "Geboekt",
+            "problem": "Probleem",
+            "not_posted": "Niets te boeken"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "posted": "Zaksięgowany",
+            "problem": "Z problemem",
+            "not_posted": "Brak do zaksięgowania"
+          }
+        }
+      }
+    },
+    {
+      "name": "problem",
+      "type": "textarea",
+      "label": "What went wrong",
+      "translations": {
+        "ro": {
+          "label": "Ce nu a mers"
+        },
+        "de": {
+          "label": "Was schiefging"
+        },
+        "fr": {
+          "label": "Ce qui n’a pas marché"
+        },
+        "es": {
+          "label": "Qué ha fallado"
+        },
+        "it": {
+          "label": "Cosa non ha funzionato"
+        },
+        "hu": {
+          "label": "Mi volt a hiba"
+        },
+        "nl": {
+          "label": "Wat er misging"
+        },
+        "pl": {
+          "label": "Co poszło nie tak"
+        }
+      }
+    },
+    {
+      "name": "to_check",
+      "type": "enum",
+      "label": "To check",
+      "indexed": true,
+      "options": {
+        "values": [
+          "account",
+          "reverse_charge",
+          "foreign_vat",
+          "advance",
+          "amounts",
+          "vat_timing"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "account": "The account was not chosen",
+            "reverse_charge": "Reverse charge at the standard rate",
+            "foreign_vat": "VAT on a purchase from abroad",
+            "advance": "Advance: its VAT is not posted",
+            "amounts": "Paid in advance, or amounts that differ",
+            "vat_timing": "Reversal under VAT on collection"
+          }
+        },
+        "ro": {
+          "label": "De verificat",
+          "values": {
+            "account": "Contul nu a fost ales",
+            "reverse_charge": "Taxare inversă la cota standard",
+            "foreign_vat": "TVA la o achiziție din străinătate",
+            "advance": "Avans: TVA nu este înregistrată",
+            "amounts": "Plătit în avans sau sume diferite",
+            "vat_timing": "Stornare cu TVA la încasare"
+          }
+        },
+        "de": {
+          "label": "Zu prüfen",
+          "values": {
+            "account": "Das Konto wurde nicht gewählt",
+            "reverse_charge": "Reverse-Charge zum Regelsatz",
+            "foreign_vat": "USt bei Auslandseinkauf",
+            "advance": "Anzahlung: USt nicht gebucht",
+            "amounts": "Vorausbezahlt oder abweichende Beträge",
+            "vat_timing": "Storno bei Ist-Versteuerung"
+          }
+        },
+        "fr": {
+          "label": "À vérifier",
+          "values": {
+            "account": "Le compte n’a pas été choisi",
+            "reverse_charge": "Autoliquidation au taux normal",
+            "foreign_vat": "TVA sur un achat à l’étranger",
+            "advance": "Acompte : TVA non comptabilisée",
+            "amounts": "Payé d’avance ou montants différents",
+            "vat_timing": "Annulation avec TVA à l’encaissement"
+          }
+        },
+        "es": {
+          "label": "Por revisar",
+          "values": {
+            "account": "La cuenta no se ha elegido",
+            "reverse_charge": "Inversión del sujeto pasivo al tipo general",
+            "foreign_vat": "IVA de una compra en el extranjero",
+            "advance": "Anticipo: IVA sin contabilizar",
+            "amounts": "Pagado por adelantado o importes distintos",
+            "vat_timing": "Anulación con IVA de caja"
+          }
+        },
+        "it": {
+          "label": "Da verificare",
+          "values": {
+            "account": "Il conto non è stato scelto",
+            "reverse_charge": "Inversione contabile ad aliquota ordinaria",
+            "foreign_vat": "IVA su acquisto estero",
+            "advance": "Acconto: IVA non registrata",
+            "amounts": "Pagato in anticipo o importi diversi",
+            "vat_timing": "Storno con IVA per cassa"
+          }
+        },
+        "hu": {
+          "label": "Ellenőrzendő",
+          "values": {
+            "account": "A számla nincs kiválasztva",
+            "reverse_charge": "Fordított adózás általános kulccsal",
+            "foreign_vat": "Külföldi beszerzés áfája",
+            "advance": "Előleg: áfa nincs könyvelve",
+            "amounts": "Előre fizetve vagy eltérő összegek",
+            "vat_timing": "Sztornó pénzforgalmi áfával"
+          }
+        },
+        "nl": {
+          "label": "Te controleren",
+          "values": {
+            "account": "De rekening is niet gekozen",
+            "reverse_charge": "Verlegde btw tegen standaardtarief",
+            "foreign_vat": "Btw op buitenlandse aankoop",
+            "advance": "Voorschot: btw niet geboekt",
+            "amounts": "Vooruitbetaald of afwijkende bedragen",
+            "vat_timing": "Correctie met btw bij ontvangst"
+          }
+        },
+        "pl": {
+          "label": "Do sprawdzenia",
+          "values": {
+            "account": "Konto nie zostało wybrane",
+            "reverse_charge": "Odwrotne obciążenie według stawki podstawowej",
+            "foreign_vat": "VAT od zakupu zagranicznego",
+            "advance": "Zaliczka: VAT niezaksięgowany",
+            "amounts": "Zapłacono z góry lub różne kwoty",
+            "vat_timing": "Storno przy VAT kasowym"
+          }
+        }
+      }
+    },
+    {
+      "name": "entry_id",
+      "type": "m2o",
+      "label": "Journal entry",
+      "indexed": true,
+      "options": {
+        "related_collection": "journal_entries"
+      },
+      "translations": {
+        "ro": {
+          "label": "Notă contabilă"
+        },
+        "de": {
+          "label": "Buchung"
+        },
+        "fr": {
+          "label": "Écriture"
+        },
+        "es": {
+          "label": "Asiento"
+        },
+        "it": {
+          "label": "Registrazione"
+        },
+        "hu": {
+          "label": "Könyvelési tétel"
+        },
+        "nl": {
+          "label": "Boeking"
+        },
+        "pl": {
+          "label": "Zapis księgowy"
+        }
+      }
+    },
+    {
+      "name": "account_id",
+      "type": "m2o",
+      "label": "Account",
+      "indexed": true,
+      "options": {
+        "related_collection": "accounts"
+      },
+      "translations": {
+        "ro": {
+          "label": "Cont"
+        },
+        "de": {
+          "label": "Konto"
+        },
+        "fr": {
+          "label": "Compte"
+        },
+        "es": {
+          "label": "Cuenta"
+        },
+        "it": {
+          "label": "Conto"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Rekening"
+        },
+        "pl": {
+          "label": "Konto"
+        }
+      }
+    },
+    {
+      "name": "supplier_id",
+      "type": "uuid",
+      "label": "Supplier ID",
+      "translations": {
+        "ro": {
+          "label": "ID furnizor"
+        },
+        "de": {
+          "label": "Lieferanten-ID"
+        },
+        "fr": {
+          "label": "ID fournisseur"
+        },
+        "es": {
+          "label": "ID de proveedor"
+        },
+        "it": {
+          "label": "ID fornitore"
+        },
+        "hu": {
+          "label": "Szállítóazonosító"
+        },
+        "nl": {
+          "label": "Leveranciers-ID"
+        },
+        "pl": {
+          "label": "ID dostawcy"
+        }
+      }
+    },
+    {
+      "name": "firm_vat",
+      "type": "enum",
+      "label": "The firm’s VAT",
+      "options": {
+        "values": [
+          "none",
+          "normal",
+          "cash"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "none": "Not registered for VAT",
+            "normal": "Registered for VAT",
+            "cash": "VAT on collection"
+          }
+        },
+        "ro": {
+          "label": "TVA-ul firmei",
+          "values": {
+            "none": "Neplătitoare de TVA",
+            "normal": "Plătitoare de TVA",
+            "cash": "TVA la încasare"
+          }
+        },
+        "de": {
+          "label": "USt der Firma",
+          "values": {
+            "none": "Nicht USt-pflichtig",
+            "normal": "USt-pflichtig",
+            "cash": "Ist-Versteuerung"
+          }
+        },
+        "fr": {
+          "label": "TVA de l’entreprise",
+          "values": {
+            "none": "Non assujettie à la TVA",
+            "normal": "Assujettie à la TVA",
+            "cash": "TVA à l’encaissement"
+          }
+        },
+        "es": {
+          "label": "IVA de la empresa",
+          "values": {
+            "none": "No sujeta a IVA",
+            "normal": "Sujeta a IVA",
+            "cash": "IVA de caja"
+          }
+        },
+        "it": {
+          "label": "IVA dell’azienda",
+          "values": {
+            "none": "Non soggetta a IVA",
+            "normal": "Soggetta a IVA",
+            "cash": "IVA per cassa"
+          }
+        },
+        "hu": {
+          "label": "A cég áfája",
+          "values": {
+            "none": "Nem áfaalany",
+            "normal": "Áfaalany",
+            "cash": "Pénzforgalmi áfa"
+          }
+        },
+        "nl": {
+          "label": "Btw van het bedrijf",
+          "values": {
+            "none": "Niet btw-plichtig",
+            "normal": "Btw-plichtig",
+            "cash": "Btw bij ontvangst"
+          }
+        },
+        "pl": {
+          "label": "VAT firmy",
+          "values": {
+            "none": "Niezarejestrowana do VAT",
+            "normal": "Zarejestrowana do VAT",
+            "cash": "VAT kasowy"
+          }
+        }
+      }
+    },
+    {
+      "name": "fingerprint",
+      "type": "textarea",
+      "label": "What was posted",
+      "translations": {
+        "ro": {
+          "label": "Ce s-a înregistrat"
+        },
+        "de": {
+          "label": "Was gebucht wurde"
+        },
+        "fr": {
+          "label": "Ce qui a été comptabilisé"
+        },
+        "es": {
+          "label": "Qué se contabilizó"
+        },
+        "it": {
+          "label": "Cosa è stato registrato"
+        },
+        "hu": {
+          "label": "Mit könyveltek"
+        },
+        "nl": {
+          "label": "Wat is geboekt"
+        },
+        "pl": {
+          "label": "Co zaksięgowano"
+        }
+      }
+    },
+    {
+      "name": "seen",
+      "type": "text",
+      "label": "Version posted",
+      "translations": {
+        "ro": {
+          "label": "Versiunea înregistrată"
+        },
+        "de": {
+          "label": "Gebuchte Version"
+        },
+        "fr": {
+          "label": "Version comptabilisée"
+        },
+        "es": {
+          "label": "Versión contabilizada"
+        },
+        "it": {
+          "label": "Versione registrata"
+        },
+        "hu": {
+          "label": "Könyvelt változat"
+        },
+        "nl": {
+          "label": "Geboekte versie"
+        },
+        "pl": {
+          "label": "Zaksięgowana wersja"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "posted_documents_entry_id",
+      "type": "m2o",
+      "field": "entry_id",
+      "target": "journal_entries",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "posted_documents_account_id",
+      "type": "m2o",
+      "field": "account_id",
+      "target": "accounts",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}
