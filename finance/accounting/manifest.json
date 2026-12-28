@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.9.1",
+  "version": "4.10.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -1363,6 +1363,38 @@
       ]
     },
     {
+      "name": "chooseRates",
+      "permission": {
+        "resource": "posting_settings",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currencies": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "finance.accounting.input.currencies"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "title": "finance.accounting.input.ratesFrom"
+          }
+        }
+      },
+      "reads": [
+        "posting_settings"
+      ],
+      "writes": [
+        "posting_settings"
+      ],
+      "enqueues": [
+        "bnrRates"
+      ]
+    },
+    {
       "name": "postDocuments",
       "permission": {
         "resource": "posting_settings",
@@ -1627,12 +1659,36 @@
         "backoff": true
       },
       "timeoutSeconds": 60
+    },
+    {
+      "name": "bnrRates",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "posting_settings",
+        "exchange_rates"
+      ],
+      "writes": [
+        "posting_settings",
+        "exchange_rates"
+      ],
+      "egress": [
+        "curs.bnr.ro"
+      ],
+      "schedule": "15 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      },
+      "timeoutSeconds": 120
     }
   ],
   "integrity": {
-    "engineSha256": "7dfd8dd8b4bda7b62071d128a6ed649e001ff57463926c9cfb84063b7d1fb882",
-    "sourceSha256": "e89251f25bacb037f61037d6b978e4ff1833e1a4f0931433782ceda75fb9acfa",
-    "schemaSha256": "08a8f86aea216ee1375f64c7c77c02ed66667e5eacbd6b69e5e87ca6f4adc74c",
-    "jobsSha256": "9070168c5e99209153cd39c548154cd1ff3e75ecb3b046068fba0458ca381c69"
+    "engineSha256": "ede290324fc6a9ae0679b2cb0953f5b30af924fe6ade73c0fcc69134d5cd06cd",
+    "sourceSha256": "5f65fb181842b4bafcea8e7f2bde45bd9538c4d6b99f7bfd17922b9d0221b587",
+    "schemaSha256": "0073f67136acba234d302ff1686faab7e9678240c02928362dace4aefde86db8",
+    "jobsSha256": "c193448ad538919ccad2ce0e37dd13042a84dcc676ac2031c9be4c484005b9e1"
   }
 }

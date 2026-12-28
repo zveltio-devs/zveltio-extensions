@@ -62,6 +62,9 @@ expense reports and salaries post themselves.
   is then revalued by itself. If posting starts while invoices in another currency are
   unpaid, record also the rate their opening balance was drawn up at, and enter the
   opening balance of a currency account with its amount in that currency.
+  **Take rates from the BNR** brings them by itself for the currencies you name, from a day
+  on, each day soon after 13:00. A rate typed for a day stays. With no currency named, no
+  more are brought.
 
 **Reports** has the trial balance, profit and loss, balance sheet, and budget
 against actual. **Close year**, when all is posted, closes it for good.

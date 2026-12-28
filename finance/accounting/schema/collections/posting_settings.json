@@ -309,6 +309,36 @@
           "label": "Waluty przeszacowane do"
         }
       }
+    },
+    {
+      "name": "bnr_currencies",
+      "type": "text",
+      "label": "Rates taken from the BNR",
+      "translations": {
+        "ro": { "label": "Cursuri luate de la BNR" },
+        "de": { "label": "Kurse von der BNR" },
+        "fr": { "label": "Cours pris à la BNR" },
+        "es": { "label": "Tipos tomados del BNR" },
+        "it": { "label": "Tassi presi dalla BNR" },
+        "hu": { "label": "A BNR-től vett árfolyamok" },
+        "nl": { "label": "Koersen van de BNR" },
+        "pl": { "label": "Kursy pobierane z BNR" }
+      }
+    },
+    {
+      "name": "bnr_until",
+      "type": "date",
+      "label": "BNR rates up to",
+      "translations": {
+        "ro": { "label": "Cursuri BNR până la" },
+        "de": { "label": "BNR-Kurse bis" },
+        "fr": { "label": "Cours BNR jusqu’au" },
+        "es": { "label": "Tipos del BNR hasta" },
+        "it": { "label": "Tassi BNR fino al" },
+        "hu": { "label": "BNR-árfolyamok eddig" },
+        "nl": { "label": "BNR-koersen tot en met" },
+        "pl": { "label": "Kursy BNR do" }
+      }
     }
   ]
 }

@@ -1,5 +1,6 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import { accountingActions } from './actions.js';
+import { bnrActions } from './bnr.js';
 import { documentActions } from './documents.js';
 import { returnActions } from './returns.js';
 
@@ -15,7 +16,7 @@ const extension: ZveltioExtension = {
   category: 'finance',
   mountStrategy: 'subapp',
 
-  actions: { ...accountingActions, ...documentActions, ...returnActions },
+  actions: { ...accountingActions, ...documentActions, ...returnActions, ...bnrActions },
 
   async register() {},
 };

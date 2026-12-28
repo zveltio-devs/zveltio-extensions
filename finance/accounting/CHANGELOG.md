@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.10.0 (2026-12-28)
+
+- feat: the exchange rates of the National Bank of Romania come by themselves, for the currencies chosen with **Take rates from the BNR**, from the start of the year or another day. A rate typed for a day stays as it is. It is off until chosen. The administrator approves the new address `curs.bnr.ro` at update
+
 ## 4.9.1 (2026-12-28)
 
 - fix: a document deleted after it was posted keeps no entry: within a day what it posted is taken back with a reversal, its payments too, and a credit note that corrected it stands by itself. Where the other extension was removed, the books stay as they are
