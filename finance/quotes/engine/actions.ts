@@ -288,7 +288,27 @@ export async function expireQuotes(host: Pick<Host, "collections" | "timezone">)
 	return { expired: quotes.length };
 }
 
+/**
+ * A draft of one line, with a title and a value, begun from another extension's
+ * screen (a CRM deal). The rest is written on the quote itself.
+ */
+const quickQuote: ExtensionAction = async (input, host) => {
+	const { title, client_id, currency, amount } = input as {
+		title: string;
+		client_id: string;
+		currency?: string;
+		amount?: number | string | null;
+	};
+	const unit_price = Number(amount || 0);
+	if (!(unit_price >= 0)) throw new ActionRefusal(422, "bad_amount", "The value is a number, not below zero.");
+	return createQuote(
+		{ title, client_id, ...(currency && { currency }), lines: [{ description: title, quantity: 1, unit_price }] },
+		host,
+	);
+};
+
 export const quotesActions: Record<string, ExtensionAction> = {
 	createQuote,
+	quickQuote,
 	convertToInvoice,
 };
