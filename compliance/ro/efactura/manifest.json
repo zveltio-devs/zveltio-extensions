@@ -577,6 +577,7 @@
       "reads": [
         "efactura_invoices",
         "credit_notes",
+        "invoice_lines",
         "credit_note_lines",
         "invoices",
         "efactura_lines"
