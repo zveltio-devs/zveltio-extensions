@@ -1,4 +1,4 @@
-// What the shop offers of the goods a warehouse keeps (ADR 0102): the
+// What the shop offers of the goods a warehouse keeps (ADR 0103): the
 // warehouses of Inventory that supply the shop (`for_shop`), less what is
 // ordered and still in them. Inventory is optional: without it, without such a
 // warehouse, or for a product it does not count, the number typed in the shop

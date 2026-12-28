@@ -1,4 +1,4 @@
-// The shop's stock and the warehouse's (ADR 0102): the store's actions with
+// The shop's stock and the warehouse's (ADR 0103): the store's actions with
 // Inventory's own beside them, and the PACKED `followStock` in the engine's job
 // runner, on one in-memory data API (`testing/shop.ts`).
 import { describe, expect, it } from 'bun:test';

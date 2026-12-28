@@ -10,7 +10,7 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 // order's number, status and receipts are written only here (`writtenBy`). Who may move stock or receive an order is the engine's
 // rules on these collections, not this file's. The product itself and the
 // supplier are `masterdata`'s records (ADR 0101), and so is a variant, a product
-// `variant_of` another (ADR 0102); a product costs what its
+// `variant_of` another (ADR 0103); a product costs what its
 // `stock_items` row says, so who sells it need not see that.
 
 type Host = Parameters<ExtensionAction>[1];
@@ -157,7 +157,7 @@ const moveStock: ExtensionAction = async (input, host) => {
  * each line from the first of the warehouses that supply the shop (`for_shop`)
  * to have all of it. Only what is kept in stock moves, so a firm that does not
  * say which warehouse supplies its shop, or a product it does not count, is not
- * held up (ADR 0102).
+ * held up (ADR 0103).
  */
 const takeOut: ExtensionAction = async (input, host) => {
   const d = input as { reference: string; lines: { product_id: string; quantity: number }[] };

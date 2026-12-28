@@ -14,7 +14,7 @@ import { PAYMENTS, STARTING_MINUTES } from './payments.js';
 // these collections, not this file's. A shop product is a listing of a product of
 // `masterdata` (ADR 0101): its name, text, pictures and price are the shop's own,
 // its code, currency and VAT rate the product's. A variant is a product of its own
-// there, and `ec_product_variants` its listing (ADR 0102). Where Inventory runs, a
+// there, and `ec_product_variants` its listing (ADR 0103). Where Inventory runs, a
 // warehouse may supply the shop: the goods leave it when they are given to a courier
 // or marked sent, and the job `followStock` keeps what the shop offers. A customer becomes a partner only
 // when someone of the shop says so (`linkCustomer`), never by a purchase.
