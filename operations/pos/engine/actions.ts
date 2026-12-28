@@ -101,7 +101,7 @@ async function loyalty(host: Host, customerId: string): Promise<Row> {
   // Two first sales at once meet on the unique customer: the loser's
   // transaction is aborted by then, so it is refused and its retry finds the row.
   return host.collections.insert(LOYALTY, { customer_id: customerId }).catch((err) => {
-    if ((err as { code?: unknown }).code === '23505') throw customerBusy();
+    if ((err as { code?: unknown }).code === 'unique_violation') throw customerBusy();
     throw err;
   });
 }

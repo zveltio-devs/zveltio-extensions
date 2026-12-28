@@ -21,7 +21,7 @@ function fakeHost(tables: Record<string, Row[]> = {}) {
       }),
       insert: async (c: string, data: Row) => {
         if (c === 'ro_document_series' && rows(c).some((r) => match(r, { type: data.type, year: data.year }))) {
-          throw Object.assign(new Error('duplicate'), { code: '23505' });
+          throw Object.assign(new Error('duplicate'), { code: 'unique_violation' });
         }
         const row = { id: `id-${++seq}`, created_by: 'u1', ...(c === 'ro_document_series' && { next_number: 1 }), ...(c === 'ro_documents' && { status: 'draft', version_number: 1 }), ...data };
         rows(c).push(row);

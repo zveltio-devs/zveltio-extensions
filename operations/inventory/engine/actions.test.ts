@@ -222,7 +222,7 @@ describe('purchase orders', () => {
       if (col !== 'purchase_order_series' || raced) return insert(col, data);
       raced = true;
       await insert(col, { singleton: 'po', next_number: 2 });
-      throw Object.assign(new Error('duplicate key'), { code: '23505' });
+      throw Object.assign(new Error('duplicate key'), { code: 'unique_violation' });
     };
     await refusal(a.createPurchaseOrder({ supplier_id: 's', lines: [{ product_id: P, quantity_ordered: 1, unit_cost: 1 }] }, host), 'series_busy');
     expect(rows('purchase_order_series')).toHaveLength(1);

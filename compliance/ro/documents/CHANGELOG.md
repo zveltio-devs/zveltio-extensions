@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.2 (2026-12-28)
+
+- two people saving the same number at the same moment are told apart by the engine's name for it, `unique_violation`, which it gives from the version after 3.0.0-beta.155. On an older engine that moment ends in a general error instead of a request to try again
+
 ## 3.1.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`
