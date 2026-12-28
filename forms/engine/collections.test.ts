@@ -110,6 +110,8 @@ d(`${NAME}: declared collections`, () => {
 		);
 		expect(rules.rows.map((r: { r: string }) => r.r)).toEqual([
 			"form_answers.time_spent_minutes:min",
+			"form_fields.key:pattern",
+			"form_fields.weight:min",
 			"forms.pass_threshold:range",
 			"forms.slug:pattern",
 		]);

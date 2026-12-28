@@ -72,27 +72,34 @@ const refusal = async (p: Promise<unknown>, code: string) => {
 
 const REC = "00000000-0000-0000-0000-0000000000aa";
 const CONTACT = [
-	{ id: "email", label: "Email", required: true },
-	{ id: "note", label: "Note" },
+	{ key: "email", label: "Email", required: true },
+	{ key: "note", label: "Note" },
 ];
 const INSPECTION = [
-	{ id: "brakes", label: "Brakes", type: "checkbox", required: true, weight: 3, assignee: "u1" },
-	{ id: "lights", label: "Lights", type: "checkbox", weight: 1 },
-	{ id: "remarks", label: "Remarks" },
+	{ key: "brakes", label: "Brakes", type: "checkbox", required: true, weight: 3, assignee: "u1" },
+	{ key: "lights", label: "Lights", type: "checkbox", weight: 1 },
+	{ key: "remarks", label: "Remarks" },
 ];
 
 async function setup() {
 	const f = fakeHost();
 	const c = (f.host as { collections: { insert: (c: string, d: Row) => Promise<Row> } }).collections;
-	const contact = await c.insert("forms", { name: "Contact", slug: "contact", fields: JSON.stringify(CONTACT) });
+	const contact = await c.insert("forms", { name: "Contact", slug: "contact" });
 	const inspection = await c.insert("forms", {
 		name: "Inspection",
 		slug: "inspection",
 		collection: "vehicles",
 		pass_threshold: 75,
-		fields: INSPECTION,
 	});
-	return { ...f, contact, inspection };
+	const setFields = async (form: Row, fields: Row[]) => {
+		f.rows("form_fields").splice(0, Infinity, ...f.rows("form_fields").filter((r) => r.form_id !== form.id));
+		// Stored last to first: the order is `position`, not the insert.
+		for (const [position, field] of [...fields.entries()].reverse())
+			await c.insert("form_fields", { ...field, form_id: form.id, position });
+	};
+	await setFields(contact, CONTACT);
+	await setFields(inspection, INSPECTION);
+	return { ...f, contact, inspection, setFields };
 }
 
 describe("submit", () => {
@@ -106,15 +113,13 @@ describe("submit", () => {
 		await refusal(a.answer({ submission_id, answers: { note: "x" } }, host), "submission_closed");
 	});
 
-	it("refuses an inactive form, a missing required answer, and fields that are not a list", async () => {
+	it("refuses an inactive form, and a missing required answer", async () => {
 		const { host, rows } = await setup();
 		await refusal(a.submit({ slug: "inspection", data: { brakes: true } }, host), "form_for_records");
 		rows("forms")[0].active = false;
 		await refusal(a.submit({ slug: "contact", data: { email: "a@b.c" } }, host), "form_not_found");
 		expect(() => answers(CONTACT, { email: "", note: "x" })).toThrow("Missing required fields: Email");
 		expect(() => answers(INSPECTION, { brakes: false })).toThrow("Missing required fields: Brakes");
-		expect(() => answers("not a list", { x: 1 })).toThrow("not a list");
-		expect(() => answers("{broken", { x: 1 })).toThrow("not a list");
 	});
 });
 
@@ -131,8 +136,8 @@ describe("a response attached to a record", () => {
 	});
 
 	it("is complete at once when the form has no required field", async () => {
-		const { host, rows, contact } = await setup();
-		rows("forms")[0].fields = [{ id: "note", label: "Note" }];
+		const { host, rows, contact, setFields } = await setup();
+		await setFields(contact, [{ key: "note", label: "Note" }]);
 		await a.attach({ form_id: contact.id, collection: "vehicles", record_id: REC }, host);
 		expect(rows("form_submissions")[0].completed_at).toBeTruthy();
 	});
@@ -167,7 +172,7 @@ describe("a response attached to a record", () => {
 	});
 
 	it("a note moves nothing; a stray field is refused; a field added later gets its row", async () => {
-		const { host, rows, inspection } = await setup();
+		const { host, rows, inspection, setFields } = await setup();
 		const sub = (await a.attach({ form_id: inspection.id, collection: "vehicles", record_id: REC }, host)) as Row;
 		const lights = rows("form_answers").find((r) => r.field_id === "lights") as Row;
 		await a.updateAnswer({ id: lights.id, notes: "bulb dim", time_spent_minutes: 5 }, host);
@@ -175,7 +180,7 @@ describe("a response attached to a record", () => {
 		expect(rows("form_answers").find((r) => r.id === lights.id)).toMatchObject({ notes: "bulb dim", time_spent_minutes: 5 });
 
 		await refusal(a.answer({ submission_id: sub.id, answers: { is_admin: true } }, host), "field_not_in_form");
-		rows("forms")[1].fields = [...INSPECTION, { id: "tyres", label: "Tyres", type: "checkbox" }];
+		await setFields(inspection, [...INSPECTION, { key: "tyres", label: "Tyres", type: "checkbox" }]);
 		await a.answer({ submission_id: sub.id, answers: { tyres: true } }, host);
 		expect(rows("form_answers").filter((r) => r.field_id === "tyres")).toHaveLength(1);
 	});
