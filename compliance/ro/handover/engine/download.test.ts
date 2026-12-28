@@ -12,25 +12,15 @@ import { onEngine } from '../../../../testing/ext-harness';
 type Any = any;
 
 const ENGINE = join(import.meta.dir, '../../../../../zveltio/packages/engine/src');
-const extension = (name: string) => {
+const BESIDE = ['masterdata', 'finance/invoicing'].map((name) => {
   const dir = join(import.meta.dir, '../../../..', name);
   return { name, dir, manifest: JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as { collections: string[]; integrity?: { schemaSha256?: string } } };
-};
-const BESIDE = ['masterdata', 'finance/invoicing'].map(extension);
-// Not installed here; their own tests, run before on the same database, leave their collections behind.
-const ABSENT = ['finance/purchases', 'compliance/ro/efactura'].map(extension);
+});
 
 const d = process.env.TEST_DATABASE_URL ? describe : describe.skip;
 
 d('compliance/ro/handover — a month, prepared and downloaded', () => {
   let e: Awaited<ReturnType<typeof onEngine>>;
-  const drop = async (extensions: typeof BESIDE) => {
-    for (const x of [...extensions].reverse()) {
-      await e.sql`DELETE FROM zvd_relations WHERE source_collection IN (${e.sql.join(x.manifest.collections)})`.execute(e.db);
-      await e.sql`DELETE FROM zv_validation_rules WHERE collection IN (${e.sql.join(x.manifest.collections)})`.execute(e.db);
-      for (const c of [...x.manifest.collections].reverse()) await e.harness.dropTestCollection(e.db, c);
-    }
-  };
   let member = { cookie: '', userId: '' };
   let outsider = { cookie: '', userId: '' };
 
@@ -45,7 +35,6 @@ d('compliance/ro/handover — a month, prepared and downloaded', () => {
 
   beforeAll(async () => {
     e = await onEngine(import.meta.dir);
-    await drop(ABSENT);
     const { applyDeclaredCollections, readDeclaredCollections } = await import(join(ENGINE, 'lib/extensions/declared-collections.js'));
     for (const x of BESIDE) await applyDeclaredCollections(e.db, x.name, await readDeclaredCollections(x.name, x.dir, x.manifest.collections, x.manifest.integrity?.schemaSha256), true);
     const own = [
@@ -68,7 +57,11 @@ d('compliance/ro/handover — a month, prepared and downloaded', () => {
 
   afterAll(async () => {
     if (!e) return;
-    await drop(BESIDE);
+    for (const x of [...BESIDE].reverse()) {
+      await e.sql`DELETE FROM zvd_relations WHERE source_collection IN (${e.sql.join(x.manifest.collections)})`.execute(e.db);
+      await e.sql`DELETE FROM zv_validation_rules WHERE collection IN (${e.sql.join(x.manifest.collections)})`.execute(e.db);
+      for (const c of [...x.manifest.collections].reverse()) await e.harness.dropTestCollection(e.db, c);
+    }
     await e.done();
   }, 120_000);
 
