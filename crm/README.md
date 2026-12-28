@@ -12,7 +12,7 @@ extension needs: a firm is written once and seen by invoicing, quotes and the re
    it stays in **Deals**, where **Move** opens it again.
 4. Open a deal and add what was done and what follows: a call, a meeting, a task. What is
    not done yet is in **Activities**, soonest first, and in **Calendar**.
-5. **Make a quote**, on the deal, makes a draft in **Quotes** (if installed) for the deal's
+5. **Make a quote**, on the deal, makes a draft in **Quotes** (if installed, with a quote series in Invoicing) for the deal's
    partner, with its title and value; add its lines there. From the quote you make the invoice.
 
 **Numbers** shows the open deals, the activities past their time, the deals by stage and
