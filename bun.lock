@@ -8,7 +8,7 @@
         "@hono/zod-validator": "0.9.1",
         "@pdf-lib/fontkit": "^1.1.1",
         "aws4fetch": "1.0.20",
-        "hono": "4.13.27",
+        "hono": "4.13.28",
         "kysely": "0.29.10",
         "sanitize-html": "2.19.0",
         "zod": "4.6.7",
@@ -130,7 +130,7 @@
 
     "get-caller-file": ["get-caller-file@2.0.5", "", {}, "sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg=="],
 
-    "hono": ["hono@4.13.27", "", {}, "sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ=="],
+    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
 
     "hoodiecrow-imap": ["hoodiecrow-imap@2.1.0", "", { "dependencies": { "big.js": "~3.1.3", "imap-handler": "~0.1.12" }, "optionalDependencies": { "optimist": "~0.6.1", "simplesmtp": "~0.3.35" }, "bin": { "hoodiecrow": "./bin/hoodiecrow" } }, "sha512-2RKZR0WN9ec+UWI1k2VBeH8IYIxFRKBcSZszVL9upwmirZ2/oRMwjvnLMVJiCrI2O5hBEp4ipB3rOumCahoOMA=="],
 
