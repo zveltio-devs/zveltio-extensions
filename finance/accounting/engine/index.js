@@ -609,11 +609,15 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt, months) {
   const charged = i.vat_regime == null || i.vat_regime === "standard" || i.vat_regime === "vat_on_collection";
   const cash = i.vat_regime === "vat_on_collection";
   const vat = !charged ? 0 : currency !== "RON" && i.tax_amount_ron != null ? toCents(i.tax_amount_ron) : times(toCents(i.tax_amount), rate);
-  const goods = lines.reduce((s, l) => s + (l.goods ? l.base : 0), 0);
-  const services = lines.reduce((s, l) => s + (l.goods ? 0 : l.base), 0);
+  const sold = lines.filter((l) => !l.advance);
+  const goods = sold.reduce((s, l) => s + (l.goods ? l.base : 0), 0);
+  const services = sold.reduce((s, l) => s + (l.goods ? 0 : l.base), 0);
+  const advances = lines.filter((l) => l.advance);
+  const onlyAdvance = advances.length > 0 && sold.length === 0;
+  const advanced = onlyAdvance ? 0 : times(toCents(advances.reduce((s, l) => s + l.base, 0) * (1 - Number(i.discount_percent ?? 0) / 100)), rate);
   const parts = [["sales_goods", goods], ["sales_services", services]];
   const kept = parts.filter(([, w]) => w !== 0);
-  const revenue = kept.length && goods + services !== 0 ? kept : [["sales_services", 1]];
+  const revenue = onlyAdvance ? [["advances", 1]] : kept.length && goods + services !== 0 ? kept : [["sales_services", 1]];
   const out = [];
   const base = { currency, number, partner };
   if (sells) {
@@ -627,7 +631,8 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt, months) {
       description: `Factura ${number}, ${partner}`,
       lines: drop0([
         { to: "customers", amount: lei, ...currency === "RON" ? {} : { foreign: total } },
-        ...share(lei - vat, revenue).map(([p, amount]) => ({ to: p, amount: -amount })),
+        ...share(lei - vat - advanced, revenue).map(([p, amount]) => ({ to: p, amount: -amount })),
+        { to: "advances", amount: -advanced },
         { to: cash ? "vat_pending" : "vat_collected", amount: -vat }
       ]),
       ...cash && total < 0 ? { check: "vat_timing" } : {}
@@ -1168,7 +1173,7 @@ function saleParts(s, rateAt) {
     const date = !note && delivered && delivered < e.date ? delivered : e.date;
     if (!charged) {
       const { rows, note: look } = untaxed(i, goods);
-      const base = -(sumOf(e, "sales_goods") + sumOf(e, "sales_services"));
+      const base = -(sumOf(e, "sales_goods") + sumOf(e, "sales_services") + sumOf(e, "advances"));
       for (const row of rows)
         out.parts.push(partOf(e, date, row, base, 0));
       if (look && !note)
@@ -1383,7 +1388,7 @@ async function everyPart(host) {
     const rateAt = await ratesFor(run, text3(invoice.currency) || "RON", payments.filter((p) => p.payment_method !== "credit_note").map((p) => day(p.payment_date)));
     take(saleParts({
       invoice,
-      lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text3(l.product_id)) })),
+      lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text3(l.product_id)), advance: Boolean(l.advance) })),
       notes,
       payments,
       noteRates: new Map(notes.map((c) => [text3(c.id), ratesOf(c)]))

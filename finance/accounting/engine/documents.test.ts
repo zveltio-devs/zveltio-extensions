@@ -86,6 +86,20 @@ describe('what a sale posts', () => {
     expect(lines(other)).toEqual({ vat_pending: 10.5, vat_collected: -10.5 });
   });
 
+  it('an advance invoice waits in 419 with its VAT collected, and the final one takes it out', () => {
+    const line = (base: number, goods: boolean, advance = false) => ({ base, goods, advance });
+    const [advance] = sale({ subtotal: 30, tax_amount: 6.3, total: 36.3 }, { lines: [line(30, false, true)] });
+    expect(lines(advance)).toEqual({ customers: 36.3, advances: -30, vat_collected: -6.3 });
+    const [final] = sale({ subtotal: 70, tax_amount: 14.7, total: 84.7 }, { lines: [line(60, true), line(40, false), line(-30, false, true)] });
+    expect(lines(final)).toEqual({ customers: 84.7, sales_goods: -60, sales_services: -40, advances: 30, vat_collected: -14.7 });
+    // All of it was paid in advance: the income is still booked.
+    const [nothing] = sale({ subtotal: 0, tax_amount: 0, total: 0 }, { lines: [line(100, true), line(-100, false, true)] });
+    expect(lines(nothing)).toEqual({ sales_goods: -100, advances: 100 });
+    // Its credit note gives the advance back.
+    const [, note] = sale({ subtotal: 30, tax_amount: 6.3, total: 36.3 }, { lines: [line(30, false, true)], notes: [{ id: 'n1', number: 'NC-1', currency: 'RON', total: 36.3, tax_amount: 6.3, issue_date: '2026-04-01' }] });
+    expect(lines(note)).toEqual({ advances: 30, vat_collected: 6.3, customers: -36.3 });
+  });
+
   it('what is owed in another currency is revalued at each month end, and a payment settles against the last', () => {
     const rates: Record<string, number> = { '2026-03-31': 5.1, '2026-04-30': 4.9, '2026-05-10': 5.2 };
     const at = (_: string, d: string) => rates[d] ?? null;

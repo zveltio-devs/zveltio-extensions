@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.3.0 (2026-12-28)
+
+- feat: a line of an invoice marked as an advance (**Invoicing** 4.1.0) is posted to advances from customers (419) and its VAT is collected at once; the final invoice takes it out of 419 and books the whole income. Money recorded on a proforma itself is still posted to 419 without VAT: invoice it as an advance instead
+
 ## 4.2.0 (2026-12-28)
 
 - feat: once a month is over, what customers and suppliers owe in another currency, and the money in bank and cash in another currency, are revalued at the rate of its last day (OMFP 1802/2014): the difference is income (7651) or expense (6651) of that month, and a payment settles against the last value. It was all shown at the payment. The rate of each month's last day is needed in **Exchange rates**; without it the document waits under **Not posted**

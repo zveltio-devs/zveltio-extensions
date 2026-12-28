@@ -394,6 +394,7 @@ function booksOf(r) {
         rate,
         weight: cents(Number(l.quantity ?? 0) * Number(l.unit_price ?? 0)),
         goods,
+        advance: Boolean(l.advance),
         product: product || undefined,
         description: text(l.description),
         quantity: Number(l.quantity ?? 0),
@@ -493,13 +494,14 @@ function booksOf(r) {
   const payments = [];
   const piecesOf = (doc, lines) => {
     const out = new Map;
-    const plain = lines.filter((l) => !sideOf(codeOf(l.account_id)) && !isVat(codeOf(l.account_id)));
+    const advance = (l) => doc.kind !== "purchase" && codeOf(l.account_id).startsWith("419");
+    const plain = lines.filter((l) => (!sideOf(codeOf(l.account_id)) || advance(l)) && !isVat(codeOf(l.account_id)));
     const base = doc.kind === "purchase" ? plain.sort((a, b) => Math.abs(net(b)) - Math.abs(net(a))).slice(0, 1) : plain;
     const sign = doc.kind === "purchase" ? 1 : -1;
     const goodsAccount = r.purposes.get("sales_goods");
     const apart = doc.kind === "sale" && new Set(base.map((l) => text(l.account_id))).size > 1;
     for (const l of base) {
-      const own = apart ? doc.items.filter((i) => i.goods === true === (text(l.account_id) === goodsAccount)) : doc.items;
+      const own = apart ? doc.items.filter((i) => advance(l) ? i.advance : !i.advance && i.goods === true === (text(l.account_id) === goodsAccount)) : doc.items;
       const items = own.length ? own : doc.items;
       const amounts = share(sign * net(l), items.map((i) => i.weight));
       out.set(l, items.map((item, k) => ({ item, account: codeOf(l.account_id), amount: amounts[k], tax: 0 })));
@@ -597,7 +599,7 @@ function booksOf(r) {
     }
     if (isDoc && doc) {
       const row = doc.row;
-      const partner = lines.find((l) => sideOf(codeOf(l.account_id)));
+      const partner = lines.find((l) => sideOf(codeOf(l.account_id)) && !codeOf(l.account_id).startsWith("419"));
       const all = [...pieces.values()].flat().filter((p) => p.amount !== 0 || p.item.weight !== 0);
       const base = total(all.map((p) => p.amount));
       const tax = total(all.map((p) => owedByBuyer(p.item.code) ? 0 : p.tax));

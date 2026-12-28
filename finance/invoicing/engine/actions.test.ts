@@ -330,6 +330,71 @@ describe('documents from documents', () => {
     await refusal(a.convertProforma({ id: inv.id }, host as never), 'not_a_proforma');
   });
 
+  describe('advances on a proforma', () => {
+    const lines = [
+      { description: 'Mașină', quantity: 2, unit_price: 500, tax_rate: 21 },
+      { description: 'Carte', quantity: 1, unit_price: 100, tax_rate: 11 },
+    ];
+    const proforma = async (over: Row = {}) => {
+      const s = await setup();
+      await s.host.collections.insert('document_series', { doc_type: 'proforma', series: 'PF', next_number: 1, padding: 3, is_default: true });
+      const pf = await issue(s.host, { ...BASE, lines, doc_type: 'proforma', ...over });
+      return { ...s, pf, advance: (more: Row) => a.createAdvance({ id: pf.id, ...more }, s.host as never) as Promise<Row> };
+    };
+
+    it('an advance has the VAT of each rate, and the final invoice takes it off', async () => {
+      const { host, rows, pf, advance } = await proforma();
+      expect(pf.total).toBe(1321);
+      const adv = await advance({ percent: 30 });
+      expect(adv).toMatchObject({ doc_type: 'invoice', status: 'draft', advance_for_id: pf.id, subtotal: 330, tax_amount: 66.3, total: 396.3 });
+      expect(rows('invoice_lines').filter((l) => l.invoice_id === adv.id)).toMatchObject([
+        { description: expect.stringContaining('PF-001'), unit_price: 300, tax_rate: 21, advance: true },
+        { unit_price: 30, tax_rate: 11, advance: true },
+      ]);
+      await refusal(a.convertProforma({ id: pf.id }, host as never), 'advance_draft');
+      const sent = (await a.sendInvoice({ id: adv.id }, host as never)) as Row;
+      const final = (await a.convertProforma({ id: pf.id }, host as never)) as Row;
+      expect(final).toMatchObject({ subtotal: 770, tax_amount: 154.7, total: 924.7, converted_from_id: pf.id });
+      const off = rows('invoice_lines').filter((l) => l.invoice_id === final.id && l.advance);
+      expect(off).toMatchObject([
+        { description: expect.stringContaining(String(sent.number)), quantity: -1, unit_price: 300 },
+        { quantity: -1, unit_price: 30 },
+      ]);
+      await refusal(a.cancelInvoice({ id: adv.id }, host as never), 'advance_taken_off');
+      await refusal(advance({ percent: 10 }), 'already_converted');
+    });
+
+    it('takes no more than is left, by percent or by amount, and only on an issued one in lei', async () => {
+      const { host, pf, advance } = await proforma();
+      await a.sendInvoice({ id: (await advance({ amount: 1000 })).id }, host as never);
+      await refusal(advance({ amount: 321.01 }), 'advance_too_large');
+      await refusal(advance({}), 'advance_amount');
+      await refusal(advance({ amount: 1, percent: 1 }), 'advance_amount');
+      // The rest, too: nothing is left to pay on the final invoice, and issuing it closes it.
+      await a.sendInvoice({ id: (await advance({ amount: 321 })).id }, host as never);
+      const final = (await a.convertProforma({ id: pf.id }, host as never)) as Row;
+      expect(final.subtotal).toBe(0);
+      expect(Math.abs(Number(final.total))).toBeLessThanOrEqual(0.01);
+      const draft = (await a.createInvoice({ ...BASE, doc_type: 'proforma' }, host as never)) as Row;
+      await refusal(a.createAdvance({ id: draft.id, percent: 10 }, host as never), 'proforma_not_issued');
+    });
+
+    it('a whole advance leaves nothing to pay, a credited one is not taken off, and a discount goes into the prices', async () => {
+      const { host, rows, pf, advance } = await proforma({ discount_percent: 10 });
+      const credited = (await a.sendInvoice({ id: (await advance({ percent: 50 })).id }, host as never)) as Row;
+      const cn = (await a.createCreditNote(
+        { original_invoice_id: credited.id, reason: 'R', lines: [{ description: 'x', unit_price: 450, tax_rate: 21 }, { description: 'y', unit_price: 45, tax_rate: 11 }] },
+        host as never,
+      )) as Row;
+      await a.issueCreditNote({ id: cn.id }, host as never);
+      await a.sendInvoice({ id: (await advance({ percent: 100 })).id }, host as never);
+      const final = (await a.convertProforma({ id: pf.id }, host as never)) as Row;
+      expect(final).toMatchObject({ discount_percent: 0, total: 0, tax_amount: 0 });
+      expect(rows('invoice_lines').filter((l) => l.invoice_id === final.id).map((l) => [l.quantity, l.unit_price])).toEqual([[2, 450], [1, 90], [-1, 900], [-1, 90]]);
+      expect(await a.sendInvoice({ id: final.id }, host as never)).toMatchObject({ status: 'paid' });
+    });
+  });
+
   it('a recurring invoice generates the next period in its own series', async () => {
     const { host } = await setup();
     const inv = (await a.createInvoice({ ...BASE, series: 'OLD', issue_date: '2026-11-01', due_date: '2026-11-30', recurring_interval: 'quarterly' }, host as never)) as Row;

@@ -94,6 +94,11 @@ describe('a month with everything that goes wrong', () => {
       'partner_code Maria Ionescu', 'partner_address Maria Ionescu', 'partner_code Greșit SRL', 'partner_code Hôtel SARL',
     ]);
   });
+  it('an advance is on 419 with the code of its rate, and the final invoice takes it off', () => {
+    expect(codes(b, 'F9')).toEqual([['419', '310344', 10000, 2100]]);
+    expect(codes(b, 'F10')).toEqual([['707', '310344', 20000, 4200], ['704', '310344', 5000, 1050], ['419', '310344', -10000, -2100]]);
+    expect(b.sales.find((i) => i.number === 'F10')?.gross).toBe(18150);
+  });
   it('an invoice taken back leaves the invoices and stays in the journal, with its partner and codes', () => {
     expect(b.sales.some((i) => ['F0', 'F5'].includes(i.number))).toBe(false);
     const back = lines(b).filter((l) => l.document === 'F0');

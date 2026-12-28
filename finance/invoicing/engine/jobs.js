@@ -82,6 +82,8 @@ var ro = {
   reason: "Motiv",
   corrects: "Corectează factura",
   corrects_of: "din",
+  advance_on: "Avans conform proformei",
+  advance_off: "Regularizare avans, factura",
   hello: "Bună ziua,",
   attached: "Atașat găsiți documentul:",
   regards: "Cu stimă,"
@@ -132,6 +134,8 @@ var WORDS = {
     reason: "Reason",
     corrects: "Corrects invoice",
     corrects_of: "of",
+    advance_on: "Advance on pro forma",
+    advance_off: "Less advance, invoice",
     hello: "Hello,",
     attached: "Please find attached:",
     regards: "Kind regards,"
@@ -180,6 +184,8 @@ var WORDS = {
     reason: "Grund",
     corrects: "Berichtigt die Rechnung",
     corrects_of: "vom",
+    advance_on: "Anzahlung zur Proforma",
+    advance_off: "Abzüglich Anzahlung, Rechnung",
     hello: "Guten Tag,",
     attached: "anbei erhalten Sie:",
     regards: "Mit freundlichen Grüßen"
@@ -228,6 +234,8 @@ var WORDS = {
     reason: "Motif",
     corrects: "Corrige la facture",
     corrects_of: "du",
+    advance_on: "Acompte sur la pro forma",
+    advance_off: "Moins acompte, facture",
     hello: "Bonjour,",
     attached: "Veuillez trouver ci-joint :",
     regards: "Cordialement,"
@@ -276,6 +284,8 @@ var WORDS = {
     reason: "Motivo",
     corrects: "Corrige la factura",
     corrects_of: "de",
+    advance_on: "Anticipo sobre la proforma",
+    advance_off: "Menos anticipo, factura",
     hello: "Buenos días:",
     attached: "Adjuntamos el documento:",
     regards: "Un saludo,"
@@ -324,6 +334,8 @@ var WORDS = {
     reason: "Motivo",
     corrects: "Rettifica la fattura",
     corrects_of: "del",
+    advance_on: "Acconto sulla proforma",
+    advance_off: "Meno acconto, fattura",
     hello: "Buongiorno,",
     attached: "in allegato trova il documento:",
     regards: "Cordiali saluti,"
@@ -372,6 +384,8 @@ var WORDS = {
     reason: "Indok",
     corrects: "A következő számlát javítja:",
     corrects_of: "kelte:",
+    advance_on: "Előleg a proforma alapján:",
+    advance_off: "Előleg levonása, számla",
     hello: "Tisztelt Ügyfelünk!",
     attached: "Mellékelten küldjük:",
     regards: "Üdvözlettel,"
@@ -420,6 +434,8 @@ var WORDS = {
     reason: "Reden",
     corrects: "Corrigeert factuur",
     corrects_of: "van",
+    advance_on: "Voorschot op pro forma",
+    advance_off: "Min voorschot, factuur",
     hello: "Goedendag,",
     attached: "In de bijlage vindt u:",
     regards: "Met vriendelijke groet,"
@@ -468,6 +484,8 @@ var WORDS = {
     reason: "Powód",
     corrects: "Koryguje fakturę",
     corrects_of: "z dnia",
+    advance_on: "Zaliczka do pro formy",
+    advance_off: "Minus zaliczka, faktura",
     hello: "Dzień dobry,",
     attached: "w załączniku przesyłamy dokument:",
     regards: "Z poważaniem,"
@@ -596,7 +614,7 @@ var AMOUNTS = [
   "po_number",
   "language"
 ];
-var LINE = ["product_id", "description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"];
+var LINE = ["product_id", "description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order", "advance"];
 var pick = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 function priced(of, { discount, charged, exchangeRate }) {
   const lines = of.map((l) => {
@@ -692,7 +710,10 @@ async function issueDraft(host, id, also = {}) {
   if (inv.status !== "draft")
     throw new ActionRefusal(409, "invoice_not_draft", "Only a draft is sent.");
   const claimed = inv.number ? { number: inv.number, series: inv.series } : await claimNumber(host, String(inv.doc_type), inv.series ? String(inv.series) : undefined);
-  return host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series, ...also }, { expect: { status: ["draft"] } });
+  const sent = await host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series, ...also }, { expect: { status: ["draft"] } });
+  if (inv.doc_type !== "invoice" || !inv.converted_from_id || n(inv.total) !== 0)
+    return sent;
+  return host.collections.update(I, id, { status: "paid", paid_at: new Date().toISOString() }, { expect: { status: ["sent"] } });
 }
 var RUN_CALLS = 700;
 async function runDue(host) {
