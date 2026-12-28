@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.0 (2026-12-28)
+
+- feat: what a till sold, posted by **Accounting** 4.7.0, has its tax codes and is in the journal of sales
+
 ## 3.3.0 (2026-12-28)
 
 - feat: VAT booked by hand that says what it is for (**Accounting** 4.6.0) has its tax code, on its line and on the line of its base. Imports have theirs (301204, 301205)

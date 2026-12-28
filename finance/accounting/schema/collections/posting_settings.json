@@ -187,6 +187,37 @@
       }
     },
     {
+      "name": "till",
+      "type": "boolean",
+      "label": "Till sales posted",
+      "translations": {
+        "ro": {
+          "label": "Vânzările casei se înregistrează"
+        },
+        "de": {
+          "label": "Kassenverkäufe werden gebucht"
+        },
+        "fr": {
+          "label": "Ventes en caisse comptabilisées"
+        },
+        "es": {
+          "label": "Ventas de caja contabilizadas"
+        },
+        "it": {
+          "label": "Vendite di cassa registrate"
+        },
+        "hu": {
+          "label": "Pénztári eladások könyvelése"
+        },
+        "nl": {
+          "label": "Kassaverkopen geboekt"
+        },
+        "pl": {
+          "label": "Sprzedaż z kasy księgowana"
+        }
+      }
+    },
+    {
       "name": "month_end",
       "type": "date",
       "label": "Currencies revalued up to",

@@ -610,7 +610,8 @@ function booksOf(r) {
     const doc = from && docOf(isDoc ? from.key : from.root, bought);
     const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map;
     const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate && !notTaken(i.code)).map((i) => i.code))];
-    const hand = from ? new Map : handVat(lines, date);
+    const till = from?.kind === "till";
+    const hand = from && !till ? new Map : handVat(lines, date);
     const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
     const out = [];
     for (const l of lines) {
@@ -651,7 +652,7 @@ function booksOf(r) {
           own = [...new Set(codes.map((c) => code.startsWith("4428") ? c : dueCode(c)))];
         else if (closing)
           own = ["380200"];
-        else if (!from)
+        else if (!from || till)
           note({ note: "vat_by_hand", date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
       }
       out.push({ ...common, amount, taxes: own.map((c) => ({ code: c, base: 0, amount: 0 })) });
@@ -659,7 +660,7 @@ function booksOf(r) {
     const money = lines.filter((l) => isMoney(codeOf(l.account_id)));
     const settles = from ? from.kind === "receipt" || from.kind === "payment" : money.length > 0;
     const sold = from?.kind === "sale" || from?.kind === "credit_note";
-    journals[sold ? 0 : from?.kind === "purchase" ? 1 : settles ? 2 : 3].entries.push({
+    journals[sold || till ? 0 : from?.kind === "purchase" ? 1 : settles ? 2 : 3].entries.push({
       id: text(e.id),
       date,
       entered: day(e.created_at) || date,
@@ -956,7 +957,7 @@ async function records(host, own, from, to) {
     if (!inside(p.document_date))
       continue;
     const it = { date: day(p.document_date), number: text(p.document_number), partner: text(p.partner), amount: cents(p.amount) };
-    if (p.status === "problem" && ["receipt", "payment", "revaluation", "cost_of_goods"].includes(text(p.kind)))
+    if (p.status === "problem" && ["receipt", "payment", "revaluation", "cost_of_goods", "till"].includes(text(p.kind)))
       notes.push({ note: "not_posted", ...it });
     else if (p.to_check)
       notes.push({ note: "posting_check", ...it });

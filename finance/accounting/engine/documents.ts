@@ -3,8 +3,8 @@
 // document with what it posted for it (`posted_documents`) and settles the
 // difference: a new one is posted, a changed or withdrawn one is taken back with
 // a reversal and posted again as it is now. What left the stock of
-// `operations/inventory` is posted at its cost, a day at a time. None of them knows
-// of it; a firm that installed only one gets that one's entries.
+// `operations/inventory` is posted at its cost, a day at a time, and a till of
+// `operations/pos` when it is closed. None of them knows of it; a firm that installed only one gets that one's entries.
 import { ActionRefusal, type ExtensionAction, type ExtensionJob, todayIn } from '@zveltio/sdk/extension';
 import { E, type Host, L, type Line, type Row, all, balanced, day, money, openYear, takeBack, writeLines } from './actions.js';
 import {
@@ -24,6 +24,7 @@ import {
   purchaseEntries,
   revaluedOn,
   saleEntries,
+  tillEntry,
   toCents,
 } from './entries.js';
 
@@ -35,6 +36,7 @@ const PARTS = 'purchase_parts';
 /** A row with this mark is settled again though its document did not change. */
 const AGAIN = 'again';
 const MOVES = 'stock_movements';
+const TILLS = 'pos_sessions';
 
 /** The data API calls one run may make, under the engine's 1,000, and its time; the rest waits for the next run. */
 const RUN_CALLS = 700;
@@ -146,6 +148,7 @@ function ledger(run: Run, e: Entry, purchases?: string | null): Line[] {
       debit: money(Math.max(l.amount, 0)),
       credit: money(Math.max(-l.amount, 0)),
       ...(l.note ? { description: l.note } : {}),
+      ...(l.vat ? { vat_kind: l.vat.kind, vat_base: money(Math.abs(l.vat.base)) } : {}),
       ...(l.foreign !== undefined ? { currency: e.currency, exchange_rate: e.rate, amount_foreign: money(Math.abs(l.foreign)) } : {}),
     };
   });
@@ -264,7 +267,7 @@ async function settle(run: Run, root: Root): Promise<void> {
   await host.collections.insert(DOCS, {
     key: root.key,
     root: root.key,
-    kind: root.key.startsWith('purchase') ? 'purchase' : root.key.startsWith('credit') ? 'credit_note' : 'sale',
+    kind: root.key.startsWith(TILLS) ? 'till' : root.key.startsWith('purchase') ? 'purchase' : root.key.startsWith('credit') ? 'credit_note' : 'sale',
     document_date: day(doc.issue_date),
     document_number: doc.number ?? null,
     partner: doc.client_name ?? doc.supplier_name ?? null,
@@ -314,9 +317,41 @@ async function boughtFor(run: Run, doc: Row, row: Row | undefined, approved: boo
   return { choice, bought: boughtOf(choice, approved ? parts : [], run.codes) };
 }
 
+/** What a closed till sold. Its sales and refunds are final, so it is settled once. */
+async function till(run: Run, id: string): Promise<void> {
+  const { host } = run;
+  const session = await host.collections.read(TILLS, id);
+  run.calls++;
+  if (!session?.closed_at) return;
+  const date = todayIn(host.timezone, new Date(String(session.closed_at)));
+  const orders = await all(host, 'pos_orders', { session_id: id, status: 'paid' });
+  const lines = new Map<string, Row[]>();
+  const ids = orders.map((o) => String(o.id));
+  for (let i = 0; i < ids.length; i += 200) {
+    for (const l of await all(host, 'pos_order_lines', { order_id: { in: ids.slice(i, i + 200) } })) lines.set(String(l.order_id), [...(lines.get(String(l.order_id)) ?? []), l]);
+    run.calls += 2;
+  }
+  const named = [...new Set([...lines.values()].flat().map((l) => l.product_id).filter(Boolean).map(String))];
+  const services = new Set<string>();
+  for (let i = 0; i < named.length; i += 200) {
+    for (const p of await all(host, 'products', { id: { in: named.slice(i, i + 200) }, kind: 'service' })) services.add(String(p.id));
+    run.calls++;
+  }
+  run.calls += 1 + Math.ceil(orders.length / 500);
+  const entry = tillEntry({
+    session,
+    date,
+    orders: orders.map((order) => ({ order, lines: lines.get(String(order.id)) ?? [] })),
+    service: (l) => services.has(String(l.product_id)),
+    registered: (await firmVat(run)) !== 'none',
+  });
+  return settle(run, { key: entry.key, seen: markOf(run, TILLS, session), doc: { issue_date: date, number: session.name }, entries: [entry] });
+}
+
 /** One invoice, credit note or supplier invoice, read whole and settled. */
 async function document(run: Run, collection: string, id: string): Promise<void> {
   if (collection === MOVES) return goodsDay(run, id, (await goodsSince(run, id, id)).days.get(id) ?? []);
+  if (collection === TILLS) return till(run, id);
   const { host } = run;
   const c = host.collections;
   const doc = await c.read(collection, id);
@@ -374,7 +409,8 @@ async function document(run: Run, collection: string, id: string): Promise<void>
 }
 
 /** Whether a document that has nothing posted has nothing to post: most of what a firm issued before the start. */
-function idle(collection: string, d: Row, from: string): boolean {
+function idle(collection: string, d: Row, from: string, timezone: string): boolean {
+  if (collection === TILLS) return todayIn(timezone, new Date(String(d.closed_at))) < from;
   if (d.status === 'received' || d.status === 'rejected') return true;
   const old = day(d.issue_date) < from;
   if (collection === 'credit_notes') return old;
@@ -392,6 +428,7 @@ const SCAN: Record<string, { filter: Row; fields: string }> = {
   },
   credit_notes: { filter: { status: { neq: 'draft' } }, fields: 'id,updated_at,issue_date,status,original_invoice_id' },
   purchase_invoices: { filter: {}, fields: 'id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at' },
+  [TILLS]: { filter: { status: 'closed' }, fields: 'id,updated_at,closed_at' },
 };
 
 /** Settle what changed in one collection since a day; false when the run has to stop before the end. */
@@ -413,7 +450,7 @@ async function changed(run: Run, collection: string, since: string | null): Prom
     for (const d of found) {
       const row = known.get(`${collection}:${d.id}`);
       // One with a problem is tried again after everything new.
-      if (row ? !row.seen || row.seen === markOf(run, collection, d) : idle(collection, d, run.from)) continue;
+      if (row ? !row.seen || row.seen === markOf(run, collection, d) : idle(collection, d, run.from, host.timezone)) continue;
       if (spent(run)) return false;
       // A note on an invoice is settled with it: the note changes what is open there.
       if (d.original_invoice_id) await document(run, 'invoices', String(d.original_invoice_id));
@@ -553,7 +590,10 @@ export async function postAll(host: Host): Promise<void> {
   // Once a month is over, everything is looked at: what is owed in another currency changed without being touched.
   const revalued = s.month_end ? day(s.month_end) : null;
   const since = s.checked_on && revalued === until ? shift(day(s.checked_on), -1) : null;
-  for (const collection of Object.keys(SCAN)) if (!(await changed(run, collection, since))) return;
+  for (const collection of Object.keys(SCAN)) {
+    if (collection === TILLS && !s.till) continue;
+    if (!(await changed(run, collection, since))) return;
+  }
   if (day(s.checked_on) !== now || revalued !== until) {
     // The last month again each day: a bank statement may be posted into it after it is over.
     await postBalances(run, monthEnds(revalued && revalued >= from ? revalued : from, until));
@@ -568,7 +608,7 @@ export async function postAll(host: Host): Promise<void> {
     if (root.startsWith('balances:')) continue;
     if (spent(run)) return;
     const [collection, id] = root.split(':') as [string, string];
-    if (collection === MOVES && !s.stock_cost) continue;
+    if ((collection === MOVES && !s.stock_cost) || (collection === TILLS && !s.till)) continue;
     await document(run, collection, id);
   }
 }
@@ -606,7 +646,7 @@ const COMMON: [string, string, string][] = [
  * is there, and an account already chosen for a purpose, stay as they are.
  */
 const startPosting: ExtensionAction = async (input, host) => {
-  const { from, stock_cost } = input as { from: string; stock_cost?: boolean };
+  const { from, stock_cost, till } = input as { from: string; stock_cost?: boolean; till?: boolean };
   const wanted: [string, string, string][] = [...Object.values(PURPOSES).map((p) => [...p] as [string, string, string]), ...COMMON];
   const byCode = new Map((await all(host, 'accounts', { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
   for (const [code, name, type] of wanted) {
@@ -618,7 +658,7 @@ const startPosting: ExtensionAction = async (input, host) => {
   }
   const s = await settings(host);
   // `checked_on`, `stock_day` and `month_end` empty: everything is looked at again from the new day.
-  const goods = { stock_day: null, month_end: null, ...(stock_cost === undefined ? {} : { stock_cost }) };
+  const goods = { stock_day: null, month_end: null, ...(stock_cost === undefined ? {} : { stock_cost }), ...(till === undefined ? {} : { till }) };
   if (s) await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else await host.collections.insert(SETTINGS, { singleton: 'posting', post_from: from, ...goods });
   return { job: await enqueue(host) };

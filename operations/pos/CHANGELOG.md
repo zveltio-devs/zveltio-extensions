@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.3 (2026-12-28)
+
+- docs: Accounting can post a closed till
+
 ## 4.0.2 (2026-12-27)
 
 - docs: a user's guide, `README.md`

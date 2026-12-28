@@ -2,7 +2,7 @@
 // own rules (`entries.ts`), so what is tested is the pair as it runs: the same
 // invoices, posted there and reported here.
 import { boughtOf } from '../../../../finance/accounting/engine/documents';
-import { type Entry, PURPOSES, purchaseEntries, saleEntries } from '../../../../finance/accounting/engine/entries';
+import { type Entry, PURPOSES, purchaseEntries, saleEntries, tillEntry } from '../../../../finance/accounting/engine/entries';
 import type { Records } from '../engine/books';
 import type { Row } from '../engine/codes';
 import type { Company } from '../engine/d406';
@@ -35,6 +35,7 @@ export function month(hard = false): Records {
       const lines = e.lines.map((l) => ({
         account_id: l.account ?? (l.to === 'purchases' ? purchases : l.to),
         ...(l.note ? { description: l.note } : {}),
+        ...(l.vat ? { vat_kind: l.vat.kind, vat_base: l.vat.base / 100 } : {}),
         debit: Math.max(l.amount, 0) / 100,
         credit: Math.max(-l.amount, 0) / 100,
         ...(l.foreign ? { currency: e.currency, amount_foreign: Math.abs(l.foreign) / 100 } : {}),
@@ -96,7 +97,7 @@ export function month(hard = false): Records {
   buy({ ...s1, id: 'b3', number: 'A-3', doc_type: 'credit_note', original_ref: 'A-1', issue_date: '2026-03-13', subtotal: -20, vat_total: -4.2, total: -24.2, vat_breakdown: vat([21, -20]) }, [{ description: 'Discount', quantity: -1, unit: 'C62', net_amount: -20, vat_category: 'S', vat_rate: 21 }], [], 'goods');
   buy({ ...s1, id: 'b4', number: 'EU-9', supplier_id: 's2', supplier_name: 'Hosting Oy', supplier_tax_id: 'FI20774740', supplier_city: 'Helsinki', supplier_county: '', supplier_country: 'FI', currency: 'EUR', exchange_rate: 5, issue_date: '2026-03-14', subtotal: 40, vat_total: 0, total: 40, vat_breakdown: vat([0, 40, 'AE']) }, [{ description: 'Server', quantity: 1, unit: 'MON', net_amount: 40, vat_category: 'AE', vat_rate: 0 }]);
 
-  if (hard) hardCases({ r, book, sale, buy, c1, s1 });
+  if (hard) hardCases({ r, book, post, sale, buy, c1, s1 });
   book('2026-03-31', 'Comision bancar', 'EXT 3', [{ account_id: 'bankfee', debit: 12.5, credit: 0 }, { account_id: 'bank', debit: 0, credit: 12.5 }]);
   book('2026-03-31', 'Depunere numerar', 'FV 1', [{ account_id: 'bank', debit: 50, credit: 0 }, { account_id: 'cash', debit: 0, credit: 50 }]);
   return r;
@@ -104,7 +105,7 @@ export function month(hard = false): Records {
 
 /** What goes wrong in a real month: entries taken back, sums booked by hand, partners without a code, goods from abroad. */
 // biome-ignore lint/suspicious/noExplicitAny: the helpers of `month`
-function hardCases({ r, book, sale, buy, c1, s1 }: any): void {
+function hardCases({ r, book, post, sale, buy, c1, s1 }: any): void {
   // The reversal of what a document had posted, as `finance/accounting` writes it; `on` is the day of the reversal.
   const takeBack = (key: string, on: string) => {
     const p = r.posted.find((x: Row) => x.key === key);
@@ -161,6 +162,18 @@ function hardCases({ r, book, sale, buy, c1, s1 }: any): void {
   book('2026-03-24', 'Raport Z', 'Z 1', [
     { account_id: 'cash', debit: 232, credit: 0 }, { account_id: 'sales_goods', debit: 0, credit: 100 }, { account_id: 'sales_services', debit: 0, credit: 100 },
     { account_id: 'vat_collected', debit: 0, credit: 21, vat_kind: 'sold_21', vat_base: 100 }, { account_id: 'vat_collected', debit: 0, credit: 11, vat_kind: 'sold_11', vat_base: 100 },
+  ]);
+  // A till that was closed: sales at two rates, and a service.
+  post('pos_sessions:t1', [
+    tillEntry({
+      session: { id: 't1', name: 'Casa 1' },
+      date: '2026-03-25',
+      orders: [{ order: { status: 'paid', payment_method: 'cash', total: 72.8 }, lines: [
+        { quantity: 1, unit_price: 20, tax_rate: 21, total: 24.2 }, { quantity: 1, unit_price: 10, tax_rate: 11, total: 11.1 }, { product_id: 'fit', quantity: 1, unit_price: 30, tax_rate: 25, total: 37.5 },
+      ] }],
+      service: (l: Row) => l.product_id === 'fit',
+      registered: true,
+    }),
   ]);
   book('2026-03-24', 'DVI', 'DVI 1', [{ account_id: 'vat_deductible', debit: 21, credit: 0, vat_kind: 'import_21', vat_base: 100 }, { account_id: 'bank', debit: 0, credit: 21 }]);
   book('2026-03-23', 'Alt cont', 'NC 3', [{ account_id: 'odd', debit: 1, credit: 0 }, { account_id: 'odd', debit: 0, credit: 1 }]);

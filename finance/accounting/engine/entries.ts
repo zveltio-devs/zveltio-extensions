@@ -39,10 +39,10 @@ export const PURPOSES = {
 export type Purpose = keyof typeof PURPOSES;
 
 /** What a person should look at, though the entry is posted. */
-export type Check = 'account' | 'reverse_charge' | 'foreign_vat' | 'advance' | 'amounts' | 'vat_timing';
+export type Check = 'account' | 'reverse_charge' | 'foreign_vat' | 'advance' | 'amounts' | 'vat_timing' | 'till_vat';
 /** How the firm itself stands with VAT: not registered, registered, on collection. */
 export type FirmVat = 'none' | 'normal' | 'cash';
-export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods' | 'revaluation';
+export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods' | 'revaluation' | 'till';
 
 export interface Line {
   to: Purpose;
@@ -53,6 +53,8 @@ export interface Line {
   /** An account chosen for this line alone, before the one of its purpose. */
   account?: string;
   note?: string;
+  /** What the VAT is for, as on a line booked by hand (`VAT_KINDS`), and what it is of, in cents: the return reads both. */
+  vat?: { kind: string; base: number };
 }
 
 /** How much of the VAT of what was bought is taken back: all, half (cars, Cod fiscal art. 298) or none. */
@@ -232,6 +234,9 @@ function revaluation(balance: Balance, o: { currency: string; number: string; pa
 
 const byDate = (field: string) => (a: Row, b: Row) =>
   day(a[field]).localeCompare(day(b[field])) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id));
+
+/** The rates the VAT return has a row for. */
+const SOLD: Record<number, string> = { 21: 'sold_21', 11: 'sold_11', 9: 'sold_9' };
 
 const RECEIVED: Record<string, Purpose> = { transfer: 'bank', cash: 'cash', card: 'card', check: 'cheques' };
 const PAID: Record<string, Purpose> = { transfer: 'bank', cash: 'cash', card: 'bank' };
@@ -598,5 +603,70 @@ export function goodsEntry(date: string, moves: Row[], costOf: (product: string)
     description: `Descărcare de gestiune ${date}`,
     lines: amount === 0 ? [] : [{ to: 'cost_of_goods', amount }, { to: 'stock', amount: -amount }],
     ...(missing.size ? { problem: `Fill in the cost price, in Inventory, of: ${[...missing].sort().join(', ')}.`.slice(0, 500) } : {}),
+  };
+}
+
+export interface Till {
+  /** The session, with the firm's day it was closed on. */
+  session: Row;
+  date: string;
+  /** Its orders with their lines; one refunded is left out, since a refund is given while the till is open. */
+  orders: { order: Row; lines: Row[] }[];
+  /** Whether a line is a service; what names no product is goods. */
+  service: (line: Row) => boolean;
+  /** A firm that is not registered has no VAT to look at. */
+  registered: boolean;
+}
+
+/**
+ * What a till sold until it was closed (its Z report): the money by how it was
+ * paid, the income and its VAT by rate. A discount for loyalty points lowers
+ * the price, so the base and the VAT of each line of its order (Cod fiscal art. 286).
+ */
+export function tillEntry({ session, date, orders, service, registered }: Till): Entry {
+  const money = new Map<Purpose, number>();
+  const sold = new Map<string, { to: Purpose; rate: number; base: number; vat: number }>();
+  for (const { order, lines } of orders) {
+    if (order.status !== 'paid') continue;
+    const to = moneyIn(order.payment_method, RECEIVED, 'RON');
+    money.set(to, (money.get(to) ?? 0) + toCents(order.total));
+    const discount = toCents(order.loyalty_discount);
+    for (const [l, off] of share(discount, lines.map((l) => [l, toCents(l.total)]))) {
+      const rate = Number(l.tax_rate ?? 0);
+      const whole = toCents(l.total);
+      // As the till worked it out: a line is rounded without VAT, then its VAT.
+      const net = toCents(Number(l.quantity) * Number(l.unit_price) * (1 - Number(l.discount ?? 0) / 100));
+      const offVat = Math.round((off * rate) / (100 + rate));
+      const of: Purpose = service(l) ? 'sales_services' : 'sales_goods';
+      const had = sold.get(`${of}:${rate}`) ?? { to: of, rate, base: 0, vat: 0 };
+      had.base += net - (off - offVat);
+      had.vat += whole - net - offVat;
+      sold.set(`${of}:${rate}`, had);
+    }
+  }
+  const groups = [...sold.values()].sort((a, b) => b.rate - a.rate || a.to.localeCompare(b.to));
+  const name = text(session.name);
+  const unknown = registered && groups.some((g) => !SOLD[g.rate] && (g.base !== 0 || g.vat !== 0));
+  return {
+    key: `pos_sessions:${session.id}`,
+    kind: 'till',
+    date,
+    number: name,
+    partner: '',
+    total: [...money.values()].reduce((s, x) => s + x, 0),
+    currency: 'RON',
+    rate: 1,
+    description: `Vânzări casa de marcat ${name ? `${name}, ` : ''}${date}`,
+    lines: drop0([
+      ...[...money].map(([to, amount]) => ({ to, amount })),
+      ...groups.flatMap((g): Line[] => {
+        const kind = SOLD[g.rate];
+        return [
+          { to: g.to, amount: -g.base },
+          { to: 'vat_collected', amount: -g.vat, ...(kind ? { vat: { kind, base: g.base } } : {}) },
+        ];
+      }),
+    ]),
+    ...(unknown ? { check: 'till_vat' } : {}),
   };
 }

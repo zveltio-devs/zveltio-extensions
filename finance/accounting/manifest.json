@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.6.0",
+  "version": "4.7.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -32,6 +32,10 @@
     {
       "name": "operations/inventory",
       "minVersion": "5.1.0"
+    },
+    {
+      "name": "operations/pos",
+      "minVersion": "4.0.0"
     }
   ],
   "contributes": {
@@ -1303,6 +1307,10 @@
           "stock_cost": {
             "type": "boolean",
             "title": "finance.accounting.input.stock_cost"
+          },
+          "till": {
+            "type": "boolean",
+            "title": "finance.accounting.input.till"
           }
         }
       },
@@ -1576,7 +1584,10 @@
         "stock_movements",
         "stock_items",
         "accounts",
-        "purchase_parts"
+        "purchase_parts",
+        "pos_sessions",
+        "pos_orders",
+        "pos_order_lines"
       ],
       "writes": [
         "posting_settings",
@@ -1594,9 +1605,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "42ae9d386eeafa4f3b0ead9858a4821a358d8a467811bb59d9d2ca7a63f4e2aa",
-    "sourceSha256": "f782c1db603d78a2bf2fad29c9f63b453a61e48730ceefbec9304ecd2a71f871",
-    "schemaSha256": "7c2a4bfb4e432becdf61add667972fd55af5f838aea2f0dc053e7df1a058ebb5",
-    "jobsSha256": "0a2cb0dca92e8223264db0af9dfc0db6958eb2d2dc0bfef2cd47319579302053"
+    "engineSha256": "97c79932692a0be5b2e8fa6997e9a14e7c8d202268240fd3e07f2b8d1c809779",
+    "sourceSha256": "22e4fa5a0a16f36891fcd767da50adc82d0b361eb8e87c321011192c1b124a69",
+    "schemaSha256": "edd85965abcf8adfe073006e71520ba899c7aa1068233fc05f5848ffc15c4c65",
+    "jobsSha256": "dd37dc3566e517483ab80bd5df3dd5122dd698f2b172826991df24ce9037ffbe"
   }
 }

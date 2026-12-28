@@ -109,7 +109,8 @@
           "purchase",
           "payment",
           "cost_of_goods",
-          "revaluation"
+          "revaluation",
+          "till"
         ]
       },
       "translations": {
@@ -121,7 +122,8 @@
             "purchase": "Supplier invoice",
             "payment": "Payment",
             "cost_of_goods": "Cost of goods",
-            "revaluation": "Revaluation"
+            "revaluation": "Revaluation",
+            "till": "Till"
           }
         },
         "ro": {
@@ -133,7 +135,8 @@
             "purchase": "Factură de la furnizor",
             "payment": "Plată",
             "cost_of_goods": "Descărcare de gestiune",
-            "revaluation": "Reevaluare"
+            "revaluation": "Reevaluare",
+            "till": "Casa de marcat"
           }
         },
         "de": {
@@ -145,7 +148,8 @@
             "purchase": "Eingangsrechnung",
             "payment": "Zahlung",
             "cost_of_goods": "Wareneinsatz",
-            "revaluation": "Neubewertung"
+            "revaluation": "Neubewertung",
+            "till": "Kasse"
           }
         },
         "fr": {
@@ -157,7 +161,8 @@
             "purchase": "Facture fournisseur",
             "payment": "Paiement",
             "cost_of_goods": "Coût des marchandises",
-            "revaluation": "Réévaluation"
+            "revaluation": "Réévaluation",
+            "till": "Caisse"
           }
         },
         "es": {
@@ -169,7 +174,8 @@
             "purchase": "Factura de proveedor",
             "payment": "Pago",
             "cost_of_goods": "Coste de mercancías",
-            "revaluation": "Revalorización"
+            "revaluation": "Revalorización",
+            "till": "Caja"
           }
         },
         "it": {
@@ -181,7 +187,8 @@
             "purchase": "Fattura fornitore",
             "payment": "Pagamento",
             "cost_of_goods": "Costo delle merci",
-            "revaluation": "Rivalutazione"
+            "revaluation": "Rivalutazione",
+            "till": "Cassa"
           }
         },
         "hu": {
@@ -193,7 +200,8 @@
             "purchase": "Szállítói számla",
             "payment": "Kifizetés",
             "cost_of_goods": "Áruk költsége",
-            "revaluation": "Átértékelés"
+            "revaluation": "Átértékelés",
+            "till": "Pénztár"
           }
         },
         "nl": {
@@ -205,7 +213,8 @@
             "purchase": "Inkoopfactuur",
             "payment": "Betaling",
             "cost_of_goods": "Kostprijs goederen",
-            "revaluation": "Herwaardering"
+            "revaluation": "Herwaardering",
+            "till": "Kassa"
           }
         },
         "pl": {
@@ -217,7 +226,8 @@
             "purchase": "Faktura zakupu",
             "payment": "Płatność",
             "cost_of_goods": "Koszt towarów",
-            "revaluation": "Przeszacowanie"
+            "revaluation": "Przeszacowanie",
+            "till": "Kasa"
           }
         }
       }
@@ -514,7 +524,8 @@
           "foreign_vat",
           "advance",
           "amounts",
-          "vat_timing"
+          "vat_timing",
+          "till_vat"
         ]
       },
       "translations": {
@@ -525,7 +536,8 @@
             "foreign_vat": "VAT on a purchase from abroad",
             "advance": "Advance: its VAT is not posted",
             "amounts": "Paid in advance, or amounts that differ",
-            "vat_timing": "Reversal under VAT on collection"
+            "vat_timing": "Reversal under VAT on collection",
+            "till_vat": "Till sales without VAT, or at another rate: add them to the VAT return by hand"
           }
         },
         "ro": {
@@ -536,7 +548,8 @@
             "foreign_vat": "TVA la o achiziție din străinătate",
             "advance": "Avans: TVA nu este înregistrată",
             "amounts": "Plătit în avans sau sume diferite",
-            "vat_timing": "Stornare cu TVA la încasare"
+            "vat_timing": "Stornare cu TVA la încasare",
+            "till_vat": "Vânzări la casă fără TVA sau cu altă cotă: adaugă-le de mână în decont"
           }
         },
         "de": {
@@ -547,7 +560,8 @@
             "foreign_vat": "USt bei Auslandseinkauf",
             "advance": "Anzahlung: USt nicht gebucht",
             "amounts": "Vorausbezahlt oder abweichende Beträge",
-            "vat_timing": "Storno bei Ist-Versteuerung"
+            "vat_timing": "Storno bei Ist-Versteuerung",
+            "till_vat": "Kassenverkäufe ohne USt. oder mit anderem Satz: von Hand in die USt.-Erklärung eintragen"
           }
         },
         "fr": {
@@ -558,7 +572,8 @@
             "foreign_vat": "TVA sur un achat à l’étranger",
             "advance": "Acompte : TVA non comptabilisée",
             "amounts": "Payé d’avance ou montants différents",
-            "vat_timing": "Annulation avec TVA à l’encaissement"
+            "vat_timing": "Annulation avec TVA à l’encaissement",
+            "till_vat": "Ventes en caisse sans TVA ou à un autre taux : à ajouter à la main dans la déclaration de TVA"
           }
         },
         "es": {
@@ -569,7 +584,8 @@
             "foreign_vat": "IVA de una compra en el extranjero",
             "advance": "Anticipo: IVA sin contabilizar",
             "amounts": "Pagado por adelantado o importes distintos",
-            "vat_timing": "Anulación con IVA de caja"
+            "vat_timing": "Anulación con IVA de caja",
+            "till_vat": "Ventas de caja sin IVA o con otro tipo: añádalas a mano a la declaración de IVA"
           }
         },
         "it": {
@@ -580,7 +596,8 @@
             "foreign_vat": "IVA su acquisto estero",
             "advance": "Acconto: IVA non registrata",
             "amounts": "Pagato in anticipo o importi diversi",
-            "vat_timing": "Storno con IVA per cassa"
+            "vat_timing": "Storno con IVA per cassa",
+            "till_vat": "Vendite di cassa senza IVA o con altra aliquota: aggiungerle a mano nella dichiarazione IVA"
           }
         },
         "hu": {
@@ -591,7 +608,8 @@
             "foreign_vat": "Külföldi beszerzés áfája",
             "advance": "Előleg: áfa nincs könyvelve",
             "amounts": "Előre fizetve vagy eltérő összegek",
-            "vat_timing": "Sztornó pénzforgalmi áfával"
+            "vat_timing": "Sztornó pénzforgalmi áfával",
+            "till_vat": "Pénztári eladás áfa nélkül vagy más kulccsal: vegye fel kézzel az áfabevallásba"
           }
         },
         "nl": {
@@ -602,7 +620,8 @@
             "foreign_vat": "Btw op buitenlandse aankoop",
             "advance": "Voorschot: btw niet geboekt",
             "amounts": "Vooruitbetaald of afwijkende bedragen",
-            "vat_timing": "Correctie met btw bij ontvangst"
+            "vat_timing": "Correctie met btw bij ontvangst",
+            "till_vat": "Kassaverkopen zonder btw of tegen een ander tarief: voeg ze met de hand toe aan de btw-aangifte"
           }
         },
         "pl": {
@@ -613,7 +632,8 @@
             "foreign_vat": "VAT od zakupu zagranicznego",
             "advance": "Zaliczka: VAT niezaksięgowany",
             "amounts": "Zapłacono z góry lub różne kwoty",
-            "vat_timing": "Storno przy VAT kasowym"
+            "vat_timing": "Storno przy VAT kasowym",
+            "till_vat": "Sprzedaż z kasy bez VAT lub z inną stawką: dodaj ją ręcznie do deklaracji VAT"
           }
         }
       }

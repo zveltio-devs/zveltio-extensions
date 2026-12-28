@@ -90,7 +90,7 @@ describe('a month with everything that goes wrong', () => {
   const b = booksOf(month(true));
   it('says what a person should look at', () => {
     expect(b.notes.map((n) => `${n.note} ${n.number ?? n.partner}`)).toEqual([
-      'earlier_period F0', 'exemption F7', 'import X2', 'foreign_vat X3', 'no_partner NC 1', 'vat_by_hand BF 1', 'account_code 999.1',
+      'earlier_period F0', 'exemption F7', 'import X2', 'foreign_vat X3', 'no_partner NC 1', 'vat_by_hand BF 1', 'vat_by_hand Casa 1', 'account_code 999.1',
       'partner_code Maria Ionescu', 'partner_address Maria Ionescu', 'partner_code Greșit SRL',
       // Named on a line and no longer among the partners.
       'partner_code Furnizor vechi', 'partner_address Furnizor vechi', 'partner_code Hôtel SARL',
@@ -104,6 +104,7 @@ describe('a month with everything that goes wrong', () => {
   it('VAT booked by hand has the code of what it is for, on its line and on its base', () => {
     const booked = (number: string) => lines(b).filter((l) => l.document === number).map((l) => `${l.account} ${l.amount.lei} ${l.taxes[0]?.code} ${l.taxes[0]?.amount}`);
     expect(booked('Z 1')).toEqual(['5311 23200 000000 0', '707 10000 310344 2100', '704 10000 310351 1100', '4427 2100 310344 0', '4427 1100 310351 0']);
+    expect(booked('Casa 1')).toEqual(['5311 7280 000000 0', '704 3000 000000 0', '4427 750 000000 0', '707 2000 310344 420', '4427 420 310344 0', '707 1000 310351 110', '4427 110 310351 0']);
     expect(booked('DVI 1')).toEqual(['4426 2100 301204 0', '5121 2100 000000 0']);
   });
   it('an advance is on 419 with the code of its rate, and the final invoice takes it off', () => {

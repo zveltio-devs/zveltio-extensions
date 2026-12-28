@@ -70,6 +70,7 @@
   "finance.accounting.input.remember": "También para las próximas facturas de este proveedor",
   "finance.accounting.input.row": "Casilla del formulario",
   "finance.accounting.input.stock_cost": "Contabilizar el coste de las mercancías que salen del almacén (607 = 371)",
+  "finance.accounting.input.till": "Contabilizar las ventas de cada caja al cerrarla",
   "finance.accounting.input.unpaid_vat": "Casilla 38: pendiente de la declaración anterior, en lei",
   "finance.accounting.input.vat": "Sumar al IVA, en lei (menos para restar)",
   "finance.accounting.input.vat_base": "Base del IVA",

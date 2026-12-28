@@ -180,7 +180,7 @@ const isMoney = (account: string) => /^(511|512|531|541)/.test(account);
 /** What stands beside a payment and is not paid to anybody: VAT falling due, rate differences, transfers between own accounts. */
 const beside = (account: string) => /^(442|665|765|581)/.test(account);
 
-type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'revaluation';
+type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'revaluation' | 'till';
 const KIND_OF: [RegExp, Kind][] = [
   [/^Factura /, 'sale'],
   [/^Notă de credit /, 'credit_note'],
@@ -540,7 +540,9 @@ export function booksOf(r: Records): Books {
     const doc = from && docOf(isDoc ? from.key : from.root, bought);
     const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map<Row, Piece[]>();
     const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate && !notTaken(i.code)).map((i) => i.code))];
-    const hand = from ? new Map<Row, { code: string; tax: number }>() : handVat(lines, date);
+    // What a till sold says its VAT the same way: there is no invoice to read it from.
+    const till = from?.kind === 'till';
+    const hand = from && !till ? new Map<Row, { code: string; tax: number }>() : handVat(lines, date);
     const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
 
     const out: LedgerLine[] = [];
@@ -578,7 +580,7 @@ export function booksOf(r: Records): Books {
         // The amount stays 0 on the VAT accounts (ANAF's consistency tests 4 to 6): it is on the line of its base.
         if (codes.length) own = [...new Set(codes.map((c) => (code.startsWith('4428') ? c : dueCode(c))))];
         else if (closing) own = ['380200'];
-        else if (!from) note({ note: 'vat_by_hand', date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
+        else if (!from || till) note({ note: 'vat_by_hand', date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
       }
       out.push({ ...common, amount, taxes: own.map((c) => ({ code: c, base: 0, amount: 0 })) });
     }
@@ -586,7 +588,7 @@ export function booksOf(r: Records): Books {
     const money = lines.filter((l) => isMoney(codeOf(l.account_id)));
     const settles = from ? from.kind === 'receipt' || from.kind === 'payment' : money.length > 0;
     const sold = from?.kind === 'sale' || from?.kind === 'credit_note';
-    (journals[sold ? 0 : from?.kind === 'purchase' ? 1 : settles ? 2 : 3] as Books['journals'][number]).entries.push({
+    (journals[sold || till ? 0 : from?.kind === 'purchase' ? 1 : settles ? 2 : 3] as Books['journals'][number]).entries.push({
       id: text(e.id),
       date,
       entered: day(e.created_at) || date,

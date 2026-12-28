@@ -318,6 +318,7 @@ function revaluation(balance, o, out) {
   };
 }
 var byDate = (field) => (a, b) => day2(a[field]).localeCompare(day2(b[field])) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id));
+var SOLD = { 21: "sold_21", 11: "sold_11", 9: "sold_9" };
 var RECEIVED = { transfer: "bank", cash: "cash", card: "card", check: "cheques" };
 var PAID = { transfer: "bank", cash: "cash", card: "bank" };
 function moneyIn(method, of, currency) {
@@ -619,6 +620,53 @@ function goodsEntry(date, moves, costOf, nameOf) {
     ...missing.size ? { problem: `Fill in the cost price, in Inventory, of: ${[...missing].sort().join(", ")}.`.slice(0, 500) } : {}
   };
 }
+function tillEntry({ session, date, orders, service, registered }) {
+  const money = new Map;
+  const sold = new Map;
+  for (const { order, lines } of orders) {
+    if (order.status !== "paid")
+      continue;
+    const to = moneyIn(order.payment_method, RECEIVED, "RON");
+    money.set(to, (money.get(to) ?? 0) + toCents(order.total));
+    const discount = toCents(order.loyalty_discount);
+    for (const [l, off] of share(discount, lines.map((l) => [l, toCents(l.total)]))) {
+      const rate = Number(l.tax_rate ?? 0);
+      const whole = toCents(l.total);
+      const net = toCents(Number(l.quantity) * Number(l.unit_price) * (1 - Number(l.discount ?? 0) / 100));
+      const offVat = Math.round(off * rate / (100 + rate));
+      const of = service(l) ? "sales_services" : "sales_goods";
+      const had = sold.get(`${of}:${rate}`) ?? { to: of, rate, base: 0, vat: 0 };
+      had.base += net - (off - offVat);
+      had.vat += whole - net - offVat;
+      sold.set(`${of}:${rate}`, had);
+    }
+  }
+  const groups = [...sold.values()].sort((a, b) => b.rate - a.rate || a.to.localeCompare(b.to));
+  const name = text(session.name);
+  const unknown = registered && groups.some((g) => !SOLD[g.rate] && (g.base !== 0 || g.vat !== 0));
+  return {
+    key: `pos_sessions:${session.id}`,
+    kind: "till",
+    date,
+    number: name,
+    partner: "",
+    total: [...money.values()].reduce((s, x) => s + x, 0),
+    currency: "RON",
+    rate: 1,
+    description: `Vânzări casa de marcat ${name ? `${name}, ` : ""}${date}`,
+    lines: drop0([
+      ...[...money].map(([to, amount]) => ({ to, amount })),
+      ...groups.flatMap((g) => {
+        const kind = SOLD[g.rate];
+        return [
+          { to: g.to, amount: -g.base },
+          { to: "vat_collected", amount: -g.vat, ...kind ? { vat: { kind, base: g.base } } : {} }
+        ];
+      })
+    ]),
+    ...unknown ? { check: "till_vat" } : {}
+  };
+}
 
 // engine/documents.ts
 var DOCS = "posted_documents";
@@ -628,6 +676,7 @@ var SUPPLIERS = "supplier_accounts";
 var PARTS = "purchase_parts";
 var AGAIN = "again";
 var MOVES = "stock_movements";
+var TILLS = "pos_sessions";
 var RUN_CALLS2 = 700;
 var RUN_MS = 35000;
 var RATE_DAYS = 7;
@@ -689,6 +738,7 @@ function ledger(run, e, purchases) {
       debit: money(Math.max(l.amount, 0)),
       credit: money(Math.max(-l.amount, 0)),
       ...l.note ? { description: l.note } : {},
+      ...l.vat ? { vat_kind: l.vat.kind, vat_base: money(Math.abs(l.vat.base)) } : {},
       ...l.foreign !== undefined ? { currency: e.currency, exchange_rate: e.rate, amount_foreign: money(Math.abs(l.foreign)) } : {}
     };
   });
@@ -808,7 +858,7 @@ async function settle(run, root) {
   await host.collections.insert(DOCS, {
     key: root.key,
     root: root.key,
-    kind: root.key.startsWith("purchase") ? "purchase" : root.key.startsWith("credit") ? "credit_note" : "sale",
+    kind: root.key.startsWith(TILLS) ? "till" : root.key.startsWith("purchase") ? "purchase" : root.key.startsWith("credit") ? "credit_note" : "sale",
     document_date: day(doc.issue_date),
     document_number: doc.number ?? null,
     partner: doc.client_name ?? doc.supplier_name ?? null,
@@ -856,9 +906,43 @@ async function boughtFor(run, doc, row, approved) {
   const choice = { account_id: from ? String(from.account_id) : null, deduct: from?.deduct ?? "full" };
   return { choice, bought: boughtOf(choice, approved ? parts : [], run.codes) };
 }
+async function till(run, id) {
+  const { host } = run;
+  const session = await host.collections.read(TILLS, id);
+  run.calls++;
+  if (!session?.closed_at)
+    return;
+  const date = todayIn(host.timezone, new Date(String(session.closed_at)));
+  const orders = await all(host, "pos_orders", { session_id: id, status: "paid" });
+  const lines = new Map;
+  const ids = orders.map((o) => String(o.id));
+  for (let i = 0;i < ids.length; i += 200) {
+    for (const l of await all(host, "pos_order_lines", { order_id: { in: ids.slice(i, i + 200) } }))
+      lines.set(String(l.order_id), [...lines.get(String(l.order_id)) ?? [], l]);
+    run.calls += 2;
+  }
+  const named = [...new Set([...lines.values()].flat().map((l) => l.product_id).filter(Boolean).map(String))];
+  const services = new Set;
+  for (let i = 0;i < named.length; i += 200) {
+    for (const p of await all(host, "products", { id: { in: named.slice(i, i + 200) }, kind: "service" }))
+      services.add(String(p.id));
+    run.calls++;
+  }
+  run.calls += 1 + Math.ceil(orders.length / 500);
+  const entry = tillEntry({
+    session,
+    date,
+    orders: orders.map((order) => ({ order, lines: lines.get(String(order.id)) ?? [] })),
+    service: (l) => services.has(String(l.product_id)),
+    registered: await firmVat(run) !== "none"
+  });
+  return settle(run, { key: entry.key, seen: markOf(run, TILLS, session), doc: { issue_date: date, number: session.name }, entries: [entry] });
+}
 async function document(run, collection, id) {
   if (collection === MOVES)
     return goodsDay(run, id, (await goodsSince(run, id, id)).days.get(id) ?? []);
+  if (collection === TILLS)
+    return till(run, id);
   const { host } = run;
   const c = host.collections;
   const doc = await c.read(collection, id);
@@ -912,7 +996,9 @@ async function document(run, collection, id) {
     notes: new Map(notes.map((n) => [`credit_notes:${n.id}`, `${n.updated_at}|${run.from}`]))
   });
 }
-function idle(collection, d, from) {
+function idle(collection, d, from, timezone) {
+  if (collection === TILLS)
+    return todayIn(timezone, new Date(String(d.closed_at))) < from;
   if (d.status === "received" || d.status === "rejected")
     return true;
   const old = day(d.issue_date) < from;
@@ -931,7 +1017,8 @@ var SCAN = {
     fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at"
   },
   credit_notes: { filter: { status: { neq: "draft" } }, fields: "id,updated_at,issue_date,status,original_invoice_id" },
-  purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" }
+  purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" },
+  [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" }
 };
 async function changed(run, collection, since) {
   const { host } = run;
@@ -950,7 +1037,7 @@ async function changed(run, collection, since) {
     const known = new Map(rows.map((r) => [String(r.key), r]));
     for (const d of found) {
       const row = known.get(`${collection}:${d.id}`);
-      if (row ? !row.seen || row.seen === markOf(run, collection, d) : idle(collection, d, run.from))
+      if (row ? !row.seen || row.seen === markOf(run, collection, d) : idle(collection, d, run.from, host.timezone))
         continue;
       if (spent(run))
         return false;
@@ -1083,9 +1170,12 @@ async function postAll(host) {
   const now = new Date().toISOString().slice(0, 10);
   const revalued = s.month_end ? day(s.month_end) : null;
   const since = s.checked_on && revalued === until ? shift(day(s.checked_on), -1) : null;
-  for (const collection of Object.keys(SCAN))
+  for (const collection of Object.keys(SCAN)) {
+    if (collection === TILLS && !s.till)
+      continue;
     if (!await changed(run, collection, since))
       return;
+  }
   if (day(s.checked_on) !== now || revalued !== until) {
     await postBalances(run, monthEnds(revalued && revalued >= from ? revalued : from, until));
     await host.collections.update(SETTINGS, String(s.id), { checked_on: now, month_end: until });
@@ -1101,7 +1191,7 @@ async function postAll(host) {
     if (spent(run))
       return;
     const [collection, id] = root.split(":");
-    if (collection === MOVES && !s.stock_cost)
+    if (collection === MOVES && !s.stock_cost || collection === TILLS && !s.till)
       continue;
     await document(run, collection, id);
   }
