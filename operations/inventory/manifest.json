@@ -3,7 +3,7 @@
   "displayName": "Inventory",
   "category": "operations",
   "description": "Warehouses, stock movements, average cost, purchase orders and reorder alerts for the shared products",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
@@ -104,7 +104,8 @@
               "in",
               "out",
               "transfer",
-              "adjustment"
+              "adjustment",
+              "return"
             ],
             "title": "common.col.type"
           },
@@ -221,10 +222,12 @@
       },
       "reads": [
         "stock_movements",
-        "stock_levels"
+        "stock_levels",
+        "stock_items"
       ],
       "writes": [
         "stock_levels",
+        "stock_items",
         "stock_movements"
       ]
     },
@@ -417,6 +420,11 @@
               }
             },
             "description": "What came in, per line; without it, everything still outstanding."
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "operations.inventory.input.exchangeRate"
           }
         }
       },
@@ -473,6 +481,11 @@
           "received_date": {
             "type": "string",
             "format": "date"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "operations.inventory.input.exchangeRate"
           }
         }
       },
@@ -623,8 +636,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "ec26042e83f4c31651e471a8765f746a694e84cb91106f54ae9570f43c33d2c1",
-    "sourceSha256": "cb516139c1f0fd75284a54879f335036f30d3065821f8b69e6078c617160877b",
-    "schemaSha256": "6b90728ce4fbd3f4343c2b0d0554d619b71d3f43eb96f0e5dcc6c08428b33c76"
+    "engineSha256": "31c8e96719203e39572e582df16b4df5109da82eb475c9f8ce0b2ca581b1a7c9",
+    "sourceSha256": "0fa45ec7440bb8a5e18d14640df03387b5665bf5e39d09ca7fae02c47530aa2c",
+    "schemaSha256": "99ac8c000a84a9f602668c1a769df506badffa9dfff1da458ec853127d058c2e"
   }
 }

@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -24,6 +24,10 @@
     {
       "name": "finance/purchases",
       "minVersion": "1.0.0"
+    },
+    {
+      "name": "operations/inventory",
+      "minVersion": "5.1.0"
     }
   ],
   "contributes": {
@@ -1221,6 +1225,10 @@
             "type": "string",
             "format": "date",
             "title": "finance.accounting.input.from"
+          },
+          "stock_cost": {
+            "type": "boolean",
+            "title": "finance.accounting.input.stock_cost"
           }
         }
       },
@@ -1392,7 +1400,9 @@
         "invoice_payments",
         "credit_notes",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "stock_movements",
+        "stock_items"
       ],
       "writes": [
         "posting_settings",
@@ -1409,9 +1419,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "b487c0aedad7c6976427ece3ba462341749aa4d29381e4dcb5467843a82a19fb",
-    "sourceSha256": "baf2285b467d55c3f6b050309e25757869aeb2d7f03a107d90f953198b7b8ccf",
-    "schemaSha256": "cc77e86fec20b4f01e07e66dbad1ac1bdb21c85c8019d6c757e4c89800d37d31",
-    "jobsSha256": "64525f26b66e872adcf8fe0099d8e4da041338cf225fc467bf92e039a5295c23"
+    "engineSha256": "2350e9f21061c1e28e4ed7a7a7c781e7a9724cecba68dcb0be20af0327ac8bc9",
+    "sourceSha256": "0323ca03302d7c21c5fb4029ef3e393a45ae8e519b056084253afe07bb4119f7",
+    "schemaSha256": "d55092cc221e1bdd7d4b9879ddecae1e088036fd6fe7f2fd82abf5cb26ff201e",
+    "jobsSha256": "7bdce2cdaf306616fdb10dfdc8baa6dfc21724df86e97ed01f6db5cf5b35fec8"
   }
 }

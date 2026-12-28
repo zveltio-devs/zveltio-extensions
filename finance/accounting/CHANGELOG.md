@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0 (2026-12-28)
+
+- feat: the cost of the goods that leave the stock of **Inventory** (5.1.0) is posted, 607 = 371: one entry for each day, once the day is over, less what customers returned and what a count found over. Asked for with **Post documents from a day on**, and off until then: a firm that books its goods straight to 607 leaves it off. A day with a product nobody costed waits under **Not posted**, with the product's name
+- fix: with **Invoicing** or **Purchases** missing, no document was posted at all: the job ended on the collection it did not find
+- the accounts **Goods in stock** (371) and **Cost of goods sold** (607) can be changed like the others, in **Accounts for documents**
+
 ## 4.0.2 (2026-12-27)
 
 - requires engine 3.0.0-beta.154. On an engine before it, with Valkey, a list inside an action or a job could miss a record the same run had just written: an adjustment of the VAT return was left out of the return, and the job that posts documents could post one twice or fail

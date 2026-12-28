@@ -72,17 +72,17 @@
       "label": "Type",
       "required": true,
       "indexed": true,
-      "options": { "values": ["in", "out", "transfer", "adjustment"] },
+      "options": { "values": ["in", "out", "transfer", "adjustment", "return"] },
       "translations": {
-        "en": { "values": { "in": "In", "out": "Out", "transfer": "Transfer", "adjustment": "Adjustment" } },
-        "ro": { "label": "Tip", "values": { "in": "Intrare", "out": "Ieșire", "transfer": "Transfer", "adjustment": "Ajustare" } },
-        "de": { "label": "Typ", "values": { "in": "Eingang", "out": "Ausgang", "transfer": "Umlagerung", "adjustment": "Korrektur" } },
-        "fr": { "label": "Type", "values": { "in": "Entrée", "out": "Sortie", "transfer": "Transfert", "adjustment": "Ajustement" } },
-        "es": { "label": "Tipo", "values": { "in": "Entrada", "out": "Salida", "transfer": "Traslado", "adjustment": "Ajuste" } },
-        "it": { "label": "Tipo", "values": { "in": "Entrata", "out": "Uscita", "transfer": "Trasferimento", "adjustment": "Rettifica" } },
-        "hu": { "label": "Típus", "values": { "in": "Be", "out": "Ki", "transfer": "Áthelyezés", "adjustment": "Helyesbítés" } },
-        "nl": { "label": "Type", "values": { "in": "In", "out": "Uit", "transfer": "Verplaatsing", "adjustment": "Correctie" } },
-        "pl": { "label": "Typ", "values": { "in": "Przyjęcie", "out": "Wydanie", "transfer": "Przesunięcie", "adjustment": "Korekta" } }
+        "en": { "values": { "in": "In", "out": "Out", "transfer": "Transfer", "adjustment": "Adjustment", "return": "Returned by a customer" } },
+        "ro": { "label": "Tip", "values": { "in": "Intrare", "out": "Ieșire", "transfer": "Transfer", "adjustment": "Ajustare", "return": "Retur de la client" } },
+        "de": { "label": "Typ", "values": { "in": "Eingang", "out": "Ausgang", "transfer": "Umlagerung", "adjustment": "Korrektur", "return": "Kundenretoure" } },
+        "fr": { "label": "Type", "values": { "in": "Entrée", "out": "Sortie", "transfer": "Transfert", "adjustment": "Ajustement", "return": "Retour client" } },
+        "es": { "label": "Tipo", "values": { "in": "Entrada", "out": "Salida", "transfer": "Traslado", "adjustment": "Ajuste", "return": "Devolución de cliente" } },
+        "it": { "label": "Tipo", "values": { "in": "Entrata", "out": "Uscita", "transfer": "Trasferimento", "adjustment": "Rettifica", "return": "Reso da cliente" } },
+        "hu": { "label": "Típus", "values": { "in": "Be", "out": "Ki", "transfer": "Áthelyezés", "adjustment": "Helyesbítés", "return": "Vevői visszáru" } },
+        "nl": { "label": "Type", "values": { "in": "In", "out": "Uit", "transfer": "Verplaatsing", "adjustment": "Correctie", "return": "Retour van klant" } },
+        "pl": { "label": "Typ", "values": { "in": "Przyjęcie", "out": "Wydanie", "transfer": "Przesunięcie", "adjustment": "Korekta", "return": "Zwrot od klienta" } }
       }
     },
     {

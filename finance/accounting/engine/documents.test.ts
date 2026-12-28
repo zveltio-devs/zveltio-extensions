@@ -14,7 +14,7 @@ const YEAR = { year: 2026, start_date: '2026-01-01', end_date: '2026-12-31', sta
 
 /** Accounting beside the three extensions it reads, over the same records. */
 function firm(profile: Row | null, rows: Record<string, Row[]>) {
-  const others = ['../../../masterdata/', '../../invoicing/', '../../purchases/'].map((dir) => ({ dir: at(dir) }));
+  const others = ['../../../masterdata/', '../../invoicing/', '../../purchases/', '../../../operations/inventory/'].map((dir) => ({ dir: at(dir) }));
   const all: Record<string, Row[]> = {
     fiscal_years: [YEAR],
     company_profile: profile ? [{ singleton: 'company', name: 'Firma Noastra SRL', vat_payer: true, vat_on_collection: false, ...profile }] : [],
@@ -320,6 +320,57 @@ describe('the job', () => {
     expect(first).toBeLessThan(120);
     for (let i = 0; i < 6; i++) await w.run();
     expect(w.books.rows('journal_entries')).toHaveLength(120);
+  });
+
+  describe('goods that left the stock', () => {
+    const CAM = 'bbbbbbbb-0000-4000-8000-000000000001';
+    const PEN = 'bbbbbbbb-0000-4000-8000-000000000002';
+    const DAY = '2026-03-10';
+    let n = 0;
+    const move = (type: string, quantity: number, unit_cost: number | null, at = `${DAY}T10:00:00.000Z`, product_id = CAM): Row => ({
+      id: `55555555-0000-4000-8000-${String(++n).padStart(12, '0')}`, type, quantity, unit_cost, product_id, warehouse_id: P, created_at: at, updated_at: at,
+    });
+    const goods = async (moves: Row[], rows: Record<string, Row[]> = {}, stock_cost = true) => {
+      const w = await world({}, { stock_movements: moves, ...rows });
+      await w.books.action('startPosting', { from: '2026-01-01', stock_cost });
+      await w.books.runQueued();
+      return w;
+    };
+
+    it('posts a day at what the goods cost, less returns and what a count found; a purchase and a transfer are not its', async () => {
+      const w = await goods([
+        move('in', 10, 4), move('transfer', 3, 4), move('out', 2, 4), move('out', 1, 4.335), move('return', 1, 4), move('adjustment', 1, 2),
+      ]);
+      expect(w.ledger()).toEqual({ 607: 6.34, 371: -6.34 });
+      expect(w.document(`stock_movements:${DAY}`)).toMatchObject({ kind: 'cost_of_goods', status: 'posted', amount: 6.34, to_check: null });
+      expect(w.books.rows('posting_settings')[0].stock_day > DAY).toBe(true);
+      const entries = w.books.rows('journal_entries').length;
+      await w.run();
+      // Started again with the products dearer: what is posted stays.
+      await w.books.action('startPosting', { from: '2026-02-01' });
+      await w.books.runQueued();
+      expect(w.books.rows('journal_entries')).toHaveLength(entries);
+    });
+
+    it("counts in the firm's days, and leaves out today, what is before the start, and all of it unless asked", async () => {
+      const zone = Intl.DateTimeFormat('en-CA', { timeZone: 'UTC' }).format(new Date());
+      const w = await goods([move('out', 1, 4, `${zone}T00:00:00.000Z`), move('out', 1, 4, '2025-12-30T10:00:00.000Z'), move('out', 1, 7)]);
+      expect(w.ledger()).toEqual({ 607: 7, 371: -7 });
+      expect((await goods([move('out', 1, 7)], {}, false)).ledger()).toEqual({});
+    });
+
+    it('a product nobody costed waits with its name until its cost price is filled in', async () => {
+      const w = await goods([move('out', 2, null, undefined, PEN), move('out', 1, 4)], {
+        products: [{ id: PEN, sku: 'PIX', name: 'Pix', kind: 'product', sale_price: 5, currency: 'RON', tax_rate: 21, is_active: true }],
+        stock_items: [{ id: '66666666-0000-4000-8000-000000000001', product_id: PEN, cost_price: 0, avg_cost: null }],
+      });
+      expect(w.ledger()).toEqual({});
+      expect(w.document(`stock_movements:${DAY}`)).toMatchObject({ status: 'problem', problem: 'Fill in the cost price, in Inventory, of: Pix.' });
+      Object.assign(w.books.rows('stock_items')[0] as Row, { cost_price: 3 });
+      await w.run();
+      expect(w.ledger()).toEqual({ 607: 10, 371: -10 });
+      expect(w.document(`stock_movements:${DAY}`)).toMatchObject({ status: 'posted', problem: null });
+    });
   });
 
   it('stopped, it posts nothing', async () => {

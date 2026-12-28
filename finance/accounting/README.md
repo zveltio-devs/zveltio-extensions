@@ -11,12 +11,16 @@ Romanian VAT return (D300). Invoices and payments post themselves.
 3. **Documents → Start and stop → Post documents from a day on**. Choose the day with
    your accountant. From that day the issued and supplier invoices, credit notes and
    payments are posted within minutes. Nothing before it is touched.
+   **Post the cost of goods that leave the stock** posts 607 = 371 from Inventory, one
+   entry a day, the day after. Tick it if you book what you buy for resale in 371, and
+   choose 371 for those suppliers' invoices. Leave it off if you book them straight to 607.
 
 ## Every month
 
 - **Documents → To check**: entries a person should look at. **It is right**, or
   **Choose the account**, which can also hold for the supplier's next invoices.
-- **Documents → Not posted**: what is missing, and why.
+- **Documents → Not posted**: what is missing, and why. A day whose goods have no cost
+  names them: fill in their cost price in Inventory.
 - **Journal entries**: what no document covers, such as salaries. An entry is a draft
   until **Post entry**, and its debits equal its credits. A posted entry is not
   edited: **Void entry** writes its reversal.

@@ -65,6 +65,7 @@
   "finance.accounting.input.refund": "Erstattung beantragen",
   "finance.accounting.input.remember": "Auch für künftige Rechnungen dieses Lieferanten",
   "finance.accounting.input.row": "Zeile des Formulars",
+  "finance.accounting.input.stock_cost": "Kosten der Waren buchen, die das Lager verlassen (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Zeile 38: offen aus der vorigen Erklärung, in Lei",
   "finance.accounting.input.vat": "Zur USt., in Lei (minus zieht ab)",
   "finance.accounting.input.year": "Jahr",

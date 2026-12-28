@@ -56,7 +56,9 @@
           "rate_loss",
           "rate_gain",
           "rounding_loss",
-          "rounding_gain"
+          "rounding_gain",
+          "stock",
+          "cost_of_goods"
         ]
       },
       "translations": {
@@ -81,7 +83,9 @@
             "rate_loss": "Exchange losses",
             "rate_gain": "Exchange gains",
             "rounding_loss": "Rounding, expense",
-            "rounding_gain": "Rounding, income"
+            "rounding_gain": "Rounding, income",
+            "stock": "Goods in stock",
+            "cost_of_goods": "Cost of goods sold"
           }
         },
         "ro": {
@@ -106,7 +110,9 @@
             "rate_loss": "Pierderi din curs valutar",
             "rate_gain": "Câștiguri din curs valutar",
             "rounding_loss": "Rotunjiri, cheltuială",
-            "rounding_gain": "Rotunjiri, venit"
+            "rounding_gain": "Rotunjiri, venit",
+            "stock": "Mărfuri în stoc",
+            "cost_of_goods": "Costul mărfurilor vândute"
           }
         },
         "de": {
@@ -131,7 +137,9 @@
             "rate_loss": "Kursverluste",
             "rate_gain": "Kursgewinne",
             "rounding_loss": "Rundung, Aufwand",
-            "rounding_gain": "Rundung, Ertrag"
+            "rounding_gain": "Rundung, Ertrag",
+            "stock": "Warenbestand",
+            "cost_of_goods": "Wareneinsatz"
           }
         },
         "fr": {
@@ -156,7 +164,9 @@
             "rate_loss": "Pertes de change",
             "rate_gain": "Gains de change",
             "rounding_loss": "Arrondis, charge",
-            "rounding_gain": "Arrondis, produit"
+            "rounding_gain": "Arrondis, produit",
+            "stock": "Marchandises en stock",
+            "cost_of_goods": "Coût des marchandises vendues"
           }
         },
         "es": {
@@ -181,7 +191,9 @@
             "rate_loss": "Pérdidas de cambio",
             "rate_gain": "Ganancias de cambio",
             "rounding_loss": "Redondeo, gasto",
-            "rounding_gain": "Redondeo, ingreso"
+            "rounding_gain": "Redondeo, ingreso",
+            "stock": "Mercancías en existencias",
+            "cost_of_goods": "Coste de las mercancías vendidas"
           }
         },
         "it": {
@@ -206,7 +218,9 @@
             "rate_loss": "Perdite su cambi",
             "rate_gain": "Utili su cambi",
             "rounding_loss": "Arrotondamenti, costo",
-            "rounding_gain": "Arrotondamenti, ricavo"
+            "rounding_gain": "Arrotondamenti, ricavo",
+            "stock": "Merci in magazzino",
+            "cost_of_goods": "Costo delle merci vendute"
           }
         },
         "hu": {
@@ -231,7 +245,9 @@
             "rate_loss": "Árfolyamveszteség",
             "rate_gain": "Árfolyamnyereség",
             "rounding_loss": "Kerekítés, költség",
-            "rounding_gain": "Kerekítés, bevétel"
+            "rounding_gain": "Kerekítés, bevétel",
+            "stock": "Árukészlet",
+            "cost_of_goods": "Eladott áruk költsége"
           }
         },
         "nl": {
@@ -256,7 +272,9 @@
             "rate_loss": "Koersverliezen",
             "rate_gain": "Koerswinsten",
             "rounding_loss": "Afronding, kosten",
-            "rounding_gain": "Afronding, opbrengst"
+            "rounding_gain": "Afronding, opbrengst",
+            "stock": "Goederen in voorraad",
+            "cost_of_goods": "Kostprijs verkochte goederen"
           }
         },
         "pl": {
@@ -281,7 +299,9 @@
             "rate_loss": "Ujemne różnice kursowe",
             "rate_gain": "Dodatnie różnice kursowe",
             "rounding_loss": "Zaokrąglenia, koszt",
-            "rounding_gain": "Zaokrąglenia, przychód"
+            "rounding_gain": "Zaokrąglenia, przychód",
+            "stock": "Towary w magazynie",
+            "cost_of_goods": "Koszt sprzedanych towarów"
           }
         }
       }

@@ -65,6 +65,7 @@
   "finance.accounting.input.refund": "Chiedere il rimborso",
   "finance.accounting.input.remember": "Anche per le prossime fatture di questo fornitore",
   "finance.accounting.input.row": "Riga del modulo",
+  "finance.accounting.input.stock_cost": "Registra il costo delle merci uscite dal magazzino (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Riga 38: ancora dovuto dalla dichiarazione precedente, in lei",
   "finance.accounting.input.vat": "Da aggiungere all’IVA, in lei (meno per togliere)",
   "finance.accounting.input.year": "Anno",

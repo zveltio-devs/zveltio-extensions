@@ -117,7 +117,7 @@ const moveStock: ExtensionAction = async (input, host) => {
   const d = input as {
     product_id: string;
     warehouse_id: string;
-    type: 'in' | 'out' | 'transfer' | 'adjustment';
+    type: 'in' | 'out' | 'transfer' | 'adjustment' | 'return';
     quantity: number;
     destination_warehouse_id?: string;
     unit_cost?: number;
@@ -133,19 +133,21 @@ const moveStock: ExtensionAction = async (input, host) => {
   }
   const product = await load(host, PRODUCTS, d.product_id, 'product');
   if (product.kind === 'service') throw new ActionRefusal(409, 'not_stocked', `${product.name} is a service and has no stock.`);
-  await stockItem(host, d.product_id);
+  const item = await stockItem(host, d.product_id);
   const q = qty(d.quantity);
   await shift(host, d.product_id, d.warehouse_id, d.type === 'out' || transfer ? -q : q);
   if (transfer) await shift(host, d.product_id, d.destination_warehouse_id!, q);
-  const costed = d.type === 'in' && d.unit_cost !== undefined;
-  const avg = costed ? await average(host, d.product_id, q, d.unit_cost!) : null;
+  // Goods leave at what they cost; only what comes in may say a cost of its own.
+  const adds = d.type === 'in' || d.type === 'return' || d.type === 'adjustment';
+  const own = adds ? d.unit_cost : undefined;
+  const avg = own === undefined ? null : await average(host, d.product_id, q, own);
   return host.collections.insert(MOVES, {
     product_id: d.product_id,
     warehouse_id: d.warehouse_id,
     destination_warehouse_id: d.destination_warehouse_id ?? null,
     type: d.type,
     quantity: q,
-    unit_cost: d.unit_cost ?? null,
+    unit_cost: own ?? (d.type === 'in' ? null : knownCost(item)),
     avg_cost_after: avg,
     reference: d.reference ?? null,
     note: d.note ?? null,
@@ -165,7 +167,7 @@ const takeOut: ExtensionAction = async (input, host) => {
   for (const l of d.lines) wanted.set(l.product_id, qty((wanted.get(l.product_id) ?? 0) + Number(l.quantity)));
   const warehouses = (await all(host, 'warehouses', { for_shop: true, is_active: true })).sort((x, y) => String(x.name).localeCompare(String(y.name)));
   const ids = [...wanted.keys()].sort();
-  const kept = warehouses.length ? new Set((await all(host, ITEMS, { product_id: { in: ids } })).map((i) => String(i.product_id))) : new Set<string>();
+  const kept = new Map((warehouses.length ? await all(host, ITEMS, { product_id: { in: ids } }) : []).map((i) => [String(i.product_id), i]));
   let moved = 0;
   // Products in one order: two orders take the same rows in the same order and never deadlock.
   for (const id of ids.filter((x) => kept.has(x))) {
@@ -178,25 +180,28 @@ const takeOut: ExtensionAction = async (input, host) => {
       throw new ActionRefusal(409, 'insufficient_stock', `${product.name}: ${q} to send and only ${most} in one warehouse that supplies the shop.`);
     }
     await shift(host, id, String(from.id), -q);
-    await host.collections.insert(MOVES, { product_id: id, warehouse_id: from.id, type: 'out', quantity: q, reference: d.reference });
+    await host.collections.insert(MOVES, { product_id: id, warehouse_id: from.id, type: 'out', quantity: q, unit_cost: knownCost(kept.get(id)!), reference: d.reference });
     moved++;
   }
   return { moved };
 };
 
-/** What `takeOut` took under a reference and is not back yet, back where it was. */
+/** What `takeOut` took under a reference and is not back yet, back where it was, at the cost it left at. */
 const putBack: ExtensionAction = async (input, host) => {
   const { reference } = input as { reference: string };
-  const out = new Map<string, { product_id: string; warehouse_id: string; quantity: number }>();
+  const out = new Map<string, { product_id: string; warehouse_id: string; quantity: number; unit_cost: number | null }>();
   for (const m of await all(host, MOVES, { reference })) {
-    const at = out.get(`${m.product_id} ${m.warehouse_id}`) ?? { product_id: String(m.product_id), warehouse_id: String(m.warehouse_id), quantity: 0 };
+    const key = `${m.product_id} ${m.warehouse_id}`;
+    const at = out.get(key) ?? { product_id: String(m.product_id), warehouse_id: String(m.warehouse_id), quantity: 0, unit_cost: null };
     at.quantity = qty(at.quantity + (m.type === 'out' ? 1 : -1) * Number(m.quantity));
-    out.set(`${m.product_id} ${m.warehouse_id}`, at);
+    if (m.type === 'out' && m.unit_cost != null) at.unit_cost = Number(m.unit_cost);
+    out.set(key, at);
   }
   const back = [...out.values()].filter((x) => x.quantity > 0).sort((x, y) => x.product_id.localeCompare(y.product_id));
   for (const x of back) {
     await shift(host, x.product_id, x.warehouse_id, x.quantity);
-    await host.collections.insert(MOVES, { ...x, type: 'in', reference });
+    const avg = x.unit_cost === null ? null : await average(host, x.product_id, x.quantity, x.unit_cost);
+    await host.collections.insert(MOVES, { ...x, type: 'return', avg_cost_after: avg, reference });
   }
   return { moved: back.length };
 };
@@ -325,6 +330,7 @@ const receivePurchaseOrder: ExtensionAction = async (input, host) => {
   const d = input as {
     id: string;
     received_date?: string;
+    exchange_rate?: number;
     lines?: Receipt[];
   };
   const po = await load(host, 'purchase_orders', d.id, 'purchase_order');
@@ -332,6 +338,12 @@ const receivePurchaseOrder: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'not_receivable', `A ${po.status} order takes no more goods.`);
   }
   if (!po.warehouse_id) throw new ActionRefusal(409, 'no_warehouse', 'Name the warehouse the order is received into first.');
+  // Stock is valued in lei, whatever currency the order is in.
+  const foreign = String(po.currency ?? 'RON') !== 'RON';
+  if (foreign && !d.exchange_rate) {
+    throw new ActionRefusal(409, 'exchange_rate', `The order is in ${po.currency}: say how many lei one is worth on the day the goods came in.`);
+  }
+  const inLei = (cost: unknown) => (foreign ? Math.round(Number(cost) * d.exchange_rate! * 1e4) / 1e4 : Number(cost));
   const warehouseId = String(po.warehouse_id);
   // Hold the order first, so a concurrent receipt waits and then sees these lines
   // when it sets the status.
@@ -362,16 +374,16 @@ const receivePurchaseOrder: ExtensionAction = async (input, host) => {
       const batch = await first(host, 'product_batches', key);
       batchId = batch
         ? (await host.collections.update('product_batches', String(batch.id), { quantity: qty(Number(batch.quantity) + q) }, { expect: { quantity: [String(batch.quantity)] } })).id
-        : (await host.collections.insert('product_batches', { ...key, quantity: q, expiry_date: recv.expiry_date ?? null, unit_cost: line.unit_cost })).id;
+        : (await host.collections.insert('product_batches', { ...key, quantity: q, expiry_date: recv.expiry_date ?? null, unit_cost: inLei(line.unit_cost) })).id;
     }
     await shift(host, productId, warehouseId, q);
-    const avg = await average(host, productId, q, Number(line.unit_cost));
+    const avg = await average(host, productId, q, inLei(line.unit_cost));
     await host.collections.insert(MOVES, {
       product_id: productId,
       warehouse_id: warehouseId,
       type: 'in',
       quantity: q,
-      unit_cost: line.unit_cost,
+      unit_cost: inLei(line.unit_cost),
       avg_cost_after: avg,
       reference: po.number,
       batch_id: batchId,
@@ -395,9 +407,9 @@ const receivePurchaseOrder: ExtensionAction = async (input, host) => {
 
 /** Goods in against one line, from the line itself: the order is the line's. */
 const receiveLine: ExtensionAction = async (input, host) => {
-  const { received_date, ...line } = input as Receipt & { received_date?: string };
+  const { received_date, exchange_rate, ...line } = input as Receipt & { received_date?: string; exchange_rate?: number };
   const row = await load(host, 'purchase_order_lines', line.line_id, 'order_line');
-  return receivePurchaseOrder({ id: row.po_id, received_date, lines: [line] }, host);
+  return receivePurchaseOrder({ id: row.po_id, received_date, exchange_rate, lines: [line] }, host);
 };
 
 /** The most products `showLowStock` lists. */
@@ -441,6 +453,9 @@ const showLowStock: ExtensionAction = async (input, host) => {
 
 /** A product's unit cost: its average, or its cost price where never received at a cost. */
 const unitCost = (item: Row) => Number(item.avg_cost ?? item.cost_price ?? 0);
+
+/** The same for a movement's record: null while nobody said what the product costs. */
+const knownCost = (item: Row) => (item.avg_cost == null && !Number(item.cost_price ?? 0) ? null : unitCost(item));
 
 /** Stock on hand at average cost, most valuable first. */
 const valuation: ExtensionAction = async (_input, host) => {

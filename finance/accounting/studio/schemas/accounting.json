@@ -389,15 +389,21 @@
           "collection": "posting_settings",
           "fields": [
             "post_from",
-            "checked_on"
+            "checked_on",
+            "stock_cost",
+            "stock_day"
           ],
           "actions": [
             {
               "action": "startPosting",
               "label": "finance.accounting.btn.startPosting",
               "prompt": [
-                "from"
-              ]
+                "from",
+                "stock_cost"
+              ],
+              "prefill": {
+                "stock_cost": true
+              }
             }
           ],
           "rowActions": [

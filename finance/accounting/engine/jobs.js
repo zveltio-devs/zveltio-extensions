@@ -183,6 +183,8 @@ var PURPOSES = {
   sales_goods: ["707", "Venituri din vânzarea mărfurilor", "revenue"],
   sales_services: ["704", "Venituri din servicii prestate", "revenue"],
   suppliers: ["401", "Furnizori", "liability"],
+  stock: ["371", "Mărfuri", "asset"],
+  cost_of_goods: ["607", "Cheltuieli privind mărfurile", "expense"],
   purchases: ["628", "Alte cheltuieli cu serviciile executate de terți", "expense"],
   vat_collected: ["4427", "TVA colectată", "liability"],
   vat_deductible: ["4426", "TVA deductibilă", "asset"],
@@ -468,12 +470,39 @@ function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
   }
   return out;
 }
+var COSTED = ["out", "return", "adjustment"];
+function goodsEntry(date, moves, costOf, nameOf) {
+  let cost = 0;
+  const missing = new Set;
+  for (const m of moves) {
+    const unit = m.unit_cost == null ? costOf(String(m.product_id)) : Number(m.unit_cost);
+    if (unit === null)
+      missing.add(nameOf(String(m.product_id)));
+    else
+      cost += (m.type === "out" ? 1 : -1) * Number(m.quantity) * unit;
+  }
+  const amount = toCents(cost);
+  return {
+    key: `stock_movements:${date}`,
+    kind: "cost_of_goods",
+    date,
+    number: "",
+    partner: "",
+    total: amount,
+    currency: "RON",
+    rate: 1,
+    description: `Descărcare de gestiune ${date}`,
+    lines: amount === 0 ? [] : [{ to: "cost_of_goods", amount }, { to: "stock", amount: -amount }],
+    ...missing.size ? { problem: `Fill in the cost price, in Inventory, of: ${[...missing].sort().join(", ")}.`.slice(0, 500) } : {}
+  };
+}
 
 // engine/documents.ts
 var DOCS = "posted_documents";
 var SETTINGS = "posting_settings";
 var ACCOUNTS = "posting_accounts";
 var SUPPLIERS = "supplier_accounts";
+var MOVES = "stock_movements";
 var RUN_CALLS2 = 700;
 var RUN_MS = 35000;
 var RATE_DAYS = 7;
@@ -678,6 +707,8 @@ async function post(run, e, lines, fy) {
   return id;
 }
 async function document(run, collection, id) {
+  if (collection === MOVES)
+    return goodsDay(run, id, (await goodsSince(run, id, id)).days.get(id) ?? []);
   const { host } = run;
   const c = host.collections;
   const doc = await c.read(collection, id);
@@ -752,11 +783,12 @@ async function changed(run, collection, since) {
   const { host } = run;
   const { filter, fields } = SCAN[collection];
   const f = { ...filter, ...since ? { updated_at: { gte: `${since}T00:00:00.000Z` } } : {} };
+  run.calls++;
+  if (!await installed(host.collections.list(collection, { limit: 1, count: "none" })))
+    return true;
   for (let page = 1;; page++) {
-    const res = await installed(host.collections.list(collection, { filter: f, fields, sort: "created_at", order: "asc", limit: 500, page, count: "none" }));
+    const res = await host.collections.list(collection, { filter: f, fields, sort: "created_at", order: "asc", limit: 500, page, count: "none" });
     run.calls++;
-    if (!res)
-      return true;
     const found = records(res);
     const keys = found.map((d) => `${collection}:${d.id}`);
     const rows = keys.length ? records(await host.collections.list(DOCS, { filter: { key: { in: keys } }, limit: 500, count: "none" })) : [];
@@ -776,6 +808,61 @@ async function changed(run, collection, since) {
     if (found.length < 500)
       return true;
   }
+}
+async function goodsSince(run, from, to) {
+  const days = new Map;
+  const filter = { type: { in: COSTED }, created_at: { gte: `${shift(from, -1)}T00:00:00.000Z` } };
+  const fields = "id,created_at,product_id,type,quantity,unit_cost";
+  let last = "";
+  for (let page = 1;; page++) {
+    const found = records(await run.host.collections.list(MOVES, { filter, fields, sort: "created_at", order: "asc", limit: 500, page, count: "none" }));
+    run.calls++;
+    for (const m of found) {
+      last = todayIn(run.host.timezone, new Date(String(m.created_at)));
+      if (last >= from && last <= to)
+        days.set(last, [...days.get(last) ?? [], m]);
+    }
+    if (found.length < 500 || last > to)
+      return { days, whole: to };
+    if (spent(run)) {
+      days.delete(last);
+      return { days, whole: shift(last, -1) };
+    }
+  }
+}
+async function goodsDay(run, date, moves) {
+  const { host } = run;
+  const unknown = [...new Set(moves.filter((m) => m.unit_cost == null).map((m) => String(m.product_id)))];
+  const items = unknown.length ? await all(host, "stock_items", { product_id: { in: unknown } }) : [];
+  const products = unknown.length ? await all(host, "products", { id: { in: unknown } }) : [];
+  run.calls += 2;
+  const costs = new Map(items.map((i) => [String(i.product_id), i.avg_cost != null ? Number(i.avg_cost) : Number(i.cost_price ?? 0) || null]));
+  const names = new Map(products.map((p) => [String(p.id), String(p.name)]));
+  const entry = goodsEntry(date, moves, (id) => costs.get(id) ?? null, (id) => names.get(id) ?? id);
+  await settle(run, { key: entry.key, seen: date, doc: {}, entries: [entry] });
+}
+async function postGoods(run, s) {
+  if (!s.stock_cost)
+    return;
+  const until = shift(todayIn(run.host.timezone, new Date(Date.now() - 600000)), -1);
+  const next = s.stock_day ? shift(day(s.stock_day), 1) : run.from;
+  const from = next > run.from ? next : run.from;
+  if (from > until || !await installed(run.host.collections.list(MOVES, { limit: 1, count: "none" })))
+    return;
+  const read = await goodsSince(run, from, until);
+  const posted = new Set((await all(run.host, DOCS, { kind: "cost_of_goods" })).map((r) => String(r.key)));
+  run.calls += 2;
+  let done = read.whole;
+  for (const [date, moves] of [...read.days].sort(([a], [b]) => a.localeCompare(b))) {
+    if (spent(run)) {
+      done = shift(date, -1);
+      break;
+    }
+    if (!posted.has(`${MOVES}:${date}`))
+      await goodsDay(run, date, moves);
+  }
+  if (done >= from)
+    await run.host.collections.update(SETTINGS, String(s.id), { stock_day: done });
 }
 async function postAll(host) {
   const s = await settings(host);
@@ -798,11 +885,14 @@ async function postAll(host) {
       return;
   if (day(s.checked_on) !== now)
     await host.collections.update(SETTINGS, String(s.id), { checked_on: now });
+  await postGoods(run, s);
   const again = new Set((await all(host, DOCS, { status: "problem" })).map((r) => String(r.root)));
   for (const root of again) {
     if (spent(run))
       return;
     const [collection, id] = root.split(":");
+    if (collection === MOVES && !s.stock_cost)
+      continue;
     await document(run, collection, id);
   }
 }
