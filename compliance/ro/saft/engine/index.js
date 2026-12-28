@@ -283,7 +283,8 @@ var KIND_OF = [
   [/^Not\u0103 de credit /, "credit_note"],
   [/^(\u00CEncasare|Avans) /, "receipt"],
   [/^Primire /, "purchase"],
-  [/^Plat\u0103 /, "payment"]
+  [/^Plat\u0103 /, "payment"],
+  [/^Reevaluare /, "revaluation"]
 ];
 var owedByBuyer = (code) => ["300204", "300504", "300704", "300906"].includes(code);
 function booksOf(r) {
@@ -873,7 +874,7 @@ async function records(host, own, from, to) {
     if (!inside(p.document_date))
       continue;
     const it = { date: day(p.document_date), number: text(p.document_number), partner: text(p.partner), amount: cents(p.amount) };
-    if (p.status === "problem" && (p.kind === "receipt" || p.kind === "payment"))
+    if (p.status === "problem" && ["receipt", "payment", "revaluation", "cost_of_goods"].includes(text(p.kind)))
       notes.push({ note: "not_posted", ...it });
     else if (p.to_check)
       notes.push({ note: "posting_check", ...it });

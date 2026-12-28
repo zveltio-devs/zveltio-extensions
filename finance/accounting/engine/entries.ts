@@ -40,7 +40,7 @@ export type Purpose = keyof typeof PURPOSES;
 export type Check = 'account' | 'reverse_charge' | 'foreign_vat' | 'advance' | 'amounts' | 'vat_timing';
 /** How the firm itself stands with VAT: not registered, registered, on collection. */
 export type FirmVat = 'none' | 'normal' | 'cash';
-export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods';
+export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods' | 'revaluation';
 
 export interface Line {
   to: Purpose;
@@ -107,6 +107,10 @@ class Balance {
     private rate: number,
   ) {}
 
+  get openAmount(): number {
+    return this.open;
+  }
+
   settle(amount: number): { lei: number; vat: number } {
     const same = Math.sign(this.open) === Math.sign(amount);
     const covers = !same ? 0 : Math.abs(amount) >= Math.abs(this.open) ? this.open : amount;
@@ -128,6 +132,78 @@ class Balance {
     this.pending -= fromPending;
     return fromPending;
   }
+
+  /** What is open at another rate: how many lei it is worth more. */
+  revalue(rateAt: () => number | null): number | null {
+    const rate = this.open === 0 ? 0 : rateAt();
+    if (rate === null) return null;
+    const more = times(this.open, rate) - this.lei;
+    this.lei += more;
+    return more;
+  }
+}
+
+/** The months to revalue: from the day posting starts to the last day of the last month that is over. */
+export interface Months {
+  from: string;
+  until: string;
+}
+/** The last day of the month a date is in. */
+export const monthEnd = (date: string) => new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).toISOString().slice(0, 10);
+/** The month ends from `from` to `until`. */
+export function monthEnds(from: string, until: string): string[] {
+  const out: string[] = [];
+  for (let end = monthEnd(from); end <= until; ) {
+    out.push(end);
+    const next = new Date(`${end}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    end = monthEnd(next.toISOString().slice(0, 10));
+  }
+  return out;
+}
+/** The days a document in another currency is revalued on: the one before posting starts is in the opening balances already. */
+export function revaluedOn(issued: string, { from, until }: Months): string[] {
+  const ends = monthEnds(issued, until);
+  return ends.slice(Math.max(0, ends.filter((e) => e < from).length - 1));
+}
+
+/**
+ * At the end of each month what is owed in another currency is worth its rate of
+ * that day, and the difference is income or expense (OMFP 1802/2014). Each entry
+ * is worked out before the first movement after its day, so a payment later
+ * settles against the last of them.
+ */
+function revaluation(balance: Balance, o: { currency: string; number: string; partner: string; key: string; way: 'in' | 'out'; issued: string; months?: Months; rateAt: RateAt }, out: Entry[]) {
+  const ends = o.currency !== 'RON' && o.months ? revaluedOn(o.issued, o.months) : [];
+  let gap: string | null = null;
+  return (before?: string) => {
+    while (ends[0] && (!before || ends[0] < before)) {
+      const date = ends.shift() as string;
+      const amount = balance.openAmount;
+      const more = balance.revalue(() => o.rateAt(o.currency, date));
+      // Without the rate the opening balance was drawn up at, what came since is not known.
+      if (more === null && date < (o.months as Months).from) gap = date;
+      if (more === 0 && !gap) continue;
+      const sign = o.way === 'in' ? 1 : -1;
+      const gain = sign * (more ?? 0);
+      out.push({
+        key: `revaluation:${o.key}:${date}`,
+        kind: 'revaluation',
+        date,
+        number: o.number,
+        partner: o.partner,
+        total: amount,
+        currency: o.currency,
+        rate: o.rateAt(o.currency, date) ?? 1,
+        description: `Reevaluare ${o.way === 'in' ? 'factura' : 'factură furnizor'} ${o.number}, ${o.partner}`,
+        lines: drop0([
+          { to: o.way === 'in' ? 'customers' : 'suppliers', amount: gain },
+          { to: gain > 0 ? 'rate_gain' : 'rate_loss', amount: -gain },
+        ]),
+        ...(more === null || gap ? { problem: noRate(o.currency, gap ?? date) } : {}),
+      });
+    }
+  };
 }
 
 const byDate = (field: string) => (a: Row, b: Row) =>
@@ -216,7 +292,7 @@ export function looseNote(n: Row, rateAt: RateAt): Entry {
  * proforma sells nothing: what is paid on it is an advance. A cancelled invoice
  * asks for no entry; money already received on it stays received.
  */
-export function saleEntries({ invoice: i, lines, notes, payments }: Sale, rateAt: RateAt): Entry[] {
+export function saleEntries({ invoice: i, lines, notes, payments }: Sale, rateAt: RateAt, months?: Months): Entry[] {
   const currency = text(i.currency) || 'RON';
   const rate = currency === 'RON' ? 1 : Number(i.exchange_rate) || 1;
   const number = text(i.number);
@@ -262,7 +338,9 @@ export function saleEntries({ invoice: i, lines, notes, payments }: Sale, rateAt
     ...payments.map((p) => ({ p, date: p.payment_date, created_at: p.created_at, id: p.id })),
   ].sort(byDate('date')) as { n?: Row; p?: Row }[];
   const own = new Set(notes.map((n) => text(n.id)));
+  const revalue = revaluation(balance, { ...base, key: `invoices:${i.id}`, way: 'in', issued: day(i.issue_date), months: sells ? months : undefined, rateAt }, out);
   for (const { n, p } of moves) {
+    revalue(day(n ? n.issue_date : p?.payment_date));
     if (n) {
       const total = toCents(n.total);
       const vat = times(toCents(n.tax_amount), rate);
@@ -309,11 +387,12 @@ export function saleEntries({ invoice: i, lines, notes, payments }: Sale, rateAt
       ...(today ? {} : { problem: noRate(currency, date) }),
     });
   }
+  revalue();
   return out;
 }
 
 /** A supplier's invoice or credit note (kept negative) with what was paid on it. */
-export function purchaseEntries({ invoice: i, payments }: { invoice: Row; payments: Row[] }, firm: FirmVat, rateAt: RateAt): Entry[] {
+export function purchaseEntries({ invoice: i, payments }: { invoice: Row; payments: Row[] }, firm: FirmVat, rateAt: RateAt, months?: Months): Entry[] {
   const currency = text(i.currency) || 'RON';
   const date = day(i.issue_date);
   const number = text(i.number);
@@ -376,9 +455,11 @@ export function purchaseEntries({ invoice: i, payments }: { invoice: Row; paymen
     },
   ];
   const balance = new Balance(payable, times(payable, r), waits ? vat : 0, r);
+  const revalue = revaluation(balance, { ...base, key: `purchase_invoices:${i.id}`, way: 'out', issued: date, months: rate ? months : undefined, rateAt }, out);
   for (const p of [...payments].sort(byDate('payment_date'))) {
     const amount = toCents(p.amount);
     const paidOn = day(p.payment_date);
+    revalue(paidOn);
     const today = currency === 'RON' ? 1 : rateAt(currency, paidOn);
     out.push({
       ...base,
@@ -400,7 +481,27 @@ export function purchaseEntries({ invoice: i, payments }: { invoice: Row; paymen
       ...(rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }),
     });
   }
+  revalue();
   return out;
+}
+
+/** Money kept in another currency, at the rate of a month's last day. */
+export function balanceEntry(purpose: 'bank_currency' | 'cash_currency', currency: string, date: string, held: { foreign: number; lei: number }, rateAt: RateAt): Entry {
+  const rate = held.foreign === 0 ? 0 : rateAt(currency, date);
+  const more = rate === null ? 0 : times(held.foreign, rate) - held.lei;
+  return {
+    key: `balances:${purpose}:${currency}:${date}`,
+    kind: 'revaluation',
+    date,
+    number: '',
+    partner: '',
+    total: held.foreign,
+    currency,
+    rate: rate || 1,
+    description: `Reevaluare ${purpose === 'bank_currency' ? 'disponibil la bancă' : 'casă'} în ${currency} la ${date}`,
+    lines: more === 0 ? [] : [{ to: purpose, amount: more, foreign: 0 }, { to: more > 0 ? 'rate_gain' : 'rate_loss', amount: -more }],
+    ...(rate === null ? { problem: noRate(currency, date) } : {}),
+  };
 }
 
 /** What moved in stock and changes what the goods sold cost; the rest is a transfer, or a purchase its invoice posts. */

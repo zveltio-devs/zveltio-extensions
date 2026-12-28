@@ -25,7 +25,11 @@ Romanian VAT return (D300). Invoices and payments post themselves.
   until **Post entry**, and its debits equal its credits. A posted entry is not
   edited: **Void entry** writes its reversal.
 - **Recurring entries** make the same entry again; they can run by themselves.
-- **Exchange rates**: an entry in another currency needs the rate of its day.
+- **Exchange rates**: an entry in another currency needs the rate of its day, and the
+  end of a month the rate of its last banking day. What is owed or kept in another currency
+  is then revalued by itself. If posting starts while invoices in another currency are
+  unpaid, record also the rate their opening balance was drawn up at, and enter the
+  opening balance of a currency account with its amount in that currency.
 
 **Reports** has the trial balance, profit and loss, balance sheet, and budget
 against actual. **Close year**, when all is posted, closes it for good.

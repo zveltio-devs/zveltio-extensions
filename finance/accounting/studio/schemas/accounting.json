@@ -391,7 +391,8 @@
             "post_from",
             "checked_on",
             "stock_cost",
-            "stock_day"
+            "stock_day",
+            "month_end"
           ],
           "actions": [
             {
