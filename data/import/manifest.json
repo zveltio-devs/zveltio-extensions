@@ -2,8 +2,8 @@
   "name": "data/import",
   "displayName": "Data Import",
   "category": "data",
-  "description": "Import collection data from CSV, JSON or NDJSON files through the data API, as the importing user",
-  "version": "3.0.4",
+  "description": "Import collection data from Excel, CSV, JSON or NDJSON files through the data API, as the importing user",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.129",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-import",
@@ -41,9 +41,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "3b3020d4996fb707bdf23b8881665c6ae63e431d6b1df1bbb0179d8d6f058d8a",
-    "sourceSha256": "15ee39501d523cdab3d05112ca4ab8d4d3342b2975f64f668ddf70846580bf5a",
-    "schemaSha256": "e46168f52cd1c8c23de94b34ecafb9ce13b3837ab21c325962a0cd98eb619ef8"
+    "engineSha256": "baa4d988ca1f9d3db686d715057423e8b04767c41275e38a48ec2634ca588712",
+    "sourceSha256": "2501d18d1c092f4e93c69938cd8df1da0d2273b8b83b1a9eecb75cf0b62a632e",
+    "schemaSha256": "f3f93f273742f74ee88a232ea14f37cd2695f6aa6237559da1eb41c7448c6a0b"
   },
   "actions": [
     {
@@ -84,6 +84,7 @@
             "type": "string",
             "enum": [
               "csv",
+              "xlsx",
               "json",
               "ndjson"
             ],

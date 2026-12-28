@@ -1,0 +1,82 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "handover.month",
+  "title": "compliance.ro.handover.one",
+  "type": "detail",
+  "collection": "accountant_handovers",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "period_start",
+    "period_end",
+    "issued_count",
+    "received_count",
+    "receipts_count",
+    "payments_count",
+    "file_name",
+    "prepared_at"
+  ],
+  "actions": [
+    {
+      "action": "download",
+      "label": "common.download",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": {
+            "$record": "file_name"
+          },
+          "maxBytes": 33554432
+        }
+      }
+    },
+    {
+      "action": "refresh",
+      "label": "compliance.ro.handover.btn.refresh",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    },
+    {
+      "action": "remove",
+      "label": "common.delete",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "compliance.ro.handover.confirm.remove"
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "handover_notes",
+      "title": "compliance.ro.handover.toCheck",
+      "filter": [
+        {
+          "field": "handover_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "note",
+        "document_date",
+        "document_number",
+        "partner",
+        "amount"
+      ]
+    }
+  ]
+}
