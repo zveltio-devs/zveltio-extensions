@@ -431,7 +431,7 @@ describe('watch / warn', () => {
   const connected = (extra: Row = {}) => settingsRow({ environment: 'prod', watch_from: ago(30), ...extra });
   function issue(w: ReturnType<typeof world>, number: string, date: string, extra: Row = {}) {
     const i = w.put('invoices', {
-      number, status: 'sent', doc_type: 'invoice', issue_date: date, currency: 'RON', vat_regime: 'not_registered',
+      number, status: 'sent', doc_type: 'invoice', issue_date: date, due_date: date, currency: 'RON', vat_regime: 'not_registered',
       seller_name: 'S SRL', seller_tax_id: '18547290', seller_address: 'Str. 1', seller_city: 'Cluj-Napoca', seller_county: 'CJ',
       client_type: 'individual', client_name: 'Ana Pop', client_address: 'Str. 2', client_city: 'Iași', client_county: 'IS',
       subtotal: '100', tax_amount: '0', total: '100', ...extra,
