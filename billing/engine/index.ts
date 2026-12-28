@@ -1,4 +1,4 @@
-import { defineExtension } from '@zveltio/sdk/extension';
+import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import runnerJobs from './jobs.js';
 import { stripeWebhook } from './routes.js';
 
@@ -9,7 +9,7 @@ import { stripeWebhook } from './routes.js';
 // manifest `routes` and answered by a plain function (ADR 0039): it verifies the
 // signature with the tenant's secret and enqueues the `applyEvent` job, which
 // claims the event id and writes the subscriptions (ADR 0018, ADR 0062).
-export default defineExtension(['data:system'], {
+const extension: ZveltioExtension = {
   name: 'billing',
   category: 'billing',
   mountStrategy: 'subapp',
@@ -20,4 +20,6 @@ export default defineExtension(['data:system'], {
   routes: { stripeWebhook },
 
   async register() {},
-});
+};
+
+export default extension;

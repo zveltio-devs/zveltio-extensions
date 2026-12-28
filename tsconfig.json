@@ -58,12 +58,6 @@
         "../zveltio/packages/engine/src/lib/ddl-manager.js"
       ]
     },
-    /* S4-08: extensions now import DDL types from `@zveltio/sdk/ddl` which
-     * the `@zveltio/sdk/*` alias above resolves to
-     * `../zveltio/packages/sdk/src/ddl/index.ts`. The legacy
-     * `@zveltio/engine-ddl` alias is kept for backward-compat with
-     * extensions that haven't been migrated yet.
-     */
     "typeRoots": [
       "../zveltio/packages/studio/node_modules/@types",
       "../zveltio/packages/engine/node_modules/@types"
