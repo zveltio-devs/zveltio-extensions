@@ -1,0 +1,26 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "pages.settings",
+  "title": "content.pages.section.settings",
+  "type": "form",
+  "collection": "pages",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "site_id",
+    "title",
+    {
+      "field": "slug",
+      "display": "mono"
+    },
+    "locale",
+    "translation_of",
+    "kind",
+    "is_homepage",
+    "sort_order",
+    "meta_title",
+    "meta_description",
+    "is_noindex"
+  ]
+}

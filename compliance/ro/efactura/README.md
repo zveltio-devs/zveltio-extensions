@@ -30,7 +30,8 @@ looked for every hour, or at once with **Check ANAF state**. An invoice is filed
 only when ANAF accepted it: a refused one shows the reason and **was not
 delivered** to the buyer. **ANAF archive** is the signed answer; keep it.
 
-A filed invoice is not edited or deleted. **Storno** makes the reversal.
+A filed invoice is not edited or deleted. **Storno** reverses it whole; a credit note
+gives back a part. One invoice takes one of the two, or it would be given back twice.
 
 ## The deadline
 

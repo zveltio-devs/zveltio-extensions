@@ -11582,6 +11582,12 @@ var saveSection = async (input, host) => {
   await one(host, "page_sections", id, "section");
   return host.collections.update("page_sections", id, row);
 };
+var unpublish = async (input, host) => {
+  const { id } = input;
+  await one(host, "page_publications", id, "publication");
+  await host.collections.delete("page_publications", id);
+  return { unpublished: id };
+};
 var restoreRevision = async (input, host) => {
   const { id } = input;
   const revision = await one(host, "page_revisions", id, "revision");
@@ -11691,7 +11697,7 @@ var renameField = async (input, host) => {
   }
   return count;
 };
-var pagesActions = { publish, restoreRevision, seed, renameField, saveSection };
+var pagesActions = { publish, unpublish, restoreRevision, seed, renameField, saveSection };
 
 // engine/sitemap.ts
 var PAGE2 = 500;

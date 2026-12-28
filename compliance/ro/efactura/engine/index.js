@@ -555,6 +555,9 @@ async function prepareXml(host, id) {
   const vat = vatProblems(data);
   if (vat.length)
     throw new ActionRefusal(422, "vat_incomplete", `This invoice cannot be filed as it is: ${vat.join("; ")}.`);
+  if (data.total > 0 && !data.due_date) {
+    throw new ActionRefusal(422, "due_date_missing", "ANAF would refuse this invoice: due_date is missing, and an amount to pay needs a term.");
+  }
   const xml = generateUBLXML(data);
   const file = await fileOf(host, id);
   if (file)
@@ -600,6 +603,10 @@ var renderPdf = async (input, host) => {
     throw new ActionRefusal(409, "no_xml", "Generate the XML first.");
   return { job: await host.enqueue("renderPdf", { id }) };
 };
+async function correctionsOf(host, number) {
+  const { records } = await host.collections.list(INVOICES, { filter: { corrects_number: String(number) }, limit: 500, count: "none" });
+  return records;
+}
 var storno = async (input, host) => {
   const { id, reason } = input;
   const o = await invoice(host, id);
@@ -609,6 +616,10 @@ var storno = async (input, host) => {
   const { records } = await host.collections.list(INVOICES, { filter: { storno_of: id }, limit: 1, count: "none" });
   if (records.length)
     throw new ActionRefusal(409, "storno_exists", "This invoice already has a storno.");
+  const note = (await correctionsOf(host, o.invoice_number)).find((c) => c.source_credit_note_id);
+  if (note) {
+    throw new ActionRefusal(409, "credit_note_exists", `Credit note ${note.invoice_number} already corrects this invoice; what is left is given back by another credit note.`);
+  }
   const keep = [
     "currency",
     "exchange_rate",
@@ -781,12 +792,17 @@ async function draftCreditNote(host, cn) {
   if (!src?.number) {
     throw new ActionRefusal(409, "corrects_nothing", "This credit note names no issued invoice, and ANAF asks which one it corrects.");
   }
+  const storno = (await correctionsOf(host, src.number)).find((c) => c.storno_of);
+  if (storno) {
+    throw new ActionRefusal(409, "storno_exists", `Invoice ${src.number} is already reversed in full by ${storno.invoice_number}; a credit note would take it back twice.`);
+  }
   const parties = issuedUnder(src);
+  const units = new Map((await issuedLines(host, "invoice_lines", "invoice_id", src.id)).map((l) => [String(l.description).trim(), l.unit]));
   const ls = (await issuedLines(host, "credit_note_lines", "credit_note_id", cn.id)).map((l) => {
     const line = {
       description: String(l.description),
       quantity: -num(l.quantity),
-      unit: "H87",
+      unit: String(units.get(String(l.description).trim()) || "H87"),
       unit_price: num(l.unit_price),
       vat_rate: chargesVat(src.vat_regime) ? num(l.tax_rate) : 0
     };
