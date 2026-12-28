@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Mois (le dernier du trimestre)",
   "compliance.ro.saft.input.kind": "Période (vide : comme la déclaration de TVA)",
   "compliance.ro.saft.input.anaf_ref": "Numéro reçu d'ANAF",
-  "compliance.ro.saft.toCheck": "À vérifier avant le dépôt"
+  "compliance.ro.saft.toCheck": "À vérifier avant le dépôt",
+  "compliance.ro.saft.btn.assets": "Fichier des immobilisations",
+  "compliance.ro.saft.btn.stocks": "Fichier des stocks",
+  "compliance.ro.saft.input.from": "Du",
+  "compliance.ro.saft.input.to": "Au"
 }

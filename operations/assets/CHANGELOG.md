@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0 (2026-12-28)
+
+- feat: an asset has its classification code of the legal catalogue (HG 2139/2004), which the yearly D406 of `compliance/ro/saft` writes
+
 ## 3.2.2 (2026-12-27)
 
 - docs: a user's guide, `README.md`

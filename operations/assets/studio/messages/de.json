@@ -61,5 +61,6 @@
   "operations.assets.ui.code_tag": "Code / Schlagwort",
   "operations.assets.ui.location": "Standort",
   "operations.assets.ui.new_asset": "Neue Anlage",
-  "operations.assets.ui.serial_number": "Seriennummer"
+  "operations.assets.ui.serial_number": "Seriennummer",
+  "operations.assets.ui.catalogue_code": "Klassifizierungscode (HG 2139/2004)"
 }

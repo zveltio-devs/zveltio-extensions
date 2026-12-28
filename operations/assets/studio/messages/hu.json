@@ -61,5 +61,6 @@
   "operations.assets.ui.code_tag": "Kód / Címke",
   "operations.assets.ui.location": "Hely",
   "operations.assets.ui.new_asset": "Új eszköz",
-  "operations.assets.ui.serial_number": "Sorozatszám"
+  "operations.assets.ui.serial_number": "Sorozatszám",
+  "operations.assets.ui.catalogue_code": "Besorolási kód (HG 2139/2004)"
 }

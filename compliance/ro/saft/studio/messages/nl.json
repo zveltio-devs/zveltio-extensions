@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Maand (de laatste van het kwartaal)",
   "compliance.ro.saft.input.kind": "Periode (leeg: zoals de btw-aangifte)",
   "compliance.ro.saft.input.anaf_ref": "Van ANAF ontvangen nummer",
-  "compliance.ro.saft.toCheck": "Te controleren vóór indiening"
+  "compliance.ro.saft.toCheck": "Te controleren vóór indiening",
+  "compliance.ro.saft.btn.assets": "Bestand van activa",
+  "compliance.ro.saft.btn.stocks": "Bestand van voorraden",
+  "compliance.ro.saft.input.from": "Vanaf",
+  "compliance.ro.saft.input.to": "Tot"
 }

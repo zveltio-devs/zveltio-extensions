@@ -120,6 +120,7 @@
         "code",
         "category",
         "description",
+        "catalogue_code",
         "serial_number",
         "supplier",
         "location",

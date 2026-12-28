@@ -61,5 +61,6 @@
   "operations.assets.ui.code_tag": "Codice / Tag",
   "operations.assets.ui.location": "Posizione",
   "operations.assets.ui.new_asset": "Nuovo cespite",
-  "operations.assets.ui.serial_number": "Numero di serie"
+  "operations.assets.ui.serial_number": "Numero di serie",
+  "operations.assets.ui.catalogue_code": "Codice di classificazione (HG 2139/2004)"
 }

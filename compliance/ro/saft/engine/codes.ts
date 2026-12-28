@@ -118,7 +118,11 @@ export type NoteKind =
   | 'zero_rate'
   | 'import'
   | 'foreign_vat'
-  | 'earlier_period';
+  | 'earlier_period'
+  | 'asset_account'
+  | 'asset_group'
+  | 'depreciation_due'
+  | 'stock_cost';
 
 /** Where a sale without VAT goes; the VAT return in `finance/accounting` puts it in the row of the same meaning. */
 export function untaxed(regime: string, reason: string, country: string, goods: boolean): { code: string; note?: NoteKind } {
@@ -265,3 +269,8 @@ export function partnerCode(w: Who): { code: string; sure: boolean } {
   if (bare) return { code: `${eu ? '01' : '02'}${country}${bare}`.slice(0, 35), sure: true };
   return { code: `${eu ? '05' : '06'}${country}${own}`.slice(0, 35), sure: w.individual === true || !eu };
 }
+
+/** What moves stock, by ANAF's list ("Nomenclator stocuri"). */
+export const MOVEMENTS: Record<string, string> = { 10: 'Achiziție', 30: 'Vânzare', 40: 'Retur produse vândute', 80: 'Transfer intern', 110: 'Plus de inventar' };
+/** And assets ("Nomenclator imobilizări"). */
+export const ASSET_MOVES = { bought: '10', sold: '20', depreciation: '30', moved: '40', scrapped: '50', down: '60', up: '70' } as const;

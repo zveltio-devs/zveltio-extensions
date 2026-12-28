@@ -30,6 +30,21 @@
         "month",
         "kind"
       ]
+    },
+    {
+      "action": "generateAssets",
+      "label": "compliance.ro.saft.btn.assets",
+      "prompt": [
+        "year"
+      ]
+    },
+    {
+      "action": "generateStocks",
+      "label": "compliance.ro.saft.btn.stocks",
+      "prompt": [
+        "from",
+        "to"
+      ]
     }
   ],
   "rowActions": [

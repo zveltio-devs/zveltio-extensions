@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Luna (ultima din trimestru)",
   "compliance.ro.saft.input.kind": "Perioada (gol: ca decontul de TVA)",
   "compliance.ro.saft.input.anaf_ref": "Numărul primit de la ANAF",
-  "compliance.ro.saft.toCheck": "De verificat înainte de depunere"
+  "compliance.ro.saft.toCheck": "De verificat înainte de depunere",
+  "compliance.ro.saft.btn.assets": "Fișier de imobilizări",
+  "compliance.ro.saft.btn.stocks": "Fișier de stocuri",
+  "compliance.ro.saft.input.from": "De la",
+  "compliance.ro.saft.input.to": "Până la"
 }
