@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -17,6 +17,10 @@
     "finance.accounting"
   ],
   "optionalDependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    },
     {
       "name": "finance/invoicing",
       "minVersion": "4.0.0"
@@ -177,6 +181,13 @@
                   "maxLength": 100,
                   "title": "finance.accounting.input.cost_center_id",
                   "description": "The cost centre's code, or its id."
+                },
+                "partner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "finance.accounting.input.partner",
+                  "description": "For what a customer or a supplier owes: the partner's tax code, its name, or its id."
                 }
               }
             }
@@ -187,7 +198,8 @@
         "fiscal_years",
         "accounts",
         "cost_centers",
-        "exchange_rates"
+        "exchange_rates",
+        "partners"
       ],
       "writes": [
         "journal_entries",
@@ -359,6 +371,13 @@
                   "maxLength": 100,
                   "title": "finance.accounting.input.cost_center_id",
                   "description": "The cost centre's code, or its id."
+                },
+                "partner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "finance.accounting.input.partner",
+                  "description": "For what a customer or a supplier owes: the partner's tax code, its name, or its id."
                 }
               }
             }
@@ -371,7 +390,8 @@
         "fiscal_years",
         "accounts",
         "cost_centers",
-        "exchange_rates"
+        "exchange_rates",
+        "partners"
       ],
       "writes": [
         "journal_entries",
@@ -483,6 +503,13 @@
                   "maxLength": 100,
                   "title": "finance.accounting.input.cost_center_id",
                   "description": "The cost centre's code, or its id."
+                },
+                "partner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "finance.accounting.input.partner",
+                  "description": "For what a customer or a supplier owes: the partner's tax code, its name, or its id."
                 }
               }
             }
@@ -499,7 +526,8 @@
       },
       "reads": [
         "accounts",
-        "cost_centers"
+        "cost_centers",
+        "partners"
       ],
       "writes": [
         "recurring_journals",
@@ -1526,9 +1554,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "e5ca7d2b107f629fe44834049e5981f9d6abbfbcf7ca63521a1c87a56983156f",
-    "sourceSha256": "8ed46314902a9ac28855ac0727d1538bd7fd784d96eb3569e0e76204d604d430",
-    "schemaSha256": "9275aa63132aeb2f4ad1384b37930fb0a48bcdbedb8200c98ca42b6fc00225d6",
-    "jobsSha256": "664ce5af1531f54cbf9c715f9bd5b9d1c43d7ddf697f43a58552f98cf68aef1c"
+    "engineSha256": "acdd30e47e195c340851e9be4098a5238027f95b3a947bf9cfa55a181336cc88",
+    "sourceSha256": "0d38eee328a52491ab99b5fb00d70ce56d0655023bf6a3b6bb1c43e533fadea1",
+    "schemaSha256": "3346fa10be2c3873296647b4b352d91ae05cd32f87ce6c6da60796e53e52ea73",
+    "jobsSha256": "96c35ce75c7d97714148c173ab0b141ba1a90713a70b047e26275fd7d1f2dad1"
   }
 }

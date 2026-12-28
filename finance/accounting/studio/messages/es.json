@@ -61,6 +61,7 @@
   "finance.accounting.input.kind": "Periodo de IVA (vacío: según los datos)",
   "finance.accounting.input.month": "Último mes del periodo",
   "finance.accounting.input.part_amount": "Importe sin IVA (menos: el resto queda igual)",
+  "finance.accounting.input.partner": "Tercero (NIF o nombre)",
   "finance.accounting.input.phones": "Venta de móviles con inversión del sujeto pasivo",
   "finance.accounting.input.pro_rata": "Prorrata (%)",
   "finance.accounting.input.reason": "Motivo",

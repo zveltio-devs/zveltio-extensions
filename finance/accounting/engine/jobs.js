@@ -100,7 +100,9 @@ async function writeLines(host, entryId, lines) {
       currency: l.currency ?? "RON",
       exchange_rate: l.exchange_rate ?? 1,
       amount_foreign: l.amount_foreign ?? null,
-      cost_center_id: l.cost_center_id ?? null
+      cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null
     });
   }
 }
@@ -139,7 +141,7 @@ async function runTemplate(host, id) {
   const is_active = !(r.end_date && next > day(r.end_date));
   await host.collections.update("recurring_journals", id, { next_run_date: next, last_run_date: date, is_active, last_error: null }, { expect: { next_run_date: [r.next_run_date] } });
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
+  await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id, partner_id: l.partner_id, partner: l.partner })));
   return { entry, next: is_active ? next : null, lines: lines.length };
 }
 var RUN_CALLS = 700;

@@ -279,6 +279,18 @@ export function booksOf(r: Records): Books {
     return party;
   };
 
+  /** The partner a person named on a line booked by hand. */
+  const lineParty = (l: Row): Party | null => {
+    const id = text(l.partner_id);
+    if (!id) return null;
+    const had = byKey.get(id);
+    if (had) return had;
+    const p = r.partners.get(id);
+    const party = partyOf({ id, name: text(p?.name ?? l.partner), taxId: p?.tax_id, individual: p?.type === 'individual', city: text(p?.city), county: text(p?.county), country: country(p?.country) });
+    byKey.set(id, party);
+    return party;
+  };
+
   // ── Which document an entry is of ──
   const byEntry = new Map(r.posted.filter((p) => p.entry_id).map((p) => [text(p.entry_id), p]));
   const byNumber = new Map<string, Row[]>();
@@ -492,7 +504,8 @@ export function booksOf(r: Records): Books {
       const code = codeOf(l.account_id);
       move(balances, code, { account: code, opening: 0, closing: 0 }, net(l), before);
       const side = sideOf(code);
-      if (side && party) move(partnerBalances[side], `${party.code}|${code}`, { code: party.code, account: code, opening: 0, closing: 0 }, net(l), before);
+      const of = side && (party ?? lineParty(l));
+      if (side && of) move(partnerBalances[side], `${of.code}|${code}`, { code: of.code, account: code, opening: 0, closing: 0 }, net(l), before);
     }
     if (before || date > r.to || !lines.length) continue;
 
@@ -510,9 +523,10 @@ export function booksOf(r: Records): Books {
       const code = codeOf(l.account_id);
       const kept = sideOf(code);
       const who = { customer: r.own, supplier: r.own };
-      if (kept && party) {
-        who.customer = kept === 'customer' ? party.code : '0';
-        who.supplier = kept === 'supplier' ? party.code : '0';
+      const of = kept && (party ?? lineParty(l));
+      if (kept && of) {
+        who.customer = kept === 'customer' ? of.code : '0';
+        who.supplier = kept === 'supplier' ? of.code : '0';
       } else if (kept) note({ note: 'no_partner', date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
       const amount = amountOf(l);
       const common = { account: code, document: number, ...who, description: text(l.description) || text(e.description), side: net(l) < 0 || (net(l) === 0 && cents(l.credit)) ? ('C' as const) : ('D' as const) };
@@ -615,12 +629,13 @@ export function booksOf(r: Records): Books {
           description: text(e.description),
           lines: to.map((l) => {
             const code = codeOf(l.account_id);
-            const kept = party ? sideOf(code) : null;
+            const of = sideOf(code) && (party ?? lineParty(l));
+            const kept = of ? sideOf(code) : null;
             return {
               document: number,
               account: code,
-              customer: kept === 'customer' ? (party as Party).code : kept ? '0' : r.own,
-              supplier: kept === 'supplier' ? (party as Party).code : kept ? '0' : r.own,
+              customer: kept === 'customer' ? (of as Party).code : kept ? '0' : r.own,
+              supplier: kept === 'supplier' ? (of as Party).code : kept ? '0' : r.own,
               side: net(l) < 0 ? ('C' as const) : ('D' as const),
               amount: amountOf(l),
             };

@@ -91,8 +91,15 @@ describe('a month with everything that goes wrong', () => {
   it('says what a person should look at', () => {
     expect(b.notes.map((n) => `${n.note} ${n.number ?? n.partner}`)).toEqual([
       'earlier_period F0', 'exemption F7', 'import X2', 'foreign_vat X3', 'no_partner NC 1', 'vat_by_hand BF 1', 'account_code 999.1',
-      'partner_code Maria Ionescu', 'partner_address Maria Ionescu', 'partner_code Greșit SRL', 'partner_code Hôtel SARL',
+      'partner_code Maria Ionescu', 'partner_address Maria Ionescu', 'partner_code Greșit SRL',
+      // Named on a line and no longer among the partners.
+      'partner_code Furnizor vechi', 'partner_address Furnizor vechi', 'partner_code Hôtel SARL',
     ]);
+  });
+  it('an amount booked by hand is in the balance of the partner its line names', () => {
+    const [customer, supplier] = lines(b).filter((l) => l.document === 'NC 4');
+    expect([customer?.customer, customer?.supplier]).toEqual(['0014399840', '0']);
+    expect(b.suppliers.find((s) => s.name === 'Furnizor vechi')).toMatchObject({ code: supplier?.supplier, account: '401', opening: 0, closing: -3000 });
   });
   it('an advance is on 419 with the code of its rate, and the final invoice takes it off', () => {
     expect(codes(b, 'F9')).toEqual([['419', '310344', 10000, 2100]]);

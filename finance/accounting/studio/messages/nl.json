@@ -61,6 +61,7 @@
   "finance.accounting.input.kind": "Btw-tijdvak (leeg: uit de gegevens)",
   "finance.accounting.input.month": "Laatste maand van het tijdvak",
   "finance.accounting.input.part_amount": "Bedrag zonder btw (minder: de rest blijft gelijk)",
+  "finance.accounting.input.partner": "Relatie (btw-nummer of naam)",
   "finance.accounting.input.phones": "Mobiele telefoons verkocht met verlegging",
   "finance.accounting.input.pro_rata": "Pro rata (%)",
   "finance.accounting.input.reason": "Reden",

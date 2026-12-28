@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.5.0 (2026-12-28)
+
+- feat: a line of an entry names its partner, by tax code, name or id, for what is booked by hand on a customer's or a supplier's account, opening balances included. A template's lines too, and a reversal keeps it. Needs **Partners and products**
+
 ## 4.4.0 (2026-12-28)
 
 - feat: a supplier's invoice says how much of its VAT is taken back: all, half (cars, Cod fiscal art. 298) or none, also for the supplier's next invoices. What is not goes to 635, or into the cost of an asset or stock. D300 has the whole VAT in its row, and row 31 only what is taken back

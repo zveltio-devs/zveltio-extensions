@@ -157,6 +157,23 @@ describe('journal entries', () => {
     expect(rows('journal_entries')).toHaveLength(1);
   });
 
+  it('a line names its partner by tax code, by name or by id, and its reversal names it too', async () => {
+    const { host, ids, rows } = await books();
+    const insert = async (over: Row) => (await host.collections.insert('partners', over)) as Row;
+    const client = await insert({ name: 'Client SRL', tax_id: 'RO14399840' });
+    await insert({ name: 'Ion Pop', tax_id: null });
+    await insert({ name: 'Ion Pop', tax_id: null });
+    const entry = (partner: string) => a.createEntry({ date: '2026-02-01', description: 'x', lines: [{ account_id: ids.bank, debit: 5, partner }, { account_id: ids.sales, credit: 5 }] }, host);
+    for (const ref of ['14399840', 'RO 14399840', 'Client SRL']) await entry(ref);
+    expect(rows('journal_lines').filter((l) => l.partner_id === client.id && l.partner === 'Client SRL')).toHaveLength(3);
+    await refusal(entry('Ion Pop'), 'partner_not_clear');
+    await refusal(entry('Nimeni'), 'partner_not_found');
+    const [e] = rows('journal_entries');
+    await a.postEntry({ id: e?.id }, host);
+    await a.voidEntry({ id: e?.id }, host);
+    expect(rows('journal_lines').filter((l) => l.partner_id === client.id)).toHaveLength(4);
+  });
+
   it('posting reads the stored lines again', async () => {
     const { host, ids, rows } = await books();
     const e = (await a.createEntry({ date: '2026-02-01', description: 'x', lines: [{ account_id: ids.bank, debit: 5 }, { account_id: ids.sales, credit: 5 }] }, host)) as Row;
