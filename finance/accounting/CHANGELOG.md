@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.9.1 (2026-12-28)
+
+- fix: a document deleted after it was posted keeps no entry: within a day what it posted is taken back with a reversal, its payments too, and a credit note that corrected it stands by itself. Where the other extension was removed, the books stay as they are
+
 ## 4.9.0 (2026-12-28)
 
 - feat: the salaries of a month post by themselves when **Payroll** approves them, as one entry of totals: 641 = 421, 6458 and 4382 = 423, 6422 = 5328, what is withheld from both, and what the employer owes; then 421 and 423 = 5121 when they are marked as paid. Choose it with **Post documents from a day on**; it is off until then

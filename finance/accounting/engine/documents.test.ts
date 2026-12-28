@@ -320,6 +320,39 @@ describe('the job', () => {
     expect(w.ledger()).toEqual({ 628: 100, 4426: 21, 401: -121 });
   });
 
+  it('a deleted invoice is taken back with its payment by the next day; its credit note stays, by itself', async () => {
+    const N = '33333333-0000-4000-8000-000000000003';
+    const note = { id: N, number: 'NC-1', client_name: 'Client SRL', reason: 'x', status: 'issued', currency: 'RON', subtotal: 50, tax_amount: 10.5, total: 60.5, issue_date: '2026-05-01', applied_amount: 0, original_invoice_id: I, ...stamp };
+    const paid = { ...pay(121), id: 'dddddddd-0000-4000-8000-000000000003', invoice_id: I, currency: 'RON' };
+    const w = await world({}, { invoices: [invoice({ status: 'paid', amount_paid: 121 })], invoice_lines: [line], invoice_payments: [paid], credit_notes: [note], purchase_invoices: [purchase()] });
+    const before = w.books.rows('journal_entries').length;
+    for (const c of ['invoices', 'invoice_lines', 'invoice_payments']) w.books.rows(c).length = 0;
+    // As the database leaves it.
+    w.books.rows('credit_notes')[0]!.original_invoice_id = null;
+    const tomorrow = () => Object.assign(w.books.rows('posting_settings')[0] as Row, { checked_on: '2026-01-01' });
+    tomorrow();
+    await w.run();
+    expect(w.ledger()).toEqual({ 628: 100, 4426: 21, 401: -121, 704: 50, 4427: 10.5, 4111: -60.5 });
+    expect(w.document(`invoices:${I}`)).toMatchObject({ status: 'not_posted', entry_id: null });
+    expect(w.document(`credit_notes:${N}`)).toMatchObject({ root: `credit_notes:${N}`, status: 'posted' });
+    // Three taken back, and the note again: once.
+    const after = w.books.rows('journal_entries').length;
+    expect(after).toBe(before + 4);
+    tomorrow();
+    await w.run();
+    expect(w.books.rows('journal_entries')).toHaveLength(after);
+  });
+
+  it('a credit note deleted from its invoice is taken back', async () => {
+    const note = { id: '33333333-0000-4000-8000-000000000004', number: 'NC-1', client_name: 'Client SRL', reason: 'x', status: 'issued', currency: 'RON', subtotal: 50, tax_amount: 10.5, total: 60.5, issue_date: '2026-05-01', applied_amount: 0, original_invoice_id: I, ...stamp };
+    const w = await world({}, { invoices: [invoice()], invoice_lines: [line], credit_notes: [note] });
+    expect(w.ledger()).toEqual({ 4111: 60.5, 704: -50, 4427: -10.5 });
+    w.books.rows('credit_notes').length = 0;
+    Object.assign(w.books.rows('posting_settings')[0] as Row, { checked_on: '2026-01-01' });
+    await w.run();
+    expect(w.ledger()).toEqual({ 4111: 121, 704: -100, 4427: -21 });
+  });
+
   it('an account chosen for one invoice moves it and goes for the supplier’s next', async () => {
     const w = await world({}, { purchase_invoices: [purchase()] });
     const row = w.document(`purchase_invoices:${P}`);

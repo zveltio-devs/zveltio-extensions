@@ -36,7 +36,8 @@ expense reports and salaries post themselves.
   for assets (class 2) is owed on 404, any other on 401.
 - **Documents → Not posted**: what is missing, and why. A day whose goods have no cost
   names them: fill in their cost price in Inventory.
-- **Journal entries**: what no document covers, such as salaries. An entry is a draft
+- A posted document that is deleted is taken back within a day, with a reversal.
+- **Journal entries**: what no document covers, such as a loan. An entry is a draft
   until **Post entry**, and its debits equal its credits. A posted entry is not
   edited: **Void entry** writes its reversal.
   On a customer's or a supplier's account, opening balances included, give the line its

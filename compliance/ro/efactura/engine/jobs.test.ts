@@ -291,8 +291,12 @@ describe('checkStatus', () => {
 describe('syncMessages and renderPdf', () => {
   it('adds the messages not yet listed', async () => {
     const w = world({
-      [`GET ${API}/listaMesajeFactura`]: ({ url }) => {
-        expect(url.searchParams.get('zile')).toBe('10');
+      [`GET ${API}/listaMesajePaginatieFactura`]: ({ url }) => {
+        const [start, end] = ['startTime', 'endTime'].map((k) => Number(url.searchParams.get(k)));
+        // Inside ANAF's bounds even when its clock is a little off ours.
+        expect(end).toBeLessThan(Date.now());
+        expect(start).toBeGreaterThan(Date.now() - 10 * 86_400_000);
+        expect(start).toBeLessThan(Date.now() - 9 * 86_400_000);
         expect(url.searchParams.get('cif')).toBe('18547290');
         return {
           type: 'application/json',
@@ -313,11 +317,35 @@ describe('syncMessages and renderPdf', () => {
     expect(rows.find((r) => r.anaf_id === '2')!.detalii).toBe('from supplier');
   }, 30_000);
 
+  it('reads every page, and no more than a run has requests for', async () => {
+    const listing = (total: number) =>
+      world({
+        [`GET ${API}/listaMesajePaginatieFactura`]: ({ url }) => {
+          const page = url.searchParams.get('pagina');
+          return {
+            type: 'application/json',
+            body: JSON.stringify({ mesaje: [{ id: `p${page}`, tip: 'FACTURA TRIMISA' }], numar_total_pagini: total }),
+          };
+        },
+      });
+    for (const [total, read] of [
+      [3, 3],
+      [20, 8],
+    ] as const) {
+      const w = listing(total);
+      w.put('efactura_settings', settingsRow());
+      await w.run('syncMessages', { days: 60 });
+      expect([...w.table('efactura_messages').values()].map((m) => m.anaf_id)).toEqual(
+        Array.from({ length: read }, (_, i) => `p${i + 1}`),
+      );
+    }
+  }, 30_000);
+
   it('"no messages" is an empty list, not a failure', async () => {
     const w = world({
-      [`GET ${API}/listaMesajeFactura`]: () => ({
+      [`GET ${API}/listaMesajePaginatieFactura`]: () => ({
         type: 'application/json',
-        body: JSON.stringify({ eroare: 'Nu exista mesaje in ultimele 10 zile' }),
+        body: JSON.stringify({ eroare: 'Nu exista mesaje in intervalul selectat' }),
       }),
     });
     w.put('efactura_settings', settingsRow());
@@ -345,8 +373,8 @@ describe('follow', () => {
     const w = world({
       [`GET ${API}/stareMesaj`]: ({ url }) =>
         url.searchParams.get('id_incarcare') === '1' ? { status: 500, body: 'down' } : { body: '<header stare="nok"/>' },
-      [`GET ${API}/listaMesajeFactura`]: ({ url }) => {
-        expect(url.searchParams.get('zile')).toBe('7');
+      [`GET ${API}/listaMesajePaginatieFactura`]: ({ url }) => {
+        expect(Number(url.searchParams.get('startTime'))).toBeLessThan(Date.now() - 6 * 86_400_000);
         return { type: 'application/json', body: JSON.stringify({ mesaje: [{ id: '5', tip: 'FACTURA PRIMITA' }] }) };
       },
     });
@@ -413,7 +441,7 @@ describe('receive', () => {
   it('a list asked for by hand brings the archives with it', async () => {
     const w = world({
       ...descarcare,
-      [`GET ${API}/listaMesajeFactura`]: () => ({
+      [`GET ${API}/listaMesajePaginatieFactura`]: () => ({
         type: 'application/json',
         body: JSON.stringify({ mesaje: [{ id: '20', tip: 'FACTURA PRIMITA', data_creare: day(0) }] }),
       }),
