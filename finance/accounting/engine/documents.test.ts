@@ -14,7 +14,7 @@ const YEAR = { year: 2026, start_date: '2026-01-01', end_date: '2026-12-31', sta
 
 /** Accounting beside the three extensions it reads, over the same records. */
 function firm(profile: Row | null, rows: Record<string, Row[]>) {
-  const others = ['../../../masterdata/', '../../invoicing/', '../../purchases/', '../../../operations/inventory/', '../../../operations/pos/', '../../expenses/'].map((dir) => ({ dir: at(dir) }));
+  const others = ['../../../masterdata/', '../../invoicing/', '../../purchases/', '../../../operations/inventory/', '../../../operations/pos/', '../../expenses/', '../../../hr/payroll/'].map((dir) => ({ dir: at(dir) }));
   const all: Record<string, Row[]> = {
     fiscal_years: [YEAR],
     company_profile: profile ? [{ singleton: 'company', name: 'Firma Noastra SRL', vat_payer: true, vat_on_collection: false, ...profile }] : [],
@@ -636,6 +636,48 @@ describe('the job', () => {
       });
       expect(w.ledger()).toMatchObject({ 625: 500, 5124: -510, 6651: 10 });
       expect(w.ledger()[4281]).toBeUndefined();
+    });
+  });
+
+  describe('salaries', () => {
+    const id = (k: number) => `99999999-0000-4000-8000-${String(k).padStart(12, '0')}`;
+    const month = (over: Row = {}): Row => ({ id: id(1), year: 2026, month: 2, status: 'approved', approved_at: '2026-03-02T10:00:00.000Z', created_at: '2026-02-01T06:00:00.000Z', updated_at: '2026-03-02T10:00:00.000Z', ...over });
+    const slip = (k: number, over: Row): Row => ({ id: id(k), period_id: id(1), employee_id: id(k + 10), contract_id: id(k + 20), employee_name: `P${k}`, status: 'approved', ...over });
+    const paid = (over: Row = {}): Record<string, Row[]> => ({
+      payroll_periods: [month(over)],
+      payroll_entries: [
+        slip(2, { gross_salary: 5000, overtime_amount: 200, cas_employee: 1300, cass_employee: 540, income_tax: 316, meal_vouchers_amount: 400, deductions: 600, cam: 117, net_salary: 2844 }),
+        slip(3, { gross_salary: 3000, sick_leave_amount: 1000, cas_employee: 1000, cass_employee: 400, income_tax: 200, cas_employer: 160, cas_difference: 25, cass_difference: 10, cam: 67.5, net_salary: 2400 }),
+      ],
+      payroll_sick_leave: [{ id: id(4), period_id: id(1), employee_id: id(13), fund_amount: 300, previous_fund: 100, employer_amount: 600, amount: 1000 }],
+      payroll_adjustments: [{ id: id(5), period_id: id(1), entry_id: id(2), type: 'advance', amount: 500 }, { id: id(6), period_id: id(1), entry_id: id(2), type: 'deduction', amount: 100 }],
+    });
+    const salaries = async (rows = paid(), payroll = true) => {
+      const w = await world({}, rows);
+      await w.books.action('startPosting', { from: '2026-01-01', payroll });
+      await w.books.runQueued();
+      return w;
+    };
+
+    it('are one entry of the month, on its last day, and 421 and 423 are left with what is to be paid', async () => {
+      const w = await salaries();
+      expect(w.ledger()).toEqual({
+        641: 8200, 421: -4244, 6458: 600, 4382: 400, 423: -600, 6422: 400, 5328: -400,
+        4315: -2485, 4316: -950, 444: -516, 425: -500, 427: -100, 6451: 185, 6453: 10, 646: 184.5, 436: -184.5,
+      });
+      expect(w.document(`payroll_periods:${id(1)}`)).toMatchObject({ kind: 'payroll', status: 'posted', document_date: '2026-02-28', document_number: '02/2026', amount: 9600 });
+      w.touch('payroll_periods', id(1), { status: 'closed', paid_at: '2026-03-10T10:00:00.000Z' });
+      await w.run();
+      expect(w.ledger()).toMatchObject({ 5121: -4844 });
+      expect([w.ledger()[421], w.ledger()[423]]).toEqual([undefined, undefined]);
+      expect(w.books.rows('journal_entries').map((e) => e.date).sort()).toEqual(['2026-02-28', '2026-03-10']);
+      await w.run();
+      expect(w.books.rows('journal_entries')).toHaveLength(2);
+    });
+
+    it('wait to be approved, and are left alone unless asked', async () => {
+      expect((await salaries(paid({ status: 'calculated', approved_at: null }))).ledger()).toEqual({});
+      expect((await salaries(paid(), false)).ledger()).toEqual({});
     });
   });
 

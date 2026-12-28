@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.1 (2026-12-28)
+
+- docs: the README says that **Accounting** 4.9.0 can post an approved month
+
 ## 4.1.0 (2026-12-28)
 
 - feat: every contract of a person in the month has its payslip. One after the other they are one workplace, one beside the other the second is not the main one; the deduction is given once, and contributions are rounded and compared with the minimum wage for the person. Until now only the newest contract was paid

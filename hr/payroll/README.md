@@ -26,6 +26,9 @@ Only administrators see payroll, until you give someone the right.
 5. **Approve**, pay the people, then **Mark paid**.
 6. **Declaration 112 (XML)**: attach it to ANAF's PDF, sign it and file it yourself.
 
+**Accounting** can post an approved month, and its payment, by itself: say so there, with
+**Post documents from a day on**.
+
 **Revisal CSV** is a list of the contracts, not a file that Revisal takes.
 
 ## Limits

@@ -1,8 +1,8 @@
 # Accounting
 
 Double-entry books: the chart of accounts, entries, budgets, the reports, and the
-Romanian VAT return (D300). Invoices, payments, tills and
-expense reports post themselves.
+Romanian VAT return (D300). Invoices, payments, tills,
+expense reports and salaries post themselves.
 
 ## First steps
 
@@ -21,6 +21,9 @@ expense reports post themselves.
    **Post what employees spent** posts each report of **Expenses** when it is approved, and
    what is paid back on it: 625, 623, 6022, 604 or 628 = 4281. Whether its VAT is taken
    back is read from the company details in **Invoicing**.
+   **Post the approved salaries** posts a month of **Payroll** when it is approved, on its
+   last day, and what was paid when it is marked as paid. It is one entry of totals,
+   without names; in a firm of one or two people a salary can still be worked out from it.
 
 ## Every month
 
@@ -42,6 +45,11 @@ expense reports post themselves.
   11%, and half of it for fuel. It is right only where the receipt names your firm's tax
   code: they wait under **To check**. What the firm paid itself is on 473 until you book its
   line of the bank statement there.
+- **Salaries**: 641 = 421, sick leave 6458 and 4382 = 423, meal vouchers 6422 = 5328, then
+  what is withheld (4315, 4316, 444, 425 for advances, 427 for other deductions) and what
+  the employer owes (646 = 436, 6451 = 4315, 6453 = 4316). They are taken as paid from the
+  bank. The purchase of the vouchers, 5328, and the payments to the state are for you to
+  book.
 - **VAT by hand**: on the line of 4426 or 4427, choose what the VAT is for. A day at a till
   that does not post itself is sold, a receipt is bought, a customs declaration (DVI) is imported, with the customs value
   as its base. The VAT return and D406 then hold it.

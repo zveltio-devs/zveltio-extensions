@@ -63,6 +63,7 @@
   "finance.accounting.input.month": "Last month of the period",
   "finance.accounting.input.part_amount": "Amount without VAT (less: the rest stays as it was)",
   "finance.accounting.input.partner": "Partner (tax code or name)",
+  "finance.accounting.input.payroll": "Post the approved salaries",
   "finance.accounting.input.phones": "Sold mobile phones under reverse charge",
   "finance.accounting.input.pro_rata": "Pro-rata (%)",
   "finance.accounting.input.reason": "Why",

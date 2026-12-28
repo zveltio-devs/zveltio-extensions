@@ -111,7 +111,8 @@
           "cost_of_goods",
           "revaluation",
           "till",
-          "expenses"
+          "expenses",
+          "payroll"
         ]
       },
       "translations": {
@@ -125,7 +126,8 @@
             "cost_of_goods": "Cost of goods",
             "revaluation": "Revaluation",
             "till": "Till",
-            "expenses": "Expense report"
+            "expenses": "Expense report",
+            "payroll": "Salaries"
           }
         },
         "ro": {
@@ -139,7 +141,8 @@
             "cost_of_goods": "Descărcare de gestiune",
             "revaluation": "Reevaluare",
             "till": "Casa de marcat",
-            "expenses": "Decont"
+            "expenses": "Decont",
+            "payroll": "Salarii"
           }
         },
         "de": {
@@ -153,7 +156,8 @@
             "cost_of_goods": "Wareneinsatz",
             "revaluation": "Neubewertung",
             "till": "Kasse",
-            "expenses": "Spesenabrechnung"
+            "expenses": "Spesenabrechnung",
+            "payroll": "Gehälter"
           }
         },
         "fr": {
@@ -167,7 +171,8 @@
             "cost_of_goods": "Coût des marchandises",
             "revaluation": "Réévaluation",
             "till": "Caisse",
-            "expenses": "Note de frais"
+            "expenses": "Note de frais",
+            "payroll": "Salaires"
           }
         },
         "es": {
@@ -181,7 +186,8 @@
             "cost_of_goods": "Coste de mercancías",
             "revaluation": "Revalorización",
             "till": "Caja",
-            "expenses": "Informe de gastos"
+            "expenses": "Informe de gastos",
+            "payroll": "Nóminas"
           }
         },
         "it": {
@@ -195,7 +201,8 @@
             "cost_of_goods": "Costo delle merci",
             "revaluation": "Rivalutazione",
             "till": "Cassa",
-            "expenses": "Nota spese"
+            "expenses": "Nota spese",
+            "payroll": "Stipendi"
           }
         },
         "hu": {
@@ -209,7 +216,8 @@
             "cost_of_goods": "Áruk költsége",
             "revaluation": "Átértékelés",
             "till": "Pénztár",
-            "expenses": "Költségelszámolás"
+            "expenses": "Költségelszámolás",
+            "payroll": "Bérek"
           }
         },
         "nl": {
@@ -223,7 +231,8 @@
             "cost_of_goods": "Kostprijs goederen",
             "revaluation": "Herwaardering",
             "till": "Kassa",
-            "expenses": "Onkostendeclaratie"
+            "expenses": "Onkostendeclaratie",
+            "payroll": "Salarissen"
           }
         },
         "pl": {
@@ -237,7 +246,8 @@
             "cost_of_goods": "Koszt towarów",
             "revaluation": "Przeszacowanie",
             "till": "Kasa",
-            "expenses": "Rozliczenie wydatków"
+            "expenses": "Rozliczenie wydatków",
+            "payroll": "Wynagrodzenia"
           }
         }
       }

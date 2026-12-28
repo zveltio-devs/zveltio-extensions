@@ -65,7 +65,23 @@
           "travel",
           "protocol",
           "fuel",
-          "supplies"
+          "supplies",
+          "salaries",
+          "salaries_owed",
+          "sick_pay",
+          "sick_fund",
+          "sick_owed",
+          "meal_vouchers",
+          "vouchers_held",
+          "pension",
+          "health",
+          "salary_tax",
+          "salary_advances",
+          "withheld",
+          "pension_cost",
+          "health_cost",
+          "work_insurance_cost",
+          "work_insurance"
         ]
       },
       "translations": {
@@ -99,7 +115,23 @@
             "travel": "Travel, meals and accommodation",
             "protocol": "Entertaining clients",
             "fuel": "Fuel",
-            "supplies": "Supplies"
+            "supplies": "Supplies",
+            "salaries": "Salaries",
+            "salaries_owed": "Salaries owed",
+            "sick_pay": "Sick leave paid by the firm",
+            "sick_fund": "Sick leave to get back from the health fund",
+            "sick_owed": "Sick pay owed",
+            "meal_vouchers": "Meal vouchers given",
+            "vouchers_held": "Meal vouchers in hand",
+            "pension": "Pension contribution (CAS)",
+            "health": "Health contribution (CASS)",
+            "salary_tax": "Income tax on salaries",
+            "salary_advances": "Advances on salaries",
+            "withheld": "Withheld for others (garnishments)",
+            "pension_cost": "Employer’s pension contribution",
+            "health_cost": "Employer’s health contribution",
+            "work_insurance_cost": "Work insurance contribution, cost",
+            "work_insurance": "Work insurance contribution (CAM)"
           }
         },
         "ro": {
@@ -133,7 +165,23 @@
             "travel": "Deplasări, masă și cazare",
             "protocol": "Protocol",
             "fuel": "Combustibil",
-            "supplies": "Materiale"
+            "supplies": "Materiale",
+            "salaries": "Salarii",
+            "salaries_owed": "Salarii datorate",
+            "sick_pay": "Concedii medicale suportate de firmă",
+            "sick_fund": "Concedii medicale de recuperat din fond",
+            "sick_owed": "Indemnizații medicale datorate",
+            "meal_vouchers": "Tichete de masă acordate",
+            "vouchers_held": "Tichete de masă deținute",
+            "pension": "Contribuția la pensii (CAS)",
+            "health": "Contribuția la sănătate (CASS)",
+            "salary_tax": "Impozit pe salarii",
+            "salary_advances": "Avansuri din salarii",
+            "withheld": "Rețineri datorate terților (popriri)",
+            "pension_cost": "CAS datorat de angajator",
+            "health_cost": "CASS datorat de angajator",
+            "work_insurance_cost": "Contribuția asiguratorie pentru muncă, cheltuială",
+            "work_insurance": "Contribuția asiguratorie pentru muncă (CAM)"
           }
         },
         "de": {
@@ -167,7 +215,23 @@
             "travel": "Reisen, Verpflegung und Unterkunft",
             "protocol": "Bewirtung",
             "fuel": "Kraftstoff",
-            "supplies": "Material"
+            "supplies": "Material",
+            "salaries": "Gehälter",
+            "salaries_owed": "Geschuldete Gehälter",
+            "sick_pay": "Krankengeld zulasten der Firma",
+            "sick_fund": "Krankengeld, von der Kasse zu erstatten",
+            "sick_owed": "Geschuldetes Krankengeld",
+            "meal_vouchers": "Ausgegebene Essensgutscheine",
+            "vouchers_held": "Vorhandene Essensgutscheine",
+            "pension": "Rentenbeitrag (CAS)",
+            "health": "Krankenversicherungsbeitrag (CASS)",
+            "salary_tax": "Lohnsteuer",
+            "salary_advances": "Gehaltsvorschüsse",
+            "withheld": "Einbehalten für Dritte (Pfändungen)",
+            "pension_cost": "Rentenbeitrag des Arbeitgebers",
+            "health_cost": "Krankenversicherungsbeitrag des Arbeitgebers",
+            "work_insurance_cost": "Arbeitsversicherungsbeitrag, Aufwand",
+            "work_insurance": "Arbeitsversicherungsbeitrag (CAM)"
           }
         },
         "fr": {
@@ -201,7 +265,23 @@
             "travel": "Déplacements, repas et hébergement",
             "protocol": "Réception",
             "fuel": "Carburant",
-            "supplies": "Fournitures"
+            "supplies": "Fournitures",
+            "salaries": "Salaires",
+            "salaries_owed": "Salaires dus",
+            "sick_pay": "Congés maladie à la charge de la société",
+            "sick_fund": "Congés maladie à récupérer auprès du fonds",
+            "sick_owed": "Indemnités maladie dues",
+            "meal_vouchers": "Titres-restaurant accordés",
+            "vouchers_held": "Titres-restaurant détenus",
+            "pension": "Cotisation retraite (CAS)",
+            "health": "Cotisation santé (CASS)",
+            "salary_tax": "Impôt sur les salaires",
+            "salary_advances": "Avances sur salaires",
+            "withheld": "Retenues pour des tiers (saisies)",
+            "pension_cost": "Cotisation retraite de l’employeur",
+            "health_cost": "Cotisation santé de l’employeur",
+            "work_insurance_cost": "Contribution d’assurance pour le travail, charge",
+            "work_insurance": "Contribution d’assurance pour le travail (CAM)"
           }
         },
         "es": {
@@ -235,7 +315,23 @@
             "travel": "Viajes, comidas y alojamiento",
             "protocol": "Representación",
             "fuel": "Combustible",
-            "supplies": "Material"
+            "supplies": "Material",
+            "salaries": "Salarios",
+            "salaries_owed": "Salarios por pagar",
+            "sick_pay": "Bajas a cargo de la empresa",
+            "sick_fund": "Bajas a recuperar del fondo",
+            "sick_owed": "Prestaciones por baja por pagar",
+            "meal_vouchers": "Vales de comida entregados",
+            "vouchers_held": "Vales de comida en poder",
+            "pension": "Cotización de pensiones (CAS)",
+            "health": "Cotización sanitaria (CASS)",
+            "salary_tax": "Impuesto sobre salarios",
+            "salary_advances": "Anticipos de salario",
+            "withheld": "Retenciones para terceros (embargos)",
+            "pension_cost": "Cotización de pensiones de la empresa",
+            "health_cost": "Cotización sanitaria de la empresa",
+            "work_insurance_cost": "Contribución de seguro laboral, gasto",
+            "work_insurance": "Contribución de seguro laboral (CAM)"
           }
         },
         "it": {
@@ -269,7 +365,23 @@
             "travel": "Viaggi, pasti e alloggio",
             "protocol": "Rappresentanza",
             "fuel": "Carburante",
-            "supplies": "Materiali di consumo"
+            "supplies": "Materiali di consumo",
+            "salaries": "Stipendi",
+            "salaries_owed": "Stipendi da pagare",
+            "sick_pay": "Malattia a carico dell’azienda",
+            "sick_fund": "Malattia da recuperare dal fondo",
+            "sick_owed": "Indennità di malattia da pagare",
+            "meal_vouchers": "Buoni pasto concessi",
+            "vouchers_held": "Buoni pasto in giacenza",
+            "pension": "Contributo pensionistico (CAS)",
+            "health": "Contributo sanitario (CASS)",
+            "salary_tax": "Imposta sugli stipendi",
+            "salary_advances": "Anticipi sugli stipendi",
+            "withheld": "Trattenute per terzi (pignoramenti)",
+            "pension_cost": "Contributo pensionistico del datore",
+            "health_cost": "Contributo sanitario del datore",
+            "work_insurance_cost": "Contributo assicurativo per il lavoro, costo",
+            "work_insurance": "Contributo assicurativo per il lavoro (CAM)"
           }
         },
         "hu": {
@@ -303,7 +415,23 @@
             "travel": "Utazás, étkezés és szállás",
             "protocol": "Reprezentáció",
             "fuel": "Üzemanyag",
-            "supplies": "Anyagok"
+            "supplies": "Anyagok",
+            "salaries": "Bérek",
+            "salaries_owed": "Fizetendő bérek",
+            "sick_pay": "Betegszabadság a cég terhére",
+            "sick_fund": "Az alaptól visszaigényelhető táppénz",
+            "sick_owed": "Fizetendő táppénz",
+            "meal_vouchers": "Adott étkezési utalványok",
+            "vouchers_held": "Meglévő étkezési utalványok",
+            "pension": "Nyugdíjjárulék (CAS)",
+            "health": "Egészségbiztosítási járulék (CASS)",
+            "salary_tax": "Bérek jövedelemadója",
+            "salary_advances": "Béreőleg",
+            "withheld": "Harmadik feleknek levont összegek (letiltások)",
+            "pension_cost": "A munkáltató nyugdíjjáruléka",
+            "health_cost": "A munkáltató egészségbiztosítási járuléka",
+            "work_insurance_cost": "Munkabiztosítási hozzájárulás, költség",
+            "work_insurance": "Munkabiztosítási hozzájárulás (CAM)"
           }
         },
         "nl": {
@@ -337,7 +465,23 @@
             "travel": "Reizen, maaltijden en verblijf",
             "protocol": "Representatie",
             "fuel": "Brandstof",
-            "supplies": "Materialen"
+            "supplies": "Materialen",
+            "salaries": "Salarissen",
+            "salaries_owed": "Verschuldigde salarissen",
+            "sick_pay": "Ziekteverlof voor rekening van het bedrijf",
+            "sick_fund": "Ziekteverlof terug te vorderen van het fonds",
+            "sick_owed": "Verschuldigd ziekengeld",
+            "meal_vouchers": "Verstrekte maaltijdcheques",
+            "vouchers_held": "Maaltijdcheques in bezit",
+            "pension": "Pensioenbijdrage (CAS)",
+            "health": "Zorgbijdrage (CASS)",
+            "salary_tax": "Loonbelasting",
+            "salary_advances": "Voorschotten op salaris",
+            "withheld": "Ingehouden voor derden (loonbeslag)",
+            "pension_cost": "Pensioenbijdrage van de werkgever",
+            "health_cost": "Zorgbijdrage van de werkgever",
+            "work_insurance_cost": "Arbeidsverzekeringsbijdrage, kosten",
+            "work_insurance": "Arbeidsverzekeringsbijdrage (CAM)"
           }
         },
         "pl": {
@@ -371,7 +515,23 @@
             "travel": "Podróże, posiłki i noclegi",
             "protocol": "Reprezentacja",
             "fuel": "Paliwo",
-            "supplies": "Materiały"
+            "supplies": "Materiały",
+            "salaries": "Wynagrodzenia",
+            "salaries_owed": "Wynagrodzenia do wypłaty",
+            "sick_pay": "Zwolnienia lekarskie na koszt firmy",
+            "sick_fund": "Zwolnienia do odzyskania z funduszu",
+            "sick_owed": "Zasiłki chorobowe do wypłaty",
+            "meal_vouchers": "Przyznane bony żywieniowe",
+            "vouchers_held": "Posiadane bony żywieniowe",
+            "pension": "Składka emerytalna (CAS)",
+            "health": "Składka zdrowotna (CASS)",
+            "salary_tax": "Podatek od wynagrodzeń",
+            "salary_advances": "Zaliczki na wynagrodzenia",
+            "withheld": "Potrącenia dla osób trzecich (zajęcia)",
+            "pension_cost": "Składka emerytalna pracodawcy",
+            "health_cost": "Składka zdrowotna pracodawcy",
+            "work_insurance_cost": "Składka na ubezpieczenie pracy, koszt",
+            "work_insurance": "Składka na ubezpieczenie pracy (CAM)"
           }
         }
       }

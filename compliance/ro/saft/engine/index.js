@@ -1159,7 +1159,7 @@ async function records(host, own, from, to) {
     if (!inside(p.document_date))
       continue;
     const it = { date: day(p.document_date), number: text(p.document_number), partner: text(p.partner), amount: cents(p.amount) };
-    if (p.status === "problem" && ["receipt", "payment", "revaluation", "cost_of_goods", "till", "expenses"].includes(text(p.kind)))
+    if (p.status === "problem" && ["receipt", "payment", "revaluation", "cost_of_goods", "till", "expenses", "payroll"].includes(text(p.kind)))
       notes.push({ note: "not_posted", ...it });
     else if (p.to_check)
       notes.push({ note: "posting_check", ...it });

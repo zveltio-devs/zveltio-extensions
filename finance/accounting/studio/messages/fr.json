@@ -63,6 +63,7 @@
   "finance.accounting.input.month": "Dernier mois de la période",
   "finance.accounting.input.part_amount": "Montant hors TVA (moins : le reste ne change pas)",
   "finance.accounting.input.partner": "Partenaire (n° fiscal ou nom)",
+  "finance.accounting.input.payroll": "Comptabiliser les salaires approuvés",
   "finance.accounting.input.phones": "Vente de téléphones mobiles en autoliquidation",
   "finance.accounting.input.pro_rata": "Prorata (%)",
   "finance.accounting.input.reason": "Motif",

@@ -25,6 +25,22 @@ export const PURPOSES = {
   protocol: ['623', 'Cheltuieli de protocol, reclamă și publicitate', 'expense'],
   fuel: ['6022', 'Cheltuieli privind combustibilii', 'expense'],
   supplies: ['604', 'Cheltuieli privind materialele nestocate', 'expense'],
+  salaries: ['641', 'Cheltuieli cu salariile personalului', 'expense'],
+  salaries_owed: ['421', 'Personal - salarii datorate', 'liability'],
+  sick_pay: ['6458', 'Alte cheltuieli privind asigurările și protecția socială', 'expense'],
+  sick_fund: ['4382', 'Alte creanțe sociale', 'asset'],
+  sick_owed: ['423', 'Personal - ajutoare materiale datorate', 'liability'],
+  meal_vouchers: ['6422', 'Cheltuieli cu tichetele acordate salariaților', 'expense'],
+  vouchers_held: ['5328', 'Alte valori', 'asset'],
+  pension: ['4315', 'Contribuția de asigurări sociale', 'liability'],
+  health: ['4316', 'Contribuția de asigurări sociale de sănătate', 'liability'],
+  salary_tax: ['444', 'Impozitul pe venituri de natura salariilor', 'liability'],
+  salary_advances: ['425', 'Avansuri acordate personalului', 'asset'],
+  withheld: ['427', 'Rețineri din salarii datorate terților', 'liability'],
+  pension_cost: ['6451', 'Cheltuieli privind contribuția unității la asigurările sociale', 'expense'],
+  health_cost: ['6453', 'Cheltuieli privind contribuția angajatorului pentru asigurările sociale de sănătate', 'expense'],
+  work_insurance_cost: ['646', 'Cheltuieli privind contribuția asiguratorie pentru muncă', 'expense'],
+  work_insurance: ['436', 'Contribuția asiguratorie pentru muncă', 'liability'],
   vat_collected: ['4427', 'TVA colectată', 'liability'],
   vat_deductible: ['4426', 'TVA deductibilă', 'asset'],
   vat_pending: ['4428', 'TVA neexigibilă', 'liability'],
@@ -47,7 +63,7 @@ export type Purpose = keyof typeof PURPOSES;
 export type Check = 'account' | 'reverse_charge' | 'foreign_vat' | 'advance' | 'amounts' | 'vat_timing' | 'till_vat' | 'receipt_vat';
 /** How the firm itself stands with VAT: not registered, registered, on collection. */
 export type FirmVat = 'none' | 'normal' | 'cash';
-export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods' | 'revaluation' | 'till' | 'expenses';
+export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods' | 'revaluation' | 'till' | 'expenses' | 'payroll';
 
 export interface Line {
   to: Purpose;
@@ -787,6 +803,99 @@ export function claimEntries({ report: r, date, expenses, trips, perDiem, paid, 
       description: `Plată decont ${named}`,
       lines: settlement({ way: 'out', amount, currency, rate: today, closed: balance.settle(amount), money: moneyIn(p.payment_method, PAID, currency), partner: 'employees' }),
       ...(rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }),
+    });
+  }
+  return out;
+}
+
+export interface Payroll {
+  period: Row;
+  /** The last day of the month, and the day the salaries were marked as paid, by the firm's calendar. */
+  date: string;
+  paidOn: string | null;
+  slips: Row[];
+  /** What the health fund gives back of the sick leave, and the advances among the deductions, for the month. */
+  fund: number;
+  advances: number;
+}
+
+/**
+ * A month of salaries, as one entry of totals, without names.
+ * What is withheld from a person is taken from the salary and from the sick
+ * leave by their share, so that 421 and 423 are left with what is paid. Meal
+ * vouchers are given, not paid: they leave 5328, where their purchase put them.
+ */
+export function payrollEntries({ period: p, date, paidOn, slips, fund, advances }: Payroll): Entry[] {
+  const sum = { salary: 0, sick: 0, net: 0, sickNet: 0, vouchers: 0, pension: 0, health: 0, tax: 0, deductions: 0, employerPension: 0, employerHealth: 0, insurance: 0 };
+  for (const s of slips) {
+    const salary = ['gross_salary', 'overtime_amount', 'night_shift_bonus', 'taxable_bonuses', 'untaxed_bonuses'].reduce((t, k) => t + toCents(s[k]), 0);
+    const sick = toCents(s.sick_leave_amount);
+    const [pension, health, tax, deductions] = [toCents(s.cas_employee), toCents(s.cass_employee), toCents(s.income_tax), toCents(s.deductions)];
+    const [, ofSick] = share(pension + health + tax + deductions, [['salary', salary], ['sick', sick]]).map(([, part]) => part) as [number, number];
+    sum.salary += salary;
+    sum.sick += sick;
+    sum.sickNet += sick - ofSick;
+    sum.net += salary + sick - pension - health - tax - deductions;
+    sum.vouchers += toCents(s.meal_vouchers_amount);
+    sum.pension += pension;
+    sum.health += health;
+    sum.tax += tax;
+    sum.deductions += deductions;
+    sum.employerPension += toCents(s.cas_employer) + toCents(s.cas_difference);
+    sum.employerHealth += toCents(s.cass_difference);
+    sum.insurance += toCents(s.cam);
+  }
+  // Whole cents from here on.
+  const { salary, sick, net, sickNet, vouchers, pension, health, tax, deductions, employerPension, employerHealth, insurance } = sum;
+  const number = `${String(p.month).padStart(2, '0')}/${p.year}`;
+  const base = { number, partner: '', currency: 'RON', rate: 1 };
+  const fromSick = sick - sickNet;
+  const taken = pension + health + tax + deductions;
+  const out: Entry[] = [
+    {
+      ...base,
+      key: `payroll_periods:${p.id}`,
+      kind: 'payroll',
+      date,
+      total: salary + sick + vouchers,
+      description: `Salarii ${number}`,
+      lines: drop0([
+        { to: 'salaries', amount: salary },
+        { to: 'salaries_owed', amount: -salary },
+        { to: 'sick_pay', amount: sick - fund },
+        { to: 'sick_fund', amount: fund },
+        { to: 'sick_owed', amount: -sick },
+        { to: 'meal_vouchers', amount: vouchers },
+        { to: 'vouchers_held', amount: -vouchers },
+        { to: 'salaries_owed', amount: taken - fromSick, note: 'Rețineri' },
+        { to: 'sick_owed', amount: fromSick, note: 'Rețineri' },
+        { to: 'pension', amount: -pension },
+        { to: 'health', amount: -health },
+        { to: 'salary_tax', amount: -tax },
+        { to: 'salary_advances', amount: -advances },
+        { to: 'withheld', amount: advances - deductions },
+        { to: 'pension_cost', amount: employerPension },
+        { to: 'pension', amount: -employerPension, note: 'Angajator' },
+        { to: 'health_cost', amount: employerHealth },
+        { to: 'health', amount: -employerHealth, note: 'Angajator' },
+        { to: 'work_insurance_cost', amount: insurance },
+        { to: 'work_insurance', amount: -insurance },
+      ]),
+    },
+  ];
+  if (paidOn) {
+    out.push({
+      ...base,
+      key: `payroll_paid:${p.id}`,
+      kind: 'payment',
+      date: paidOn,
+      total: net,
+      description: `Plată salarii ${number}`,
+      lines: drop0([
+        { to: 'salaries_owed', amount: net - sickNet },
+        { to: 'sick_owed', amount: sickNet },
+        { to: 'bank', amount: -net },
+      ]),
     });
   }
   return out;

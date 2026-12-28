@@ -404,6 +404,7 @@
             "stock_day",
             "till",
             "expenses",
+            "payroll",
             "month_end"
           ],
           "actions": [
@@ -414,12 +415,14 @@
                 "from",
                 "stock_cost",
                 "till",
-                "expenses"
+                "expenses",
+                "payroll"
               ],
               "prefill": {
                 "stock_cost": true,
                 "till": true,
-                "expenses": true
+                "expenses": true,
+                "payroll": true
               }
             }
           ],
