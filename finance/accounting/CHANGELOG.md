@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.0 (2026-12-28)
+
+- feat: once a month is over, what customers and suppliers owe in another currency, and the money in bank and cash in another currency, are revalued at the rate of its last day (OMFP 1802/2014): the difference is income (7651) or expense (6651) of that month, and a payment settles against the last value. It was all shown at the payment. The rate of each month's last day is needed in **Exchange rates**; without it the document waits under **Not posted**
+- fix: the reversal of an entry in another currency left out the amount in that currency
+
 ## 4.1.0 (2026-12-28)
 
 - feat: the cost of the goods that leave the stock of **Inventory** (5.1.0) is posted, 607 = 371: one entry for each day, once the day is over, less what customers returned and what a count found over. Asked for with **Post documents from a day on**, and off until then: a firm that books its goods straight to 607 leaves it off. A day with a product nobody costed waits under **Not posted**, with the product's name

@@ -6,8 +6,24 @@
 // `operations/inventory` is posted at its cost, a day at a time. None of them knows
 // of it; a firm that installed only one gets that one's entries.
 import { ActionRefusal, type ExtensionAction, type ExtensionJob, todayIn } from '@zveltio/sdk/extension';
-import { E, type Host, type Line, type Row, all, balanced, day, money, openYear, takeBack, writeLines } from './actions.js';
-import { COSTED, type Entry, type FirmVat, PURPOSES, type Purpose, type RateAt, goodsEntry, looseNote, purchaseEntries, saleEntries } from './entries.js';
+import { E, type Host, L, type Line, type Row, all, balanced, day, money, openYear, takeBack, writeLines } from './actions.js';
+import {
+  COSTED,
+  type Entry,
+  type FirmVat,
+  type Months,
+  PURPOSES,
+  type Purpose,
+  type RateAt,
+  balanceEntry,
+  goodsEntry,
+  looseNote,
+  monthEnds,
+  purchaseEntries,
+  revaluedOn,
+  saleEntries,
+  toCents,
+} from './entries.js';
 
 const DOCS = 'posted_documents';
 const SETTINGS = 'posting_settings';
@@ -43,6 +59,8 @@ interface Run {
   host: Host;
   from: string;
   today: string;
+  /** What is revalued, to the last day of the last month that is over. */
+  months: Months;
   accounts: Map<string, string>;
   /** Set when purchases need it: how the firm stands with VAT, or null while its details are not filled in. */
   firm?: FirmVat | null;
@@ -85,6 +103,12 @@ export async function ratesFor(run: Pick<Run, 'host' | 'rates' | 'calls'>, curre
 
 const currencyOf = (r: Row) => String(r.currency ?? 'RON');
 
+/** A document changed, or, in another currency, a month passed while it was not paid. */
+function markOf(run: Run, collection: string, d: Row): string {
+  const open = collection !== 'credit_notes' && currencyOf(d) !== 'RON' && (!d.paid_at || day(d.paid_at) >= `${run.months.until.slice(0, 7)}-01`);
+  return `${d.updated_at}|${run.from}${open ? `|${run.months.until}` : ''}`;
+}
+
 /** What a document is known by before anything is posted for it. */
 interface Root {
   key: string;
@@ -107,7 +131,7 @@ function ledger(run: Run, e: Entry, purchases?: string | null): Line[] {
       account_id: account,
       debit: money(Math.max(l.amount, 0)),
       credit: money(Math.max(-l.amount, 0)),
-      ...(l.foreign ? { currency: e.currency, exchange_rate: e.rate, amount_foreign: money(Math.abs(l.foreign)) } : {}),
+      ...(l.foreign !== undefined ? { currency: e.currency, exchange_rate: e.rate, amount_foreign: money(Math.abs(l.foreign)) } : {}),
     };
   });
 }
@@ -262,7 +286,8 @@ async function document(run: Run, collection: string, id: string): Promise<void>
   const doc = await c.read(collection, id);
   run.calls++;
   if (!doc) return;
-  const seen = `${doc.updated_at}|${run.from}`;
+  const seen = markOf(run, collection, doc);
+  const ends = currencyOf(doc) === 'RON' ? [] : revaluedOn(day(doc.issue_date), run.months);
   const key = `${collection}:${id}`;
 
   if (collection === 'purchase_invoices') {
@@ -276,8 +301,8 @@ async function document(run: Run, collection: string, id: string): Promise<void>
       const entry = purchaseEntries({ invoice: doc, payments: [] }, 'none', () => null)[0] as Entry;
       return settle(run, { key, seen, doc, entries: [{ ...entry, problem }] });
     }
-    const rateAt = await ratesFor(run, currencyOf(doc), [day(doc.issue_date), ...payments.map((p) => day(p.payment_date))]);
-    const entries = approved ? purchaseEntries({ invoice: doc, payments }, firm ?? 'none', rateAt) : [];
+    const rateAt = await ratesFor(run, currencyOf(doc), [day(doc.issue_date), ...payments.map((p) => day(p.payment_date)), ...ends]);
+    const entries = approved ? purchaseEntries({ invoice: doc, payments }, firm ?? 'none', rateAt, run.months) : [];
     return settle(run, { key, seen, doc, entries, firm: firm ?? undefined });
   }
 
@@ -295,7 +320,7 @@ async function document(run: Run, collection: string, id: string): Promise<void>
   const products = named.length ? await installed(all(host, 'products', { id: { in: named } })) : [];
   run.calls += 4;
   const goods = new Set((products ?? []).filter((p) => p.kind === 'product').map((p) => String(p.id)));
-  const rateAt = await ratesFor(run, currencyOf(doc), payments.filter((p) => p.payment_method !== 'credit_note').map((p) => day(p.payment_date)));
+  const rateAt = await ratesFor(run, currencyOf(doc), [...payments.filter((p) => p.payment_method !== 'credit_note').map((p) => day(p.payment_date)), ...ends]);
   const sale = {
     invoice: doc,
     lines: lines.map((l) => ({ base: Number(l.quantity ?? 0) * Number(l.unit_price ?? 0), goods: goods.has(String(l.product_id)) })),
@@ -306,7 +331,7 @@ async function document(run: Run, collection: string, id: string): Promise<void>
     key,
     seen,
     doc,
-    entries: saleEntries(sale, rateAt),
+    entries: saleEntries(sale, rateAt, run.months),
     notes: new Map(notes.map((n) => [`credit_notes:${n.id}`, `${n.updated_at}|${run.from}`])),
   });
 }
@@ -317,6 +342,8 @@ function idle(collection: string, d: Row, from: string): boolean {
   const old = day(d.issue_date) < from;
   if (collection === 'credit_notes') return old;
   const unpaid = Number(d.amount_paid ?? 0) === 0;
+  // Still owed in another currency: it is revalued each month since the start.
+  if (unpaid && currencyOf(d) !== 'RON' && d.status !== 'cancelled' && d.doc_type !== 'proforma') return false;
   if (unpaid) return old || d.status === 'cancelled' || d.doc_type === 'proforma';
   return old && Boolean(d.paid_at) && day(d.paid_at) < from;
 }
@@ -324,10 +351,10 @@ function idle(collection: string, d: Row, from: string): boolean {
 const SCAN: Record<string, { filter: Row; fields: string }> = {
   invoices: {
     filter: { status: { neq: 'draft' }, doc_type: { in: ['invoice', 'proforma'] } },
-    fields: 'id,updated_at,issue_date,status,doc_type,amount_paid,paid_at',
+    fields: 'id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at',
   },
   credit_notes: { filter: { status: { neq: 'draft' } }, fields: 'id,updated_at,issue_date,status,original_invoice_id' },
-  purchase_invoices: { filter: {}, fields: 'id,updated_at,issue_date,status,doc_type,amount_paid,paid_at' },
+  purchase_invoices: { filter: {}, fields: 'id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at' },
 };
 
 /** Settle what changed in one collection since a day; false when the run has to stop before the end. */
@@ -349,13 +376,55 @@ async function changed(run: Run, collection: string, since: string | null): Prom
     for (const d of found) {
       const row = known.get(`${collection}:${d.id}`);
       // One with a problem is tried again after everything new.
-      if (row ? !row.seen || row.seen === `${d.updated_at}|${run.from}` : idle(collection, d, run.from)) continue;
+      if (row ? !row.seen || row.seen === markOf(run, collection, d) : idle(collection, d, run.from)) continue;
       if (spent(run)) return false;
       // A note on an invoice is settled with it: the note changes what is open there.
       if (d.original_invoice_id) await document(run, 'invoices', String(d.original_invoice_id));
       else await document(run, collection, String(d.id));
     }
     if (found.length < 500) return true;
+  }
+}
+
+/** Revalue the money kept in other currencies at each of these month ends, from what the books hold on its accounts. */
+async function postBalances(run: Run, ends: string[]): Promise<void> {
+  const { host } = run;
+  const purposes = (['bank_currency', 'cash_currency'] as const).filter((p) => run.accounts.has(p));
+  const lines = ends.length ? await all(host, L, { account_id: { in: [...new Set(purposes.map((p) => run.accounts.get(p)))] } }) : [];
+  if (!lines.length) return;
+  const ids = [...new Set(lines.map((l) => String(l.entry_id)))];
+  const dates = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 200) {
+    for (const e of await all(host, E, { id: { in: ids.slice(i, i + 200) } })) if (e.status !== 'draft') dates.set(String(e.id), day(e.date));
+    run.calls++;
+  }
+  const rows = new Map((await all(host, DOCS, { kind: 'revaluation' })).map((r) => [String(r.key), r]));
+  run.calls += 2 + Math.ceil(lines.length / 500);
+  for (const purpose of purposes) {
+    const own = lines
+      .filter((l) => l.account_id === run.accounts.get(purpose) && dates.has(String(l.entry_id)) && currencyOf(l) !== 'RON')
+      .map((l) => {
+        const lei = toCents(l.debit) - toCents(l.credit);
+        return { entry: String(l.entry_id), date: dates.get(String(l.entry_id)) as string, currency: currencyOf(l), lei, foreign: Math.sign(lei) * toCents(l.amount_foreign) };
+      });
+    for (const currency of new Set(own.map((l) => l.currency))) {
+      const kept = own.filter((l) => l.currency === currency);
+      for (const end of ends) {
+        const before = rows.get(`balances:${purpose}:${currency}:${end}`);
+        const held = { foreign: 0, lei: 0 };
+        for (const l of kept) {
+          if (l.date > end || l.entry === before?.entry_id) continue;
+          held.foreign += l.foreign;
+          held.lei += l.lei;
+        }
+        const entry = balanceEntry(purpose, currency, end, held, await ratesFor(run, currency, held.foreign ? [end] : []));
+        if (!entry.lines.length && !entry.problem && !before) continue;
+        await settle(run, { key: entry.key, seen: end, doc: {}, entries: [entry] });
+        // The next month end starts from this one.
+        for (const l of kept) if (l.entry === before?.entry_id) l.lei = 0;
+        kept.push({ entry: '', date: end, currency, lei: entry.lines[0]?.amount ?? 0, foreign: 0 });
+      }
+    }
   }
 }
 
@@ -429,10 +498,14 @@ export async function postAll(host: Host): Promise<void> {
   const s = await settings(host);
   if (!s?.post_from) return;
   const accounts = new Map((await all(host, ACCOUNTS, {})).filter((r) => r.account_id).map((r) => [String(r.purpose), String(r.account_id)]));
+  const from = day(s.post_from);
+  const today = todayIn(host.timezone);
+  const until = shift(`${today.slice(0, 7)}-01`, -1);
   const run: Run = {
     host,
-    from: day(s.post_from),
-    today: todayIn(host.timezone),
+    from,
+    today,
+    months: { from, until },
     accounts,
     rates: new Map(),
     calls: 3,
@@ -440,12 +513,22 @@ export async function postAll(host: Host): Promise<void> {
   };
   const now = new Date().toISOString().slice(0, 10);
   // A day's overlap: a change made in a long transaction is written with the time that one began.
-  const since = s.checked_on ? shift(day(s.checked_on), -1) : null;
+  // Once a month is over, everything is looked at: what is owed in another currency changed without being touched.
+  const revalued = s.month_end ? day(s.month_end) : null;
+  const since = s.checked_on && revalued === until ? shift(day(s.checked_on), -1) : null;
   for (const collection of Object.keys(SCAN)) if (!(await changed(run, collection, since))) return;
-  if (day(s.checked_on) !== now) await host.collections.update(SETTINGS, String(s.id), { checked_on: now });
+  if (day(s.checked_on) !== now || revalued !== until) {
+    // The last month again each day: a bank statement may be posted into it after it is over.
+    await postBalances(run, monthEnds(revalued && revalued >= from ? revalued : from, until));
+    await host.collections.update(SETTINGS, String(s.id), { checked_on: now, month_end: until });
+  }
   await postGoods(run, s);
   const again = new Set((await all(host, DOCS, { status: 'problem' })).map((r) => String(r.root)));
+  // From the first one that waits for its rate: those after it start from it.
+  const waiting = [...again].filter((root) => root.startsWith('balances:')).map((root) => root.slice(-10)).sort();
+  if (waiting[0]) await postBalances(run, monthEnds(waiting[0], until));
   for (const root of again) {
+    if (root.startsWith('balances:')) continue;
     if (spent(run)) return;
     const [collection, id] = root.split(':') as [string, string];
     if (collection === MOVES && !s.stock_cost) continue;
@@ -494,8 +577,8 @@ const startPosting: ExtensionAction = async (input, host) => {
     if (!chosen.has(purpose)) await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
   }
   const s = await settings(host);
-  // `checked_on` and `stock_day` empty: everything is looked at again from the new day.
-  const goods = { stock_day: null, ...(stock_cost === undefined ? {} : { stock_cost }) };
+  // `checked_on`, `stock_day` and `month_end` empty: everything is looked at again from the new day.
+  const goods = { stock_day: null, month_end: null, ...(stock_cost === undefined ? {} : { stock_cost }) };
   if (s) await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else await host.collections.insert(SETTINGS, { singleton: 'posting', post_from: from, ...goods });
   return { job: await enqueue(host) };

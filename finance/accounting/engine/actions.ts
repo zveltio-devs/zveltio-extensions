@@ -16,7 +16,7 @@ export type Row = Record<string, unknown>;
 export type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string };
 
 export const E = 'journal_entries';
-const L = 'journal_lines';
+export const L = 'journal_lines';
 const PAGE = 500;
 
 /** Money as whole cents: sums in cents are exact, sums in floats are not. */
@@ -204,7 +204,7 @@ export async function takeBack(host: Host, e: Row, date: string) {
     reference: `VOID-${e.reference ?? e.id}`,
     fiscal_year_id: fy,
   });
-  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...(l as Line), debit: Number(l.credit), credit: Number(l.debit), amount_foreign: undefined }));
+  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...(l as Line), debit: Number(l.credit), credit: Number(l.debit), amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign) }));
   await writeLines(host, reversal.id as string, lines);
   return { reversal: await host.collections.update(E, reversal.id as string, { status: 'posted' }), original };
 }
