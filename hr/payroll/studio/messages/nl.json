@@ -36,7 +36,9 @@
   "hr.payroll.period.vouchers": "Maaltijdcheques",
   "hr.payroll.rates.camEmployer": "CAM, werkgever (%)",
   "hr.payroll.rates.casEmployee": "CAS, werknemer (%)",
-  "hr.payroll.rates.casEmployer": "CAS, werkgever (%)",
+  "hr.payroll.rates.casEmployer": "CAS, werkgever, normale omstandigheden (%)",
+  "hr.payroll.rates.casParticular": "CAS, werkgever, bijzondere omstandigheden (%)",
+  "hr.payroll.rates.casSpecial": "CAS, werkgever, speciale omstandigheden (%)",
   "hr.payroll.rates.cassEmployee": "CASS, werknemer (%)",
   "hr.payroll.rates.childAmount": "Voor een schoolgaand kind (RON)",
   "hr.payroll.rates.contributions": "Bijdragen en belasting",
@@ -96,5 +98,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Maand (1-12)",
   "payroll.form.notes": "Notities",
-  "payroll.form.year": "Jaar"
+  "payroll.form.year": "Jaar",
+  "hr.payroll.tab.offices": "Nevenvestigingen"
 }

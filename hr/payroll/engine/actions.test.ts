@@ -74,7 +74,9 @@ const RATES = {
   cas_employee: 25,
   cass_employee: 10,
   income_tax: 10,
-  cas_employer: 4,
+  cas_employer: 0,
+  cas_particular: 4,
+  cas_special: 8,
   cam_employer: 2.25,
   meal_voucher_value: 40,
   minimum_wage: 4325,
@@ -127,7 +129,7 @@ async function setup() {
 
 describe('hr/payroll actions', () => {
   it('computeRO follows the rates it is given', () => {
-    expect(computeRO({ gross: 6000 }, RATES)).toMatchObject({
+    expect(computeRO({ gross: 6000, cas_employer_rate: 4 }, RATES)).toMatchObject({
       cas_employee: 1500,
       cass_employee: 600,
       personal_deduction: 130, // 3 percent of 4325: 1675 above the minimum wage

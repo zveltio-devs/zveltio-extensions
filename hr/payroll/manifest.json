@@ -3,7 +3,7 @@
   "displayName": "Payroll RO",
   "category": "hr",
   "description": "Romanian payroll: CAS, CASS and income tax, medical certificates, meal vouchers and declaration 112 as an XML file",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-payroll",
@@ -69,9 +69,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "f4488f3e761ee2b121b41567e9f6008a9256e5e4cc53e96dfebe2100f23cfb87",
-    "sourceSha256": "3f0d613ad1f241600359ea2a5e2eaaf2a6e7edf0f97075a60521d136a82cc3f7",
-    "schemaSha256": "89bfe4dc2b92ea3ac9dc81a4da3edc0b923960aaa1e1597821eb198bdc1c810e"
+    "engineSha256": "fce371cdcb26bf61ed16fa8e42d60f3dc6ac3b892f69d3bcb11025cac0773c3c",
+    "sourceSha256": "3f4c7398b0a0b73d3ae801fb6729e44ed5dcfe38abe381db79a8100a4f4f471d",
+    "schemaSha256": "ca0165e6c88076809582f2539f9d383ccfb872fc7bc76971d5ebc07aa8b9f868"
   },
   "collections": [
     "payroll_rates",
@@ -83,7 +83,8 @@
     "payroll_overtime",
     "payroll_exports",
     "payroll_employer",
-    "payroll_people"
+    "payroll_people",
+    "payroll_offices"
   ],
   "actions": [
     {
@@ -118,7 +119,8 @@
         "payroll_overtime",
         "contract_suspensions",
         "payroll_employer",
-        "payroll_people"
+        "payroll_people",
+        "payroll_offices"
       ],
       "writes": [
         "payroll_entries",
@@ -157,7 +159,8 @@
         "payroll_overtime",
         "contract_suspensions",
         "payroll_employer",
-        "payroll_people"
+        "payroll_people",
+        "payroll_offices"
       ],
       "writes": [
         "payroll_periods",
@@ -237,6 +240,9 @@
             "type": "string",
             "enum": [
               "01",
+              "02",
+              "03",
+              "04",
               "05",
               "06",
               "07",

@@ -99,6 +99,37 @@
       }
     },
     {
+      "name": "contract_id",
+      "type": "uuid",
+      "label": "Contract",
+      "translations": {
+        "ro": {
+          "label": "Contract"
+        },
+        "de": {
+          "label": "Vertrag"
+        },
+        "fr": {
+          "label": "Contrat"
+        },
+        "es": {
+          "label": "Contrato"
+        },
+        "it": {
+          "label": "Contratto"
+        },
+        "hu": {
+          "label": "Szerződés"
+        },
+        "nl": {
+          "label": "Contract"
+        },
+        "pl": {
+          "label": "Umowa"
+        }
+      }
+    },
+    {
       "name": "employee_name",
       "type": "text",
       "label": "Employee",
@@ -1379,6 +1410,68 @@
       }
     },
     {
+      "name": "working_conditions",
+      "type": "text",
+      "label": "Working conditions",
+      "translations": {
+        "ro": {
+          "label": "Condiții de muncă"
+        },
+        "de": {
+          "label": "Arbeitsbedingungen"
+        },
+        "fr": {
+          "label": "Conditions de travail"
+        },
+        "es": {
+          "label": "Condiciones de trabajo"
+        },
+        "it": {
+          "label": "Condizioni di lavoro"
+        },
+        "hu": {
+          "label": "Munkakörülmények"
+        },
+        "nl": {
+          "label": "Arbeidsomstandigheden"
+        },
+        "pl": {
+          "label": "Warunki pracy"
+        }
+      }
+    },
+    {
+      "name": "office_tax_id",
+      "type": "text",
+      "label": "Tax code of the office",
+      "translations": {
+        "ro": {
+          "label": "Codul fiscal al sediului"
+        },
+        "de": {
+          "label": "Steuernummer der Nebenstelle"
+        },
+        "fr": {
+          "label": "Code fiscal de l’établissement"
+        },
+        "es": {
+          "label": "Código fiscal de la sede"
+        },
+        "it": {
+          "label": "Codice fiscale della sede"
+        },
+        "hu": {
+          "label": "A telephely adószáma"
+        },
+        "nl": {
+          "label": "Fiscaal nummer van de vestiging"
+        },
+        "pl": {
+          "label": "Numer podatkowy oddziału"
+        }
+      }
+    },
+    {
       "name": "health_house",
       "type": "text",
       "label": "Health insurance house",
@@ -1817,7 +1910,8 @@
     {
       "fields": [
         "period_id",
-        "employee_id"
+        "employee_id",
+        "contract_id"
       ],
       "unique": true
     }

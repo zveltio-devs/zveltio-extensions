@@ -36,7 +36,9 @@
   "hr.payroll.period.vouchers": "Bony żywieniowe",
   "hr.payroll.rates.camEmployer": "CAM, pracodawca (%)",
   "hr.payroll.rates.casEmployee": "CAS, pracownik (%)",
-  "hr.payroll.rates.casEmployer": "CAS, pracodawca (%)",
+  "hr.payroll.rates.casEmployer": "CAS, pracodawca, warunki normalne (%)",
+  "hr.payroll.rates.casParticular": "CAS, pracodawca, warunki szczególne (%)",
+  "hr.payroll.rates.casSpecial": "CAS, pracodawca, warunki specjalne (%)",
   "hr.payroll.rates.cassEmployee": "CASS, pracownik (%)",
   "hr.payroll.rates.childAmount": "Na dziecko w szkole (RON)",
   "hr.payroll.rates.contributions": "Składki i podatek",
@@ -96,5 +98,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Miesiąc (1-12)",
   "payroll.form.notes": "Uwagi",
-  "payroll.form.year": "Rok"
+  "payroll.form.year": "Rok",
+  "hr.payroll.tab.offices": "Oddziały"
 }

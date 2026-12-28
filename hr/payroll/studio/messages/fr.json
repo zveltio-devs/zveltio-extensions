@@ -36,7 +36,9 @@
   "hr.payroll.period.vouchers": "Titres-repas",
   "hr.payroll.rates.camEmployer": "CAM, employeur (%)",
   "hr.payroll.rates.casEmployee": "CAS, salarié (%)",
-  "hr.payroll.rates.casEmployer": "CAS, employeur (%)",
+  "hr.payroll.rates.casEmployer": "CAS, employeur, conditions normales (%)",
+  "hr.payroll.rates.casParticular": "CAS, employeur, conditions particulières (%)",
+  "hr.payroll.rates.casSpecial": "CAS, employeur, conditions spéciales (%)",
   "hr.payroll.rates.cassEmployee": "CASS, salarié (%)",
   "hr.payroll.rates.childAmount": "Pour un enfant scolarisé (RON)",
   "hr.payroll.rates.contributions": "Cotisations et impôt",
@@ -96,5 +98,6 @@
   "hr.payroll.ui.pay_date": "Date de paiement",
   "payroll.form.month": "Mois (1-12)",
   "payroll.form.notes": "Notes",
-  "payroll.form.year": "Année"
+  "payroll.form.year": "Année",
+  "hr.payroll.tab.offices": "Établissements secondaires"
 }

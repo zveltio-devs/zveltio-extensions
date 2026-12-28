@@ -688,6 +688,266 @@
       }
     },
     {
+      "name": "working_conditions",
+      "type": "enum",
+      "label": "Working conditions",
+      "defaultValue": "normal",
+      "options": {
+        "values": [
+          "normal",
+          "particular",
+          "1",
+          "2",
+          "3",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "11",
+          "12",
+          "14",
+          "15",
+          "17",
+          "18",
+          "19"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "normal": "Normal",
+            "particular": "Particular",
+            "1": "Special: mines (art. 28 a)",
+            "2": "Special: radiation, zone I (art. 28 b)",
+            "3": "Special: radiation, zone II (art. 28 b)",
+            "5": "Special: aviation (art. 28 c)",
+            "6": "Special: annexes 2 and 3 (art. 28 d)",
+            "7": "Special: performers (art. 28 e)",
+            "8": "Special: armament (art. 28 f)",
+            "9": "Special: shipbuilding (art. 28 g)",
+            "11": "Particular: transplant (art. 27(3))",
+            "12": "Special: electricity (art. 28 h)",
+            "14": "Special: machine building (art. 28 i)",
+            "15": "Special: ore extraction (art. 28 j)",
+            "17": "Special: forestry (art. 28 k)",
+            "18": "Special: railways (art. 28 l)",
+            "19": "Particular: art. 27(4)"
+          }
+        },
+        "ro": {
+          "label": "Condiții de muncă",
+          "values": {
+            "normal": "Normale",
+            "particular": "Deosebite",
+            "1": "Speciale: mine (art. 28 a)",
+            "2": "Speciale: radiații, zona I (art. 28 b)",
+            "3": "Speciale: radiații, zona II (art. 28 b)",
+            "5": "Speciale: aviație (art. 28 c)",
+            "6": "Speciale: anexele 2 și 3 (art. 28 d)",
+            "7": "Speciale: artiști (art. 28 e)",
+            "8": "Speciale: armament (art. 28 f)",
+            "9": "Speciale: construcții de nave (art. 28 g)",
+            "11": "Deosebite: transplant (art. 27 alin. 3)",
+            "12": "Speciale: energie electrică (art. 28 h)",
+            "14": "Speciale: construcții de mașini (art. 28 i)",
+            "15": "Speciale: extracția minereurilor (art. 28 j)",
+            "17": "Speciale: exploatări forestiere (art. 28 k)",
+            "18": "Speciale: circulație feroviară (art. 28 l)",
+            "19": "Deosebite: art. 27 alin. 4"
+          }
+        },
+        "de": {
+          "label": "Arbeitsbedingungen",
+          "values": {
+            "normal": "Normal",
+            "particular": "Erschwert",
+            "1": "Besonders: Bergwerke (Art. 28 a)",
+            "2": "Besonders: Strahlung, Zone I (Art. 28 b)",
+            "3": "Besonders: Strahlung, Zone II (Art. 28 b)",
+            "5": "Besonders: Luftfahrt (Art. 28 c)",
+            "6": "Besonders: Anhänge 2 und 3 (Art. 28 d)",
+            "7": "Besonders: Künstler (Art. 28 e)",
+            "8": "Besonders: Rüstung (Art. 28 f)",
+            "9": "Besonders: Schiffbau (Art. 28 g)",
+            "11": "Erschwert: Transplantation (Art. 27 Abs. 3)",
+            "12": "Besonders: Elektrizität (Art. 28 h)",
+            "14": "Besonders: Maschinenbau (Art. 28 i)",
+            "15": "Besonders: Erzabbau (Art. 28 j)",
+            "17": "Besonders: Forstwirtschaft (Art. 28 k)",
+            "18": "Besonders: Eisenbahn (Art. 28 l)",
+            "19": "Erschwert: Art. 27 Abs. 4"
+          }
+        },
+        "fr": {
+          "label": "Conditions de travail",
+          "values": {
+            "normal": "Normales",
+            "particular": "Particulières",
+            "1": "Spéciales : mines (art. 28 a)",
+            "2": "Spéciales : radiations, zone I (art. 28 b)",
+            "3": "Spéciales : radiations, zone II (art. 28 b)",
+            "5": "Spéciales : aviation (art. 28 c)",
+            "6": "Spéciales : annexes 2 et 3 (art. 28 d)",
+            "7": "Spéciales : artistes (art. 28 e)",
+            "8": "Spéciales : armement (art. 28 f)",
+            "9": "Spéciales : construction navale (art. 28 g)",
+            "11": "Particulières : transplantation (art. 27 al. 3)",
+            "12": "Spéciales : électricité (art. 28 h)",
+            "14": "Spéciales : construction mécanique (art. 28 i)",
+            "15": "Spéciales : extraction de minerais (art. 28 j)",
+            "17": "Spéciales : exploitation forestière (art. 28 k)",
+            "18": "Spéciales : chemins de fer (art. 28 l)",
+            "19": "Particulières : art. 27 al. 4"
+          }
+        },
+        "es": {
+          "label": "Condiciones de trabajo",
+          "values": {
+            "normal": "Normales",
+            "particular": "Particulares",
+            "1": "Especiales: minas (art. 28 a)",
+            "2": "Especiales: radiación, zona I (art. 28 b)",
+            "3": "Especiales: radiación, zona II (art. 28 b)",
+            "5": "Especiales: aviación (art. 28 c)",
+            "6": "Especiales: anexos 2 y 3 (art. 28 d)",
+            "7": "Especiales: artistas (art. 28 e)",
+            "8": "Especiales: armamento (art. 28 f)",
+            "9": "Especiales: construcción naval (art. 28 g)",
+            "11": "Particulares: trasplantes (art. 27.3)",
+            "12": "Especiales: electricidad (art. 28 h)",
+            "14": "Especiales: construcción de maquinaria (art. 28 i)",
+            "15": "Especiales: extracción de minerales (art. 28 j)",
+            "17": "Especiales: explotación forestal (art. 28 k)",
+            "18": "Especiales: ferrocarril (art. 28 l)",
+            "19": "Particulares: art. 27.4"
+          }
+        },
+        "it": {
+          "label": "Condizioni di lavoro",
+          "values": {
+            "normal": "Normali",
+            "particular": "Particolari",
+            "1": "Speciali: miniere (art. 28 a)",
+            "2": "Speciali: radiazioni, zona I (art. 28 b)",
+            "3": "Speciali: radiazioni, zona II (art. 28 b)",
+            "5": "Speciali: aviazione (art. 28 c)",
+            "6": "Speciali: allegati 2 e 3 (art. 28 d)",
+            "7": "Speciali: artisti (art. 28 e)",
+            "8": "Speciali: armamenti (art. 28 f)",
+            "9": "Speciali: costruzioni navali (art. 28 g)",
+            "11": "Particolari: trapianti (art. 27 c. 3)",
+            "12": "Speciali: energia elettrica (art. 28 h)",
+            "14": "Speciali: costruzione di macchine (art. 28 i)",
+            "15": "Speciali: estrazione di minerali (art. 28 j)",
+            "17": "Speciali: selvicoltura (art. 28 k)",
+            "18": "Speciali: ferrovie (art. 28 l)",
+            "19": "Particolari: art. 27 c. 4"
+          }
+        },
+        "hu": {
+          "label": "Munkakörülmények",
+          "values": {
+            "normal": "Normál",
+            "particular": "Nehéz",
+            "1": "Különleges: bányák (28. cikk a)",
+            "2": "Különleges: sugárzás, I. zóna (28. cikk b)",
+            "3": "Különleges: sugárzás, II. zóna (28. cikk b)",
+            "5": "Különleges: repülés (28. cikk c)",
+            "6": "Különleges: 2. és 3. melléklet (28. cikk d)",
+            "7": "Különleges: művészek (28. cikk e)",
+            "8": "Különleges: fegyvergyártás (28. cikk f)",
+            "9": "Különleges: hajóépítés (28. cikk g)",
+            "11": "Nehéz: transzplantáció (27. cikk (3))",
+            "12": "Különleges: villamos energia (28. cikk h)",
+            "14": "Különleges: gépgyártás (28. cikk i)",
+            "15": "Különleges: ércbányászat (28. cikk j)",
+            "17": "Különleges: erdőkitermelés (28. cikk k)",
+            "18": "Különleges: vasút (28. cikk l)",
+            "19": "Nehéz: 27. cikk (4)"
+          }
+        },
+        "nl": {
+          "label": "Arbeidsomstandigheden",
+          "values": {
+            "normal": "Normaal",
+            "particular": "Bijzonder",
+            "1": "Speciaal: mijnen (art. 28 a)",
+            "2": "Speciaal: straling, zone I (art. 28 b)",
+            "3": "Speciaal: straling, zone II (art. 28 b)",
+            "5": "Speciaal: luchtvaart (art. 28 c)",
+            "6": "Speciaal: bijlagen 2 en 3 (art. 28 d)",
+            "7": "Speciaal: artiesten (art. 28 e)",
+            "8": "Speciaal: bewapening (art. 28 f)",
+            "9": "Speciaal: scheepsbouw (art. 28 g)",
+            "11": "Bijzonder: transplantatie (art. 27 lid 3)",
+            "12": "Speciaal: elektriciteit (art. 28 h)",
+            "14": "Speciaal: machinebouw (art. 28 i)",
+            "15": "Speciaal: ertswinning (art. 28 j)",
+            "17": "Speciaal: bosbouw (art. 28 k)",
+            "18": "Speciaal: spoorwegen (art. 28 l)",
+            "19": "Bijzonder: art. 27 lid 4"
+          }
+        },
+        "pl": {
+          "label": "Warunki pracy",
+          "values": {
+            "normal": "Normalne",
+            "particular": "Szczególne",
+            "1": "Specjalne: kopalnie (art. 28 a)",
+            "2": "Specjalne: promieniowanie, strefa I (art. 28 b)",
+            "3": "Specjalne: promieniowanie, strefa II (art. 28 b)",
+            "5": "Specjalne: lotnictwo (art. 28 c)",
+            "6": "Specjalne: załączniki 2 i 3 (art. 28 d)",
+            "7": "Specjalne: artyści (art. 28 e)",
+            "8": "Specjalne: uzbrojenie (art. 28 f)",
+            "9": "Specjalne: budowa statków (art. 28 g)",
+            "11": "Szczególne: transplantacje (art. 27 ust. 3)",
+            "12": "Specjalne: energia elektryczna (art. 28 h)",
+            "14": "Specjalne: budowa maszyn (art. 28 i)",
+            "15": "Specjalne: wydobycie rud (art. 28 j)",
+            "17": "Specjalne: leśnictwo (art. 28 k)",
+            "18": "Specjalne: kolej (art. 28 l)",
+            "19": "Szczególne: art. 27 ust. 4"
+          }
+        }
+      }
+    },
+    {
+      "name": "office_id",
+      "type": "m2o",
+      "label": "Secondary office",
+      "options": {
+        "related_collection": "payroll_offices"
+      },
+      "translations": {
+        "ro": {
+          "label": "Sediu secundar"
+        },
+        "de": {
+          "label": "Nebenstelle"
+        },
+        "fr": {
+          "label": "Établissement secondaire"
+        },
+        "es": {
+          "label": "Sede secundaria"
+        },
+        "it": {
+          "label": "Sede secondaria"
+        },
+        "hu": {
+          "label": "Telephely"
+        },
+        "nl": {
+          "label": "Nevenvestiging"
+        },
+        "pl": {
+          "label": "Oddział"
+        }
+      }
+    },
+    {
       "name": "notes",
       "type": "textarea",
       "label": "Notes",
@@ -728,6 +988,16 @@
       "target": "employees",
       "targetField": "id",
       "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "payroll_people_office_id",
+      "type": "m2o",
+      "field": "office_id",
+      "target": "payroll_offices",
+      "targetField": "id",
+      "onDelete": "SET NULL",
       "onUpdate": "CASCADE",
       "metadata": {}
     }
