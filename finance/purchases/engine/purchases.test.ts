@@ -232,6 +232,29 @@ describe('receive', () => {
     expect(t.rows('purchase_lines')).toHaveLength(2);
   });
 
+  it('gives the invoice read from a file its id at ANAF, and keeps what a person changed on it', async () => {
+    const t = world({ efactura_messages: [message('1', efactura({ vat: 'RO1', legal: 'x' })), message('2', efactura({ number: 'B' })), message('3', efactura({ number: 'C' }))], partners: [{ name: 'Ana' }] });
+    const file = async (o: Row) => {
+      const read = { id: crypto.randomUUID(), name: 'factura.xml', contentType: 'text/xml', bytes: new TextEncoder().encode(efactura(o)) };
+      return (await t.action('importFile', { file: read.id }, { files: { read: [read] } })) as Row;
+    };
+    const a = await file({ vat: 'RO1', legal: 'x' });
+    await t.action('editInvoice', { id: a.id, supplier_id: t.rows('partners')[0]!.id });
+    const b = await file({ number: 'B' });
+    await t.action('approve', { id: b.id });
+    const c = await file({ number: 'C', total: '300.00' });
+    await t.job('receive', {});
+    expect(t.rows('purchase_invoices')).toMatchObject([
+      { id: a.id, efactura_id: '1', source: 'efactura', supplier_id: t.rows('partners')[0]!.id },
+      { id: b.id, efactura_id: '2', source: 'efactura', status: 'approved' },
+      { id: c.id, efactura_id: null, source: 'file', total: 300 },
+    ]);
+    // The file says another total than ANAF: a person settles it.
+    expect(t.rows('purchase_problems')).toMatchObject([{ efactura_id: '3' }]);
+    expect(await refusal(file({ number: 'B' }))).toBe('already_recorded');
+    expect(t.rows('purchase_lines')).toHaveLength(6);
+  });
+
   it('leaves to a person an approved invoice whose e-Factura says another total, and the same invoice sent twice', async () => {
     const t = world({ partners: [{ name: 'Dante', tax_id: '14399840' }], efactura_messages: [message('1', efactura()), message('2', efactura({ number: 'B' })), message('3', efactura({ number: 'B' }))] });
     const typed = (await t.action('createInvoice', { supplier_id: t.rows('partners')[0]!.id, number: 'FCT 0012', issue_date: '2026-12-10', lines: [{ description: 'Cablu', unit_price: 1, vat_rate: 0 }] })) as Row;
