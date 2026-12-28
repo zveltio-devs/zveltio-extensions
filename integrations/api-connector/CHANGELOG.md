@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.8 (2026-12-28)
+
+- docs: the guide says which field an administrator permits on an engine newer than 3.0.0-beta.155,
+  so that the webhook's job may link its records
+
 ## 2.3.7 (2026-12-28)
 
 - chore: the jobs are exported from `engine/jobs.ts` alone. Nothing changes in use.
