@@ -1,0 +1,40 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "forms.edit",
+  "title": "forms.btn.builder",
+  "type": "form",
+  "collection": "forms",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "slug",
+      "display": "mono"
+    },
+    "description",
+    {
+      "field": "collection",
+      "label": "forms.form.collection",
+      "display": "mono"
+    },
+    "pass_threshold",
+    "active"
+  ],
+  "lines": {
+    "collection": "form_fields",
+    "fk": "form_id",
+    "order": "position",
+    "fields": [
+      "label",
+      "key",
+      "type",
+      "required",
+      "options",
+      "weight",
+      "placeholder",
+      "assignee"
+    ]
+  }
+}

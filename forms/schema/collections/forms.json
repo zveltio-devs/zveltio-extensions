@@ -61,23 +61,6 @@
       }
     },
     {
-      "name": "fields",
-      "type": "json",
-      "label": "Fields",
-      "required": true,
-      "defaultValue": [],
-      "translations": {
-        "ro": { "label": "Câmpuri" },
-        "de": { "label": "Felder" },
-        "fr": { "label": "Champs" },
-        "es": { "label": "Campos" },
-        "it": { "label": "Campi" },
-        "hu": { "label": "Mezők" },
-        "nl": { "label": "Velden" },
-        "pl": { "label": "Pola" }
-      }
-    },
-    {
       "name": "active",
       "type": "boolean",
       "label": "Active",

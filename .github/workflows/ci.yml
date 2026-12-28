@@ -137,7 +137,7 @@ jobs:
         run: bun ../zveltio/scripts/check-migration-safety.ts
 
       - name: Validate bespoke page → engine contracts
-        # The SDUI probe only checks DECLARATIVE schema dataPaths, and the
+        # The views probe only reads the collections views name, and the
         # contract tests only exercise engine routes. Nothing tied a
         # hand-written studio page to the routes its extension registers, so
         # accounting (/journal-entries) and quality (/scans) both shipped
@@ -262,60 +262,21 @@ jobs:
           fi
           echo "All committed bundles match their declared engineSha256."
 
-      - name: Validate declarative (SDUI) page schemas
-        # Every extension that ships studio/pages[].schema is run through
-        # `zveltio extension validate`, which checks the schema's endpoints
-        # resolve to routes the engine actually serves and stay inside the
-        # extension's own (or a declared dependency's) /ext/<name>/ namespace.
-        # This is the gate that catches the beta.11 class where a wrong
-        # dataSource/endpoint shipped and rendered an empty table.
-        run: |
-          set -e
-          # The CLI imports @zveltio/sdk/{validate,publish,codegen} via the SDK's
-          # package.json exports → dist/. The sibling clone isn't built, so build
-          # the SDK first.
-          (cd ../zveltio/packages/sdk && bun run build)
-          CLI=../zveltio/packages/cli/src/index.ts
-          FAIL=0
-          # This gate is scoped to the SDUI page-schema contract only — it fails
-          # on SDUI_* errors, not on other (pre-existing) validate findings such
-          # as MIGRATION_DESTRUCTIVE_NO_DOWN, which are tracked separately.
-          for m in $(find . -name manifest.json -not -path '*/node_modules/*' -not -path '*/.git/*' -not -path '*/scripts/*'); do
-            d=$(dirname "$m")
-            has=$(node -e "const m=require('./$m'); const p=(m.studio&&m.studio.pages)||[]; process.stdout.write(p.some(x=>x&&x.schema)?'1':'')")
-            [ -n "$has" ] || continue
-            echo "── validate $d"
-            out=$(bun "$CLI" extension validate --dir "$d" --first-party 2>&1 || true)
-            echo "$out" | grep -E "SDUI schemas:" || true
-            # Drive the gate off the summary line, not off any SDUI_* code
-            # appearing anywhere: the validator emits warnings too (hardcoded
-            # schema text), and those must not fail the build. The summary is
-            # already severity-aware — it says "error(s)" only for hard errors.
-            # Always print the codes, so warnings stay visible without gating.
-            echo "$out" | grep -E "SDUI_[A-Z_]+" || true
-            if echo "$out" | grep -qE "SDUI schemas:.*error"; then
-              FAIL=1
-            fi
-          done
-          if [ $FAIL -ne 0 ]; then
-            echo "::error::One or more declarative schemas failed SDUI contract validation (see above)."
-            exit 1
-          fi
-          echo "All declarative schemas pass the SDUI contract."
+      - name: Build the engine's SDK
+        # The CLI imports @zveltio/sdk/{validate,publish,codegen} through the
+        # SDK's package.json exports, dist/, which a fresh clone does not have.
+        run: cd ../zveltio/packages/sdk && bun run build
 
       - name: Validate ALL extensions (consolidated report)
-        # Runs `extension validate --first-party` for EVERY extension (not just
-        # SDUI ones), plus SDUI schemas and committed-bundle hash, and prints a
-        # per-extension table. Subsumes the granular gates above into one report
-        # and extends the validate gate to non-SDUI extensions. Exits non-zero on
-        # any validate / SDUI / hash failure. The SDK was built by the prior step.
+        # Runs `extension validate --first-party` for EVERY extension (its views
+        # against the specification and its own names included) and the engine's
+        # manifest check, compares the committed-bundle hash, and prints a
+        # per-extension table. Exits non-zero on any failure.
         run: bun ../zveltio/scripts/validate-all-extensions.ts "$GITHUB_WORKSPACE"
 
   # Runtime contract gate: boots a real engine (from the cloned source) against a
-  # real Postgres with EXTENSIONS_DIR pointing at this repo, enables every SDUI
-  # extension, and asserts each one's primary dataSource serves and its declared
-  # dataPath resolves. This is the check static validation cannot do — it catches
-  # the "200 OK but wrong dataPath KEY → empty table" class on a LIVE engine, so
+  # real Postgres with EXTENSIONS_DIR pointing at this repo, enables every
+  # extension that has views, and reads each of its collections they name, so
   # the "54 extensions work" claim is guaranteed by CI, not by a laptop. Enable
   # failures (e.g. a Postgres extension the image lacks) are SOFT; only an
   # enabled-but-broken contract HARD-fails.
@@ -402,7 +363,7 @@ jobs:
           done
           echo "::error::the extension runner did not listen in 30s"; cat /tmp/ext-runner.log; exit 1
 
-      - name: Boot engine + create god + probe SDUI contract
+      - name: Boot engine + create god + probe the views
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zveltio_probe
           ZVELTIO_EXT_RUNNER_SOCKET: /run/zveltio-ext/runner.sock
@@ -445,7 +406,7 @@ jobs:
           # code becomes this step's (the background engine is torn down with the
           # runner). HARD failures (broken contract) fail the job; SOFT (enable
           # env issues) only warn.
-          bun scripts/probe-sdui-endpoints.ts "$GITHUB_WORKSPACE"
+          bun scripts/probe-extension-views.ts "$GITHUB_WORKSPACE"
 
           # Fail-closed /ext/* auth-gate contract (same live engine): every
           # manifest-declared publicRoutes entry must be reachable anonymously,

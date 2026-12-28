@@ -1,0 +1,121 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "forms.one",
+  "title": "forms.col.form",
+  "type": "detail",
+  "collection": "forms",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    {
+      "field": "slug",
+      "display": "mono"
+    },
+    "description",
+    {
+      "field": "collection",
+      "label": "forms.form.collection",
+      "display": "mono"
+    },
+    "pass_threshold",
+    "active"
+  ],
+  "actions": [
+    {
+      "navigate": "forms.edit",
+      "label": "forms.btn.builder",
+      "params": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "form_fields",
+      "title": "forms.section.fields",
+      "filter": [
+        {
+          "field": "form_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "position",
+        "label",
+        {
+          "field": "key",
+          "display": "mono"
+        },
+        "type",
+        "required",
+        "options",
+        "weight",
+        "assignee"
+      ],
+      "sort": "position",
+      "edit": true,
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "form_submissions",
+      "title": "forms.tab.responses",
+      "fields": [
+        {
+          "field": "name",
+          "label": "common.col.name"
+        },
+        {
+          "field": "collection",
+          "display": "mono"
+        },
+        {
+          "field": "completed_at"
+        },
+        {
+          "field": "score"
+        },
+        {
+          "field": "passed",
+          "display": "flag"
+        },
+        {
+          "field": "created_at",
+          "label": "forms.col.submittedAt"
+        }
+      ],
+      "sort": "-created_at",
+      "open": "forms.response",
+      "rowActions": [
+        {
+          "action": "deleteSubmission",
+          "label": "common.delete",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "forms.confirm.deleteResponse"
+        }
+      ],
+      "filter": [
+        {
+          "field": "form_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ]
+    }
+  ]
+}
