@@ -95,10 +95,14 @@ d(`${NAME}: Stripe webhook -> applyEvent job`, () => {
     const { tenantMiddleware } = await mod('middleware/tenant.js');
     const { extensionAuthGate } = await mod('middleware/extension-auth-gate.js');
     const { maybeEncrypt } = await mod('lib/data/field-crypto.js');
+    const { putFieldPermit } = await mod('lib/data/index.js');
 
     ({ db } = await h.getTestApp());
     const files = await readDeclaredCollections(NAME, EXT_DIR, COLLECTIONS, manifest.integrity?.schemaSha256);
     await applyDeclaredCollections(db, NAME, files, true);
+    // What README.md asks of the administrator (engine ADR 0102): the job writes for
+    // whoever called the webhook, who may not read the plans.
+    await putFieldPermit(db, { collection_name: 'billing_subscriptions', field_name: 'plan_id', permit: 'link_unreadable' });
 
     for (const t of [A, B, C, D]) {
       await sql`INSERT INTO zv_tenants (id, slug, name, status) VALUES (${t.id}::uuid, ${t.slug}, ${t.slug}, 'active')`.execute(db);

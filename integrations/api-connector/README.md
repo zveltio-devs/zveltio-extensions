@@ -24,4 +24,9 @@ They sign the body with HMAC-SHA256 and put the result in the header
 `x-hub-signature-256` or `x-webhook-signature`. What arrives is listed under **Webhook
 events**; an unsigned one is refused.
 
+On an engine newer than 3.0.0-beta.155, first let what arrives link its webhook. An
+administrator opens **Collections**, `connector_webhook_events`, the **Schema** tab, and
+presses **Links to records the writer cannot see**, then **Permit**, on `webhook_id`. Until then nothing that
+arrives is recorded.
+
 To do something when an answer or an event arrives, make a flow on those lists.
