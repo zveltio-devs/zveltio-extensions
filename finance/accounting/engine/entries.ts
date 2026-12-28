@@ -20,6 +20,11 @@ export const PURPOSES = {
   stock: ['371', 'Mărfuri', 'asset'],
   cost_of_goods: ['607', 'Cheltuieli privind mărfurile', 'expense'],
   purchases: ['628', 'Alte cheltuieli cu serviciile executate de terți', 'expense'],
+  employees: ['4281', 'Alte datorii în legătură cu personalul', 'liability'],
+  travel: ['625', 'Cheltuieli cu deplasări, detașări și transferări', 'expense'],
+  protocol: ['623', 'Cheltuieli de protocol, reclamă și publicitate', 'expense'],
+  fuel: ['6022', 'Cheltuieli privind combustibilii', 'expense'],
+  supplies: ['604', 'Cheltuieli privind materialele nestocate', 'expense'],
   vat_collected: ['4427', 'TVA colectată', 'liability'],
   vat_deductible: ['4426', 'TVA deductibilă', 'asset'],
   vat_pending: ['4428', 'TVA neexigibilă', 'liability'],
@@ -39,10 +44,10 @@ export const PURPOSES = {
 export type Purpose = keyof typeof PURPOSES;
 
 /** What a person should look at, though the entry is posted. */
-export type Check = 'account' | 'reverse_charge' | 'foreign_vat' | 'advance' | 'amounts' | 'vat_timing' | 'till_vat';
+export type Check = 'account' | 'reverse_charge' | 'foreign_vat' | 'advance' | 'amounts' | 'vat_timing' | 'till_vat' | 'receipt_vat';
 /** How the firm itself stands with VAT: not registered, registered, on collection. */
 export type FirmVat = 'none' | 'normal' | 'cash';
-export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods' | 'revaluation' | 'till';
+export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods' | 'revaluation' | 'till' | 'expenses';
 
 export interface Line {
   to: Purpose;
@@ -669,4 +674,120 @@ export function tillEntry({ session, date, orders, service, registered }: Till):
     ]),
     ...(unknown ? { check: 'till_vat' } : {}),
   };
+}
+
+export interface Claim {
+  report: Row;
+  /** The firm's day it was approved on. */
+  date: string;
+  expenses: Row[];
+  trips: Row[];
+  perDiem: Row[];
+  paid: Row[];
+  /** Whether the firm is registered for VAT, or null while its details are not filled in. */
+  registered: boolean | null;
+}
+
+const SPENT: Record<string, Purpose> = { travel: 'travel', meals: 'travel', accommodation: 'travel', entertainment: 'protocol', fuel: 'fuel', supplies: 'supplies' };
+
+/** The rate of a receipt's VAT, when it is all at one the firm takes back. */
+const rateOf = (whole: number, vat: number) => [21, 11].find((r) => Math.abs(vat - (whole * r) / (100 + r)) <= 2);
+
+/**
+ * An approved expense report, and what was paid back on it: the costs, and what
+ * the firm owes the employee (4281). What the firm paid itself waits in the
+ * clearing account for its line in the bank statement. VAT is taken back from
+ * receipts in lei, half of it for fuel (Cod fiscal art. 298).
+ */
+export function claimEntries({ report: r, date, expenses, trips, perDiem, paid, registered }: Claim, rateAt: RateAt): Entry[] {
+  const currency = text(r.currency) || 'RON';
+  const partner = text(r.claimant);
+  const number = text(r.title).slice(0, 100);
+  const costs: Line[] = [];
+  let own = 0;
+  let asked = false;
+  const add = (l: Line) => {
+    const same = costs.find((c) => c.to === l.to && c.note === l.note && c.vat?.kind === l.vat?.kind && !c.vat === !l.vat);
+    if (!same) return costs.push(l);
+    same.amount += l.amount;
+    if (same.vat && l.vat) same.vat.base += l.vat.base;
+  };
+  // A cost and the VAT on it are kept by rate, so that the VAT is on the line of its base.
+  const taken = new Map<string, { to: Purpose; kind: string; base: number; vat: number }>();
+  for (const e of expenses) {
+    const whole = toCents(Number(e.amount ?? 0) * Number(e.exchange_rate ?? 1));
+    const vat = toCents(e.tax_amount);
+    const to = SPENT[text(e.category)] ?? 'purchases';
+    if (e.is_reimbursable === false) own += whole;
+    if (vat !== 0 && registered !== false) asked = true;
+    const rate = registered && vat !== 0 && currency === 'RON' && (text(e.currency) || 'RON') === 'RON' ? rateOf(whole, vat) : undefined;
+    if (!rate) {
+      add({ to, amount: whole });
+      continue;
+    }
+    const lost = to === 'fuel' ? vat - Math.round(vat / 2) : 0;
+    const lostBase = to === 'fuel' ? whole - vat - Math.round((whole - vat) / 2) : 0;
+    if (lost) {
+      add({ to, amount: lostBase, note: NOT_DEDUCTED });
+      add({ to: 'vat_not_deducted', amount: lost, note: NOT_DEDUCTED });
+    }
+    const kind = `bought_${rate}`;
+    const had = taken.get(`${to}:${kind}`) ?? { to, kind, base: 0, vat: 0 };
+    had.base += whole - vat - lostBase;
+    had.vat += vat - lost;
+    taken.set(`${to}:${kind}`, had);
+  }
+  const road = trips.reduce((s, m) => s + toCents(Number(m.distance_km) * Number(m.rate_per_km)), 0);
+  const days = perDiem.reduce((s, p) => s + toCents(toCents((Number(p.rate) * Number(p.day_percent ?? 100)) / 100) / 100 - Number(p.meals_deducted ?? 0)), 0);
+  if (road + days) add({ to: 'travel', amount: road + days });
+  for (const t of taken.values()) {
+    costs.push({ to: t.to, amount: t.base }, { to: 'vat_deductible', amount: t.vat, vat: { kind: t.kind, base: t.base } });
+  }
+
+  const total = costs.reduce((s, l) => s + l.amount, 0);
+  const rate = currency === 'RON' ? 1 : rateAt(currency, date);
+  const totalLei = times(total, rate ?? 0);
+  const owedLei = times(total - own, rate ?? 0);
+  const base = { currency, number, partner };
+  const named = `${number}${partner ? `, ${partner}` : ''}`;
+  const out: Entry[] = [
+    {
+      ...base,
+      key: `expense_reports:${r.id}`,
+      kind: 'expenses',
+      date,
+      total,
+      rate: rate || 1,
+      description: `Decont ${named}`,
+      lines: drop0([
+        ...share(totalLei, costs.map((l) => [l, l.amount])).map(([l, amount]) => ({ ...l, amount })),
+        { to: 'employees', amount: -owedLei, ...(currency === 'RON' ? {} : { foreign: total - own }) },
+        { to: 'clearing', amount: owedLei - totalLei },
+      ]),
+      ...(asked ? { check: 'receipt_vat' } : {}),
+      ...(!rate
+        ? { problem: noRate(currency, date) }
+        : asked && registered === null
+          ? { problem: 'Fill in the company details in Invoicing: whether the firm is registered for VAT decides how its expenses are posted.' }
+          : {}),
+    },
+  ];
+  const balance = new Balance(total - own, owedLei, 0, rate ?? 0);
+  for (const p of [...paid].sort(byDate('payment_date'))) {
+    const amount = toCents(p.amount);
+    const paidOn = day(p.payment_date);
+    const today = currency === 'RON' ? 1 : rateAt(currency, paidOn);
+    out.push({
+      ...base,
+      key: `expense_reimbursements:${p.id}`,
+      kind: 'payment',
+      date: paidOn,
+      total: amount,
+      rate: today ?? 1,
+      description: `Plată decont ${named}`,
+      lines: settlement({ way: 'out', amount, currency, rate: today, closed: balance.settle(amount), money: moneyIn(p.payment_method, PAID, currency), partner: 'employees' }),
+      ...(rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }),
+    });
+  }
+  return out;
 }

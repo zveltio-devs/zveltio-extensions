@@ -144,7 +144,7 @@ async function records(host: Host, own: string, from: string, to: string): Promi
   for (const p of posted) {
     if (!inside(p.document_date)) continue;
     const it = { date: day(p.document_date), number: text(p.document_number), partner: text(p.partner), amount: cents(p.amount) };
-    if (p.status === 'problem' && ['receipt', 'payment', 'revaluation', 'cost_of_goods', 'till'].includes(text(p.kind))) notes.push({ note: 'not_posted', ...it });
+    if (p.status === 'problem' && ['receipt', 'payment', 'revaluation', 'cost_of_goods', 'till', 'expenses'].includes(text(p.kind))) notes.push({ note: 'not_posted', ...it });
     else if (p.to_check) notes.push({ note: 'posting_check', ...it });
   }
   for (const e of upTo) if (e.status === 'draft' && inside(e.date)) notes.push({ note: 'drafts', date: day(e.date), number: text(e.reference), partner: text(e.description).slice(0, 120) });

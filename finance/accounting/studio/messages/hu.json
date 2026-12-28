@@ -56,6 +56,7 @@
   "finance.accounting.input.consoles": "Konzolok, táblagépek, laptopok eladása fordított adózással",
   "finance.accounting.input.cost_center_id": "Költséghely kódja",
   "finance.accounting.input.deduct": "Levont áfa",
+  "finance.accounting.input.expenses": "A jóváhagyott költségelszámolások könyvelése",
   "finance.accounting.input.from": "Kezdőnap",
   "finance.accounting.input.grain": "Gabona eladása fordított adózással",
   "finance.accounting.input.kind": "ÁFA-időszak (üres: az adatokból)",

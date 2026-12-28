@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.7.0",
+  "version": "4.8.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -36,6 +36,10 @@
     {
       "name": "operations/pos",
       "minVersion": "4.0.0"
+    },
+    {
+      "name": "finance/expenses",
+      "minVersion": "3.0.0"
     }
   ],
   "contributes": {
@@ -1311,6 +1315,10 @@
           "till": {
             "type": "boolean",
             "title": "finance.accounting.input.till"
+          },
+          "expenses": {
+            "type": "boolean",
+            "title": "finance.accounting.input.expenses"
           }
         }
       },
@@ -1587,7 +1595,12 @@
         "purchase_parts",
         "pos_sessions",
         "pos_orders",
-        "pos_order_lines"
+        "pos_order_lines",
+        "expense_reports",
+        "expenses",
+        "mileage_entries",
+        "per_diem_entries",
+        "expense_reimbursements"
       ],
       "writes": [
         "posting_settings",
@@ -1605,9 +1618,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "97c79932692a0be5b2e8fa6997e9a14e7c8d202268240fd3e07f2b8d1c809779",
-    "sourceSha256": "22e4fa5a0a16f36891fcd767da50adc82d0b361eb8e87c321011192c1b124a69",
-    "schemaSha256": "edd85965abcf8adfe073006e71520ba899c7aa1068233fc05f5848ffc15c4c65",
-    "jobsSha256": "dd37dc3566e517483ab80bd5df3dd5122dd698f2b172826991df24ce9037ffbe"
+    "engineSha256": "89f5db8e61703faf66e0686f6096b6ebff3e3048a7abb6806456b2007b1f6277",
+    "sourceSha256": "4e2a662b0e194d6f9c493af24970e4eaf395e0bc187b7ecf6fcb93d80a0642f7",
+    "schemaSha256": "00a130c484fa45dc320d1bc45af08b173bea9feef921d819d1c88369d2271787",
+    "jobsSha256": "59eb398ba287f33d08aa2c6b664becf01f7d5e056dc5d38f8735e74baae3b052"
   }
 }

@@ -478,6 +478,11 @@ var PURPOSES = {
   stock: ["371", "M\u0103rfuri", "asset"],
   cost_of_goods: ["607", "Cheltuieli privind m\u0103rfurile", "expense"],
   purchases: ["628", "Alte cheltuieli cu serviciile executate de ter\u021Bi", "expense"],
+  employees: ["4281", "Alte datorii \xEEn leg\u0103tur\u0103 cu personalul", "liability"],
+  travel: ["625", "Cheltuieli cu deplas\u0103ri, deta\u0219\u0103ri \u0219i transfer\u0103ri", "expense"],
+  protocol: ["623", "Cheltuieli de protocol, reclam\u0103 \u0219i publicitate", "expense"],
+  fuel: ["6022", "Cheltuieli privind combustibilii", "expense"],
+  supplies: ["604", "Cheltuieli privind materialele nestocate", "expense"],
   vat_collected: ["4427", "TVA colectat\u0103", "liability"],
   vat_deductible: ["4426", "TVA deductibil\u0103", "asset"],
   vat_pending: ["4428", "TVA neexigibil\u0103", "liability"],
@@ -871,7 +876,10 @@ var ACCOUNTS = "posting_accounts";
 var SUPPLIERS = "supplier_accounts";
 var PARTS = "purchase_parts";
 var AGAIN = "again";
+var MOVES = "stock_movements";
 var TILLS = "pos_sessions";
+var CLAIMS = "expense_reports";
+var ASKED = { [MOVES]: "stock_cost", [TILLS]: "till", [CLAIMS]: "expenses" };
 var RATE_DAYS = 7;
 var records = (res) => res.records ?? [];
 async function settings(host) {
@@ -925,7 +933,8 @@ var SCAN = {
   },
   credit_notes: { filter: { status: { neq: "draft" } }, fields: "id,updated_at,issue_date,status,original_invoice_id" },
   purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" },
-  [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" }
+  [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" },
+  [CLAIMS]: { filter: { status: { in: ["approved", "reimbursed"] } }, fields: "id,updated_at,reimbursed_at" }
 };
 var COMMON = [
   ["2131", "Echipamente tehnologice (ma\u0219ini, utilaje \u0219i instala\u021Bii de lucru)", "asset"],
@@ -947,7 +956,7 @@ var COMMON = [
   ["627", "Cheltuieli cu serviciile bancare \u0219i asimilate", "expense"]
 ];
 var startPosting = async (input, host) => {
-  const { from, stock_cost, till } = input;
+  const { from, stock_cost, till, expenses } = input;
   const wanted = [...Object.values(PURPOSES).map((p) => [...p]), ...COMMON];
   const byCode = new Map((await all(host, "accounts", { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
   for (const [code, name, type] of wanted) {
@@ -960,7 +969,7 @@ var startPosting = async (input, host) => {
       await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
   }
   const s = await settings(host);
-  const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost }, ...till === undefined ? {} : { till } };
+  const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost }, ...till === undefined ? {} : { till }, ...expenses === undefined ? {} : { expenses } };
   if (s)
     await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else

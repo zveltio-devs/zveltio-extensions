@@ -110,7 +110,8 @@
           "payment",
           "cost_of_goods",
           "revaluation",
-          "till"
+          "till",
+          "expenses"
         ]
       },
       "translations": {
@@ -123,7 +124,8 @@
             "payment": "Payment",
             "cost_of_goods": "Cost of goods",
             "revaluation": "Revaluation",
-            "till": "Till"
+            "till": "Till",
+            "expenses": "Expense report"
           }
         },
         "ro": {
@@ -136,7 +138,8 @@
             "payment": "Plată",
             "cost_of_goods": "Descărcare de gestiune",
             "revaluation": "Reevaluare",
-            "till": "Casa de marcat"
+            "till": "Casa de marcat",
+            "expenses": "Decont"
           }
         },
         "de": {
@@ -149,7 +152,8 @@
             "payment": "Zahlung",
             "cost_of_goods": "Wareneinsatz",
             "revaluation": "Neubewertung",
-            "till": "Kasse"
+            "till": "Kasse",
+            "expenses": "Spesenabrechnung"
           }
         },
         "fr": {
@@ -162,7 +166,8 @@
             "payment": "Paiement",
             "cost_of_goods": "Coût des marchandises",
             "revaluation": "Réévaluation",
-            "till": "Caisse"
+            "till": "Caisse",
+            "expenses": "Note de frais"
           }
         },
         "es": {
@@ -175,7 +180,8 @@
             "payment": "Pago",
             "cost_of_goods": "Coste de mercancías",
             "revaluation": "Revalorización",
-            "till": "Caja"
+            "till": "Caja",
+            "expenses": "Informe de gastos"
           }
         },
         "it": {
@@ -188,7 +194,8 @@
             "payment": "Pagamento",
             "cost_of_goods": "Costo delle merci",
             "revaluation": "Rivalutazione",
-            "till": "Cassa"
+            "till": "Cassa",
+            "expenses": "Nota spese"
           }
         },
         "hu": {
@@ -201,7 +208,8 @@
             "payment": "Kifizetés",
             "cost_of_goods": "Áruk költsége",
             "revaluation": "Átértékelés",
-            "till": "Pénztár"
+            "till": "Pénztár",
+            "expenses": "Költségelszámolás"
           }
         },
         "nl": {
@@ -214,7 +222,8 @@
             "payment": "Betaling",
             "cost_of_goods": "Kostprijs goederen",
             "revaluation": "Herwaardering",
-            "till": "Kassa"
+            "till": "Kassa",
+            "expenses": "Onkostendeclaratie"
           }
         },
         "pl": {
@@ -227,7 +236,8 @@
             "payment": "Płatność",
             "cost_of_goods": "Koszt towarów",
             "revaluation": "Przeszacowanie",
-            "till": "Kasa"
+            "till": "Kasa",
+            "expenses": "Rozliczenie wydatków"
           }
         }
       }
@@ -525,7 +535,8 @@
           "advance",
           "amounts",
           "vat_timing",
-          "till_vat"
+          "till_vat",
+          "receipt_vat"
         ]
       },
       "translations": {
@@ -537,7 +548,8 @@
             "advance": "Advance: its VAT is not posted",
             "amounts": "Paid in advance, or amounts that differ",
             "vat_timing": "Reversal under VAT on collection",
-            "till_vat": "Till sales without VAT, or at another rate: add them to the VAT return by hand"
+            "till_vat": "Till sales without VAT, or at another rate: add them to the VAT return by hand",
+            "receipt_vat": "VAT on receipts: it is taken back only where the receipt names the firm's tax code"
           }
         },
         "ro": {
@@ -549,7 +561,8 @@
             "advance": "Avans: TVA nu este înregistrată",
             "amounts": "Plătit în avans sau sume diferite",
             "vat_timing": "Stornare cu TVA la încasare",
-            "till_vat": "Vânzări la casă fără TVA sau cu altă cotă: adaugă-le de mână în decont"
+            "till_vat": "Vânzări la casă fără TVA sau cu altă cotă: adaugă-le de mână în decont",
+            "receipt_vat": "TVA de pe bonuri: se deduce doar dacă bonul are codul fiscal al firmei"
           }
         },
         "de": {
@@ -561,7 +574,8 @@
             "advance": "Anzahlung: USt nicht gebucht",
             "amounts": "Vorausbezahlt oder abweichende Beträge",
             "vat_timing": "Storno bei Ist-Versteuerung",
-            "till_vat": "Kassenverkäufe ohne USt. oder mit anderem Satz: von Hand in die USt.-Erklärung eintragen"
+            "till_vat": "Kassenverkäufe ohne USt. oder mit anderem Satz: von Hand in die USt.-Erklärung eintragen",
+            "receipt_vat": "USt. auf Belegen: Vorsteuer nur, wenn der Beleg die Steuernummer der Firma nennt"
           }
         },
         "fr": {
@@ -573,7 +587,8 @@
             "advance": "Acompte : TVA non comptabilisée",
             "amounts": "Payé d’avance ou montants différents",
             "vat_timing": "Annulation avec TVA à l’encaissement",
-            "till_vat": "Ventes en caisse sans TVA ou à un autre taux : à ajouter à la main dans la déclaration de TVA"
+            "till_vat": "Ventes en caisse sans TVA ou à un autre taux : à ajouter à la main dans la déclaration de TVA",
+            "receipt_vat": "TVA des reçus : déductible seulement si le reçu porte le numéro fiscal de la société"
           }
         },
         "es": {
@@ -585,7 +600,8 @@
             "advance": "Anticipo: IVA sin contabilizar",
             "amounts": "Pagado por adelantado o importes distintos",
             "vat_timing": "Anulación con IVA de caja",
-            "till_vat": "Ventas de caja sin IVA o con otro tipo: añádalas a mano a la declaración de IVA"
+            "till_vat": "Ventas de caja sin IVA o con otro tipo: añádalas a mano a la declaración de IVA",
+            "receipt_vat": "IVA de los recibos: solo se deduce si el recibo lleva el NIF de la empresa"
           }
         },
         "it": {
@@ -597,7 +613,8 @@
             "advance": "Acconto: IVA non registrata",
             "amounts": "Pagato in anticipo o importi diversi",
             "vat_timing": "Storno con IVA per cassa",
-            "till_vat": "Vendite di cassa senza IVA o con altra aliquota: aggiungerle a mano nella dichiarazione IVA"
+            "till_vat": "Vendite di cassa senza IVA o con altra aliquota: aggiungerle a mano nella dichiarazione IVA",
+            "receipt_vat": "IVA degli scontrini: detraibile solo se riportano il codice fiscale dell’azienda"
           }
         },
         "hu": {
@@ -609,7 +626,8 @@
             "advance": "Előleg: áfa nincs könyvelve",
             "amounts": "Előre fizetve vagy eltérő összegek",
             "vat_timing": "Sztornó pénzforgalmi áfával",
-            "till_vat": "Pénztári eladás áfa nélkül vagy más kulccsal: vegye fel kézzel az áfabevallásba"
+            "till_vat": "Pénztári eladás áfa nélkül vagy más kulccsal: vegye fel kézzel az áfabevallásba",
+            "receipt_vat": "A bizonylatok áfája: csak akkor vonható le, ha rajta van a cég adószáma"
           }
         },
         "nl": {
@@ -621,7 +639,8 @@
             "advance": "Voorschot: btw niet geboekt",
             "amounts": "Vooruitbetaald of afwijkende bedragen",
             "vat_timing": "Correctie met btw bij ontvangst",
-            "till_vat": "Kassaverkopen zonder btw of tegen een ander tarief: voeg ze met de hand toe aan de btw-aangifte"
+            "till_vat": "Kassaverkopen zonder btw of tegen een ander tarief: voeg ze met de hand toe aan de btw-aangifte",
+            "receipt_vat": "Btw op bonnen: alleen aftrekbaar als het btw-nummer van het bedrijf erop staat"
           }
         },
         "pl": {
@@ -633,7 +652,8 @@
             "advance": "Zaliczka: VAT niezaksięgowany",
             "amounts": "Zapłacono z góry lub różne kwoty",
             "vat_timing": "Storno przy VAT kasowym",
-            "till_vat": "Sprzedaż z kasy bez VAT lub z inną stawką: dodaj ją ręcznie do deklaracji VAT"
+            "till_vat": "Sprzedaż z kasy bez VAT lub z inną stawką: dodaj ją ręcznie do deklaracji VAT",
+            "receipt_vat": "VAT z paragonów: odliczany tylko, gdy paragon ma NIP firmy"
           }
         }
       }

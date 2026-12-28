@@ -180,7 +180,7 @@ const isMoney = (account: string) => /^(511|512|531|541)/.test(account);
 /** What stands beside a payment and is not paid to anybody: VAT falling due, rate differences, transfers between own accounts. */
 const beside = (account: string) => /^(442|665|765|581)/.test(account);
 
-type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'revaluation' | 'till';
+type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'revaluation' | 'till' | 'expenses';
 const KIND_OF: [RegExp, Kind][] = [
   [/^Factura /, 'sale'],
   [/^Notă de credit /, 'credit_note'],
@@ -540,9 +540,10 @@ export function booksOf(r: Records): Books {
     const doc = from && docOf(isDoc ? from.key : from.root, bought);
     const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map<Row, Piece[]>();
     const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate && !notTaken(i.code)).map((i) => i.code))];
-    // What a till sold says its VAT the same way: there is no invoice to read it from.
+    // What a till sold and what employees spent say their VAT the same way: there is no invoice to read it from.
     const till = from?.kind === 'till';
-    const hand = from && !till ? new Map<Row, { code: string; tax: number }>() : handVat(lines, date);
+    const says = till || from?.kind === 'expenses';
+    const hand = from && !says ? new Map<Row, { code: string; tax: number }>() : handVat(lines, date);
     const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
 
     const out: LedgerLine[] = [];
@@ -580,7 +581,7 @@ export function booksOf(r: Records): Books {
         // The amount stays 0 on the VAT accounts (ANAF's consistency tests 4 to 6): it is on the line of its base.
         if (codes.length) own = [...new Set(codes.map((c) => (code.startsWith('4428') ? c : dueCode(c))))];
         else if (closing) own = ['380200'];
-        else if (!from || till) note({ note: 'vat_by_hand', date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
+        else if (!from || says) note({ note: 'vat_by_hand', date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
       }
       out.push({ ...common, amount, taxes: own.map((c) => ({ code: c, base: 0, amount: 0 })) });
     }
@@ -650,7 +651,7 @@ export function booksOf(r: Records): Books {
       const how = paid ? text(paid.payment_method) : at.some((c) => /^53[12]/.test(c)) ? 'cash' : at.some((c) => c.startsWith('5125')) ? 'card' : 'transfer';
       const [method, mechanism] = PAID_BY[how] ?? (PAID_BY.other as [string, string]);
       // Money between the firm's own accounts pays nobody.
-      const to = lines.filter((l) => (from ? sideOf(codeOf(l.account_id)) : !isMoney(codeOf(l.account_id)) && !beside(codeOf(l.account_id))));
+      const to = lines.filter((l) => (party ? sideOf(codeOf(l.account_id)) : !isMoney(codeOf(l.account_id)) && !beside(codeOf(l.account_id))));
       if (to.length) {
         payments.push({
           reference: text(paid?.reference) || number || text(e.id).replace(/-/g, ''),

@@ -403,6 +403,7 @@
             "stock_cost",
             "stock_day",
             "till",
+            "expenses",
             "month_end"
           ],
           "actions": [
@@ -412,11 +413,13 @@
               "prompt": [
                 "from",
                 "stock_cost",
-                "till"
+                "till",
+                "expenses"
               ],
               "prefill": {
                 "stock_cost": true,
-                "till": true
+                "till": true,
+                "expenses": true
               }
             }
           ],

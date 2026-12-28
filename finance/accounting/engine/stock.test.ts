@@ -1,6 +1,6 @@
-// The cost of goods and a till's sales on a REAL engine (`onEngine`), all PACKED:
-// the actions of Inventory and of POS record them, and the job `postDocuments`
-// reads another extension's records and posts the day that is over, or the till once closed.
+// The cost of goods, a till's sales and an expense report on a REAL engine (`onEngine`), all PACKED:
+// the actions of Inventory, POS and Expenses record them, and the job `postDocuments`
+// reads another extension's records and posts the day that is over, the till once closed, the report once approved.
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { onEngine } from '../../../testing/ext-harness';
 
@@ -11,7 +11,7 @@ type Any = any;
 const SKU = `CUP-${Date.now()}`;
 const d = process.env.TEST_DATABASE_URL ? describe : describe.skip;
 
-d('finance/accounting posts what leaves operations/inventory and what operations/pos sells', () => {
+d('finance/accounting posts what leaves operations/inventory, what operations/pos sells and what finance/expenses pays back', () => {
   let e: Awaited<ReturnType<typeof onEngine>>;
   let cookie = '';
 
@@ -25,7 +25,7 @@ d('finance/accounting posts what leaves operations/inventory and what operations
   const rows = async (q: Any) => (await q.execute(e.db)).rows as Any[];
 
   beforeAll(async () => {
-    e = await onEngine(import.meta.dir, { beside: ['operations/inventory', 'operations/pos'] });
+    e = await onEngine(import.meta.dir, { beside: ['operations/inventory', 'operations/pos', 'finance/expenses', 'finance/invoicing'] });
     cookie = await e.harness.createGodSession(e.engineApp, e.db);
   }, 180_000);
   afterAll(async () => {
@@ -85,5 +85,28 @@ d('finance/accounting posts what leaves operations/inventory and what operations
       ['707', -1000, null, null],
       ['707', -14, null, null],
     ]);
+  }, 60_000);
+
+  it('an approved expense report and its reimbursement are an entry each', async () => {
+    const act = (name: string, body: Any) => post(`/ext/finance/expenses/actions/${name}`, body);
+    const today = new Date().toISOString().slice(0, 10);
+    // Whether the firm is registered decides on the VAT.
+    await post('/api/data/company_profile', { name: 'Firma Noastra SRL', vat_payer: true });
+    const { id } = await act('createReport', { title: `Trip ${SKU}`, claimant: 'Ana Pop' });
+    await act('addExpense', { report_id: id, date: today, category: 'supplies', description: 'Paper', amount: 121, tax_amount: 21 });
+    await act('addMileage', { report_id: id, date: today, from_location: 'A', to_location: 'B', distance_km: 10, rate_per_km: 1.5 });
+    await act('submit', { id });
+    await act('approve', { id });
+    await act('reimburse', { id, payment_method: 'cash' });
+    await post('/ext/finance/accounting/actions/startPosting', { from: today, expenses: true });
+
+    const posted = () => rows(e.sql`SELECT * FROM zvd_posted_documents WHERE root = ${`expense_reports:${id}`} ORDER BY kind`);
+    for (const end = Date.now() + 40_000; Date.now() < end && (await posted()).length < 2; ) await Bun.sleep(250);
+    const docs = await posted();
+    expect(docs.map((x) => [x.kind, x.status, x.problem])).toEqual([['expenses', 'posted', null], ['payment', 'posted', null]]);
+    const lines = await rows(
+      e.sql`SELECT a.code, sum(l.debit - l.credit) AS net FROM zvd_journal_lines l JOIN zvd_accounts a ON a.id = l.account_id WHERE l.entry_id IN (${docs[0].entry_id}, ${docs[1].entry_id}) GROUP BY a.code ORDER BY a.code`,
+    );
+    expect(lines.map((l) => [l.code, Number(l.net)])).toEqual([['4281', 0], ['4426', 21], ['5311', -136], ['604', 100], ['625', 15]]);
   }, 60_000);
 });

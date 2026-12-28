@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.2 (2026-12-28)
+
+- docs: Accounting can post an approved report
+
 ## 3.2.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

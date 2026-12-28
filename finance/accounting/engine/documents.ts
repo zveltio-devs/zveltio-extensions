@@ -4,7 +4,8 @@
 // difference: a new one is posted, a changed or withdrawn one is taken back with
 // a reversal and posted again as it is now. What left the stock of
 // `operations/inventory` is posted at its cost, a day at a time, and a till of
-// `operations/pos` when it is closed. None of them knows of it; a firm that installed only one gets that one's entries.
+// `operations/pos` when it is closed, and what employees spent (`finance/expenses`)
+// when their report is approved. None of them knows of it; a firm that installed only one gets that one's entries.
 import { ActionRefusal, type ExtensionAction, type ExtensionJob, todayIn } from '@zveltio/sdk/extension';
 import { E, type Host, L, type Line, type Row, all, balanced, day, money, openYear, takeBack, writeLines } from './actions.js';
 import {
@@ -18,6 +19,7 @@ import {
   type Purpose,
   type RateAt,
   balanceEntry,
+  claimEntries,
   goodsEntry,
   looseNote,
   monthEnds,
@@ -37,6 +39,10 @@ const PARTS = 'purchase_parts';
 const AGAIN = 'again';
 const MOVES = 'stock_movements';
 const TILLS = 'pos_sessions';
+const CLAIMS = 'expense_reports';
+/** What is posted only when asked for, by the setting that asks. */
+const ASKED: Record<string, string> = { [MOVES]: 'stock_cost', [TILLS]: 'till', [CLAIMS]: 'expenses' };
+const off = (s: Row, collection: string) => collection in ASKED && !s[ASKED[collection] as string];
 
 /** The data API calls one run may make, under the engine's 1,000, and its time; the rest waits for the next run. */
 const RUN_CALLS = 700;
@@ -267,7 +273,7 @@ async function settle(run: Run, root: Root): Promise<void> {
   await host.collections.insert(DOCS, {
     key: root.key,
     root: root.key,
-    kind: root.key.startsWith(TILLS) ? 'till' : root.key.startsWith('purchase') ? 'purchase' : root.key.startsWith('credit') ? 'credit_note' : 'sale',
+    kind: root.key.startsWith(TILLS) ? 'till' : root.key.startsWith(CLAIMS) ? 'expenses' : root.key.startsWith('purchase') ? 'purchase' : root.key.startsWith('credit') ? 'credit_note' : 'sale',
     document_date: day(doc.issue_date),
     document_number: doc.number ?? null,
     partner: doc.client_name ?? doc.supplier_name ?? null,
@@ -348,10 +354,28 @@ async function till(run: Run, id: string): Promise<void> {
   return settle(run, { key: entry.key, seen: markOf(run, TILLS, session), doc: { issue_date: date, number: session.name }, entries: [entry] });
 }
 
+/** An approved expense report with what was paid back on it. What was approved stays as it is, so only the payments change. */
+async function claim(run: Run, id: string): Promise<void> {
+  const { host } = run;
+  const report = await host.collections.read(CLAIMS, id);
+  run.calls++;
+  if (!report?.approved_at) return;
+  const of = (collection: string) => all(host, collection, { report_id: id });
+  const [expenses, trips, perDiem, paid] = [await of('expenses'), await of('mileage_entries'), await of('per_diem_entries'), await of('expense_reimbursements')];
+  run.calls += 4;
+  const date = todayIn(host.timezone, new Date(String(report.approved_at)));
+  const firm = await firmVat(run);
+  const rateAt = await ratesFor(run, currencyOf(report), [date, ...paid.map((p) => day(p.payment_date))]);
+  const entries = claimEntries({ report, date, expenses, trips, perDiem, paid, registered: firm && firm !== 'none' }, rateAt);
+  const doc = { issue_date: date, number: String(report.title).slice(0, 100), client_name: report.claimant, total: report.grand_total, currency: report.currency };
+  return settle(run, { key: `${CLAIMS}:${id}`, seen: `${report.updated_at}|${run.from}`, doc, entries });
+}
+
 /** One invoice, credit note or supplier invoice, read whole and settled. */
 async function document(run: Run, collection: string, id: string): Promise<void> {
   if (collection === MOVES) return goodsDay(run, id, (await goodsSince(run, id, id)).days.get(id) ?? []);
   if (collection === TILLS) return till(run, id);
+  if (collection === CLAIMS) return claim(run, id);
   const { host } = run;
   const c = host.collections;
   const doc = await c.read(collection, id);
@@ -411,6 +435,7 @@ async function document(run: Run, collection: string, id: string): Promise<void>
 /** Whether a document that has nothing posted has nothing to post: most of what a firm issued before the start. */
 function idle(collection: string, d: Row, from: string, timezone: string): boolean {
   if (collection === TILLS) return todayIn(timezone, new Date(String(d.closed_at))) < from;
+  if (collection === CLAIMS) return Boolean(d.reimbursed_at) && todayIn(timezone, new Date(String(d.reimbursed_at))) < from;
   if (d.status === 'received' || d.status === 'rejected') return true;
   const old = day(d.issue_date) < from;
   if (collection === 'credit_notes') return old;
@@ -429,6 +454,7 @@ const SCAN: Record<string, { filter: Row; fields: string }> = {
   credit_notes: { filter: { status: { neq: 'draft' } }, fields: 'id,updated_at,issue_date,status,original_invoice_id' },
   purchase_invoices: { filter: {}, fields: 'id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at' },
   [TILLS]: { filter: { status: 'closed' }, fields: 'id,updated_at,closed_at' },
+  [CLAIMS]: { filter: { status: { in: ['approved', 'reimbursed'] } }, fields: 'id,updated_at,reimbursed_at' },
 };
 
 /** Settle what changed in one collection since a day; false when the run has to stop before the end. */
@@ -450,7 +476,7 @@ async function changed(run: Run, collection: string, since: string | null): Prom
     for (const d of found) {
       const row = known.get(`${collection}:${d.id}`);
       // One with a problem is tried again after everything new.
-      if (row ? !row.seen || row.seen === markOf(run, collection, d) : idle(collection, d, run.from, host.timezone)) continue;
+      if (row ? !row.seen || row.seen === (collection === CLAIMS ? `${d.updated_at}|${run.from}` : markOf(run, collection, d)) : idle(collection, d, run.from, host.timezone)) continue;
       if (spent(run)) return false;
       // A note on an invoice is settled with it: the note changes what is open there.
       if (d.original_invoice_id) await document(run, 'invoices', String(d.original_invoice_id));
@@ -591,7 +617,7 @@ export async function postAll(host: Host): Promise<void> {
   const revalued = s.month_end ? day(s.month_end) : null;
   const since = s.checked_on && revalued === until ? shift(day(s.checked_on), -1) : null;
   for (const collection of Object.keys(SCAN)) {
-    if (collection === TILLS && !s.till) continue;
+    if (off(s, collection)) continue;
     if (!(await changed(run, collection, since))) return;
   }
   if (day(s.checked_on) !== now || revalued !== until) {
@@ -608,7 +634,7 @@ export async function postAll(host: Host): Promise<void> {
     if (root.startsWith('balances:')) continue;
     if (spent(run)) return;
     const [collection, id] = root.split(':') as [string, string];
-    if ((collection === MOVES && !s.stock_cost) || (collection === TILLS && !s.till)) continue;
+    if (off(s, collection)) continue;
     await document(run, collection, id);
   }
 }
@@ -646,7 +672,7 @@ const COMMON: [string, string, string][] = [
  * is there, and an account already chosen for a purpose, stay as they are.
  */
 const startPosting: ExtensionAction = async (input, host) => {
-  const { from, stock_cost, till } = input as { from: string; stock_cost?: boolean; till?: boolean };
+  const { from, stock_cost, till, expenses } = input as { from: string; stock_cost?: boolean; till?: boolean; expenses?: boolean };
   const wanted: [string, string, string][] = [...Object.values(PURPOSES).map((p) => [...p] as [string, string, string]), ...COMMON];
   const byCode = new Map((await all(host, 'accounts', { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
   for (const [code, name, type] of wanted) {
@@ -658,7 +684,7 @@ const startPosting: ExtensionAction = async (input, host) => {
   }
   const s = await settings(host);
   // `checked_on`, `stock_day` and `month_end` empty: everything is looked at again from the new day.
-  const goods = { stock_day: null, month_end: null, ...(stock_cost === undefined ? {} : { stock_cost }), ...(till === undefined ? {} : { till }) };
+  const goods = { stock_day: null, month_end: null, ...(stock_cost === undefined ? {} : { stock_cost }), ...(till === undefined ? {} : { till }), ...(expenses === undefined ? {} : { expenses }) };
   if (s) await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else await host.collections.insert(SETTINGS, { singleton: 'posting', post_from: from, ...goods });
   return { job: await enqueue(host) };
