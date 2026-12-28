@@ -1,27 +1,4 @@
 // @bun
-// /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
-var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
-// /zveltio-extension/packages/sdk/src/extension/reserved-paths.ts
-var RESERVED_PATH_SEGMENTS = Object.freeze([
-  "api",
-  "ext",
-  "files",
-  "health",
-  "metrics",
-  "admin",
-  "app",
-  "auth",
-  "_app",
-  "_server",
-  ".well-known",
-  "robots.txt",
-  "sitemap.xml"
-]);
-// /zveltio-extension/packages/sdk/src/extension/index.ts
-function defineExtension(capabilities2, extension) {
-  return Object.assign(extension, { capabilities: capabilities2 });
-}
-
 // engine/jobs.js
 var STATUSES = new Set([
   "incomplete",
@@ -206,14 +183,15 @@ var stripeWebhook = async (request, { host }) => {
 };
 
 // engine/index.ts
-var engine_default = defineExtension(["data:system"], {
+var extension = {
   name: "billing",
   category: "billing",
   mountStrategy: "subapp",
   jobs: { applyEvent: jobs_default.applyEvent },
   routes: { stripeWebhook },
   async register() {}
-});
+};
+var engine_default = extension;
 export {
   engine_default as default
 };
