@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.1 (2026-12-28)
+
+- two people saving the same number at the same moment are told apart by the engine's name for it, `unique_violation`, which it gives from the version after 3.0.0-beta.155. On an older engine that moment ends in a general error instead of a request to try again
+
 ## 5.1.0 (2026-12-28)
 
 - feat: a movement records what its goods cost: goods leave at their average cost, whatever was typed. **Accounting** (4.1.0) posts the cost of goods sold from it

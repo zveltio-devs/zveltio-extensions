@@ -96,7 +96,7 @@ async function loyalty(host, customerId) {
   if (held)
     return held;
   return host.collections.insert(LOYALTY, { customer_id: customerId }).catch((err) => {
-    if (err.code === "23505")
+    if (err.code === "unique_violation")
       throw customerBusy();
     throw err;
   });

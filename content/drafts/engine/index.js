@@ -97,7 +97,7 @@ var snapshotDraft = async (input, host) => {
       description: description ?? null
     });
   } catch (err) {
-    if (conflict(err, "precondition_failed") || conflict(err, "23505")) {
+    if (conflict(err, "precondition_failed") || conflict(err, "unique_violation")) {
       throw new ActionRefusal(409, "snapshot_busy", "Another snapshot of this draft was taken at the same time; try again.");
     }
     throw err;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.4 (2026-12-28)
+
+- two people saving the same number at the same moment are told apart by the engine's name for it, `unique_violation`, which it gives from the version after 3.0.0-beta.155. On an older engine that moment ends in a general error instead of a request to try again
+
 ## 4.0.3 (2026-12-28)
 
 - docs: Accounting can post a closed till

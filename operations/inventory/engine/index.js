@@ -96,7 +96,7 @@ async function stockItem(host, productId) {
   if (item)
     return item;
   return host.collections.insert(ITEMS, { product_id: productId }).catch((err) => {
-    if (err.code === "23505")
+    if (err.code === "unique_violation")
       throw productBusy();
     throw err;
   });
@@ -200,7 +200,7 @@ async function series(host) {
   const res = await host.collections.list("purchase_orders", { sort: "number", order: "desc", limit: 1, count: "none" });
   const last = Number(/(\d+)$/.exec(String((res.records ?? [])[0]?.number ?? ""))?.[1] ?? 0);
   return host.collections.insert(SERIES, { next_number: last + 1 }).catch((err) => {
-    if (err.code === "23505")
+    if (err.code === "unique_violation")
       throw seriesBusy();
     throw err;
   });

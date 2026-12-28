@@ -175,7 +175,7 @@ d('content/drafts — publishing as the caller', () => {
     });
     const res = await run('publishDue', {});
     const body = await res.json();
-    expect({ status: res.status, code: body.code }).toEqual({ status: 422, code: '23514' });
+    expect({ status: res.status, code: body.code }).toEqual({ status: 422, code: 'check_violation' });
     expect((await draftRow(overflow)).published_at).toBeNull();
     expect((await draftRow(after)).published_at).toBeNull();
     expect(await labels()).not.toContain('ten-v2');

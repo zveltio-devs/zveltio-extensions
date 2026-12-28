@@ -85,7 +85,7 @@ async function stockItem(host: Host, productId: string): Promise<Row> {
   // Two first movements at once meet on the unique product: the loser's
   // transaction is aborted by then, so it is refused and its retry finds the row.
   return host.collections.insert(ITEMS, { product_id: productId }).catch((err) => {
-    if ((err as { code?: unknown }).code === '23505') throw productBusy();
+    if ((err as { code?: unknown }).code === 'unique_violation') throw productBusy();
     throw err;
   });
 }
@@ -218,7 +218,7 @@ async function series(host: Host): Promise<Row> {
   const res = await host.collections.list('purchase_orders', { sort: 'number', order: 'desc', limit: 1, count: 'none' });
   const last = Number(/(\d+)$/.exec(String(((res.records as Row[]) ?? [])[0]?.number ?? ''))?.[1] ?? 0);
   return host.collections.insert(SERIES, { next_number: last + 1 }).catch((err) => {
-    if ((err as { code?: unknown }).code === '23505') throw seriesBusy();
+    if ((err as { code?: unknown }).code === 'unique_violation') throw seriesBusy();
     throw err;
   });
 }

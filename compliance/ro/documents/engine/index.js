@@ -68,7 +68,7 @@ async function nextNumber(host, type) {
   const year = Number(todayIn(host.timezone).slice(0, 4));
   for (let attempt = 0;attempt < TRIES; attempt++) {
     const s = await first(host, SERIES, { type, year }) ?? await host.collections.insert(SERIES, { type, year }).catch((err) => {
-      if (err.code === "23505")
+      if (err.code === "unique_violation")
         throw busy();
       throw err;
     });
