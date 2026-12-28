@@ -225,8 +225,9 @@ export function computeRO(input: CalcInput, rates: Rates) {
   const cass_salary = cas_base + sick_cass;
   const cass_base = cass_salary + (rates.meal_vouchers_cass ? Math.round(meal_vouchers) : 0);
   const cas_total = cas_base + sick_leave_amount - accident;
-  const cas_employee = owed(before.cas_base + cas_total, rates.cas_employee) - before.cas;
-  const cass_employee = owed(before.cass_base + cass_base, rates.cass_employee) - before.cass;
+  const { cas_base: cas_before, cass_base: cass_before } = before;
+  const cas_employee = owed(cas_before + cas_total, rates.cas_employee) - before.cas;
+  const cass_employee = owed(cass_before + cass_base, rates.cass_employee) - before.cass;
   // Only what is withheld from taxed income lowers the tax.
   const cas_taxed = Math.min(cas_employee, owed(cas_base + sick_taxed - accident, rates.cas_employee));
   const cass_taxed = rates.meal_vouchers_income_tax ? cass_employee : Math.min(cass_employee, owed(cass_salary, rates.cass_employee));
@@ -451,14 +452,15 @@ async function payslips(host: Host, p: Row) {
         },
         rates,
       );
-      const cas_total = calc.cas_base + figures.sick_leave_amount - (i > 0 ? 0 : indemnity(accidents));
       const so = before ?? { cas_base: 0, cas: 0, cass_base: 0, cass: 0, sick: 0 };
+      const sick = figures.sick_leave_amount - (i > 0 ? 0 : indemnity(accidents));
+      const plus = (a: number, b: number) => a + b;
       before = {
-        cas_base: so.cas_base + cas_total,
-        cas: so.cas + calc.cas_employee,
-        cass_base: so.cass_base + calc.cass_base,
-        cass: so.cass + calc.cass_employee,
-        sick: so.sick + cas_total - calc.cas_base,
+        cas_base: plus(so.cas_base, plus(calc.cas_base, sick)),
+        cas: plus(so.cas, calc.cas_employee),
+        cass_base: plus(so.cass_base, calc.cass_base),
+        cass: plus(so.cass, calc.cass_employee),
+        sick: plus(so.sick, sick),
       };
       // The rates and the terms this payslip was computed with: a closed period keeps its own when they change.
       const row = {

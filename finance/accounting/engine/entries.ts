@@ -475,10 +475,10 @@ export function purchaseEntries(
   const owes = spread(self, bought.map((b) => (b.rate === 0 ? b.base : 0)));
   const lost = { vat: 0, self: 0 };
   const cost: Line[] = [];
-  const add = (l: Line) => {
+  const add = ({ amount, ...l }: Line) => {
     const same = cost.find((c) => c.to === l.to && c.account === l.account && c.note === l.note);
-    if (same) same.amount += l.amount;
-    else cost.push(l);
+    if (same) same.amount += amount;
+    else cost.push({ amount, ...l });
   };
   bought.forEach((b, k) => {
     const own = b.account ? { account: b.account } : {};
@@ -706,10 +706,10 @@ export function claimEntries({ report: r, date, expenses, trips, perDiem, paid, 
   const costs: Line[] = [];
   let own = 0;
   let asked = false;
-  const add = (l: Line) => {
+  const add = ({ amount, ...l }: Line) => {
     const same = costs.find((c) => c.to === l.to && c.note === l.note && c.vat?.kind === l.vat?.kind && !c.vat === !l.vat);
-    if (!same) return costs.push(l);
-    same.amount += l.amount;
+    if (!same) return costs.push({ amount, ...l });
+    same.amount += amount;
     if (same.vat && l.vat) same.vat.base += l.vat.base;
   };
   // A cost and the VAT on it are kept by rate, so that the VAT is on the line of its base.
@@ -744,7 +744,7 @@ export function claimEntries({ report: r, date, expenses, trips, perDiem, paid, 
     costs.push({ to: t.to, amount: t.base }, { to: 'vat_deductible', amount: t.vat, vat: { kind: t.kind, base: t.base } });
   }
 
-  const total = costs.reduce((s, l) => s + l.amount, 0);
+  const total = costs.reduce((s, { amount }) => s + amount, 0);
   const rate = currency === 'RON' ? 1 : rateAt(currency, date);
   const totalLei = times(total, rate ?? 0);
   const owedLei = times(total - own, rate ?? 0);
