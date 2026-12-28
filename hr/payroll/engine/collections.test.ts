@@ -75,8 +75,9 @@ d(`${NAME}: declared collections`, () => {
     // The rules in the files are applied with the collections.
     const rules = await sql`
       SELECT collection || '.' || field_name || ':' || rule_type AS r FROM zv_validation_rules
-       WHERE tenant_id IS NULL AND collection IN (${sql.join(COLLECTIONS)}) ORDER BY 1`.execute(db);
-    expect(rules.rows.map((r: { r: string }) => r.r)).toEqual([
+       WHERE tenant_id IS NULL AND collection IN (${sql.join(COLLECTIONS)})`.execute(db);
+    // Sorted here: a database sorts by its own language.
+    expect(rules.rows.map((r: { r: string }) => r.r).sort()).toEqual([
       'payroll_adjustments.amount:min',
       'payroll_employer.caen:pattern',
       'payroll_meal_vouchers.face_value:min',
