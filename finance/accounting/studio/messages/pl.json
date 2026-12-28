@@ -61,6 +61,7 @@
   "finance.accounting.input.kind": "Okres VAT (puste: z danych)",
   "finance.accounting.input.month": "Ostatni miesiąc okresu",
   "finance.accounting.input.part_amount": "Kwota bez VAT (mniej: reszta bez zmian)",
+  "finance.accounting.input.partner": "Kontrahent (NIP lub nazwa)",
   "finance.accounting.input.phones": "Sprzedaż telefonów z odwrotnym obciążeniem",
   "finance.accounting.input.pro_rata": "Proporcja (%)",
   "finance.accounting.input.reason": "Powód",

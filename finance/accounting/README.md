@@ -29,6 +29,8 @@ Romanian VAT return (D300). Invoices and payments post themselves.
 - **Journal entries**: what no document covers, such as salaries. An entry is a draft
   until **Post entry**, and its debits equal its credits. A posted entry is not
   edited: **Void entry** writes its reversal.
+  On a customer's or a supplier's account, opening balances included, give the line its
+  partner: D406 reports what is owed by partner.
 - **Recurring entries** make the same entry again; they can run by themselves.
 - **Exchange rates**: an entry in another currency needs the rate of its day, and the
   end of a month the rate of its last banking day. What is owed or kept in another currency

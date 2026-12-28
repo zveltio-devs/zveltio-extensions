@@ -171,7 +171,7 @@ async function records(host: Host, own: string, from: string, to: string): Promi
       parts: grouped(divided, (p) => keys.get(text(p.document_id)) as string),
       paid: new Map([...received.map((p) => [`invoice_payments:${p.id}`, p] as const), ...paid.map((p) => [`purchase_payments:${p.id}`, p] as const)]),
       products: byId(await among(host, 'products', 'id', soldLines.map((l) => text(l.product_id)))),
-      partners: byId(await among(host, 'partners', 'id', loose)),
+      partners: byId(await among(host, 'partners', 'id', [...loose, ...lines.map((l) => text(l.partner_id)).filter(Boolean)])),
     },
   };
 }

@@ -13,7 +13,7 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 /** What an action and the scheduled job (`jobs.ts`) both have. */
 export type Host = Pick<Parameters<ExtensionAction>[1], 'collections' | 'timezone'>;
 export type Row = Record<string, unknown>;
-export type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string };
+export type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string; partner_id?: string | null; partner?: string | null };
 
 export const E = 'journal_entries';
 export const L = 'journal_lines';
@@ -82,6 +82,21 @@ export async function openYear(host: Host, date: string): Promise<string | null>
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+/** The partner a line names by its tax code, its name or its id: what is owed is kept by partner (D406). */
+async function partnerOf(host: Host, ref: string): Promise<Pick<Line, 'partner_id' | 'partner'>> {
+  const code = ref.trim().replace(/^RO\s*/i, '');
+  const by = UUID.test(ref) ? [{ id: ref }] : [...(/^\d+$/.test(code) ? [{ tax_id: { in: [ref.trim(), code, `RO${code}`] } }] : []), { name: ref.trim() }];
+  for (const filter of by) {
+    const found = await all(host, 'partners', filter).catch((err) => {
+      if ((err as { status?: number }).status === 404) return [];
+      throw err;
+    });
+    if (found.length > 1) throw new ActionRefusal(409, 'partner_not_clear', `More than one partner is called ${ref}: give its tax code.`);
+    if (found[0]) return { partner_id: String(found[0].id), partner: String(found[0].name) };
+  }
+  throw new ActionRefusal(400, 'partner_not_found', `No partner with the tax code or the name ${ref}.`);
+}
+
 /**
  * Lines naming their accounts and cost centres by id. A person types a code
  * ("4111"); another extension passes the id it stores.
@@ -97,7 +112,14 @@ async function named(host: Host, lines: Line[]): Promise<Line[]> {
   };
   const account = await ids('accounts', 'account', lines.map((l) => l.account_id));
   const centre = await ids('cost_centers', 'cost_center', lines.map((l) => l.cost_center_id));
-  return lines.map((l) => ({ ...l, account_id: account(l.account_id), ...(l.cost_center_id && { cost_center_id: centre(l.cost_center_id) }) }));
+  const partners = new Map<string, Pick<Line, 'partner_id' | 'partner'>>();
+  for (const l of lines) if (l.partner && !partners.has(l.partner)) partners.set(l.partner, await partnerOf(host, l.partner));
+  return lines.map((l) => ({
+    ...l,
+    account_id: account(l.account_id),
+    ...(l.cost_center_id && { cost_center_id: centre(l.cost_center_id) }),
+    ...(l.partner && partners.get(l.partner)),
+  }));
 }
 
 /**
@@ -148,6 +170,8 @@ export async function writeLines(host: Host, entryId: string, lines: Line[]) {
       exchange_rate: l.exchange_rate ?? 1,
       amount_foreign: l.amount_foreign ?? null,
       cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null,
     });
   }
 }
@@ -284,6 +308,8 @@ const createRecurring: ExtensionAction = async (input, host) => {
       credit: money(cents(l.credit)),
       description: l.description ?? null,
       cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null,
     });
   }
   return rec;
@@ -327,7 +353,7 @@ async function runTemplate(host: Host, id: string) {
     { expect: { next_run_date: [r.next_run_date as string] } },
   );
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, entry.id as string, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
+  await writeLines(host, entry.id as string, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id, partner_id: l.partner_id, partner: l.partner })));
   return { entry, next: is_active ? next : null, lines: lines.length };
 }
 

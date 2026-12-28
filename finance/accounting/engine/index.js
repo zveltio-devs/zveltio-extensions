@@ -91,6 +91,22 @@ async function openYear(host, date) {
   return years[0]?.id ?? null;
 }
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+async function partnerOf(host, ref) {
+  const code = ref.trim().replace(/^RO\s*/i, "");
+  const by = UUID.test(ref) ? [{ id: ref }] : [.../^\d+$/.test(code) ? [{ tax_id: { in: [ref.trim(), code, `RO${code}`] } }] : [], { name: ref.trim() }];
+  for (const filter of by) {
+    const found = await all(host, "partners", filter).catch((err) => {
+      if (err.status === 404)
+        return [];
+      throw err;
+    });
+    if (found.length > 1)
+      throw new ActionRefusal(409, "partner_not_clear", `More than one partner is called ${ref}: give its tax code.`);
+    if (found[0])
+      return { partner_id: String(found[0].id), partner: String(found[0].name) };
+  }
+  throw new ActionRefusal(400, "partner_not_found", `No partner with the tax code or the name ${ref}.`);
+}
 async function named(host, lines) {
   const ids = async (collection, what, refs) => {
     const codes = [...new Set(refs.filter((r) => !!r && !UUID.test(r)).map((r) => r.trim()))];
@@ -103,7 +119,16 @@ async function named(host, lines) {
   };
   const account = await ids("accounts", "account", lines.map((l) => l.account_id));
   const centre = await ids("cost_centers", "cost_center", lines.map((l) => l.cost_center_id));
-  return lines.map((l) => ({ ...l, account_id: account(l.account_id), ...l.cost_center_id && { cost_center_id: centre(l.cost_center_id) } }));
+  const partners = new Map;
+  for (const l of lines)
+    if (l.partner && !partners.has(l.partner))
+      partners.set(l.partner, await partnerOf(host, l.partner));
+  return lines.map((l) => ({
+    ...l,
+    account_id: account(l.account_id),
+    ...l.cost_center_id && { cost_center_id: centre(l.cost_center_id) },
+    ...l.partner && partners.get(l.partner)
+  }));
 }
 async function rated(host, lines, date) {
   const newest = async (from, to) => {
@@ -147,7 +172,9 @@ async function writeLines(host, entryId, lines) {
       currency: l.currency ?? "RON",
       exchange_rate: l.exchange_rate ?? 1,
       amount_foreign: l.amount_foreign ?? null,
-      cost_center_id: l.cost_center_id ?? null
+      cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null
     });
   }
 }
@@ -258,7 +285,9 @@ var createRecurring = async (input, host) => {
       debit: money(cents(l.debit)),
       credit: money(cents(l.credit)),
       description: l.description ?? null,
-      cost_center_id: l.cost_center_id ?? null
+      cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null
     });
   }
   return rec;
@@ -284,7 +313,7 @@ async function runTemplate(host, id) {
   const is_active = !(r.end_date && next > day(r.end_date));
   await host.collections.update("recurring_journals", id, { next_run_date: next, last_run_date: date, is_active, last_error: null }, { expect: { next_run_date: [r.next_run_date] } });
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
+  await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id, partner_id: l.partner_id, partner: l.partner })));
   return { entry, next: is_active ? next : null, lines: lines.length };
 }
 var runRecurring = async (input, host) => (await runTemplate(host, input.id)).entry;

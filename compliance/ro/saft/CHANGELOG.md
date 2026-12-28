@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0 (2026-12-28)
+
+- feat: an amount booked by hand on a customer's or a supplier's account is in that partner's balance, when its line names the partner (**Accounting** 4.5.0). Without one it is listed, as before
+
 ## 3.1.0 (2026-12-28)
 
 - feat: purchases whose VAT is taken back by half, or not at all, have their own tax codes (series 34 and 39, and 35), and an invoice split over several accounts has each part on its account. Needs **Accounting** 4.4.0
