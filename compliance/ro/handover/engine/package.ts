@@ -1,9 +1,9 @@
 // The one file the accountant gets: the registers as a workbook, the files that
 // SAGA C. reads, and the e-Factura documents. Its words are Romanian, as the
 // accountant's are.
+import { writeXlsx, type XlsxCell, type XlsxSheet, type ZipEntry, zip } from '@zveltio/sdk/xlsx';
 import type { Booked, Month, NoteKind, Payment } from './month.js';
 import { invoicesXml, moneyXml, roDay } from './saga.js';
-import { type Cell, type Entry, type Sheet, xlsx, zip } from './zip.js';
 
 const NOTES: Record<NoteKind, string> = {
   draft_invoice: 'Factura este încă ciornă, deci nu este în pachet',
@@ -20,14 +20,14 @@ const NOTES: Record<NoteKind, string> = {
 const METHODS: Record<string, string> = { cash: 'Numerar', card: 'Card', transfer: 'Transfer', check: 'Cec', other: 'Altele' };
 
 const lei = (cents: number) => cents / 100;
-const at = (date: string): Cell => (date ? { date } : null);
+const at = (date: string): XlsxCell => (date ? { date } : null);
 
-function invoices(name: string, side: 'supplier' | 'client', of: Booked[]): Sheet {
+function invoices(name: string, side: 'supplier' | 'client', of: Booked[]): XlsxSheet {
   return {
     name,
-    columns: [['Data', 11], ['Număr', 16], ['Tip', 11], [side === 'client' ? 'Client' : 'Furnizor', 34], ['Cod fiscal', 14], ['Scadență', 11], ['Monedă', 9], ['Curs', 9], ['Valoare', 14], ['TVA', 13], ['Total', 14], ['Valoare lei', 14], ['TVA lei', 13], ['Total lei', 14], ['Mențiuni TVA', 18]],
+    columns: [['Data', 11], ['Număr', 16], ['Tip', 11], [side === 'client' ? 'Client' : 'Furnizor', 34], ['Cod fiscal', 14], ['Scadență', 11], ['Monedă', 9], ['Curs', 9], ['Valoare', 14, 'amount'], ['TVA', 13, 'amount'], ['Total', 14, 'amount'], ['Valoare lei', 14, 'amount'], ['TVA lei', 13, 'amount'], ['Total lei', 14, 'amount'], ['Mențiuni TVA', 18]],
     rows: of.map((d) => {
-      const ron = (c: number): Cell => (d.exchange === null ? null : Math.round(c * d.exchange) / 100);
+      const ron = (c: number): XlsxCell => (d.exchange === null ? null : Math.round(c * d.exchange) / 100);
       return [
         at(d.date), d.number, d.credit ? 'Storno' : 'Factură', d[side].name, d[side].tax_id ?? null, at(d.due ?? ''), d.currency, d.currency === 'RON' ? null : d.exchange && String(d.exchange),
         lei(d.net), lei(d.vat), lei(d.total), ron(d.net), ron(d.vat), ron(d.total), d.reverse ? 'Taxare inversă' : d.on_payment ? 'TVA la încasare' : null,
@@ -37,8 +37,8 @@ function invoices(name: string, side: 'supplier' | 'client', of: Booked[]): Shee
 }
 
 /** The base and the VAT of each rate, which a return is checked against. */
-function rates(m: Month): Sheet {
-  const rows: Cell[][] = [];
+function rates(m: Month): XlsxSheet {
+  const rows: XlsxCell[][] = [];
   for (const [what, of] of [['Emise', m.issued], ['Primite', m.received]] as const) {
     const sums = new Map<number, [number, number]>();
     for (const d of of)
@@ -48,12 +48,12 @@ function rates(m: Month): Sheet {
       }
     for (const [rate, [net, vat]] of [...sums].sort(([a], [b]) => b - a)) rows.push([what, `${rate}%`, Math.round(net) / 100, Math.round(vat) / 100]);
   }
-  return { name: 'TVA pe cote', columns: [['Facturi', 12], ['Cota', 9], ['Bază lei', 16], ['TVA lei', 16]], rows };
+  return { name: 'TVA pe cote', columns: [['Facturi', 12], ['Cota', 9], ['Bază lei', 16, 'amount'], ['TVA lei', 16, 'amount']], rows };
 }
 
-const money = (name: string, who: string, of: Payment[]): Sheet => ({
+const money = (name: string, who: string, of: Payment[]): XlsxSheet => ({
   name,
-  columns: [['Data', 11], ['Document', 18], [who, 34], ['Cod fiscal', 14], ['Factura', 16], ['Metoda', 12], ['Cont', 9], ['Monedă', 9], ['Suma', 14]],
+  columns: [['Data', 11], ['Document', 18], [who, 34], ['Cod fiscal', 14], ['Factura', 16], ['Metoda', 12], ['Cont', 9], ['Monedă', 9], ['Suma', 14, 'amount']],
   rows: of.map((p) => [at(p.date), p.number, p.partner, p.tax_id, p.document_number, METHODS[p.method] ?? p.method, p.account, p.currency, lei(p.amount)]),
 });
 
@@ -68,7 +68,7 @@ Bonurile casei de marcat și extrasele de cont nu sunt în acest pachet.
 `;
 
 export async function handoverZip(m: Month, firm: { name: string; cui: string }, to: string): Promise<Uint8Array> {
-  const book = await xlsx(
+  const book = await writeXlsx(
     [
       invoices('Facturi emise', 'client', m.issued),
       invoices('Facturi primite', 'supplier', m.received),
@@ -77,14 +77,14 @@ export async function handoverZip(m: Month, firm: { name: string; cui: string },
       rates(m),
       {
         name: 'De verificat',
-        columns: [['Ce este de verificat', 70], ['Data', 11], ['Număr', 16], ['Partener sau detalii', 40], ['Suma', 14]],
+        columns: [['Ce este de verificat', 70], ['Data', 11], ['Număr', 16], ['Partener sau detalii', 40], ['Suma', 14, 'amount']],
         rows: m.notes.map((n) => [NOTES[n.note], at(n.date ?? ''), n.number ?? null, n.partner ?? null, n.amount === undefined ? null : lei(n.amount)]),
       },
     ],
     to,
   );
   const on = roDay(to).replaceAll('.', '-');
-  const entries: Entry[] = [
+  const entries: ZipEntry[] = [
     { name: 'citeste-ma.txt', bytes: ABOUT(firm.name, to.slice(5, 7) + '.' + to.slice(0, 4)) },
     { name: 'registre.xlsx', bytes: book },
   ];

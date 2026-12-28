@@ -1,7 +1,7 @@
 // The files that SAGA C. reads ("Import date", XML): invoices, receipts and
 // payments. Tags and codes: manual.sagasoft.ro/sagac/topic-76-import-date.html,
 // read on 28 December 2026. Dates are DD.MM.YYYY and decimals have a point.
-import { esc } from './zip.js';
+import { xmlText } from '@zveltio/sdk/xlsx';
 
 export type Party = { name: string; tax_id?: string; reg_no?: string; country?: string; county?: string; city?: string; address?: string; iban?: string; bank?: string };
 export type Line = { description: string; unit?: string; quantity: number; price: number; /** Cents. */ net: number; rate: number; /** Cents. */ vat: number };
@@ -25,7 +25,7 @@ export const roDay = (d: string) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d
 export const amount = (cents: number) => (cents / 100).toFixed(2);
 const yes = (v: boolean) => (v ? 'Da' : 'Nu');
 const num = (v: number) => String(Math.round(v * 1e6) / 1e6);
-const tag = (name: string, v: unknown) => `<${name}>${esc(v)}</${name}>`;
+const tag = (name: string, v: unknown) => `<${name}>${xmlText(v)}</${name}>`;
 /** A tag the manual marks as optional: left out when there is nothing to say. */
 const maybe = (name: string, v: unknown) => (v ? tag(name, v) : '');
 
