@@ -1,0 +1,133 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "crm.deal",
+  "title": "crm.deal",
+  "type": "detail",
+  "collection": "deals",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "title",
+    {
+      "field": "stage",
+      "display": "badge",
+      "tones": {
+        "new": "muted",
+        "qualified": "info",
+        "proposal": "info",
+        "negotiation": "warning",
+        "won": "success",
+        "lost": "danger"
+      }
+    },
+    "partner_id",
+    "contact_id",
+    "amount",
+    "currency",
+    "expected_close",
+    "assigned_to",
+    "source",
+    "closed_on",
+    "lost_reason",
+    "tags",
+    "notes"
+  ],
+  "actions": [
+    {
+      "action": "moveDeal",
+      "label": "crm.btn.move",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "stage",
+        "lost_reason"
+      ]
+    },
+    {
+      "action": "finance/quotes.quickQuote",
+      "label": "crm.btn.quote",
+      "input": {
+        "title": {
+          "$record": "title"
+        },
+        "client_id": {
+          "$record": "partner_id"
+        },
+        "currency": {
+          "$record": "currency"
+        },
+        "amount": {
+          "$record": "amount"
+        }
+      },
+      "confirm": "crm.confirm.quote",
+      "when": [
+        {
+          "field": "partner_id",
+          "op": "not_null"
+        },
+        {
+          "field": "stage",
+          "op": "not_in",
+          "value": [
+            "won",
+            "lost"
+          ]
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "crm_activities",
+      "title": "crm.history",
+      "filter": [
+        {
+          "field": "deal_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "subject",
+        {
+          "field": "kind",
+          "display": "badge"
+        },
+        "due_at",
+        "done_at",
+        "assigned_to",
+        "notes"
+      ],
+      "sort": "-due_at",
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "rowActions": [
+        {
+          "action": "completeActivity",
+          "label": "crm.btn.done",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "done_at",
+              "op": "null"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "crm.contact",
+  "title": "crm.contact",
+  "type": "detail",
+  "collection": "contacts",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "first_name",
+    "last_name",
+    "partner_id",
+    "organization_role",
+    "job_title",
+    "email",
+    "phone",
+    "source",
+    "tags",
+    "notes"
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "deals",
+      "title": "crm.tab.deals",
+      "filter": [
+        {
+          "field": "contact_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "title",
+        {
+          "field": "stage",
+          "display": "badge",
+          "tones": {
+            "new": "muted",
+            "qualified": "info",
+            "proposal": "info",
+            "negotiation": "warning",
+            "won": "success",
+            "lost": "danger"
+          }
+        },
+        "amount",
+        "currency",
+        "expected_close"
+      ],
+      "sort": "-created_at",
+      "create": true,
+      "open": "crm.deal"
+    },
+    {
+      "type": "list",
+      "collection": "crm_activities",
+      "title": "crm.history",
+      "filter": [
+        {
+          "field": "contact_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "subject",
+        {
+          "field": "kind",
+          "display": "badge"
+        },
+        "due_at",
+        "done_at",
+        "assigned_to",
+        "notes"
+      ],
+      "sort": "-due_at",
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "rowActions": [
+        {
+          "action": "completeActivity",
+          "label": "crm.btn.done",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "done_at",
+              "op": "null"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

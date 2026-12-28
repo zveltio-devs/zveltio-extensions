@@ -4,123 +4,224 @@
   "type": "tabs",
   "items": [
     {
-      "type": "list",
-      "collection": "contacts",
-      "title": "crm.tab.contacts",
-      "fields": [
+      "type": "board",
+      "title": "crm.tab.pipeline",
+      "collection": "deals",
+      "groupBy": "stage",
+      "filter": [
         {
-          "field": "first_name",
-          "label": "crm.col.name"
-        },
-        {
-          "field": "email",
-          "label": "crm.col.email"
-        },
-        {
-          "field": "partner_id",
-          "label": "crm.col.partner"
-        },
-        {
-          "field": "phone",
-          "label": "crm.col.phone"
-        },
-        {
-          "field": "company",
-          "label": "crm.col.company"
-        },
-        {
-          "field": "created_at",
-          "label": "common.added"
+          "field": "stage",
+          "op": "not_in",
+          "value": [
+            "won",
+            "lost"
+          ]
         }
       ],
-      "sort": "-created_at",
-      "search": true,
-      "delete": true,
-      "create": true
+      "card": [
+        "title",
+        "partner_id",
+        "amount",
+        "currency",
+        "expected_close",
+        "assigned_to"
+      ],
+      "move": {
+        "action": "moveDeal",
+        "input": {
+          "id": {
+            "$record": "id"
+          },
+          "stage": {
+            "$record": "stage"
+          }
+        }
+      }
     },
     {
       "type": "list",
-      "collection": "transactions",
       "title": "crm.tab.deals",
+      "collection": "deals",
       "fields": [
+        "title",
         {
-          "field": "number",
-          "label": "crm.col.number"
-        },
-        {
-          "field": "partner_id",
-          "label": "crm.col.partner"
-        },
-        {
-          "field": "type",
-          "label": "crm.col.type",
+          "field": "stage",
           "display": "badge",
           "tones": {
-            "invoice": "info",
-            "payment": "success",
-            "credit_note": "warning",
-            "expense": "muted",
-            "transfer": "muted",
-            "other": "muted"
+            "new": "muted",
+            "qualified": "info",
+            "proposal": "info",
+            "negotiation": "warning",
+            "won": "success",
+            "lost": "danger"
           }
         },
-        {
-          "field": "status",
-          "label": "crm.col.status",
-          "display": "badge",
-          "tones": {
-            "draft": "muted",
-            "pending": "warning",
-            "completed": "success",
-            "cancelled": "danger",
-            "refunded": "info"
-          }
-        },
-        {
-          "field": "total_amount",
-          "label": "crm.col.amount"
-        },
-        {
-          "field": "currency",
-          "label": "common.col.currency"
-        },
-        {
-          "field": "due_date",
-          "label": "crm.col.dueDate"
-        },
-        {
-          "field": "created_at",
-          "label": "common.added"
-        }
+        "partner_id",
+        "amount",
+        "currency",
+        "expected_close",
+        "assigned_to"
       ],
       "sort": "-created_at",
       "search": true,
+      "facets": [
+        "stage"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "open": "crm.deal"
+    },
+    {
+      "type": "list",
+      "title": "crm.tab.activities",
+      "collection": "crm_activities",
+      "filter": [
+        {
+          "field": "done_at",
+          "op": "null"
+        }
+      ],
+      "fields": [
+        "subject",
+        {
+          "field": "kind",
+          "display": "badge"
+        },
+        "due_at",
+        "deal_id",
+        "contact_id",
+        "assigned_to"
+      ],
+      "sort": "due_at",
+      "search": true,
+      "facets": [
+        "kind"
+      ],
+      "create": true,
+      "edit": true,
       "delete": true,
       "rowActions": [
         {
-          "action": "markPaid",
-          "label": "crm.action.markPaid",
+          "action": "completeActivity",
+          "label": "crm.btn.done",
+          "tone": "success",
           "input": {
             "id": {
               "$record": "id"
-            },
-            "paid_date": {
-              "$today": true
             }
           },
           "when": [
             {
-              "field": "status",
-              "op": "in",
-              "value": [
-                "draft",
-                "pending"
-              ]
+              "field": "done_at",
+              "op": "null"
             }
           ]
         }
+      ]
+    },
+    {
+      "type": "timeline",
+      "title": "crm.tab.calendar",
+      "collection": "crm_activities",
+      "start": "due_at",
+      "move": "patch"
+    },
+    {
+      "type": "list",
+      "title": "crm.tab.contacts",
+      "collection": "contacts",
+      "fields": [
+        "first_name",
+        "last_name",
+        "partner_id",
+        "job_title",
+        "email",
+        "phone"
       ],
-      "create": true
+      "sort": "-created_at",
+      "search": true,
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "open": "crm.contact"
+    },
+    {
+      "type": "split",
+      "title": "crm.tab.numbers",
+      "panes": [
+        {
+          "type": "stat",
+          "title": "crm.stat.open",
+          "source": {
+            "collection": "deals",
+            "aggregate": "count",
+            "filter": [
+              {
+                "field": "stage",
+                "op": "not_in",
+                "value": [
+                  "won",
+                  "lost"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "stat",
+          "title": "crm.stat.late",
+          "source": {
+            "collection": "crm_activities",
+            "aggregate": "count",
+            "filter": [
+              {
+                "field": "done_at",
+                "op": "null"
+              },
+              {
+                "field": "due_at",
+                "op": "lt",
+                "value": {
+                  "$today": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "chart",
+          "title": "crm.chart.stages",
+          "collection": "deals",
+          "present": "bar",
+          "groupBy": "stage",
+          "values": [
+            {
+              "aggregate": "count"
+            }
+          ]
+        },
+        {
+          "type": "chart",
+          "title": "crm.chart.won",
+          "collection": "deals",
+          "present": "bar",
+          "groupBy": "closed_on",
+          "bucket": "month",
+          "filter": [
+            {
+              "field": "stage",
+              "op": "eq",
+              "value": "won"
+            }
+          ],
+          "values": [
+            {
+              "aggregate": "count"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

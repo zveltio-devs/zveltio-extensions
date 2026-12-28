@@ -30,6 +30,25 @@
   "actions": [
     {
       "action": "export",
+      "label": "data.export.btn.xlsx",
+      "input": {
+        "format": "xlsx"
+      },
+      "prompt": [
+        "collection",
+        "limit",
+        "filter",
+        "fields"
+      ],
+      "files": {
+        "write": {
+          "name": "export.xlsx",
+          "maxBytes": 33554432
+        }
+      }
+    },
+    {
+      "action": "export",
       "label": "data.export.btn.csv",
       "input": {
         "format": "csv"
@@ -87,6 +106,35 @@
     }
   ],
   "rowActions": [
+    {
+      "action": "export",
+      "label": "data.export.btn.xlsx",
+      "input": {
+        "collection": {
+          "$record": "target_collection"
+        },
+        "format": "xlsx",
+        "limit": {
+          "$record": "row_limit"
+        },
+        "fields": {
+          "$record": "fields"
+        }
+      },
+      "when": [
+        {
+          "field": "format",
+          "op": "eq",
+          "value": "xlsx"
+        }
+      ],
+      "files": {
+        "write": {
+          "name": "export.xlsx",
+          "maxBytes": 33554432
+        }
+      }
+    },
     {
       "action": "export",
       "label": "data.export.btn.csv",

@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.0 (2026-12-28)
+
+- feat!: deals are a collection of their own, `deals`, with a stage, a value, an expected close and who follows them, on a board where a card is moved from stage to stage. The former "deals" were `transactions` (invoices, payments), which **Invoicing** keeps; the collection, the `markPaid` action and the card on Studio's home are gone
+- feat: `crm_activities`: calls, meetings, e-mails and tasks of a deal, a contact or a partner, in a list of what is still to be done and in a calendar
+- feat: `moveDeal` closes a deal on today's date when it is won or lost, and opens it again otherwise; `completeActivity` marks an activity done, once
+- feat: a deal of a partner begins a draft quote in **Quotes** 3.1.0, when it is installed
+- feat: a page for a deal and one for a contact, and numbers: deals by stage, won each month, activities past their time
+- there is no upgrade from 3.x: remove the extension with its data and install it again
+
 ## 3.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`
