@@ -2,8 +2,8 @@
 /**
  * Bespoke Studio page → engine route contract gate.
  *
- * Two gates already exist and both miss this: the runtime SDUI probe only
- * validates DECLARATIVE schema dataPaths, and the extension contract tests only
+ * Two gates already exist and both miss this: the views probe only
+ * reads the collections views name, and the extension contract tests only
  * exercise ENGINE routes (parameterless GETs). Nothing connects a hand-written
  * `studio/pages/*.svelte` to the routes its extension actually registers, so a
  * page can call an endpoint that has never existed and the whole pipeline stays

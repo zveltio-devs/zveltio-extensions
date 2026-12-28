@@ -52,6 +52,7 @@
         "due_at",
         "notes"
       ],
+      "sort": "created_at",
       "pageSize": 100,
       "rowActions": [
         {
