@@ -1,0 +1,14 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "pages.section",
+  "title": "content.pages.sections",
+  "type": "form",
+  "collection": "page_sections",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "site_id"
+  ]
+}

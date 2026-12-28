@@ -5,11 +5,12 @@ An author edits a draft; nothing changes for visitors until **Publish**.
 
 ## The first site
 
-1. **Pages → Sites → New.** Give it a name and a slug, and switch it on
+1. **Pages → All sites → New site.** Give it a name and a slug, and switch it on
    (**Active**). An inactive site is shown to nobody.
 2. On the site's row, press **Add sample pages**: Home, About, Services, Contact
    and Landing, as drafts.
 3. **Pages** tab: open a page in the builder, change it, save it, then publish it.
+   Its address, language, kind and search texts are under **Settings** on its row.
 4. Let visitors read it. The collections are closed by default, so until you
    grant it a visitor sees the sign-in page. In **Permissions**, give the role
    `public` the right `read` on `page_sites`, `page_publications`,
@@ -64,7 +65,7 @@ field**, so the pages that show that field keep showing it.
 - `loadPage`, `movedTo`, `loadSite` and `loadMenus` (`client/`) read everything
   through the data API as the visitor. When `loadPage` answers `null`, ask
   `movedTo(fetch, slug)` before you answer 404.
-- Actions: `publish`, `restoreRevision`, `seed`, `saveSection`, `renameField`, at
+- Actions: `publish`, `unpublish`, `restoreRevision`, `seed`, `saveSection`, `renameField`, at
   `POST /ext/content/pages/actions/<name>`. Who may run each is the engine's
   rules on the collections.
 - Sections, layouts and themes: `docs/engine/sdk.md` in the `zveltio` repository.

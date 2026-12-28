@@ -162,6 +162,14 @@ const saveSection: ExtensionAction = async (input, host) => {
   return host.collections.update('page_sections', id, row);
 };
 
+/** Takes a published page off the site; its draft and its revisions stay. */
+const unpublish: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  await one(host, 'page_publications', id, 'publication');
+  await host.collections.delete('page_publications', id);
+  return { unpublished: id };
+};
+
 /** Put a revision's content back into its page's draft. Publishing is a separate step. */
 const restoreRevision: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
@@ -302,4 +310,4 @@ const renameField: ExtensionAction = async (input, host) => {
   return count;
 };
 
-export const pagesActions: Record<string, ExtensionAction> = { publish, restoreRevision, seed, renameField, saveSection };
+export const pagesActions: Record<string, ExtensionAction> = { publish, unpublish, restoreRevision, seed, renameField, saveSection };
