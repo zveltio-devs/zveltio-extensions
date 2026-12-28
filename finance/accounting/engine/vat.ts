@@ -4,7 +4,7 @@
 // say, the base and the rate, comes from the document. No reads, no writes.
 //
 // The rows and what goes in them: OPANAF 174/2026, annex 2.
-import { EU, type Entry, type FirmVat, type RateAt, type Row, type Sale, STANDARD_VAT, looseNote, purchaseEntries, saleEntries, share, times, toCents } from './entries.js';
+import { type Bought, EU, type Entry, type FirmVat, type RateAt, type Row, type Sale, STANDARD_VAT, looseNote, purchaseEntries, saleEntries, share, times, toCents } from './entries.js';
 
 /** What a person should look at before the return is filed. */
 export type Note =
@@ -196,7 +196,7 @@ export function noteRates(lines: Row[], total: { subtotal: number; vat: number }
 export const isGoods = (code: string) => /^(2|3|409[1-3]|60[1-46-8])/.test(code);
 
 /** A supplier's invoice or credit note, with what was paid on it. */
-export function purchaseParts(o: { invoice: Row; payments: Row[] }, firm: FirmVat, rateAt: RateAt, account: { code: string; chosen: boolean } | null): Parts {
+export function purchaseParts(o: { invoice: Row; payments: Row[]; bought?: Bought[] }, firm: FirmVat, rateAt: RateAt, account: { code: string; chosen: boolean } | null): Parts {
   const out: Parts = { parts: [], notes: [], waiting: [] };
   if (firm === 'none') return out;
   const { invoice: i } = o;
@@ -207,6 +207,11 @@ export function purchaseParts(o: { invoice: Row; payments: Row[] }, firm: FirmVa
   }
   const country = (text(i.supplier_country) || 'RO').toUpperCase();
   const date = day(i.vat_date) || e.date;
+  const lost = e.lost ?? { vat: 0, self: 0 };
+  // The rows of what was bought hold all of its VAT; what is not taken back comes off row 31 (OPANAF 174/2026: "taxa efectiv dedusă").
+  const less = (of: Entry, on: string, vat: number) => {
+    if (vat !== 0) out.parts.push(partOf(of, on, '31', 0, -vat));
+  };
   const breakdown = (Array.isArray(i.vat_breakdown) ? i.vat_breakdown : []) as Row[];
 
   if (country !== 'RO') {
@@ -225,10 +230,11 @@ export function purchaseParts(o: { invoice: Row; payments: Row[] }, firm: FirmVa
     const owed = -sumOf(e, 'vat_collected') || times(lei, STANDARD_VAT / 100);
     if (sumOf(e, 'vat_collected') === 0) out.notes.push(noted('not_in_books', e));
     for (const row of goods ? ['5', '5.1'] : inEu ? ['7', '7.1'] : ['7']) out.parts.push(partOf(e, date, row, lei, owed));
+    less(e, date, lost.self);
     return out;
   }
 
-  const own = sumOf(e, 'vat_deductible') + sumOf(e, 'vat_collected') + sumOf(e, 'vat_pending');
+  const own = sumOf(e, 'vat_deductible') + sumOf(e, 'vat_collected') + sumOf(e, 'vat_pending') + lost.vat + lost.self;
   const by = inLei(rates(breakdown), e.rate, own);
   const waits = sumOf(e, 'vat_pending') !== 0;
   const taxed = by.filter((r) => r.vat !== 0);
@@ -242,11 +248,15 @@ export function purchaseParts(o: { invoice: Row; payments: Row[] }, firm: FirmVa
       out.notes.push(noted('reverse_charge', e));
     } else if (r.base !== 0) out.parts.push(partOf(e, date, '29', r.base, 0));
   });
+  less(e, date, lost.self + (waits ? 0 : lost.vat));
   if (!waits) return out;
+  const taken = own - lost.vat;
   const waiting: Waiting = { side: 'purchases', date: e.date, moves: [{ date: e.date, base: taxed.reduce((t, r) => t + r.base, 0), vat: own }] };
   for (const p of paid) {
-    const due = sumOf(p, 'vat_deductible');
-    if (due === 0) continue;
+    const back = sumOf(p, 'vat_deductible');
+    if (back === 0) continue;
+    const due = portion(own, back, taken);
+    less(p, p.date, due - back);
     for (const [r, vat] of share(due, taxed.map((x) => [x, x.vat]))) {
       out.parts.push(partOf(p, p.date, BOUGHT[r.rate] ?? '33', portion(r.base, vat, r.vat), vat));
     }
@@ -271,6 +281,8 @@ const CORRECTED: Record<string, string | null> = {
   '12.1': null,
   '24': '33',
   '25': '33',
+  // What the pro-rata lets through is not worked out again for a period already filed.
+  '31': '33',
 };
 
 /**

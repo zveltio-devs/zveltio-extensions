@@ -259,6 +259,24 @@ describe('what a person decides', () => {
     expect(await code(run(t, 'downloadD300', { id: r.id }))).toBe('details_missing');
   });
 
+  it('VAT taken back by half: whole in row 24, less in row 31, before the pro-rata, and with the money when it waits', async () => {
+    for (const vat_on_collection of [false, true]) {
+      const t = firm({ purchase_invoices: [bill(30), bill(31)], purchase_payments: [{ id: uid(60), invoice_id: uid(30), amount: 484, currency: 'RON', payment_date: '2026-02-20', payment_method: 'transfer' }] }, { vat_on_collection });
+      await t.action('startPosting', { from: '2026-01-01' });
+      await t.job('postDocuments');
+      const fuel = t.rows('accounts').find((a) => a.code === '6022')!.id;
+      const doc = t.rows('posted_documents').find((p) => p.key === `purchase_invoices:${uid(30)}`)!;
+      await t.action('setPurchaseAccount', { id: doc.id, account_id: fuel, deduct: 'half' });
+      await t.job('postDocuments');
+      const r = await run(t, 'generateD300', { year: 2026, month: 2 });
+      const [base, vat] = vat_on_collection ? [400, 84] : [800, 168];
+      expect(shown(r)).toMatchObject({ '24': [base, vat], '30': [base, vat], '31': [0, vat - 42], '35': [0, vat - 42] });
+      expect(r.books_deductible).toBe(vat - 42);
+      expect(t.rows('tax_report_notes').map((x) => x.note)).not.toContain('books_differ');
+      expect(shown(await run(t, 'setD300Options', { id: r.id, pro_rata: 50 }))).toMatchObject({ '31': [0, (vat - 42) / 2] });
+    }
+  });
+
   it('is compared with the books, without the entry that closes the VAT accounts', async () => {
     const t = firm({ invoices: [inv(1)], purchase_invoices: [bill(30)] });
     await t.action('startPosting', { from: '2026-01-01' });

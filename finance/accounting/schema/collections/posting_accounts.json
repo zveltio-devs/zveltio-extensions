@@ -58,7 +58,9 @@
           "rounding_loss",
           "rounding_gain",
           "stock",
-          "cost_of_goods"
+          "cost_of_goods",
+          "asset_suppliers",
+          "vat_not_deducted"
         ]
       },
       "translations": {
@@ -85,7 +87,9 @@
             "rounding_loss": "Rounding, expense",
             "rounding_gain": "Rounding, income",
             "stock": "Goods in stock",
-            "cost_of_goods": "Cost of goods sold"
+            "cost_of_goods": "Cost of goods sold",
+            "asset_suppliers": "Suppliers of fixed assets",
+            "vat_not_deducted": "VAT not taken back"
           }
         },
         "ro": {
@@ -112,7 +116,9 @@
             "rounding_loss": "Rotunjiri, cheltuială",
             "rounding_gain": "Rotunjiri, venit",
             "stock": "Mărfuri în stoc",
-            "cost_of_goods": "Costul mărfurilor vândute"
+            "cost_of_goods": "Costul mărfurilor vândute",
+            "asset_suppliers": "Furnizori de imobilizări",
+            "vat_not_deducted": "TVA nedeductibilă"
           }
         },
         "de": {
@@ -139,7 +145,9 @@
             "rounding_loss": "Rundung, Aufwand",
             "rounding_gain": "Rundung, Ertrag",
             "stock": "Warenbestand",
-            "cost_of_goods": "Wareneinsatz"
+            "cost_of_goods": "Wareneinsatz",
+            "asset_suppliers": "Lieferanten von Anlagevermögen",
+            "vat_not_deducted": "Nicht abziehbare Vorsteuer"
           }
         },
         "fr": {
@@ -166,7 +174,9 @@
             "rounding_loss": "Arrondis, charge",
             "rounding_gain": "Arrondis, produit",
             "stock": "Marchandises en stock",
-            "cost_of_goods": "Coût des marchandises vendues"
+            "cost_of_goods": "Coût des marchandises vendues",
+            "asset_suppliers": "Fournisseurs d’immobilisations",
+            "vat_not_deducted": "TVA non déductible"
           }
         },
         "es": {
@@ -193,7 +203,9 @@
             "rounding_loss": "Redondeo, gasto",
             "rounding_gain": "Redondeo, ingreso",
             "stock": "Mercancías en existencias",
-            "cost_of_goods": "Coste de las mercancías vendidas"
+            "cost_of_goods": "Coste de las mercancías vendidas",
+            "asset_suppliers": "Proveedores de inmovilizado",
+            "vat_not_deducted": "IVA no deducible"
           }
         },
         "it": {
@@ -220,7 +232,9 @@
             "rounding_loss": "Arrotondamenti, costo",
             "rounding_gain": "Arrotondamenti, ricavo",
             "stock": "Merci in magazzino",
-            "cost_of_goods": "Costo delle merci vendute"
+            "cost_of_goods": "Costo delle merci vendute",
+            "asset_suppliers": "Fornitori di immobilizzazioni",
+            "vat_not_deducted": "IVA indetraibile"
           }
         },
         "hu": {
@@ -247,7 +261,9 @@
             "rounding_loss": "Kerekítés, költség",
             "rounding_gain": "Kerekítés, bevétel",
             "stock": "Árukészlet",
-            "cost_of_goods": "Eladott áruk költsége"
+            "cost_of_goods": "Eladott áruk költsége",
+            "asset_suppliers": "Tárgyieszköz-szállítók",
+            "vat_not_deducted": "Le nem vonható áfa"
           }
         },
         "nl": {
@@ -274,7 +290,9 @@
             "rounding_loss": "Afronding, kosten",
             "rounding_gain": "Afronding, opbrengst",
             "stock": "Goederen in voorraad",
-            "cost_of_goods": "Kostprijs verkochte goederen"
+            "cost_of_goods": "Kostprijs verkochte goederen",
+            "asset_suppliers": "Leveranciers van vaste activa",
+            "vat_not_deducted": "Niet-aftrekbare btw"
           }
         },
         "pl": {
@@ -301,7 +319,9 @@
             "rounding_loss": "Zaokrąglenia, koszt",
             "rounding_gain": "Zaokrąglenia, przychód",
             "stock": "Towary w magazynie",
-            "cost_of_goods": "Koszt sprzedanych towarów"
+            "cost_of_goods": "Koszt sprzedanych towarów",
+            "asset_suppliers": "Dostawcy środków trwałych",
+            "vat_not_deducted": "VAT nieodliczony"
           }
         }
       }

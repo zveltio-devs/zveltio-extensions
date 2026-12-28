@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-28)
+
+- feat: purchases whose VAT is taken back by half, or not at all, have their own tax codes (series 34 and 39, and 35), and an invoice split over several accounts has each part on its account. Needs **Accounting** 4.4.0
+
 ## 3.0.3 (2026-12-28)
 
 - fix: the lines of an advance invoice, and of the final one that takes it off, are reported on 419 with the tax code of their rate

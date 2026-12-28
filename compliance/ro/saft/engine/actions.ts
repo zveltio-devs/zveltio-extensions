@@ -125,6 +125,8 @@ async function records(host: Host, own: string, from: string, to: string): Promi
   const soldLines = await among(host, 'invoice_lines', 'invoice_id', of('invoices', 'root'));
   const noteLines = await among(host, 'credit_note_lines', 'credit_note_id', of('credit_notes', 'key'));
   const boughtLines = await among(host, 'purchase_lines', 'invoice_id', of('purchase_invoices', 'root'));
+  const divided = await among(host, 'purchase_parts', 'document_id', touched.filter((p) => p.kind === 'purchase').map((p) => text(p.id)));
+  const keys = new Map(touched.map((p) => [text(p.id), text(p.key)]));
   const received = await among(host, 'invoice_payments', 'id', of('invoice_payments', 'key'));
   const paid = await among(host, 'purchase_payments', 'id', of('purchase_payments', 'key'));
   const loose = creditNotes.filter((n) => !n.original_invoice_id).map((n) => text(n.client_id));
@@ -166,6 +168,7 @@ async function records(host: Host, own: string, from: string, to: string): Promi
         ...grouped(noteLines, (l) => `credit_notes:${l.credit_note_id}`),
         ...grouped(boughtLines, (l) => `purchase_invoices:${l.invoice_id}`),
       ]),
+      parts: grouped(divided, (p) => keys.get(text(p.document_id)) as string),
       paid: new Map([...received.map((p) => [`invoice_payments:${p.id}`, p] as const), ...paid.map((p) => [`purchase_payments:${p.id}`, p] as const)]),
       products: byId(await among(host, 'products', 'id', soldLines.map((l) => text(l.product_id)))),
       partners: byId(await among(host, 'partners', 'id', loose)),

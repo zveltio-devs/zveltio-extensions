@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -94,7 +94,8 @@
     "posting_accounts",
     "supplier_accounts",
     "posting_settings",
-    "posted_documents"
+    "posted_documents",
+    "purchase_parts"
   ],
   "actions": [
     {
@@ -744,7 +745,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -789,7 +791,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -879,7 +882,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -982,7 +986,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -1028,7 +1033,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -1309,22 +1315,120 @@
           "remember": {
             "type": "boolean",
             "title": "finance.accounting.input.remember"
+          },
+          "deduct": {
+            "enum": [
+              "full",
+              "half",
+              "none"
+            ],
+            "title": "finance.accounting.input.deduct",
+            "type": "string"
           }
         }
       },
       "reads": [
         "posted_documents",
+        "posting_settings",
         "supplier_accounts",
         "accounts",
         "journal_entries",
-        "journal_lines",
-        "fiscal_years"
+        "fiscal_years",
+        "purchase_parts"
       ],
       "writes": [
         "posted_documents",
         "supplier_accounts",
+        "purchase_parts"
+      ],
+      "enqueues": [
+        "postDocuments"
+      ]
+    },
+    {
+      "name": "splitPurchase",
+      "permission": {
+        "resource": "posted_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "posted_documents",
+        "posting_settings",
+        "accounts",
         "journal_entries",
-        "journal_lines"
+        "fiscal_years",
+        "purchase_parts",
+        "purchase_lines"
+      ],
+      "writes": [
+        "purchase_parts"
+      ]
+    },
+    {
+      "name": "setPurchasePart",
+      "permission": {
+        "resource": "posted_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "account_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "common.col.account"
+          },
+          "deduct": {
+            "enum": [
+              "full",
+              "half",
+              "none"
+            ],
+            "title": "finance.accounting.input.deduct",
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "title": "finance.accounting.input.part_amount"
+          }
+        }
+      },
+      "reads": [
+        "posted_documents",
+        "posting_settings",
+        "accounts",
+        "journal_entries",
+        "fiscal_years",
+        "purchase_parts"
+      ],
+      "writes": [
+        "posted_documents",
+        "purchase_parts"
+      ],
+      "enqueues": [
+        "postDocuments"
       ]
     },
     {
@@ -1402,13 +1506,16 @@
         "purchase_invoices",
         "purchase_payments",
         "stock_movements",
-        "stock_items"
+        "stock_items",
+        "accounts",
+        "purchase_parts"
       ],
       "writes": [
         "posting_settings",
         "posted_documents",
         "journal_entries",
-        "journal_lines"
+        "journal_lines",
+        "purchase_parts"
       ],
       "schedule": "*/5 * * * *",
       "retry": {
@@ -1419,9 +1526,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "3611be6bc254d562029889d196aa519e90232973a588dca23570d0c4a38d7c35",
-    "sourceSha256": "c9d933757f5ad1b3882ef445df8af9638d8e9536c70329f6fb03103f9325be56",
-    "schemaSha256": "bda6b36506d83b4546a4c3479dacb25639d4d67730ee95bf026eebcc14f876dc",
-    "jobsSha256": "386d03b56082cbb0e4b0019939722b78f225b66cbef7c75dd944748bf6ae453c"
+    "engineSha256": "e5ca7d2b107f629fe44834049e5981f9d6abbfbcf7ca63521a1c87a56983156f",
+    "sourceSha256": "8ed46314902a9ac28855ac0727d1538bd7fd784d96eb3569e0e76204d604d430",
+    "schemaSha256": "9275aa63132aeb2f4ad1384b37930fb0a48bcdbedb8200c98ca42b6fc00225d6",
+    "jobsSha256": "664ce5af1531f54cbf9c715f9bd5b9d1c43d7ddf697f43a58552f98cf68aef1c"
   }
 }

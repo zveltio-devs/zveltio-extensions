@@ -51,6 +51,23 @@ export const TAX_CODES: Record<string, [rate: number, description: string]> = {
   380200: [0, 'Notă închidere TVA'],
 };
 
+/** How much of the VAT of a purchase is taken back, as Accounting keeps it. */
+export type Deduct = 'full' | 'half' | 'none';
+/**
+ * A purchase whose VAT is not all taken back has the same code in another
+ * series: 34 is the half that is, 39 the half that is not, 35 the whole that is
+ * not (nomenclature of August 2025). Two halves are two lines.
+ */
+export const boughtFor = (code: string, deduct: Deduct): string[] =>
+  !code.startsWith('30') || deduct === 'full' ? [code] : (deduct === 'half' ? ['34', '39'] : ['35']).map((series) => series + code.slice(2));
+export const notTaken = (code: string) => /^3[59]/.test(code);
+for (const [code, [rate, what]] of Object.entries(TAX_CODES)) {
+  if (!code.startsWith('30') || rate === 0) continue;
+  TAX_CODES[`34${code.slice(2)}`] = [rate, `${what}, deductibil 50%`];
+  TAX_CODES[`39${code.slice(2)}`] = [rate, `${what}, nedeductibil 50%`];
+  TAX_CODES[`35${code.slice(2)}`] = [rate, `${what}, nedeductibil`];
+}
+
 const SOLD: Record<number, string> = { 21: '310344', 11: '310351', 19: '310317', 9: '310318', 5: '310319' };
 const SOLD_CASH: Record<number, string> = { 21: '310350', 11: '310354', 19: '310335', 9: '310336', 5: '310337' };
 /** 9% since August 2025 is only for the homes of Legea 141/2025 art. III. */
@@ -62,6 +79,7 @@ const BOUGHT_CASH: Record<number, string> = { 21: '301305', 11: '301306', 19: '3
 export const boughtAt = (rate: number, cash: boolean) => (cash ? BOUGHT_CASH : BOUGHT)[rate];
 /** The code of VAT that waits for the money, as the code it has once it is due. */
 export const dueCode = (code: string): string => {
+  if (/^3[459]/.test(code)) return code.slice(0, 2) + dueCode(`30${code.slice(2)}`).slice(2);
   for (const [cash, due] of [
     [SOLD_CASH, SOLD],
     [BOUGHT_CASH, BOUGHT],

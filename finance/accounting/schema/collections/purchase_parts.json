@@ -1,0 +1,368 @@
+{
+  "name": "purchase_parts",
+  "displayName": "Parts of supplier invoices",
+  "translations": {
+    "ro": {
+      "displayName": "Părți din facturile furnizorilor"
+    },
+    "de": {
+      "displayName": "Teile von Lieferantenrechnungen"
+    },
+    "fr": {
+      "displayName": "Parties de factures fournisseurs"
+    },
+    "es": {
+      "displayName": "Partes de facturas de proveedores"
+    },
+    "it": {
+      "displayName": "Parti di fatture fornitori"
+    },
+    "hu": {
+      "displayName": "Szállítói számlák részei"
+    },
+    "nl": {
+      "displayName": "Delen van leveranciersfacturen"
+    },
+    "pl": {
+      "displayName": "Części faktur od dostawców"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "document_id",
+      "type": "m2o",
+      "label": "Document",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "posted_documents"
+      },
+      "translations": {
+        "ro": {
+          "label": "Document"
+        },
+        "de": {
+          "label": "Beleg"
+        },
+        "fr": {
+          "label": "Document"
+        },
+        "es": {
+          "label": "Documento"
+        },
+        "it": {
+          "label": "Documento"
+        },
+        "hu": {
+          "label": "Bizonylat"
+        },
+        "nl": {
+          "label": "Document"
+        },
+        "pl": {
+          "label": "Dokument"
+        }
+      }
+    },
+    {
+      "name": "line_id",
+      "type": "uuid",
+      "label": "Invoice line ID",
+      "translations": {
+        "ro": {
+          "label": "ID linie de factură"
+        },
+        "de": {
+          "label": "Rechnungszeilen-ID"
+        },
+        "fr": {
+          "label": "ID de ligne de facture"
+        },
+        "es": {
+          "label": "ID de línea de factura"
+        },
+        "it": {
+          "label": "ID riga fattura"
+        },
+        "hu": {
+          "label": "Számlasor-azonosító"
+        },
+        "nl": {
+          "label": "Factuurregel-ID"
+        },
+        "pl": {
+          "label": "ID pozycji faktury"
+        }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Omschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "label": "Amount without VAT",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Valoare fără TVA"
+        },
+        "de": {
+          "label": "Betrag ohne USt"
+        },
+        "fr": {
+          "label": "Montant hors TVA"
+        },
+        "es": {
+          "label": "Importe sin IVA"
+        },
+        "it": {
+          "label": "Importo senza IVA"
+        },
+        "hu": {
+          "label": "Összeg áfa nélkül"
+        },
+        "nl": {
+          "label": "Bedrag zonder btw"
+        },
+        "pl": {
+          "label": "Kwota bez VAT"
+        }
+      }
+    },
+    {
+      "name": "vat_rate",
+      "type": "decimal",
+      "label": "VAT %",
+      "translations": {
+        "ro": {
+          "label": "TVA %"
+        },
+        "de": {
+          "label": "USt %"
+        },
+        "fr": {
+          "label": "TVA %"
+        },
+        "es": {
+          "label": "IVA %"
+        },
+        "it": {
+          "label": "IVA %"
+        },
+        "hu": {
+          "label": "Áfa %"
+        },
+        "nl": {
+          "label": "Btw %"
+        },
+        "pl": {
+          "label": "VAT %"
+        }
+      }
+    },
+    {
+      "name": "account_id",
+      "type": "m2o",
+      "label": "Account",
+      "indexed": true,
+      "options": {
+        "related_collection": "accounts"
+      },
+      "translations": {
+        "ro": {
+          "label": "Cont"
+        },
+        "de": {
+          "label": "Konto"
+        },
+        "fr": {
+          "label": "Compte"
+        },
+        "es": {
+          "label": "Cuenta"
+        },
+        "it": {
+          "label": "Conto"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Rekening"
+        },
+        "pl": {
+          "label": "Konto"
+        }
+      },
+      "required": true
+    },
+    {
+      "name": "deduct",
+      "type": "enum",
+      "label": "VAT taken back",
+      "options": {
+        "values": [
+          "full",
+          "half",
+          "none"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "full": "All",
+            "half": "Half (cars)",
+            "none": "None"
+          }
+        },
+        "ro": {
+          "label": "TVA dedusă",
+          "values": {
+            "full": "Toată",
+            "half": "Jumătate (mașini)",
+            "none": "Deloc"
+          }
+        },
+        "de": {
+          "label": "Abgezogene Vorsteuer",
+          "values": {
+            "full": "Ganz",
+            "half": "Zur Hälfte (Fahrzeuge)",
+            "none": "Nicht"
+          }
+        },
+        "fr": {
+          "label": "TVA déduite",
+          "values": {
+            "full": "En totalité",
+            "half": "À moitié (véhicules)",
+            "none": "Aucune"
+          }
+        },
+        "es": {
+          "label": "IVA deducido",
+          "values": {
+            "full": "Todo",
+            "half": "La mitad (vehículos)",
+            "none": "Nada"
+          }
+        },
+        "it": {
+          "label": "IVA detratta",
+          "values": {
+            "full": "Tutta",
+            "half": "Metà (veicoli)",
+            "none": "Nessuna"
+          }
+        },
+        "hu": {
+          "label": "Levont áfa",
+          "values": {
+            "full": "Teljes",
+            "half": "Fele (járművek)",
+            "none": "Semmi"
+          }
+        },
+        "nl": {
+          "label": "Afgetrokken btw",
+          "values": {
+            "full": "Alles",
+            "half": "De helft (auto’s)",
+            "none": "Niets"
+          }
+        },
+        "pl": {
+          "label": "Odliczony VAT",
+          "values": {
+            "full": "Cały",
+            "half": "Połowa (pojazdy)",
+            "none": "Wcale"
+          }
+        }
+      }
+    },
+    {
+      "name": "sort_order",
+      "type": "integer",
+      "label": "Order",
+      "translations": {
+        "ro": {
+          "label": "Ordine"
+        },
+        "de": {
+          "label": "Reihenfolge"
+        },
+        "fr": {
+          "label": "Ordre"
+        },
+        "es": {
+          "label": "Orden"
+        },
+        "it": {
+          "label": "Ordine"
+        },
+        "hu": {
+          "label": "Sorrend"
+        },
+        "nl": {
+          "label": "Volgorde"
+        },
+        "pl": {
+          "label": "Kolejność"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "purchase_parts_document_id",
+      "type": "m2o",
+      "field": "document_id",
+      "target": "posted_documents",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "purchase_parts_account_id",
+      "type": "m2o",
+      "field": "account_id",
+      "target": "accounts",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

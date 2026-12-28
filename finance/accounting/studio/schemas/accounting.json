@@ -228,6 +228,7 @@
               },
               "prompt": [
                 "account_id",
+                "deduct",
                 "remember"
               ],
               "pick": {
@@ -236,6 +237,9 @@
               "prefill": {
                 "account_id": {
                   "$record": "account_id"
+                },
+                "deduct": {
+                  "$record": "deduct"
                 },
                 "remember": true
               },
@@ -295,6 +299,7 @@
               },
               "prompt": [
                 "account_id",
+                "deduct",
                 "remember"
               ],
               "pick": {
@@ -303,6 +308,9 @@
               "prefill": {
                 "account_id": {
                   "$record": "account_id"
+                },
+                "deduct": {
+                  "$record": "deduct"
                 },
                 "remember": true
               },
@@ -366,7 +374,8 @@
           "collection": "supplier_accounts",
           "fields": [
             "supplier_name",
-            "account_id"
+            "account_id",
+            "deduct"
           ],
           "sort": "supplier_name",
           "edit": true,

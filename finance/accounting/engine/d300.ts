@@ -118,8 +118,9 @@ export function returnRows(o: {
 
   r['19'] = total(COLLECTED);
   r['30'] = total(DEDUCTIBLE);
-  // A person's change to row 31 is on top of what the pro-rata lets through.
-  r['31'] = only(Math.round((at('30').vat * o.proRata) / 100) + at('31').vat);
+  // What cars and the like leave out comes off before the pro-rata; a person's change to row 31 is on top of it.
+  const typed31 = typed['31']?.vat ?? 0;
+  r['31'] = only(Math.round(((at('30').vat + at('31').vat - typed31) * o.proRata) / 100) + typed31);
   r['35'] = total(['31', '32', '33', '34']);
   r['35'].base = 0;
   r['36'] = only(Math.max(at('35').vat - at('19').vat, 0));

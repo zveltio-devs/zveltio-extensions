@@ -16,12 +16,14 @@ export const PURPOSES = {
   sales_goods: ['707', 'Venituri din vânzarea mărfurilor', 'revenue'],
   sales_services: ['704', 'Venituri din servicii prestate', 'revenue'],
   suppliers: ['401', 'Furnizori', 'liability'],
+  asset_suppliers: ['404', 'Furnizori de imobilizări', 'liability'],
   stock: ['371', 'Mărfuri', 'asset'],
   cost_of_goods: ['607', 'Cheltuieli privind mărfurile', 'expense'],
   purchases: ['628', 'Alte cheltuieli cu serviciile executate de terți', 'expense'],
   vat_collected: ['4427', 'TVA colectată', 'liability'],
   vat_deductible: ['4426', 'TVA deductibilă', 'asset'],
   vat_pending: ['4428', 'TVA neexigibilă', 'liability'],
+  vat_not_deducted: ['635', 'Cheltuieli cu alte impozite, taxe și vărsăminte asimilate', 'expense'],
   bank: ['5121', 'Conturi la bănci în lei', 'asset'],
   bank_currency: ['5124', 'Conturi la bănci în valută', 'asset'],
   cash: ['5311', 'Casa în lei', 'asset'],
@@ -48,6 +50,26 @@ export interface Line {
   amount: number;
   /** Cents of the document's own currency, when it is not lei. */
   foreign?: number;
+  /** An account chosen for this line alone, before the one of its purpose. */
+  account?: string;
+  note?: string;
+}
+
+/** How much of the VAT of what was bought is taken back: all, half (cars, Cod fiscal art. 298) or none. */
+export type Deduct = 'full' | 'half' | 'none';
+const LOST: Record<Deduct, number> = { full: 0, half: 0.5, none: 1 };
+/** How D406 knows the line: the VAT that is part of the cost. */
+export const NOT_DEDUCTED = 'TVA nedeductibilă';
+
+/** A part of a supplier's invoice, on an account of its own. */
+export interface Bought {
+  account?: string;
+  /** That account's number, once it is known. */
+  code?: string;
+  /** Without VAT, in the invoice's currency. */
+  base: number;
+  rate: number;
+  deduct: Deduct;
 }
 
 export interface Entry {
@@ -63,6 +85,8 @@ export interface Entry {
   description: string;
   lines: Line[];
   check?: Check;
+  /** VAT the firm does not take back: the invoice's, and what it owes itself by reverse charge. */
+  lost?: { vat: number; self: number };
   /** Why it cannot be posted: there is no rate for its day. */
   problem?: string;
 }
@@ -173,7 +197,7 @@ export function revaluedOn(issued: string, { from, until }: Months): string[] {
  * is worked out before the first movement after its day, so a payment later
  * settles against the last of them.
  */
-function revaluation(balance: Balance, o: { currency: string; number: string; partner: string; key: string; way: 'in' | 'out'; issued: string; months?: Months; rateAt: RateAt }, out: Entry[]) {
+function revaluation(balance: Balance, o: { currency: string; number: string; partner: string; key: string; way: 'in' | 'out'; owner?: Purpose; issued: string; months?: Months; rateAt: RateAt }, out: Entry[]) {
   const ends = o.currency !== 'RON' && o.months ? revaluedOn(o.issued, o.months) : [];
   let gap: string | null = null;
   return (before?: string) => {
@@ -197,7 +221,7 @@ function revaluation(balance: Balance, o: { currency: string; number: string; pa
         rate: o.rateAt(o.currency, date) ?? 1,
         description: `Reevaluare ${o.way === 'in' ? 'factura' : 'factură furnizor'} ${o.number}, ${o.partner}`,
         lines: drop0([
-          { to: o.way === 'in' ? 'customers' : 'suppliers', amount: gain },
+          { to: o.owner ?? 'customers', amount: gain },
           { to: gain > 0 ? 'rate_gain' : 'rate_loss', amount: -gain },
         ]),
         ...(more === null || gap ? { problem: noRate(o.currency, gap ?? date) } : {}),
@@ -398,7 +422,12 @@ export function saleEntries({ invoice: i, lines, notes, payments }: Sale, rateAt
 }
 
 /** A supplier's invoice or credit note (kept negative) with what was paid on it. */
-export function purchaseEntries({ invoice: i, payments }: { invoice: Row; payments: Row[] }, firm: FirmVat, rateAt: RateAt, months?: Months): Entry[] {
+export function purchaseEntries(
+  { invoice: i, payments, bought = [{ base: 1, rate: 1, deduct: 'full' }] }: { invoice: Row; payments: Row[]; bought?: Bought[] },
+  firm: FirmVat,
+  rateAt: RateAt,
+  months?: Months,
+): Entry[] {
   const currency = text(i.currency) || 'RON';
   const date = day(i.issue_date);
   const number = text(i.number);
@@ -423,11 +452,40 @@ export function purchaseEntries({ invoice: i, payments }: { invoice: Row; paymen
   // VAT is taken back only by a firm registered for it, and only Romanian VAT; any other is part of the cost.
   const deducts = firm !== 'none' && country === 'RO';
   const vat = deducts ? vatLei : 0;
-  const waits = vat !== 0 && (firm === 'cash' || Boolean(i.vat_on_collection));
   const breakdown = (Array.isArray(i.vat_breakdown) ? i.vat_breakdown : []) as Row[];
   const reversed = breakdown.filter((b) => b.category === 'AE' || b.category === 'K').reduce((s, b) => s + toCents(b.base), 0);
   const fromEu = country !== 'RO' && EU.has(country) && stated === 0 ? total : 0;
   const self = firm === 'none' ? 0 : times(Math.round(((reversed || fromEu) * STANDARD_VAT) / 100), r);
+
+  // Each part's cost, and the VAT on it that is not taken back.
+  const some = (weights: number[]) => (weights.some((w) => w !== 0) ? weights : bought.map((b) => b.base));
+  const spread = (whole: number, weights: number[]) => share(whole, some(weights).map((w, k) => [k, w])).map(([, part]) => part);
+  const costs = spread(totalLei - vat, bought.map((b) => b.base * (deducts ? 1 : 1 + b.rate / 100)));
+  const vats = spread(vat, bought.map((b) => b.base * b.rate));
+  const owes = spread(self, bought.map((b) => (b.rate === 0 ? b.base : 0)));
+  const lost = { vat: 0, self: 0 };
+  const cost: Line[] = [];
+  const add = ({ amount, ...l }: Line) => {
+    const same = cost.find((c) => c.to === l.to && c.account === l.account && c.note === l.note);
+    if (same) same.amount += amount;
+    else cost.push({ amount, ...l });
+  };
+  bought.forEach((b, k) => {
+    const own = b.account ? { account: b.account } : {};
+    add({ to: 'purchases', amount: costs[k] as number, ...own });
+    const ofVat = Math.round((vats[k] as number) * LOST[b.deduct]);
+    const ofSelf = Math.round((owes[k] as number) * LOST[b.deduct]);
+    lost.vat += ofVat;
+    lost.self += ofSelf;
+    // In the cost of assets and stocks (OMFP 1802/2014, cost of acquisition); of anything else, an expense by itself.
+    const inCost = /^[23]/.test(b.code ?? '');
+    add({ to: inCost ? 'purchases' : 'vat_not_deducted', amount: ofVat + ofSelf, ...(inCost ? own : {}), note: NOT_DEDUCTED });
+  });
+  const taken = vat - lost.vat;
+  const waits = taken !== 0 && (firm === 'cash' || Boolean(i.vat_on_collection));
+  // Owed for assets when most of it is for assets.
+  const main = bought.reduce((a, b) => (Math.abs(b.base) > Math.abs(a.base) ? b : a));
+  const owner: Purpose = /^2/.test(main.code ?? '') ? 'asset_suppliers' : 'suppliers';
 
   const check: Check | undefined = self
     ? 'reverse_charge'
@@ -449,19 +507,20 @@ export function purchaseEntries({ invoice: i, payments }: { invoice: Row; paymen
       rate: r || 1,
       description: `Primire ${named}`,
       lines: drop0([
-        { to: 'purchases', amount: totalLei - vat },
-        { to: waits ? 'vat_pending' : 'vat_deductible', amount: vat },
-        { to: 'vat_deductible', amount: self },
+        ...cost,
+        { to: waits ? 'vat_pending' : 'vat_deductible', amount: taken },
+        { to: 'vat_deductible', amount: self - lost.self },
         { to: 'vat_collected', amount: -self },
         { to: owedLei > totalLei ? 'rounding_loss' : 'rounding_gain', amount: owedLei - totalLei },
-        { to: 'suppliers', amount: -owedLei, ...(currency === 'RON' ? {} : { foreign: owed }) },
+        { to: owner, amount: -owedLei, ...(currency === 'RON' ? {} : { foreign: owed }) },
       ]),
       ...(check ? { check } : {}),
+      ...(lost.vat || lost.self ? { lost } : {}),
       ...(rate ? {} : { problem: noRate(currency, date) }),
     },
   ];
-  const balance = new Balance(payable, times(payable, r), waits ? vat : 0, r);
-  const revalue = revaluation(balance, { ...base, key: `purchase_invoices:${i.id}`, way: 'out', issued: date, months: rate ? months : undefined, rateAt }, out);
+  const balance = new Balance(payable, times(payable, r), waits ? taken : 0, r);
+  const revalue = revaluation(balance, { ...base, key: `purchase_invoices:${i.id}`, way: 'out', owner, issued: date, months: rate ? months : undefined, rateAt }, out);
   for (const p of [...payments].sort(byDate('payment_date'))) {
     const amount = toCents(p.amount);
     const paidOn = day(p.payment_date);
@@ -482,7 +541,7 @@ export function purchaseEntries({ invoice: i, payments }: { invoice: Row; paymen
         rate: today,
         closed: balance.settle(amount),
         money: moneyIn(p.payment_method, PAID, currency),
-        partner: 'suppliers',
+        partner: owner,
       }),
       ...(rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }),
     });
