@@ -560,6 +560,9 @@ async function prepareXml(host, id) {
   const vat = vatProblems(data);
   if (vat.length)
     throw new ActionRefusal(422, "vat_incomplete", `This invoice cannot be filed as it is: ${vat.join("; ")}.`);
+  if (data.total > 0 && !data.due_date) {
+    throw new ActionRefusal(422, "due_date_missing", "ANAF would refuse this invoice: due_date is missing, and an amount to pay needs a term.");
+  }
   const xml = generateUBLXML(data);
   const file = await fileOf(host, id);
   if (file)
@@ -567,6 +570,10 @@ async function prepareXml(host, id) {
   else
     await host.collections.insert(FILES, { invoice_id: id, xml });
   return host.collections.update(INVOICES, id, { status: "xml_generated", problem: null }, { expect: { status: EDITABLE } });
+}
+async function correctionsOf(host, number) {
+  const { records } = await host.collections.list(INVOICES, { filter: { corrects_number: String(number) }, limit: 500, count: "none" });
+  return records;
 }
 async function issued(host, collection, id, number) {
   try {
@@ -678,12 +685,17 @@ async function draftCreditNote(host, cn) {
   if (!src?.number) {
     throw new ActionRefusal(409, "corrects_nothing", "This credit note names no issued invoice, and ANAF asks which one it corrects.");
   }
+  const storno = (await correctionsOf(host, src.number)).find((c) => c.storno_of);
+  if (storno) {
+    throw new ActionRefusal(409, "storno_exists", `Invoice ${src.number} is already reversed in full by ${storno.invoice_number}; a credit note would take it back twice.`);
+  }
   const parties = issuedUnder(src);
+  const units = new Map((await issuedLines(host, "invoice_lines", "invoice_id", src.id)).map((l) => [String(l.description).trim(), l.unit]));
   const ls = (await issuedLines(host, "credit_note_lines", "credit_note_id", cn.id)).map((l) => {
     const line = {
       description: String(l.description),
       quantity: -num(l.quantity),
-      unit: "H87",
+      unit: String(units.get(String(l.description).trim()) || "H87"),
       unit_price: num(l.unit_price),
       vat_rate: chargesVat(src.vat_regime) ? num(l.tax_rate) : 0
     };

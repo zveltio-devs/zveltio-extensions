@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.5.2 (2026-12-28)
+
+- fix: an invoice with an amount to pay and no due date is refused before the XML is written, with the reason; ANAF refused it after the upload (BR-CO-25)
+- fix: one invoice is no longer taken back twice. A storno is refused when a credit note already corrects the invoice, and a credit note when a storno already reversed it
+- fix: a line of a credit note is filed with the unit of the invoice's line of the same name, not always in pieces
+
 ## 5.5.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`
