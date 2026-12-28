@@ -36,7 +36,9 @@
   "hr.payroll.period.vouchers": "Buoni pasto",
   "hr.payroll.rates.camEmployer": "CAM, datore di lavoro (%)",
   "hr.payroll.rates.casEmployee": "CAS, dipendente (%)",
-  "hr.payroll.rates.casEmployer": "CAS, datore di lavoro (%)",
+  "hr.payroll.rates.casEmployer": "CAS, datore di lavoro, condizioni normali (%)",
+  "hr.payroll.rates.casParticular": "CAS, datore di lavoro, condizioni particolari (%)",
+  "hr.payroll.rates.casSpecial": "CAS, datore di lavoro, condizioni speciali (%)",
   "hr.payroll.rates.cassEmployee": "CASS, dipendente (%)",
   "hr.payroll.rates.childAmount": "Per un figlio a scuola (RON)",
   "hr.payroll.rates.contributions": "Contributi e imposta",
@@ -96,5 +98,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Mese (1-12)",
   "payroll.form.notes": "Note",
-  "payroll.form.year": "Anno"
+  "payroll.form.year": "Anno",
+  "hr.payroll.tab.offices": "Sedi secondarie"
 }

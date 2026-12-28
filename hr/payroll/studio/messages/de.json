@@ -36,7 +36,9 @@
   "hr.payroll.period.vouchers": "Essensgutscheine",
   "hr.payroll.rates.camEmployer": "CAM, Arbeitgeber (%)",
   "hr.payroll.rates.casEmployee": "CAS, Arbeitnehmer (%)",
-  "hr.payroll.rates.casEmployer": "CAS, Arbeitgeber (%)",
+  "hr.payroll.rates.casEmployer": "CAS, Arbeitgeber, normale Bedingungen (%)",
+  "hr.payroll.rates.casParticular": "CAS, Arbeitgeber, erschwerte Bedingungen (%)",
+  "hr.payroll.rates.casSpecial": "CAS, Arbeitgeber, besondere Bedingungen (%)",
   "hr.payroll.rates.cassEmployee": "CASS, Arbeitnehmer (%)",
   "hr.payroll.rates.childAmount": "Für ein Schulkind (RON)",
   "hr.payroll.rates.contributions": "Beiträge und Steuer",
@@ -96,5 +98,6 @@
   "hr.payroll.ui.pay_date": "Zahlungsdatum",
   "payroll.form.month": "Monat (1-12)",
   "payroll.form.notes": "Notizen",
-  "payroll.form.year": "Jahr"
+  "payroll.form.year": "Jahr",
+  "hr.payroll.tab.offices": "Nebenstellen"
 }

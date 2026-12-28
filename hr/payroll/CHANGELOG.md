@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0 (2026-12-28)
+
+- feat: every contract of a person in the month has its payslip. One after the other they are one workplace, one beside the other the second is not the main one; the deduction is given once, and contributions are rounded and compared with the minimum wage for the person. Until now only the newest contract was paid
+- feat: particular and special working conditions (`payroll_people.working_conditions`), with the employer's 4% or 8% CAS. The rates have `cas_particular` and `cas_special` beside `cas_employer`, which is now for normal conditions
+- feat: secondary offices with their own tax code (`payroll_offices`): their people's income tax is declared on them
+- feat: work accidents and occupational diseases that the pension house confirmed (codes 02, 03, 04): 80% of the average, or 100% for an emergency; the employer bears the first three days, the pension fund the rest. They owe the income tax, and CAM on the employer's part
+- all of these are in declaration 112, and ANAF's validator accepts it
+
 ## 4.0.2 (2026-12-27)
 
 - requires engine 3.0.0-beta.154. On an engine before it, with Valkey, a list inside an action could miss a record the same action had just written: a medical certificate could be recorded without its amounts. Certificates recorded with no amount are to be removed and recorded again

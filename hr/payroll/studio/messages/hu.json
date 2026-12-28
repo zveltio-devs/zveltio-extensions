@@ -36,7 +36,9 @@
   "hr.payroll.period.vouchers": "Étkezési utalványok",
   "hr.payroll.rates.camEmployer": "CAM, munkáltató (%)",
   "hr.payroll.rates.casEmployee": "CAS, munkavállaló (%)",
-  "hr.payroll.rates.casEmployer": "CAS, munkáltató (%)",
+  "hr.payroll.rates.casEmployer": "CAS, munkáltató, normál körülmények (%)",
+  "hr.payroll.rates.casParticular": "CAS, munkáltató, nehéz körülmények (%)",
+  "hr.payroll.rates.casSpecial": "CAS, munkáltató, különleges körülmények (%)",
   "hr.payroll.rates.cassEmployee": "CASS, munkavállaló (%)",
   "hr.payroll.rates.childAmount": "Iskolás gyermekenként (RON)",
   "hr.payroll.rates.contributions": "Járulékok és adó",
@@ -96,5 +98,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Hónap (1-12)",
   "payroll.form.notes": "Megjegyzések",
-  "payroll.form.year": "Év"
+  "payroll.form.year": "Év",
+  "hr.payroll.tab.offices": "Telephelyek"
 }

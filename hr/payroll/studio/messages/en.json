@@ -36,7 +36,9 @@
   "hr.payroll.period.vouchers": "Meal vouchers",
   "hr.payroll.rates.camEmployer": "CAM, employer (%)",
   "hr.payroll.rates.casEmployee": "CAS, employee (%)",
-  "hr.payroll.rates.casEmployer": "CAS, employer (%)",
+  "hr.payroll.rates.casEmployer": "CAS, employer, normal conditions (%)",
+  "hr.payroll.rates.casParticular": "CAS, employer, particular conditions (%)",
+  "hr.payroll.rates.casSpecial": "CAS, employer, special conditions (%)",
   "hr.payroll.rates.cassEmployee": "CASS, employee (%)",
   "hr.payroll.rates.childAmount": "For a child in school (RON)",
   "hr.payroll.rates.contributions": "Contributions and tax",
@@ -96,5 +98,6 @@
   "hr.payroll.ui.pay_date": "Pay date",
   "payroll.form.month": "Month (1-12)",
   "payroll.form.notes": "Notes",
-  "payroll.form.year": "Year"
+  "payroll.form.year": "Year",
+  "hr.payroll.tab.offices": "Secondary offices"
 }
