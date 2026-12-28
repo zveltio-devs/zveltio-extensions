@@ -3,7 +3,7 @@
   "displayName": "Quotes & Proposals",
   "category": "finance",
   "description": "Quotes and proposals for the shared partners, converted into invoices",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quotes",
@@ -199,6 +199,57 @@
       ]
     },
     {
+      "name": "quickQuote",
+      "permission": {
+        "resource": "quotes",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "title",
+          "client_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "amount": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "reads": [
+        "quotes",
+        "quote_lines",
+        "company_profile",
+        "partners",
+        "products"
+      ],
+      "writes": [
+        "quotes",
+        "quote_lines"
+      ],
+      "calls": [
+        "finance/invoicing.claimQuoteNumber"
+      ]
+    },
+    {
       "name": "convertToInvoice",
       "permission": {
         "resource": "quotes",
@@ -265,8 +316,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "c676b09d717a9794fbdb5f583a5bb7b58c0b50a826b16ceab3482fe605769c2e",
-    "sourceSha256": "6985a7832d0bc830037eb59e678606386f62c0d50879c3ff353dc39357c35f7a",
+    "engineSha256": "9cace8a5e4b9179911ff819a83d9bcca5606b8e4e99aa881276b651a56192ff7",
+    "sourceSha256": "eb0528827b6de63c8061a8edbb7dd95f948e579db6666d3949f7141b72d83739",
     "schemaSha256": "7cca1a4651b2b91571687a4a1cb223d95697aed949f0b4c5d186355a801de0bf",
     "jobsSha256": "7b08f2f64b9493438745abee5ddc523dc638bf5d32b7f6217dc5fa96e7920ffc"
   }

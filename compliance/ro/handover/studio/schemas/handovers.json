@@ -1,0 +1,55 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "handover.list",
+  "title": "compliance.ro.handover.title",
+  "type": "tabs",
+  "items": [
+    {
+      "type": "list",
+      "title": "compliance.ro.handover.tab.months",
+      "collection": "accountant_handovers",
+      "fields": [
+        "period_start",
+        "issued_count",
+        "received_count",
+        "receipts_count",
+        "payments_count",
+        "notes_count",
+        "prepared_at"
+      ],
+      "sort": "-period_start",
+      "actions": [
+        {
+          "action": "prepare",
+          "label": "compliance.ro.handover.btn.prepare",
+          "prompt": [
+            "year",
+            "month"
+          ]
+        }
+      ],
+      "rowActions": [
+        {
+          "navigate": "handover.month",
+          "params": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "label": "compliance.ro.handover.btn.open"
+        }
+      ]
+    },
+    {
+      "type": "form",
+      "collection": "handover_settings",
+      "title": "compliance.ro.handover.tab.settings",
+      "record": "singleton",
+      "fields": [
+        "bank_account",
+        "cash_account",
+        "card_account"
+      ]
+    }
+  ]
+}

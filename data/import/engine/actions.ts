@@ -1,5 +1,7 @@
 import { ActionRefusal, type ExtensionAction, type RefusalStatus } from '@zveltio/sdk/extension';
+import { ZipError } from '@zveltio/sdk/xlsx';
 import { parseCSV } from './csv';
+import { parseExcel } from './excel';
 
 // Every read and write here is the data API's, as the caller (`host.collections`).
 // The import writes into the collection the caller names, so `importRows` and
@@ -10,7 +12,7 @@ import { parseCSV } from './csv';
 // back every row the call wrote, so an import keeps all of its rows or none.
 
 type Row = Record<string, unknown>;
-type Format = 'csv' | 'json' | 'ndjson';
+type Format = 'csv' | 'xlsx' | 'json' | 'ndjson';
 
 const MAX_ROWS = 10_000;
 /** How many invalid rows one refusal names. */
@@ -24,6 +26,10 @@ const REFUSAL_STATUSES = new Set<number>([400, 403, 404, 409, 410, 412, 422, 423
 const bad = (message: string): never => {
   throw new ActionRefusal(400, 'invalid_import', message);
 };
+const startsWith = (bytes: Uint8Array, sign: number[]) => sign.every((b, i) => bytes[i] === b);
+const isZip = (bytes: Uint8Array) => startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]);
+/** The first bytes of an `.xls`, the format before 2007. */
+const OLD_EXCEL = [0xd0, 0xcf, 0x11, 0xe0];
 const isPlainObject = (v: unknown): v is Row => typeof v === 'object' && v !== null && !Array.isArray(v);
 const statusOf = (err: unknown) => (err as { status?: unknown } | null)?.status;
 
@@ -83,16 +89,29 @@ const importRows: ExtensionAction = async (input, host) => {
   const sources = [opts.rows, opts.text, opts.file].filter((s) => s !== undefined).length;
   if (sources !== 1) bad('Send exactly one of rows, text or file.');
   let text = opts.text;
+  let workbook: Uint8Array | undefined;
   let filename = opts.filename;
   if (opts.file !== undefined) {
     // Read as the caller, only if the request handed it (`$files.read`); else 403 `file_not_granted`.
     if (!host.files) throw new Error('This engine cannot hand an action its files (ADR 0052).');
     const file = await host.files.read(opts.file);
-    text = new TextDecoder().decode(file.bytes);
+    // A workbook says what it is; the format need not be named.
+    if (isZip(file.bytes) && (opts.format ?? 'xlsx') === 'xlsx') workbook = file.bytes;
+    else if (startsWith(file.bytes, OLD_EXCEL)) bad('This is an old Excel file (.xls). Save it as .xlsx and import that.');
+    else if (opts.format === 'xlsx') bad('This is not an Excel workbook (.xlsx).');
+    else text = new TextDecoder().decode(file.bytes);
     filename ??= file.name;
   }
-  const format: Format = opts.rows ? 'json' : (opts.format ?? 'csv');
-  const rows = opts.rows ?? parseText(text as string, format, opts.delimiter ?? ',');
+  const format: Format = opts.rows ? 'json' : workbook ? 'xlsx' : (opts.format ?? 'csv');
+  if (format === 'xlsx' && !workbook) bad('An Excel workbook is imported from a file, not from text.');
+  const rows =
+    opts.rows ??
+    (workbook
+      ? await parseExcel(workbook, host.timezone).catch((err) => {
+          if (err instanceof ZipError) return bad(`Could not read the Excel workbook. ${err.message}`);
+          throw err;
+        })
+      : parseText(text as string, format, opts.delimiter ?? ','));
   if (rows.length === 0) bad('No rows to import.');
   if (rows.length > MAX_ROWS) bad('Import limited to 10,000 rows per call.');
   if (!rows.every(isPlainObject)) bad('Every row must be an object.');

@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Przekazanie księgowemu",
+  "compliance.ro.handover.one": "Miesiąc dla księgowego",
+  "compliance.ro.handover.tab.months": "Miesiące",
+  "compliance.ro.handover.tab.settings": "Konta",
+  "compliance.ro.handover.btn.prepare": "Przygotuj miesiąc",
+  "compliance.ro.handover.confirm.remove": "Usunąć to przekazanie? Dokumenty pozostaną.",
+  "compliance.ro.handover.input.month": "Miesiąc",
+  "compliance.ro.handover.btn.refresh": "Przelicz ponownie",
+  "compliance.ro.handover.btn.open": "Otwórz",
+  "compliance.ro.handover.input.year": "Rok",
+  "compliance.ro.handover.toCheck": "Do sprawdzenia przed przekazaniem"
+}
