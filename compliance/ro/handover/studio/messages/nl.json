@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Overdracht aan de boekhouder",
+  "compliance.ro.handover.one": "Maand voor de boekhouder",
+  "compliance.ro.handover.tab.months": "Maanden",
+  "compliance.ro.handover.tab.settings": "Rekeningen",
+  "compliance.ro.handover.btn.prepare": "Maand voorbereiden",
+  "compliance.ro.handover.confirm.remove": "Deze overdracht verwijderen? De documenten blijven.",
+  "compliance.ro.handover.input.month": "Maand",
+  "compliance.ro.handover.btn.refresh": "Opnieuw berekenen",
+  "compliance.ro.handover.btn.open": "Openen",
+  "compliance.ro.handover.input.year": "Jaar",
+  "compliance.ro.handover.toCheck": "Te controleren vóór overdracht"
+}

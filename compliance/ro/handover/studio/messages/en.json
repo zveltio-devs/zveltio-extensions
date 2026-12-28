@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Accountant hand-over",
+  "compliance.ro.handover.one": "Month for the accountant",
+  "compliance.ro.handover.tab.months": "Months",
+  "compliance.ro.handover.tab.settings": "Accounts",
+  "compliance.ro.handover.btn.prepare": "Prepare a month",
+  "compliance.ro.handover.confirm.remove": "Delete this hand-over? The documents stay.",
+  "compliance.ro.handover.input.month": "Month",
+  "compliance.ro.handover.btn.refresh": "Work out again",
+  "compliance.ro.handover.btn.open": "Open",
+  "compliance.ro.handover.input.year": "Year",
+  "compliance.ro.handover.toCheck": "To check before handing over"
+}

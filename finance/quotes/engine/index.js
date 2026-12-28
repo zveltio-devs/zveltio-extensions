@@ -216,8 +216,16 @@ var convertToInvoice = async (input, host) => {
   await host.collections.update(Q, d.id, { converted_to_invoice_id: inv.id }, { expect: { status: ["accepted"], converted_to_invoice_id: [null] } });
   return inv;
 };
+var quickQuote = async (input, host) => {
+  const { title, client_id, currency, amount } = input;
+  const unit_price = Number(amount || 0);
+  if (!(unit_price >= 0))
+    throw new ActionRefusal(422, "bad_amount", "The value is a number, not below zero.");
+  return createQuote({ title, client_id, ...currency && { currency }, lines: [{ description: title, quantity: 1, unit_price }] }, host);
+};
 var quotesActions = {
   createQuote,
+  quickQuote,
   convertToInvoice
 };
 
