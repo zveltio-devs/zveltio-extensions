@@ -1,0 +1,315 @@
+{
+  "name": "accountant_handovers",
+  "displayName": "Monthly hand-overs",
+  "translations": {
+    "ro": {
+      "displayName": "Predări lunare"
+    },
+    "de": {
+      "displayName": "Monatliche Übergaben"
+    },
+    "fr": {
+      "displayName": "Remises mensuelles"
+    },
+    "es": {
+      "displayName": "Entregas mensuales"
+    },
+    "it": {
+      "displayName": "Consegne mensili"
+    },
+    "hu": {
+      "displayName": "Havi átadások"
+    },
+    "nl": {
+      "displayName": "Maandelijkse overdrachten"
+    },
+    "pl": {
+      "displayName": "Przekazania miesięczne"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "period_start",
+      "type": "date",
+      "label": "Period start",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Început perioadă"
+        },
+        "de": {
+          "label": "Periodenbeginn"
+        },
+        "fr": {
+          "label": "Début de la période"
+        },
+        "es": {
+          "label": "Inicio del período"
+        },
+        "it": {
+          "label": "Inizio periodo"
+        },
+        "hu": {
+          "label": "Időszak kezdete"
+        },
+        "nl": {
+          "label": "Begin periode"
+        },
+        "pl": {
+          "label": "Początek okresu"
+        }
+      },
+      "unique": true
+    },
+    {
+      "name": "period_end",
+      "type": "date",
+      "label": "Period end",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Sfârșit perioadă"
+        },
+        "de": {
+          "label": "Periodenende"
+        },
+        "fr": {
+          "label": "Fin de la période"
+        },
+        "es": {
+          "label": "Fin del período"
+        },
+        "it": {
+          "label": "Fine periodo"
+        },
+        "hu": {
+          "label": "Időszak vége"
+        },
+        "nl": {
+          "label": "Einde periode"
+        },
+        "pl": {
+          "label": "Koniec okresu"
+        }
+      }
+    },
+    {
+      "name": "issued_count",
+      "type": "integer",
+      "label": "Invoices issued",
+      "translations": {
+        "ro": {
+          "label": "Facturi emise"
+        },
+        "de": {
+          "label": "Ausgangsrechnungen"
+        },
+        "fr": {
+          "label": "Factures émises"
+        },
+        "es": {
+          "label": "Facturas emitidas"
+        },
+        "it": {
+          "label": "Fatture emesse"
+        },
+        "hu": {
+          "label": "Kiállított számlák"
+        },
+        "nl": {
+          "label": "Verkoopfacturen"
+        },
+        "pl": {
+          "label": "Faktury wystawione"
+        }
+      }
+    },
+    {
+      "name": "received_count",
+      "type": "integer",
+      "label": "Invoices received",
+      "translations": {
+        "ro": {
+          "label": "Facturi primite"
+        },
+        "de": {
+          "label": "Eingangsrechnungen"
+        },
+        "fr": {
+          "label": "Factures reçues"
+        },
+        "es": {
+          "label": "Facturas recibidas"
+        },
+        "it": {
+          "label": "Fatture ricevute"
+        },
+        "hu": {
+          "label": "Kapott számlák"
+        },
+        "nl": {
+          "label": "Inkoopfacturen"
+        },
+        "pl": {
+          "label": "Faktury otrzymane"
+        }
+      }
+    },
+    {
+      "name": "receipts_count",
+      "type": "integer",
+      "label": "Receipts",
+      "translations": {
+        "ro": {
+          "label": "Încasări"
+        },
+        "de": {
+          "label": "Zahlungseingänge"
+        },
+        "fr": {
+          "label": "Encaissements"
+        },
+        "es": {
+          "label": "Cobros"
+        },
+        "it": {
+          "label": "Incassi"
+        },
+        "hu": {
+          "label": "Bevételek"
+        },
+        "nl": {
+          "label": "Ontvangsten"
+        },
+        "pl": {
+          "label": "Wpływy"
+        }
+      }
+    },
+    {
+      "name": "payments_count",
+      "type": "integer",
+      "label": "Payments",
+      "translations": {
+        "ro": {
+          "label": "Plăți"
+        },
+        "de": {
+          "label": "Zahlungsausgänge"
+        },
+        "fr": {
+          "label": "Paiements"
+        },
+        "es": {
+          "label": "Pagos"
+        },
+        "it": {
+          "label": "Pagamenti"
+        },
+        "hu": {
+          "label": "Kifizetések"
+        },
+        "nl": {
+          "label": "Betalingen"
+        },
+        "pl": {
+          "label": "Płatności"
+        }
+      }
+    },
+    {
+      "name": "notes_count",
+      "type": "integer",
+      "label": "To check",
+      "translations": {
+        "ro": {
+          "label": "De verificat"
+        },
+        "de": {
+          "label": "Zu prüfen"
+        },
+        "fr": {
+          "label": "À vérifier"
+        },
+        "es": {
+          "label": "Por revisar"
+        },
+        "it": {
+          "label": "Da verificare"
+        },
+        "hu": {
+          "label": "Ellenőrizendő"
+        },
+        "nl": {
+          "label": "Te controleren"
+        },
+        "pl": {
+          "label": "Do sprawdzenia"
+        }
+      }
+    },
+    {
+      "name": "file_name",
+      "type": "text",
+      "label": "File name",
+      "translations": {
+        "ro": {
+          "label": "Numele fișierului"
+        },
+        "de": {
+          "label": "Dateiname"
+        },
+        "fr": {
+          "label": "Nom du fichier"
+        },
+        "es": {
+          "label": "Nombre del archivo"
+        },
+        "it": {
+          "label": "Nome del file"
+        },
+        "hu": {
+          "label": "Fájlnév"
+        },
+        "nl": {
+          "label": "Bestandsnaam"
+        },
+        "pl": {
+          "label": "Nazwa pliku"
+        }
+      }
+    },
+    {
+      "name": "prepared_at",
+      "type": "datetime",
+      "label": "Prepared at",
+      "translations": {
+        "ro": {
+          "label": "Pregătită la"
+        },
+        "de": {
+          "label": "Vorbereitet am"
+        },
+        "fr": {
+          "label": "Préparée le"
+        },
+        "es": {
+          "label": "Preparada el"
+        },
+        "it": {
+          "label": "Preparata il"
+        },
+        "hu": {
+          "label": "Elkészítve"
+        },
+        "nl": {
+          "label": "Voorbereid op"
+        },
+        "pl": {
+          "label": "Przygotowano"
+        }
+      }
+    }
+  ]
+}

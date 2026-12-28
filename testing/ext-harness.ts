@@ -1107,6 +1107,21 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
 }
 
 /**
+ * The collections other extensions' tests left in the shared database. An
+ * extension that asks whether another is installed would find it, depending on
+ * which file ran first.
+ */
+async function dropLeftovers(db: any, sql: any, harness: any): Promise<void> {
+  const { rows } = await sql`SELECT name FROM zvd_collections WHERE owner_extension IS NOT NULL ORDER BY created_at DESC`.execute(db);
+  const names = rows.map((r: { name: string }) => r.name);
+  if (!names.length) return;
+  await sql`DELETE FROM zvd_relations WHERE source_collection IN (${sql.join(names)})`.execute(db);
+  await sql`DELETE FROM zvd_rls_policies WHERE collection IN (${sql.join(names)})`.execute(db);
+  await sql`DELETE FROM zv_validation_rules WHERE collection IN (${sql.join(names)})`.execute(db);
+  for (const name of names) await harness.dropTestCollection(db, name);
+}
+
+/**
  * The extension loaded the way the engine loads it — manifest, declared
  * collections, the packed bundle, `finalizeExtensionLoad` — behind the engine's
  * own `/ext/*` chain: session prefetch, the tenant from the request's subdomain,
@@ -1150,6 +1165,7 @@ export async function onEngine(engineDir: string, { beside = [] }: { beside?: st
   const { toJsonb } = await mod('lib/jsonb.js');
 
   const { app: engineApp, db } = await harness.getTestApp();
+  await dropLeftovers(db, sql, harness);
   const others = beside.map((other) => {
     const dir = join(REPO, other);
     return { name: other, dir, manifest: JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) };

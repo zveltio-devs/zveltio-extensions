@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.0 (2026-12-28)
+
+- feat: rows can be imported from an Excel workbook (`.xlsx`): its first visible sheet, the titles in the first row, dates and times read as dates and times
+- an old `.xls`, a damaged workbook or a file that is not one is refused with the reason
+
 ## 3.0.4 (2026-12-27)
 
 - docs: a user's guide, `README.md`

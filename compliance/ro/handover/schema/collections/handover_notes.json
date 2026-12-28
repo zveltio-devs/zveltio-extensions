@@ -1,0 +1,361 @@
+{
+  "name": "handover_notes",
+  "displayName": "To check before handing over",
+  "translations": {
+    "ro": {
+      "displayName": "De verificat înainte de predare"
+    },
+    "de": {
+      "displayName": "Vor der Übergabe prüfen"
+    },
+    "fr": {
+      "displayName": "À vérifier avant la remise"
+    },
+    "es": {
+      "displayName": "Por revisar antes de la entrega"
+    },
+    "it": {
+      "displayName": "Da verificare prima della consegna"
+    },
+    "hu": {
+      "displayName": "Átadás előtt ellenőrizendő"
+    },
+    "nl": {
+      "displayName": "Te controleren vóór overdracht"
+    },
+    "pl": {
+      "displayName": "Do sprawdzenia przed przekazaniem"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "handover_id",
+      "type": "m2o",
+      "label": "Hand-over",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Predare"
+        },
+        "de": {
+          "label": "Übergabe"
+        },
+        "fr": {
+          "label": "Remise"
+        },
+        "es": {
+          "label": "Entrega"
+        },
+        "it": {
+          "label": "Consegna"
+        },
+        "hu": {
+          "label": "Átadás"
+        },
+        "nl": {
+          "label": "Overdracht"
+        },
+        "pl": {
+          "label": "Przekazanie"
+        }
+      },
+      "options": {
+        "related_collection": "accountant_handovers"
+      }
+    },
+    {
+      "name": "note",
+      "type": "enum",
+      "label": "What to check",
+      "required": true,
+      "options": {
+        "values": [
+          "draft_invoice",
+          "cancelled",
+          "not_in_efactura",
+          "only_in_efactura",
+          "not_approved",
+          "no_document",
+          "unreadable",
+          "no_tax_code",
+          "no_exchange_rate",
+          "came_late"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "draft_invoice": "Still a draft, so not in the package",
+            "cancelled": "Cancelled: its number is used, nothing to book",
+            "not_in_efactura": "Not accepted in e-Factura yet",
+            "only_in_efactura": "Issued in e-Factura only: its XML is in the package, but not in the registers",
+            "not_approved": "The firm has not approved this invoice yet",
+            "no_document": "Entered by hand: send the document itself too",
+            "unreadable": "Received through e-Factura, but could not be recorded",
+            "no_tax_code": "The partner has no tax code",
+            "no_exchange_rate": "In another currency, without its rate in lei",
+            "came_late": "Recorded after its month was handed over: prepare that month again"
+          }
+        },
+        "ro": {
+          "label": "Ce trebuie verificat",
+          "values": {
+            "draft_invoice": "Este încă ciornă, deci nu este în pachet",
+            "cancelled": "Anulată: numărul este folosit, nu este nimic de înregistrat",
+            "not_in_efactura": "Nu este încă acceptată în e-Factura",
+            "only_in_efactura": "Emisă direct în e-Factura: XML-ul este în pachet, dar nu și în registre",
+            "not_approved": "Firma nu a aprobat încă această factură",
+            "no_document": "Introdusă manual: trimite și documentul",
+            "unreadable": "Primită prin e-Factura, dar nu s-a putut înregistra",
+            "no_tax_code": "Partenerul nu are cod fiscal",
+            "no_exchange_rate": "În valută, fără cursul în lei",
+            "came_late": "Înregistrată după predarea lunii ei: pregătește din nou luna aceea"
+          }
+        },
+        "de": {
+          "label": "Was zu prüfen ist",
+          "values": {
+            "draft_invoice": "Noch ein Entwurf, daher nicht im Paket",
+            "cancelled": "Storniert: Nummer vergeben, nichts zu buchen",
+            "not_in_efactura": "In e-Factura noch nicht angenommen",
+            "only_in_efactura": "Nur in e-Factura ausgestellt: XML im Paket, nicht in den Registern",
+            "not_approved": "Diese Rechnung ist noch nicht freigegeben",
+            "no_document": "Von Hand erfasst: Beleg mitschicken",
+            "unreadable": "Über e-Factura erhalten, aber nicht erfasst",
+            "no_tax_code": "Der Partner hat keine Steuernummer",
+            "no_exchange_rate": "In Fremdwährung, ohne Kurs in Lei",
+            "came_late": "Nach Übergabe ihres Monats erfasst: jenen Monat neu vorbereiten"
+          }
+        },
+        "fr": {
+          "label": "Ce qu'il faut vérifier",
+          "values": {
+            "draft_invoice": "Encore un brouillon, donc absente du dossier",
+            "cancelled": "Annulée : numéro utilisé, rien à comptabiliser",
+            "not_in_efactura": "Pas encore acceptée dans e-Factura",
+            "only_in_efactura": "Émise seulement dans e-Factura : XML dans le dossier, pas dans les registres",
+            "not_approved": "Facture pas encore approuvée",
+            "no_document": "Saisie à la main : envoyez aussi le document",
+            "unreadable": "Reçue par e-Factura, mais non enregistrée",
+            "no_tax_code": "Le partenaire n'a pas de numéro fiscal",
+            "no_exchange_rate": "En devise, sans cours en lei",
+            "came_late": "Enregistrée après la remise de son mois : préparez à nouveau ce mois"
+          }
+        },
+        "es": {
+          "label": "Qué revisar",
+          "values": {
+            "draft_invoice": "Sigue en borrador, por eso no está en el paquete",
+            "cancelled": "Anulada: el número está usado, nada que contabilizar",
+            "not_in_efactura": "Aún no aceptada en e-Factura",
+            "only_in_efactura": "Emitida solo en e-Factura: el XML está en el paquete, no en los registros",
+            "not_approved": "Factura aún sin aprobar",
+            "no_document": "Introducida a mano: envíe también el documento",
+            "unreadable": "Recibida por e-Factura, pero no se pudo registrar",
+            "no_tax_code": "El socio no tiene código fiscal",
+            "no_exchange_rate": "En otra moneda, sin su cambio en lei",
+            "came_late": "Registrada tras entregar su mes: prepare de nuevo ese mes"
+          }
+        },
+        "it": {
+          "label": "Cosa verificare",
+          "values": {
+            "draft_invoice": "Ancora in bozza, quindi non è nel pacchetto",
+            "cancelled": "Annullata: numero usato, nulla da registrare",
+            "not_in_efactura": "Non ancora accettata in e-Factura",
+            "only_in_efactura": "Emessa solo in e-Factura: XML nel pacchetto, non nei registri",
+            "not_approved": "Fattura non ancora approvata",
+            "no_document": "Inserita a mano: inviare anche il documento",
+            "unreadable": "Ricevuta tramite e-Factura, ma non registrata",
+            "no_tax_code": "Il partner non ha codice fiscale",
+            "no_exchange_rate": "In valuta, senza cambio in lei",
+            "came_late": "Registrata dopo la consegna del suo mese: preparare di nuovo quel mese"
+          }
+        },
+        "hu": {
+          "label": "Mit kell ellenőrizni",
+          "values": {
+            "draft_invoice": "Még piszkozat, ezért nincs a csomagban",
+            "cancelled": "Törölve: a száma foglalt, nincs mit könyvelni",
+            "not_in_efactura": "Az e-Factura még nem fogadta el",
+            "only_in_efactura": "Csak az e-Facturában kiállítva: az XML a csomagban van, a nyilvántartásban nem",
+            "not_approved": "A cég még nem hagyta jóvá",
+            "no_document": "Kézzel rögzítve: küldje el a bizonylatot is",
+            "unreadable": "Az e-Facturán érkezett, de nem rögzíthető",
+            "no_tax_code": "A partnernek nincs adószáma",
+            "no_exchange_rate": "Devizás, lejárfolyam nélkül",
+            "came_late": "A hónapja átadása után rögzítve: készítse el újra azt a hónapot"
+          }
+        },
+        "nl": {
+          "label": "Wat te controleren",
+          "values": {
+            "draft_invoice": "Nog een concept, dus niet in het pakket",
+            "cancelled": "Geannuleerd: nummer gebruikt, niets te boeken",
+            "not_in_efactura": "Nog niet aanvaard in e-Factura",
+            "only_in_efactura": "Alleen in e-Factura uitgegeven: XML in het pakket, niet in de registers",
+            "not_approved": "Deze factuur is nog niet goedgekeurd",
+            "no_document": "Handmatig ingevoerd: stuur ook het document",
+            "unreadable": "Via e-Factura ontvangen, maar niet vastgelegd",
+            "no_tax_code": "De relatie heeft geen belastingnummer",
+            "no_exchange_rate": "In vreemde valuta, zonder koers in lei",
+            "came_late": "Vastgelegd na overdracht van de maand: bereid die maand opnieuw voor"
+          }
+        },
+        "pl": {
+          "label": "Co sprawdzić",
+          "values": {
+            "draft_invoice": "Nadal wersja robocza, więc brak w paczce",
+            "cancelled": "Anulowana: numer zajęty, nic do księgowania",
+            "not_in_efactura": "Jeszcze nieprzyjęta w e-Factura",
+            "only_in_efactura": "Wystawiona tylko w e-Factura: XML jest w paczce, brak w rejestrach",
+            "not_approved": "Faktura jeszcze niezatwierdzona",
+            "no_document": "Wprowadzona ręcznie: wyślij też dokument",
+            "unreadable": "Otrzymana przez e-Factura, ale niezarejestrowana",
+            "no_tax_code": "Kontrahent nie ma numeru podatkowego",
+            "no_exchange_rate": "W walucie obcej, bez kursu do leja",
+            "came_late": "Zarejestrowana po przekazaniu miesiąca: przygotuj ten miesiąc ponownie"
+          }
+        }
+      }
+    },
+    {
+      "name": "document_date",
+      "type": "date",
+      "label": "Date",
+      "translations": {
+        "ro": {
+          "label": "Data"
+        },
+        "de": {
+          "label": "Datum"
+        },
+        "fr": {
+          "label": "Date"
+        },
+        "es": {
+          "label": "Fecha"
+        },
+        "it": {
+          "label": "Data"
+        },
+        "hu": {
+          "label": "Dátum"
+        },
+        "nl": {
+          "label": "Datum"
+        },
+        "pl": {
+          "label": "Data"
+        }
+      }
+    },
+    {
+      "name": "document_number",
+      "type": "text",
+      "label": "Number",
+      "translations": {
+        "ro": {
+          "label": "Număr"
+        },
+        "de": {
+          "label": "Nummer"
+        },
+        "fr": {
+          "label": "Numéro"
+        },
+        "es": {
+          "label": "Número"
+        },
+        "it": {
+          "label": "Numero"
+        },
+        "hu": {
+          "label": "Szám"
+        },
+        "nl": {
+          "label": "Nummer"
+        },
+        "pl": {
+          "label": "Numer"
+        }
+      }
+    },
+    {
+      "name": "partner",
+      "type": "text",
+      "label": "Partner or description",
+      "translations": {
+        "ro": {
+          "label": "Partener sau descriere"
+        },
+        "de": {
+          "label": "Partner oder Beschreibung"
+        },
+        "fr": {
+          "label": "Partenaire ou description"
+        },
+        "es": {
+          "label": "Socio o descripción"
+        },
+        "it": {
+          "label": "Partner o descrizione"
+        },
+        "hu": {
+          "label": "Partner vagy leírás"
+        },
+        "nl": {
+          "label": "Relatie of omschrijving"
+        },
+        "pl": {
+          "label": "Kontrahent lub opis"
+        }
+      }
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "label": "Amount",
+      "translations": {
+        "ro": {
+          "label": "Sumă"
+        },
+        "de": {
+          "label": "Betrag"
+        },
+        "fr": {
+          "label": "Montant"
+        },
+        "es": {
+          "label": "Importe"
+        },
+        "it": {
+          "label": "Importo"
+        },
+        "hu": {
+          "label": "Összeg"
+        },
+        "nl": {
+          "label": "Bedrag"
+        },
+        "pl": {
+          "label": "Kwota"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "handover_notes_handover_id",
+      "type": "m2o",
+      "field": "handover_id",
+      "target": "accountant_handovers",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

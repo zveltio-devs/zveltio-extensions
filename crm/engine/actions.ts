@@ -1,38 +1,41 @@
 import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
 
+// What the CRM does beyond a plain edit. The engine runs each action as the
+// caller, in the request's transaction, through the data API: the collections'
+// permissions, revisions and flows are those of any other write.
+type Row = Record<string, unknown>;
+
+const CLOSED = ['won', 'lost'];
+
+async function deal(host: Parameters<ExtensionAction>[1], id: string): Promise<Row> {
+  const d = await host.collections.read('deals', id);
+  if (!d) throw new ActionRefusal(404, 'deal_not_found', 'No such deal.');
+  return d;
+}
+
 /**
- * Settle a draft or pending transaction: `completed`, paid on `paid_date`
- * (today in the tenant's time zone when omitted). A business rule, not a field edit — so it is an
- * action (`POST /ext/crm/actions/markPaid`) and not a PATCH the form could send
- * with any status: settling one already completed, cancelled or refunded is
- * refused with 409, and one the caller cannot see answers 404.
- *
- * The status test is repeated as the update's precondition (`expect`), on the
- * row locked for the write: of two concurrent calls on one open transaction,
- * the second waits and is refused with 409 `precondition_failed`.
- *
- * The engine runs it as the caller, inside the request transaction, through
- * the data API (`host.collections`): the `transactions` collection permission,
- * column rules, revisions, flows and audit are the PATCH's own.
+ * Take a deal to another stage. Won and lost close it, on today's date in the
+ * tenant's time zone; any other stage opens it again, so the numbers by month
+ * follow the stage. The reason is kept for a lost deal only.
  */
-const markPaid: ExtensionAction = async (input, host) => {
-  const { id, paid_date } = input as { id: string; paid_date?: string };
-  const tx = await host.collections.read('transactions', id);
-  if (!tx) throw new ActionRefusal(404, 'transaction_not_found', 'No such transaction.');
-  if (tx.status !== 'draft' && tx.status !== 'pending') {
-    throw new ActionRefusal(
-      409,
-      'transaction_not_open',
-      `A ${String(tx.status)} transaction cannot be marked paid.`,
-    );
-  }
-  return host.collections.update(
-    'transactions',
-    id,
-    // `?? 'UTC'`: an engine older than `host.timezone` hands none.
-    { status: 'completed', paid_date: paid_date ?? todayIn(host.timezone ?? 'UTC') },
-    { expect: { status: ['draft', 'pending'] } },
-  );
+const moveDeal: ExtensionAction = async (input, host) => {
+  const { id, stage, lost_reason } = input as { id: string; stage: string; lost_reason?: string };
+  const d = await deal(host, id);
+  const closed = CLOSED.includes(stage);
+  return host.collections.update('deals', id, {
+    stage,
+    closed_on: !closed ? null : d.stage === stage && d.closed_on ? d.closed_on : todayIn(host.timezone),
+    lost_reason: stage === 'lost' ? lost_reason || (d.lost_reason ?? null) : null,
+  });
 };
 
-export const crmActions = { markPaid };
+/** An activity is done once; of two people who press it, the second is told. */
+const completeActivity: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const a = await host.collections.read('crm_activities', id);
+  if (!a) throw new ActionRefusal(404, 'activity_not_found', 'No such activity.');
+  if (a.done_at) throw new ActionRefusal(409, 'already_done', 'This activity is already done.');
+  return host.collections.update('crm_activities', id, { done_at: new Date().toISOString() }, { expect: { done_at: [null] } });
+};
+
+export const crmActions = { moveDeal, completeActivity };

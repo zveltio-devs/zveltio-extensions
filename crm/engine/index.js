@@ -39,17 +39,33 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "sitemap.xml"
 ]);
 // engine/actions.ts
-var markPaid = async (input, host) => {
-  const { id, paid_date } = input;
-  const tx = await host.collections.read("transactions", id);
-  if (!tx)
-    throw new ActionRefusal(404, "transaction_not_found", "No such transaction.");
-  if (tx.status !== "draft" && tx.status !== "pending") {
-    throw new ActionRefusal(409, "transaction_not_open", `A ${String(tx.status)} transaction cannot be marked paid.`);
-  }
-  return host.collections.update("transactions", id, { status: "completed", paid_date: paid_date ?? todayIn(host.timezone ?? "UTC") }, { expect: { status: ["draft", "pending"] } });
+var CLOSED = ["won", "lost"];
+async function deal(host, id) {
+  const d = await host.collections.read("deals", id);
+  if (!d)
+    throw new ActionRefusal(404, "deal_not_found", "No such deal.");
+  return d;
+}
+var moveDeal = async (input, host) => {
+  const { id, stage, lost_reason } = input;
+  const d = await deal(host, id);
+  const closed = CLOSED.includes(stage);
+  return host.collections.update("deals", id, {
+    stage,
+    closed_on: !closed ? null : d.stage === stage && d.closed_on ? d.closed_on : todayIn(host.timezone),
+    lost_reason: stage === "lost" ? lost_reason || (d.lost_reason ?? null) : null
+  });
 };
-var crmActions = { markPaid };
+var completeActivity = async (input, host) => {
+  const { id } = input;
+  const a = await host.collections.read("crm_activities", id);
+  if (!a)
+    throw new ActionRefusal(404, "activity_not_found", "No such activity.");
+  if (a.done_at)
+    throw new ActionRefusal(409, "already_done", "This activity is already done.");
+  return host.collections.update("crm_activities", id, { done_at: new Date().toISOString() }, { expect: { done_at: [null] } });
+};
+var crmActions = { moveDeal, completeActivity };
 
 // engine/index.ts
 var extension = {
