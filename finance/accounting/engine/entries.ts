@@ -249,8 +249,8 @@ const noRate = (currency: string, date: string) =>
 
 export interface Sale {
   invoice: Row;
-  /** What each line adds to the invoice's base, and whether it sells goods. */
-  lines: { base: number; goods: boolean }[];
+  /** What each line adds to the invoice's base, and whether it sells goods, or is an advance or takes one off. */
+  lines: { base: number; goods: boolean; advance?: boolean }[];
   notes: Row[];
   payments: Row[];
 }
@@ -304,12 +304,17 @@ export function saleEntries({ invoice: i, lines, notes, payments }: Sale, rateAt
   const cash = i.vat_regime === 'vat_on_collection';
   const vat = !charged ? 0 : currency !== 'RON' && i.tax_amount_ron != null ? toCents(i.tax_amount_ron) : times(toCents(i.tax_amount), rate);
 
-  const goods = lines.reduce((s, l) => s + (l.goods ? l.base : 0), 0);
-  const services = lines.reduce((s, l) => s + (l.goods ? 0 : l.base), 0);
+  const sold = lines.filter((l) => !l.advance);
+  const goods = sold.reduce((s, l) => s + (l.goods ? l.base : 0), 0);
+  const services = sold.reduce((s, l) => s + (l.goods ? 0 : l.base), 0);
+  // An advance is owed to the client until the goods are: its base waits in 419, and the final invoice takes it out.
+  const advances = lines.filter((l) => l.advance);
+  const onlyAdvance = advances.length > 0 && sold.length === 0;
+  const advanced = onlyAdvance ? 0 : times(toCents(advances.reduce((s, l) => s + l.base, 0) * (1 - Number(i.discount_percent ?? 0) / 100)), rate);
   const parts: [Purpose, number][] = [['sales_goods', goods], ['sales_services', services]];
   const kept = parts.filter(([, w]) => w !== 0);
   // Weights that cancel out (goods returned against a service) cannot share a sum.
-  const revenue: [Purpose, number][] = kept.length && goods + services !== 0 ? kept : [['sales_services', 1]];
+  const revenue: [Purpose, number][] = onlyAdvance ? [['advances', 1]] : kept.length && goods + services !== 0 ? kept : [['sales_services', 1]];
 
   const out: Entry[] = [];
   const base = { currency, number, partner };
@@ -324,7 +329,8 @@ export function saleEntries({ invoice: i, lines, notes, payments }: Sale, rateAt
       description: `Factura ${number}, ${partner}`,
       lines: drop0([
         { to: 'customers', amount: lei, ...(currency === 'RON' ? {} : { foreign: total }) },
-        ...share(lei - vat, revenue).map(([p, amount]) => ({ to: p, amount: -amount })),
+        ...share(lei - vat - advanced, revenue).map(([p, amount]) => ({ to: p, amount: -amount })),
+        { to: 'advances', amount: -advanced },
         { to: cash ? 'vat_pending' : 'vat_collected', amount: -vat },
       ]),
       // A reversal of an invoice on collection: how much of its VAT was already due is not on the document.

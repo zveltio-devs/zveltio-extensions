@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1.0 (2026-12-28)
+
+- feat: an advance paid on a proforma has an invoice of its own, as VAT is due when it is received (Cod fiscal art. 282): **Invoice an advance**, for a percentage or an amount, one line for each VAT rate. **Convert to invoice** takes the advances off, less what was credited; when they cover all of it, the final invoice is paid once issued. Only for proformas in RON
+- feat: `invoice_lines.advance` marks a line that is an advance, also on an invoice made by hand, and `invoices.advance_for_id` names the proforma
+
 ## 4.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

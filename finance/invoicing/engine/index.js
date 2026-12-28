@@ -83,6 +83,8 @@ var ro = {
   reason: "Motiv",
   corrects: "Corecteaz\u0103 factura",
   corrects_of: "din",
+  advance_on: "Avans conform proformei",
+  advance_off: "Regularizare avans, factura",
   hello: "Bun\u0103 ziua,",
   attached: "Ata\u0219at g\u0103si\u021Bi documentul:",
   regards: "Cu stim\u0103,"
@@ -133,6 +135,8 @@ var WORDS = {
     reason: "Reason",
     corrects: "Corrects invoice",
     corrects_of: "of",
+    advance_on: "Advance on pro forma",
+    advance_off: "Less advance, invoice",
     hello: "Hello,",
     attached: "Please find attached:",
     regards: "Kind regards,"
@@ -181,6 +185,8 @@ var WORDS = {
     reason: "Grund",
     corrects: "Berichtigt die Rechnung",
     corrects_of: "vom",
+    advance_on: "Anzahlung zur Proforma",
+    advance_off: "Abz\xFCglich Anzahlung, Rechnung",
     hello: "Guten Tag,",
     attached: "anbei erhalten Sie:",
     regards: "Mit freundlichen Gr\xFC\xDFen"
@@ -229,6 +235,8 @@ var WORDS = {
     reason: "Motif",
     corrects: "Corrige la facture",
     corrects_of: "du",
+    advance_on: "Acompte sur la pro forma",
+    advance_off: "Moins acompte, facture",
     hello: "Bonjour,",
     attached: "Veuillez trouver ci-joint :",
     regards: "Cordialement,"
@@ -277,6 +285,8 @@ var WORDS = {
     reason: "Motivo",
     corrects: "Corrige la factura",
     corrects_of: "de",
+    advance_on: "Anticipo sobre la proforma",
+    advance_off: "Menos anticipo, factura",
     hello: "Buenos d\xEDas:",
     attached: "Adjuntamos el documento:",
     regards: "Un saludo,"
@@ -325,6 +335,8 @@ var WORDS = {
     reason: "Motivo",
     corrects: "Rettifica la fattura",
     corrects_of: "del",
+    advance_on: "Acconto sulla proforma",
+    advance_off: "Meno acconto, fattura",
     hello: "Buongiorno,",
     attached: "in allegato trova il documento:",
     regards: "Cordiali saluti,"
@@ -373,6 +385,8 @@ var WORDS = {
     reason: "Indok",
     corrects: "A k\xF6vetkez\u0151 sz\xE1ml\xE1t jav\xEDtja:",
     corrects_of: "kelte:",
+    advance_on: "El\u0151leg a proforma alapj\xE1n:",
+    advance_off: "El\u0151leg levon\xE1sa, sz\xE1mla",
     hello: "Tisztelt \xDCgyfel\xFCnk!",
     attached: "Mell\xE9kelten k\xFCldj\xFCk:",
     regards: "\xDCdv\xF6zlettel,"
@@ -421,6 +435,8 @@ var WORDS = {
     reason: "Reden",
     corrects: "Corrigeert factuur",
     corrects_of: "van",
+    advance_on: "Voorschot op pro forma",
+    advance_off: "Min voorschot, factuur",
     hello: "Goedendag,",
     attached: "In de bijlage vindt u:",
     regards: "Met vriendelijke groet,"
@@ -469,6 +485,8 @@ var WORDS = {
     reason: "Pow\xF3d",
     corrects: "Koryguje faktur\u0119",
     corrects_of: "z dnia",
+    advance_on: "Zaliczka do pro formy",
+    advance_off: "Minus zaliczka, faktura",
     hello: "Dzie\u0144 dobry,",
     attached: "w za\u0142\u0105czniku przesy\u0142amy dokument:",
     regards: "Z powa\u017Caniem,"
@@ -649,7 +667,7 @@ var AMOUNTS = [
   "po_number",
   "language"
 ];
-var LINE = ["product_id", "description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order"];
+var LINE = ["product_id", "description", "quantity", "unit", "unit_price", "tax_rate", "total", "sort_order", "advance"];
 var pick = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 async function copyLines(host, from, to) {
   const lines = await all(host, L, { invoice_id: from }, "sort_order");
@@ -799,6 +817,7 @@ var createInvoice = async (input, host) => {
       tax_rate: x.tax_rate,
       total: round2(x.base + x.vat),
       sort_order: x.sort_order,
+      advance: x.l.advance ?? false,
       metadata: x.l.metadata ?? {}
     });
   }
@@ -842,15 +861,90 @@ async function passDue(host) {
   return { marked: late.length };
 }
 var markOverdue = (_input, host) => passDue(host);
+var converted = async (host, id) => records(await host.collections.list(I, { filter: { converted_from_id: id }, limit: 1, count: "none" }))[0];
+async function advancesOf(host, id) {
+  const out = [];
+  for (const inv of await all(host, I, { advance_for_id: id, status: { neq: "cancelled" } }, "issue_date")) {
+    const notes = await all(host, CN, { original_invoice_id: inv.id, status: { in: ["issued", "partially_applied", "applied"] } });
+    const credited = notes.reduce((s, c) => s + n(c.total), 0);
+    out.push({ inv, left: n(inv.total) ? Math.max(0, 1 - credited / n(inv.total)) : 0 });
+  }
+  return out;
+}
+var createAdvance = async (input, host) => {
+  const { id, percent, amount } = blankless(input);
+  const p = await load(host, I, id, "invoice");
+  if (p.doc_type !== "proforma")
+    throw new ActionRefusal(409, "not_a_proforma", "An advance is invoiced on a proforma.");
+  if (p.status === "draft" || p.status === "cancelled")
+    throw new ActionRefusal(409, "proforma_not_issued", "Issue the proforma first: the advance names its number.");
+  if (p.currency !== "RON") {
+    throw new ActionRefusal(409, "advance_currency", "An advance in another currency is taken off at the rate of its own day: make its invoice by hand, with lines marked as an advance.");
+  }
+  await host.collections.update(I, id, { status: p.status }, { expect: { status: [String(p.status)] } });
+  const done = await converted(host, id);
+  if (done)
+    throw new ActionRefusal(409, "already_converted", `Already converted to ${done.number ?? "a draft invoice"}.`);
+  const total = n(p.total);
+  const before = await advancesOf(host, id);
+  const open = round2(before.reduce((s, a) => s - n(a.inv.total) * a.left, total));
+  if (amount === undefined === (percent === undefined))
+    throw new ActionRefusal(400, "advance_amount", "Say how much the advance is: a percentage of the proforma, or an amount with VAT.");
+  const asked = amount ?? round2(total * n(percent) / 100);
+  if (asked <= 0 || asked > open)
+    throw new ActionRefusal(409, "advance_too_large", `An advance is more than 0 and at most the ${open} not invoiced yet.`);
+  const charged = chargesVat(p.vat_regime);
+  const w = WORDS[String(p.language)] ?? WORDS.ro;
+  const taken = new Map;
+  for (const { inv, left } of asked === open ? before : []) {
+    for (const b of inv.vat_breakdown ?? [])
+      taken.set(n(b.rate), (taken.get(n(b.rate)) ?? 0) + round2(n(b.base) * left));
+  }
+  const { lines, sums } = priced((p.vat_breakdown ?? []).map((b, i) => ({
+    quantity: 1,
+    unit_price: asked === open ? round2(n(b.base) - (taken.get(n(b.rate)) ?? 0)) : round2(asked * (n(b.base) + n(b.vat)) / total / (charged ? 1 + n(b.rate) / 100 : 1)),
+    tax_rate: n(b.rate),
+    sort_order: i
+  })), { discount: 0, charged });
+  const today = todayIn(host.timezone);
+  const inv = await host.collections.insert(I, {
+    ...pick(p, [...PARTY, ...AMOUNTS]),
+    ...sums,
+    discount_percent: 0,
+    doc_type: "invoice",
+    issue_date: today,
+    due_date: day(p.due_date) > today ? p.due_date : today,
+    advance_for_id: id
+  });
+  for (const { base, vat, ...l } of lines) {
+    await host.collections.insert(L, { ...l, invoice_id: inv.id, description: `${w.advance_on} ${p.number}`, total: round2(base + vat), advance: true, metadata: {} });
+  }
+  return inv;
+};
 var convertProforma = async (input, host) => {
   const { id } = input;
   const p = await load(host, I, id, "invoice");
   if (p.doc_type !== "proforma")
     throw new ActionRefusal(409, "not_a_proforma", "Only a proforma converts to an invoice.");
   await host.collections.update(I, id, { status: p.status }, { expect: { status: [String(p.status)] } });
-  const done = records(await host.collections.list(I, { filter: { converted_from_id: id }, limit: 1, count: "none" }))[0];
+  const done = await converted(host, id);
   if (done)
     throw new ActionRefusal(409, "already_converted", `Already converted to ${done.number ?? done.id}.`);
+  const advances = await advancesOf(host, id);
+  if (advances.some((a) => a.inv.status === "draft")) {
+    throw new ActionRefusal(409, "advance_draft", "An advance invoice on this proforma is still a draft: issue it, or delete it.");
+  }
+  const off = [];
+  const w = WORDS[String(p.language)] ?? WORDS.ro;
+  for (const { inv, left } of advances) {
+    if (left === 0)
+      continue;
+    for (const l of await all(host, L, { invoice_id: inv.id }, "sort_order")) {
+      off.push({ description: `${w.advance_off} ${inv.number}, ${day(inv.issue_date)}`, quantity: -1, unit_price: round2(n(l.unit_price) * left), tax_rate: n(l.tax_rate), advance: true });
+    }
+  }
+  if (off.length)
+    return lessAdvances(host, p, off);
   const inv = await host.collections.insert(I, {
     ...pick(p, [...PARTY, ...AMOUNTS, "delivery_date", "due_date"]),
     doc_type: "invoice",
@@ -860,6 +954,31 @@ var convertProforma = async (input, host) => {
   await copyLines(host, id, String(inv.id));
   return inv;
 };
+async function lessAdvances(host, p, off) {
+  const kept = (await all(host, L, { invoice_id: p.id }, "sort_order")).map((l) => ({
+    ...pick(l, LINE),
+    quantity: n(l.quantity),
+    unit_price: n(l.unit_price) * (1 - n(p.discount_percent) / 100),
+    tax_rate: n(l.tax_rate),
+    metadata: l.metadata ?? {}
+  }));
+  const { lines, sums } = priced([...kept, ...off.map((l) => ({ ...l, quantity: n(l.quantity), unit_price: n(l.unit_price), tax_rate: n(l.tax_rate), metadata: {} }))], {
+    discount: 0,
+    charged: chargesVat(p.vat_regime)
+  });
+  const inv = await host.collections.insert(I, {
+    ...pick(p, [...PARTY, ...AMOUNTS, "delivery_date", "due_date"]),
+    ...sums,
+    discount_percent: 0,
+    doc_type: "invoice",
+    issue_date: todayIn(host.timezone),
+    converted_from_id: p.id
+  });
+  for (const [i, { base, vat, ...l }] of lines.entries()) {
+    await host.collections.insert(L, { ...l, invoice_id: inv.id, sort_order: i, total: round2(base + vat) });
+  }
+  return inv;
+}
 function nextIssue(i) {
   const months = { monthly: 1, quarterly: 3, yearly: 12 }[String(i.recurring_interval)];
   return months ? addMonths(day(i.issue_date), months) : null;
@@ -931,7 +1050,10 @@ async function issueDraft(host, id, also = {}) {
   if (inv.status !== "draft")
     throw new ActionRefusal(409, "invoice_not_draft", "Only a draft is sent.");
   const claimed = inv.number ? { number: inv.number, series: inv.series } : await claimNumber(host, String(inv.doc_type), inv.series ? String(inv.series) : undefined);
-  return host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series, ...also }, { expect: { status: ["draft"] } });
+  const sent = await host.collections.update(I, id, { status: "sent", number: claimed.number, series: claimed.series, ...also }, { expect: { status: ["draft"] } });
+  if (inv.doc_type !== "invoice" || !inv.converted_from_id || n(inv.total) !== 0)
+    return sent;
+  return host.collections.update(I, id, { status: "paid", paid_at: new Date().toISOString() }, { expect: { status: ["sent"] } });
 }
 var sendInvoice = (input, host) => issueDraft(host, input.id);
 var deleteDraft = async (input, host) => {
@@ -946,6 +1068,10 @@ var deleteDraft = async (input, host) => {
 var cancelInvoice = async (input, host) => {
   const { id } = input;
   const inv = await load(host, I, id, "invoice");
+  const final = inv.advance_for_id ? await converted(host, String(inv.advance_for_id)) : undefined;
+  if (final && final.status !== "cancelled") {
+    throw new ActionRefusal(409, "advance_taken_off", `This advance is taken off ${final.number ?? "a draft invoice"}: cancel or delete that one first.`);
+  }
   return host.collections.update(I, id, { status: "cancelled", ...inv.email_status === "queued" ? { email_status: null } : {} }, { expect: { status: ["draft", ...PAYABLE] } });
 };
 var createSeries = async (input, host) => host.collections.insert("document_series", blankless(input));
@@ -1211,6 +1337,7 @@ var invoicingActions = {
   createInvoice,
   recordPayment,
   markOverdue,
+  createAdvance,
   convertProforma,
   generateNext,
   automateNext,

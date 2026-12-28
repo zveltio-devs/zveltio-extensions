@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.3 (2026-12-28)
+
+- fix: the lines of an advance invoice, and of the final one that takes it off, are reported on 419 with the tax code of their rate
+
 ## 3.0.2 (2026-12-28)
 
 - the month-end revaluation of what is owed in another currency, which **Accounting** 4.2.0 posts, stays with its customer or supplier when it is taken back; one that could not be posted is listed, and so is a day's cost of goods

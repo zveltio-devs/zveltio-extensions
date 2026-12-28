@@ -65,6 +65,7 @@
     "emailed_at",
     "email_error",
     "converted_from_id",
+    "advance_for_id",
     "generated_from_id",
     "notes"
   ],
@@ -231,6 +232,35 @@
             "sent",
             "partially_paid",
             "overdue"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "createAdvance",
+      "label": "invoicing.action.advance",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "percent",
+        "amount"
+      ],
+      "when": [
+        {
+          "field": "doc_type",
+          "op": "eq",
+          "value": "proforma"
+        },
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "sent",
+            "overdue",
+            "partially_paid"
           ]
         }
       ]

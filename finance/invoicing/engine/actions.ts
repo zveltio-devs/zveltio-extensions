@@ -191,7 +191,7 @@ const AMOUNTS = [
   'currency', 'subtotal', 'tax_rate', 'tax_amount', 'total', 'discount_amount', 'discount_percent', 'vat_breakdown',
   'vat_regime', 'vat_exemption_reason', 'exchange_rate', 'exchange_date', 'tax_amount_ron', 'notes', 'footer_notes', 'po_number', 'language',
 ];
-const LINE = ['product_id', 'description', 'quantity', 'unit', 'unit_price', 'tax_rate', 'total', 'sort_order'];
+const LINE = ['product_id', 'description', 'quantity', 'unit', 'unit_price', 'tax_rate', 'total', 'sort_order', 'advance'];
 const pick = (row: Row, keys: string[]) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
 
 async function copyLines(host: Data, from: string, to: string): Promise<number> {
@@ -215,6 +215,7 @@ type LineIn = {
   sort_order?: number;
   metadata?: Row;
   product?: string;
+  advance?: boolean;
 };
 
 /** A line with its product, if it has one, looked up. */
@@ -409,6 +410,7 @@ const createInvoice: ExtensionAction = async (input, host) => {
       tax_rate: x.tax_rate,
       total: round2(x.base + x.vat),
       sort_order: x.sort_order,
+      advance: x.l.advance ?? false,
       metadata: x.l.metadata ?? {},
     });
   }
@@ -473,10 +475,83 @@ export async function passDue(host: Data) {
 
 const markOverdue: ExtensionAction = (_input, host) => passDue(host);
 
+/** The invoice a proforma was converted into, if it was. */
+const converted = async (host: Data, id: string): Promise<Row | undefined> =>
+  records(await host.collections.list(I, { filter: { converted_from_id: id }, limit: 1, count: 'none' }))[0];
+
+/** The advance invoices of a proforma that stand, each with the part of it that its credit notes left. */
+async function advancesOf(host: Data, id: string): Promise<{ inv: Row; left: number }[]> {
+  const out: { inv: Row; left: number }[] = [];
+  for (const inv of await all(host, I, { advance_for_id: id, status: { neq: 'cancelled' } }, 'issue_date')) {
+    const notes = await all(host, CN, { original_invoice_id: inv.id, status: { in: ['issued', 'partially_applied', 'applied'] } });
+    const credited = notes.reduce((s, c) => s + n(c.total), 0);
+    out.push({ inv, left: n(inv.total) ? Math.max(0, 1 - credited / n(inv.total)) : 0 });
+  }
+  return out;
+}
+
+/**
+ * An invoice for part of a proforma, paid before the goods or the work: VAT is
+ * due on an advance when it is received (Cod fiscal art. 282 alin. (2) lit. b)),
+ * so it needs an invoice of its own. One line for each VAT rate of the
+ * proforma, in proportion. The final invoice takes it off (`convertProforma`).
+ */
+const createAdvance: ExtensionAction = async (input, host) => {
+  const { id, percent, amount } = blankless(input as { id: string; percent?: number; amount?: number });
+  const p = await load(host, I, id, 'invoice');
+  if (p.doc_type !== 'proforma') throw new ActionRefusal(409, 'not_a_proforma', 'An advance is invoiced on a proforma.');
+  if (p.status === 'draft' || p.status === 'cancelled') throw new ActionRefusal(409, 'proforma_not_issued', 'Issue the proforma first: the advance names its number.');
+  if (p.currency !== 'RON') {
+    throw new ActionRefusal(409, 'advance_currency', 'An advance in another currency is taken off at the rate of its own day: make its invoice by hand, with lines marked as an advance.');
+  }
+  // As a conversion does: two advances at once, or one beside a conversion, take turns.
+  await host.collections.update(I, id, { status: p.status }, { expect: { status: [String(p.status)] } });
+  const done = await converted(host, id);
+  if (done) throw new ActionRefusal(409, 'already_converted', `Already converted to ${done.number ?? 'a draft invoice'}.`);
+  const total = n(p.total);
+  const before = await advancesOf(host, id);
+  const open = round2(before.reduce((s, a) => s - n(a.inv.total) * a.left, total));
+  if ((amount === undefined) === (percent === undefined)) throw new ActionRefusal(400, 'advance_amount', 'Say how much the advance is: a percentage of the proforma, or an amount with VAT.');
+  const asked = amount ?? round2((total * n(percent)) / 100);
+  if (asked <= 0 || asked > open) throw new ActionRefusal(409, 'advance_too_large', `An advance is more than 0 and at most the ${open} not invoiced yet.`);
+  const charged = chargesVat(p.vat_regime);
+  const w = WORDS[String(p.language)] ?? (WORDS.ro as Words);
+  // All that is left takes each rate's base to its end, so no cent stays on the final invoice.
+  const taken = new Map<number, number>();
+  for (const { inv, left } of asked === open ? before : []) {
+    for (const b of (inv.vat_breakdown as Row[] | null) ?? []) taken.set(n(b.rate), (taken.get(n(b.rate)) ?? 0) + round2(n(b.base) * left));
+  }
+  const { lines, sums } = priced(
+    ((p.vat_breakdown as { rate: number; base: number; vat: number }[] | null) ?? []).map((b, i) => ({
+      quantity: 1,
+      unit_price:
+        asked === open ? round2(n(b.base) - (taken.get(n(b.rate)) ?? 0)) : round2((asked * (n(b.base) + n(b.vat))) / total / (charged ? 1 + n(b.rate) / 100 : 1)),
+      tax_rate: n(b.rate),
+      sort_order: i,
+    })),
+    { discount: 0, charged },
+  );
+  const today = todayIn(host.timezone);
+  const inv = await host.collections.insert(I, {
+    ...pick(p, [...PARTY, ...AMOUNTS]),
+    ...sums,
+    discount_percent: 0,
+    doc_type: 'invoice',
+    issue_date: today,
+    due_date: day(p.due_date) > today ? p.due_date : today,
+    advance_for_id: id,
+  });
+  for (const { base, vat, ...l } of lines) {
+    await host.collections.insert(L, { ...l, invoice_id: inv.id, description: `${w.advance_on} ${p.number}`, total: round2(base + vat), advance: true, metadata: {} });
+  }
+  return inv;
+};
+
 /**
  * A proforma requests payment and records no supply. Converting copies it into
  * a draft invoice, numbered from the invoice series when sent, and remembers
- * its source.
+ * its source. The advances invoiced on it are taken off, each line of theirs
+ * with its own VAT.
  */
 const convertProforma: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
@@ -485,8 +560,21 @@ const convertProforma: ExtensionAction = async (input, host) => {
   // A same-value write locks the proforma until commit, so a concurrent
   // conversion waits here and then sees this one's invoice.
   await host.collections.update(I, id, { status: p.status }, { expect: { status: [String(p.status)] } });
-  const done = records(await host.collections.list(I, { filter: { converted_from_id: id }, limit: 1, count: 'none' }))[0];
+  const done = await converted(host, id);
   if (done) throw new ActionRefusal(409, 'already_converted', `Already converted to ${done.number ?? done.id}.`);
+  const advances = await advancesOf(host, id);
+  if (advances.some((a) => a.inv.status === 'draft')) {
+    throw new ActionRefusal(409, 'advance_draft', 'An advance invoice on this proforma is still a draft: issue it, or delete it.');
+  }
+  const off: Row[] = [];
+  const w = WORDS[String(p.language)] ?? (WORDS.ro as Words);
+  for (const { inv, left } of advances) {
+    if (left === 0) continue;
+    for (const l of await all(host, L, { invoice_id: inv.id }, 'sort_order')) {
+      off.push({ description: `${w.advance_off} ${inv.number}, ${day(inv.issue_date)}`, quantity: -1, unit_price: round2(n(l.unit_price) * left), tax_rate: n(l.tax_rate), advance: true });
+    }
+  }
+  if (off.length) return lessAdvances(host, p, off);
   const inv = await host.collections.insert(I, {
     ...pick(p, [...PARTY, ...AMOUNTS, 'delivery_date', 'due_date']),
     doc_type: 'invoice',
@@ -496,6 +584,33 @@ const convertProforma: ExtensionAction = async (input, host) => {
   await copyLines(host, id, String(inv.id));
   return inv;
 };
+
+/** A proforma's draft invoice with advances taken off. A discount goes into the prices: the advances were agreed after it. */
+async function lessAdvances(host: Host, p: Row, off: Row[]): Promise<Row> {
+  const kept = (await all(host, L, { invoice_id: p.id }, 'sort_order')).map((l) => ({
+    ...pick(l, LINE),
+    quantity: n(l.quantity),
+    unit_price: n(l.unit_price) * (1 - n(p.discount_percent) / 100),
+    tax_rate: n(l.tax_rate),
+    metadata: l.metadata ?? {},
+  }));
+  const { lines, sums } = priced([...kept, ...off.map((l) => ({ ...l, quantity: n(l.quantity), unit_price: n(l.unit_price), tax_rate: n(l.tax_rate), metadata: {} }))], {
+    discount: 0,
+    charged: chargesVat(p.vat_regime),
+  });
+  const inv = await host.collections.insert(I, {
+    ...pick(p, [...PARTY, ...AMOUNTS, 'delivery_date', 'due_date']),
+    ...sums,
+    discount_percent: 0,
+    doc_type: 'invoice',
+    issue_date: todayIn(host.timezone),
+    converted_from_id: p.id,
+  });
+  for (const [i, { base, vat, ...l }] of lines.entries()) {
+    await host.collections.insert(L, { ...l, invoice_id: inv.id, sort_order: i, total: round2(base + vat) });
+  }
+  return inv;
+}
 
 /** The date of the invoice after this one, or null when it does not recur. */
 function nextIssue(i: Row): string | null {
@@ -589,12 +704,15 @@ async function issueDraft(host: Data, id: string, also: Row = {}): Promise<Row> 
   const claimed = inv.number
     ? { number: inv.number, series: inv.series }
     : await claimNumber(host, String(inv.doc_type), inv.series ? String(inv.series) : undefined);
-  return host.collections.update(
+  const sent = await host.collections.update(
     I,
     id,
     { status: 'sent', number: claimed.number, series: claimed.series, ...also },
     { expect: { status: ['draft'] } },
   );
+  // Its advances covered all of it: nothing is left to pay.
+  if (inv.doc_type !== 'invoice' || !inv.converted_from_id || n(inv.total) !== 0) return sent;
+  return host.collections.update(I, id, { status: 'paid', paid_at: new Date().toISOString() }, { expect: { status: ['sent'] } });
 }
 
 const sendInvoice: ExtensionAction = (input, host) => issueDraft(host, (input as { id: string }).id);
@@ -662,6 +780,10 @@ const deleteDraft: ExtensionAction = async (input, host) => {
 const cancelInvoice: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
   const inv = await load(host, I, id, 'invoice');
+  const final = inv.advance_for_id ? await converted(host, String(inv.advance_for_id)) : undefined;
+  if (final && final.status !== 'cancelled') {
+    throw new ActionRefusal(409, 'advance_taken_off', `This advance is taken off ${final.number ?? 'a draft invoice'}: cancel or delete that one first.`);
+  }
   return host.collections.update(I, id, { status: 'cancelled', ...(inv.email_status === 'queued' ? { email_status: null } : {}) }, { expect: { status: ['draft', ...PAYABLE] } });
 };
 
@@ -1075,6 +1197,7 @@ export const invoicingActions: Record<string, ExtensionAction> = {
   createInvoice,
   recordPayment,
   markOverdue,
+  createAdvance,
   convertProforma,
   generateNext,
   automateNext,

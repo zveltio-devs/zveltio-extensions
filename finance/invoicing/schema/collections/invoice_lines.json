@@ -179,6 +179,21 @@
         "nl": { "label": "Extra gegevens" },
         "pl": { "label": "Dane dodatkowe" }
       }
+    },
+    {
+      "name": "advance",
+      "type": "boolean",
+      "label": "Advance",
+      "translations": {
+        "ro": { "label": "Avans" },
+        "de": { "label": "Anzahlung" },
+        "fr": { "label": "Acompte" },
+        "es": { "label": "Anticipo" },
+        "it": { "label": "Acconto" },
+        "hu": { "label": "Előleg" },
+        "nl": { "label": "Voorschot" },
+        "pl": { "label": "Zaliczka" }
+      }
     }
   ],
   "relations": [

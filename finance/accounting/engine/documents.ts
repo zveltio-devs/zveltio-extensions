@@ -323,7 +323,7 @@ async function document(run: Run, collection: string, id: string): Promise<void>
   const rateAt = await ratesFor(run, currencyOf(doc), [...payments.filter((p) => p.payment_method !== 'credit_note').map((p) => day(p.payment_date)), ...ends]);
   const sale = {
     invoice: doc,
-    lines: lines.map((l) => ({ base: Number(l.quantity ?? 0) * Number(l.unit_price ?? 0), goods: goods.has(String(l.product_id)) })),
+    lines: lines.map((l) => ({ base: Number(l.quantity ?? 0) * Number(l.unit_price ?? 0), goods: goods.has(String(l.product_id)), advance: Boolean(l.advance) })),
     notes,
     payments,
   };

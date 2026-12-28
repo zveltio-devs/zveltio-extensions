@@ -88,7 +88,7 @@ async function everyPart(host: Host): Promise<Parts> {
       saleParts(
         {
           invoice,
-          lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text(l.product_id)) })),
+          lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text(l.product_id)), advance: Boolean(l.advance) })),
           notes,
           payments,
           noteRates: new Map(notes.map((c) => [text(c.id), ratesOf(c)])),

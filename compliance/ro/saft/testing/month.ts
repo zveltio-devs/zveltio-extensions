@@ -49,7 +49,7 @@ export function month(hard = false): Records {
       r.creditNotes.set(n.id as string, n);
       r.documentLines.set(`credit_notes:${n.id}`, l);
     }
-    const kinds = lines.map((l) => ({ base: Number(l.quantity) * Number(l.unit_price), goods: r.products.get(l.product_id as string)?.kind === 'product' }));
+    const kinds = lines.map((l) => ({ base: Number(l.quantity) * Number(l.unit_price), goods: r.products.get(l.product_id as string)?.kind === 'product', advance: Boolean(l.advance) }));
     post(`invoices:${i.id}`, saleEntries({ invoice: i, lines: kinds, notes: notes.map(([n]) => n), payments }, () => 5));
   };
   const buy = (i: Row, lines: Row[], payments: Row[] = [], account = 'fees') => {
@@ -120,6 +120,12 @@ function hardCases({ r, book, sale, buy, c1, s1 }: any): void {
   sale({ ...c1, id: 'h3', number: 'F6', client_id: 'c4', client_name: 'Maria Ionescu', client_type: 'individual', client_tax_id: '1960101123451', client_city: '', client_county: '', issue_date: '2026-03-17', subtotal: 100, tax_amount: 9, total: 109 }, line(9));
   sale({ ...c1, id: 'h4', number: 'F7', client_id: 'c5', client_name: 'Greșit SRL', client_tax_id: 'RO123', issue_date: '2026-03-17', vat_regime: 'exempt', vat_exemption_reason: 'Scutit', subtotal: 100, tax_amount: 0, total: 100 }, line(0));
   sale({ ...c1, id: 'h5', number: 'F8', issue_date: '2026-03-18', subtotal: -33.33, tax_amount: -7, total: -40.33 }, [{ product_id: 'p1', description: 'Storno', quantity: -1, unit: 'buc', unit_price: 33.33, tax_rate: 21 }]);
+  // An advance on a proforma, and the final invoice that takes it off.
+  const advance = (quantity: number) => ({ product_id: null, description: 'Avans', quantity, unit: 'buc', unit_price: 100, tax_rate: 21, advance: true });
+  sale({ ...c1, id: 'h10', number: 'F9', issue_date: '2026-03-18', subtotal: 100, tax_amount: 21, total: 121 }, [advance(1)]);
+  sale({ ...c1, id: 'h11', number: 'F10', issue_date: '2026-03-25', subtotal: 150, tax_amount: 31.5, total: 181.5 }, [
+    { product_id: 'p1', description: 'Cameră', quantity: 2, unit: 'buc', unit_price: 100, tax_rate: 21 }, ...line(21, 50), advance(-1),
+  ]);
   // Bought abroad: goods in the Union, goods from elsewhere, and with another country's VAT.
   const abroad = { ...s1, vat_total: 0 };
   buy({ ...abroad, id: 'h6', number: 'X1', supplier_id: 's3', supplier_name: 'Ware GmbH', supplier_tax_id: 'DE811569869', supplier_city: 'Köln', supplier_country: 'DE', issue_date: '2026-03-19', subtotal: 100, total: 100 }, [{ description: 'Senzor', quantity: 1, unit: 'H87', net_amount: 100, vat_category: 'K', vat_rate: 0 }], [], 'goods');

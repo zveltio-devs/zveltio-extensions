@@ -146,7 +146,7 @@ export function saleParts(s: Sale & { noteRates: Map<string, Rate[]> }, rateAt: 
     const date = !note && delivered && delivered < e.date ? delivered : e.date;
     if (!charged) {
       const { rows, note: look } = untaxed(i, goods);
-      const base = -(sumOf(e, 'sales_goods') + sumOf(e, 'sales_services'));
+      const base = -(sumOf(e, 'sales_goods') + sumOf(e, 'sales_services') + sumOf(e, 'advances'));
       for (const row of rows) out.parts.push(partOf(e, date, row, base, 0));
       if (look && !note) out.notes.push(noted(look, e));
       continue;
