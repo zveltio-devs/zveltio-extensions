@@ -1,480 +1,213 @@
 {
-  "sduiSchema": 1,
+  "spec": "zveltio.view/2",
+  "id": "pages.all",
   "title": "content.pages.title",
-  "subtitle": "content.pages.subtitle",
-  "newLabel": "common.new",
-  "pageActions": [
+  "type": "tabs",
+  "actions": [
     {
-      "id": "rename-field",
-      "icon": "Pencil",
+      "action": "renameField",
       "label": "content.pages.renameField",
-      "method": "POST",
-      "endpoint": "/ext/content/pages/actions/renameField",
-      "prompt": {
-        "title": "content.pages.renameField.title",
-        "fields": [
-          {
-            "name": "collection",
-            "label": "content.pages.renameField.collection",
-            "required": true,
-            "mono": true,
-            "colSpan": 2
-          },
-          {
-            "name": "from",
-            "label": "content.pages.renameField.from",
-            "required": true,
-            "mono": true,
-            "colSpan": 1
-          },
-          {
-            "name": "to",
-            "label": "content.pages.renameField.to",
-            "required": true,
-            "mono": true,
-            "colSpan": 1
-          }
-        ]
-      }
+      "prompt": [
+        "collection",
+        "from",
+        "to"
+      ]
     }
   ],
-  "resources": [
+  "items": [
     {
-      "id": "sites",
-      "label": "content.pages.allSites",
-      "icon": "Globe",
-      "dataSource": "/api/data/page_sites?sort=name&limit=500",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "collection": "page_sites",
+      "title": "content.pages.allSites",
+      "fields": [
+        "name",
         {
-          "key": "name",
-          "label": "common.col.name"
+          "field": "slug",
+          "display": "mono"
         },
         {
-          "key": "slug",
-          "label": "common.col.slug",
-          "type": "mono"
+          "field": "base_path",
+          "display": "mono"
         },
+        "is_active"
+      ],
+      "sort": "name",
+      "search": true,
+      "actions": [
         {
-          "key": "base_path",
-          "label": "content.pages.field.basePath",
-          "type": "mono"
-        },
-        {
-          "key": "is_active",
-          "label": "common.col.active",
-          "type": "boolean"
+          "navigate": "pages.siteNew",
+          "label": "content.pages.newSite"
         }
       ],
       "rowActions": [
         {
-          "id": "edit",
-          "kind": "edit",
-          "label": "common.edit"
+          "navigate": "pages.site",
+          "label": "content.pages.siteSettings",
+          "params": {
+            "id": {
+              "$record": "id"
+            }
+          }
         },
         {
-          "id": "seed",
+          "action": "seed",
           "label": "content.pages.seed",
-          "method": "POST",
-          "endpoint": "/ext/content/pages/actions/seed",
-          "body": {
-            "site_id": "{id}"
-          },
-          "confirm": "content.pages.confirmSeed"
-        },
-        {
-          "id": "delete",
-          "icon": "Trash2",
-          "variant": "text-error",
-          "label": "common.delete",
-          "method": "DELETE",
-          "endpoint": "/api/data/page_sites/{id}",
-          "confirm": "content.pages.confirmDeleteSite"
+          "confirm": "content.pages.confirmSeed",
+          "input": {
+            "site_id": {
+              "$record": "id"
+            }
+          }
         }
       ],
-      "form": {
-        "endpoint": "/api/data/page_sites",
-        "fields": [
-          {
-            "name": "name",
-            "label": "common.col.name",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "slug",
-            "label": "common.col.slug",
-            "required": true,
-            "mono": true,
-            "colSpan": 1
-          },
-          {
-            "name": "description",
-            "label": "common.col.description",
-            "type": "textarea",
-            "colSpan": 2
-          },
-          {
-            "name": "base_path",
-            "label": "content.pages.field.basePath",
-            "default": "/",
-            "colSpan": 1
-          },
-          {
-            "name": "is_active",
-            "label": "common.col.active",
-            "type": "boolean",
-            "default": false,
-            "colSpan": 1
-          },
-          {
-            "name": "site_name",
-            "label": "content.pages.field.siteName",
-            "colSpan": 1
-          },
-          {
-            "name": "site_logo_url",
-            "label": "content.pages.field.logoUrl",
-            "colSpan": 1
-          },
-          {
-            "name": "theme",
-            "label": "content.pages.field.theme",
-            "type": "json",
-            "mono": true,
-            "rows": 6,
-            "colSpan": 2
-          }
-        ]
-      }
+      "open": "pages.site",
+      "delete": true
     },
     {
-      "id": "pages",
-      "label": "content.pages.openPages",
-      "icon": "Layout",
-      "dataSource": "/api/data/pages?sort=sort_order&limit=500",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "collection": "pages",
+      "title": "content.pages.openPages",
+      "fields": [
+        "title",
         {
-          "key": "title",
-          "label": "common.col.title"
+          "field": "slug",
+          "display": "mono"
         },
+        "site_id",
         {
-          "key": "slug",
-          "label": "common.col.slug",
-          "type": "mono"
+          "field": "kind",
+          "display": "badge",
+          "tones": {
+            "page": "info",
+            "popup": "muted"
+          }
         },
+        "locale"
+      ],
+      "facets": [
+        "kind"
+      ],
+      "sort": "sort_order",
+      "search": true,
+      "actions": [
         {
-          "key": "kind",
-          "label": "content.pages.kind",
-          "type": "badge"
-        },
-        {
-          "key": "locale",
-          "label": "common.col.locale"
+          "navigate": "pages.new",
+          "label": "content.pages.newPage"
         }
       ],
       "rowActions": [
         {
-          "id": "edit-blocks",
-          "icon": "Pencil",
+          "navigate": "pages.builder",
           "label": "content.pages.openBuilder",
-          "kind": "navigate",
-          "href": "/pages/builder/{id}"
+          "params": {
+            "id": {
+              "$record": "id"
+            }
+          }
         },
         {
-          "id": "edit",
-          "kind": "edit",
-          "label": "common.edit"
+          "navigate": "pages.settings",
+          "label": "content.pages.section.settings",
+          "params": {
+            "id": {
+              "$record": "id"
+            }
+          }
         },
         {
-          "id": "publish",
+          "action": "publish",
           "label": "common.publish",
-          "icon": "Send",
-          "method": "POST",
-          "endpoint": "/ext/content/pages/actions/publish",
-          "body": {
-            "id": "{id}"
+          "input": {
+            "id": {
+              "$record": "id"
+            }
           }
-        },
-        {
-          "id": "delete",
-          "icon": "Trash2",
-          "variant": "text-error",
-          "label": "common.delete",
-          "method": "DELETE",
-          "endpoint": "/api/data/pages/{id}",
-          "confirm": "content.pages.confirmDeletePage"
         }
       ],
-      "form": {
-        "endpoint": "/api/data/pages",
-        "fields": [
-          {
-            "name": "site_id",
-            "label": "content.pages.site",
-            "type": "relation",
-            "required": true,
-            "colSpan": 1,
-            "relation": {
-              "dataSource": "/api/data/page_sites?sort=name&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": "name"
-            }
-          },
-          {
-            "name": "title",
-            "label": "common.col.title",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "slug",
-            "label": "common.col.slug",
-            "required": true,
-            "mono": true,
-            "colSpan": 1
-          },
-          {
-            "name": "locale",
-            "label": "common.col.locale",
-            "default": "ro",
-            "colSpan": 1
-          },
-          {
-            "name": "translation_of",
-            "label": "content.pages.field.translationOf",
-            "type": "relation",
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/data/pages?filter=%7B%22kind%22%3A%22page%22%7D&sort=title&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": "title"
-            }
-          },
-          {
-            "name": "kind",
-            "label": "content.pages.kind",
-            "type": "select",
-            "default": "page",
-            "colSpan": 1,
-            "options": [
-              {
-                "value": "page",
-                "label": "content.pages.page"
-              },
-              {
-                "value": "popup",
-                "label": "content.pages.popup"
-              }
-            ]
-          },
-          {
-            "name": "is_homepage",
-            "label": "content.pages.homepage",
-            "type": "boolean",
-            "default": false,
-            "colSpan": 1
-          },
-          {
-            "name": "sort_order",
-            "label": "content.pages.sortOrder",
-            "type": "number",
-            "default": 0,
-            "colSpan": 1
-          },
-          {
-            "name": "meta_title",
-            "label": "content.pages.field.metaTitle",
-            "colSpan": 2
-          },
-          {
-            "name": "meta_description",
-            "label": "content.pages.field.metaDescription",
-            "type": "textarea",
-            "colSpan": 2
-          },
-          {
-            "name": "is_noindex",
-            "label": "content.pages.field.noindex",
-            "type": "boolean",
-            "default": false,
-            "colSpan": 1
-          }
-        ]
-      }
+      "open": "pages.builder",
+      "delete": true
     },
     {
-      "id": "publications",
-      "label": "content.pages.publications",
-      "icon": "Send",
-      "dataSource": "/api/data/page_publications?sort=published_at&order=desc&limit=500",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "collection": "page_publications",
+      "title": "content.pages.publications",
+      "fields": [
+        "title",
         {
-          "key": "title",
-          "label": "common.col.title"
+          "field": "slug",
+          "display": "mono"
         },
-        {
-          "key": "slug",
-          "label": "common.col.slug",
-          "type": "mono"
-        },
-        {
-          "key": "published_at",
-          "label": "common.col.date",
-          "type": "date"
-        }
+        "site_id",
+        "published_at"
       ],
+      "sort": "-published_at",
+      "search": true,
       "rowActions": [
         {
-          "id": "unpublish",
-          "icon": "EyeOff",
-          "variant": "text-error",
+          "action": "unpublish",
           "label": "content.pages.unpublish",
-          "method": "DELETE",
-          "endpoint": "/api/data/page_publications/{id}",
-          "confirm": "content.pages.confirmUnpublish"
-        }
-      ]
-    },
-    {
-      "id": "revisions",
-      "label": "content.pages.revisions",
-      "icon": "History",
-      "dataSource": "/api/data/page_revisions?sort=created_at&order=desc&limit=200&expand=page_id",
-      "dataPath": "records",
-      "columns": [
-        {
-          "key": "page_id_expanded.title",
-          "label": "common.col.title"
-        },
-        {
-          "key": "created_at",
-          "label": "common.col.date",
-          "type": "date"
-        }
-      ],
-      "rowActions": [
-        {
-          "id": "restore",
-          "icon": "RotateCcw",
-          "label": "content.pages.restore",
-          "method": "POST",
-          "endpoint": "/ext/content/pages/actions/restoreRevision",
-          "body": {
-            "id": "{id}"
-          },
-          "confirm": "content.pages.confirmRestore"
-        }
-      ]
-    },
-    {
-      "id": "sections",
-      "label": "content.pages.sections",
-      "icon": "Layers",
-      "dataSource": "/api/data/page_sections?sort=name&limit=500&expand=site_id",
-      "dataPath": "records",
-      "columns": [
-        {
-          "key": "name",
-          "label": "common.col.name"
-        },
-        {
-          "key": "site_id_expanded.name",
-          "label": "content.pages.site"
-        }
-      ],
-      "rowActions": [
-        {
-          "id": "edit",
-          "kind": "edit",
-          "label": "common.edit"
-        },
-        {
-          "id": "delete",
-          "icon": "Trash2",
-          "variant": "text-error",
-          "label": "common.delete",
-          "method": "DELETE",
-          "endpoint": "/api/data/page_sections/{id}",
-          "confirm": "content.pages.confirmDeleteSection"
-        }
-      ],
-      "form": {
-        "endpoint": "/api/data/page_sections",
-        "fields": [
-          {
-            "name": "site_id",
-            "label": "content.pages.site",
-            "type": "relation",
-            "required": true,
-            "colSpan": 1,
-            "relation": {
-              "dataSource": "/api/data/page_sites?sort=name&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": "name"
+          "tone": "danger",
+          "confirm": "content.pages.confirmUnpublish",
+          "input": {
+            "id": {
+              "$record": "id"
             }
-          },
-          {
-            "name": "name",
-            "label": "common.col.name",
-            "required": true,
-            "colSpan": 1
           }
-        ]
-      }
+        }
+      ]
     },
     {
-      "id": "menus",
-      "label": "content.pages.menus",
-      "icon": "Menu",
-      "dataSource": "/api/data/page_menus?sort=menu_key&limit=100",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "collection": "page_revisions",
+      "title": "content.pages.revisions",
+      "fields": [
+        "page_id",
         {
-          "key": "menu_key",
-          "label": "content.pages.field.menuKey",
-          "type": "mono"
+          "field": "created_at",
+          "label": "common.col.date"
         }
       ],
+      "sort": "-created_at",
       "rowActions": [
         {
-          "id": "edit",
-          "kind": "edit",
-          "label": "common.edit"
-        },
+          "action": "restoreRevision",
+          "label": "content.pages.restore",
+          "confirm": "content.pages.confirmRestore",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "page_sections",
+      "title": "content.pages.sections",
+      "fields": [
+        "name",
+        "site_id"
+      ],
+      "sort": "name",
+      "search": true,
+      "open": "pages.section",
+      "delete": true
+    },
+    {
+      "type": "list",
+      "collection": "page_menus",
+      "title": "content.pages.menus",
+      "fields": [
         {
-          "id": "delete",
-          "icon": "Trash2",
-          "variant": "text-error",
-          "label": "common.delete",
-          "method": "DELETE",
-          "endpoint": "/api/data/page_menus/{id}",
-          "confirm": "ext.confirmDelete"
+          "field": "menu_key",
+          "display": "mono"
         }
       ],
-      "form": {
-        "endpoint": "/api/data/page_menus",
-        "fields": [
-          {
-            "name": "menu_key",
-            "label": "content.pages.field.menuKey",
-            "required": true,
-            "mono": true,
-            "colSpan": 2
-          },
-          {
-            "name": "items",
-            "label": "content.pages.field.menuItems",
-            "type": "json",
-            "colSpan": 2
-          }
-        ]
-      }
+      "sort": "menu_key",
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }

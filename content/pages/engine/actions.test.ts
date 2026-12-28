@@ -26,6 +26,9 @@ function fakeHost(seed: Record<string, Row[]>) {
         Object.assign(row, data);
         return row;
       },
+      delete: async (c: string, id: string) => {
+        db[c] = (db[c] ?? []).filter((r) => r.id !== id);
+      },
     },
   };
   return { host: host as never, db };
@@ -132,6 +135,19 @@ describe('publish', () => {
   it('refuses a page that is not there', async () => {
     const { host } = fakeHost({ pages: [] });
     await expect(a.publish({ id: 'nope' }, host)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('unpublish', () => {
+  it('takes the page off the site and keeps its draft and its revisions; an unknown one is refused', async () => {
+    const { host, db } = fakeHost({ pages: [page] });
+    await a.publish({ id: 'p1' }, host);
+    const id = db.page_publications![0]!.id as string;
+    expect(await a.unpublish({ id }, host)).toEqual({ unpublished: id });
+    expect(db.page_publications).toHaveLength(0);
+    expect(db.pages).toHaveLength(1);
+    expect(db.page_revisions).toHaveLength(1);
+    await expect(a.unpublish({ id }, host)).rejects.toMatchObject({ status: 404 });
   });
 });
 

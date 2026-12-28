@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.18.0 (2026-12-28)
+
+- feat: the sites, pages, publications, revisions, sections and menus are views of the current format (`zveltio.view/2`): every list is searched and paged, instead of showing the first 500 records, and says which site a page and a publication belong to; pages are narrowed to pages or pop-ups. Making and changing a site or a page is a screen of its own, and a site's form also has the menu's position and the page path
+- feat: action `unpublish` (`execute` on `page_publications`) takes a page off the site, from its row under **Published**; its draft and its revisions stay. Deleting the publication through the data API does the same, as before
+- **Translation of** offers pop-ups too: the current format has no condition on what a picker offers
+- A section is made in the page builder, by saving a block as one; the list renames it, moves it to another site and deletes it
+
 ## 2.17.0 (2026-12-27)
 
 - feat: a page that is published at a new address keeps the ones it had (`former_slugs` of `page_publications`), and a visitor who follows an old link is taken to it. `movedTo` answers where to; Zveltio's own site host asks it and answers 301. A page that takes an old address over is shown there instead. Needs nothing new from the operator: whoever reads the published pages follows their old addresses
