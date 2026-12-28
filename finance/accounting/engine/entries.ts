@@ -845,39 +845,41 @@ export function payrollEntries({ period: p, date, paidOn, slips, fund, advances 
     sum.employerHealth += toCents(s.cass_difference);
     sum.insurance += toCents(s.cam);
   }
+  // Whole cents from here on.
+  const { salary, sick, net, sickNet, vouchers, pension, health, tax, deductions, employerPension, employerHealth, insurance } = sum;
   const number = `${String(p.month).padStart(2, '0')}/${p.year}`;
   const base = { number, partner: '', currency: 'RON', rate: 1 };
-  const fromSick = sum.sick - sum.sickNet;
-  const taken = sum.pension + sum.health + sum.tax + sum.deductions;
+  const fromSick = sick - sickNet;
+  const taken = pension + health + tax + deductions;
   const out: Entry[] = [
     {
       ...base,
       key: `payroll_periods:${p.id}`,
       kind: 'payroll',
       date,
-      total: sum.salary + sum.sick + sum.vouchers,
+      total: salary + sick + vouchers,
       description: `Salarii ${number}`,
       lines: drop0([
-        { to: 'salaries', amount: sum.salary },
-        { to: 'salaries_owed', amount: -sum.salary },
-        { to: 'sick_pay', amount: sum.sick - fund },
+        { to: 'salaries', amount: salary },
+        { to: 'salaries_owed', amount: -salary },
+        { to: 'sick_pay', amount: sick - fund },
         { to: 'sick_fund', amount: fund },
-        { to: 'sick_owed', amount: -sum.sick },
-        { to: 'meal_vouchers', amount: sum.vouchers },
-        { to: 'vouchers_held', amount: -sum.vouchers },
+        { to: 'sick_owed', amount: -sick },
+        { to: 'meal_vouchers', amount: vouchers },
+        { to: 'vouchers_held', amount: -vouchers },
         { to: 'salaries_owed', amount: taken - fromSick, note: 'Rețineri' },
         { to: 'sick_owed', amount: fromSick, note: 'Rețineri' },
-        { to: 'pension', amount: -sum.pension },
-        { to: 'health', amount: -sum.health },
-        { to: 'salary_tax', amount: -sum.tax },
+        { to: 'pension', amount: -pension },
+        { to: 'health', amount: -health },
+        { to: 'salary_tax', amount: -tax },
         { to: 'salary_advances', amount: -advances },
-        { to: 'withheld', amount: advances - sum.deductions },
-        { to: 'pension_cost', amount: sum.employerPension },
-        { to: 'pension', amount: -sum.employerPension, note: 'Angajator' },
-        { to: 'health_cost', amount: sum.employerHealth },
-        { to: 'health', amount: -sum.employerHealth, note: 'Angajator' },
-        { to: 'work_insurance_cost', amount: sum.insurance },
-        { to: 'work_insurance', amount: -sum.insurance },
+        { to: 'withheld', amount: advances - deductions },
+        { to: 'pension_cost', amount: employerPension },
+        { to: 'pension', amount: -employerPension, note: 'Angajator' },
+        { to: 'health_cost', amount: employerHealth },
+        { to: 'health', amount: -employerHealth, note: 'Angajator' },
+        { to: 'work_insurance_cost', amount: insurance },
+        { to: 'work_insurance', amount: -insurance },
       ]),
     },
   ];
@@ -887,12 +889,12 @@ export function payrollEntries({ period: p, date, paidOn, slips, fund, advances 
       key: `payroll_paid:${p.id}`,
       kind: 'payment',
       date: paidOn,
-      total: sum.net,
+      total: net,
       description: `Plată salarii ${number}`,
       lines: drop0([
-        { to: 'salaries_owed', amount: sum.net - sum.sickNet },
-        { to: 'sick_owed', amount: sum.sickNet },
-        { to: 'bank', amount: -sum.net },
+        { to: 'salaries_owed', amount: net - sickNet },
+        { to: 'sick_owed', amount: sickNet },
+        { to: 'bank', amount: -net },
       ]),
     });
   }
