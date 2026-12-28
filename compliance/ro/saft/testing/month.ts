@@ -1,6 +1,7 @@
 // A month of documents for the tests. The ledger is made by `finance/accounting`'s
 // own rules (`entries.ts`), so what is tested is the pair as it runs: the same
 // invoices, posted there and reported here.
+import { boughtOf } from '../../../../finance/accounting/engine/documents';
 import { type Entry, PURPOSES, purchaseEntries, saleEntries } from '../../../../finance/accounting/engine/entries';
 import type { Records } from '../engine/books';
 import type { Row } from '../engine/codes';
@@ -19,7 +20,7 @@ export function month(hard = false): Records {
   accounts.push({ id: 'capital', code: '1012', name: 'Capital subscris vărsat', type: 'equity' }, { id: 'bankfee', code: '627', name: 'Servicii bancare', type: 'expense' }, { id: 'due', code: '4423', name: 'TVA de plată', type: 'liability' });
   const r: Records = {
     from: '2026-03-01', to: '2026-03-31', own: '0018547290', accounts, entries: [], lines: [], posted: [], purposes: new Map(Object.keys(PURPOSES).map((p) => [p, p])),
-    invoices: new Map(), creditNotes: new Map(), purchases: new Map(), documentLines: new Map(), paid: new Map(),
+    invoices: new Map(), creditNotes: new Map(), purchases: new Map(), documentLines: new Map(), parts: new Map(), paid: new Map(),
     products: new Map([['p1', { id: 'p1', sku: 'CAM-1', name: 'Cameră', kind: 'product', unit: 'buc' }], ['p2', { id: 'p2', sku: '', name: 'Montaj', kind: 'service', unit: 'ora' }]]),
     partners: new Map([['c1', { id: 'c1', name: 'Client SRL', tax_id: 'RO14399840', city: 'Iași', county: 'Iași', country: 'RO', type: 'company' }]]),
   };
@@ -32,7 +33,8 @@ export function month(hard = false): Records {
   const post = (root: string, entries: Entry[], purchases = 'fees', firm = 'normal') => {
     for (const e of entries) {
       const lines = e.lines.map((l) => ({
-        account_id: l.to === 'purchases' ? purchases : l.to,
+        account_id: l.account ?? (l.to === 'purchases' ? purchases : l.to),
+        ...(l.note ? { description: l.note } : {}),
         debit: Math.max(l.amount, 0) / 100,
         credit: Math.max(-l.amount, 0) / 100,
         ...(l.foreign ? { currency: e.currency, amount_foreign: Math.abs(l.foreign) / 100 } : {}),
@@ -52,11 +54,13 @@ export function month(hard = false): Records {
     const kinds = lines.map((l) => ({ base: Number(l.quantity) * Number(l.unit_price), goods: r.products.get(l.product_id as string)?.kind === 'product', advance: Boolean(l.advance) }));
     post(`invoices:${i.id}`, saleEntries({ invoice: i, lines: kinds, notes: notes.map(([n]) => n), payments }, () => 5));
   };
-  const buy = (i: Row, lines: Row[], payments: Row[] = [], account = 'fees') => {
+  const buy = (i: Row, lines: Row[], payments: Row[] = [], account = 'fees', how: { parts?: Row[]; deduct?: string } = {}) => {
     r.purchases.set(i.id as string, i);
     r.documentLines.set(`purchase_invoices:${i.id}`, lines);
     for (const p of payments) r.paid.set(`purchase_payments:${p.id}`, p);
-    post(`purchase_invoices:${i.id}`, purchaseEntries({ invoice: i, payments }, 'normal', () => 5), account);
+    post(`purchase_invoices:${i.id}`, purchaseEntries({ invoice: i, payments, bought: boughtOf({ account_id: account, ...how }, how.parts ?? [], new Map(accounts.map((a) => [a.id as string, a.code as string]))) }, 'normal', () => 5), account);
+    if (how.parts) r.parts.set(`purchase_invoices:${i.id}`, how.parts);
+    if (how.deduct) (r.posted.find((p) => p.key === `purchase_invoices:${i.id}`) as Row).deduct = how.deduct;
   };
   const c1 = { client_id: 'c1', client_name: 'Client SRL', client_tax_id: 'RO14399840', client_type: 'company', client_city: 'Iași', client_county: 'Iași', client_country: 'RO', doc_type: 'invoice', status: 'sent', currency: 'RON', vat_regime: 'standard' };
 
@@ -126,6 +130,23 @@ function hardCases({ r, book, sale, buy, c1, s1 }: any): void {
   sale({ ...c1, id: 'h11', number: 'F10', issue_date: '2026-03-25', subtotal: 150, tax_amount: 31.5, total: 181.5 }, [
     { product_id: 'p1', description: 'Cameră', quantity: 2, unit: 'buc', unit_price: 100, tax_rate: 21 }, ...line(21, 50), advance(-1),
   ]);
+  // Fuel with half of its VAT taken back, on collection and half paid; an invoice for a car, its insurance and a gift.
+  const s6 = { ...s1, supplier_id: 's6', supplier_name: 'Auto SRL', supplier_tax_id: 'RO14399840', supplier_city: 'Cluj-Napoca', supplier_county: 'Cluj' };
+  buy({ ...s6, id: 'h12', number: 'X5', issue_date: '2026-03-20', vat_on_collection: true, subtotal: 100, vat_total: 21, total: 121, vat_breakdown: vat([21, 100]) }, [{ description: 'Motorină', quantity: 14, unit: 'LTR', net_amount: 100, vat_category: 'S', vat_rate: 21 }], [{ id: 'h12p', amount: 60.5, payment_date: '2026-03-21', payment_method: 'cash' }], 'fees', { deduct: 'half' });
+  r.accounts.push({ id: 'car', code: '2133', name: 'Mijloace de transport', type: 'asset' });
+  buy(
+    { ...s6, id: 'h13', number: 'X6', issue_date: '2026-03-20', subtotal: 1300, vat_total: 252, total: 1552, vat_breakdown: vat([21, 1200], [0, 100]) },
+    [{ id: 'l1', description: 'Autoturism', quantity: 1, unit: 'H87', net_amount: 1200, vat_category: 'S', vat_rate: 21 }, { id: 'l2', description: 'Asigurare', quantity: 1, unit: 'C62', net_amount: 100, vat_category: 'E', vat_rate: 0 }],
+    [],
+    'fees',
+    {
+      parts: [
+        { id: 'a', line_id: 'l1', description: 'Autoturism', amount: 1100, vat_rate: 21, account_id: 'car', deduct: 'half', sort_order: 0 },
+        { id: 'b', line_id: 'l1', description: 'Autoturism', amount: 100, vat_rate: 21, account_id: 'fees', deduct: 'none', sort_order: 1 },
+        { id: 'c', line_id: 'l2', description: 'Asigurare', amount: 100, vat_rate: 0, account_id: 'fees', deduct: 'full', sort_order: 2 },
+      ],
+    },
+  );
   // Bought abroad: goods in the Union, goods from elsewhere, and with another country's VAT.
   const abroad = { ...s1, vat_total: 0 };
   buy({ ...abroad, id: 'h6', number: 'X1', supplier_id: 's3', supplier_name: 'Ware GmbH', supplier_tax_id: 'DE811569869', supplier_city: 'Köln', supplier_country: 'DE', issue_date: '2026-03-19', subtotal: 100, total: 100 }, [{ description: 'Senzor', quantity: 1, unit: 'H87', net_amount: 100, vat_category: 'K', vat_rate: 0 }], [], 'goods');

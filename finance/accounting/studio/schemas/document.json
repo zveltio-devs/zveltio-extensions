@@ -28,6 +28,7 @@
     "currency",
     "to_check",
     "account_id",
+    "deduct",
     "firm_vat",
     "problem"
   ],
@@ -42,6 +43,7 @@
       },
       "prompt": [
         "account_id",
+        "deduct",
         "remember"
       ],
       "pick": {
@@ -51,6 +53,9 @@
         "account_id": {
           "$record": "account_id"
         },
+        "deduct": {
+          "$record": "deduct"
+        },
         "remember": true
       },
       "when": [
@@ -58,6 +63,26 @@
           "field": "kind",
           "op": "eq",
           "value": "purchase"
+        }
+      ]
+    },
+    {
+      "action": "splitPurchase",
+      "label": "finance.accounting.btn.split",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "kind",
+          "op": "eq",
+          "value": "purchase"
+        },
+        {
+          "field": "account_id",
+          "op": "not_null"
         }
       ]
     },
@@ -98,6 +123,58 @@
         "credit",
         "currency",
         "amount_foreign"
+      ]
+    },
+    {
+      "type": "list",
+      "collection": "purchase_parts",
+      "title": "finance.accounting.ui.parts",
+      "filter": [
+        {
+          "field": "document_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        "description",
+        "amount",
+        "vat_rate",
+        "account_id",
+        "deduct"
+      ],
+      "sort": "sort_order",
+      "rowActions": [
+        {
+          "action": "setPurchasePart",
+          "label": "finance.accounting.btn.setAccount",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "account_id",
+            "deduct",
+            "amount"
+          ],
+          "pick": {
+            "account_id": "accounts"
+          },
+          "prefill": {
+            "account_id": {
+              "$record": "account_id"
+            },
+            "deduct": {
+              "$record": "deduct"
+            },
+            "amount": {
+              "$record": "amount"
+            }
+          }
+        }
       ]
     }
   ]

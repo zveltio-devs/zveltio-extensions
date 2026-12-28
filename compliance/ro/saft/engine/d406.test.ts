@@ -99,6 +99,17 @@ describe('a month with everything that goes wrong', () => {
     expect(codes(b, 'F10')).toEqual([['707', '310344', 20000, 4200], ['704', '310344', 5000, 1050], ['419', '310344', -10000, -2100]]);
     expect(b.sales.find((i) => i.number === 'F10')?.gross).toBe(18150);
   });
+  it('VAT that is not all taken back has its own codes, and is a line of its own in the books', () => {
+    expect(codes(b, 'X5')).toEqual([['622', '341305', 5000, 1050], ['622', '391305', 5000, 1050]]);
+    expect(codes(b, 'X6')).toEqual([['2133', '341104', 55000, 11550], ['2133', '391104', 55000, 11550], ['622', '351104', 10000, 2100], ['622', '308302', 10000, 0]]);
+    expect(b.purchases.find((i) => i.number === 'X6')).toMatchObject({ account: '404', net: 130000, gross: 155200 });
+    const booked = (number: string) => lines(b).filter((l) => l.document === number).map((l) => `${l.side} ${l.account} ${l.amount.lei} ${l.taxes[0]?.code}`);
+    expect(booked('X5')).toEqual([
+      'D 622 5000 341305', 'D 622 5000 391305', 'D 635 1050 000000', 'D 4428 1050 341305', 'C 401 12100 000000',
+      'C 5311 6050 000000', 'D 401 6050 000000', 'C 4428 525 341305', 'D 4426 525 341104',
+    ]);
+    expect(booked('X6')).toContain('D 2133 11550 000000');
+  });
   it('an invoice taken back leaves the invoices and stays in the journal, with its partner and codes', () => {
     expect(b.sales.some((i) => ['F0', 'F5'].includes(i.number))).toBe(false);
     const back = lines(b).filter((l) => l.document === 'F0');

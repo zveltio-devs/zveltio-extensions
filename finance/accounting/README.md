@@ -19,6 +19,11 @@ Romanian VAT return (D300). Invoices and payments post themselves.
 
 - **Documents → To check**: entries a person should look at. **It is right**, or
   **Choose the account**, which can also hold for the supplier's next invoices.
+  Say there how much of its VAT is taken back: all, half (cars and their fuel and repairs,
+  Cod fiscal art. 298) or none. The rest goes to 635, or into the cost of an asset or stock.
+- An invoice for several accounts: open it, **Split by its lines**, then **Choose the
+  account** of each part. A smaller amount divides a part in two. An invoice that is mostly
+  for assets (class 2) is owed on 404, any other on 401.
 - **Documents → Not posted**: what is missing, and why. A day whose goods have no cost
   names them: fill in their cost price in Inventory.
 - **Journal entries**: what no document covers, such as salaries. An entry is a draft

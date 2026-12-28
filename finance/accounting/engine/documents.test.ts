@@ -100,6 +100,26 @@ describe('what a sale posts', () => {
     expect(lines(note)).toEqual({ advances: 30, vat_collected: 6.3, customers: -36.3 });
   });
 
+  it('an invoice on several accounts: assets go to 404 with the VAT that is not taken back in their cost', () => {
+    const invoice = bill({ subtotal: 1000, vat_total: 210, total: 1210, payable: 1210, vat_on_collection: true, vat_breakdown: [{ category: 'S', rate: 21, base: 1000, vat: 210 }] });
+    const bought = [
+      { account: 'car', code: '2133', base: 80000, rate: 21, deduct: 'half' as const },
+      { account: 'fuel', code: '6022', base: 20000, rate: 21, deduct: 'none' as const },
+    ];
+    const [e, half] = purchaseEntries({ invoice, payments: [pay(605)], bought }, 'normal', none);
+    expect(e?.lines.map((l) => [l.to, l.account, l.amount / 100])).toEqual([
+      ['purchases', 'car', 800], ['purchases', 'car', 84], ['purchases', 'fuel', 200], ['vat_not_deducted', undefined, 42], ['vat_pending', undefined, 84], ['asset_suppliers', undefined, -1210],
+    ]);
+    expect(lines(half)).toEqual({ asset_suppliers: 605, bank: -605, vat_pending: -42, vat_deductible: 42 });
+    // Owed by the buyer: all of it is collected, half of it is taken back.
+    const reversed = bill({ vat_total: 0, total: 100, payable: 100, vat_breakdown: [{ category: 'AE', rate: 0, base: 100, vat: 0 }] });
+    const [r] = purchaseEntries({ invoice: reversed, payments: [], bought: [{ base: 1, rate: 0, deduct: 'half' }] }, 'normal', none);
+    expect(lines(r)).toEqual({ purchases: 100, vat_not_deducted: 10.5, vat_deductible: 10.5, vat_collected: -21, suppliers: -100 });
+    // A firm that is not registered takes nothing back: each part costs its VAT too.
+    const [n] = purchaseEntries({ invoice, payments: [], bought }, 'none', none);
+    expect(n?.lines.map((l) => [l.account, l.amount / 100])).toEqual([['car', 968], ['fuel', 242], [undefined, -1210]]);
+  });
+
   it('what is owed in another currency is revalued at each month end, and a payment settles against the last', () => {
     const rates: Record<string, number> = { '2026-03-31': 5.1, '2026-04-30': 4.9, '2026-05-10': 5.2 };
     const at = (_: string, d: string) => rates[d] ?? null;
@@ -306,6 +326,7 @@ describe('the job', () => {
     expect(row.to_check).toBe('account');
     const fuel = [...w.code].find(([, c]) => c === '6022')?.[0];
     await w.books.action('setPurchaseAccount', { id: row.id, account_id: fuel });
+    await w.books.runQueued();
     expect(w.ledger()).toEqual({ 6022: 100, 4426: 21, 401: -121 });
     expect(w.document(`purchase_invoices:${P}`).to_check).toBeNull();
     const next = '22222222-0000-4000-8000-000000000002';
@@ -314,6 +335,43 @@ describe('the job', () => {
     expect(w.document(`purchase_invoices:${next}`)).toMatchObject({ to_check: null, account_id: fuel });
     await w.run();
     expect(w.ledger()).toEqual({ 6022: 200, 4426: 42, 401: -242 });
+  });
+
+  it('VAT taken back by half, for one invoice and the supplier’s next', async () => {
+    const w = await world({}, { purchase_invoices: [purchase()] });
+    const fuel = [...w.code].find(([, c]) => c === '6022')?.[0];
+    await w.books.action('setPurchaseAccount', { id: w.document(`purchase_invoices:${P}`).id, account_id: fuel, deduct: 'half' });
+    await w.books.runQueued();
+    expect(w.ledger()).toEqual({ 6022: 100, 635: 10.5, 4426: 10.5, 401: -121 });
+    w.books.rows('purchase_invoices').push({ ...purchase({ id: '22222222-0000-4000-8000-000000000002', number: 'F 8' }), ...fresh() });
+    await w.run();
+    expect(w.ledger()).toEqual({ 6022: 200, 635: 21, 4426: 21, 401: -242 });
+    const entries = w.books.rows('journal_entries').length;
+    await w.run();
+    expect(w.books.rows('journal_entries')).toHaveLength(entries);
+  });
+
+  it('an invoice divided by its lines, and a line in two; reopened, it is whole again', async () => {
+    const lines = [
+      { id: '77777777-0000-4000-8000-000000000001', invoice_id: P, description: 'Laptop', net_amount: 80, vat_rate: 21, sort_order: 0 },
+      { id: '77777777-0000-4000-8000-000000000002', invoice_id: P, description: 'Motorină', net_amount: 20, vat_rate: 21, sort_order: 1 },
+    ];
+    const w = await world({}, { purchase_invoices: [purchase()], purchase_lines: lines });
+    const { id } = w.document(`purchase_invoices:${P}`);
+    const of = (code: string) => [...w.code].find(([, c]) => c === code)?.[0];
+    await w.books.action('splitPurchase', { id });
+    await expect(w.books.action('splitPurchase', { id })).rejects.toMatchObject({ code: 'already_split' });
+    const part = (description: string) => w.books.rows('purchase_parts').find((p) => p.description === description) as Row;
+    await expect(w.books.action('setPurchasePart', { id: part('Laptop').id, account_id: of('303'), amount: 80.01 })).rejects.toMatchObject({ code: 'part_too_large' });
+    await w.books.action('setPurchasePart', { id: part('Motorină').id, account_id: of('6022'), deduct: 'half' });
+    await w.books.action('setPurchasePart', { id: part('Laptop').id, account_id: of('303'), deduct: 'none', amount: 50 });
+    await w.books.runQueued();
+    expect(w.ledger()).toEqual({ 303: 60.5, 628: 30, 6022: 20, 635: 2.1, 4426: 8.4, 401: -121 });
+    expect(w.document(`purchase_invoices:${P}`)).toMatchObject({ status: 'posted', to_check: null });
+    w.touch('purchase_invoices', P, { status: 'received' });
+    await w.run();
+    expect(w.books.rows('purchase_parts')).toHaveLength(0);
+    expect(w.ledger()).toEqual({});
   });
 
   it('what cannot be posted says why, holds back nothing, and is posted once it can be', async () => {

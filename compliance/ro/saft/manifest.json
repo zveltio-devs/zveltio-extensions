@@ -3,7 +3,7 @@
   "displayName": "SAF-T RO",
   "category": "compliance/ro",
   "description": "Romanian SAF-T (D406), monthly or quarterly, from the ledger, invoices and payments, as the file ANAF takes, with a list of what to check before it is filed",
-  "version": "3.0.3",
+  "version": "3.1.0",
   "zveltioMinVersion": "3.0.0-beta.147",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-saft",
@@ -44,14 +44,14 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "10db8d8cb277981d3e25403b807b69e7570472e8fb878e158f23ab475efa9467",
-    "sourceSha256": "ee0e836206149daa737a4021bdbc215d1cce4d11f6cf02de4b2cb6e94455563c",
+    "engineSha256": "651874c7f2b1be6f69bffe96a209ab5934406b268ab70e98c131a6d735160b87",
+    "sourceSha256": "28ca79bb4f53b47d8c0e8ed253db54874daaa02e08dd66ef65cbbae3a25271b2",
     "schemaSha256": "0977c6b886ab1c230c5640c34511cf41c3336701e128f3bbacafeb4b4654ee08"
   },
   "dependencies": [
     {
       "name": "finance/accounting",
-      "minVersion": "4.0.0"
+      "minVersion": "4.4.0"
     }
   ],
   "optionalDependencies": [
@@ -115,6 +115,7 @@
         "journal_entries",
         "journal_lines",
         "posted_documents",
+        "purchase_parts",
         "posting_accounts",
         "invoices",
         "invoice_lines",
@@ -162,6 +163,7 @@
         "journal_entries",
         "journal_lines",
         "posted_documents",
+        "purchase_parts",
         "posting_accounts",
         "invoices",
         "invoice_lines",

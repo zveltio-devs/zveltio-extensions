@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.4.0 (2026-12-28)
+
+- feat: a supplier's invoice says how much of its VAT is taken back: all, half (cars, Cod fiscal art. 298) or none, also for the supplier's next invoices. What is not goes to 635, or into the cost of an asset or stock. D300 has the whole VAT in its row, and row 31 only what is taken back
+- feat: **Split by its lines** gives each line of a supplier's invoice an account and a VAT rule of its own, and a line can be divided by amount. An invoice sent back to be corrected is whole again
+- feat: an invoice that is mostly for assets (class 2) is owed on 404
+- **Choose the account** posts the invoice again through the posting job, a moment later. It needs posting to be on
+- where posting was started before this version, use **Post documents from a day on** once more, with the same day: it adds the new purposes 404 and 635
+
 ## 4.3.0 (2026-12-28)
 
 - feat: a line of an invoice marked as an advance (**Invoicing** 4.1.0) is posted to advances from customers (419) and its VAT is collected at once; the final invoice takes it out of 419 and books the whole income. Money recorded on a proforma itself is still posted to 419 without VAT: invoice it as an advance instead

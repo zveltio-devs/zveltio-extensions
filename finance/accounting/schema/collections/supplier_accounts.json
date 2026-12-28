@@ -129,6 +129,91 @@
           "label": "Konto"
         }
       }
+    },
+    {
+      "name": "deduct",
+      "type": "enum",
+      "label": "VAT taken back",
+      "options": {
+        "values": [
+          "full",
+          "half",
+          "none"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "full": "All",
+            "half": "Half (cars)",
+            "none": "None"
+          }
+        },
+        "ro": {
+          "label": "TVA dedusă",
+          "values": {
+            "full": "Toată",
+            "half": "Jumătate (mașini)",
+            "none": "Deloc"
+          }
+        },
+        "de": {
+          "label": "Abgezogene Vorsteuer",
+          "values": {
+            "full": "Ganz",
+            "half": "Zur Hälfte (Fahrzeuge)",
+            "none": "Nicht"
+          }
+        },
+        "fr": {
+          "label": "TVA déduite",
+          "values": {
+            "full": "En totalité",
+            "half": "À moitié (véhicules)",
+            "none": "Aucune"
+          }
+        },
+        "es": {
+          "label": "IVA deducido",
+          "values": {
+            "full": "Todo",
+            "half": "La mitad (vehículos)",
+            "none": "Nada"
+          }
+        },
+        "it": {
+          "label": "IVA detratta",
+          "values": {
+            "full": "Tutta",
+            "half": "Metà (veicoli)",
+            "none": "Nessuna"
+          }
+        },
+        "hu": {
+          "label": "Levont áfa",
+          "values": {
+            "full": "Teljes",
+            "half": "Fele (járművek)",
+            "none": "Semmi"
+          }
+        },
+        "nl": {
+          "label": "Afgetrokken btw",
+          "values": {
+            "full": "Alles",
+            "half": "De helft (auto’s)",
+            "none": "Niets"
+          }
+        },
+        "pl": {
+          "label": "Odliczony VAT",
+          "values": {
+            "full": "Cały",
+            "half": "Połowa (pojazdy)",
+            "none": "Wcale"
+          }
+        }
+      }
     }
   ],
   "relations": [

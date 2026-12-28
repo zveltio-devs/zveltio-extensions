@@ -82,6 +82,15 @@ var TAX_CODES = {
   308302: [0, "Achizi\u021Bii scutite de tax\u0103 sau neimpozabile"],
   380200: [0, "Not\u0103 \xEEnchidere TVA"]
 };
+var boughtFor = (code, deduct) => !code.startsWith("30") || deduct === "full" ? [code] : (deduct === "half" ? ["34", "39"] : ["35"]).map((series) => series + code.slice(2));
+var notTaken = (code) => /^3[59]/.test(code);
+for (const [code, [rate, what]] of Object.entries(TAX_CODES)) {
+  if (!code.startsWith("30") || rate === 0)
+    continue;
+  TAX_CODES[`34${code.slice(2)}`] = [rate, `${what}, deductibil 50%`];
+  TAX_CODES[`39${code.slice(2)}`] = [rate, `${what}, nedeductibil 50%`];
+  TAX_CODES[`35${code.slice(2)}`] = [rate, `${what}, nedeductibil`];
+}
 var SOLD = { 21: "310344", 11: "310351", 19: "310317", 9: "310318", 5: "310319" };
 var SOLD_CASH = { 21: "310350", 11: "310354", 19: "310335", 9: "310336", 5: "310337" };
 var soldAt = (rate, on, cash) => rate === 9 && on >= "2025-08-01" ? cash ? "310358" : "310357" : (cash ? SOLD_CASH : SOLD)[rate];
@@ -89,6 +98,8 @@ var BOUGHT = { 21: "301104", 11: "301105", 19: "301101", 9: "301102", 5: "301103
 var BOUGHT_CASH = { 21: "301305", 11: "301306", 19: "301301", 9: "301302", 5: "301303" };
 var boughtAt = (rate, cash) => (cash ? BOUGHT_CASH : BOUGHT)[rate];
 var dueCode = (code) => {
+  if (/^3[459]/.test(code))
+    return code.slice(0, 2) + dueCode(`30${code.slice(2)}`).slice(2);
   for (const [cash, due] of [
     [SOLD_CASH, SOLD],
     [BOUGHT_CASH, BOUGHT]
@@ -286,7 +297,8 @@ var KIND_OF = [
   [/^Plat\u0103 /, "payment"],
   [/^Reevaluare /, "revaluation"]
 ];
-var owedByBuyer = (code) => ["300204", "300504", "300704", "300906"].includes(code);
+var owedByBuyer = (code) => /^3[0459](0204|0504|0704|0906)$/.test(code);
+var isLost = (l) => l.description === "TVA nedeductibil\u0103";
 function booksOf(r) {
   const notes = [];
   const seen = new Set;
@@ -412,11 +424,12 @@ function booksOf(r) {
       return { code, rate, weight: cents(Number(l.quantity ?? 1) * Number(l.unit_price ?? 0)), description: text(l.description), quantity: -Number(l.quantity ?? 1), unit: "C62" };
     });
   };
-  const purchaseItems = (key, i, bought, firm) => {
+  const purchaseItems = (key, i, bought, row) => {
+    const firm = text(row?.firm_vat);
     const from = country(i.supplier_country);
     const about = { date: day(i.issue_date), number: text(i.number), partner: text(i.supplier_name), amount: cents(i.total) };
     const cash = firm === "cash" || i.vat_on_collection === true;
-    const code = (rate, category) => {
+    const code = (rate, category, account) => {
       if (firm === "none")
         return NO_TAX;
       if (from !== "RO") {
@@ -424,7 +437,7 @@ function booksOf(r) {
           note({ note: "foreign_vat", ...about });
           return NO_TAX;
         }
-        const goods = category === "K" || isGoods(bought);
+        const goods = category === "K" || isGoods(account);
         if (goods && !EU.has(from))
           note({ note: "import", ...about });
         return boughtAbroad(from, goods);
@@ -434,10 +447,27 @@ function booksOf(r) {
       return rate === 0 ? "308302" : boughtAt(rate, cash) ?? NO_TAX;
     };
     const lines = r.documentLines.get(key) ?? [];
-    const of = lines.length ? lines.map((l) => ({ rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit) })) : breakdown(i).map((b) => ({ rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: "C62" }));
-    return of.map(({ rate, category, ...x }) => {
-      const c = code(rate, category);
-      return { ...x, code: c, rate: TAX_CODES[c]?.[0] ?? 0, goods: isGoods(bought) };
+    const parts = r.parts.get(key) ?? [];
+    const whole = { account: undefined, deduct: row?.deduct ?? "full" };
+    const line = new Map(lines.map((l) => [text(l.id), l]));
+    const of = parts.length ? parts.map((p) => {
+      const l = line.get(text(p.line_id));
+      const [weight, all] = [cents(p.amount), cents(l?.net_amount)];
+      return {
+        rate: Number(p.vat_rate ?? 0),
+        category: text(l?.vat_category),
+        weight,
+        description: text(p.description),
+        quantity: l && all ? Number(l.quantity ?? 1) * weight / all : 1,
+        unit: unitCode(l?.unit),
+        account: text(p.account_id),
+        deduct: p.deduct ?? "full"
+      };
+    }) : lines.length ? lines.map((l) => ({ ...whole, rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit) })) : breakdown(i).map((b) => ({ ...whole, rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: "C62" }));
+    return of.flatMap(({ rate, category, deduct, ...x }) => {
+      const at = x.account ? codeOf(x.account) : bought;
+      const codes = boughtFor(code(rate, category, at), deduct);
+      return codes.map((c) => ({ ...x, weight: x.weight / codes.length, quantity: x.quantity / codes.length, code: c, rate: TAX_CODES[c]?.[0] ?? 0, goods: isGoods(at) }));
     });
   };
   const docOf = (key, bought) => {
@@ -454,8 +484,7 @@ function booksOf(r) {
       doc = { key, kind: "credit_note", row, party, items: noteItems(key, row) };
     } else if (party && collection === "purchase_invoices") {
       const row = r.purchases.get(id);
-      const firm = text(r.posted.find((p) => p.key === key)?.firm_vat);
-      doc = { key, kind: "purchase", row, party, items: purchaseItems(key, row, bought, firm) };
+      doc = { key, kind: "purchase", row, party, items: purchaseItems(key, row, bought, r.posted.find((p) => p.key === key)) };
     }
     docs.set(key, doc);
     return doc;
@@ -495,13 +524,14 @@ function booksOf(r) {
   const piecesOf = (doc, lines) => {
     const out = new Map;
     const advance = (l) => doc.kind !== "purchase" && codeOf(l.account_id).startsWith("419");
-    const plain = lines.filter((l) => (!sideOf(codeOf(l.account_id)) || advance(l)) && !isVat(codeOf(l.account_id)));
-    const base = doc.kind === "purchase" ? plain.sort((a, b) => Math.abs(net(b)) - Math.abs(net(a))).slice(0, 1) : plain;
+    const plain = lines.filter((l) => (!sideOf(codeOf(l.account_id)) || advance(l)) && !isVat(codeOf(l.account_id)) && !isLost(l));
+    const divided = new Set(doc.items.map((i) => i.account).filter(Boolean));
+    const base = doc.kind !== "purchase" ? plain : divided.size ? plain.filter((l) => divided.has(text(l.account_id))) : plain.sort((a, b) => Math.abs(net(b)) - Math.abs(net(a))).slice(0, 1);
     const sign = doc.kind === "purchase" ? 1 : -1;
     const goodsAccount = r.purposes.get("sales_goods");
     const apart = doc.kind === "sale" && new Set(base.map((l) => text(l.account_id))).size > 1;
     for (const l of base) {
-      const own = apart ? doc.items.filter((i) => advance(l) ? i.advance : !i.advance && i.goods === true === (text(l.account_id) === goodsAccount)) : doc.items;
+      const own = divided.size ? doc.items.filter((i) => i.account === text(l.account_id)) : apart ? doc.items.filter((i) => advance(l) ? i.advance : !i.advance && i.goods === true === (text(l.account_id) === goodsAccount)) : doc.items;
       const items = own.length ? own : doc.items;
       const amounts = share(sign * net(l), items.map((i) => i.weight));
       out.set(l, items.map((item, k) => ({ item, account: codeOf(l.account_id), amount: amounts[k], tax: 0 })));
@@ -510,7 +540,7 @@ function booksOf(r) {
     for (const p of all)
       if (owedByBuyer(p.item.code))
         p.tax = Math.round(p.amount * p.item.rate / 100);
-    const vat = sign * total(lines.filter((l) => isVat(codeOf(l.account_id))).map((l) => net(l)));
+    const vat = sign * total(lines.filter((l) => isVat(codeOf(l.account_id)) || isLost(l)).map((l) => net(l)));
     const taxed = all.filter((p) => p.item.rate && !owedByBuyer(p.item.code));
     share(vat, taxed.map((p) => p.amount * p.item.rate)).forEach((t, k) => {
       taxed[k].tax = t;
@@ -539,7 +569,7 @@ function booksOf(r) {
     const isDoc = from && (from.kind === "sale" || from.kind === "credit_note" || from.kind === "purchase");
     const doc = from && docOf(isDoc ? from.key : from.root, bought);
     const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map;
-    const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate).map((i) => i.code))];
+    const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate && !notTaken(i.code)).map((i) => i.code))];
     const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
     const out = [];
     for (const l of lines) {
@@ -857,6 +887,8 @@ async function records(host, own, from, to) {
   const soldLines = await among(host, "invoice_lines", "invoice_id", of("invoices", "root"));
   const noteLines = await among(host, "credit_note_lines", "credit_note_id", of("credit_notes", "key"));
   const boughtLines = await among(host, "purchase_lines", "invoice_id", of("purchase_invoices", "root"));
+  const divided = await among(host, "purchase_parts", "document_id", touched.filter((p) => p.kind === "purchase").map((p) => text(p.id)));
+  const keys = new Map(touched.map((p) => [text(p.id), text(p.key)]));
   const received = await among(host, "invoice_payments", "id", of("invoice_payments", "key"));
   const paid = await among(host, "purchase_payments", "id", of("purchase_payments", "key"));
   const loose = creditNotes.filter((n) => !n.original_invoice_id).map((n) => text(n.client_id));
@@ -903,6 +935,7 @@ async function records(host, own, from, to) {
         ...grouped(noteLines, (l) => `credit_notes:${l.credit_note_id}`),
         ...grouped(boughtLines, (l) => `purchase_invoices:${l.invoice_id}`)
       ]),
+      parts: grouped(divided, (p) => keys.get(text(p.document_id))),
       paid: new Map([...received.map((p) => [`invoice_payments:${p.id}`, p]), ...paid.map((p) => [`purchase_payments:${p.id}`, p])]),
       products: byId(await among(host, "products", "id", soldLines.map((l) => text(l.product_id)))),
       partners: byId(await among(host, "partners", "id", loose))

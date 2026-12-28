@@ -8,7 +8,9 @@
 import { ActionRefusal, type ExtensionAction, type ExtensionJob, todayIn } from '@zveltio/sdk/extension';
 import { E, type Host, L, type Line, type Row, all, balanced, day, money, openYear, takeBack, writeLines } from './actions.js';
 import {
+  type Bought,
   COSTED,
+  type Deduct,
   type Entry,
   type FirmVat,
   type Months,
@@ -29,6 +31,9 @@ const DOCS = 'posted_documents';
 const SETTINGS = 'posting_settings';
 const ACCOUNTS = 'posting_accounts';
 const SUPPLIERS = 'supplier_accounts';
+const PARTS = 'purchase_parts';
+/** A row with this mark is settled again though its document did not change. */
+const AGAIN = 'again';
 const MOVES = 'stock_movements';
 
 /** The data API calls one run may make, under the engine's 1,000, and its time; the rest waits for the next run. */
@@ -62,6 +67,8 @@ interface Run {
   /** What is revalued, to the last day of the last month that is over. */
   months: Months;
   accounts: Map<string, string>;
+  /** The chart's numbers by account, read when a purchase needs them. */
+  codes?: Map<string, string>;
   /** Set when purchases need it: how the firm stands with VAT, or null while its details are not filled in. */
   firm?: FirmVat | null;
   rates: Map<string, number | null>;
@@ -120,17 +127,25 @@ interface Root {
   notes?: Map<string, string>;
   /** Kept from the first posting: a firm that registers for VAT later does not change what it bought before. */
   firm?: FirmVat;
+  choice?: Choice;
+}
+
+/** Where a supplier's invoice goes: what a person chose for it, else the supplier's rule, else nothing. */
+interface Choice {
+  account_id: string | null;
+  deduct: Deduct;
 }
 
 /** The ledger lines of an entry, each on its account; refused while one of its accounts is not chosen. */
 function ledger(run: Run, e: Entry, purchases?: string | null): Line[] {
   return e.lines.map((l) => {
-    const account = (l.to === 'purchases' && purchases) || run.accounts.get(l.to);
+    const account = l.account ?? ((l.to === 'purchases' && purchases) || run.accounts.get(l.to));
     if (!account) throw new ActionRefusal(409, 'account_not_chosen', `Choose the account for "${l.to}" (${PURPOSES[l.to][0]}) in Accounts for documents.`);
     return {
       account_id: account,
       debit: money(Math.max(l.amount, 0)),
       credit: money(Math.max(-l.amount, 0)),
+      ...(l.note ? { description: l.note } : {}),
       ...(l.foreign !== undefined ? { currency: e.currency, exchange_rate: e.rate, amount_foreign: money(Math.abs(l.foreign)) } : {}),
     };
   });
@@ -192,15 +207,9 @@ async function settle(run: Run, root: Root): Promise<void> {
     }
     try {
       if (e.problem) throw new ActionRefusal(409, 'no_rate', e.problem);
-      // An account a person chose for this invoice stays; else the supplier's; else the general one, to be looked at.
-      let chosen = (row?.account_id as string | null | undefined) ?? null;
-      let guessed = false;
-      if (e.kind === 'purchase' && !chosen) {
-        const rule = supplier && records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: supplier }, limit: 1, count: 'none' }))[0];
-        run.calls++;
-        if (rule) chosen = String(rule.account_id);
-        else guessed = true;
-      }
+      // Nothing chosen: the general account, to be looked at.
+      const chosen = e.kind === 'purchase' ? (root.choice?.account_id ?? null) : null;
+      const guessed = e.kind === 'purchase' && !chosen;
       const lines = ledger(run, e, chosen);
       balanced(lines);
       const fy = await openYear(host, e.date);
@@ -214,7 +223,7 @@ async function settle(run: Run, root: Root): Promise<void> {
         entry_id: entry,
         fingerprint,
         to_check: e.check ?? (guessed ? 'account' : null),
-        ...(e.kind === 'purchase' ? { account_id: chosen ?? run.accounts.get('purchases') } : {}),
+        ...(e.kind === 'purchase' ? { account_id: chosen ?? run.accounts.get('purchases'), deduct: root.choice?.deduct ?? 'full' } : {}),
       });
     } catch (err) {
       // Every refusal comes before the first write, so the run goes on with the rest.
@@ -278,6 +287,33 @@ async function post(run: Run, e: Entry, lines: Line[], fy: string | null): Promi
   return id;
 }
 
+/** The parts of a supplier's invoice, each with its account and how much of its VAT is taken back; one, unless a person divided it. */
+export function boughtOf(row: Row | undefined, parts: Row[], codes: Map<string, string>): Bought[] {
+  if (!parts.length) return [{ base: 1, rate: 1, deduct: (row?.deduct as Deduct | null) ?? 'full', code: codes.get(String(row?.account_id)) }];
+  const inOrder = [...parts].sort((a, b) => Number(a.sort_order) - Number(b.sort_order) || String(a.id).localeCompare(String(b.id)));
+  return inOrder.map((p) => ({
+    account: String(p.account_id),
+    code: codes.get(String(p.account_id)),
+    base: toCents(p.amount),
+    rate: Number(p.vat_rate ?? 0),
+    deduct: (p.deduct as Deduct | null) ?? 'full',
+  }));
+}
+
+async function boughtFor(run: Run, doc: Row, row: Row | undefined, approved: boolean): Promise<{ choice: Choice; bought: Bought[] }> {
+  const { host } = run;
+  if (!approved && !row) return { choice: { account_id: null, deduct: 'full' }, bought: boughtOf(undefined, [], new Map()) };
+  const parts = row ? await all(host, PARTS, { document_id: row.id }) : [];
+  // Sent back to be corrected: its lines may change, so it is divided again.
+  if (!approved) for (const p of parts) await host.collections.delete(PARTS, String(p.id));
+  let from = row?.account_id ? row : undefined;
+  if (!from && doc.supplier_id) from = records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: doc.supplier_id }, limit: 1, count: 'none' }))[0];
+  run.codes ??= new Map((await all(host, 'accounts', {})).map((a) => [String(a.id), String(a.code)]));
+  run.calls += 3 + (approved ? 0 : parts.length);
+  const choice = { account_id: from ? String(from.account_id) : null, deduct: (from?.deduct as Deduct | null) ?? 'full' };
+  return { choice, bought: boughtOf(choice, approved ? parts : [], run.codes) };
+}
+
 /** One invoice, credit note or supplier invoice, read whole and settled. */
 async function document(run: Run, collection: string, id: string): Promise<void> {
   if (collection === MOVES) return goodsDay(run, id, (await goodsSince(run, id, id)).days.get(id) ?? []);
@@ -296,14 +332,15 @@ async function document(run: Run, collection: string, id: string): Promise<void>
     const before = records(await c.list(DOCS, { filter: { key }, limit: 1, count: 'none' }))[0];
     run.calls += 2;
     const firm = (before?.entry_id && (before.firm_vat as FirmVat)) || (await firmVat(run));
+    const { choice, bought } = await boughtFor(run, doc, before, approved);
     if (!firm && approved) {
       const problem = 'Fill in the company details in Invoicing: whether the firm is registered for VAT decides how its purchases are posted.';
       const entry = purchaseEntries({ invoice: doc, payments: [] }, 'none', () => null)[0] as Entry;
       return settle(run, { key, seen, doc, entries: [{ ...entry, problem }] });
     }
     const rateAt = await ratesFor(run, currencyOf(doc), [day(doc.issue_date), ...payments.map((p) => day(p.payment_date)), ...ends]);
-    const entries = approved ? purchaseEntries({ invoice: doc, payments }, firm ?? 'none', rateAt, run.months) : [];
-    return settle(run, { key, seen, doc, entries, firm: firm ?? undefined });
+    const entries = approved ? purchaseEntries({ invoice: doc, payments, bought }, firm ?? 'none', rateAt, run.months) : [];
+    return settle(run, { key, seen, doc, entries, firm: firm ?? undefined, choice });
   }
 
   if (collection === 'credit_notes') {
@@ -523,7 +560,7 @@ export async function postAll(host: Host): Promise<void> {
     await host.collections.update(SETTINGS, String(s.id), { checked_on: now, month_end: until });
   }
   await postGoods(run, s);
-  const again = new Set((await all(host, DOCS, { status: 'problem' })).map((r) => String(r.root)));
+  const again = new Set([...(await all(host, DOCS, { status: 'problem' })), ...(await all(host, DOCS, { seen: AGAIN }))].map((r) => String(r.root)));
   // From the first one that waits for its rate: those after it start from it.
   const waiting = [...again].filter((root) => root.startsWith('balances:')).map((root) => root.slice(-10)).sort();
   if (waiting[0]) await postBalances(run, monthEnds(waiting[0], until));
@@ -544,6 +581,9 @@ export const postDocumentsJob: ExtensionJob = async (_input, host) => {
 
 /** Accounts a supplier's invoice is often posted to, so that one can be picked at once. */
 const COMMON: [string, string, string][] = [
+  ['2131', 'Echipamente tehnologice (mașini, utilaje și instalații de lucru)', 'asset'],
+  ['2133', 'Mijloace de transport', 'asset'],
+  ['214', 'Mobilier, aparatură birotică, echipamente de protecție a valorilor umane și materiale și alte active corporale', 'asset'],
   ['3021', 'Materiale auxiliare', 'asset'],
   ['303', 'Materiale de natura obiectelor de inventar', 'asset'],
   ['409', 'Furnizori - debitori', 'asset'],
@@ -604,40 +644,79 @@ async function posted(host: Host, id: string): Promise<Row> {
   return row;
 }
 
-/**
- * Another account for a supplier's invoice: its entry is taken back and posted
- * again on the same day, and the supplier's next invoices go there too.
- */
-const setPurchaseAccount: ExtensionAction = async (input, host) => {
-  const { id, account_id, remember } = input as { id: string; account_id: string; remember?: boolean };
+/** A supplier's invoice in the books, whose accounts may be chosen: posting is on, and its entry was not voided by hand. */
+async function purchaseRow(host: Host, id: string): Promise<Row> {
   const row = await posted(host, id);
   if (row.kind !== 'purchase') throw new ActionRefusal(409, 'not_a_purchase', 'Only a supplier invoice has an account to choose.');
-  const account = await host.collections.read('accounts', account_id);
-  if (!account) throw new ActionRefusal(404, 'account_not_found', 'No such account.');
+  if (!(await settings(host))?.post_from) throw new ActionRefusal(409, 'not_started', 'Say first from which day documents are posted.');
+  if (row.entry_id) {
+    const e = await host.collections.read(E, String(row.entry_id));
+    if (e?.status !== 'posted') throw new ActionRefusal(409, 'entry_not_posted', 'The entry of this invoice was voided by hand; book it by hand too.');
+    await openYear(host, day(e.date));
+  }
+  return row;
+}
+
+/** Its entry is taken back and posted again on the same day, by the job. */
+async function postAgain(host: Host, id: string, data: Row = {}): Promise<Row> {
+  const row = await host.collections.update(DOCS, id, { ...data, fingerprint: null, seen: AGAIN });
+  await enqueue(host);
+  return row;
+}
+
+async function account(host: Host, id: string): Promise<void> {
+  if (!(await host.collections.read('accounts', id))) throw new ActionRefusal(404, 'account_not_found', 'No such account.');
+}
+
+/** Another account for a supplier's invoice, and how much of its VAT is taken back; the supplier's next invoices go there too. */
+const setPurchaseAccount: ExtensionAction = async (input, host) => {
+  const { id, account_id, remember, deduct = 'full' } = input as { id: string; account_id: string; remember?: boolean; deduct?: Deduct };
+  const row = await purchaseRow(host, id);
+  await account(host, account_id);
   if (remember !== false && row.supplier_id) {
     const rule = records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: row.supplier_id }, limit: 1, count: 'none' }))[0];
-    if (rule) await host.collections.update(SUPPLIERS, String(rule.id), { account_id });
-    else await host.collections.insert(SUPPLIERS, { supplier_id: row.supplier_id, supplier_name: row.partner, account_id });
+    if (rule) await host.collections.update(SUPPLIERS, String(rule.id), { account_id, deduct });
+    else await host.collections.insert(SUPPLIERS, { supplier_id: row.supplier_id, supplier_name: row.partner, account_id, deduct });
   }
-  const to_check = row.to_check === 'account' ? null : (row.to_check ?? null);
-  if (row.account_id === account_id || !row.entry_id) return host.collections.update(DOCS, id, { account_id, to_check });
-  const e = await host.collections.read(E, String(row.entry_id));
-  if (e?.status !== 'posted') throw new ActionRefusal(409, 'entry_not_posted', 'The entry of this invoice was voided by hand; book it by hand too.');
-  const date = day(e.date);
-  const fy = await openYear(host, date);
-  const lines = (await all(host, 'journal_lines', { entry_id: e.id })).map((l) => ({
-    ...(l as unknown as Line),
-    debit: Number(l.debit),
-    credit: Number(l.credit),
-    exchange_rate: Number(l.exchange_rate ?? 1),
-    amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign),
-    account_id: l.account_id === row.account_id ? account_id : String(l.account_id),
-  }));
-  await takeBack(host, e, date);
-  const again = await host.collections.insert(E, { date, description: e.description, reference: e.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, String(again.id), lines);
-  await host.collections.update(E, String(again.id), { status: 'posted' }, { expect: { status: ['draft'] } });
-  return host.collections.update(DOCS, id, { account_id, to_check, entry_id: again.id }, { expect: { entry_id: [String(row.entry_id)] } });
+  // One account for all of it: no longer divided.
+  for (const p of await all(host, PARTS, { document_id: id })) await host.collections.delete(PARTS, String(p.id));
+  return postAgain(host, id, { account_id, deduct });
+};
+
+/** A supplier's invoice by its lines, each then with an account of its own (`setPurchasePart`). What is posted stays until one changes. */
+const splitPurchase: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const row = await purchaseRow(host, id);
+  if (!row.account_id) throw new ActionRefusal(409, 'account_not_chosen', 'Choose the account of the whole invoice first.');
+  if ((await all(host, PARTS, { document_id: id })).length) throw new ActionRefusal(409, 'already_split', 'This invoice is already divided by its lines.');
+  const lines = (await all(host, 'purchase_lines', { invoice_id: String(row.root).split(':')[1] })).filter((l) => toCents(l.net_amount) !== 0);
+  lines.sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0));
+  if (!lines.length) throw new ActionRefusal(409, 'no_lines', 'This invoice has no lines to divide it by.');
+  for (const [sort_order, l] of lines.entries()) {
+    await host.collections.insert(PARTS, {
+      document_id: id, line_id: l.id, description: l.description, amount: l.net_amount, vat_rate: l.vat_rate ?? 0, account_id: row.account_id, deduct: row.deduct ?? 'full', sort_order,
+    });
+  }
+  return { parts: lines.length };
+};
+
+/** The account of one part, and how much of its VAT is taken back. With a smaller amount, the rest stays as it was, as a part of its own. */
+const setPurchasePart: ExtensionAction = async (input, host) => {
+  const { id, account_id, deduct = 'full', amount } = input as { id: string; account_id: string; deduct?: Deduct; amount?: number };
+  const part = await host.collections.read(PARTS, id);
+  if (!part) throw new ActionRefusal(404, 'part_not_found', 'No such part.');
+  await purchaseRow(host, String(part.document_id));
+  await account(host, account_id);
+  const whole = toCents(part.amount);
+  const taken = amount == null ? whole : toCents(amount);
+  if (Math.sign(taken) !== Math.sign(whole) || Math.abs(taken) > Math.abs(whole)) throw new ActionRefusal(400, 'part_too_large', `Give at most the ${money(whole)} of this part.`);
+  if (taken !== whole) {
+    const { document_id, line_id, description, vat_rate, sort_order } = part;
+    await host.collections.insert(PARTS, { document_id, line_id, description, vat_rate, sort_order, account_id: part.account_id, deduct: part.deduct, amount: money(whole - taken) });
+  }
+  await host.collections.update(PARTS, id, { account_id, deduct, amount: money(taken) });
+  await postAgain(host, String(part.document_id));
+  return { id };
 };
 
 /** A person looked at the entry and it is right. */
@@ -652,5 +731,7 @@ export const documentActions: Record<string, ExtensionAction> = {
   stopPosting,
   postDocuments,
   setPurchaseAccount,
+  splitPurchase,
+  setPurchasePart,
   confirmDocument,
 };
