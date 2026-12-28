@@ -405,7 +405,9 @@
             "till",
             "expenses",
             "payroll",
-            "month_end"
+            "month_end",
+            "bnr_currencies",
+            "bnr_until"
           ],
           "actions": [
             {
@@ -953,7 +955,20 @@
       "sort": "-date",
       "create": true,
       "edit": true,
-      "delete": true
+      "delete": true,
+      "actions": [
+        {
+          "action": "chooseRates",
+          "label": "finance.accounting.btn.chooseRates",
+          "prompt": [
+            "currencies",
+            "from"
+          ],
+          "prefill": {
+            "currencies": "EUR, USD"
+          }
+        }
+      ]
     },
     {
       "id": "returns",

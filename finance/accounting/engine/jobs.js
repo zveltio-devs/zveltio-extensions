@@ -180,6 +180,83 @@ async function runDue(host) {
 }
 var CREDIT_NORMAL = new Set(["liability", "equity", "revenue"]);
 
+// engine/bnr.ts
+var SETTINGS = "posting_settings";
+var RATES = "exchange_rates";
+var BNR = "https://curs.bnr.ro";
+var ZONE = "Europe/Bucharest";
+var PUBLISHED = 13;
+var WRITTEN = 600;
+var shift = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+function expected(now) {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, hour: "2-digit", hourCycle: "h23" }).format(now));
+  let d = todayIn(ZONE, now);
+  if (hour < PUBLISHED)
+    d = shift(d, -1);
+  while ([0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()))
+    d = shift(d, -1);
+  return d;
+}
+function readRates(xml) {
+  const days = [...xml.matchAll(/<Cube\s+date="(\d{4}-\d{2}-\d{2})"[^>]*>([\s\S]*?)<\/Cube>/g)].map(([, date, body]) => {
+    const rates = new Map;
+    for (const [, attrs, value] of body.matchAll(/<Rate\s([^>]*)>\s*([\d.]+)\s*<\/Rate>/g)) {
+      const currency = /currency="([A-Z]{3})"/.exec(attrs)?.[1];
+      const by = Number(/multiplier="(\d+)"/.exec(attrs)?.[1] ?? 1);
+      const rate = Number((Number(value) / by).toFixed(6));
+      if (currency && rate > 0)
+        rates.set(currency, rate);
+    }
+    return { date, rates };
+  });
+  if (!days.length)
+    throw new Error(`The BNR's file holds no rates: ${xml.slice(0, 200)}`);
+  return days.sort((a, b) => a.date.localeCompare(b.date));
+}
+var bnrRates = async (_input, host) => {
+  const s = (await host.collections.list(SETTINGS, { limit: 1, count: "none" })).records[0];
+  if (!s?.bnr_currencies || !s.bnr_until)
+    return;
+  const until = day(s.bnr_until);
+  const now = new Date;
+  if (until >= expected(now))
+    return;
+  if (!host.fetch)
+    throw new Error("This engine runs jobs without fetch.");
+  const near = until >= shift(todayIn(ZONE, now), -10);
+  const year = shift(until, 1).slice(0, 4);
+  const res = await host.fetch(`${BNR}/${near ? "nbrfxrates10days.xml" : `files/xml/years/nbrfxrates${year}.xml`}`);
+  const text = await res.text();
+  if (!res.ok)
+    throw new Error(`The BNR answered ${res.status}: ${text.slice(0, 200)}`);
+  const days = readRates(text).filter((d) => d.date > until);
+  const wanted = String(s.bnr_currencies).split(", ");
+  const save = (bnr_until) => host.collections.update(SETTINGS, String(s.id), { bnr_until });
+  if (days.length) {
+    const here = new Set((await all(host, RATES, { date: { gte: days[0]?.date, lte: days.at(-1)?.date } })).flatMap((r) => r.to_currency === "RON" ? [`${r.from_currency}:${day(r.date)}`] : r.from_currency === "RON" ? [`${r.to_currency}:${day(r.date)}`] : []));
+    let written = 0;
+    for (const [i, d] of days.entries()) {
+      if (written >= WRITTEN)
+        return void await save(days[i - 1]?.date);
+      for (const c of wanted) {
+        const rate = d.rates.get(c);
+        if (rate === undefined || here.has(`${c}:${d.date}`))
+          continue;
+        await host.collections.insert(RATES, { from_currency: c, to_currency: "RON", rate, date: d.date, source: "BNR" });
+        written++;
+      }
+    }
+    const last = days.at(-1);
+    const missing = wanted.filter((c) => !last.rates.has(c));
+    if (missing.length)
+      console.error(`[accounting] the BNR gives no rate for ${missing.join(", ")}`);
+  }
+  if (!near && year < todayIn(ZONE, now).slice(0, 4))
+    await save(`${year}-12-31`);
+  else if (days.length)
+    await save(days.at(-1)?.date);
+};
+
 // engine/entries.ts
 var PURPOSES = {
   customers: ["4111", "Clienți", "asset"],
@@ -858,7 +935,7 @@ function payrollEntries({ period: p, date, paidOn, slips, fund, advances }) {
 
 // engine/documents.ts
 var DOCS = "posted_documents";
-var SETTINGS = "posting_settings";
+var SETTINGS2 = "posting_settings";
 var ACCOUNTS = "posting_accounts";
 var SUPPLIERS = "supplier_accounts";
 var PARTS = "purchase_parts";
@@ -875,9 +952,9 @@ var RUN_MS = 35000;
 var RATE_DAYS = 7;
 var records = (res) => res.records ?? [];
 async function settings(host) {
-  return records(await host.collections.list(SETTINGS, { limit: 1, count: "none" }))[0];
+  return records(await host.collections.list(SETTINGS2, { limit: 1, count: "none" }))[0];
 }
-var shift = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+var shift2 = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 async function installed(read) {
   try {
     return await read;
@@ -902,7 +979,7 @@ async function ratesFor(run, currency, dates) {
     const filter = { from_currency: from, to_currency: to, date: { lte: date } };
     const r = records(await run.host.collections.list("exchange_rates", { filter, limit: 1, sort: "date", order: "desc", count: "none" }))[0];
     run.calls++;
-    return r && Number(r.rate) > 0 && day(r.date) >= shift(date, -RATE_DAYS) ? { rate: Number(r.rate), date: day(r.date) } : null;
+    return r && Number(r.rate) > 0 && day(r.date) >= shift2(date, -RATE_DAYS) ? { rate: Number(r.rate), date: day(r.date) } : null;
   };
   if (currency !== "RON") {
     for (const date of new Set(dates)) {
@@ -1339,7 +1416,7 @@ async function postBalances(run, ends) {
 }
 async function goodsSince(run, from, to) {
   const days = new Map;
-  const filter = { type: { in: COSTED }, created_at: { gte: `${shift(from, -1)}T00:00:00.000Z` } };
+  const filter = { type: { in: COSTED }, created_at: { gte: `${shift2(from, -1)}T00:00:00.000Z` } };
   const fields = "id,created_at,product_id,type,quantity,unit_cost";
   let last = "";
   for (let page = 1;; page++) {
@@ -1354,7 +1431,7 @@ async function goodsSince(run, from, to) {
       return { days, whole: to };
     if (spent(run)) {
       days.delete(last);
-      return { days, whole: shift(last, -1) };
+      return { days, whole: shift2(last, -1) };
     }
   }
 }
@@ -1372,8 +1449,8 @@ async function goodsDay(run, date, moves) {
 async function postGoods(run, s) {
   if (!s.stock_cost)
     return;
-  const until = shift(todayIn(run.host.timezone, new Date(Date.now() - 600000)), -1);
-  const next = s.stock_day ? shift(day(s.stock_day), 1) : run.from;
+  const until = shift2(todayIn(run.host.timezone, new Date(Date.now() - 600000)), -1);
+  const next = s.stock_day ? shift2(day(s.stock_day), 1) : run.from;
   const from = next > run.from ? next : run.from;
   if (from > until || !await installed(run.host.collections.list(MOVES, { limit: 1, count: "none" })))
     return;
@@ -1383,14 +1460,51 @@ async function postGoods(run, s) {
   let done = read.whole;
   for (const [date, moves] of [...read.days].sort(([a], [b]) => a.localeCompare(b))) {
     if (spent(run)) {
-      done = shift(date, -1);
+      done = shift2(date, -1);
       break;
     }
     if (!posted.has(`${MOVES}:${date}`))
       await goodsDay(run, date, moves);
   }
   if (done >= from)
-    await run.host.collections.update(SETTINGS, String(s.id), { stock_day: done });
+    await run.host.collections.update(SETTINGS2, String(s.id), { stock_day: done });
+}
+async function withdrawDeleted(run, s) {
+  const { host } = run;
+  for (const collection of Object.keys(SCAN)) {
+    if (off(s, collection))
+      continue;
+    run.calls++;
+    if (!await installed(host.collections.list(collection, { limit: 1, count: "none" })))
+      continue;
+    const gone = [];
+    for (let page = 1;; page++) {
+      const filter = { key: { starts_with: `${collection}:` }, status: { in: ["posted", "problem"] } };
+      const rows = records(await host.collections.list(DOCS, { filter, fields: "id,key,root,document_date", sort: "id", limit: 500, page, count: "none" }));
+      const ids = rows.map((r) => String(r.key).slice(collection.length + 1));
+      const found = ids.length ? records(await host.collections.list(collection, { filter: { id: { in: ids } }, fields: "id", limit: 500, count: "none" })) : [];
+      run.calls += 2;
+      const there = new Set(found.map((d) => String(d.id)));
+      gone.push(...rows.filter((_, i) => !there.has(ids[i])));
+      if (rows.length < 500)
+        break;
+    }
+    for (const row of gone) {
+      if (spent(run))
+        return false;
+      const root = String(row.root);
+      if (root !== row.key) {
+        const [c, id] = root.split(":");
+        await document(run, c, id);
+        continue;
+      }
+      const notes = (await all(host, DOCS, { root })).map((r) => String(r.key)).filter((k) => k !== root && k.startsWith("credit_notes:"));
+      await settle(run, { key: root, seen: "deleted", doc: { status: "cancelled", issue_date: row.document_date }, entries: [] });
+      for (const key of notes)
+        await document(run, "credit_notes", key.slice("credit_notes:".length));
+    }
+  }
+  return true;
 }
 async function postAll(host) {
   const s = await settings(host);
@@ -1399,7 +1513,7 @@ async function postAll(host) {
   const accounts = new Map((await all(host, ACCOUNTS, {})).filter((r) => r.account_id).map((r) => [String(r.purpose), String(r.account_id)]));
   const from = day(s.post_from);
   const today = todayIn(host.timezone);
-  const until = shift(`${today.slice(0, 7)}-01`, -1);
+  const until = shift2(`${today.slice(0, 7)}-01`, -1);
   const run = {
     host,
     from,
@@ -1412,7 +1526,7 @@ async function postAll(host) {
   };
   const now = new Date().toISOString().slice(0, 10);
   const revalued = s.month_end ? day(s.month_end) : null;
-  const since = s.checked_on && revalued === until ? shift(day(s.checked_on), -1) : null;
+  const since = s.checked_on && revalued === until ? shift2(day(s.checked_on), -1) : null;
   for (const collection of Object.keys(SCAN)) {
     if (off(s, collection))
       continue;
@@ -1420,8 +1534,10 @@ async function postAll(host) {
       return;
   }
   if (day(s.checked_on) !== now || revalued !== until) {
+    if (!await withdrawDeleted(run, s))
+      return;
     await postBalances(run, monthEnds(revalued && revalued >= from ? revalued : from, until));
-    await host.collections.update(SETTINGS, String(s.id), { checked_on: now, month_end: until });
+    await host.collections.update(SETTINGS2, String(s.id), { checked_on: now, month_end: until });
   }
   await postGoods(run, s);
   const again = new Set([...await all(host, DOCS, { status: "problem" }), ...await all(host, DOCS, { seen: AGAIN })].map((r) => String(r.root)));
@@ -1447,7 +1563,7 @@ var postDocumentsJob = async (_input, host) => {
 var recurring = async (_input, host) => {
   await runDue(host);
 };
-var jobs_default = { recurring, postDocuments: postDocumentsJob };
+var jobs_default = { recurring, postDocuments: postDocumentsJob, bnrRates };
 export {
   jobs_default as default
 };

@@ -467,6 +467,30 @@ var accountingActions = {
   budgetVsActual
 };
 
+// engine/bnr.ts
+var SETTINGS = "posting_settings";
+var ZONE = "Europe/Bucharest";
+var shift = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+var chooseRates = async (input, host) => {
+  const { currencies, from } = input;
+  const chosen = [...new Set((currencies ?? "").toUpperCase().split(/[\s,;]+/).filter((c) => c && c !== "RON"))];
+  const wrong = chosen.find((c) => !/^[A-Z]{3}$/.test(c));
+  if (wrong)
+    throw new ActionRefusal(400, "bad_currency", `"${wrong}" is not the three letters of a currency, such as EUR.`);
+  const today = todayIn(ZONE);
+  const start = from ?? `${today.slice(0, 4)}-01-01`;
+  if (start < "2005-01-03" || start > today)
+    throw new ActionRefusal(400, "bad_day", "Choose a day from 2005 until today.");
+  const s = (await host.collections.list(SETTINGS, { limit: 1, count: "none" })).records[0];
+  const data = { bnr_currencies: chosen.join(", ") || null, bnr_until: chosen.length ? shift(start, -1) : null };
+  if (s)
+    await host.collections.update(SETTINGS, String(s.id), data);
+  else
+    await host.collections.insert(SETTINGS, { singleton: "posting", ...data });
+  return chosen.length ? { job: await host.enqueue("bnrRates", {}) } : {};
+};
+var bnrActions = { chooseRates };
+
 // engine/entries.ts
 var PURPOSES = {
   customers: ["4111", "Clien\u021Bi", "asset"],
@@ -887,7 +911,7 @@ function purchaseEntries({ invoice: i, payments, bought = [{ base: 1, rate: 1, d
 
 // engine/documents.ts
 var DOCS = "posted_documents";
-var SETTINGS = "posting_settings";
+var SETTINGS2 = "posting_settings";
 var ACCOUNTS = "posting_accounts";
 var SUPPLIERS = "supplier_accounts";
 var PARTS = "purchase_parts";
@@ -901,9 +925,9 @@ var ASKED = { [MOVES]: "stock_cost", [TILLS]: "till", [CLAIMS]: "expenses", [MON
 var RATE_DAYS = 7;
 var records = (res) => res.records ?? [];
 async function settings(host) {
-  return records(await host.collections.list(SETTINGS, { limit: 1, count: "none" }))[0];
+  return records(await host.collections.list(SETTINGS2, { limit: 1, count: "none" }))[0];
 }
-var shift = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+var shift2 = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 async function installed(read) {
   try {
     return await read;
@@ -918,7 +942,7 @@ async function ratesFor(run, currency, dates) {
     const filter = { from_currency: from, to_currency: to, date: { lte: date } };
     const r = records(await run.host.collections.list("exchange_rates", { filter, limit: 1, sort: "date", order: "desc", count: "none" }))[0];
     run.calls++;
-    return r && Number(r.rate) > 0 && day(r.date) >= shift(date, -RATE_DAYS) ? { rate: Number(r.rate), date: day(r.date) } : null;
+    return r && Number(r.rate) > 0 && day(r.date) >= shift2(date, -RATE_DAYS) ? { rate: Number(r.rate), date: day(r.date) } : null;
   };
   if (currency !== "RON") {
     for (const date of new Set(dates)) {
@@ -990,9 +1014,9 @@ var startPosting = async (input, host) => {
   const s = await settings(host);
   const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost }, ...till === undefined ? {} : { till }, ...expenses === undefined ? {} : { expenses }, ...payroll === undefined ? {} : { payroll } };
   if (s)
-    await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
+    await host.collections.update(SETTINGS2, String(s.id), { post_from: from, checked_on: null, ...goods });
   else
-    await host.collections.insert(SETTINGS, { singleton: "posting", post_from: from, ...goods });
+    await host.collections.insert(SETTINGS2, { singleton: "posting", post_from: from, ...goods });
   return { job: await enqueue(host) };
 };
 var enqueue = (host) => host.enqueue("postDocuments", {});
@@ -1000,7 +1024,7 @@ var stopPosting = async (_input, host) => {
   const s = await settings(host);
   if (!s?.post_from)
     throw new ActionRefusal(409, "not_started", "Documents are not being posted.");
-  return host.collections.update(SETTINGS, String(s.id), { post_from: null });
+  return host.collections.update(SETTINGS2, String(s.id), { post_from: null });
 };
 var postDocuments = async (_input, host) => {
   if (!(await settings(host))?.post_from)
@@ -1888,7 +1912,7 @@ var extension = {
   name: "finance/accounting",
   category: "finance",
   mountStrategy: "subapp",
-  actions: { ...accountingActions, ...documentActions, ...returnActions },
+  actions: { ...accountingActions, ...documentActions, ...returnActions, ...bnrActions },
   async register() {}
 };
 var engine_default = extension;

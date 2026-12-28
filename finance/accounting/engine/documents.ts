@@ -626,6 +626,47 @@ async function postGoods(run: Run, s: Row): Promise<void> {
   if (done >= from) await run.host.collections.update(SETTINGS, String(s.id), { stock_day: done });
 }
 
+/**
+ * What was posted for a document that is not there any more is taken back, today.
+ * A deleted record tells nobody, so each posted one is looked up, once a day.
+ * False when the run has to stop before the end.
+ */
+async function withdrawDeleted(run: Run, s: Row): Promise<boolean> {
+  const { host } = run;
+  for (const collection of Object.keys(SCAN)) {
+    if (off(s, collection)) continue;
+    run.calls++;
+    // Its extension was removed: the books keep what it posted.
+    if (!(await installed(host.collections.list(collection, { limit: 1, count: 'none' })))) continue;
+    const gone: Row[] = [];
+    for (let page = 1; ; page++) {
+      const filter = { key: { starts_with: `${collection}:` }, status: { in: ['posted', 'problem'] } };
+      const rows = records(await host.collections.list(DOCS, { filter, fields: 'id,key,root,document_date', sort: 'id', limit: 500, page, count: 'none' }));
+      const ids = rows.map((r) => String(r.key).slice(collection.length + 1));
+      const found = ids.length ? records(await host.collections.list(collection, { filter: { id: { in: ids } }, fields: 'id', limit: 500, count: 'none' })) : [];
+      run.calls += 2;
+      const there = new Set(found.map((d) => String(d.id)));
+      gone.push(...rows.filter((_, i) => !there.has(ids[i] as string)));
+      if (rows.length < 500) break;
+    }
+    for (const row of gone) {
+      if (spent(run)) return false;
+      const root = String(row.root);
+      if (root !== row.key) {
+        // A credit note settled with its invoice: that one is settled again without it.
+        const [c, id] = root.split(':') as [string, string];
+        await document(run, c, id);
+        continue;
+      }
+      const notes = (await all(host, DOCS, { root })).map((r) => String(r.key)).filter((k) => k !== root && k.startsWith('credit_notes:'));
+      await settle(run, { key: root, seen: 'deleted', doc: { status: 'cancelled', issue_date: row.document_date }, entries: [] });
+      // Its credit notes are still there, and now stand by themselves.
+      for (const key of notes) await document(run, 'credit_notes', key.slice('credit_notes:'.length));
+    }
+  }
+  return true;
+}
+
 /** Post every document that is new or changed; then try again those that could not be posted. */
 export async function postAll(host: Host): Promise<void> {
   const s = await settings(host);
@@ -654,6 +695,7 @@ export async function postAll(host: Host): Promise<void> {
     if (!(await changed(run, collection, since))) return;
   }
   if (day(s.checked_on) !== now || revalued !== until) {
+    if (!(await withdrawDeleted(run, s))) return;
     // The last month again each day: a bank statement may be posted into it after it is over.
     await postBalances(run, monthEnds(revalued && revalued >= from ? revalued : from, until));
     await host.collections.update(SETTINGS, String(s.id), { checked_on: now, month_end: until });

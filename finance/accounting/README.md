@@ -36,7 +36,8 @@ expense reports and salaries post themselves.
   for assets (class 2) is owed on 404, any other on 401.
 - **Documents → Not posted**: what is missing, and why. A day whose goods have no cost
   names them: fill in their cost price in Inventory.
-- **Journal entries**: what no document covers, such as salaries. An entry is a draft
+- A posted document that is deleted is taken back within a day, with a reversal.
+- **Journal entries**: what no document covers, such as a loan. An entry is a draft
   until **Post entry**, and its debits equal its credits. A posted entry is not
   edited: **Void entry** writes its reversal.
   On a customer's or a supplier's account, opening balances included, give the line its
@@ -61,6 +62,9 @@ expense reports and salaries post themselves.
   is then revalued by itself. If posting starts while invoices in another currency are
   unpaid, record also the rate their opening balance was drawn up at, and enter the
   opening balance of a currency account with its amount in that currency.
+  **Take rates from the BNR** brings them by itself for the currencies you name, from a day
+  on, each day soon after 13:00. A rate typed for a day stays. With no currency named, no
+  more are brought.
 
 **Reports** has the trial balance, profit and loss, balance sheet, and budget
 against actual. **Close year**, when all is posted, closes it for good.

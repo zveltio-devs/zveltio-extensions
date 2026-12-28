@@ -19,6 +19,7 @@ function toBase64(bytes) {
     s += String.fromCharCode(...bytes.subarray(i, i + 32768));
   return btoa(s);
 }
+
 // /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
@@ -1071,18 +1072,30 @@ var syncMessages = settled(async (input, host) => {
   await listMessages(host, s, cif, token, days, filter);
   await fetchReceived(host, s, token);
 });
+var PAGES = 8;
 async function listMessages(host, s, cif, token, days, filter) {
-  let url = `${anafApi(s.environment)}/listaMesajeFactura?zile=${days}&cif=${encodeURIComponent(cif)}`;
-  if (filter)
-    url += `&filtru=${filter}`;
-  const res = await fetchOf(host)(url, { headers: { Authorization: `Bearer ${token}` } });
-  const text = await res.text();
-  if (!res.ok)
-    throw new Error(`ANAF's message list answered ${res.status}: ${text.slice(0, 300)}`);
-  const body = JSON.parse(text);
-  if (body.eroare && !/nu exista mesaje/i.test(body.eroare))
-    throw new Settled(`ANAF: ${body.eroare}`);
-  const mesaje = (body.mesaje ?? []).filter((m) => m?.id);
+  const now = Date.now();
+  const range = `startTime=${now - days * 86400000 + 300000}&endTime=${now - 60000}`;
+  for (let page = 1, pages = 1;page <= pages; page++) {
+    let url = `${anafApi(s.environment)}/listaMesajePaginatieFactura?${range}&cif=${encodeURIComponent(cif)}&pagina=${page}`;
+    if (filter)
+      url += `&filtru=${filter}`;
+    const res = await fetchOf(host)(url, { headers: { Authorization: `Bearer ${token}` } });
+    const text = await res.text();
+    if (!res.ok)
+      throw new Error(`ANAF's message list answered ${res.status}: ${text.slice(0, 300)}`);
+    const body = JSON.parse(text);
+    if (body.eroare && !/nu exista mesaje/i.test(body.eroare))
+      throw new Settled(`ANAF: ${body.eroare}`);
+    await saveMessages(host, (body.mesaje ?? []).filter((m) => m?.id));
+    const total = Number(body.numar_total_pagini) || 1;
+    pages = Math.min(total, PAGES);
+    if (page === PAGES && total > PAGES) {
+      console.error(`[efactura] ANAF lists ${total} pages of messages, ${PAGES} were read: ask for fewer days`);
+    }
+  }
+}
+async function saveMessages(host, mesaje) {
   for (let i = 0;i < mesaje.length; i += 100) {
     const chunk = mesaje.slice(i, i + 100);
     const { records } = await host.collections.list(MESSAGES, {
