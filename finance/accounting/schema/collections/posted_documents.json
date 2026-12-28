@@ -108,7 +108,8 @@
           "receipt",
           "purchase",
           "payment",
-          "cost_of_goods"
+          "cost_of_goods",
+          "revaluation"
         ]
       },
       "translations": {
@@ -119,7 +120,8 @@
             "receipt": "Receipt",
             "purchase": "Supplier invoice",
             "payment": "Payment",
-            "cost_of_goods": "Cost of goods"
+            "cost_of_goods": "Cost of goods",
+            "revaluation": "Revaluation"
           }
         },
         "ro": {
@@ -130,7 +132,8 @@
             "receipt": "Încasare",
             "purchase": "Factură de la furnizor",
             "payment": "Plată",
-            "cost_of_goods": "Descărcare de gestiune"
+            "cost_of_goods": "Descărcare de gestiune",
+            "revaluation": "Reevaluare"
           }
         },
         "de": {
@@ -141,7 +144,8 @@
             "receipt": "Zahlungseingang",
             "purchase": "Eingangsrechnung",
             "payment": "Zahlung",
-            "cost_of_goods": "Wareneinsatz"
+            "cost_of_goods": "Wareneinsatz",
+            "revaluation": "Neubewertung"
           }
         },
         "fr": {
@@ -152,7 +156,8 @@
             "receipt": "Encaissement",
             "purchase": "Facture fournisseur",
             "payment": "Paiement",
-            "cost_of_goods": "Coût des marchandises"
+            "cost_of_goods": "Coût des marchandises",
+            "revaluation": "Réévaluation"
           }
         },
         "es": {
@@ -163,7 +168,8 @@
             "receipt": "Cobro",
             "purchase": "Factura de proveedor",
             "payment": "Pago",
-            "cost_of_goods": "Coste de mercancías"
+            "cost_of_goods": "Coste de mercancías",
+            "revaluation": "Revalorización"
           }
         },
         "it": {
@@ -174,7 +180,8 @@
             "receipt": "Incasso",
             "purchase": "Fattura fornitore",
             "payment": "Pagamento",
-            "cost_of_goods": "Costo delle merci"
+            "cost_of_goods": "Costo delle merci",
+            "revaluation": "Rivalutazione"
           }
         },
         "hu": {
@@ -185,7 +192,8 @@
             "receipt": "Bevétel",
             "purchase": "Szállítói számla",
             "payment": "Kifizetés",
-            "cost_of_goods": "Áruk költsége"
+            "cost_of_goods": "Áruk költsége",
+            "revaluation": "Átértékelés"
           }
         },
         "nl": {
@@ -196,7 +204,8 @@
             "receipt": "Ontvangst",
             "purchase": "Inkoopfactuur",
             "payment": "Betaling",
-            "cost_of_goods": "Kostprijs goederen"
+            "cost_of_goods": "Kostprijs goederen",
+            "revaluation": "Herwaardering"
           }
         },
         "pl": {
@@ -207,7 +216,8 @@
             "receipt": "Wpływ",
             "purchase": "Faktura zakupu",
             "payment": "Płatność",
-            "cost_of_goods": "Koszt towarów"
+            "cost_of_goods": "Koszt towarów",
+            "revaluation": "Przeszacowanie"
           }
         }
       }

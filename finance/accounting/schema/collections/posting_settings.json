@@ -185,6 +185,37 @@
           "label": "Koszt zaksięgowany do"
         }
       }
+    },
+    {
+      "name": "month_end",
+      "type": "date",
+      "label": "Currencies revalued up to",
+      "translations": {
+        "ro": {
+          "label": "Valuta reevaluată până la"
+        },
+        "de": {
+          "label": "Währungen neu bewertet bis"
+        },
+        "fr": {
+          "label": "Devises réévaluées jusqu’au"
+        },
+        "es": {
+          "label": "Divisas revalorizadas hasta"
+        },
+        "it": {
+          "label": "Valute rivalutate fino al"
+        },
+        "hu": {
+          "label": "Devizák átértékelve eddig"
+        },
+        "nl": {
+          "label": "Valuta geherwaardeerd tot en met"
+        },
+        "pl": {
+          "label": "Waluty przeszacowane do"
+        }
+      }
     }
   ]
 }

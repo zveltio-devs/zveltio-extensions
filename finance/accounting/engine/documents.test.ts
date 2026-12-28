@@ -86,6 +86,39 @@ describe('what a sale posts', () => {
     expect(lines(other)).toEqual({ vat_pending: 10.5, vat_collected: -10.5 });
   });
 
+  it('what is owed in another currency is revalued at each month end, and a payment settles against the last', () => {
+    const rates: Record<string, number> = { '2026-03-31': 5.1, '2026-04-30': 4.9, '2026-05-10': 5.2 };
+    const at = (_: string, d: string) => rates[d] ?? null;
+    const invoice = doc({ currency: 'EUR', exchange_rate: 5, vat_regime: 'exempt', tax_amount: 0, total: 100 });
+    const months = { from: '2026-01-01', until: '2026-05-31' };
+    const goods = [{ base: 100, goods: false }];
+    const [, march, april, paid, ...more] = saleEntries({ invoice, lines: goods, notes: [], payments: [pay(100, { payment_date: '2026-05-10' })] }, at, months);
+    expect(march).toMatchObject({ key: 'revaluation:invoices:i1:2026-03-31', date: '2026-03-31', total: 10000, currency: 'EUR', rate: 5.1 });
+    expect(lines(march)).toEqual({ customers: 10, rate_gain: -10 });
+    expect(lines(april)).toEqual({ customers: -20, rate_loss: 20 });
+    expect(lines(paid)).toEqual({ bank_currency: 520, customers: -490, rate_gain: -30 });
+    expect(more).toEqual([]);
+
+    // A supplier is owed more lei: a loss.
+    const [, owed] = purchaseEntries({ invoice: bill({ currency: 'EUR', exchange_rate: 5 }), payments: [] }, 'none', at, { ...months, until: '2026-03-31' });
+    expect(lines(owed)).toEqual({ suppliers: -12.1, rate_loss: 12.1 });
+
+    // A credit note is booked at the invoice's rate; the month end takes back what revaluing had added.
+    const note = { id: 'n1', number: 'NC-1', currency: 'EUR', total: 100, tax_amount: 0, issue_date: '2026-04-05' };
+    const [, , , after] = saleEntries({ invoice, lines: goods, notes: [note], payments: [] }, at, { ...months, until: '2026-04-30' });
+    expect(lines(after)).toEqual({ customers: -10, rate_loss: 10 });
+  });
+
+  it('an invoice older than the start is revalued from the opening balance, whose rate it needs', () => {
+    const invoice = doc({ currency: 'EUR', exchange_rate: 5, vat_regime: 'exempt', tax_amount: 0, total: 100, issue_date: '2025-10-10' });
+    const run = (rates: Record<string, number>) =>
+      saleEntries({ invoice, lines: [], notes: [], payments: [] }, (_, d) => rates[d] ?? null, { from: '2026-01-01', until: '2026-01-31' }).slice(1);
+    const [opening, january] = run({ '2025-12-31': 5.1, '2026-01-31': 5.15 });
+    expect([opening?.date, january?.date]).toEqual(['2025-12-31', '2026-01-31']);
+    expect(lines(january)).toEqual({ customers: 5, rate_gain: -5 });
+    expect(run({ '2026-01-31': 5.15 }).at(-1)?.problem).toContain('2025-12-31');
+  });
+
   it('money past the balance stays with the client, not in the exchange differences', () => {
     const note = { id: 'n1', number: 'NC-1', currency: 'RON', total: 121, tax_amount: 21, issue_date: '2026-03-11' };
     expect(lines(sale({}, { notes: [note], payments: [pay(121)] })[2])).toEqual({ bank: 121, customers: -121 });
@@ -320,6 +353,38 @@ describe('the job', () => {
     expect(first).toBeLessThan(120);
     for (let i = 0; i < 6; i++) await w.run();
     expect(w.books.rows('journal_entries')).toHaveLength(120);
+  });
+
+  it('a month that is over revalues what is open and the bank account, once, and again when a payment comes late', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const end = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, 0)).toISOString().slice(0, 10);
+    const on = (d: number) => `${end.slice(0, 8)}${String(d).padStart(2, '0')}`;
+    const year = Number(end.slice(0, 4));
+    const rate = (n: number, date: string, value: number) => ({ id: `eeeeeeee-0000-4000-8000-00000000000${n}`, from_currency: 'EUR', to_currency: 'RON', rate: value, date });
+    const rows = {
+      fiscal_years: [{ ...YEAR, year, start_date: `${year}-01-01`, end_date: `${year}-12-31` }],
+      invoices: [invoice({ currency: 'EUR', exchange_rate: 5, vat_regime: 'exempt', tax_amount: 0, total: 100, issue_date: on(1), amount_paid: 40 })],
+      invoice_payments: [{ ...pay(40, { id: '77777777-0000-4000-8000-000000000001', payment_date: on(2) }), invoice_id: I, ...stamp }],
+      exchange_rates: [rate(1, on(2), 5)],
+    };
+    const w = await world({}, rows, on(1));
+    // The rate of the month's last day is not there yet, unless its last week holds that of the 2nd.
+    expect(w.document(`balances:bank_currency:EUR:${end}`)).toMatchObject({ status: 'problem' });
+    w.books.rows('exchange_rates').push(rate(2, end, 5.1));
+    await w.run();
+    const revalued = { 5124: 204, 4111: 306, 704: -500, 7651: -10 };
+    expect(w.ledger()).toEqual(revalued);
+    expect(w.document(`balances:bank_currency:EUR:${end}`)).toMatchObject({ status: 'posted', kind: 'revaluation', amount: 40, currency: 'EUR' });
+    const entries = w.books.rows('journal_entries').length;
+    await w.run();
+    expect(w.books.rows('journal_entries')).toHaveLength(entries);
+
+    // Ten more came that month, typed in after it was over; the next day finds it.
+    w.books.rows('invoice_payments').push({ ...pay(10, { id: '77777777-0000-4000-8000-000000000002', payment_date: on(3) }), invoice_id: I, ...fresh() });
+    w.touch('invoices', I, { amount_paid: 50 });
+    Object.assign(w.books.rows('posting_settings')[0] as Row, { checked_on: end });
+    await w.run();
+    expect(w.ledger()).toEqual({ 5124: 255, 4111: 255, 704: -500, 7651: -10 });
   });
 
   describe('goods that left the stock', () => {

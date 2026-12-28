@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2 (2026-12-28)
+
+- the month-end revaluation of what is owed in another currency, which **Accounting** 4.2.0 posts, stays with its customer or supplier when it is taken back; one that could not be posted is listed, and so is a day's cost of goods
+
 ## 3.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

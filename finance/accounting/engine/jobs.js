@@ -114,7 +114,7 @@ async function takeBack(host, e, date) {
     reference: `VOID-${e.reference ?? e.id}`,
     fiscal_year_id: fy
   });
-  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...l, debit: Number(l.credit), credit: Number(l.debit), amount_foreign: undefined }));
+  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...l, debit: Number(l.credit), credit: Number(l.debit), amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign) }));
   await writeLines(host, reversal.id, lines);
   return { reversal: await host.collections.update(E, reversal.id, { status: "posted" }), original };
 }
@@ -231,6 +231,9 @@ class Balance {
     this.pending = pending;
     this.rate = rate;
   }
+  get openAmount() {
+    return this.open;
+  }
   settle(amount) {
     const same = Math.sign(this.open) === Math.sign(amount);
     const covers = !same ? 0 : Math.abs(amount) >= Math.abs(this.open) ? this.open : amount;
@@ -249,6 +252,62 @@ class Balance {
     this.pending -= fromPending;
     return fromPending;
   }
+  revalue(rateAt) {
+    const rate = this.open === 0 ? 0 : rateAt();
+    if (rate === null)
+      return null;
+    const more = times(this.open, rate) - this.lei;
+    this.lei += more;
+    return more;
+  }
+}
+var monthEnd = (date) => new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).toISOString().slice(0, 10);
+function monthEnds(from, until) {
+  const out = [];
+  for (let end = monthEnd(from);end <= until; ) {
+    out.push(end);
+    const next = new Date(`${end}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    end = monthEnd(next.toISOString().slice(0, 10));
+  }
+  return out;
+}
+function revaluedOn(issued, { from, until }) {
+  const ends = monthEnds(issued, until);
+  return ends.slice(Math.max(0, ends.filter((e) => e < from).length - 1));
+}
+function revaluation(balance, o, out) {
+  const ends = o.currency !== "RON" && o.months ? revaluedOn(o.issued, o.months) : [];
+  let gap = null;
+  return (before) => {
+    while (ends[0] && (!before || ends[0] < before)) {
+      const date = ends.shift();
+      const amount = balance.openAmount;
+      const more = balance.revalue(() => o.rateAt(o.currency, date));
+      if (more === null && date < o.months.from)
+        gap = date;
+      if (more === 0 && !gap)
+        continue;
+      const sign = o.way === "in" ? 1 : -1;
+      const gain = sign * (more ?? 0);
+      out.push({
+        key: `revaluation:${o.key}:${date}`,
+        kind: "revaluation",
+        date,
+        number: o.number,
+        partner: o.partner,
+        total: amount,
+        currency: o.currency,
+        rate: o.rateAt(o.currency, date) ?? 1,
+        description: `Reevaluare ${o.way === "in" ? "factura" : "factură furnizor"} ${o.number}, ${o.partner}`,
+        lines: drop0([
+          { to: o.way === "in" ? "customers" : "suppliers", amount: gain },
+          { to: gain > 0 ? "rate_gain" : "rate_loss", amount: -gain }
+        ]),
+        ...more === null || gap ? { problem: noRate(o.currency, gap ?? date) } : {}
+      });
+    }
+  };
 }
 var byDate = (field) => (a, b) => day2(a[field]).localeCompare(day2(b[field])) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id));
 var RECEIVED = { transfer: "bank", cash: "cash", card: "card", check: "cheques" };
@@ -303,7 +362,7 @@ function looseNote(n, rateAt) {
   const e = creditNote(n, { revenue: [["sales_services", 1]], rate: rate ?? 1, pending: 0 });
   return rate ? e : { ...e, problem: noRate(currency, e.date) };
 }
-function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
+function saleEntries({ invoice: i, lines, notes, payments }, rateAt, months) {
   const currency = text(i.currency) || "RON";
   const rate = currency === "RON" ? 1 : Number(i.exchange_rate) || 1;
   const number = text(i.number);
@@ -344,7 +403,9 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
     ...payments.map((p) => ({ p, date: p.payment_date, created_at: p.created_at, id: p.id }))
   ].sort(byDate("date"));
   const own = new Set(notes.map((n) => text(n.id)));
+  const revalue = revaluation(balance, { ...base, key: `invoices:${i.id}`, way: "in", issued: day2(i.issue_date), months: sells ? months : undefined, rateAt }, out);
   for (const { n, p } of moves) {
+    revalue(day2(n ? n.issue_date : p?.payment_date));
     if (n) {
       const total = toCents(n.total);
       const vat = times(toCents(n.tax_amount), rate);
@@ -391,9 +452,10 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
       ...today ? {} : { problem: noRate(currency, date) }
     });
   }
+  revalue();
   return out;
 }
-function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
+function purchaseEntries({ invoice: i, payments }, firm, rateAt, months) {
   const currency = text(i.currency) || "RON";
   const date = day2(i.issue_date);
   const number = text(i.number);
@@ -444,9 +506,11 @@ function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
     }
   ];
   const balance = new Balance(payable, times(payable, r), waits ? vat : 0, r);
+  const revalue = revaluation(balance, { ...base, key: `purchase_invoices:${i.id}`, way: "out", issued: date, months: rate ? months : undefined, rateAt }, out);
   for (const p of [...payments].sort(byDate("payment_date"))) {
     const amount = toCents(p.amount);
     const paidOn = day2(p.payment_date);
+    revalue(paidOn);
     const today = currency === "RON" ? 1 : rateAt(currency, paidOn);
     out.push({
       ...base,
@@ -468,7 +532,25 @@ function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
       ...rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }
     });
   }
+  revalue();
   return out;
+}
+function balanceEntry(purpose, currency, date, held, rateAt) {
+  const rate = held.foreign === 0 ? 0 : rateAt(currency, date);
+  const more = rate === null ? 0 : times(held.foreign, rate) - held.lei;
+  return {
+    key: `balances:${purpose}:${currency}:${date}`,
+    kind: "revaluation",
+    date,
+    number: "",
+    partner: "",
+    total: held.foreign,
+    currency,
+    rate: rate || 1,
+    description: `Reevaluare ${purpose === "bank_currency" ? "disponibil la bancă" : "casă"} în ${currency} la ${date}`,
+    lines: more === 0 ? [] : [{ to: purpose, amount: more, foreign: 0 }, { to: more > 0 ? "rate_gain" : "rate_loss", amount: -more }],
+    ...rate === null ? { problem: noRate(currency, date) } : {}
+  };
 }
 var COSTED = ["out", "return", "adjustment"];
 function goodsEntry(date, moves, costOf, nameOf) {
@@ -550,6 +632,10 @@ async function ratesFor(run, currency, dates) {
   return (c, date) => run.rates.get(`${c}:${date}`) ?? null;
 }
 var currencyOf = (r) => String(r.currency ?? "RON");
+function markOf(run, collection, d) {
+  const open = collection !== "credit_notes" && currencyOf(d) !== "RON" && (!d.paid_at || day(d.paid_at) >= `${run.months.until.slice(0, 7)}-01`);
+  return `${d.updated_at}|${run.from}${open ? `|${run.months.until}` : ""}`;
+}
 function ledger(run, e, purchases) {
   return e.lines.map((l) => {
     const account = l.to === "purchases" && purchases || run.accounts.get(l.to);
@@ -559,7 +645,7 @@ function ledger(run, e, purchases) {
       account_id: account,
       debit: money(Math.max(l.amount, 0)),
       credit: money(Math.max(-l.amount, 0)),
-      ...l.foreign ? { currency: e.currency, exchange_rate: e.rate, amount_foreign: money(Math.abs(l.foreign)) } : {}
+      ...l.foreign !== undefined ? { currency: e.currency, exchange_rate: e.rate, amount_foreign: money(Math.abs(l.foreign)) } : {}
     };
   });
 }
@@ -715,7 +801,8 @@ async function document(run, collection, id) {
   run.calls++;
   if (!doc)
     return;
-  const seen = `${doc.updated_at}|${run.from}`;
+  const seen = markOf(run, collection, doc);
+  const ends = currencyOf(doc) === "RON" ? [] : revaluedOn(day(doc.issue_date), run.months);
   const key = `${collection}:${id}`;
   if (collection === "purchase_invoices") {
     const approved = ["approved", "partially_paid", "paid"].includes(String(doc.status));
@@ -728,8 +815,8 @@ async function document(run, collection, id) {
       const entry = purchaseEntries({ invoice: doc, payments: [] }, "none", () => null)[0];
       return settle(run, { key, seen, doc, entries: [{ ...entry, problem }] });
     }
-    const rateAt = await ratesFor(run, currencyOf(doc), [day(doc.issue_date), ...payments.map((p) => day(p.payment_date))]);
-    const entries = approved ? purchaseEntries({ invoice: doc, payments }, firm ?? "none", rateAt) : [];
+    const rateAt = await ratesFor(run, currencyOf(doc), [day(doc.issue_date), ...payments.map((p) => day(p.payment_date)), ...ends]);
+    const entries = approved ? purchaseEntries({ invoice: doc, payments }, firm ?? "none", rateAt, run.months) : [];
     return settle(run, { key, seen, doc, entries, firm: firm ?? undefined });
   }
   if (collection === "credit_notes") {
@@ -745,7 +832,7 @@ async function document(run, collection, id) {
   const products = named.length ? await installed(all(host, "products", { id: { in: named } })) : [];
   run.calls += 4;
   const goods = new Set((products ?? []).filter((p) => p.kind === "product").map((p) => String(p.id)));
-  const rateAt = await ratesFor(run, currencyOf(doc), payments.filter((p) => p.payment_method !== "credit_note").map((p) => day(p.payment_date)));
+  const rateAt = await ratesFor(run, currencyOf(doc), [...payments.filter((p) => p.payment_method !== "credit_note").map((p) => day(p.payment_date)), ...ends]);
   const sale = {
     invoice: doc,
     lines: lines.map((l) => ({ base: Number(l.quantity ?? 0) * Number(l.unit_price ?? 0), goods: goods.has(String(l.product_id)) })),
@@ -756,7 +843,7 @@ async function document(run, collection, id) {
     key,
     seen,
     doc,
-    entries: saleEntries(sale, rateAt),
+    entries: saleEntries(sale, rateAt, run.months),
     notes: new Map(notes.map((n) => [`credit_notes:${n.id}`, `${n.updated_at}|${run.from}`]))
   });
 }
@@ -767,6 +854,8 @@ function idle(collection, d, from) {
   if (collection === "credit_notes")
     return old;
   const unpaid = Number(d.amount_paid ?? 0) === 0;
+  if (unpaid && currencyOf(d) !== "RON" && d.status !== "cancelled" && d.doc_type !== "proforma")
+    return false;
   if (unpaid)
     return old || d.status === "cancelled" || d.doc_type === "proforma";
   return old && Boolean(d.paid_at) && day(d.paid_at) < from;
@@ -774,10 +863,10 @@ function idle(collection, d, from) {
 var SCAN = {
   invoices: {
     filter: { status: { neq: "draft" }, doc_type: { in: ["invoice", "proforma"] } },
-    fields: "id,updated_at,issue_date,status,doc_type,amount_paid,paid_at"
+    fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at"
   },
   credit_notes: { filter: { status: { neq: "draft" } }, fields: "id,updated_at,issue_date,status,original_invoice_id" },
-  purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,amount_paid,paid_at" }
+  purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" }
 };
 async function changed(run, collection, since) {
   const { host } = run;
@@ -796,7 +885,7 @@ async function changed(run, collection, since) {
     const known = new Map(rows.map((r) => [String(r.key), r]));
     for (const d of found) {
       const row = known.get(`${collection}:${d.id}`);
-      if (row ? !row.seen || row.seen === `${d.updated_at}|${run.from}` : idle(collection, d, run.from))
+      if (row ? !row.seen || row.seen === markOf(run, collection, d) : idle(collection, d, run.from))
         continue;
       if (spent(run))
         return false;
@@ -807,6 +896,50 @@ async function changed(run, collection, since) {
     }
     if (found.length < 500)
       return true;
+  }
+}
+async function postBalances(run, ends) {
+  const { host } = run;
+  const purposes = ["bank_currency", "cash_currency"].filter((p) => run.accounts.has(p));
+  const lines = ends.length ? await all(host, L, { account_id: { in: [...new Set(purposes.map((p) => run.accounts.get(p)))] } }) : [];
+  if (!lines.length)
+    return;
+  const ids = [...new Set(lines.map((l) => String(l.entry_id)))];
+  const dates = new Map;
+  for (let i = 0;i < ids.length; i += 200) {
+    for (const e of await all(host, E, { id: { in: ids.slice(i, i + 200) } }))
+      if (e.status !== "draft")
+        dates.set(String(e.id), day(e.date));
+    run.calls++;
+  }
+  const rows = new Map((await all(host, DOCS, { kind: "revaluation" })).map((r) => [String(r.key), r]));
+  run.calls += 2 + Math.ceil(lines.length / 500);
+  for (const purpose of purposes) {
+    const own = lines.filter((l) => l.account_id === run.accounts.get(purpose) && dates.has(String(l.entry_id)) && currencyOf(l) !== "RON").map((l) => {
+      const lei = toCents(l.debit) - toCents(l.credit);
+      return { entry: String(l.entry_id), date: dates.get(String(l.entry_id)), currency: currencyOf(l), lei, foreign: Math.sign(lei) * toCents(l.amount_foreign) };
+    });
+    for (const currency of new Set(own.map((l) => l.currency))) {
+      const kept = own.filter((l) => l.currency === currency);
+      for (const end of ends) {
+        const before = rows.get(`balances:${purpose}:${currency}:${end}`);
+        const held = { foreign: 0, lei: 0 };
+        for (const l of kept) {
+          if (l.date > end || l.entry === before?.entry_id)
+            continue;
+          held.foreign += l.foreign;
+          held.lei += l.lei;
+        }
+        const entry = balanceEntry(purpose, currency, end, held, await ratesFor(run, currency, held.foreign ? [end] : []));
+        if (!entry.lines.length && !entry.problem && !before)
+          continue;
+        await settle(run, { key: entry.key, seen: end, doc: {}, entries: [entry] });
+        for (const l of kept)
+          if (l.entry === before?.entry_id)
+            l.lei = 0;
+        kept.push({ entry: "", date: end, currency, lei: entry.lines[0]?.amount ?? 0, foreign: 0 });
+      }
+    }
   }
 }
 async function goodsSince(run, from, to) {
@@ -869,25 +1002,37 @@ async function postAll(host) {
   if (!s?.post_from)
     return;
   const accounts = new Map((await all(host, ACCOUNTS, {})).filter((r) => r.account_id).map((r) => [String(r.purpose), String(r.account_id)]));
+  const from = day(s.post_from);
+  const today = todayIn(host.timezone);
+  const until = shift(`${today.slice(0, 7)}-01`, -1);
   const run = {
     host,
-    from: day(s.post_from),
-    today: todayIn(host.timezone),
+    from,
+    today,
+    months: { from, until },
     accounts,
     rates: new Map,
     calls: 3,
     until: Date.now() + RUN_MS
   };
   const now = new Date().toISOString().slice(0, 10);
-  const since = s.checked_on ? shift(day(s.checked_on), -1) : null;
+  const revalued = s.month_end ? day(s.month_end) : null;
+  const since = s.checked_on && revalued === until ? shift(day(s.checked_on), -1) : null;
   for (const collection of Object.keys(SCAN))
     if (!await changed(run, collection, since))
       return;
-  if (day(s.checked_on) !== now)
-    await host.collections.update(SETTINGS, String(s.id), { checked_on: now });
+  if (day(s.checked_on) !== now || revalued !== until) {
+    await postBalances(run, monthEnds(revalued && revalued >= from ? revalued : from, until));
+    await host.collections.update(SETTINGS, String(s.id), { checked_on: now, month_end: until });
+  }
   await postGoods(run, s);
   const again = new Set((await all(host, DOCS, { status: "problem" })).map((r) => String(r.root)));
+  const waiting = [...again].filter((root) => root.startsWith("balances:")).map((root) => root.slice(-10)).sort();
+  if (waiting[0])
+    await postBalances(run, monthEnds(waiting[0], until));
   for (const root of again) {
+    if (root.startsWith("balances:"))
+      continue;
     if (spent(run))
       return;
     const [collection, id] = root.split(":");

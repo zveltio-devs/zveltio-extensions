@@ -191,7 +191,7 @@ async function takeBack(host, e, date) {
     reference: `VOID-${e.reference ?? e.id}`,
     fiscal_year_id: fy
   });
-  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...l, debit: Number(l.credit), credit: Number(l.debit), amount_foreign: undefined }));
+  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...l, debit: Number(l.credit), credit: Number(l.debit), amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign) }));
   await writeLines(host, reversal.id, lines);
   return { reversal: await host.collections.update(E, reversal.id, { status: "posted" }), original };
 }
@@ -467,6 +467,9 @@ class Balance {
     this.pending = pending;
     this.rate = rate;
   }
+  get openAmount() {
+    return this.open;
+  }
   settle(amount) {
     const same = Math.sign(this.open) === Math.sign(amount);
     const covers = !same ? 0 : Math.abs(amount) >= Math.abs(this.open) ? this.open : amount;
@@ -485,6 +488,62 @@ class Balance {
     this.pending -= fromPending;
     return fromPending;
   }
+  revalue(rateAt) {
+    const rate = this.open === 0 ? 0 : rateAt();
+    if (rate === null)
+      return null;
+    const more = times(this.open, rate) - this.lei;
+    this.lei += more;
+    return more;
+  }
+}
+var monthEnd = (date) => new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).toISOString().slice(0, 10);
+function monthEnds(from, until) {
+  const out = [];
+  for (let end = monthEnd(from);end <= until; ) {
+    out.push(end);
+    const next = new Date(`${end}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    end = monthEnd(next.toISOString().slice(0, 10));
+  }
+  return out;
+}
+function revaluedOn(issued, { from, until }) {
+  const ends = monthEnds(issued, until);
+  return ends.slice(Math.max(0, ends.filter((e) => e < from).length - 1));
+}
+function revaluation(balance, o, out) {
+  const ends = o.currency !== "RON" && o.months ? revaluedOn(o.issued, o.months) : [];
+  let gap = null;
+  return (before) => {
+    while (ends[0] && (!before || ends[0] < before)) {
+      const date = ends.shift();
+      const amount = balance.openAmount;
+      const more = balance.revalue(() => o.rateAt(o.currency, date));
+      if (more === null && date < o.months.from)
+        gap = date;
+      if (more === 0 && !gap)
+        continue;
+      const sign = o.way === "in" ? 1 : -1;
+      const gain = sign * (more ?? 0);
+      out.push({
+        key: `revaluation:${o.key}:${date}`,
+        kind: "revaluation",
+        date,
+        number: o.number,
+        partner: o.partner,
+        total: amount,
+        currency: o.currency,
+        rate: o.rateAt(o.currency, date) ?? 1,
+        description: `Reevaluare ${o.way === "in" ? "factura" : "factur\u0103 furnizor"} ${o.number}, ${o.partner}`,
+        lines: drop0([
+          { to: o.way === "in" ? "customers" : "suppliers", amount: gain },
+          { to: gain > 0 ? "rate_gain" : "rate_loss", amount: -gain }
+        ]),
+        ...more === null || gap ? { problem: noRate(o.currency, gap ?? date) } : {}
+      });
+    }
+  };
 }
 var byDate = (field) => (a, b) => day2(a[field]).localeCompare(day2(b[field])) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id));
 var RECEIVED = { transfer: "bank", cash: "cash", card: "card", check: "cheques" };
@@ -539,7 +598,7 @@ function looseNote(n, rateAt) {
   const e = creditNote(n, { revenue: [["sales_services", 1]], rate: rate ?? 1, pending: 0 });
   return rate ? e : { ...e, problem: noRate(currency, e.date) };
 }
-function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
+function saleEntries({ invoice: i, lines, notes, payments }, rateAt, months) {
   const currency = text(i.currency) || "RON";
   const rate = currency === "RON" ? 1 : Number(i.exchange_rate) || 1;
   const number = text(i.number);
@@ -580,7 +639,9 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
     ...payments.map((p) => ({ p, date: p.payment_date, created_at: p.created_at, id: p.id }))
   ].sort(byDate("date"));
   const own = new Set(notes.map((n) => text(n.id)));
+  const revalue = revaluation(balance, { ...base, key: `invoices:${i.id}`, way: "in", issued: day2(i.issue_date), months: sells ? months : undefined, rateAt }, out);
   for (const { n, p } of moves) {
+    revalue(day2(n ? n.issue_date : p?.payment_date));
     if (n) {
       const total = toCents(n.total);
       const vat = times(toCents(n.tax_amount), rate);
@@ -627,9 +688,10 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
       ...today ? {} : { problem: noRate(currency, date) }
     });
   }
+  revalue();
   return out;
 }
-function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
+function purchaseEntries({ invoice: i, payments }, firm, rateAt, months) {
   const currency = text(i.currency) || "RON";
   const date = day2(i.issue_date);
   const number = text(i.number);
@@ -680,9 +742,11 @@ function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
     }
   ];
   const balance = new Balance(payable, times(payable, r), waits ? vat : 0, r);
+  const revalue = revaluation(balance, { ...base, key: `purchase_invoices:${i.id}`, way: "out", issued: date, months: rate ? months : undefined, rateAt }, out);
   for (const p of [...payments].sort(byDate("payment_date"))) {
     const amount = toCents(p.amount);
     const paidOn = day2(p.payment_date);
+    revalue(paidOn);
     const today = currency === "RON" ? 1 : rateAt(currency, paidOn);
     out.push({
       ...base,
@@ -704,6 +768,7 @@ function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
       ...rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }
     });
   }
+  revalue();
   return out;
 }
 
@@ -776,7 +841,7 @@ var startPosting = async (input, host) => {
       await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
   }
   const s = await settings(host);
-  const goods = { stock_day: null, ...stock_cost === undefined ? {} : { stock_cost } };
+  const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost } };
   if (s)
     await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else
