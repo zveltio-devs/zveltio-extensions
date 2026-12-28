@@ -65,6 +65,7 @@
   "finance.accounting.input.refund": "Teruggaaf vragen",
   "finance.accounting.input.remember": "Ook voor volgende facturen van deze leverancier",
   "finance.accounting.input.row": "Regel van het formulier",
+  "finance.accounting.input.stock_cost": "Boek de kostprijs van goederen die de voorraad verlaten (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Regel 38: nog verschuldigd uit vorige aangifte, in lei",
   "finance.accounting.input.vat": "Bij de btw, in lei (min om af te trekken)",
   "finance.accounting.input.year": "Jaar",

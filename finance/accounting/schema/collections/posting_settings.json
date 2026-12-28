@@ -123,6 +123,68 @@
           "label": "Ostatnio sprawdzono"
         }
       }
+    },
+    {
+      "name": "stock_cost",
+      "type": "boolean",
+      "label": "Cost of goods posted",
+      "translations": {
+        "ro": {
+          "label": "Costul mărfurilor se înregistrează"
+        },
+        "de": {
+          "label": "Wareneinsatz wird gebucht"
+        },
+        "fr": {
+          "label": "Coût des marchandises comptabilisé"
+        },
+        "es": {
+          "label": "Coste de mercancías contabilizado"
+        },
+        "it": {
+          "label": "Costo delle merci registrato"
+        },
+        "hu": {
+          "label": "Áruk költségének könyvelése"
+        },
+        "nl": {
+          "label": "Kostprijs goederen geboekt"
+        },
+        "pl": {
+          "label": "Koszt towarów księgowany"
+        }
+      }
+    },
+    {
+      "name": "stock_day",
+      "type": "date",
+      "label": "Cost posted up to",
+      "translations": {
+        "ro": {
+          "label": "Cost înregistrat până la"
+        },
+        "de": {
+          "label": "Wareneinsatz gebucht bis"
+        },
+        "fr": {
+          "label": "Coût comptabilisé jusqu’au"
+        },
+        "es": {
+          "label": "Coste contabilizado hasta"
+        },
+        "it": {
+          "label": "Costo registrato fino al"
+        },
+        "hu": {
+          "label": "Költség könyvelve eddig"
+        },
+        "nl": {
+          "label": "Kostprijs geboekt tot en met"
+        },
+        "pl": {
+          "label": "Koszt zaksięgowany do"
+        }
+      }
     }
   ]
 }

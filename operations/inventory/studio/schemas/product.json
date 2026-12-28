@@ -123,7 +123,8 @@
             "in": "success",
             "out": "warning",
             "transfer": "info",
-            "adjustment": "muted"
+            "adjustment": "muted",
+            "return": "success"
           }
         },
         "quantity",

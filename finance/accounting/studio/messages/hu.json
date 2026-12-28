@@ -65,6 +65,7 @@
   "finance.accounting.input.refund": "Visszatérítés kérése",
   "finance.accounting.input.remember": "A szállító következő számláihoz is",
   "finance.accounting.input.row": "A nyomtatvány sora",
+  "finance.accounting.input.stock_cost": "A készletből kikerülő áruk költségének könyvelése (607 = 371)",
   "finance.accounting.input.unpaid_vat": "38. sor: az előző bevallásból még tartozik, lejben",
   "finance.accounting.input.vat": "Hozzáadás az ÁFÁHOZ, lejben (mínusz: levonás)",
   "finance.accounting.input.year": "Év",

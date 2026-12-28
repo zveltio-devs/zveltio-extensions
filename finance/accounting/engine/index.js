@@ -419,6 +419,8 @@ var PURPOSES = {
   sales_goods: ["707", "Venituri din v\xE2nzarea m\u0103rfurilor", "revenue"],
   sales_services: ["704", "Venituri din servicii prestate", "revenue"],
   suppliers: ["401", "Furnizori", "liability"],
+  stock: ["371", "M\u0103rfuri", "asset"],
+  cost_of_goods: ["607", "Cheltuieli privind m\u0103rfurile", "expense"],
   purchases: ["628", "Alte cheltuieli cu serviciile executate de ter\u021Bi", "expense"],
   vat_collected: ["4427", "TVA colectat\u0103", "liability"],
   vat_deductible: ["4426", "TVA deductibil\u0103", "asset"],
@@ -745,7 +747,6 @@ async function ratesFor(run, currency, dates) {
   return (c, date) => run.rates.get(`${c}:${date}`) ?? null;
 }
 var COMMON = [
-  ["371", "M\u0103rfuri", "asset"],
   ["3021", "Materiale auxiliare", "asset"],
   ["303", "Materiale de natura obiectelor de inventar", "asset"],
   ["409", "Furnizori - debitori", "asset"],
@@ -762,7 +763,7 @@ var COMMON = [
   ["627", "Cheltuieli cu serviciile bancare \u0219i asimilate", "expense"]
 ];
 var startPosting = async (input, host) => {
-  const { from } = input;
+  const { from, stock_cost } = input;
   const wanted = [...Object.values(PURPOSES).map((p) => [...p]), ...COMMON];
   const byCode = new Map((await all(host, "accounts", { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
   for (const [code, name, type] of wanted) {
@@ -775,10 +776,11 @@ var startPosting = async (input, host) => {
       await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
   }
   const s = await settings(host);
+  const goods = { stock_day: null, ...stock_cost === undefined ? {} : { stock_cost } };
   if (s)
-    await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null });
+    await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else
-    await host.collections.insert(SETTINGS, { singleton: "posting", post_from: from });
+    await host.collections.insert(SETTINGS, { singleton: "posting", post_from: from, ...goods });
   return { job: await enqueue(host) };
 };
 var enqueue = (host) => host.enqueue("postDocuments", {});

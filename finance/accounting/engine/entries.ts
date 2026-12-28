@@ -16,6 +16,8 @@ export const PURPOSES = {
   sales_goods: ['707', 'Venituri din vânzarea mărfurilor', 'revenue'],
   sales_services: ['704', 'Venituri din servicii prestate', 'revenue'],
   suppliers: ['401', 'Furnizori', 'liability'],
+  stock: ['371', 'Mărfuri', 'asset'],
+  cost_of_goods: ['607', 'Cheltuieli privind mărfurile', 'expense'],
   purchases: ['628', 'Alte cheltuieli cu serviciile executate de terți', 'expense'],
   vat_collected: ['4427', 'TVA colectată', 'liability'],
   vat_deductible: ['4426', 'TVA deductibilă', 'asset'],
@@ -38,7 +40,7 @@ export type Purpose = keyof typeof PURPOSES;
 export type Check = 'account' | 'reverse_charge' | 'foreign_vat' | 'advance' | 'amounts' | 'vat_timing';
 /** How the firm itself stands with VAT: not registered, registered, on collection. */
 export type FirmVat = 'none' | 'normal' | 'cash';
-export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment';
+export type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'cost_of_goods';
 
 export interface Line {
   to: Purpose;
@@ -399,4 +401,36 @@ export function purchaseEntries({ invoice: i, payments }: { invoice: Row; paymen
     });
   }
   return out;
+}
+
+/** What moved in stock and changes what the goods sold cost; the rest is a transfer, or a purchase its invoice posts. */
+export const COSTED = ['out', 'return', 'adjustment'];
+
+/**
+ * A day's goods out of stock at what they cost, less what customers returned and
+ * what a count found over. `costOf` answers for a movement recorded without a
+ * cost: what the product costs now, or null while nobody said.
+ */
+export function goodsEntry(date: string, moves: Row[], costOf: (product: string) => number | null, nameOf: (product: string) => string): Entry {
+  let cost = 0;
+  const missing = new Set<string>();
+  for (const m of moves) {
+    const unit = m.unit_cost == null ? costOf(String(m.product_id)) : Number(m.unit_cost);
+    if (unit === null) missing.add(nameOf(String(m.product_id)));
+    else cost += (m.type === 'out' ? 1 : -1) * Number(m.quantity) * unit;
+  }
+  const amount = toCents(cost);
+  return {
+    key: `stock_movements:${date}`,
+    kind: 'cost_of_goods',
+    date,
+    number: '',
+    partner: '',
+    total: amount,
+    currency: 'RON',
+    rate: 1,
+    description: `Descărcare de gestiune ${date}`,
+    lines: amount === 0 ? [] : [{ to: 'cost_of_goods', amount }, { to: 'stock', amount: -amount }],
+    ...(missing.size ? { problem: `Fill in the cost price, in Inventory, of: ${[...missing].sort().join(', ')}.`.slice(0, 500) } : {}),
+  };
 }

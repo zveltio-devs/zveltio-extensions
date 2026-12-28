@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.1.0 (2026-12-28)
+
+- feat: a movement records what its goods cost: goods leave at their average cost, whatever was typed. **Accounting** (4.1.0) posts the cost of goods sold from it
+- feat: a movement of the type **Returned by a customer**. Goods the shop puts back are recorded so, at the cost they left at
+- fix: an order in another currency entered the stock with its price as if it were in lei. Receiving one now asks for the exchange rate of the day (`exchange_rate`)
+- fix: a correction with a unit cost of its own did not change the average cost
+
 ## 5.0.0 (2026-12-28)
 
 - feat!: `product_variants` is gone: a variant is a product, `variant_of` another, in Partners and products (1.1.0), so it can be stocked, ordered and moved like any other. Nothing could be stocked by the old records. An instance with an older version keeps the collection until the extension is removed with its data

@@ -107,7 +107,8 @@
           "credit_note",
           "receipt",
           "purchase",
-          "payment"
+          "payment",
+          "cost_of_goods"
         ]
       },
       "translations": {
@@ -117,7 +118,8 @@
             "credit_note": "Credit note",
             "receipt": "Receipt",
             "purchase": "Supplier invoice",
-            "payment": "Payment"
+            "payment": "Payment",
+            "cost_of_goods": "Cost of goods"
           }
         },
         "ro": {
@@ -127,7 +129,8 @@
             "credit_note": "Notă de credit",
             "receipt": "Încasare",
             "purchase": "Factură de la furnizor",
-            "payment": "Plată"
+            "payment": "Plată",
+            "cost_of_goods": "Descărcare de gestiune"
           }
         },
         "de": {
@@ -137,7 +140,8 @@
             "credit_note": "Gutschrift",
             "receipt": "Zahlungseingang",
             "purchase": "Eingangsrechnung",
-            "payment": "Zahlung"
+            "payment": "Zahlung",
+            "cost_of_goods": "Wareneinsatz"
           }
         },
         "fr": {
@@ -147,7 +151,8 @@
             "credit_note": "Avoir",
             "receipt": "Encaissement",
             "purchase": "Facture fournisseur",
-            "payment": "Paiement"
+            "payment": "Paiement",
+            "cost_of_goods": "Coût des marchandises"
           }
         },
         "es": {
@@ -157,7 +162,8 @@
             "credit_note": "Nota de crédito",
             "receipt": "Cobro",
             "purchase": "Factura de proveedor",
-            "payment": "Pago"
+            "payment": "Pago",
+            "cost_of_goods": "Coste de mercancías"
           }
         },
         "it": {
@@ -167,7 +173,8 @@
             "credit_note": "Nota di credito",
             "receipt": "Incasso",
             "purchase": "Fattura fornitore",
-            "payment": "Pagamento"
+            "payment": "Pagamento",
+            "cost_of_goods": "Costo delle merci"
           }
         },
         "hu": {
@@ -177,7 +184,8 @@
             "credit_note": "Jóváíró számla",
             "receipt": "Bevétel",
             "purchase": "Szállítói számla",
-            "payment": "Kifizetés"
+            "payment": "Kifizetés",
+            "cost_of_goods": "Áruk költsége"
           }
         },
         "nl": {
@@ -187,7 +195,8 @@
             "credit_note": "Creditnota",
             "receipt": "Ontvangst",
             "purchase": "Inkoopfactuur",
-            "payment": "Betaling"
+            "payment": "Betaling",
+            "cost_of_goods": "Kostprijs goederen"
           }
         },
         "pl": {
@@ -197,7 +206,8 @@
             "credit_note": "Faktura korygująca",
             "receipt": "Wpływ",
             "purchase": "Faktura zakupu",
-            "payment": "Płatność"
+            "payment": "Płatność",
+            "cost_of_goods": "Koszt towarów"
           }
         }
       }

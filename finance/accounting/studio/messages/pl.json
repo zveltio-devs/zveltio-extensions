@@ -65,6 +65,7 @@
   "finance.accounting.input.refund": "Wniosek o zwrot",
   "finance.accounting.input.remember": "Także dla kolejnych faktur tego dostawcy",
   "finance.accounting.input.row": "Wiersz formularza",
+  "finance.accounting.input.stock_cost": "Księguj koszt towarów wychodzących z magazynu (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Wiersz 38: do zapłaty z poprzedniej deklaracji, w lejach",
   "finance.accounting.input.vat": "Dodaj do VAT, w lejach (minus odejmuje)",
   "finance.accounting.input.year": "Rok",

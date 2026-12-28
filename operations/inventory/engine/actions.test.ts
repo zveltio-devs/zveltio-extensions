@@ -238,6 +238,42 @@ describe('purchase orders', () => {
   });
 });
 
+describe('what a movement cost', () => {
+  it('goods leave at their average cost and come back at the cost they left at', async () => {
+    const { host, rows, c } = fakeHost();
+    const w = String((await c.insert('warehouses', { name: 'W', for_shop: true, is_active: true })).id);
+    const p = await stocked(c, 'A');
+    const move = (type: string, quantity: number, more: Row = {}) => a.moveStock({ product_id: p, warehouse_id: w, type, quantity, ...more }, host) as Promise<Row>;
+    await move('in', 4, { unit_cost: 10 });
+    // What a person writes on goods out is not what they cost.
+    expect((await move('out', 1, { unit_cost: 99 })).unit_cost).toBe('10');
+    await a.takeOut({ reference: 'shop:1', lines: [{ product_id: p, quantity: 1 }] }, host);
+    await move('in', 2, { unit_cost: 20 });
+    expect(rows('stock_items')[0].avg_cost).toBe(15);
+    await a.putBack({ reference: 'shop:1' }, host);
+    expect(rows('stock_movements').at(-1)).toMatchObject({ type: 'return', unit_cost: 10, avg_cost_after: 14 });
+    expect(await a.putBack({ reference: 'shop:1' }, host)).toEqual({ moved: 0 });
+    expect(await move('return', 1)).toMatchObject({ type: 'return', unit_cost: '14' });
+  });
+
+  it('is empty while nobody said what the product costs', async () => {
+    const { host, c } = fakeHost();
+    const p = await stocked(c, 'A');
+    await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'in', quantity: 2 }, host);
+    expect(((await a.moveStock({ product_id: p, warehouse_id: 'w1', type: 'out', quantity: 1 }, host)) as Row).unit_cost).toBeNull();
+  });
+
+  it('an order in another currency is received at the rate of its day', async () => {
+    const { host, rows, c } = fakeHost();
+    const p = await stocked(c, 'A');
+    const po = (await a.createPurchaseOrder({ supplier_id: 's', warehouse_id: 'w1', currency: 'EUR', lines: [{ product_id: p, quantity_ordered: 2, unit_cost: 3 }] }, host)) as Row;
+    await refusal(a.receivePurchaseOrder({ id: po.id }, host), 'exchange_rate');
+    await a.receivePurchaseOrder({ id: po.id, exchange_rate: 5.1 }, host);
+    expect(rows('stock_items')[0].avg_cost).toBe(15.3);
+    expect(rows('stock_movements')[0].unit_cost).toBe(15.3);
+  });
+});
+
 describe('reports', () => {
   it('low stock, valuation and expiring batches', async () => {
     const { host, rows, c } = fakeHost();
