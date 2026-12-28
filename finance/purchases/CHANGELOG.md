@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 (2026-12-28)
+
+- fix: an invoice read from a file takes its id at ANAF when its e-Factura arrives through SPV, instead of staying listed as a problem. What a person changed on it, its supplier among them, stays
+
 ## 1.0.3 (2026-12-27)
 
 - docs: a user's guide, `README.md`
