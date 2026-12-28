@@ -72,6 +72,8 @@
   "finance.accounting.input.stock_cost": "Contabilizar el coste de las mercancías que salen del almacén (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Casilla 38: pendiente de la declaración anterior, en lei",
   "finance.accounting.input.vat": "Sumar al IVA, en lei (menos para restar)",
+  "finance.accounting.input.vat_base": "Base del IVA",
+  "finance.accounting.input.vat_kind": "IVA por",
   "finance.accounting.input.year": "Año",
   "finance.accounting.newEntry": "Nueva entrada",
   "finance.accounting.newRecurring": "Nuevo asiento recurrente",

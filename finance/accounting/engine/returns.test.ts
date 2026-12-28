@@ -277,6 +277,29 @@ describe('what a person decides', () => {
     }
   });
 
+  it('VAT booked by hand is in the row it names: the till, a customs declaration, and one taken back', async () => {
+    const t = firm({});
+    await t.action('startPosting', { from: '2026-01-01' });
+    const id = Object.fromEntries(t.rows('accounts').map((a) => [a.code, a.id]));
+    const book = async (date: string, lines: Row[]) => {
+      const e = (await t.action('createEntry', { date, description: 'x', reference: 'N', lines })) as Row;
+      await t.action('postEntry', { id: e.id });
+      return e.id;
+    };
+    await book('2026-02-03', [
+      { account_id: id['5311'], debit: 232 }, { account_id: id['707'], credit: 200 },
+      { account_id: id['4427'], credit: 21, vat_kind: 'sold_21' }, { account_id: id['4427'], credit: 11, vat_kind: 'sold_11' },
+    ]);
+    const customs = await book('2026-02-04', [{ account_id: id['4426'], debit: 2100, vat_kind: 'import_21', vat_base: 10001 }, { account_id: id['5121'], credit: 2100 }]);
+    const r = await run(t, 'generateD300', { year: 2026, month: 2 });
+    expect(shown(r)).toMatchObject({ '9': [100, 21], '10': [100, 11], '24': [10001, 2100] });
+    expect(t.rows('tax_report_notes').map((x) => x.note)).not.toContain('books_differ');
+    await t.action('voidEntry', { id: customs });
+    const back = t.rows('journal_entries').find((e) => String(e.reference).startsWith('VOID-'))!;
+    const [year, month] = String(back.date).split('-').map(Number);
+    expect(shown(await run(t, 'generateD300', { year, month }))['24']).toEqual([-10001, -2100]);
+  });
+
   it('is compared with the books, without the entry that closes the VAT accounts', async () => {
     const t = firm({ invoices: [inv(1)], purchase_invoices: [bill(30)] });
     await t.action('startPosting', { from: '2026-01-01' });

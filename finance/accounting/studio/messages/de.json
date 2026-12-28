@@ -72,6 +72,8 @@
   "finance.accounting.input.stock_cost": "Kosten der Waren buchen, die das Lager verlassen (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Zeile 38: offen aus der vorigen Erklärung, in Lei",
   "finance.accounting.input.vat": "Zur USt., in Lei (minus zieht ab)",
+  "finance.accounting.input.vat_base": "Steuerbasis",
+  "finance.accounting.input.vat_kind": "Steuer für",
   "finance.accounting.input.year": "Jahr",
   "finance.accounting.newEntry": "Neuer Eintrag",
   "finance.accounting.newRecurring": "Neue wiederkehrende Buchung",

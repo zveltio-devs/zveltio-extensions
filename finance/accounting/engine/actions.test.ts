@@ -174,6 +174,14 @@ describe('journal entries', () => {
     expect(rows('journal_lines').filter((l) => l.partner_id === client.id)).toHaveLength(4);
   });
 
+  it('VAT booked by hand says what it is for, on its own account, with the base its rate makes', async () => {
+    const { host, ids, rows } = await books();
+    const lines = [{ account_id: ids.bank, debit: 121 }, { account_id: ids.sales, credit: 100 }, { account_id: ids.vat, credit: 21, vat_kind: 'sold_21' }];
+    await a.createEntry({ date: '2026-02-01', description: 'x', lines }, host);
+    expect(rows('journal_lines').map((l) => [l.vat_kind, l.vat_base])).toEqual([[null, null], [null, null], ['sold_21', 100]]);
+    await refusal(a.createEntry({ date: '2026-02-01', description: 'x', lines: [lines[0], lines[1], { ...lines[2], vat_kind: 'bought_21' }] }, host), 'vat_account');
+  });
+
   it('posting reads the stored lines again', async () => {
     const { host, ids, rows } = await books();
     const e = (await a.createEntry({ date: '2026-02-01', description: 'x', lines: [{ account_id: ids.bank, debit: 5 }, { account_id: ids.sales, credit: 5 }] }, host)) as Row;

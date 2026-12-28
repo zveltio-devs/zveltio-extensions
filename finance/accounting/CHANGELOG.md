@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.6.0 (2026-12-28)
+
+- feat: VAT booked by hand says what it is for: sold, bought or imported, and its rate. The line of 4426 or 4427 takes `vat_kind`, and `vat_base` where the rate does not make it. D300 holds it in its row (9, 10, 11, 24 or 25), so a customs declaration, a day at the till or an expense no longer needs a change by hand in the return. A reversal takes it back on its own day
+
 ## 4.5.0 (2026-12-28)
 
 - feat: a line of an entry names its partner, by tax code, name or id, for what is booked by hand on a customer's or a supplier's account, opening balances included. A template's lines too, and a reversal keeps it. Needs **Partners and products**

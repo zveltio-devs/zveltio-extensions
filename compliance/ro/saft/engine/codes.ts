@@ -42,6 +42,8 @@ export const TAX_CODES: Record<string, [rate: number, description: string]> = {
   301103: [5, 'Achiziții taxabile cu 5%'],
   301104: [21, 'Achiziții taxabile cu 21%'],
   301105: [11, 'Achiziții taxabile cu 11%'],
+  301204: [21, 'Achiziții de bunuri din import 21%'],
+  301205: [11, 'Achiziții de bunuri din import 11%'],
   301301: [19, 'Achiziții cu TVA la încasare 19%'],
   301302: [9, 'Achiziții cu TVA la încasare 9%'],
   301303: [5, 'Achiziții cu TVA la încasare 5%'],
@@ -49,6 +51,14 @@ export const TAX_CODES: Record<string, [rate: number, description: string]> = {
   301306: [11, 'Achiziții cu TVA la încasare 11%'],
   308302: [0, 'Achiziții scutite de taxă sau neimpozabile'],
   380200: [0, 'Notă închidere TVA'],
+};
+
+/** VAT booked by hand, by what Accounting keeps with it (`vat_kind`). */
+export const byHand = (kind: string, on: string): string | undefined => {
+  const [what, rate] = kind.split('_') as [string, string];
+  if (what === 'sold') return soldAt(Number(rate), on, false);
+  if (what === 'bought') return boughtAt(Number(rate), false);
+  return { import_21: '301204', import_11: '301205' }[kind];
 };
 
 /** How much of the VAT of a purchase is taken back, as Accounting keeps it. */

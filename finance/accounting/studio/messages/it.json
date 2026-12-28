@@ -72,6 +72,8 @@
   "finance.accounting.input.stock_cost": "Registra il costo delle merci uscite dal magazzino (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Riga 38: ancora dovuto dalla dichiarazione precedente, in lei",
   "finance.accounting.input.vat": "Da aggiungere all’IVA, in lei (meno per togliere)",
+  "finance.accounting.input.vat_base": "Base IVA",
+  "finance.accounting.input.vat_kind": "IVA per",
   "finance.accounting.input.year": "Anno",
   "finance.accounting.newEntry": "Nuova voce",
   "finance.accounting.newRecurring": "Nuova registrazione ricorrente",

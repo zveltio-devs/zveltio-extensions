@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.5.0",
+  "version": "4.6.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -188,6 +188,26 @@
                   "maxLength": 200,
                   "title": "finance.accounting.input.partner",
                   "description": "For what a customer or a supplier owes: the partner's tax code, its name, or its id."
+                },
+                "vat_kind": {
+                  "type": "string",
+                  "enum": [
+                    "sold_21",
+                    "sold_11",
+                    "sold_9",
+                    "bought_21",
+                    "bought_11",
+                    "import_21",
+                    "import_11"
+                  ],
+                  "title": "finance.accounting.input.vat_kind",
+                  "description": "On the line of 4426 or 4427: what this VAT is for, so that D300 and D406 hold it."
+                },
+                "vat_base": {
+                  "type": "number",
+                  "minimum": 0,
+                  "title": "finance.accounting.input.vat_base",
+                  "description": "The amount without VAT. Left out, it is what the rate makes of this line."
                 }
               }
             }
@@ -378,6 +398,26 @@
                   "maxLength": 200,
                   "title": "finance.accounting.input.partner",
                   "description": "For what a customer or a supplier owes: the partner's tax code, its name, or its id."
+                },
+                "vat_kind": {
+                  "type": "string",
+                  "enum": [
+                    "sold_21",
+                    "sold_11",
+                    "sold_9",
+                    "bought_21",
+                    "bought_11",
+                    "import_21",
+                    "import_11"
+                  ],
+                  "title": "finance.accounting.input.vat_kind",
+                  "description": "On the line of 4426 or 4427: what this VAT is for, so that D300 and D406 hold it."
+                },
+                "vat_base": {
+                  "type": "number",
+                  "minimum": 0,
+                  "title": "finance.accounting.input.vat_base",
+                  "description": "The amount without VAT. Left out, it is what the rate makes of this line."
                 }
               }
             }
@@ -1554,9 +1594,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "2ffb6eddf053103bc7c635d24aa518a267a0ab2d7cebb17c79be4f49437f8435",
-    "sourceSha256": "5ba982d277087d2216bf15953fbbffcaf52690c92af79df86018f5d793b25d5e",
-    "schemaSha256": "3346fa10be2c3873296647b4b352d91ae05cd32f87ce6c6da60796e53e52ea73",
-    "jobsSha256": "02574e4e221a2a9d160640e7329333f4f09a4d53dfcdb37079c3abec74bba57f"
+    "engineSha256": "42ae9d386eeafa4f3b0ead9858a4821a358d8a467811bb59d9d2ca7a63f4e2aa",
+    "sourceSha256": "f782c1db603d78a2bf2fad29c9f63b453a61e48730ceefbec9304ecd2a71f871",
+    "schemaSha256": "7c2a4bfb4e432becdf61add667972fd55af5f838aea2f0dc053e7df1a058ebb5",
+    "jobsSha256": "0a2cb0dca92e8223264db0af9dfc0db6958eb2d2dc0bfef2cd47319579302053"
   }
 }

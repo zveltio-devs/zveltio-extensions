@@ -72,6 +72,8 @@
   "finance.accounting.input.stock_cost": "Comptabiliser le coût des marchandises sorties du stock (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Ligne 38 : reste dû de la déclaration précédente, en lei",
   "finance.accounting.input.vat": "À ajouter à la TVA, en lei (moins pour retirer)",
+  "finance.accounting.input.vat_base": "Base de TVA",
+  "finance.accounting.input.vat_kind": "TVA pour",
   "finance.accounting.input.year": "Année",
   "finance.accounting.newEntry": "Nouvelle entrée",
   "finance.accounting.newRecurring": "Nouvelle écriture récurrente",

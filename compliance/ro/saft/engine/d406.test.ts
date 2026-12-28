@@ -101,6 +101,11 @@ describe('a month with everything that goes wrong', () => {
     expect([customer?.customer, customer?.supplier]).toEqual(['0014399840', '0']);
     expect(b.suppliers.find((s) => s.name === 'Furnizor vechi')).toMatchObject({ code: supplier?.supplier, account: '401', opening: 0, closing: -3000 });
   });
+  it('VAT booked by hand has the code of what it is for, on its line and on its base', () => {
+    const booked = (number: string) => lines(b).filter((l) => l.document === number).map((l) => `${l.account} ${l.amount.lei} ${l.taxes[0]?.code} ${l.taxes[0]?.amount}`);
+    expect(booked('Z 1')).toEqual(['5311 23200 000000 0', '707 10000 310344 2100', '704 10000 310351 1100', '4427 2100 310344 0', '4427 1100 310351 0']);
+    expect(booked('DVI 1')).toEqual(['4426 2100 301204 0', '5121 2100 000000 0']);
+  });
   it('an advance is on 419 with the code of its rate, and the final invoice takes it off', () => {
     expect(codes(b, 'F9')).toEqual([['419', '310344', 10000, 2100]]);
     expect(codes(b, 'F10')).toEqual([['707', '310344', 20000, 4200], ['704', '310344', 5000, 1050], ['419', '310344', -10000, -2100]]);

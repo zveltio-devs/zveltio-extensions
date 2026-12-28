@@ -15,6 +15,7 @@ import {
   type Who,
   boughtAbroad,
   boughtFor,
+  byHand,
   boughtAt,
   day,
   dueCode,
@@ -493,6 +494,29 @@ export function booksOf(r: Records): Books {
     return out;
   };
 
+  /**
+   * VAT a person booked, and said what it is for: its code goes on its line and
+   * on the line of its base, which is the one of that amount, or all that is
+   * left when there is one kind of VAT. A customs declaration has no such line:
+   * the goods are on the supplier's invoice.
+   */
+  const handVat = (lines: Row[], on: string): Map<Row, { code: string; tax: number }> => {
+    const found = new Map<Row, { code: string; tax: number }>();
+    const vats = lines.filter((l) => l.vat_kind);
+    const bases = lines.filter((l) => !isVat(codeOf(l.account_id)) && !sideOf(codeOf(l.account_id)) && !isMoney(codeOf(l.account_id)));
+    for (const v of vats) {
+      const code = byHand(text(v.vat_kind), on);
+      if (!code) continue;
+      found.set(v, { code, tax: 0 });
+      const left = bases.filter((l) => !found.has(l));
+      const base = cents(v.vat_base);
+      const one = left.find((l) => Math.abs(net(l)) === base);
+      const of = one ? [one] : vats.length === 1 && Math.abs(Math.abs(total(left.map(net))) - base) <= 2 ? left : [];
+      share(Math.abs(net(v)), of.map((l) => Math.abs(net(l)))).forEach((tax, k) => found.set(of[k] as Row, { code, tax }));
+    }
+    return found;
+  };
+
   const entries = [...r.entries].sort((a, b) => day(a.date).localeCompare(day(b.date)) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id)));
   for (const e of entries) {
     const date = day(e.date);
@@ -516,6 +540,7 @@ export function booksOf(r: Records): Books {
     const doc = from && docOf(isDoc ? from.key : from.root, bought);
     const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map<Row, Piece[]>();
     const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate && !notTaken(i.code)).map((i) => i.code))];
+    const hand = from ? new Map<Row, { code: string; tax: number }>() : handVat(lines, date);
     const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
 
     const out: LedgerLine[] = [];
@@ -544,6 +569,11 @@ export function booksOf(r: Records): Books {
         continue;
       }
       let own = [NO_TAX];
+      const mine = hand.get(l);
+      if (mine) {
+        out.push({ ...common, amount, taxes: [{ code: mine.code, base: isVat(code) ? 0 : amount.lei, amount: mine.tax }] });
+        continue;
+      }
       if (isVat(code)) {
         // The amount stays 0 on the VAT accounts (ANAF's consistency tests 4 to 6): it is on the line of its base.
         if (codes.length) own = [...new Set(codes.map((c) => (code.startsWith('4428') ? c : dueCode(c))))];

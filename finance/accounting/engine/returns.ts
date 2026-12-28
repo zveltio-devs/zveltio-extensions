@@ -4,7 +4,7 @@
 // person files it in SPV and records that here. What was filed stays as it was;
 // a document changed later corrects the next return.
 import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
-import { type Host, type Row, all, bookedLines, day, load, money } from './actions.js';
+import { type Host, type Row, VAT_KINDS, all, bookedLines, day, load, money } from './actions.js';
 import { type Amounts, type Kind, type Line, ROWS, type Waits, periodOf, returnRows, returnXml } from './d300.js';
 import { boughtOf, installed, ratesFor } from './documents.js';
 import { type FirmVat, toCents } from './entries.js';
@@ -98,6 +98,18 @@ async function everyPart(host: Host): Promise<Parts> {
     );
   }
   for (const c of notesOf.get('') ?? []) take(noteParts(c, ratesOf(c), await ratesFor(run, text(c.currency) || 'RON', [day(c.issue_date)])));
+
+  // VAT booked by hand that says what it is for: a customs declaration, a day at the till. Its reversal takes it back on its own day.
+  const byHand = await all(host, 'journal_lines', { vat_kind: { in: Object.keys(VAT_KINDS) } });
+  const entries = new Map((await among(host, 'journal_entries', 'id', [...new Set(byHand.map((l) => text(l.entry_id)))])).map((e) => [text(e.id), e]));
+  for (const l of byHand) {
+    const e = entries.get(text(l.entry_id));
+    const kind = VAT_KINDS[text(l.vat_kind)];
+    if (!kind || !e || e.status === 'draft') continue;
+    const net = toCents(l.debit) - toCents(l.credit);
+    const vat = kind.on === '4427' ? -net : net;
+    out.parts.push({ key: `journal_lines:${l.id}`, date: day(e.date), number: text(e.reference), partner: text(l.partner) || text(e.description).slice(0, 120), row: kind.row, base: Math.sign(vat) * toCents(l.vat_base), vat });
+  }
 
   const bought = (await installed(all(host, 'purchase_invoices', { status: { in: ['approved', 'partially_paid', 'paid'] } }))) ?? [];
   const paid = by((await installed(all(host, 'purchase_payments', {}))) ?? [], 'invoice_id');

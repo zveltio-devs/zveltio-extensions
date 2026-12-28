@@ -72,6 +72,8 @@
   "finance.accounting.input.stock_cost": "Post the cost of goods that leave the stock (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Row 38: still owed from the previous return, in lei",
   "finance.accounting.input.vat": "Add to the VAT, in lei (minus to take off)",
+  "finance.accounting.input.vat_base": "VAT base",
+  "finance.accounting.input.vat_kind": "VAT for",
   "finance.accounting.input.year": "Year",
   "finance.accounting.newEntry": "New entry",
   "finance.accounting.newRecurring": "New recurring entry",
