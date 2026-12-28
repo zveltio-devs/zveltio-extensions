@@ -38,7 +38,7 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
   "robots.txt",
   "sitemap.xml"
 ]);
-// engine/zip.ts
+// /zveltio-extension/packages/sdk/src/xlsx/zip.ts
 var CRC = new Uint32Array(256).map((_, n) => {
   let c = n;
   for (let k = 0;k < 8; k++)
@@ -51,7 +51,8 @@ function crc32(bytes) {
     c = CRC[(c ^ b) & 255] ^ c >>> 8;
   return (c ^ 4294967295) >>> 0;
 }
-var deflate = async (bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+var streamOf = (bytes) => new Blob([bytes]).stream();
+var deflate = async (bytes) => new Uint8Array(await new Response(streamOf(bytes).pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
 async function zip(entries, on) {
   const [y, m, d] = on.split("-").map(Number);
   const dos = y - 1980 << 9 | m << 5 | d;
@@ -111,36 +112,55 @@ async function zip(entries, on) {
   }
   return out;
 }
-var esc = (v) => String(v ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+// /zveltio-extension/packages/sdk/src/xlsx/write.ts
+var xmlText = (v) => String(v ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+var XLSX_MAX_TEXT = 32767;
 var HEAD = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 `;
 var MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 var REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 var PKG = "http://schemas.openxmlformats.org/package/2006";
 var letter = (i) => (i > 25 ? letter(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + i % 26);
+var EPOCH = 25569;
+var DAY = 86400000;
+var S = { text: 0, title: 1, amount: 2, date: 3, dateTime: 4, time: 5 };
+var cellText = (v) => xmlText(v).replace(/_(?=x[0-9A-F]{4}_)/g, "_x005F_");
 function sheetXml(s) {
-  const cell = (v, ref, style = 0) => {
+  const cell = (v, ref, col, title) => {
     if (v === null || v === "")
       return "";
+    const number = (n, style) => `<c r="${ref}" s="${style}"><v>${n}</v></c>`;
     if (typeof v === "number")
-      return `<c r="${ref}" s="2"><v>${v}</v></c>`;
-    if (typeof v === "object")
-      return `<c r="${ref}" s="3"><v>${Date.parse(`${v.date}T00:00:00Z`) / 86400000 + 25569}</v></c>`;
-    return `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+      return number(v, s.columns[col]?.[2] === "amount" ? S.amount : S.text);
+    if (typeof v === "boolean")
+      return `<c r="${ref}" t="b"><v>${v ? 1 : 0}</v></c>`;
+    if (typeof v === "object") {
+      if ("date" in v)
+        return number(Date.parse(`${v.date}T00:00:00Z`) / DAY + EPOCH, S.date);
+      if ("dateTime" in v)
+        return number(Date.parse(`${v.dateTime}Z`) / DAY + EPOCH, S.dateTime);
+      return number(Date.parse(`1970-01-01T${v.time}Z`) / DAY, S.time);
+    }
+    if (v.length > XLSX_MAX_TEXT)
+      throw new RangeError(`${ref}: a cell holds at most ${XLSX_MAX_TEXT} characters.`);
+    return `<c r="${ref}" s="${title ? S.title : S.text}" t="inlineStr"><is><t xml:space="preserve">${cellText(v)}</t></is></c>`;
   };
-  const row = (cells, n, style = 0) => `<row r="${n}">${cells.map((c, i) => cell(c, `${letter(i)}${n}`, style)).join("")}</row>`;
+  const row = (cells, n, title = false) => `<row r="${n}">${cells.map((c, i) => cell(c, `${letter(i)}${n}`, i, title)).join("")}</row>`;
   const titles = s.columns.map(([t]) => t);
-  return `${HEAD}<worksheet xmlns="${MAIN}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.columns.map(([, w], i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${row(titles, 1, 1)}${s.rows.map((r, i) => row(r, i + 2)).join("")}</sheetData><autoFilter ref="A1:${letter(titles.length - 1)}${s.rows.length + 1}"/></worksheet>`;
+  return `${HEAD}<worksheet xmlns="${MAIN}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.columns.map(([, w], i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${row(titles, 1, true)}${s.rows.map((r, i) => row(r, i + 2)).join("")}</sheetData><autoFilter ref="A1:${letter(titles.length - 1)}${s.rows.length + 1}"/></worksheet>`;
 }
-var xlsx = (sheets, on) => zip([
+var writeXlsx = async (sheets, on) => zip([
   {
     name: "[Content_Types].xml",
     bytes: `${HEAD}<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`
   },
-  { name: "_rels/.rels", bytes: `${HEAD}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+  {
+    name: "_rels/.rels",
+    bytes: `${HEAD}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`
+  },
   {
     name: "xl/workbook.xml",
-    bytes: `${HEAD}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`
+    bytes: `${HEAD}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${sheets.map((s, i) => `<sheet name="${xmlText(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`
   },
   {
     name: "xl/_rels/workbook.xml.rels",
@@ -148,11 +168,10 @@ var xlsx = (sheets, on) => zip([
   },
   {
     name: "xl/styles.xml",
-    bytes: `${HEAD}<styleSheet xmlns="${MAIN}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\.mm\\.yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/><xf xfId="0" numFmtId="164" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+    bytes: `${HEAD}<styleSheet xmlns="${MAIN}"><numFmts count="3"><numFmt numFmtId="164" formatCode="dd\\.mm\\.yyyy"/><numFmt numFmtId="165" formatCode="dd\\.mm\\.yyyy\\ hh:mm:ss"/><numFmt numFmtId="166" formatCode="hh:mm:ss"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/><xf xfId="0" numFmtId="164" applyNumberFormat="1"/><xf xfId="0" numFmtId="165" applyNumberFormat="1"/><xf xfId="0" numFmtId="166" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
   },
   ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, bytes: sheetXml(s) }))
 ], on);
-
 // engine/saga.ts
 var HEAD2 = `<?xml version="1.0" encoding="UTF-8"?>
 `;
@@ -160,7 +179,7 @@ var roDay = (d) => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : "
 var amount = (cents) => (cents / 100).toFixed(2);
 var yes = (v) => v ? "Da" : "Nu";
 var num = (v) => String(Math.round(v * 1e6) / 1e6);
-var tag = (name, v) => `<${name}>${esc(v)}</${name}>`;
+var tag = (name, v) => `<${name}>${xmlText(v)}</${name}>`;
 var maybe = (name, v) => v ? tag(name, v) : "";
 function settle(shares, total) {
   if (!shares.length)
@@ -512,7 +531,7 @@ var at = (date) => date ? { date } : null;
 function invoices(name, side, of) {
   return {
     name,
-    columns: [["Data", 11], ["Num\u0103r", 16], ["Tip", 11], [side === "client" ? "Client" : "Furnizor", 34], ["Cod fiscal", 14], ["Scaden\u021B\u0103", 11], ["Moned\u0103", 9], ["Curs", 9], ["Valoare", 14], ["TVA", 13], ["Total", 14], ["Valoare lei", 14], ["TVA lei", 13], ["Total lei", 14], ["Men\u021Biuni TVA", 18]],
+    columns: [["Data", 11], ["Num\u0103r", 16], ["Tip", 11], [side === "client" ? "Client" : "Furnizor", 34], ["Cod fiscal", 14], ["Scaden\u021B\u0103", 11], ["Moned\u0103", 9], ["Curs", 9], ["Valoare", 14, "amount"], ["TVA", 13, "amount"], ["Total", 14, "amount"], ["Valoare lei", 14, "amount"], ["TVA lei", 13, "amount"], ["Total lei", 14, "amount"], ["Men\u021Biuni TVA", 18]],
     rows: of.map((d) => {
       const ron = (c) => d.exchange === null ? null : Math.round(c * d.exchange) / 100;
       return [
@@ -547,11 +566,11 @@ function rates(m) {
     for (const [rate, [net, vat]] of [...sums].sort(([a], [b]) => b - a))
       rows.push([what, `${rate}%`, Math.round(net) / 100, Math.round(vat) / 100]);
   }
-  return { name: "TVA pe cote", columns: [["Facturi", 12], ["Cota", 9], ["Baz\u0103 lei", 16], ["TVA lei", 16]], rows };
+  return { name: "TVA pe cote", columns: [["Facturi", 12], ["Cota", 9], ["Baz\u0103 lei", 16, "amount"], ["TVA lei", 16, "amount"]], rows };
 }
 var money = (name, who, of) => ({
   name,
-  columns: [["Data", 11], ["Document", 18], [who, 34], ["Cod fiscal", 14], ["Factura", 16], ["Metoda", 12], ["Cont", 9], ["Moned\u0103", 9], ["Suma", 14]],
+  columns: [["Data", 11], ["Document", 18], [who, 34], ["Cod fiscal", 14], ["Factura", 16], ["Metoda", 12], ["Cont", 9], ["Moned\u0103", 9], ["Suma", 14, "amount"]],
   rows: of.map((p) => [at(p.date), p.number, p.partner, p.tax_id, p.document_number, METHODS[p.method] ?? p.method, p.account, p.currency, lei(p.amount)])
 });
 var ABOUT = (firm, month) => `Documentele firmei ${firm}, luna ${month}
@@ -564,7 +583,7 @@ efactura/primite  arhivele ANAF ale facturilor primite
 Bonurile casei de marcat \u0219i extrasele de cont nu sunt \xEEn acest pachet.
 `;
 async function handoverZip(m, firm, to) {
-  const book = await xlsx([
+  const book = await writeXlsx([
     invoices("Facturi emise", "client", m.issued),
     invoices("Facturi primite", "supplier", m.received),
     money("\xCEncas\u0103ri", "Client", m.receipts),
@@ -572,7 +591,7 @@ async function handoverZip(m, firm, to) {
     rates(m),
     {
       name: "De verificat",
-      columns: [["Ce este de verificat", 70], ["Data", 11], ["Num\u0103r", 16], ["Partener sau detalii", 40], ["Suma", 14]],
+      columns: [["Ce este de verificat", 70], ["Data", 11], ["Num\u0103r", 16], ["Partener sau detalii", 40], ["Suma", 14, "amount"]],
       rows: m.notes.map((n) => [NOTES[n.note], at(n.date ?? ""), n.number ?? null, n.partner ?? null, n.amount === undefined ? null : lei(n.amount)])
     }
   ], to);
