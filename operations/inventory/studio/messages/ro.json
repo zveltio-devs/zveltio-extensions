@@ -69,7 +69,6 @@
   "inventory.unit.meter": "Metru",
   "inventory.unit.other": "Altele",
   "inventory.unit.piece": "Bucată",
-  "inventory.variants": "Variante",
   "operations.inventory.empty": "Niciun date încă.",
   "operations.inventory.input.reference": "Referință",
   "operations.inventory.subtitle": "Warehouses, SKUs, stock movements, reorder alerts and barcode support",

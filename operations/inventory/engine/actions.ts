@@ -5,11 +5,12 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 // the data API (`host.collections`): the collections' permissions, column
 // rules, revisions, flows and audit are a PATCH's own, and a throw rolls back
 // everything the action wrote — a transfer leaves both warehouses or neither.
-// Warehouses, variants, batches and what is stocked of a product (its cost price
+// Warehouses, batches and what is stocked of a product (its cost price
 // and reorder point) are plain edits through `/api/data`; stock, movements, average cost, batch quantities and an
 // order's number, status and receipts are written only here (`writtenBy`). Who may move stock or receive an order is the engine's
 // rules on these collections, not this file's. The product itself and the
-// supplier are `masterdata`'s records (ADR 0101); a product costs what its
+// supplier are `masterdata`'s records (ADR 0101), and so is a variant, a product
+// `variant_of` another (ADR 0103); a product costs what its
 // `stock_items` row says, so who sells it need not see that.
 
 type Host = Parameters<ExtensionAction>[1];
@@ -149,6 +150,55 @@ const moveStock: ExtensionAction = async (input, host) => {
     reference: d.reference ?? null,
     note: d.note ?? null,
   });
+};
+
+/**
+ * Goods sent for an order of another extension, the shop's say, in one call:
+ * each line from the first of the warehouses that supply the shop (`for_shop`)
+ * to have all of it. Only what is kept in stock moves, so a firm that does not
+ * say which warehouse supplies its shop, or a product it does not count, is not
+ * held up (ADR 0103).
+ */
+const takeOut: ExtensionAction = async (input, host) => {
+  const d = input as { reference: string; lines: { product_id: string; quantity: number }[] };
+  const wanted = new Map<string, number>();
+  for (const l of d.lines) wanted.set(l.product_id, qty((wanted.get(l.product_id) ?? 0) + Number(l.quantity)));
+  const warehouses = (await all(host, 'warehouses', { for_shop: true, is_active: true })).sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  const ids = [...wanted.keys()].sort();
+  const kept = warehouses.length ? new Set((await all(host, ITEMS, { product_id: { in: ids } })).map((i) => String(i.product_id))) : new Set<string>();
+  let moved = 0;
+  // Products in one order: two orders take the same rows in the same order and never deadlock.
+  for (const id of ids.filter((x) => kept.has(x))) {
+    const q = wanted.get(id)!;
+    const held = new Map((await all(host, LEVELS, { product_id: id })).map((l) => [String(l.warehouse_id), qty(l.quantity)]));
+    const from = warehouses.find((w) => (held.get(String(w.id)) ?? 0) >= q);
+    if (!from) {
+      const product = await load(host, PRODUCTS, id, 'product');
+      const most = Math.max(...warehouses.map((w) => held.get(String(w.id)) ?? 0));
+      throw new ActionRefusal(409, 'insufficient_stock', `${product.name}: ${q} to send and only ${most} in one warehouse that supplies the shop.`);
+    }
+    await shift(host, id, String(from.id), -q);
+    await host.collections.insert(MOVES, { product_id: id, warehouse_id: from.id, type: 'out', quantity: q, reference: d.reference });
+    moved++;
+  }
+  return { moved };
+};
+
+/** What `takeOut` took under a reference and is not back yet, back where it was. */
+const putBack: ExtensionAction = async (input, host) => {
+  const { reference } = input as { reference: string };
+  const out = new Map<string, { product_id: string; warehouse_id: string; quantity: number }>();
+  for (const m of await all(host, MOVES, { reference })) {
+    const at = out.get(`${m.product_id} ${m.warehouse_id}`) ?? { product_id: String(m.product_id), warehouse_id: String(m.warehouse_id), quantity: 0 };
+    at.quantity = qty(at.quantity + (m.type === 'out' ? 1 : -1) * Number(m.quantity));
+    out.set(`${m.product_id} ${m.warehouse_id}`, at);
+  }
+  const back = [...out.values()].filter((x) => x.quantity > 0).sort((x, y) => x.product_id.localeCompare(y.product_id));
+  for (const x of back) {
+    await shift(host, x.product_id, x.warehouse_id, x.quantity);
+    await host.collections.insert(MOVES, { ...x, type: 'in', reference });
+  }
+  return { moved: back.length };
 };
 
 /**
@@ -455,6 +505,8 @@ const showExpiring: ExtensionAction = async (input, host) => {
 
 export const inventoryActions: Record<string, ExtensionAction> = {
   moveStock,
+  takeOut,
+  putBack,
   createPurchaseOrder,
   sendPurchaseOrder,
   cancelPurchaseOrder,

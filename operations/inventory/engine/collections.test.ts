@@ -77,8 +77,6 @@ d(`${NAME}: declared collections`, () => {
        WHERE tenant_id IS NULL AND collection IN (${sql.join(COLLECTIONS)})`.execute(db);
     expect(rules.rows.map((r: { r: string }) => r.r).sort()).toEqual([
       'product_batches.quantity:min',
-      'product_variants.unit_cost:min',
-      'product_variants.unit_price:min',
       'purchase_order_lines.quantity_ordered:min',
       'purchase_order_lines.quantity_received:min',
       'purchase_order_lines.unit_cost:min',

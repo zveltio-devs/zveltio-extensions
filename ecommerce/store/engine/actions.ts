@@ -13,7 +13,10 @@ import { PAYMENTS, STARTING_MINUTES } from './payments.js';
 // key the operator issues: what it may read and run is the engine's rules on
 // these collections, not this file's. A shop product is a listing of a product of
 // `masterdata` (ADR 0101): its name, text, pictures and price are the shop's own,
-// its code, currency and VAT rate the product's. A customer becomes a partner only
+// its code, currency and VAT rate the product's. A variant is a product of its own
+// there, and `ec_product_variants` its listing (ADR 0103). Where Inventory runs, a
+// warehouse may supply the shop: the goods leave it when they are given to a courier
+// or marked sent, and the job `followStock` keeps what the shop offers. A customer becomes a partner only
 // when someone of the shop says so (`linkCustomer`), never by a purchase.
 
 type Host = Parameters<ExtensionAction>[1];
@@ -127,8 +130,40 @@ async function redeem(host: Host, code: string, subtotal: number): Promise<numbe
   throw new ActionRefusal(409, 'coupon_busy', 'The coupon is being used by other requests; try again.');
 }
 
-/** Give back what a cancelled or returned order took. */
-async function returnStock(host: Host, orderId: string) {
+/** The movements of an order in Inventory, by this reference. */
+const movedAs = (order: Row) => `shop:${order.order_number}`;
+
+/** Inventory's action, run by the engine in the same transaction; null where the firm has no Inventory. */
+async function inventory(host: Host, action: 'takeOut' | 'putBack', input: Row): Promise<Row | null> {
+  if (!host.actions) return null;
+  return (host.actions.run('operations/inventory', action, input) as Promise<Row>).catch((err) => {
+    // The engine's answer for an extension that is not there; a refusal of Inventory's own has a code of its own.
+    if ((err as { status?: unknown }).status === 404 && (err as { code?: unknown }).code === 'not_found') return null;
+    throw err;
+  });
+}
+
+/**
+ * The goods leave the warehouse that supplies the shop, once per order: whoever
+ * sends such an order needs the right to move stock. What the shop counts
+ * itself (not `in_warehouse`) moves nothing.
+ */
+async function goodsOut(host: Host, order: Row) {
+  if (order.goods_out_at) return;
+  const lines = [];
+  for (const i of await all(host, ITEMS, { order_id: order.id })) {
+    const [collection, id] = i.variant_id ? [VARIANTS, i.variant_id] : [PRODUCTS, i.product_id];
+    const sold = id ? await host.collections.read(collection, String(id)) : null;
+    if (yes(sold?.in_warehouse)) lines.push({ product_id: String(sold?.variant_id ?? sold?.product_id), quantity: n(i.quantity) });
+  }
+  const out = lines.length ? await inventory(host, 'takeOut', { reference: movedAs(order), lines }) : null;
+  if (n(out?.moved)) await host.collections.update(ORDERS, String(order.id), { goods_out_at: new Date().toISOString() });
+}
+
+/** Give back what a cancelled or returned order took, to the shop and to the warehouse it left. */
+async function returnStock(host: Host, order: Row) {
+  const orderId = String(order.id);
+  if (order.goods_out_at) await inventory(host, 'putBack', { reference: movedAs(order) });
   for (const i of await all(host, ITEMS, { order_id: orderId })) {
     const [collection, id] = i.variant_id ? [VARIANTS, i.variant_id] : [PRODUCTS, i.product_id];
     if (id) await takeStock(host, collection, String(id), -n(i.quantity), false, String(i.product_name));
@@ -153,7 +188,11 @@ async function unredeem(host: Host, code: unknown) {
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** What a line names by an id, or by the SKU a person reads on the label: a variant's own, or a product's. */
-const variantOf = (host: Host, key: string) => (UUID.test(key) ? host.collections.read(VARIANTS, key) : first(host, VARIANTS, { sku: key }));
+async function variantOf(host: Host, key: string): Promise<Row | null> {
+  if (UUID.test(key)) return host.collections.read(VARIANTS, key);
+  const shared = await first(host, SHARED, { sku: key });
+  return shared ? first(host, VARIANTS, { variant_id: shared.id }) : null;
+}
 
 async function listingOf(host: Host, key: string): Promise<Row | null> {
   if (UUID.test(key)) return host.collections.read(PRODUCTS, key);
@@ -193,7 +232,10 @@ const slugOf = (name: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** A product put in the shop, as a draft to dress up: its name, text and price to start from, and an address of its own. */
+/**
+ * A product put in the shop, as a draft to dress up: its name, text and price to
+ * start from, an address of its own, and its variants.
+ */
 const listProduct: ExtensionAction = async (input, host) => {
   const d = input as { product_id: string; price?: number };
   const p = await load(host, SHARED, d.product_id, 'product');
@@ -201,14 +243,30 @@ const listProduct: ExtensionAction = async (input, host) => {
   const base = slugOf(String(p.name)) || 'product';
   let slug = base;
   for (let i = 2; await first(host, PRODUCTS, { slug }); i++) slug = `${base}-${i}`;
-  return host.collections.insert(PRODUCTS, {
+  const price = d.price ?? n(p.sale_price);
+  const listing = await host.collections.insert(PRODUCTS, {
     product_id: p.id,
     name: p.name,
     slug,
     description: p.description ?? null,
-    price: d.price ?? n(p.sale_price),
+    price,
     images: p.image_url ? [p.image_url] : [],
   });
+  let sort_order = 0;
+  for (const v of await all(host, SHARED, { variant_of: p.id, is_active: true })) {
+    // One sold by itself already stays as it is.
+    if ((await first(host, PRODUCTS, { product_id: v.id })) || (await first(host, VARIANTS, { variant_id: v.id }))) continue;
+    await host.collections.insert(VARIANTS, {
+      product_id: listing.id,
+      variant_id: v.id,
+      name: v.name,
+      // Empty follows the product's price.
+      price: n(v.sale_price) && n(v.sale_price) !== price ? n(v.sale_price) : null,
+      image_url: v.image_url ?? null,
+      sort_order: sort_order++,
+    });
+  }
+  return listing;
 };
 
 type Line = { product_id: string; variant_id?: string; quantity: number };
@@ -240,7 +298,7 @@ const checkout: ExtensionAction = async (input, host) => {
     const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
     const v = named ? await variantOf(host, named) : null;
     const p = await listingOf(host, v && !l.variant_id ? String(v.product_id) : l.product_id);
-    const shared = p?.status === 'active' ? await host.collections.read(SHARED, String(p.product_id)) : null;
+    const shared = p?.status === 'active' ? await host.collections.read(SHARED, String(v?.variant_id ?? p.product_id)) : null;
     if (!p || !shared || !yes(shared.is_active)) throw new ActionRefusal(404, 'product_not_found', `No product ${l.product_id} for sale.`);
     if ((l.variant_id && !v) || (v && (v.product_id !== p.id || !yes(v.is_active)))) {
       throw new ActionRefusal(404, 'variant_not_found', `No variant ${named} of ${p.name}.`);
@@ -314,7 +372,7 @@ const checkout: ExtensionAction = async (input, host) => {
       product_id: l.p.id,
       variant_id: l.v?.id ?? null,
       product_name: l.p.name,
-      sku: l.v?.sku ?? l.shared.sku ?? null,
+      sku: l.shared.sku ?? null,
       quantity: l.quantity,
       unit_price: l.unit_price,
       tax_rate: l.tax_rate,
@@ -384,8 +442,10 @@ const step = (host: Host, id: string, from: string[], patch: Row) =>
 /** The order moves on: taken into work, sent, delivered. */
 const advanceOrder: ExtensionAction = async (input, host) => {
   const d = input as { id: string; status: 'processing' | 'shipped' | 'delivered'; tracking_number?: string };
-  await load(host, ORDERS, d.id, 'order');
-  return step(host, d.id, BEFORE[d.status], { status: d.status, ...(d.tracking_number ? { tracking_number: d.tracking_number } : {}) });
+  const order = await load(host, ORDERS, d.id, 'order');
+  const moved = await step(host, d.id, BEFORE[d.status], { status: d.status, ...(d.tracking_number ? { tracking_number: d.tracking_number } : {}) });
+  if (d.status === 'shipped') await goodsOut(host, order);
+  return moved;
 };
 
 /** The order's money came in another way than by card here: in cash, by a transfer, or from a courier that does not say so surely. */
@@ -405,7 +465,7 @@ const cancelOrder: ExtensionAction = async (input, host) => {
   // One that left and came back unpaid is cancelled too; a paid one is refunded.
   const back = order.status === 'shipped' && order.payment_status === 'unpaid' && (await lastParcel(host, d.id))?.state === 'returned';
   const cancelled = await step(host, d.id, back ? ['shipped'] : BEFORE.cancelled, { status: 'cancelled' });
-  await returnStock(host, d.id);
+  await returnStock(host, order);
   if (order.coupon_code) await unredeem(host, order.coupon_code);
   return cancelled;
 };
@@ -546,6 +606,7 @@ const sendParcel: ExtensionAction = async (input, host) => {
     if (order.currency !== 'RON') throw new ActionRefusal(409, 'cash_currency', 'Cash is collected only in RON.');
     cod = n(order.total);
   }
+  await goodsOut(host, order);
   const items = await all(host, ITEMS, { order_id: d.order_id });
   const row = {
     courier,
@@ -635,7 +696,7 @@ const refundOrder: ExtensionAction = async (input, host) => {
   }
   if (order.status === 'refunded') throw new ActionRefusal(409, 'order_status', 'The order is already refunded.');
   const refunded = await step(host, d.id, [String(order.status)], { status: 'refunded', payment_status: 'refunded' });
-  if (d.restock && order.status !== 'cancelled') await returnStock(host, d.id);
+  if (d.restock && order.status !== 'cancelled') await returnStock(host, order);
   for (const p of await all(host, PAYMENTS, { order_id: d.id, state: 'paid' })) if (p.provider === 'stripe') await giveBack(host, p);
   return refunded;
 };

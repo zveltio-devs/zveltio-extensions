@@ -149,6 +149,45 @@ var moveStock = async (input, host) => {
     note: d.note ?? null
   });
 };
+var takeOut = async (input, host) => {
+  const d = input;
+  const wanted = new Map;
+  for (const l of d.lines)
+    wanted.set(l.product_id, qty((wanted.get(l.product_id) ?? 0) + Number(l.quantity)));
+  const warehouses = (await all(host, "warehouses", { for_shop: true, is_active: true })).sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  const ids = [...wanted.keys()].sort();
+  const kept = warehouses.length ? new Set((await all(host, ITEMS, { product_id: { in: ids } })).map((i) => String(i.product_id))) : new Set;
+  let moved = 0;
+  for (const id of ids.filter((x) => kept.has(x))) {
+    const q = wanted.get(id);
+    const held = new Map((await all(host, LEVELS, { product_id: id })).map((l) => [String(l.warehouse_id), qty(l.quantity)]));
+    const from = warehouses.find((w) => (held.get(String(w.id)) ?? 0) >= q);
+    if (!from) {
+      const product = await load(host, PRODUCTS, id, "product");
+      const most = Math.max(...warehouses.map((w) => held.get(String(w.id)) ?? 0));
+      throw new ActionRefusal(409, "insufficient_stock", `${product.name}: ${q} to send and only ${most} in one warehouse that supplies the shop.`);
+    }
+    await shift(host, id, String(from.id), -q);
+    await host.collections.insert(MOVES, { product_id: id, warehouse_id: from.id, type: "out", quantity: q, reference: d.reference });
+    moved++;
+  }
+  return { moved };
+};
+var putBack = async (input, host) => {
+  const { reference } = input;
+  const out = new Map;
+  for (const m of await all(host, MOVES, { reference })) {
+    const at = out.get(`${m.product_id} ${m.warehouse_id}`) ?? { product_id: String(m.product_id), warehouse_id: String(m.warehouse_id), quantity: 0 };
+    at.quantity = qty(at.quantity + (m.type === "out" ? 1 : -1) * Number(m.quantity));
+    out.set(`${m.product_id} ${m.warehouse_id}`, at);
+  }
+  const back = [...out.values()].filter((x) => x.quantity > 0).sort((x, y) => x.product_id.localeCompare(y.product_id));
+  for (const x of back) {
+    await shift(host, x.product_id, x.warehouse_id, x.quantity);
+    await host.collections.insert(MOVES, { ...x, type: "in", reference });
+  }
+  return { moved: back.length };
+};
 async function series(host) {
   const s = await first(host, SERIES, {});
   if (s)
@@ -365,6 +404,8 @@ var showExpiring = async (input, host) => {
 };
 var inventoryActions = {
   moveStock,
+  takeOut,
+  putBack,
   createPurchaseOrder,
   sendPurchaseOrder,
   cancelPurchaseOrder,

@@ -69,7 +69,6 @@
   "inventory.unit.meter": "Meter",
   "inventory.unit.other": "Sonstiges",
   "inventory.unit.piece": "Stück",
-  "inventory.variants": "Varianten",
   "operations.inventory.empty": "Noch keine Daten.",
   "operations.inventory.input.reference": "Referenz",
   "operations.inventory.subtitle": "Lager, SKUs, Bestandsbewegungen, Nachbestellwarnungen und Barcode-Unterstützung",

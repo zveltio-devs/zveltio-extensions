@@ -20,5 +20,9 @@ stock and works out the average cost again.
 - **Expired or expiring soon**, on Batches: 30 days, or as many as you say;
 - **Stock value**, at average cost.
 
-Movements are not edited: a mistake is put right with another movement. The shop's
-own stock is separate from this one. The till (**Point of Sale**) takes from here.
+Movements are not edited: a mistake is put right with another movement. The till
+(**Point of Sale**) takes from here, and so does the shop, from the warehouses
+with **Supplies the shop** ticked.
+
+A size or a colour is a product of its own, a variant of another in **Partners
+and products**: it has its own stock and cost here.

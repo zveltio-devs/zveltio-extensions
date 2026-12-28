@@ -3,13 +3,19 @@
   "displayName": "eCommerce",
   "category": "ecommerce",
   "description": "Product catalog, orders, card payments, couriers, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
       "name": "masterdata",
-      "minVersion": "1.0.0"
+      "minVersion": "1.1.0"
+    }
+  ],
+  "optionalDependencies": [
+    {
+      "name": "operations/inventory",
+      "minVersion": "5.0.0"
     }
   ],
   "package": "@zveltio/ext-ecommerce",
@@ -154,10 +160,12 @@
       },
       "reads": [
         "products",
-        "ec_products"
+        "ec_products",
+        "ec_product_variants"
       ],
       "writes": [
-        "ec_products"
+        "ec_products",
+        "ec_product_variants"
       ]
     },
     {
@@ -341,10 +349,16 @@
         }
       },
       "reads": [
-        "ec_orders"
+        "ec_orders",
+        "ec_order_items",
+        "ec_products",
+        "ec_product_variants"
       ],
       "writes": [
         "ec_orders"
+      ],
+      "calls": [
+        "operations/inventory.takeOut"
       ]
     },
     {
@@ -439,6 +453,9 @@
         "ec_products",
         "ec_product_variants",
         "ec_coupons"
+      ],
+      "calls": [
+        "operations/inventory.putBack"
       ]
     },
     {
@@ -479,6 +496,9 @@
       ],
       "enqueues": [
         "refundPayment"
+      ],
+      "calls": [
+        "operations/inventory.putBack"
       ]
     },
     {
@@ -644,6 +664,9 @@
       ],
       "enqueues": [
         "makeAwb"
+      ],
+      "calls": [
+        "operations/inventory.takeOut"
       ]
     },
     {
@@ -1219,12 +1242,38 @@
         "backoff": true
       },
       "timeoutSeconds": 300
+    },
+    {
+      "name": "followStock",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "reads": [
+        "ec_products",
+        "ec_product_variants",
+        "ec_orders",
+        "ec_order_items",
+        "warehouses",
+        "stock_items",
+        "stock_levels"
+      ],
+      "writes": [
+        "ec_products",
+        "ec_product_variants"
+      ],
+      "schedule": "*/5 * * * *",
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 60
     }
   ],
   "integrity": {
-    "engineSha256": "8d5035a20e581333a0e4cc3bd024d03919036366f3c381fbdb85c8db39c4be1b",
-    "sourceSha256": "37c7a9f36d9f3862d61fbd2ba708207ccd81db7357f031bbca0513d038df3ee8",
-    "schemaSha256": "1d1f09bdbf9fb008d01c719ab334d72ad29376b88cb21bf664b60b742bb37b32",
-    "jobsSha256": "4b3684256075e9b0a1ca19b9a99e743b20548a1ffd7e9bd1fe5d84b76cc54d9c"
+    "engineSha256": "dd8337b0e9459bcd34e5e6cffe83e34f1e2fd2e4d75d37ac508b91ffa6ece3f8",
+    "sourceSha256": "88ee9e9b52b7d2ee295934f3aabdf384642031584088baed031a0b9dfcca242c",
+    "schemaSha256": "fc68ae6f5caad2415b0b41348993e8c7a11721e49e16d0749884f3f55e7dac86",
+    "jobsSha256": "86e73f2e8e158314d61662a200a9308e21aa8274f629f2454f9d393ec4a33a1a"
   }
 }

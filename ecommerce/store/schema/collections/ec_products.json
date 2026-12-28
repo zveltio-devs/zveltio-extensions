@@ -160,6 +160,25 @@
       }
     },
     {
+      "name": "in_warehouse",
+      "type": "boolean",
+      "label": "Stock from the warehouse",
+      "required": true,
+      "defaultValue": false,
+      "writtenBy": "actions",
+      "description": "Inventory counts this one: the stock follows its warehouses that supply the shop, and what is typed here is replaced.",
+      "translations": {
+        "ro": { "label": "Stoc din depozit" },
+        "de": { "label": "Bestand aus dem Lager" },
+        "fr": { "label": "Stock de l’entrepôt" },
+        "es": { "label": "Existencias del almacén" },
+        "it": { "label": "Scorte dal magazzino" },
+        "hu": { "label": "Raktári készlet" },
+        "nl": { "label": "Voorraad uit magazijn" },
+        "pl": { "label": "Stan z magazynu" }
+      }
+    },
+    {
       "name": "track_stock",
       "type": "boolean",
       "label": "Follow the stock",

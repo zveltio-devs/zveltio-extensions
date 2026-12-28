@@ -160,7 +160,34 @@ async function redeem(host, code, subtotal) {
   }
   throw new ActionRefusal(409, "coupon_busy", "The coupon is being used by other requests; try again.");
 }
-async function returnStock(host, orderId) {
+var movedAs = (order) => `shop:${order.order_number}`;
+async function inventory(host, action, input) {
+  if (!host.actions)
+    return null;
+  return host.actions.run("operations/inventory", action, input).catch((err) => {
+    if (err.status === 404 && err.code === "not_found")
+      return null;
+    throw err;
+  });
+}
+async function goodsOut(host, order) {
+  if (order.goods_out_at)
+    return;
+  const lines = [];
+  for (const i of await all(host, ITEMS, { order_id: order.id })) {
+    const [collection, id] = i.variant_id ? [VARIANTS, i.variant_id] : [PRODUCTS, i.product_id];
+    const sold = id ? await host.collections.read(collection, String(id)) : null;
+    if (yes(sold?.in_warehouse))
+      lines.push({ product_id: String(sold?.variant_id ?? sold?.product_id), quantity: n(i.quantity) });
+  }
+  const out = lines.length ? await inventory(host, "takeOut", { reference: movedAs(order), lines }) : null;
+  if (n(out?.moved))
+    await host.collections.update(ORDERS, String(order.id), { goods_out_at: new Date().toISOString() });
+}
+async function returnStock(host, order) {
+  const orderId = String(order.id);
+  if (order.goods_out_at)
+    await inventory(host, "putBack", { reference: movedAs(order) });
   for (const i of await all(host, ITEMS, { order_id: orderId })) {
     const [collection, id] = i.variant_id ? [VARIANTS, i.variant_id] : [PRODUCTS, i.product_id];
     if (id)
@@ -183,7 +210,12 @@ async function unredeem(host, code) {
   throw new ActionRefusal(409, "coupon_busy", "The coupon is being used by other requests; try again.");
 }
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-var variantOf = (host, key) => UUID.test(key) ? host.collections.read(VARIANTS, key) : first(host, VARIANTS, { sku: key });
+async function variantOf(host, key) {
+  if (UUID.test(key))
+    return host.collections.read(VARIANTS, key);
+  const shared = await first(host, SHARED, { sku: key });
+  return shared ? first(host, VARIANTS, { variant_id: shared.id }) : null;
+}
 async function listingOf(host, key) {
   if (UUID.test(key))
     return host.collections.read(PRODUCTS, key);
@@ -211,14 +243,29 @@ var listProduct = async (input, host) => {
   let slug = base;
   for (let i = 2;await first(host, PRODUCTS, { slug }); i++)
     slug = `${base}-${i}`;
-  return host.collections.insert(PRODUCTS, {
+  const price = d.price ?? n(p.sale_price);
+  const listing = await host.collections.insert(PRODUCTS, {
     product_id: p.id,
     name: p.name,
     slug,
     description: p.description ?? null,
-    price: d.price ?? n(p.sale_price),
+    price,
     images: p.image_url ? [p.image_url] : []
   });
+  let sort_order = 0;
+  for (const v of await all(host, SHARED, { variant_of: p.id, is_active: true })) {
+    if (await first(host, PRODUCTS, { product_id: v.id }) || await first(host, VARIANTS, { variant_id: v.id }))
+      continue;
+    await host.collections.insert(VARIANTS, {
+      product_id: listing.id,
+      variant_id: v.id,
+      name: v.name,
+      price: n(v.sale_price) && n(v.sale_price) !== price ? n(v.sale_price) : null,
+      image_url: v.image_url ?? null,
+      sort_order: sort_order++
+    });
+  }
+  return listing;
 };
 var checkout = async (input, host) => {
   const d = input;
@@ -235,7 +282,7 @@ var checkout = async (input, host) => {
     const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
     const v = named ? await variantOf(host, named) : null;
     const p = await listingOf(host, v && !l.variant_id ? String(v.product_id) : l.product_id);
-    const shared = p?.status === "active" ? await host.collections.read(SHARED, String(p.product_id)) : null;
+    const shared = p?.status === "active" ? await host.collections.read(SHARED, String(v?.variant_id ?? p.product_id)) : null;
     if (!p || !shared || !yes(shared.is_active))
       throw new ActionRefusal(404, "product_not_found", `No product ${l.product_id} for sale.`);
     if (l.variant_id && !v || v && (v.product_id !== p.id || !yes(v.is_active))) {
@@ -304,7 +351,7 @@ var checkout = async (input, host) => {
       product_id: l.p.id,
       variant_id: l.v?.id ?? null,
       product_name: l.p.name,
-      sku: l.v?.sku ?? l.shared.sku ?? null,
+      sku: l.shared.sku ?? null,
       quantity: l.quantity,
       unit_price: l.unit_price,
       tax_rate: l.tax_rate,
@@ -363,8 +410,11 @@ var step = (host, id, from, patch) => host.collections.update(ORDERS, id, patch,
 });
 var advanceOrder = async (input, host) => {
   const d = input;
-  await load(host, ORDERS, d.id, "order");
-  return step(host, d.id, BEFORE[d.status], { status: d.status, ...d.tracking_number ? { tracking_number: d.tracking_number } : {} });
+  const order = await load(host, ORDERS, d.id, "order");
+  const moved = await step(host, d.id, BEFORE[d.status], { status: d.status, ...d.tracking_number ? { tracking_number: d.tracking_number } : {} });
+  if (d.status === "shipped")
+    await goodsOut(host, order);
+  return moved;
 };
 var recordPaid = async (input, host) => {
   const { id } = input;
@@ -380,7 +430,7 @@ var cancelOrder = async (input, host) => {
   const order = await load(host, ORDERS, d.id, "order");
   const back = order.status === "shipped" && order.payment_status === "unpaid" && (await lastParcel(host, d.id))?.state === "returned";
   const cancelled = await step(host, d.id, back ? ["shipped"] : BEFORE.cancelled, { status: "cancelled" });
-  await returnStock(host, d.id);
+  await returnStock(host, order);
   if (order.coupon_code)
     await unredeem(host, order.coupon_code);
   return cancelled;
@@ -494,6 +544,7 @@ var sendParcel = async (input, host) => {
       throw new ActionRefusal(409, "cash_currency", "Cash is collected only in RON.");
     cod = n(order.total);
   }
+  await goodsOut(host, order);
   const items = await all(host, ITEMS, { order_id: d.order_id });
   const row = {
     courier,
@@ -568,7 +619,7 @@ var refundOrder = async (input, host) => {
     throw new ActionRefusal(409, "order_status", "The order is already refunded.");
   const refunded = await step(host, d.id, [String(order.status)], { status: "refunded", payment_status: "refunded" });
   if (d.restock && order.status !== "cancelled")
-    await returnStock(host, d.id);
+    await returnStock(host, order);
   for (const p of await all(host, PAYMENTS, { order_id: d.id, state: "paid" }))
     if (p.provider === "stripe")
       await giveBack(host, p);

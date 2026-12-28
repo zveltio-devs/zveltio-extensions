@@ -350,6 +350,23 @@
       }
     },
     {
+      "name": "goods_out_at",
+      "type": "datetime",
+      "label": "Left the warehouse",
+      "writtenBy": "actions",
+      "description": "When the goods were taken out of the stock of Inventory.",
+      "translations": {
+        "ro": { "label": "Ieșită din depozit" },
+        "de": { "label": "Lager verlassen" },
+        "fr": { "label": "Sortie de l’entrepôt" },
+        "es": { "label": "Salida del almacén" },
+        "it": { "label": "Uscita dal magazzino" },
+        "hu": { "label": "Raktárból kiadva" },
+        "nl": { "label": "Uit magazijn" },
+        "pl": { "label": "Wydano z magazynu" }
+      }
+    },
+    {
       "name": "notes",
       "type": "textarea",
       "label": "Notes",

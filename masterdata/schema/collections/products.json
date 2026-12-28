@@ -113,6 +113,42 @@
       }
     },
     {
+      "name": "variant_of",
+      "type": "m2o",
+      "label": "Variant of",
+      "indexed": true,
+      "description": "The product this one is a size, a colour or another kind of.",
+      "options": {
+        "related_collection": "products"
+      },
+      "translations": {
+        "ro": { "label": "Variantă a" },
+        "de": { "label": "Variante von" },
+        "fr": { "label": "Variante de" },
+        "es": { "label": "Variante de" },
+        "it": { "label": "Variante di" },
+        "hu": { "label": "Változata ennek" },
+        "nl": { "label": "Variant van" },
+        "pl": { "label": "Wariant produktu" }
+      }
+    },
+    {
+      "name": "attributes",
+      "type": "json",
+      "label": "Attributes",
+      "description": "What sets the variant apart, such as {\"size\": \"M\", \"colour\": \"red\"}.",
+      "translations": {
+        "ro": { "label": "Atribute" },
+        "de": { "label": "Eigenschaften" },
+        "fr": { "label": "Attributs" },
+        "es": { "label": "Atributos" },
+        "it": { "label": "Attributi" },
+        "hu": { "label": "Jellemzők" },
+        "nl": { "label": "Kenmerken" },
+        "pl": { "label": "Cechy" }
+      }
+    },
+    {
       "name": "unit",
       "type": "text",
       "label": "Unit",
@@ -211,6 +247,18 @@
         "nl": { "label": "Actief" },
         "pl": { "label": "Aktywny" }
       }
+    }
+  ],
+  "relations": [
+    {
+      "name": "products_variant_of",
+      "type": "m2o",
+      "field": "variant_of",
+      "target": "products",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
     }
   ],
   "validation": [

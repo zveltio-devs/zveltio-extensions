@@ -69,7 +69,6 @@
   "inventory.unit.meter": "Metro",
   "inventory.unit.other": "Altro",
   "inventory.unit.piece": "Pezzo",
-  "inventory.variants": "Varianti",
   "operations.inventory.empty": "Ancora nessun dato.",
   "operations.inventory.input.reference": "Riferimento",
   "operations.inventory.subtitle": "Warehouses, SKUs, stock movements, reorder alerts and barcode support",
