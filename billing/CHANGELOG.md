@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.9 (2026-12-28)
+
+- chore: the jobs are exported from `engine/jobs.ts` alone. Nothing changes in use.
+
 ## 3.0.8 (2026-12-28)
 
 - chore: the module is a plain `ZveltioExtension`; `defineExtension` leaves the SDK. Nothing changes in use.
