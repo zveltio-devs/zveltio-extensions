@@ -52,7 +52,7 @@ for end-user applications. Import them directly:
 | `auth` | `scim` |
 | `billing` | `billing` |
 | `communications` | `mail` |
-| `compliance` | `gdpr`, `ro/documents`, `ro/efactura`, `ro/etransport`, `ro/procurement`, `ro/saft` |
+| `compliance` | `gdpr`, `ro/documents`, `ro/efactura`, `ro/etransport`, `ro/handover`, `ro/procurement`, `ro/saft` |
 | `content` | `document-templates`, `documents`, `drafts`, `media`, `pages`, `pdf-viewer` |
 | `business` | `crm`, `masterdata` (partners and products, shared by the others) |
 | `data` | `export`, `import` |
@@ -71,7 +71,7 @@ for end-user applications. Import them directly:
 | `templates` | `ansvsa`, `helpdesk`, `inventory`, `invoicing`, `project` (starter apps: collections and a page, no code) |
 | `workflow` | `approvals`, `checklists` |
 
-**Catalog size:** 56 official extensions across 23 categories.
+**Catalog size:** 57 official extensions across 23 categories.
 
 Admin Studio pages are **views** (`zveltio.view/2`) unless listed in [STUDIO-DEFERRED.md](./STUDIO-DEFERRED.md).
 

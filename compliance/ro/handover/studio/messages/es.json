@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Entrega al contable",
+  "compliance.ro.handover.one": "Mes para el contable",
+  "compliance.ro.handover.tab.months": "Meses",
+  "compliance.ro.handover.tab.settings": "Cuentas",
+  "compliance.ro.handover.btn.prepare": "Preparar un mes",
+  "compliance.ro.handover.confirm.remove": "¿Eliminar esta entrega? Los documentos se quedan.",
+  "compliance.ro.handover.input.month": "Mes",
+  "compliance.ro.handover.btn.refresh": "Recalcular",
+  "compliance.ro.handover.btn.open": "Abrir",
+  "compliance.ro.handover.input.year": "Año",
+  "compliance.ro.handover.toCheck": "Por revisar antes de la entrega"
+}

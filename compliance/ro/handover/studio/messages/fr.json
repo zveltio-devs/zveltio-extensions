@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Remise au comptable",
+  "compliance.ro.handover.one": "Mois pour le comptable",
+  "compliance.ro.handover.tab.months": "Mois",
+  "compliance.ro.handover.tab.settings": "Comptes",
+  "compliance.ro.handover.btn.prepare": "Préparer un mois",
+  "compliance.ro.handover.confirm.remove": "Supprimer cette remise ? Les documents restent.",
+  "compliance.ro.handover.input.month": "Mois",
+  "compliance.ro.handover.btn.refresh": "Recalculer",
+  "compliance.ro.handover.btn.open": "Ouvrir",
+  "compliance.ro.handover.input.year": "Année",
+  "compliance.ro.handover.toCheck": "À vérifier avant la remise"
+}

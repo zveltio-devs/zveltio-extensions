@@ -1,0 +1,238 @@
+{
+  "name": "compliance/ro/handover",
+  "displayName": "Accountant hand-over RO",
+  "category": "compliance/ro",
+  "description": "The month for an outside accountant, as one file: registers of invoices, receipts and payments, files for SAGA C., and the e-Factura documents, with a list of what to check first",
+  "version": "1.0.0",
+  "zveltioMinVersion": "3.0.0-beta.154",
+  "zveltioMaxVersion": "4.0.0",
+  "package": "@zveltio/ext-ro-handover",
+  "permissions": [
+    "data:write",
+    "files"
+  ],
+  "i18nPrefixes": [
+    "compliance.ro.handover"
+  ],
+  "studio": {
+    "pages": [
+      {
+        "path": "/admin/compliance/ro/handover",
+        "label": "compliance.ro.handover.title",
+        "icon": "FileSpreadsheet",
+        "schema": "schemas/handovers.json"
+      },
+      {
+        "path": "/admin/compliance/ro/handover/:id",
+        "label": "compliance.ro.handover.one",
+        "icon": "FileSpreadsheet",
+        "schema": "schemas/month.json"
+      }
+    ],
+    "navGroup": "finance"
+  },
+  "contributes": {
+    "engine": true,
+    "studio": true,
+    "fieldTypes": []
+  },
+  "engine": {
+    "entry": "engine/index.js",
+    "format": "esm",
+    "target": "bun",
+    "bundled": true,
+    "bundlePeers": false
+  },
+  "integrity": {
+    "engineSha256": "dcab3db86363fa8f2ece19430f6e65abc2f23d00c7de755ac7edd8bc611ac2d5",
+    "sourceSha256": "1b369d1bc5aeb9898fffe025a3b9f591e47c3354c120d21d4f9a0738ac74f11f",
+    "schemaSha256": "d8a134f0b8759fe7f466577a07375ceb89b2c22e5ec222ea8d4ccac05a9b6f90"
+  },
+  "dependencies": [
+    {
+      "name": "finance/invoicing",
+      "minVersion": "4.0.0"
+    }
+  ],
+  "optionalDependencies": [
+    {
+      "name": "finance/purchases",
+      "minVersion": "1.0.0"
+    },
+    {
+      "name": "compliance/ro/efactura",
+      "minVersion": "5.4.0"
+    }
+  ],
+  "collections": [
+    "accountant_handovers",
+    "handover_notes",
+    "handover_settings"
+  ],
+  "actions": [
+    {
+      "name": "prepare",
+      "permission": {
+        "resource": "accountant_handovers",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "year",
+          "month"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 2020,
+            "maximum": 2100,
+            "title": "compliance.ro.handover.input.year"
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "title": "compliance.ro.handover.input.month"
+          }
+        }
+      },
+      "reads": [
+        "accountant_handovers",
+        "handover_notes",
+        "handover_settings",
+        "company_profile",
+        "partners",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_lines",
+        "purchase_payments",
+        "purchase_problems",
+        "efactura_invoices",
+        "efactura_files",
+        "efactura_messages"
+      ],
+      "writes": [
+        "accountant_handovers",
+        "handover_notes"
+      ]
+    },
+    {
+      "name": "refresh",
+      "permission": {
+        "resource": "accountant_handovers",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "accountant_handovers",
+        "handover_notes",
+        "handover_settings",
+        "company_profile",
+        "partners",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_lines",
+        "purchase_payments",
+        "purchase_problems",
+        "efactura_invoices",
+        "efactura_files",
+        "efactura_messages"
+      ],
+      "writes": [
+        "accountant_handovers",
+        "handover_notes"
+      ]
+    },
+    {
+      "name": "download",
+      "permission": {
+        "resource": "accountant_handovers",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "accountant_handovers",
+        "handover_notes",
+        "handover_settings",
+        "company_profile",
+        "partners",
+        "invoices",
+        "invoice_lines",
+        "invoice_payments",
+        "credit_notes",
+        "credit_note_lines",
+        "purchase_invoices",
+        "purchase_lines",
+        "purchase_payments",
+        "purchase_problems",
+        "efactura_invoices",
+        "efactura_files",
+        "efactura_messages"
+      ],
+      "writes": [
+        "accountant_handovers",
+        "handover_notes"
+      ]
+    },
+    {
+      "name": "remove",
+      "permission": {
+        "resource": "accountant_handovers",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "accountant_handovers"
+      ],
+      "writes": [
+        "accountant_handovers"
+      ]
+    }
+  ]
+}
