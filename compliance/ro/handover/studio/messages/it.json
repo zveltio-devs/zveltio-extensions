@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Consegna al commercialista",
+  "compliance.ro.handover.one": "Mese per il commercialista",
+  "compliance.ro.handover.tab.months": "Mesi",
+  "compliance.ro.handover.tab.settings": "Conti",
+  "compliance.ro.handover.btn.prepare": "Prepara un mese",
+  "compliance.ro.handover.confirm.remove": "Eliminare questa consegna? I documenti restano.",
+  "compliance.ro.handover.input.month": "Mese",
+  "compliance.ro.handover.btn.refresh": "Ricalcola",
+  "compliance.ro.handover.btn.open": "Apri",
+  "compliance.ro.handover.input.year": "Anno",
+  "compliance.ro.handover.toCheck": "Da verificare prima della consegna"
+}

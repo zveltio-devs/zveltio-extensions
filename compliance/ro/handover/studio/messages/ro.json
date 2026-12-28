@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Predare către contabil",
+  "compliance.ro.handover.one": "Luna pentru contabil",
+  "compliance.ro.handover.tab.months": "Luni",
+  "compliance.ro.handover.tab.settings": "Conturi",
+  "compliance.ro.handover.btn.prepare": "Pregătește o lună",
+  "compliance.ro.handover.confirm.remove": "Ștergi această predare? Documentele rămân.",
+  "compliance.ro.handover.input.month": "Luna",
+  "compliance.ro.handover.btn.refresh": "Recalculează",
+  "compliance.ro.handover.btn.open": "Deschide",
+  "compliance.ro.handover.input.year": "An",
+  "compliance.ro.handover.toCheck": "De verificat înainte de predare"
+}

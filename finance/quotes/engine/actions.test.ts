@@ -245,6 +245,15 @@ describe("convertToInvoice", () => {
 	});
 });
 
+it("begins a draft of one line from a title and a value", async () => {
+	const { host } = await setup();
+	const partner = await host.collections.insert("partners", { name: "Client SRL", is_customer: true });
+	const of = (amount: unknown) => a.quickQuote({ title: "Montaj", client_id: partner.id, currency: "EUR", amount }, host as never) as Promise<Row>;
+	expect(await of("1500.50")).toMatchObject({ title: "Montaj", client_name: "Client SRL", currency: "EUR", subtotal: 1500.5 });
+	expect(await of(null)).toMatchObject({ subtotal: 0 });
+	await refusal(of(-1), "bad_amount");
+});
+
 describe("the hourly job", () => {
 	it("expires a sent quote whose validity has passed, and no other", async () => {
 		const { host, rows } = fakeHost();

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (2026-12-28)
+
+- feat: `quickQuote` begins a draft of one line from a title, a partner and a value; the deals of CRM 4.0.0 use it
+
 ## 3.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`
