@@ -16,8 +16,9 @@ const n = (v: unknown) => Number(v ?? 0);
 async function all(host: JobHost, collection: string, filter: Row = {}): Promise<Row[]> {
   const out: Row[] = [];
   for (let page = 1; ; page++) {
-    const { records } = await host.collections.list(collection, { filter, limit: PAGE, page, sort: 'id', count: 'none' });
-    out.push(...(records as Row[]));
+    const res = await host.collections.list(collection, { filter, limit: PAGE, page, sort: 'id', count: 'none' });
+    const records = res.records as Row[];
+    out.push(...records);
     if (records.length < PAGE) return out;
   }
 }

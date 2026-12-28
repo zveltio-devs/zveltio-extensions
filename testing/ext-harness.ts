@@ -1116,11 +1116,13 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
  * `secret` fields (ADR 0024).
  *
  * `app` serves `/ext/<name>/…`; `engineApp` is the engine's own (`/api/…`).
+ * `beside` names extensions of this repository to load first, the way it is loaded:
+ * those whose actions it runs.
  * Call `done()` from `afterAll`: it unloads the registry row, drops the
  * declared collections and gives the god seat back to the harness user, which
  * the suite's `harness.createGodSession` took (see `seatHarnessGod`).
  */
-export async function onEngine(engineDir: string): Promise<{
+export async function onEngine(engineDir: string, { beside = [] }: { beside?: string[] } = {}): Promise<{
   app: any;
   engineApp: any;
   db: any;
@@ -1148,14 +1150,19 @@ export async function onEngine(engineDir: string): Promise<{
   const { toJsonb } = await mod('lib/jsonb.js');
 
   const { app: engineApp, db } = await harness.getTestApp();
-  await applyDeclared(name, extDir, manifest);
+  const others = beside.map((other) => {
+    const dir = join(REPO, other);
+    return { name: other, dir, manifest: JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) };
+  });
+  const all = [...others, { name, dir: extDir, manifest }];
+  for (const x of all) await applyDeclared(x.name, x.dir, x.manifest);
   const app = new Hono();
   app.use('/ext/*', sessionPrefetch(getAuth(), db));
   app.use('/ext/*', tenantMiddleware);
   app.use('/ext/*', tenantMembershipMiddleware(getAuth(), createRequestScopedDb(db)));
   app.use('/ext/*', extensionAuthGate(getAuth(), db));
   const fx = workerFixtures(db, app);
-  await fx.loadDir(extDir);
+  for (const x of all) await fx.loadDir(x.dir);
   invalidateActivationCache();
   return {
     app,
@@ -1165,16 +1172,19 @@ export async function onEngine(engineDir: string): Promise<{
     harness,
     done: async () => {
       await fx.stop();
-      await sql`DELETE FROM zv_extension_registry WHERE name = ${name}`.execute(db);
-      // dropTestCollection leaves the relation rows; a later apply of the same
-      // collections would then build foreign keys onto columns not there yet.
-      // It leaves the row rules too: a later apply would keep a declared rule
-      // the files no longer declare, as if an operator had added it.
-      if (manifest.collections?.length) {
-        await sql`DELETE FROM zvd_relations WHERE source_collection IN (${sql.join(manifest.collections)})`.execute(db);
-        await sql`DELETE FROM zvd_rls_policies WHERE collection IN (${sql.join(manifest.collections)})`.execute(db);
+      for (const x of all.toReversed()) {
+        await sql`DELETE FROM zv_extension_registry WHERE name = ${x.name}`.execute(db);
+        const collections: string[] = x.manifest.collections ?? [];
+        // dropTestCollection leaves the relation rows; a later apply of the same
+        // collections would then build foreign keys onto columns not there yet.
+        // It leaves the row rules too: a later apply would keep a declared rule
+        // the files no longer declare, as if an operator had added it.
+        if (collections.length) {
+          await sql`DELETE FROM zvd_relations WHERE source_collection IN (${sql.join(collections)})`.execute(db);
+          await sql`DELETE FROM zvd_rls_policies WHERE collection IN (${sql.join(collections)})`.execute(db);
+        }
+        for (const c of collections.toReversed()) await harness.dropTestCollection(db, c);
       }
-      for (const c of [...(manifest.collections ?? [])].reverse()) await harness.dropTestCollection(db, c);
       await seatHarnessGod();
     },
   };

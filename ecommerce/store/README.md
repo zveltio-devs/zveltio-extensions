@@ -12,7 +12,9 @@ themselves. The same product can be invoiced, stocked and sold in the shop.
 1. **Products → Put a product on sale.** Pick a product and give a price, or
    leave it empty for the product's own. It becomes a draft.
 2. Open it, write its text, add pictures and the stock, and set its status to
-   active. Only active products are sold.
+   active. Only active products are sold. Its variants (a size, a colour) come
+   with it from **Partners and products**; give each its own stock, and a price
+   where it differs.
 3. **Delivery** tab: add a zone (the countries or regions it serves), then its
    rates.
 4. **Orders** tab: take an order by phone here, or let the site do it. Prices,
@@ -24,6 +26,17 @@ paid when the buyer paid in cash or by a transfer. **Cancel** puts the goods
 back in stock. **Refund** is for an order that was paid; say whether the goods
 came back fit to sell. **Keep as partner** ties the order to a partner, so it can
 be invoiced.
+
+### Selling from the warehouse
+
+With **Inventory** installed, tick **Supplies the shop** on a warehouse. Every five
+minutes the shop then offers what is there, less what is ordered and not sent
+yet, for each product and variant that Inventory keeps (**Stock from the
+warehouse** on its page). The goods leave the warehouse when you give the order to a
+courier or mark it sent, and come back when you cancel it or refund it as fit to
+sell. An order whose goods are not in one such warehouse is not sent: correct
+the stock or move the goods first. Whoever sends orders needs the right to move
+stock. Without such a warehouse, the shop keeps the numbers you type.
 
 Taxes: each product has its own VAT rate. A line in **Tax rules** replaces it for
 a country or a region, for goods, digital products or delivery.

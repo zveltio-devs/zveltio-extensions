@@ -660,7 +660,8 @@ var n = (v) => Number(v ?? 0);
 async function all(host, collection, filter = {}) {
   const out = [];
   for (let page = 1;; page++) {
-    const { records } = await host.collections.list(collection, { filter, limit: PAGE3, page, sort: "id", count: "none" });
+    const res = await host.collections.list(collection, { filter, limit: PAGE3, page, sort: "id", count: "none" });
+    const records = res.records;
     out.push(...records);
     if (records.length < PAGE3)
       return out;
