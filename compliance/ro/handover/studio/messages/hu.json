@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Átadás a könyvelőnek",
+  "compliance.ro.handover.one": "Hónap a könyvelőnek",
+  "compliance.ro.handover.tab.months": "Hónapok",
+  "compliance.ro.handover.tab.settings": "Számlák",
+  "compliance.ro.handover.btn.prepare": "Hónap előkészítése",
+  "compliance.ro.handover.confirm.remove": "Törli ezt az átadást? A bizonylatok megmaradnak.",
+  "compliance.ro.handover.input.month": "Hónap",
+  "compliance.ro.handover.btn.refresh": "Újraszámítás",
+  "compliance.ro.handover.btn.open": "Megnyitás",
+  "compliance.ro.handover.input.year": "Év",
+  "compliance.ro.handover.toCheck": "Átadás előtt ellenőrizendő"
+}

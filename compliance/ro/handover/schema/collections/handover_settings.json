@@ -1,0 +1,191 @@
+{
+  "name": "handover_settings",
+  "displayName": "Accounts for receipts and payments",
+  "translations": {
+    "ro": {
+      "displayName": "Conturi pentru încasări și plăți"
+    },
+    "de": {
+      "displayName": "Konten für Zahlungen"
+    },
+    "fr": {
+      "displayName": "Comptes des encaissements et paiements"
+    },
+    "es": {
+      "displayName": "Cuentas de cobros y pagos"
+    },
+    "it": {
+      "displayName": "Conti per incassi e pagamenti"
+    },
+    "hu": {
+      "displayName": "Bevételek és kifizetések számlái"
+    },
+    "nl": {
+      "displayName": "Rekeningen voor ontvangsten en betalingen"
+    },
+    "pl": {
+      "displayName": "Konta wpływów i płatności"
+    }
+  },
+  "fields": [
+    {
+      "name": "singleton",
+      "type": "text",
+      "label": "Single record",
+      "required": true,
+      "unique": true,
+      "defaultValue": "settings",
+      "translations": {
+        "ro": {
+          "label": "Înregistrare unică"
+        },
+        "de": {
+          "label": "Einziger Datensatz"
+        },
+        "fr": {
+          "label": "Enregistrement unique"
+        },
+        "es": {
+          "label": "Registro único"
+        },
+        "it": {
+          "label": "Record unico"
+        },
+        "hu": {
+          "label": "Egyetlen rekord"
+        },
+        "nl": {
+          "label": "Enkel record"
+        },
+        "pl": {
+          "label": "Jedyny rekord"
+        }
+      }
+    },
+    {
+      "name": "bank_account",
+      "type": "text",
+      "label": "Bank account in the chart",
+      "required": true,
+      "defaultValue": "5121",
+      "translations": {
+        "ro": {
+          "label": "Contul de bancă"
+        },
+        "de": {
+          "label": "Bankkonto"
+        },
+        "fr": {
+          "label": "Compte de banque"
+        },
+        "es": {
+          "label": "Cuenta de banco"
+        },
+        "it": {
+          "label": "Conto banca"
+        },
+        "hu": {
+          "label": "Bankszámla"
+        },
+        "nl": {
+          "label": "Bankrekening"
+        },
+        "pl": {
+          "label": "Konto bankowe"
+        }
+      }
+    },
+    {
+      "name": "cash_account",
+      "type": "text",
+      "label": "Cash account in the chart",
+      "required": true,
+      "defaultValue": "5311",
+      "translations": {
+        "ro": {
+          "label": "Contul de casă"
+        },
+        "de": {
+          "label": "Kassenkonto"
+        },
+        "fr": {
+          "label": "Compte de caisse"
+        },
+        "es": {
+          "label": "Cuenta de caja"
+        },
+        "it": {
+          "label": "Conto cassa"
+        },
+        "hu": {
+          "label": "Pénztárszámla"
+        },
+        "nl": {
+          "label": "Kasrekening"
+        },
+        "pl": {
+          "label": "Konto kasy"
+        }
+      }
+    },
+    {
+      "name": "card_account",
+      "type": "text",
+      "label": "Card account in the chart",
+      "required": true,
+      "defaultValue": "5125",
+      "translations": {
+        "ro": {
+          "label": "Contul pentru card"
+        },
+        "de": {
+          "label": "Konto für Kartenzahlungen"
+        },
+        "fr": {
+          "label": "Compte des cartes"
+        },
+        "es": {
+          "label": "Cuenta de tarjetas"
+        },
+        "it": {
+          "label": "Conto carte"
+        },
+        "hu": {
+          "label": "Kártyás fizetések számlája"
+        },
+        "nl": {
+          "label": "Rekening voor kaartbetalingen"
+        },
+        "pl": {
+          "label": "Konto płatności kartą"
+        }
+      }
+    }
+  ],
+  "validation": [
+    {
+      "field": "bank_account",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^5[0-9.]{2,19}$"
+      },
+      "message": "An account of class 5, such as 5121 or 5121.01."
+    },
+    {
+      "field": "cash_account",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^5[0-9.]{2,19}$"
+      },
+      "message": "An account of class 5, such as 5121 or 5121.01."
+    },
+    {
+      "field": "card_account",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^5[0-9.]{2,19}$"
+      },
+      "message": "An account of class 5, such as 5121 or 5121.01."
+    }
+  ]
+}
