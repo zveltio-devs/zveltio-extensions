@@ -145,6 +145,7 @@ function netopiaStart(s, payment, order, back, now) {
 // engine/couriers.ts
 var PARCELS = "ec_parcels";
 var LOCKERS = "ec_lockers";
+var QUOTES = "ec_delivery_quotes";
 var COURIER_SETTINGS = "ec_courier_settings";
 var rows = (v) => Array.isArray(v) ? v : [];
 var dataOf = (v) => v?.data;
@@ -182,6 +183,12 @@ function once(get) {
     });
     return given;
   };
+}
+function priceIn(who, value, answer) {
+  const price = Math.round(Number(value) * 100) / 100;
+  if (!(price > 0))
+    throw new Error(`${who} gave no price: ${brief(answer)}`);
+  return price;
 }
 function samedayPickup(answer) {
   const points = rows(dataOf(answer));
@@ -224,6 +231,32 @@ function sameday(host, s) {
   });
   const get = async (path) => ask(host, "Sameday", `${base}${path}`, { headers: { "x-auth-token": await token(), accept: "application/json" } });
   const status = async (awb) => get(`/api/client/awb/${encodeURIComponent(awb)}/status`);
+  const post = async (path, values) => await ask(host, "Sameday", `${base}${path}`, {
+    method: "POST",
+    headers: { "x-auth-token": await token(), accept: "application/json", "content-type": "application/x-www-form-urlencoded" },
+    body: form(values).join("&")
+  });
+  const parcelOf = async (p) => {
+    const { point, person } = samedayPickup(await get("/api/client/pickup-points"));
+    const service = samedayServices(await get("/api/client/services"));
+    if (p.locker && !service.locker)
+      throw new Error("Sameday has no locker service on this account.");
+    const weight = Math.max(0.1, Math.ceil(p.weight * 10) / 10);
+    return {
+      pickupPoint: point,
+      contactPerson: person || null,
+      packageType: 0,
+      packageNumber: 1,
+      packageWeight: weight,
+      service: p.locker ? service.locker : service.home,
+      awbPayment: 1,
+      cashOnDelivery: p.cod,
+      insuredValue: 0,
+      thirdPartyPickup: 0,
+      lockerLastMile: p.locker || null,
+      parcels: { 0: { weight } }
+    };
+  };
   return {
     async lockers() {
       return rows(dataOf(await get("/api/client/lockers"))).map((l) => ({ id: String(l.lockerId ?? l.id ?? ""), name: String(l.name ?? ""), town: String(l.city ?? ""), address: String(l.address ?? "") }));
@@ -242,23 +275,8 @@ function sameday(host, s) {
       return (await status(awb))?.expeditionSummary?.canceled === true ? "" : awb;
     },
     async create(p) {
-      const { point, person } = samedayPickup(await get("/api/client/pickup-points"));
-      const service = samedayServices(await get("/api/client/services"));
-      if (p.locker && !service.locker)
-        throw new Error("Sameday has no locker service on this account.");
-      const weight = Math.max(0.1, Math.ceil(p.weight * 10) / 10);
-      const values = {
-        pickupPoint: point,
-        contactPerson: person || null,
-        packageType: 0,
-        packageNumber: 1,
-        packageWeight: weight,
-        service: p.locker ? service.locker : service.home,
-        awbPayment: 1,
-        cashOnDelivery: p.cod,
-        insuredValue: 0,
-        thirdPartyPickup: 0,
-        lockerLastMile: p.locker || null,
+      const answer = await post("/api/awb", {
+        ...await parcelOf(p),
         awbRecipient: {
           name: p.to.name,
           phoneNumber: p.to.phone,
@@ -269,14 +287,8 @@ function sameday(host, s) {
           address: p.to.street,
           postalCode: p.to.postcode || null
         },
-        parcels: { 0: { weight } },
         clientInternalReference: p.reference,
         observation: p.content
-      };
-      const answer = await ask(host, "Sameday", `${base}/api/awb`, {
-        method: "POST",
-        headers: { "x-auth-token": await token(), accept: "application/json", "content-type": "application/x-www-form-urlencoded" },
-        body: form(values).join("&")
       });
       if (!answer?.awbNumber)
         throw new Error(`Sameday did not make the AWB: ${brief(answer)}`);
@@ -284,6 +296,13 @@ function sameday(host, s) {
     },
     label: async (awb) => askPdf(host, "Sameday", `${base}/api/awb/download/${encodeURIComponent(awb)}`, { headers: { "x-auth-token": await token() } }),
     where: async (awb) => samedayWhere(await status(awb)),
+    async price(t) {
+      const answer = await post("/api/awb/estimate-cost", {
+        ...await parcelOf(t),
+        awbRecipient: { name: "Client", phoneNumber: "0700000000", personType: 0, cityString: t.town, countyString: t.county, address: "-", postalCode: t.postcode || null }
+      });
+      return priceIn("Sameday", answer?.amount, answer);
+    },
     sure: true
   };
 }
@@ -313,15 +332,14 @@ function cargus(host, s) {
     headers: { ...key, authorization: `Bearer ${await token()}` },
     ...body ? { body: JSON.stringify(body) } : {}
   });
-  const location = async () => {
-    const own = Number(String(s.cargus_location ?? "").trim());
-    if (own > 0)
-      return own;
-    const first = rows(await call("/PickupLocations")).find((l) => Number(l.LocationId) > 0);
-    if (!first)
+  const own = Number(String(s.cargus_location ?? "").trim());
+  const pickup = async () => {
+    const found = rows(await call("/PickupLocations")).find((l) => Number(l.LocationId) > 0 && (!(own > 0) || Number(l.LocationId) === own));
+    if (!found)
       throw new Error("Cargus has no pick-up point for this account.");
-    return Number(first.LocationId);
+    return found;
   };
+  const location = async () => own > 0 ? own : Number((await pickup()).LocationId);
   return {
     async lockers() {
       return rows(await call("/PudoPoints")).map((p) => ({
@@ -384,6 +402,28 @@ function cargus(host, s) {
       if (!isPdf(bytes))
         throw new Error("Cargus did not give the label.");
       return bytes;
+    },
+    async price(t) {
+      const from = await pickup();
+      const answer = await call("/ShippingCalculation", {
+        FromLocalityId: Number(from.LocalityId) || 0,
+        FromCountyName: String(from.CountyName ?? ""),
+        FromLocalityName: String(from.LocalityName ?? ""),
+        ToLocalityId: 0,
+        ToCountyName: t.county,
+        ToLocalityName: t.town,
+        Parcels: 1,
+        Envelopes: 0,
+        TotalWeight: Math.max(1, Math.ceil(t.weight)),
+        ServiceId: t.locker ? SHIP_AND_GO : STANDARD,
+        DeclaredValue: 0,
+        CashRepayment: t.cod,
+        BankRepayment: 0,
+        OtherRepayment: "",
+        OpenPackage: false,
+        ShipmentPayer: 1
+      });
+      return priceIn("Cargus", answer?.Subtotal, answer);
     },
     where: async (awb) => cargusWhere(await call(`/AwbTrace?${new URLSearchParams({ barCode: JSON.stringify([awb]) })}`)),
     sure: false
@@ -469,6 +509,23 @@ function fancourier(host, s) {
       return String(made.awbNumber);
     },
     label: async (awb) => askPdf(host, "FAN Courier", `${FAN}/awb/label?${new URLSearchParams({ clientId, "awbs[]": awb, pdf: "1" })}`, { headers: await headers() }),
+    async price(t) {
+      const answer = await get("/reports/awb/internal-tariff", {
+        clientId,
+        "info[service]": t.locker ? "FANbox" : t.cod ? "Cont Colector" : "Standard",
+        "info[payment]": "sender",
+        "info[weight]": String(Math.max(1, Math.ceil(t.weight))),
+        "info[packages][parcel]": "1",
+        "info[packages][envelope]": "0",
+        "info[dimensions][length]": "10",
+        "info[dimensions][width]": "10",
+        "info[dimensions][height]": "10",
+        ...t.cod ? { "info[declaredValue]": String(t.cod) } : {},
+        "recipient[county]": t.county,
+        "recipient[locality]": t.town
+      });
+      return priceIn("FAN Courier", dataOf(answer)?.costNoVAT, answer);
+    },
     where: async (awb) => fanWhere(await get("/reports/awb/tracking", { clientId, "awb[]": awb })),
     sure: true
   };
@@ -651,7 +708,30 @@ var listLockers = async (input, host) => {
     if (yes(gone.is_active))
       await host.collections.update(LOCKERS, String(gone.id), { is_active: false });
 };
-var parcelJobs = { makeAwb, fetchLabel, followParcels, listLockers };
+var askPrice = async (input, host) => {
+  const { quote_id } = input;
+  const quote = await host.collections.read(QUOTES, quote_id);
+  if (quote?.state !== "asking")
+    return;
+  const answer = await (async () => {
+    const locker = quote.locker_id ? await host.collections.read(LOCKERS, String(quote.locker_id)) : null;
+    const town = quote.town_key === "bucuresti" ? "Bucuresti" : text(quote.town);
+    const price = await courierOf(host, await settingsOf(host), quote.courier).price({
+      weight: Number(quote.weight),
+      cod: Number(quote.cod ?? 0),
+      locker: text(locker?.external_id),
+      town,
+      county: town === "Bucuresti" ? "Bucuresti" : text(quote.county),
+      postcode: text(quote.postal_code)
+    });
+    return { state: "ready", price, error: null };
+  })().catch((err) => ({ state: "failed", error: said(err) }));
+  await host.collections.update(QUOTES, quote_id, answer, { expect: { state: ["asking"] } });
+  const { records } = await host.collections.list(QUOTES, { filter: { expires_at: { lte: inTime(-DAY) } }, limit: 50, count: "none" });
+  for (const old of records)
+    await host.collections.delete(QUOTES, String(old.id));
+};
+var parcelJobs = { makeAwb, fetchLabel, followParcels, listLockers, askPrice };
 
 // engine/stock.ts
 var PAGE3 = 500;

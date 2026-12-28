@@ -50,6 +50,7 @@
     "currency",
     "payment_method",
     "shipping_zone_id",
+    "courier",
     "locker_id",
     "tracking_number",
     "goods_out_at",

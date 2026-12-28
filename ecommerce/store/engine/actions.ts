@@ -1,5 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
-import { type CourierName, LOCKERS, PARCELS, TITLES, townKey } from './couriers.js';
+import { type CourierName, LOCKERS, PARCELS, QUOTES, TITLES, townKey } from './couriers.js';
 import { PAYMENTS, STARTING_MINUTES } from './payments.js';
 
 // What a shop does beyond plain edits, as actions (`POST /ext/ecommerce/store/actions/<name>`).
@@ -271,29 +271,11 @@ const listProduct: ExtensionAction = async (input, host) => {
 
 type Line = { product_id: string; variant_id?: string; quantity: number };
 
-const checkout: ExtensionAction = async (input, host) => {
-  const d = input as {
-    customer_email: string;
-    customer_name: string;
-    billing_address?: Row;
-    shipping_address?: Row;
-    payment_method?: string;
-    coupon_code?: string;
-    locker_id?: string;
-    shipping_rate_id?: string;
-    notes?: string;
-    session_id?: string;
-    lines: Line[];
-  } & Row;
-  const address: Row = { ...d.shipping_address };
-  for (const k of ADDRESS) if (d[`shipping_${k}`]) address[k] = d[`shipping_${k}`];
-  if (d.locker_id && !yes((await load(host, LOCKERS, String(d.locker_id), 'locker')).is_active)) {
-    throw new ActionRefusal(409, 'locker_gone', 'This locker is no longer in use: choose another.');
-  }
-  const rateOf = await taxRates(host, address.country ? address : (d.billing_address ?? {}));
-  // Prices are the shop's, never the caller's: each line is priced from the product or variant.
+/** What is bought, each line at the shop's price and tax rate, never the caller's. */
+async function priced(host: Host, bought: Line[], address: Row) {
+  const rateOf = await taxRates(host, address);
   const lines = [];
-  for (const l of d.lines) {
+  for (const l of bought) {
     // The SKU of a variant names its product too.
     const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
     const v = named ? await variantOf(host, named) : null;
@@ -314,6 +296,124 @@ const checkout: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'mixed_currencies', 'The products of one order are priced in one currency.');
   }
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
+  return { lines, currency, subtotal, rateOf, weight: lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0) };
+}
+
+/** A delivery rate in use, and its zone, for an address. */
+async function rateFor(host: Host, id: string, address: Row) {
+  const rate = await host.collections.read('ec_shipping_rates', id);
+  const zone = rate ? await host.collections.read('ec_shipping_zones', String(rate.zone_id)) : null;
+  if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
+    throw new ActionRefusal(404, 'shipping_rate_not_found', 'No such shipping rate.');
+  }
+  // A zone that lists countries or regions ships to those alone; one that lists none, anywhere. An address that does not say is not judged.
+  for (const [part, listed] of [['country', zone.countries], ['region', zone.regions]] as const) {
+    const names = ((listed as string[] | null) ?? []).filter((x) => x.trim());
+    if (address[part] && names.length && !names.some((x) => same(x, address[part]))) {
+      throw new ActionRefusal(409, `shipping_zone_${part}`, `${rate.name} does not ship to ${String(address[part])}.`);
+    }
+  }
+  return { rate, zone };
+}
+
+const abroad = (at: Row) => !/^(ro|rou|rom[aâ]nia)?$/i.test(String(at.country ?? '').trim());
+const addressAbroad = () => new ActionRefusal(409, 'address_abroad', 'These couriers are asked only for deliveries in Romania.');
+
+const lockerOfAnother = (locker: Row, rate: Row) => new ActionRefusal(409, 'locker_of_another', `The locker ${locker.name} is not of the courier of ${rate.name}.`);
+
+/** How long a courier's price is good for, and how long one may take to come. */
+const QUOTE_MS = 6 * 3_600_000;
+const ASKING_MS = 2 * 60_000;
+
+/** The buyer's address, whole or by its parts. */
+function addressOf(d: Row): Row {
+  const address: Row = { ...(d.shipping_address as Row | undefined) };
+  for (const k of ADDRESS) if (d[`shipping_${k}`]) address[k] = d[`shipping_${k}`];
+  return address;
+}
+
+/** What a courier charges for a parcel of this weight, a kilogram when the products do not say, up to the next 100 g. */
+const chargeable = (weight: number) => Math.ceil((weight > 0 ? weight : 1) * 10 - 1e-9) / 10;
+
+/**
+ * Ask the courier of a delivery rate what this cart costs to send. An action
+ * reaches nobody, so the question is recorded and a job asks it: read the row
+ * until it is `ready`, and give its id to `checkout`. The same question asked
+ * again finds the first one's answer.
+ */
+const askDeliveryPrice: ExtensionAction = async (input, host) => {
+  const d = input as { shipping_rate_id: string; locker_id?: string; cash_on_delivery?: boolean; lines: Line[] } & Row;
+  const address = addressOf(d);
+  const { rate } = await rateFor(host, d.shipping_rate_id, address);
+  if (rate.type !== 'courier' || !rate.courier) throw new ActionRefusal(409, 'rate_not_courier', `${rate.name} has a price of its own: no courier is asked for it.`);
+  const locker = d.locker_id ? await load(host, LOCKERS, d.locker_id, 'locker') : null;
+  if (locker && locker.courier !== rate.courier) throw lockerOfAnother(locker, rate);
+  if (abroad(address)) throw addressAbroad();
+  const town = String(address.city ?? locker?.town ?? '').trim();
+  const town_key = townKey(town);
+  if (!town_key || (town_key !== 'bucuresti' && !String(address.region ?? '').trim())) throw new ActionRefusal(409, 'address_incomplete', "The courier needs the buyer's town and county.");
+  const { currency, subtotal, weight } = await priced(host, d.lines, address);
+  if (currency !== 'RON') throw new ActionRefusal(409, 'courier_currency', 'The couriers give their prices in RON.');
+  const asked = {
+    rate_id: rate.id,
+    courier: rate.courier,
+    locker_id: locker?.id ?? null,
+    town_key,
+    county: String(address.region ?? '').trim(),
+    weight: chargeable(weight),
+    cod: d.cash_on_delivery ? subtotal : 0,
+  };
+  const { records } = await host.collections.list(QUOTES, { filter: { rate_id: rate.id, town_key }, sort: 'created_at', order: 'desc', limit: 50, count: 'none' });
+  const now = Date.now();
+  const known = (records as Row[]).find(
+    (q) =>
+      (q.state === 'ready' ? Date.parse(String(q.expires_at)) > now : q.state === 'asking' && Date.parse(String(q.created_at)) > now - ASKING_MS) &&
+      (q.locker_id ?? null) === asked.locker_id &&
+      same(q.county, asked.county) &&
+      n(q.weight) === asked.weight &&
+      n(q.cod) === asked.cod,
+  );
+  if (known) return known;
+  const quote = await host.collections.insert(QUOTES, { ...asked, town, postal_code: address.postal_code ?? null, state: 'asking', expires_at: new Date(now + QUOTE_MS).toISOString() });
+  await host.enqueue('askPrice', { quote_id: quote.id });
+  return quote;
+};
+
+/** The courier's price for this very delivery, or a refusal: a price asked for a lighter cart or a nearer town is not it. */
+async function quoted(host: Host, id: string, rate: Row, address: Row, locker_id: string | undefined, weight: number): Promise<number> {
+  const q = await load(host, QUOTES, id, 'delivery_quote');
+  const fits =
+    q.state === 'ready' &&
+    q.rate_id === rate.id &&
+    Date.parse(String(q.expires_at)) > Date.now() &&
+    (q.locker_id ?? undefined) === locker_id &&
+    (locker_id !== undefined || (q.town_key === townKey(String(address.city ?? '')) && same(q.county, address.region))) &&
+    n(q.weight) >= chargeable(weight);
+  if (!fits) throw new ActionRefusal(409, 'delivery_quote', "This price is not for this delivery, or is no longer good: ask the courier's price again.");
+  return n(q.price);
+}
+
+const checkout: ExtensionAction = async (input, host) => {
+  const d = input as {
+    customer_email: string;
+    customer_name: string;
+    billing_address?: Row;
+    shipping_address?: Row;
+    payment_method?: string;
+    coupon_code?: string;
+    locker_id?: string;
+    shipping_rate_id?: string;
+    quote_id?: string;
+    notes?: string;
+    session_id?: string;
+    lines: Line[];
+  } & Row;
+  const address = addressOf(d);
+  const locker = d.locker_id ? await load(host, LOCKERS, d.locker_id, 'locker') : null;
+  if (locker && !yes(locker.is_active)) {
+    throw new ActionRefusal(409, 'locker_gone', 'This locker is no longer in use: choose another.');
+  }
+  const { lines, currency, subtotal, weight, rateOf } = await priced(host, d.lines, address.country ? address : (d.billing_address ?? {}));
   const discount = d.coupon_code ? await redeem(host, d.coupon_code, subtotal) : 0;
   // A discount given at the sale lowers the taxed amount (Cod fiscal art. 286 (4) a): each line bears its share.
   const paid = subtotal > 0 ? 1 - discount / subtotal : 1;
@@ -321,28 +421,21 @@ const checkout: ExtensionAction = async (input, host) => {
 
   let shipping_cost = 0;
   let shipping_zone_id: unknown = null;
+  let courier: unknown = null;
   if (d.shipping_rate_id) {
-    const rate = await host.collections.read('ec_shipping_rates', d.shipping_rate_id);
-    const zone = rate ? await host.collections.read('ec_shipping_zones', String(rate.zone_id)) : null;
-    if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
-      throw new ActionRefusal(404, 'shipping_rate_not_found', 'No such shipping rate.');
-    }
-    // A zone that lists countries or regions ships to those alone; one that lists none, anywhere. An address that does not say is not judged.
-    for (const [part, listed] of [['country', zone.countries], ['region', zone.regions]] as const) {
-      const names = ((listed as string[] | null) ?? []).filter((x) => x.trim());
-      if (address[part] && names.length && !names.some((x) => same(x, address[part]))) {
-        throw new ActionRefusal(409, `shipping_zone_${part}`, `${rate.name} does not ship to ${String(address[part])}.`);
-      }
-    }
+    const { rate, zone } = await rateFor(host, d.shipping_rate_id, address);
+    if (locker && rate.type === 'courier' && locker.courier !== rate.courier) throw lockerOfAnother(locker, rate);
     if (rate.type === 'weight') {
       // A rate by weight is for the parcels between its bounds; an open bound does not count.
-      const weight = lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0);
       if ((rate.min_weight != null && weight < n(rate.min_weight)) || (rate.max_weight != null && weight > n(rate.max_weight))) {
         throw new ActionRefusal(409, 'shipping_rate_weight', `${rate.name} is not for a parcel of ${round2(weight)}.`);
       }
     }
-    const free = rate.type === 'free_above' && rate.free_above_amount != null && subtotal >= n(rate.free_above_amount);
-    shipping_cost = free ? 0 : round2(n(rate.price));
+    const free = ['free_above', 'courier'].includes(String(rate.type)) && rate.free_above_amount != null && subtotal >= n(rate.free_above_amount);
+    // Where the courier was not asked, or did not answer, the rate's own price stands.
+    const price = rate.type === 'courier' && d.quote_id ? await quoted(host, d.quote_id, rate, address, d.locker_id, weight) : n(rate.price);
+    shipping_cost = free ? 0 : round2(price);
+    if (rate.type === 'courier') courier = rate.courier;
     shipping_zone_id = zone.id;
   }
 
@@ -363,6 +456,7 @@ const checkout: ExtensionAction = async (input, host) => {
     coupon_code: d.coupon_code ?? null,
     shipping_zone_id,
     locker_id: d.locker_id ?? null,
+    courier,
     notes: d.notes ?? null,
   });
   for (const l of lines) {
@@ -582,7 +676,7 @@ const sendParcel: ExtensionAction = async (input, host) => {
 
   const locker_id = d.locker_id ?? order.locker_id ?? null;
   const locker = locker_id ? await load(host, LOCKERS, String(locker_id), 'locker') : null;
-  const courier = d.courier ?? (locker?.courier as CourierName | undefined);
+  const courier = d.courier ?? ((locker?.courier ?? order.courier ?? undefined) as CourierName | undefined);
   if (!courier) throw new ActionRefusal(400, 'courier_needed', 'Choose the courier.');
   if (locker && locker.courier !== courier) {
     throw new ActionRefusal(409, 'locker_of_another', `The locker ${locker.name} is ${TITLES[locker.courier as CourierName]}'s: send it with them, or choose another locker.`);
@@ -598,7 +692,7 @@ const sendParcel: ExtensionAction = async (input, host) => {
     ...(locker ? [] : ['street', 'city', 'region'].filter((k) => !String(at[k] ?? '').trim())),
   ];
   if (missing.length) throw new ActionRefusal(409, 'address_incomplete', `The courier needs the buyer's ${missing.join(', ')}.`);
-  if (!/^(ro|rou|rom[aâ]nia)?$/i.test(String(at.country ?? '').trim())) throw new ActionRefusal(409, 'address_abroad', 'These couriers are asked only for deliveries in Romania.');
+  if (abroad(at)) throw addressAbroad();
 
   let cod = 0;
   if (d.cash_on_delivery) {
@@ -782,6 +876,7 @@ export const storeActions: Record<string, ExtensionAction> = {
   checkParcel,
   dropParcel,
   findLockers,
+  askDeliveryPrice,
   saveCart,
   submitReview,
   moderateReview,

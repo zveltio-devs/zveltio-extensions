@@ -575,6 +575,28 @@
     },
     {
       "type": "list",
+      "collection": "ec_delivery_quotes",
+      "title": "ecommerce.store.tab.quotes",
+      "fields": [
+        "created_at",
+        "rate_id",
+        "courier",
+        "town",
+        "weight",
+        "cod",
+        "state",
+        "price",
+        "error",
+        "expires_at"
+      ],
+      "facets": [
+        "courier",
+        "state"
+      ],
+      "sort": "-created_at"
+    },
+    {
+      "type": "list",
       "collection": "ec_tax_rules",
       "title": "ecommerce.store.tab.taxRules",
       "fields": [

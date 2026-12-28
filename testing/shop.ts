@@ -73,6 +73,7 @@ export function shop(provider: Record<string, Route> = {}, settings: Record<stri
       return { records: (q?.order === 'desc' ? found.reverse() : found).slice(0, q?.limit) };
     },
     insert: (c, row) => put(c, row),
+    delete: (c, id) => table(c).delete(id),
     update: (c, id, row, opts) => {
       const was = table(c).get(id)!;
       for (const [f, vs] of Object.entries((opts?.expect ?? {}) as Record<string, Any[]>)) {
