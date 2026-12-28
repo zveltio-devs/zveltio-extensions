@@ -7,6 +7,7 @@
 import type { ExtensionJob, JobHost } from '@zveltio/sdk/extension';
 import { ask, said } from './ask.js';
 import { parcelJobs } from './parcels.js';
+import { followStock } from './stock.js';
 import { type Outcome, PAYMENTS, PAYMENT_SETTINGS, form, netopiaStart, openUntil, sessionOutcome, stripeSession } from './payments.js';
 
 type Row = Record<string, unknown>;
@@ -186,4 +187,4 @@ const refundPayment: ExtensionJob = async (input, host) => {
   await settle(host, { payment_id, state: 'refunded' });
 };
 
-export default { openPayment, settlePayment, checkPayments, refundPayment, ...parcelJobs };
+export default { openPayment, settlePayment, checkPayments, refundPayment, followStock, ...parcelJobs };

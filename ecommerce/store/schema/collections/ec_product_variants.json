@@ -31,20 +31,22 @@
       }
     },
     {
-      "name": "sku",
-      "type": "text",
-      "label": "SKU",
+      "name": "variant_id",
+      "type": "m2o",
+      "label": "Variant",
       "required": true,
       "unique": true,
+      "description": "The product sold: its code, currency and VAT rate are its own.",
+      "options": { "related_collection": "products" },
       "translations": {
-        "ro": { "label": "SKU" },
-        "de": { "label": "SKU" },
-        "fr": { "label": "SKU" },
-        "es": { "label": "SKU" },
-        "it": { "label": "SKU" },
-        "hu": { "label": "SKU" },
-        "nl": { "label": "SKU" },
-        "pl": { "label": "SKU" }
+        "ro": { "label": "Variantă" },
+        "de": { "label": "Variante" },
+        "fr": { "label": "Variante" },
+        "es": { "label": "Variante" },
+        "it": { "label": "Variante" },
+        "hu": { "label": "Változat" },
+        "nl": { "label": "Variant" },
+        "pl": { "label": "Wariant" }
       }
     },
     {
@@ -61,21 +63,6 @@
         "hu": { "label": "Név" },
         "nl": { "label": "Naam" },
         "pl": { "label": "Nazwa" }
-      }
-    },
-    {
-      "name": "attributes",
-      "type": "json",
-      "label": "Attributes",
-      "translations": {
-        "ro": { "label": "Atribute" },
-        "de": { "label": "Eigenschaften" },
-        "fr": { "label": "Attributs" },
-        "es": { "label": "Atributos" },
-        "it": { "label": "Attributi" },
-        "hu": { "label": "Jellemzők" },
-        "nl": { "label": "Kenmerken" },
-        "pl": { "label": "Cechy" }
       }
     },
     {
@@ -109,21 +96,6 @@
       }
     },
     {
-      "name": "cost",
-      "type": "decimal",
-      "label": "Cost",
-      "translations": {
-        "ro": { "label": "Cost" },
-        "de": { "label": "Kosten" },
-        "fr": { "label": "Coût" },
-        "es": { "label": "Coste" },
-        "it": { "label": "Costo" },
-        "hu": { "label": "Költség" },
-        "nl": { "label": "Kosten" },
-        "pl": { "label": "Koszt" }
-      }
-    },
-    {
       "name": "stock_qty",
       "type": "integer",
       "label": "Stock",
@@ -138,6 +110,25 @@
         "hu": { "label": "Készlet" },
         "nl": { "label": "Voorraad" },
         "pl": { "label": "Zapas" }
+      }
+    },
+    {
+      "name": "in_warehouse",
+      "type": "boolean",
+      "label": "Stock from the warehouse",
+      "required": true,
+      "defaultValue": false,
+      "writtenBy": "actions",
+      "description": "Inventory counts this one: the stock follows its warehouses that supply the shop, and what is typed here is replaced.",
+      "translations": {
+        "ro": { "label": "Stoc din depozit" },
+        "de": { "label": "Bestand aus dem Lager" },
+        "fr": { "label": "Stock de l’entrepôt" },
+        "es": { "label": "Existencias del almacén" },
+        "it": { "label": "Scorte dal magazzino" },
+        "hu": { "label": "Raktári készlet" },
+        "nl": { "label": "Voorraad uit magazijn" },
+        "pl": { "label": "Stan z magazynu" }
       }
     },
     {
@@ -211,6 +202,16 @@
       "type": "m2o",
       "field": "product_id",
       "target": "ec_products",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "ec_product_variants_variant_id",
+      "type": "m2o",
+      "field": "variant_id",
+      "target": "products",
       "targetField": "id",
       "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",

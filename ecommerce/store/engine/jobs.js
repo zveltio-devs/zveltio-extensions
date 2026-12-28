@@ -653,6 +653,63 @@ var listLockers = async (input, host) => {
 };
 var parcelJobs = { makeAwb, fetchLabel, followParcels, listLockers };
 
+// engine/stock.ts
+var PAGE3 = 500;
+var CHUNK = 200;
+var n = (v) => Number(v ?? 0);
+async function all(host, collection, filter = {}) {
+  const out = [];
+  for (let page = 1;; page++) {
+    const { records } = await host.collections.list(collection, { filter, limit: PAGE3, page, sort: "id", count: "none" });
+    out.push(...records);
+    if (records.length < PAGE3)
+      return out;
+  }
+}
+async function among(host, collection, field, ids) {
+  const out = [];
+  for (let i = 0;i < ids.length; i += CHUNK)
+    out.push(...await all(host, collection, { [field]: { in: ids.slice(i, i + CHUNK) } }));
+  return out;
+}
+var suppliers = (host) => all(host, "warehouses", { for_shop: true, is_active: true }).catch((err) => {
+  if (err.status === 404)
+    return [];
+  throw err;
+});
+var add = (to, key, by) => to.set(String(key), (to.get(String(key)) ?? 0) + by);
+var followStock = async (_input, host) => {
+  const warehouses = await suppliers(host);
+  const which = warehouses.length ? {} : { in_warehouse: true };
+  const listings = await all(host, "ec_products", which);
+  const variants = await all(host, "ec_product_variants", which);
+  if (!listings.length && !variants.length)
+    return;
+  const kept = new Set(warehouses.length ? (await all(host, "stock_items")).map((i) => String(i.product_id)) : []);
+  const waiting = (await all(host, "ec_orders", { status: { in: ["pending", "processing"] } })).filter((o) => !o.goods_out_at);
+  const ordered = new Map;
+  const items = await among(host, "ec_order_items", "order_id", waiting.map((o) => String(o.id)));
+  for (const i of items)
+    add(ordered, i.variant_id ?? i.product_id, n(i.quantity));
+  const held = new Map;
+  for (const l of await among(host, "stock_levels", "warehouse_id", warehouses.map((w) => String(w.id))))
+    add(held, l.product_id, n(l.quantity));
+  const offer = async (collection, row, product) => {
+    const in_warehouse = kept.has(String(product));
+    const stock_qty = in_warehouse ? Math.floor((held.get(String(product)) ?? 0) - (ordered.get(String(row.id)) ?? 0)) : n(row.stock_qty);
+    if (stock_qty === n(row.stock_qty) && in_warehouse === (row.in_warehouse === true))
+      return;
+    await host.collections.update(collection, String(row.id), { stock_qty, in_warehouse }, { expect: { stock_qty: [String(row.stock_qty)] } }).catch((err) => {
+      if (err.code !== "precondition_failed")
+        throw err;
+    });
+  };
+  for (const p of listings)
+    await offer("ec_products", p, p.product_id);
+  for (const v of variants)
+    await offer("ec_product_variants", v, v.variant_id);
+};
+
 // engine/jobs.ts
 var ORDERS2 = "ec_orders";
 var STRIPE = "https://api.stripe.com/v1";
@@ -808,7 +865,7 @@ var refundPayment = async (input, host) => {
   }
   await settle(host, { payment_id, state: "refunded" });
 };
-var jobs_default = { openPayment, settlePayment, checkPayments, refundPayment, ...parcelJobs };
+var jobs_default = { openPayment, settlePayment, checkPayments, refundPayment, followStock, ...parcelJobs };
 export {
   jobs_default as default
 };

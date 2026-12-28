@@ -10,6 +10,7 @@
   "fields": [
     "name",
     "location",
+    "for_shop",
     "notes",
     "is_active"
   ],

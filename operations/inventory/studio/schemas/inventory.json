@@ -45,6 +45,7 @@
           "field": "location",
           "label": "inventory.col.location"
         },
+        "for_shop",
         {
           "field": "is_active",
           "label": "inventory.col.active"

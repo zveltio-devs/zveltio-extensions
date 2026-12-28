@@ -19,11 +19,47 @@
     },
     "kind",
     "category",
+    "variant_of",
+    "attributes",
     "unit",
     "sale_price",
     "currency",
     "tax_rate",
     "is_active",
     "description"
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "title": "masterdata.variants",
+      "collection": "products",
+      "fields": [
+        {
+          "field": "sku",
+          "display": "mono"
+        },
+        "name",
+        "attributes",
+        "sale_price",
+        {
+          "field": "barcode",
+          "display": "mono"
+        },
+        "is_active"
+      ],
+      "filter": [
+        {
+          "field": "variant_of",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "name",
+      "create": true,
+      "edit": true,
+      "open": "masterdata.product"
+    }
   ]
 }

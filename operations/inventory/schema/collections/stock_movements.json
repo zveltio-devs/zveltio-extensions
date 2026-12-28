@@ -74,15 +74,15 @@
       "indexed": true,
       "options": { "values": ["in", "out", "transfer", "adjustment"] },
       "translations": {
-        "en": { "values": { "in": "In", "out": "Out", "transfer": "Bank transfer", "adjustment": "Adjustment" } },
-        "ro": { "label": "Tip", "values": { "in": "Intrare", "out": "Ieșire", "transfer": "Transfer bancar", "adjustment": "Ajustare" } },
-        "de": { "label": "Typ", "values": { "in": "Eingang", "out": "Ausgang", "transfer": "Überweisung", "adjustment": "Korrektur" } },
-        "fr": { "label": "Type", "values": { "in": "Entrée", "out": "Sortie", "transfer": "Virement", "adjustment": "Ajustement" } },
-        "es": { "label": "Tipo", "values": { "in": "Entrada", "out": "Salida", "transfer": "Transferencia", "adjustment": "Ajuste" } },
-        "it": { "label": "Tipo", "values": { "in": "Entrata", "out": "Uscita", "transfer": "Bonifico", "adjustment": "Rettifica" } },
-        "hu": { "label": "Típus", "values": { "in": "Be", "out": "Ki", "transfer": "Átutalás", "adjustment": "Helyesbítés" } },
-        "nl": { "label": "Type", "values": { "in": "In", "out": "Uit", "transfer": "Overschrijving", "adjustment": "Correctie" } },
-        "pl": { "label": "Typ", "values": { "in": "Przyjęcie", "out": "Wydanie", "transfer": "Przelew", "adjustment": "Korekta" } }
+        "en": { "values": { "in": "In", "out": "Out", "transfer": "Transfer", "adjustment": "Adjustment" } },
+        "ro": { "label": "Tip", "values": { "in": "Intrare", "out": "Ieșire", "transfer": "Transfer", "adjustment": "Ajustare" } },
+        "de": { "label": "Typ", "values": { "in": "Eingang", "out": "Ausgang", "transfer": "Umlagerung", "adjustment": "Korrektur" } },
+        "fr": { "label": "Type", "values": { "in": "Entrée", "out": "Sortie", "transfer": "Transfert", "adjustment": "Ajustement" } },
+        "es": { "label": "Tipo", "values": { "in": "Entrada", "out": "Salida", "transfer": "Traslado", "adjustment": "Ajuste" } },
+        "it": { "label": "Tipo", "values": { "in": "Entrata", "out": "Uscita", "transfer": "Trasferimento", "adjustment": "Rettifica" } },
+        "hu": { "label": "Típus", "values": { "in": "Be", "out": "Ki", "transfer": "Áthelyezés", "adjustment": "Helyesbítés" } },
+        "nl": { "label": "Type", "values": { "in": "In", "out": "Uit", "transfer": "Verplaatsing", "adjustment": "Correctie" } },
+        "pl": { "label": "Typ", "values": { "in": "Przyjęcie", "out": "Wydanie", "transfer": "Przesunięcie", "adjustment": "Korekta" } }
       }
     },
     {

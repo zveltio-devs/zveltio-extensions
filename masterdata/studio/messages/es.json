@@ -3,5 +3,6 @@
   "masterdata.product": "Producto",
   "masterdata.tab.partners": "Terceros",
   "masterdata.tab.products": "Productos y servicios",
-  "masterdata.title": "Terceros y productos"
+  "masterdata.title": "Terceros y productos",
+  "masterdata.variants": "Variantes"
 }

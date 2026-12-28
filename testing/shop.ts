@@ -7,6 +7,7 @@ import { beforeAll, expect } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { storeActions } from '../ecommerce/store/engine/actions';
+import { inventoryActions } from '../operations/inventory/engine/actions';
 
 // biome-ignore lint/suspicious/noExplicitAny: engine modules imported by path
 type Any = any;
@@ -61,9 +62,12 @@ export function shop(provider: Record<string, Route> = {}, settings: Record<stri
     table(c).set(r.id, r);
     return r;
   };
+  /** Collections of an extension that is not installed. */
+  const absent = new Set<string>();
   const data: Record<string, (...a: Any[]) => Any> = {
     read: (c, id) => table(c).get(id) ?? null,
     list: (c, q) => {
+      if (absent.has(c)) throw Object.assign(new Error(`No collection "${c}".`), { status: 404 });
       const found = [...table(c).values()].filter((r) => Object.entries(q?.filter ?? {}).every(([k, v]) => fits(r[k], v)));
       // Kept in the order they came: the last one is the newest.
       return { records: (q?.order === 'desc' ? found.reverse() : found).slice(0, q?.limit) };
@@ -85,7 +89,15 @@ export function shop(provider: Record<string, Route> = {}, settings: Record<stri
     return 'j';
   };
   for (const [collection, row] of Object.entries(settings)) put(collection, { scope: 'tenant', ...row });
-  const act = (name: string, input: Row) => storeActions[name]!(input, { collections, enqueue, timezone: 'UTC' } as never) as Promise<Row>;
+  /** Inventory beside the shop, on the same data, as the engine runs its actions for a calling one. */
+  const actions = (name: string) => ({
+    run: async (extension: string, action: string, input: unknown) => {
+      expect(manifest.actions.find((a: Row) => a.name === name).calls).toContain(`${extension}.${action}`);
+      if (absent.has('warehouses')) throw Object.assign(new Error(`No action "${extension}.${action}" is available.`), { status: 404, code: 'not_found' });
+      return inventoryActions[action]!(input, { collections, enqueue, timezone: 'UTC' } as never);
+    },
+  });
+  const act = (name: string, input: Row) => storeActions[name]!(input, { collections, enqueue, timezone: 'UTC', actions: actions(name) } as never) as Promise<Row>;
   const hear = (name: string, body: string, headers: Record<string, string>) =>
     routes[name](new Request('https://shop.example.ro/x', { method: 'POST', body, headers }), { params: {}, host: { own: collections, enqueue } }) as Promise<Response>;
   async function run(job: string, input: Row = {}, files = false) {
@@ -122,5 +134,5 @@ export function shop(provider: Record<string, Route> = {}, settings: Record<stri
     for (let j = queued.shift(); j; j = queued.shift()) await run(j.job, j.input, j.files);
   };
   const order = put('ec_orders', ORDER);
-  return { put, table, queued, seen, act, hear, run, drain, order, order_: () => table('ec_orders').get(order.id)!, payment: (id: string) => table('ec_payments').get(id)! };
+  return { put, table, absent, queued, seen, act, hear, run, drain, order, order_: () => table('ec_orders').get(order.id)!, payment: (id: string) => table('ec_payments').get(id)! };
 }
