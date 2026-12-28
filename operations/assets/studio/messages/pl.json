@@ -61,5 +61,6 @@
   "operations.assets.ui.code_tag": "Kod / Tag",
   "operations.assets.ui.location": "Lokalizacja",
   "operations.assets.ui.new_asset": "Nowy środek trwały",
-  "operations.assets.ui.serial_number": "Numer seryjny"
+  "operations.assets.ui.serial_number": "Numer seryjny",
+  "operations.assets.ui.catalogue_code": "Kod klasyfikacji (HG 2139/2004)"
 }

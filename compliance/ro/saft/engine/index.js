@@ -279,6 +279,8 @@ function partnerCode(w) {
     return { code: `${eu ? "01" : "02"}${country}${bare}`.slice(0, 35), sure: true };
   return { code: `${eu ? "05" : "06"}${country}${own}`.slice(0, 35), sure: w.individual === true || !eu };
 }
+var MOVEMENTS = { 10: "Achizi\u021Bie", 30: "V\xE2nzare", 40: "Retur produse v\xE2ndute", 80: "Transfer intern", 110: "Plus de inventar" };
+var ASSET_MOVES = { bought: "10", sold: "20", depreciation: "30", moved: "40", scrapped: "50", down: "60", up: "70" };
 
 // engine/books.ts
 var cents = (v) => {
@@ -811,27 +813,221 @@ var invoice = (i, side) => {
 };
 var totals = (count, debit, credit) => [num("NumberOfEntries", count), num("TotalDebit", lei(debit)), num("TotalCredit", lei(credit))];
 var sum = (list, of) => total(list.map(of));
-function d406Xml(o) {
-  const { company: c, books: b } = o;
-  const entries = b.journals.flatMap((j) => j.entries);
-  const codes = new Set([...entries.flatMap((t) => t.lines.flatMap((l) => l.taxes)), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.tax))].map((t) => t.code));
-  codes.add(NO_TAX);
-  const units = new Set([...b.products.map((p) => p.unit), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.unit))]);
-  const side = (s) => sum(entries, (t) => sum(t.lines, (l) => l.side === s ? l.amount.lei : 0));
-  const paid = (s) => sum(b.payments, (p) => sum(p.lines, (l) => l.side === s ? l.amount.lei : 0));
-  const vat = [...codes].filter((x) => x !== NO_TAX).sort();
-  const taxEntry = (type, description, list) => list.length > 0 && el("TaxTableEntry", num("TaxType", type), tx("Description", description, LONG), list.map((x) => el("TaxCodeDetails", num("TaxCode", x), tx("Description", TAX_CODES[x]?.[1] ?? description, LONG), num("TaxPercentage", TAX_CODES[x]?.[0] ?? 0), num("BaseRate", 1), num("Country", "RO"))));
-  let record = 0;
-  const body = [
-    el("Header", num("AuditFileVersion", "2.0"), num("AuditFileCountry", "RO"), countyCode(c.county) && num("AuditFileRegion", countyCode(c.county)), num("AuditFileDateCreated", o.created), num("SoftwareCompanyName", "Zveltio"), num("SoftwareID", "Zveltio"), num("SoftwareVersion", "3.0"), el("Company", tx("RegistrationNumber", c.cui, MIDDLE1), tx("Name", c.name, LONG), address("Address", { street: c.address, city: c.city, county: c.county, country: c.country }), el("Contact", el("ContactPerson", tx("FirstName", c.first_name, MIDDLE1), tx("LastName", c.last_name, MIDDLE2)), tx("Telephone", c.phone, SHORT), optional("Email", c.email, MIDDLE2)), el("BankAccount", c.iban ? num("IBANNumber", c.iban) : num("BankAccountNumber", "Fara cont bancar"))), num("DefaultCurrencyCode", "RON"), el("SelectionCriteria", num("SelectionStartDate", o.from), num("SelectionEndDate", o.to)), num("HeaderComment", o.quarterly ? "T" : "L"), num("SegmentIndex", 1), num("TotalSegmentsInsequence", 1), num("TaxAccountingBasis", "A")),
-    el("MasterFiles", el("GeneralLedgerAccounts", b.accounts.map((a) => el("Account", tx("AccountID", a.account, MIDDLE2), tx("AccountDescription", a.name, LONG), num("AccountType", a.nature), balances(a, natureOf("", a.type) === "Pasiv")))), el("Customers", b.customers.map((p) => partner("Customer", p))), el("Suppliers", b.suppliers.map((p) => partner("Supplier", p))), el("TaxTable", taxEntry("000", "F\u0103r\u0103 relevan\u021B\u0103 pentru taxe", [NO_TAX]), taxEntry("300", "Taxa pe valoarea ad\u0103ugat\u0103", vat)), el("UOMTable", [...units].sort().map((u) => el("UOMTableEntry", num("UnitOfMeasure", u), tx("Description", UNIT_NAMES[u], LONG)))), el("AnalysisTypeTable"), el("MovementTypeTable"), el("Products", b.products.map((p) => el("Product", tx("ProductCode", p.code, MIDDLE2), num("GoodsServicesID", p.goods ? "01" : "02"), tx("Description", p.name, LONG), num("ProductCommodityCode", "0"), num("UOMBase", p.unit), num("UOMStandard", p.unit), num("UOMToUOMBaseConversionFactor", 1)))), el("Owners"), el("Assets")),
-    el("GeneralLedgerEntries", totals(entries.length, side("D"), side("C")), b.journals.map((j) => el("Journal", num("JournalID", j.id), tx("Description", j.name, LONG), num("Type", j.id), j.entries.map((t) => el("Transaction", tx("TransactionID", t.id, MIDDLE2), num("Period", Number(t.date.slice(5, 7))), num("PeriodYear", t.date.slice(0, 4)), num("TransactionDate", t.date), tx("Description", t.description, LONG), num("SystemEntryDate", t.entered), num("GLPostingDate", t.date), tx("CustomerID", t.customer, MIDDLE1), tx("SupplierID", t.supplier, MIDDLE1), t.lines.map((l) => el("TransactionLine", num("RecordID", ++record), tx("AccountID", l.account, MIDDLE2), optional("SourceDocumentID", l.document, MIDDLE1), tx("CustomerID", l.customer, MIDDLE1), tx("SupplierID", l.supplier, MIDDLE1), tx("Description", l.description, LONG), amount(l.side === "D" ? "DebitAmount" : "CreditAmount", l.amount), l.taxes.map((x) => tax(x))))))))),
-    el("SourceDocuments", el("SalesInvoices", totals(b.sales.length, 0, sum(b.sales, (i) => i.net)), b.sales.map((i) => invoice(i, "C"))), el("PurchaseInvoices", totals(b.purchases.length, sum(b.purchases, (i) => i.net), 0), b.purchases.map((i) => invoice(i, "D"))), el("Payments", totals(b.payments.length, paid("D"), paid("C")), b.payments.map((p) => el("Payment", tx("PaymentRefNo", p.reference, MIDDLE1), tx("TransactionID", p.entry, MIDDLE2), num("TransactionDate", p.date), num("PaymentMethod", p.method), tx("Description", p.description, LONG), p.lines.map((l, k) => el("PaymentLine", num("LineNumber", k + 1), optional("SourceDocumentID", l.document, MIDDLE1), tx("AccountID", l.account, MIDDLE2), tx("CustomerID", l.customer, MIDDLE1), tx("SupplierID", l.supplier, MIDDLE1), num("DebitCreditIndicator", l.side), amount("PaymentLineAmount", l.amount), tax({ code: NO_TAX, base: 0, amount: 0 }))), el("PaymentSettlement", num("PaymentMechanism", p.mechanism))))), el("MovementOfGoods"))
-  ];
-  return `<?xml version="1.0" encoding="UTF-8"?>
+var header = ({ company: c, from, to, created }, report) => el("Header", num("AuditFileVersion", "2.0"), num("AuditFileCountry", "RO"), countyCode(c.county) && num("AuditFileRegion", countyCode(c.county)), num("AuditFileDateCreated", created), num("SoftwareCompanyName", "Zveltio"), num("SoftwareID", "Zveltio"), num("SoftwareVersion", "3.0"), el("Company", tx("RegistrationNumber", c.cui, MIDDLE1), tx("Name", c.name, LONG), address("Address", { street: c.address, city: c.city, county: c.county, country: c.country }), el("Contact", el("ContactPerson", tx("FirstName", c.first_name, MIDDLE1), tx("LastName", c.last_name, MIDDLE2)), tx("Telephone", c.phone, SHORT), optional("Email", c.email, MIDDLE2)), el("BankAccount", c.iban ? num("IBANNumber", c.iban) : num("BankAccountNumber", "Fara cont bancar"))), num("DefaultCurrencyCode", "RON"), el("SelectionCriteria", num("SelectionStartDate", from), num("SelectionEndDate", to)), num("HeaderComment", report), num("SegmentIndex", 1), num("TotalSegmentsInsequence", 1), num("TaxAccountingBasis", "A"));
+var ledgerAccounts = (list) => el("GeneralLedgerAccounts", list.map((a) => el("Account", tx("AccountID", a.account, MIDDLE2), tx("AccountDescription", a.name, LONG), num("AccountType", a.nature), balances(a, natureOf("", a.type) === "Pasiv"))));
+var NO_TAX_NAME = "F\u0103r\u0103 relevan\u021B\u0103 pentru taxe";
+var taxEntry = (type, description, list) => list.length > 0 && el("TaxTableEntry", num("TaxType", type), tx("Description", description, LONG), list.map((x) => el("TaxCodeDetails", num("TaxCode", x), tx("Description", TAX_CODES[x]?.[1] ?? description, LONG), num("TaxPercentage", TAX_CODES[x]?.[0] ?? 0), num("BaseRate", 1), num("Country", "RO"))));
+var unitTable = (units) => el("UOMTable", [...new Set(units)].sort().map((u) => el("UOMTableEntry", num("UnitOfMeasure", u), tx("Description", UNIT_NAMES[u], LONG))));
+var productTable = (list) => el("Products", list.map((p) => el("Product", tx("ProductCode", p.code, MIDDLE2), num("GoodsServicesID", p.goods ? "01" : "02"), tx("Description", p.name, LONG), num("ProductCommodityCode", "0"), num("UOMBase", p.unit), num("UOMStandard", p.unit), num("UOMToUOMBaseConversionFactor", 1))));
+var auditFile = (...body) => `<?xml version="1.0" encoding="UTF-8"?>
 <AuditFile xmlns="${NAMESPACE}">${body.join(`
 `)}</AuditFile>
 `;
+function d406Xml(o) {
+  const { books: b } = o;
+  const entries = b.journals.flatMap((j) => j.entries);
+  const codes = new Set([...entries.flatMap((t) => t.lines.flatMap((l) => l.taxes)), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.tax))].map((t) => t.code));
+  codes.add(NO_TAX);
+  const units = [...b.products.map((p) => p.unit), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.unit))];
+  const side = (s) => sum(entries, (t) => sum(t.lines, (l) => l.side === s ? l.amount.lei : 0));
+  const paid = (s) => sum(b.payments, (p) => sum(p.lines, (l) => l.side === s ? l.amount.lei : 0));
+  const vat = [...codes].filter((x) => x !== NO_TAX).sort();
+  let record = 0;
+  const body = [
+    header(o, o.quarterly ? "T" : "L"),
+    el("MasterFiles", ledgerAccounts(b.accounts), el("Customers", b.customers.map((p) => partner("Customer", p))), el("Suppliers", b.suppliers.map((p) => partner("Supplier", p))), el("TaxTable", taxEntry("000", NO_TAX_NAME, [NO_TAX]), taxEntry("300", "Taxa pe valoarea ad\u0103ugat\u0103", vat)), unitTable(units), el("AnalysisTypeTable"), el("MovementTypeTable"), productTable(b.products), el("Owners"), el("Assets")),
+    el("GeneralLedgerEntries", totals(entries.length, side("D"), side("C")), b.journals.map((j) => el("Journal", num("JournalID", j.id), tx("Description", j.name, LONG), num("Type", j.id), j.entries.map((t) => el("Transaction", tx("TransactionID", t.id, MIDDLE2), num("Period", Number(t.date.slice(5, 7))), num("PeriodYear", t.date.slice(0, 4)), num("TransactionDate", t.date), tx("Description", t.description, LONG), num("SystemEntryDate", t.entered), num("GLPostingDate", t.date), tx("CustomerID", t.customer, MIDDLE1), tx("SupplierID", t.supplier, MIDDLE1), t.lines.map((l) => el("TransactionLine", num("RecordID", ++record), tx("AccountID", l.account, MIDDLE2), optional("SourceDocumentID", l.document, MIDDLE1), tx("CustomerID", l.customer, MIDDLE1), tx("SupplierID", l.supplier, MIDDLE1), tx("Description", l.description, LONG), amount(l.side === "D" ? "DebitAmount" : "CreditAmount", l.amount), l.taxes.map((x) => tax(x))))))))),
+    el("SourceDocuments", el("SalesInvoices", totals(b.sales.length, 0, sum(b.sales, (i) => i.net)), b.sales.map((i) => invoice(i, "C"))), el("PurchaseInvoices", totals(b.purchases.length, sum(b.purchases, (i) => i.net), 0), b.purchases.map((i) => invoice(i, "D"))), el("Payments", totals(b.payments.length, paid("D"), paid("C")), b.payments.map((p) => el("Payment", tx("PaymentRefNo", p.reference, MIDDLE1), tx("TransactionID", p.entry, MIDDLE2), num("TransactionDate", p.date), num("PaymentMethod", p.method), tx("Description", p.description, LONG), p.lines.map((l, k) => el("PaymentLine", num("LineNumber", k + 1), optional("SourceDocumentID", l.document, MIDDLE1), tx("AccountID", l.account, MIDDLE2), tx("CustomerID", l.customer, MIDDLE1), tx("SupplierID", l.supplier, MIDDLE1), num("DebitCreditIndicator", l.side), amount("PaymentLineAmount", l.amount), tax({ code: NO_TAX, base: 0, amount: 0 }))), el("PaymentSettlement", num("PaymentMechanism", p.mechanism))))), el("MovementOfGoods"))
+  ];
+  return auditFile(...body);
+}
+var empty = (...names) => names.map((n) => el(n));
+function assetsXml(o) {
+  const { accounts, assets, moves } = o.books;
+  return auditFile(header(o, "A"), el("MasterFiles", ledgerAccounts(accounts), empty("Customers", "Suppliers", "TaxTable", "UOMTable", "AnalysisTypeTable", "MovementTypeTable", "Products", "Owners"), el("Assets", assets.map((a) => el("Asset", tx("AssetID", a.code, MIDDLE1), tx("AccountID", a.account, MIDDLE2), tx("Description", a.name, LONG), num("DateOfAcquisition", a.acquired), num("StartUpDate", a.acquired), el("Valuations", el("Valuation", num("AssetValuationType", VALUATION), tx("ValuationClass", a.group, SHORT), num("AcquisitionAndProductionCostsBegin", lei(a.costBegin)), num("AcquisitionAndProductionCostsEnd", lei(a.costEnd)), num("InvestmentSupport", lei(0)), num("AssetLifeYear", a.years), num("AssetAddition", lei(a.added)), num("Transfers", lei(0)), num("AssetDisposal", lei(a.disposed)), num("BookValueBegin", lei(a.begin)), tx("DepreciationMethod", a.method, MIDDLE1), num("DepreciationPercentage", (100 / a.years).toFixed(2)), num("DepreciationForPeriod", lei(a.depreciation)), num("AppreciationForPeriod", lei(a.up)), el("ExtraordinaryDepreciationsForPeriod", el("ExtraordinaryDepreciationForPeriod", tx("ExtraordinaryDepreciationMethod", a.down ? "reevaluare" : "0", MIDDLE1), num("ExtraordinaryDepreciationAmountForPeriod", lei(a.down)))), num("AccumulatedDepreciation", lei(a.accumulated)), num("BookValueEnd", lei(a.end)))))))), el("GeneralLedgerEntries"), el("SourceDocuments", empty("SalesInvoices", "PurchaseInvoices", "Payments", "MovementOfGoods"), el("AssetTransactions", num("NumberOfAssetTransactions", moves.length), moves.map((m) => el("AssetTransaction", tx("AssetTransactionID", m.id, MIDDLE2), tx("AssetID", m.asset, MIDDLE1), num("AssetTransactionType", m.type), tx("Description", m.description, LONG), num("AssetTransactionDate", m.date), tx("TransactionID", m.entry, MIDDLE2, "0"), el("AssetTransactionValuations", el("AssetTransactionValuation", num("AssetValuationType", VALUATION), num("AcquisitionAndProductionCostsOnTransaction", lei(m.cost)), num("BookValueOnTransaction", lei(m.book)), num("AssetTransactionAmount", lei(m.amount)))))))));
+}
+var VALUATION = "contabil";
+function stocksXml(o) {
+  const { accounts, products, stock, moves, owner, account } = o.books;
+  const qty = (name, q) => num(name, Number(q.toFixed(6)));
+  const received = moves.reduce((s, m) => s + (m.sign > 0 ? m.quantity : 0), 0);
+  const issued = moves.reduce((s, m) => s + (m.sign < 0 ? m.quantity : 0), 0);
+  return auditFile(header(o, "C"), el("MasterFiles", ledgerAccounts(accounts), empty("Customers", "Suppliers"), el("TaxTable", taxEntry("000", NO_TAX_NAME, [NO_TAX])), unitTable(products.map((p) => p.unit)), empty("AnalysisTypeTable"), el("MovementTypeTable", [...new Set(moves.map((m) => m.type))].sort().map((t) => el("MovementTypeTableEntry", num("MovementType", t), tx("Description", MOVEMENTS[t], LONG)))), productTable(products), stock.length > 0 && el("PhysicalStock", stock.map((x) => el("PhysicalStockEntry", tx("WarehouseID", x.warehouse, MIDDLE1), tx("ProductCode", x.product, MIDDLE2), num("ProductType", "marfa"), num("StockAccountCommodityCode", "0"), num("OwnerID", owner), num("UOMPhysicalStock", x.unit), num("UOMToUOMBaseConversionFactor", 1), num("UnitPrice", lei(x.price)), qty("OpeningStockQuantity", x.openingQuantity), num("OpeningStockValue", lei(x.opening)), qty("ClosingStockQuantity", x.closingQuantity), num("ClosingStockValue", lei(x.closing)), el("StockCharacteristics", num("StockCharacteristic", "0"), num("StockCharacteristicValue", "0"))))), el("Owners", el("Owner", el("CompanyStructure", tx("RegistrationNumber", owner, MIDDLE1), tx("Name", o.company.name, LONG), address("Address", { street: o.company.address, city: o.company.city, county: o.company.county, country: o.company.country })), num("OwnerID", owner), num("AccountID", account))), empty("Assets")), el("GeneralLedgerEntries"), el("SourceDocuments", empty("SalesInvoices", "PurchaseInvoices", "Payments"), el("MovementOfGoods", moves.length > 0 && [num("NumberOfMovementLines", moves.length), qty("TotalQuantityReceived", received), qty("TotalQuantityIssued", issued)], moves.map((m) => el("StockMovement", tx("MovementReference", m.id, MIDDLE1), num("MovementDate", m.date), num("MovementType", m.type), m.document && el("DocumentReference", num("DocumentType", "document"), tx("DocumentNumber", m.document, MIDDLE1)), el("StockMovementLine", num("LineNumber", 1), num("AccountID", account), num("CustomerID", m.supplier ? "0" : owner), num("SupplierID", m.supplier ?? "0"), m.to && el("ShipTo", tx("WarehouseID", m.to, MIDDLE1)), m.from && el("ShipFrom", tx("WarehouseID", m.from, MIDDLE1)), tx("ProductCode", m.product, MIDDLE2), qty("Quantity", m.quantity), num("UnitOfMeasure", m.unit), num("UOMToUOMPhysicalStockConversionFactor", 1), num("BookValue", lei(m.value)), num("MovementSubType", m.type), optional("MovementComments", m.note, LONG)))))));
+}
+
+// engine/registers.ts
+function balancesOf(r) {
+  const none = new Map;
+  return booksOf({ ...r, posted: [], purposes: none, invoices: none, creditNotes: none, purchases: none, documentLines: none, parts: none, paid: none, products: none, partners: none }).accounts;
+}
+var digits = (code) => text(code).replace(/\D/g, "");
+var KEPT_ON = { building: "212", equipment: "2131", vehicle: "2133", furniture: "214", software: "208", land: "2111", other: "214" };
+var GROUP = { building: "constructii", equipment: "echipamente", vehicle: "transport", furniture: "mobilier", software: "programe", land: "terenuri", other: "altele" };
+function assetsOf(r) {
+  const codes = new Map(r.accounts.map((a) => [text(a.id), digits(a.code)]));
+  const of = (rows, id) => rows.filter((x) => x.asset_id === id);
+  const assets = [];
+  const moves = [];
+  const notes = [];
+  for (const a of [...r.assets].sort((x, y) => text(x.code).localeCompare(text(y.code)))) {
+    const acquired = day(a.purchase_date);
+    const gone = a.status === "disposed" ? day(a.disposed_at) : null;
+    if (acquired > r.to || gone && gone < r.from)
+      continue;
+    const cost = cents(a.purchase_cost);
+    const left = gone !== null && gone <= r.to;
+    const posted = of(r.depreciation, a.id).filter((x) => x.is_posted && day(x.period_date) <= r.to);
+    const changes = of(r.revaluations, a.id).filter((x) => day(x.revaluation_date) <= r.to);
+    const lost = (on) => posted.reduce((s, x) => s + (on(day(x.period_date)) ? cents(x.amount) : 0), 0);
+    const step = (x) => cents(x.new_value) - cents(x.previous_value);
+    const changed = (on) => changes.reduce((s, x) => s + (on(day(x.revaluation_date)) ? step(x) : 0), 0);
+    const worth = (date, whole = false) => {
+      const on = (d) => d < date || whole && d === date;
+      return on(acquired) ? cost - lost(on) + changed(on) : 0;
+    };
+    const inside = (d) => d >= r.from && d <= r.to;
+    const about = { number: text(a.code), partner: text(a.name) };
+    const account = codes.get(text(a.asset_account_id)) ?? "";
+    if (!account || !inChart(account))
+      notes.push({ note: "asset_account", ...about });
+    if (!text(a.catalogue_code))
+      notes.push({ note: "asset_group", ...about });
+    const due = of(r.depreciation, a.id).filter((x) => !x.is_posted && day(x.period_date) <= (left ? gone : r.to) && cents(x.amount) !== 0);
+    if (due.length)
+      notes.push({ note: "depreciation_due", date: day(due[0]?.period_date), ...about, amount: due.reduce((s, x) => s + cents(x.amount), 0) });
+    const ups = changes.filter((x) => inside(day(x.revaluation_date)));
+    assets.push({
+      code: text(a.code),
+      name: text(a.name),
+      account: account || (KEPT_ON[text(a.category)] ?? "214"),
+      acquired,
+      group: text(a.catalogue_code) || (GROUP[text(a.category)] ?? "altele"),
+      years: Number(a.useful_life_years) || 1,
+      method: a.depreciation_method === "declining_balance" ? "degresiva" : "liniara",
+      costBegin: acquired < r.from ? cost : 0,
+      costEnd: left ? 0 : cost,
+      added: inside(acquired) ? cost : 0,
+      disposed: left ? worth(gone, true) : 0,
+      begin: worth(r.from),
+      depreciation: lost(inside),
+      up: ups.reduce((s, x) => s + Math.max(step(x), 0), 0),
+      down: ups.reduce((s, x) => s + Math.max(-step(x), 0), 0),
+      accumulated: left ? 0 : lost(() => true),
+      end: left ? 0 : worth(r.to, true)
+    });
+    const move = (type, date, id, description, amount, entry = "") => inside(date) && moves.push({ id: text(id), asset: text(a.code), type, description, date, entry: text(entry), cost, book: worth(date, true), amount });
+    move(ASSET_MOVES.bought, acquired, `${a.id}-in`, "Achizi\u021Bie", cost);
+    for (const x of posted)
+      if (cents(x.amount) !== 0)
+        move(ASSET_MOVES.depreciation, day(x.period_date), x.id, "Amortizare", cents(x.amount), x.journal_entry_id);
+    for (const x of changes)
+      if (step(x) !== 0)
+        move(step(x) > 0 ? ASSET_MOVES.up : ASSET_MOVES.down, day(x.revaluation_date), x.id, "Reevaluare", Math.abs(step(x)));
+    for (const x of of(r.transfers, a.id))
+      move(ASSET_MOVES.moved, day(x.transfer_date), x.id, `Transfer: ${text(x.from_location) || "-"} \u2192 ${text(x.to_location)}`, 0);
+    if (left)
+      move(cents(a.disposal_value) ? ASSET_MOVES.sold : ASSET_MOVES.scrapped, gone, `${a.id}-out`, text(a.disposal_reason) || "Scoatere din eviden\u021B\u0103", cents(a.disposal_value), a.disposal_entry_id);
+  }
+  moves.sort((x, y) => x.date.localeCompare(y.date) || x.asset.localeCompare(y.asset));
+  return { accounts: r.balances, assets, moves, notes };
+}
+var KIND = { in: ["10", 1], out: ["30", -1], return: ["40", 1], transfer: ["80", 0], adjustment: ["110", 1] };
+function stocksOf(r) {
+  const notes = [];
+  const held = new Map;
+  const average = { opening: new Map, closing: new Map };
+  const names = new Map;
+  const nameOf = (id) => {
+    const had = names.get(id);
+    if (had)
+      return had;
+    const name = text(r.warehouses.get(id)?.name) || id;
+    const own = [...names.values()].includes(name) ? `${name.slice(0, 26)} ${id.slice(0, 8)}` : name;
+    names.set(id, own);
+    return own;
+  };
+  const codeOf = (id) => {
+    const p = r.products.get(id);
+    return text(p?.sku) || id;
+  };
+  const unitOf = (id) => unitCode(r.products.get(id)?.unit);
+  const uncosted = new Set;
+  const moves = [];
+  for (const m of r.moves) {
+    const [type, sign] = KIND[text(m.type)] ?? ["180", 1];
+    const product = text(m.product_id);
+    const quantity = Number(m.quantity);
+    const put = (warehouse, q) => {
+      const key = `${warehouse}|${product}`;
+      const h = held.get(key) ?? { product, warehouse, opening: 0, closing: 0 };
+      if (m.date < r.from)
+        h.opening += q;
+      h.closing += q;
+      held.set(key, h);
+    };
+    const here = text(m.warehouse_id);
+    const there = text(m.destination_warehouse_id);
+    put(here, sign === 0 ? -quantity : sign * quantity);
+    if (sign === 0 && there)
+      put(there, quantity);
+    const cost = m.unit_cost != null ? Number(m.unit_cost) : r.costs.get(product) ?? 0;
+    if (!cost)
+      uncosted.add(product);
+    const after = m.avg_cost_after != null ? Number(m.avg_cost_after) : cost;
+    if (after) {
+      if (m.date < r.from)
+        average.opening.set(product, after);
+      average.closing.set(product, after);
+    }
+    if (m.date < r.from)
+      continue;
+    const who = r.supplierOf(m);
+    moves.push({
+      id: text(m.id).replace(/-/g, ""),
+      date: m.date,
+      type,
+      sign,
+      document: text(m.reference),
+      product: codeOf(product),
+      unit: unitOf(product),
+      quantity,
+      value: cents(quantity * cost),
+      ...sign > 0 ? { to: nameOf(here) } : { from: nameOf(here) },
+      ...sign === 0 && there ? { to: nameOf(there) } : {},
+      ...who ? { supplier: partnerCode({ id: text(who.id), name: text(who.name), taxId: text(who.tax_id), city: "", county: "", country: (text(who.country) || "RO").toUpperCase() }).code } : {},
+      note: text(m.note)
+    });
+  }
+  for (const id of uncosted)
+    notes.push({ note: "stock_cost", number: codeOf(id), partner: text(r.products.get(id)?.name) });
+  const used = new Set;
+  const stock = [];
+  for (const h of held.values()) {
+    if (Math.abs(h.opening) < 0.000000001 && Math.abs(h.closing) < 0.000000001 && !r.moves.some((m) => m.date >= r.from && m.product_id === h.product && [m.warehouse_id, m.destination_warehouse_id].includes(h.warehouse)))
+      continue;
+    const at = (when) => average[when].get(h.product) ?? r.costs.get(h.product) ?? 0;
+    used.add(h.product);
+    stock.push({
+      warehouse: nameOf(h.warehouse),
+      product: codeOf(h.product),
+      unit: unitOf(h.product),
+      price: cents(at("closing")),
+      openingQuantity: h.opening,
+      opening: cents(h.opening * at("opening")),
+      closingQuantity: h.closing,
+      closing: cents(h.closing * at("closing"))
+    });
+  }
+  stock.sort((a, b) => a.warehouse.localeCompare(b.warehouse) || a.product.localeCompare(b.product));
+  return {
+    accounts: r.balances,
+    products: [...used].map((id) => ({ code: codeOf(id), goods: true, name: text(r.products.get(id)?.name), unit: unitOf(id) })).sort((a, b) => a.code.localeCompare(b.code)),
+    stock,
+    moves,
+    owner: r.own,
+    account: r.account,
+    notes
+  };
 }
 
 // engine/actions.ts
@@ -840,6 +1036,11 @@ var FILES = "saft_files";
 var NOTES = "saft_notes";
 var PAGE = 500;
 var MAX_NOTES = 150;
+var NAMED = {
+  quarterly: (from) => `${from.slice(0, 7)}_T`,
+  assets: (from) => `${from.slice(0, 4)}_active`,
+  stocks: (from, to) => `${from}_${to}_stocuri`
+};
 async function all(host, collection, filter) {
   const out = [];
   for (let page = 1;; page++) {
@@ -992,22 +1193,88 @@ async function records(host, own, from, to) {
     }
   };
 }
-async function compute(host, exp) {
-  const id = text(exp.id);
-  const from = day(exp.period_start);
-  const to = day(exp.period_end);
-  const c = await company(host);
+async function ledger(host, own, from, to) {
+  const entries = (await all(host, "journal_entries", {})).filter((e) => day(e.date) <= to && (e.status === "posted" || e.status === "voided"));
+  const lines = await among(host, "journal_lines", "entry_id", entries.map((e) => text(e.id)));
+  const accounts = await all(host, "accounts", {});
+  return { accounts, balances: balancesOf({ from, to, own, accounts, entries, lines }) };
+}
+var unknownAccounts = (balances) => balances.filter((a) => !inChart(a.account)).map((a) => ({ note: "account_code", number: a.account, partner: a.name }));
+async function makeAssets(host, c, from, to) {
+  const assets = await installed(all(host, "assets", {}));
+  if (!assets.length)
+    throw new ActionRefusal(409, "no_assets", "The register of Fixed Assets is empty: there is no file to make.");
+  const { accounts, balances } = await ledger(host, `00${c.header.cui}`, from, to);
+  const books = assetsOf({
+    from,
+    to,
+    accounts,
+    balances,
+    assets,
+    depreciation: await all(host, "asset_depreciation", { period_date: { lte: to } }),
+    revaluations: await all(host, "asset_revaluations", { revaluation_date: { lte: to } }),
+    transfers: await all(host, "asset_transfers", { transfer_date: { gte: from, lte: to } })
+  });
+  return {
+    xml: assetsXml({ company: c.header, from, to, created: todayIn(host.timezone), books }),
+    notes: [...unknownAccounts(balances), ...books.notes],
+    counts: { entries_count: books.moves.length }
+  };
+}
+async function makeStocks(host, c, from, to) {
+  const own = `00${c.header.cui}`;
+  const found = (await installed(all(host, "stock_movements", {}))).map((m) => ({ ...m, date: todayIn(host.timezone, new Date(String(m.created_at))) }));
+  const moves = found.filter((m) => m.date <= to).sort((a, b) => text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id)));
+  if (!moves.length)
+    throw new ActionRefusal(409, "no_stock", "Nothing moved in Inventory up to the end of this period: there is no file to make.");
+  const { accounts, balances } = await ledger(host, own, from, to);
+  const products = await among(host, "products", "id", moves.map((m) => text(m.product_id)));
+  const kept = (await all(host, "posting_accounts", { purpose: "stock" }))[0]?.account_id;
+  const orderLines = byId(await among(host, "purchase_order_lines", "id", moves.filter((m) => m.date >= from).map((m) => text(m.po_line_id))));
+  const orders = byId(await among(host, "purchase_orders", "id", [...orderLines.values()].map((l) => text(l.po_id))));
+  const partners = byId(await among(host, "partners", "id", [...orders.values()].map((o) => text(o.supplier_id))));
+  const items = await among(host, "stock_items", "product_id", products.map((p) => text(p.id)));
+  const books = stocksOf({
+    from,
+    own,
+    balances,
+    account: text(byId(accounts).get(text(kept))?.code).replace(/\D/g, "") || "371",
+    moves,
+    products: byId(products),
+    warehouses: byId(await all(host, "warehouses", {})),
+    costs: new Map(items.map((i) => [text(i.product_id), Number(i.avg_cost ?? i.cost_price ?? 0)])),
+    supplierOf: (m) => partners.get(text(orders.get(text(orderLines.get(text(m.po_line_id))?.po_id))?.supplier_id))
+  });
+  if (!books.stock.length)
+    throw new ActionRefusal(409, "no_stock", "There was no stock in this period: there is no file to make.");
+  return {
+    xml: stocksXml({ company: c.header, from, to, created: todayIn(host.timezone), books }),
+    notes: [...unknownAccounts(balances), ...books.notes],
+    counts: { entries_count: books.moves.length }
+  };
+}
+var makeBooks = (quarterly) => async (host, c, from, to) => {
   const read = await records(host, `00${c.header.cui}`, from, to);
   if (!read.records.entries.length)
     throw new ActionRefusal(409, "nothing_booked", "Nothing is booked up to the end of this period. Start posting documents in Accounting first.");
   const books = booksOf(read.records);
-  const xml = d406Xml({ company: c.header, quarterly: exp.kind === "quarterly", from, to, created: todayIn(host.timezone), books });
+  return {
+    xml: d406Xml({ company: c.header, quarterly, from, to, created: todayIn(host.timezone), books }),
+    notes: [...read.notes, ...books.notes],
+    counts: { entries_count: books.journals.flatMap((j) => j.entries).length, sales_count: books.sales.length, purchases_count: books.purchases.length, payments_count: books.payments.length }
+  };
+};
+async function compute(host, exp, make) {
+  const id = text(exp.id);
+  const from = day(exp.period_start);
+  const to = day(exp.period_end);
+  const c = await company(host);
+  const { xml, notes, counts } = await make(host, c, from, to);
   const [file] = await all(host, FILES, { export_id: id });
   if (file)
     await host.collections.update(FILES, text(file.id), { xml });
   else
     await host.collections.insert(FILES, { export_id: id, xml });
-  const notes = [...read.notes, ...books.notes];
   for (const old of await all(host, NOTES, { export_id: id }))
     await host.collections.delete(NOTES, text(old.id));
   for (const x of notes.slice(0, MAX_NOTES)) {
@@ -1021,12 +1288,9 @@ async function compute(host, exp) {
     });
   }
   return host.collections.update(C, id, {
-    entries_count: books.journals.flatMap((j) => j.entries).length,
-    sales_count: books.sales.length,
-    purchases_count: books.purchases.length,
-    payments_count: books.payments.length,
+    ...counts,
     notes_count: notes.length,
-    file_name: `D406_${c.header.cui}_${from.slice(0, 7)}${exp.kind === "quarterly" ? "_T" : ""}.xml`
+    file_name: `D406_${c.header.cui}_${NAMED[text(exp.kind)]?.(from, to) ?? from.slice(0, 7)}.xml`
   }, { expect: { status: ["draft"] } });
 }
 async function load(host, id) {
@@ -1051,10 +1315,31 @@ var generate = async (input, host) => {
   const to = iso(year, month + 1, 0);
   if (from > todayIn(host.timezone))
     throw new ActionRefusal(400, "future_period", "This period has not begun.");
-  const begun = (await all(host, C, { status: "draft" })).find((e) => day(e.period_start) === from && day(e.period_end) === to);
-  return compute(host, begun ?? await host.collections.insert(C, { kind, period_start: from, period_end: to, status: "draft" }));
+  return begin(host, kind, from, to, makeBooks(kind === "quarterly"));
 };
-var refresh = async (input, host) => compute(host, await draft(host, input.id));
+async function begin(host, kind, from, to, make) {
+  const same = (e) => day(e.period_start) === from && day(e.period_end) === to && (["assets", "stocks"].includes(kind) ? e.kind === kind : !["assets", "stocks"].includes(text(e.kind)));
+  const begun = (await all(host, C, { status: "draft" })).find(same);
+  return compute(host, begun ?? await host.collections.insert(C, { kind, period_start: from, period_end: to, status: "draft" }), make);
+}
+var generateAssets = async (input, host) => {
+  const { year } = input;
+  if (iso(year, 1, 1) > todayIn(host.timezone))
+    throw new ActionRefusal(400, "future_period", "This period has not begun.");
+  return begin(host, "assets", iso(year, 1, 1), iso(year, 12, 31), makeAssets);
+};
+var generateStocks = async (input, host) => {
+  const { from, to } = input;
+  if (from > to)
+    throw new ActionRefusal(400, "bad_period", "The period ends before it begins.");
+  if (from > todayIn(host.timezone))
+    throw new ActionRefusal(400, "future_period", "This period has not begun.");
+  return begin(host, "stocks", from, to, makeStocks);
+};
+var refresh = async (input, host) => {
+  const exp = await draft(host, input.id);
+  return compute(host, exp, exp.kind === "assets" ? makeAssets : exp.kind === "stocks" ? makeStocks : makeBooks(exp.kind === "quarterly"));
+};
 var download = async (input, host) => {
   const { id } = input;
   if (!host.files)
@@ -1076,7 +1361,7 @@ var remove = async (input, host) => {
   await host.collections.delete(C, id);
   return { id };
 };
-var saftActions = { generate, refresh, download, recordFiling, remove };
+var saftActions = { generate, generateAssets, generateStocks, refresh, download, recordFiling, remove };
 
 // engine/index.ts
 var extension = {

@@ -61,5 +61,6 @@
   "operations.assets.ui.code_tag": "Code / Tag",
   "operations.assets.ui.location": "Locatie",
   "operations.assets.ui.new_asset": "Nieuw activum",
-  "operations.assets.ui.serial_number": "Serienummer"
+  "operations.assets.ui.serial_number": "Serienummer",
+  "operations.assets.ui.catalogue_code": "Classificatiecode (HG 2139/2004)"
 }

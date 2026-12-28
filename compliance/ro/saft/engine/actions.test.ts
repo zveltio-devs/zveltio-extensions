@@ -18,7 +18,7 @@ function firm(over: { company?: Row; details?: Row; rows?: Record<string, Row[]>
   return testHost({
     dir: at('..'),
     actions: saftActions,
-    with: ['../../../../masterdata/', '../../../../finance/invoicing/', '../../../../finance/purchases/', '../../../../finance/accounting/'].map((dir) => ({ dir: at(dir) })),
+    with: ['../../../../masterdata/', '../../../../finance/invoicing/', '../../../../finance/purchases/', '../../../../finance/accounting/', '../../../../operations/assets/', '../../../../operations/inventory/'].map((dir) => ({ dir: at(dir) })),
     rows: {
       accounts: r.accounts,
       journal_entries: r.entries,
@@ -100,6 +100,48 @@ describe('generate', () => {
     expect(await code(run(firm({ rows: { journal_entries: [] } }), 'generate', march))).toBe('nothing_booked');
     expect(await code(run(firm(), 'generate', { year: 2099, month: 1 }))).toBe('future_period');
     expect(await code(run(firm({ rows: { accounts: [] } }), 'generate', march))).toBe('account_not_readable');
+  });
+});
+
+describe('the files of assets and of stocks', () => {
+  const van = { id: '00000000-0000-4000-8000-0000000000a1', code: 'MF-1', name: 'Dubă', category: 'vehicle', purchase_date: '2025-12-10', purchase_cost: 60000, useful_life_years: 5, status: 'active', catalogue_code: '2.3.2.1.1' };
+  const period = (id: string, period_date: string, is_posted: boolean) => ({ id: `00000000-0000-4000-8000-0000000000b${id}`, asset_id: van.id, period_date, amount: 1000, is_posted });
+
+  it('makes the file of the assets of a year, apart from the month', async () => {
+    const t = firm({ rows: { assets: [van], asset_depreciation: [period('1', '2026-01-31', true), period('2', '2026-02-28', false)] } });
+    const monthly = await run(t, 'generate', march);
+    const a = await run(t, 'generateAssets', { year: 2026 });
+    expect(a).toMatchObject({ kind: 'assets', period_start: '2026-01-01', period_end: '2026-12-31', entries_count: 1, file_name: 'D406_18547290_2026_active.xml' });
+    expect(a.id).not.toBe(monthly.id);
+    expect(t.rows('saft_notes').filter((n) => n.export_id === a.id).map((n) => n.note)).toEqual(['asset_account', 'depreciation_due']);
+    const xml = t.rows('saft_files').find((f) => f.export_id === a.id)?.xml as string;
+    expect(xml).toContain('<HeaderComment>A</HeaderComment>');
+    expect(xml).toContain('<AssetID>MF-1</AssetID>');
+    expect((await run(t, 'refresh', { id: a.id })).id).toBe(a.id);
+    expect((await run(t, 'generateAssets', { year: 2026 })).id).toBe(a.id);
+  });
+
+  it('makes the file of the stocks between two days', async () => {
+    const product = '00000000-0000-4000-8000-0000000000c1';
+    const warehouse = '00000000-0000-4000-8000-0000000000c2';
+    const moved = (id: string, created_at: string, type: string, quantity: number) => ({ id: `00000000-0000-4000-8000-0000000000d${id}`, created_at, type, quantity, product_id: product, warehouse_id: warehouse, unit_cost: 4, avg_cost_after: 4 });
+    const t = firm({ rows: { products: [{ id: product, sku: 'CUP', name: 'Cană', unit: 'buc' }], warehouses: [{ id: warehouse, name: 'Depozit' }], stock_movements: [moved('1', '2026-02-10T09:00:00Z', 'in', 10), moved('2', '2026-03-05T09:00:00Z', 'out', 4), moved('3', '2026-04-05T09:00:00Z', 'out', 1)] } });
+    const days = { from: '2026-03-01', to: '2026-03-31' };
+    const a = await run(t, 'generateStocks', days);
+    expect(a).toMatchObject({ kind: 'stocks', ...{ period_start: days.from, period_end: days.to }, entries_count: 1, notes_count: 0, file_name: 'D406_18547290_2026-03-01_2026-03-31_stocuri.xml' });
+    const xml = t.rows('saft_files')[0]?.xml as string;
+    expect(xml).toContain('<HeaderComment>C</HeaderComment>');
+    expect(xml).toContain('<OpeningStockQuantity>10</OpeningStockQuantity>');
+    expect(xml).toContain('<ClosingStockQuantity>6</ClosingStockQuantity>');
+    expect((await run(t, 'refresh', { id: a.id })).id).toBe(a.id);
+  });
+
+  it('refuses a file with nothing in it, which ANAF does not take', async () => {
+    const t = firm();
+    expect(await code(run(t, 'generateAssets', { year: 2026 }))).toBe('no_assets');
+    expect(await code(run(t, 'generateStocks', { from: '2026-03-01', to: '2026-03-31' }))).toBe('no_stock');
+    expect(await code(run(t, 'generateStocks', { from: '2026-03-31', to: '2026-03-01' }))).toBe('bad_period');
+    expect(await code(run(t, 'generateAssets', { year: 2099 }))).toBe('future_period');
   });
 });
 

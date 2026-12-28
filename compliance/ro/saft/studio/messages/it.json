@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Mese (l'ultimo del trimestre)",
   "compliance.ro.saft.input.kind": "Periodo (vuoto: come la dichiarazione IVA)",
   "compliance.ro.saft.input.anaf_ref": "Numero ricevuto da ANAF",
-  "compliance.ro.saft.toCheck": "Da verificare prima dell'invio"
+  "compliance.ro.saft.toCheck": "Da verificare prima dell'invio",
+  "compliance.ro.saft.btn.assets": "File dei beni",
+  "compliance.ro.saft.btn.stocks": "File delle scorte",
+  "compliance.ro.saft.input.from": "Dal",
+  "compliance.ro.saft.input.to": "Al"
 }

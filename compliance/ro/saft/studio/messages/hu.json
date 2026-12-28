@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Hónap (a negyedév utolsó hónapja)",
   "compliance.ro.saft.input.kind": "Időszak (üresen: mint az áfabevallás)",
   "compliance.ro.saft.input.anaf_ref": "Az ANAF-tól kapott szám",
-  "compliance.ro.saft.toCheck": "Benyújtás előtt ellenőrizendő"
+  "compliance.ro.saft.toCheck": "Benyújtás előtt ellenőrizendő",
+  "compliance.ro.saft.btn.assets": "Eszközök fájlja",
+  "compliance.ro.saft.btn.stocks": "Készletek fájlja",
+  "compliance.ro.saft.input.from": "Ettől",
+  "compliance.ro.saft.input.to": "Eddig"
 }

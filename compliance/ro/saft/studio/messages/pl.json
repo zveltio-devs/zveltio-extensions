@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Miesiąc (ostatni w kwartale)",
   "compliance.ro.saft.input.kind": "Okres (puste: jak deklaracja VAT)",
   "compliance.ro.saft.input.anaf_ref": "Numer otrzymany z ANAF",
-  "compliance.ro.saft.toCheck": "Do sprawdzenia przed złożeniem"
+  "compliance.ro.saft.toCheck": "Do sprawdzenia przed złożeniem",
+  "compliance.ro.saft.btn.assets": "Plik środków trwałych",
+  "compliance.ro.saft.btn.stocks": "Plik zapasów",
+  "compliance.ro.saft.input.from": "Od",
+  "compliance.ro.saft.input.to": "Do"
 }

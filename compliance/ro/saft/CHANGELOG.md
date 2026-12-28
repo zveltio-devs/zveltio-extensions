@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.0 (2026-12-28)
+
+- feat: the file of a year's **fixed assets** (header A), from `operations/assets`, and the file of **stocks** between two days (header C), which ANAF asks for by letter, from `operations/inventory`. ANAF's validator takes both
+- feat: they list what to fill in: an asset without its account or its classification code, depreciation not posted, a product without a cost
+
 ## 3.5.0 (2026-12-28)
 
 - feat: what employees spent, posted by **Accounting** 4.8.0, has its tax codes, and what is paid back on it is among the payments

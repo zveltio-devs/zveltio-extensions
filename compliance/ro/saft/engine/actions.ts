@@ -6,8 +6,9 @@
 // so what goes into the file is what the caller may read.
 import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
 import { type Note, type Records, booksOf, cents } from './books.js';
-import { type Row, cuiOf, day, text } from './codes.js';
-import { d406Xml } from './d406.js';
+import { type Row, cuiOf, day, inChart, text } from './codes.js';
+import { assetsXml, d406Xml, stocksXml } from './d406.js';
+import { assetsOf, balancesOf, stocksOf } from './registers.js';
 
 type Host = Parameters<ExtensionAction>[1];
 
@@ -17,6 +18,11 @@ const NOTES = 'saft_notes';
 const PAGE = 500;
 /** More than a person reads one by one; the first ones say what is wrong. */
 const MAX_NOTES = 150;
+const NAMED: Record<string, (from: string, to: string) => string> = {
+  quarterly: (from) => `${from.slice(0, 7)}_T`,
+  assets: (from) => `${from.slice(0, 4)}_active`,
+  stocks: (from, to) => `${from}_${to}_stocuri`,
+};
 
 async function all(host: Host, collection: string, filter: Row): Promise<Row[]> {
   const out: Row[] = [];
@@ -176,22 +182,105 @@ async function records(host: Host, own: string, from: string, to: string): Promi
   };
 }
 
+type Company = Awaited<ReturnType<typeof company>>;
+type Maker = (host: Host, c: Company, from: string, to: string) => Promise<Made>;
+interface Made {
+  xml: string;
+  notes: Note[];
+  counts: Row;
+}
+
+/** What is booked up to the end of a period, for a file that says balances alone. */
+async function ledger(host: Host, own: string, from: string, to: string) {
+  const entries = (await all(host, 'journal_entries', {})).filter((e) => day(e.date) <= to && (e.status === 'posted' || e.status === 'voided'));
+  const lines = await among(host, 'journal_lines', 'entry_id', entries.map((e) => text(e.id)));
+  const accounts = await all(host, 'accounts', {});
+  return { accounts, balances: balancesOf({ from, to, own, accounts, entries, lines }) };
+}
+
+const unknownAccounts = (balances: { account: string; name: string }[]): Note[] =>
+  balances.filter((a) => !inChart(a.account)).map((a) => ({ note: 'account_code', number: a.account, partner: a.name }));
+
+/** The assets of a year, from the register of `operations/assets`. */
+async function makeAssets(host: Host, c: Company, from: string, to: string): Promise<Made> {
+  const assets = await installed(all(host, 'assets', {}));
+  if (!assets.length) throw new ActionRefusal(409, 'no_assets', 'The register of Fixed Assets is empty: there is no file to make.');
+  const { accounts, balances } = await ledger(host, `00${c.header.cui}`, from, to);
+  const books = assetsOf({
+    from,
+    to,
+    accounts,
+    balances,
+    assets,
+    depreciation: await all(host, 'asset_depreciation', { period_date: { lte: to } }),
+    revaluations: await all(host, 'asset_revaluations', { revaluation_date: { lte: to } }),
+    transfers: await all(host, 'asset_transfers', { transfer_date: { gte: from, lte: to } }),
+  });
+  return {
+    xml: assetsXml({ company: c.header, from, to, created: todayIn(host.timezone), books }),
+    notes: [...unknownAccounts(balances), ...books.notes],
+    counts: { entries_count: books.moves.length },
+  };
+}
+
+/** The stocks of a period, from the movements of `operations/inventory`. */
+async function makeStocks(host: Host, c: Company, from: string, to: string): Promise<Made> {
+  const own = `00${c.header.cui}`;
+  const found = (await installed(all(host, 'stock_movements', {}))).map((m) => ({ ...m, date: todayIn(host.timezone, new Date(String(m.created_at))) }) as Row & { date: string });
+  const moves = found.filter((m) => m.date <= to).sort((a, b) => text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id)));
+  if (!moves.length) throw new ActionRefusal(409, 'no_stock', 'Nothing moved in Inventory up to the end of this period: there is no file to make.');
+  const { accounts, balances } = await ledger(host, own, from, to);
+  const products = await among(host, 'products', 'id', moves.map((m) => text(m.product_id)));
+  const kept = (await all(host, 'posting_accounts', { purpose: 'stock' }))[0]?.account_id;
+  const orderLines = byId(await among(host, 'purchase_order_lines', 'id', moves.filter((m) => m.date >= from).map((m) => text(m.po_line_id))));
+  const orders = byId(await among(host, 'purchase_orders', 'id', [...orderLines.values()].map((l) => text(l.po_id))));
+  const partners = byId(await among(host, 'partners', 'id', [...orders.values()].map((o) => text(o.supplier_id))));
+  const items = await among(host, 'stock_items', 'product_id', products.map((p) => text(p.id)));
+  const books = stocksOf({
+    from,
+    own,
+    balances,
+    account: text(byId(accounts).get(text(kept))?.code).replace(/\D/g, '') || '371',
+    moves,
+    products: byId(products),
+    warehouses: byId(await all(host, 'warehouses', {})),
+    costs: new Map(items.map((i) => [text(i.product_id), Number(i.avg_cost ?? i.cost_price ?? 0)])),
+    supplierOf: (m) => partners.get(text(orders.get(text(orderLines.get(text(m.po_line_id))?.po_id))?.supplier_id)),
+  });
+  if (!books.stock.length) throw new ActionRefusal(409, 'no_stock', 'There was no stock in this period: there is no file to make.');
+  return {
+    xml: stocksXml({ company: c.header, from, to, created: todayIn(host.timezone), books }),
+    notes: [...unknownAccounts(balances), ...books.notes],
+    counts: { entries_count: books.moves.length },
+  };
+}
+
+/** What each period files: the ledger, and the documents behind it. */
+const makeBooks =
+  (quarterly: boolean): Maker =>
+  async (host, c, from, to) => {
+    const read = await records(host, `00${c.header.cui}`, from, to);
+    if (!read.records.entries.length) throw new ActionRefusal(409, 'nothing_booked', 'Nothing is booked up to the end of this period. Start posting documents in Accounting first.');
+    const books = booksOf(read.records);
+    return {
+      xml: d406Xml({ company: c.header, quarterly, from, to, created: todayIn(host.timezone), books }),
+      notes: [...read.notes, ...books.notes],
+      counts: { entries_count: books.journals.flatMap((j) => j.entries).length, sales_count: books.sales.length, purchases_count: books.purchases.length, payments_count: books.payments.length },
+    };
+  };
+
 /** Work a draft out again: its file, its counts and what to look at. */
-async function compute(host: Host, exp: Row): Promise<Row> {
+async function compute(host: Host, exp: Row, make: Maker): Promise<Row> {
   const id = text(exp.id);
   const from = day(exp.period_start);
   const to = day(exp.period_end);
   const c = await company(host);
-  const read = await records(host, `00${c.header.cui}`, from, to);
-  if (!read.records.entries.length) throw new ActionRefusal(409, 'nothing_booked', 'Nothing is booked up to the end of this period. Start posting documents in Accounting first.');
-  const books = booksOf(read.records);
-  const xml = d406Xml({ company: c.header, quarterly: exp.kind === 'quarterly', from, to, created: todayIn(host.timezone), books });
+  const { xml, notes, counts } = await make(host, c, from, to);
 
   // The XML lives in `saft_files`, one row per export, so listing exports does not carry it.
   const [file] = await all(host, FILES, { export_id: id });
   if (file) await host.collections.update(FILES, text(file.id), { xml });
   else await host.collections.insert(FILES, { export_id: id, xml });
-  const notes = [...read.notes, ...books.notes];
   for (const old of await all(host, NOTES, { export_id: id })) await host.collections.delete(NOTES, text(old.id));
   for (const x of notes.slice(0, MAX_NOTES)) {
     await host.collections.insert(NOTES, {
@@ -207,12 +296,9 @@ async function compute(host: Host, exp: Row): Promise<Row> {
     C,
     id,
     {
-      entries_count: books.journals.flatMap((j) => j.entries).length,
-      sales_count: books.sales.length,
-      purchases_count: books.purchases.length,
-      payments_count: books.payments.length,
+      ...counts,
       notes_count: notes.length,
-      file_name: `D406_${c.header.cui}_${from.slice(0, 7)}${exp.kind === 'quarterly' ? '_T' : ''}.xml`,
+      file_name: `D406_${c.header.cui}_${NAMED[text(exp.kind)]?.(from, to) ?? from.slice(0, 7)}.xml`,
     },
     { expect: { status: ['draft'] } },
   );
@@ -239,11 +325,35 @@ const generate: ExtensionAction = async (input, host) => {
   const from = iso(year, kind === 'quarterly' ? month - 2 : month, 1);
   const to = iso(year, month + 1, 0);
   if (from > todayIn(host.timezone)) throw new ActionRefusal(400, 'future_period', 'This period has not begun.');
-  const begun = (await all(host, C, { status: 'draft' })).find((e) => day(e.period_start) === from && day(e.period_end) === to);
-  return compute(host, begun ?? (await host.collections.insert(C, { kind, period_start: from, period_end: to, status: 'draft' })));
+  return begin(host, kind, from, to, makeBooks(kind === 'quarterly'));
 };
 
-const refresh: ExtensionAction = async (input, host) => compute(host, await draft(host, (input as { id: string }).id));
+/** The same file again while it is a draft, else a new one. */
+async function begin(host: Host, kind: string, from: string, to: string, make: Maker): Promise<Row> {
+  const same = (e: Row) => day(e.period_start) === from && day(e.period_end) === to && (['assets', 'stocks'].includes(kind) ? e.kind === kind : !['assets', 'stocks'].includes(text(e.kind)));
+  const begun = (await all(host, C, { status: 'draft' })).find(same);
+  return compute(host, begun ?? (await host.collections.insert(C, { kind, period_start: from, period_end: to, status: 'draft' })), make);
+}
+
+/** The file of the firm's assets, once a year. */
+const generateAssets: ExtensionAction = async (input, host) => {
+  const { year } = input as { year: number };
+  if (iso(year, 1, 1) > todayIn(host.timezone)) throw new ActionRefusal(400, 'future_period', 'This period has not begun.');
+  return begin(host, 'assets', iso(year, 1, 1), iso(year, 12, 31), makeAssets);
+};
+
+/** The file of the firm's stocks, for the days ANAF asks about. */
+const generateStocks: ExtensionAction = async (input, host) => {
+  const { from, to } = input as { from: string; to: string };
+  if (from > to) throw new ActionRefusal(400, 'bad_period', 'The period ends before it begins.');
+  if (from > todayIn(host.timezone)) throw new ActionRefusal(400, 'future_period', 'This period has not begun.');
+  return begin(host, 'stocks', from, to, makeStocks);
+};
+
+const refresh: ExtensionAction = async (input, host) => {
+  const exp = await draft(host, (input as { id: string }).id);
+  return compute(host, exp, exp.kind === 'assets' ? makeAssets : exp.kind === 'stocks' ? makeStocks : makeBooks(exp.kind === 'quarterly'));
+};
 
 /**
  * Hand the caller the XML as a stored file of their own (ADR 0052): the
@@ -273,4 +383,4 @@ const remove: ExtensionAction = async (input, host) => {
   return { id };
 };
 
-export const saftActions = { generate, refresh, download, recordFiling, remove };
+export const saftActions = { generate, generateAssets, generateStocks, refresh, download, recordFiling, remove };

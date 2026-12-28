@@ -102,6 +102,21 @@
       }
     },
     {
+      "name": "catalogue_code",
+      "type": "text",
+      "label": "Classification code (HG 2139/2004)",
+      "translations": {
+        "ro": { "label": "Cod de clasificare (HG 2139/2004)" },
+        "de": { "label": "Klassifizierungscode (HG 2139/2004)" },
+        "fr": { "label": "Code de classification (HG 2139/2004)" },
+        "es": { "label": "Código de clasificación (HG 2139/2004)" },
+        "it": { "label": "Codice di classificazione (HG 2139/2004)" },
+        "hu": { "label": "Besorolási kód (HG 2139/2004)" },
+        "nl": { "label": "Classificatiecode (HG 2139/2004)" },
+        "pl": { "label": "Kod klasyfikacji (HG 2139/2004)" }
+      }
+    },
+    {
       "name": "serial_number",
       "type": "text",
       "label": "Serial number",

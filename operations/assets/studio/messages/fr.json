@@ -61,5 +61,6 @@
   "operations.assets.ui.code_tag": "Code / Étiquette",
   "operations.assets.ui.location": "Emplacement",
   "operations.assets.ui.new_asset": "Nouvel actif",
-  "operations.assets.ui.serial_number": "Numéro de série"
+  "operations.assets.ui.serial_number": "Numéro de série",
+  "operations.assets.ui.catalogue_code": "Code de classification (HG 2139/2004)"
 }

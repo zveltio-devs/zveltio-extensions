@@ -61,5 +61,6 @@
   "operations.assets.ui.code_tag": "Cod / Etichetă",
   "operations.assets.ui.location": "Locație",
   "operations.assets.ui.new_asset": "Activ nou",
-  "operations.assets.ui.serial_number": "Număr de serie"
+  "operations.assets.ui.serial_number": "Număr de serie",
+  "operations.assets.ui.catalogue_code": "Cod de clasificare (HG 2139/2004)"
 }
