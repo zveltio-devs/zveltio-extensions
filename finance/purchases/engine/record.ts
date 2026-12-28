@@ -81,7 +81,9 @@ async function dropLines(host: Data, invoiceId: string): Promise<void> {
 /**
  * Record what was read. An invoice someone typed before its e-Factura came is
  * the same invoice: the e-Factura completes it, unless it was already decided
- * on with another total, which a person settles.
+ * on with another total, which a person settles. One read from a file is that
+ * e-Factura already: ANAF's message only gives it its id, and what a person
+ * changed on it since stays.
  */
 export async function recordRead(host: Data, inv: ReadInvoice, from: Row): Promise<Row> {
   const supplier_id = await supplierId(host, inv.supplier);
@@ -99,10 +101,10 @@ export async function recordRead(host: Data, inv: ReadInvoice, from: Row): Promi
     return made;
   }
   const id = String(same.id);
-  if (same.source !== 'manual') {
+  if (same.source !== 'manual' && !(same.source === 'file' && from.efactura_id)) {
     throw new ActionRefusal(409, 'already_recorded', `Invoice ${same.number} of ${same.supplier_name} is already recorded.`);
   }
-  if (same.status === 'received') {
+  if (same.source === 'manual' && same.status === 'received') {
     await dropLines(host, id);
     await insertLines(host, id, inv.lines as unknown as Row[]);
     // The term a person set stands where the invoice states none.
@@ -112,7 +114,7 @@ export async function recordRead(host: Data, inv: ReadInvoice, from: Row): Promi
     throw new ActionRefusal(
       409,
       'recorded_otherwise',
-      `Invoice ${same.number} of ${same.supplier_name} was entered by hand with a total of ${same.total} ${same.currency}; its e-Factura says ${inv.head.total} ${inv.head.currency}.`,
+      `Invoice ${same.number} of ${same.supplier_name} is recorded with a total of ${same.total} ${same.currency}; its e-Factura says ${inv.head.total} ${inv.head.currency}.`,
     );
   }
   return host.collections.update(INVOICES, id, from);

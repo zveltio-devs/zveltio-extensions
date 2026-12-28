@@ -408,16 +408,16 @@ async function recordRead(host, inv, from) {
     return made;
   }
   const id = String(same.id);
-  if (same.source !== "manual") {
+  if (same.source !== "manual" && !(same.source === "file" && from.efactura_id)) {
     throw new ActionRefusal(409, "already_recorded", `Invoice ${same.number} of ${same.supplier_name} is already recorded.`);
   }
-  if (same.status === "received") {
+  if (same.source === "manual" && same.status === "received") {
     await dropLines(host, id);
     await insertLines(host, id, inv.lines);
     return host.collections.update(INVOICES, id, { ...row, due_date: row.due_date ?? same.due_date }, { expect: { status: ["received"] } });
   }
   if (Number(same.total) !== inv.head.total || same.currency !== inv.head.currency) {
-    throw new ActionRefusal(409, "recorded_otherwise", `Invoice ${same.number} of ${same.supplier_name} was entered by hand with a total of ${same.total} ${same.currency}; its e-Factura says ${inv.head.total} ${inv.head.currency}.`);
+    throw new ActionRefusal(409, "recorded_otherwise", `Invoice ${same.number} of ${same.supplier_name} is recorded with a total of ${same.total} ${same.currency}; its e-Factura says ${inv.head.total} ${inv.head.currency}.`);
   }
   return host.collections.update(INVOICES, id, from);
 }
