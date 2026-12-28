@@ -70,6 +70,7 @@
   "finance.accounting.input.remember": "Also for this supplier’s next invoices",
   "finance.accounting.input.row": "Row of the form",
   "finance.accounting.input.stock_cost": "Post the cost of goods that leave the stock (607 = 371)",
+  "finance.accounting.input.till": "Post what the tills sold, when each is closed",
   "finance.accounting.input.unpaid_vat": "Row 38: still owed from the previous return, in lei",
   "finance.accounting.input.vat": "Add to the VAT, in lei (minus to take off)",
   "finance.accounting.input.vat_base": "VAT base",

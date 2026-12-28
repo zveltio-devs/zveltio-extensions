@@ -1,7 +1,7 @@
 # Accounting
 
 Double-entry books: the chart of accounts, entries, budgets, the reports, and the
-Romanian VAT return (D300). Invoices and payments post themselves.
+Romanian VAT return (D300). Invoices, payments and tills post themselves.
 
 ## First steps
 
@@ -14,6 +14,9 @@ Romanian VAT return (D300). Invoices and payments post themselves.
    **Post the cost of goods that leave the stock** posts 607 = 371 from Inventory, one
    entry a day, the day after. Tick it if you book what you buy for resale in 371, and
    choose 371 for those suppliers' invoices. Leave it off if you book them straight to 607.
+   **Post what the tills sold** posts each session of **Point of Sale** when it is closed:
+   the money, the income, and its VAT by rate, with the points customers used taken off.
+   Leave it off if you book the Z report of your fiscal cash register instead.
 
 ## Every month
 
@@ -31,9 +34,11 @@ Romanian VAT return (D300). Invoices and payments post themselves.
   edited: **Void entry** writes its reversal.
   On a customer's or a supplier's account, opening balances included, give the line its
   partner: D406 reports what is owed by partner.
-- **VAT by hand**: on the line of 4426 or 4427, choose what the VAT is for. A day at the till
-  is sold, a receipt is bought, a customs declaration (DVI) is imported, with the customs value
+- **VAT by hand**: on the line of 4426 or 4427, choose what the VAT is for. A day at a till
+  that does not post itself is sold, a receipt is bought, a customs declaration (DVI) is imported, with the customs value
   as its base. The VAT return and D406 then hold it.
+- Money put in or taken from a drawer, and a drawer that does not hold what it should, are
+  booked by hand. Meal vouchers wait on 473 until they are paid.
 - **Recurring entries** make the same entry again; they can run by themselves.
 - **Exchange rates**: an entry in another currency needs the rate of its day, and the
   end of a month the rate of its last banking day. What is owed or kept in another currency

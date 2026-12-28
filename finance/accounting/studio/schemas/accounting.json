@@ -402,6 +402,7 @@
             "checked_on",
             "stock_cost",
             "stock_day",
+            "till",
             "month_end"
           ],
           "actions": [
@@ -410,10 +411,12 @@
               "label": "finance.accounting.btn.startPosting",
               "prompt": [
                 "from",
-                "stock_cost"
+                "stock_cost",
+                "till"
               ],
               "prefill": {
-                "stock_cost": true
+                "stock_cost": true,
+                "till": true
               }
             }
           ],

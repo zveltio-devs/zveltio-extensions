@@ -14,7 +14,7 @@ for a fiscal receipt, print it on your own device.
    one, the customer. The goods leave the stock.
 3. **Cash in or out** for money put in or taken from the drawer, with the reason.
 4. **Close session**: count the drawer. The Z-report shows the sales, the refunds, the
-   VAT, and what should have been in it.
+   VAT, and what should have been in it. **Accounting** can post it by itself.
 
 **Refund** gives back a whole receipt, only while its session is open. The goods do
 not go back in stock by themselves: record that in **Inventory**.

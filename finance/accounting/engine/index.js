@@ -871,6 +871,7 @@ var ACCOUNTS = "posting_accounts";
 var SUPPLIERS = "supplier_accounts";
 var PARTS = "purchase_parts";
 var AGAIN = "again";
+var TILLS = "pos_sessions";
 var RATE_DAYS = 7;
 var records = (res) => res.records ?? [];
 async function settings(host) {
@@ -917,6 +918,15 @@ function boughtOf(row, parts, codes) {
     deduct: p.deduct ?? "full"
   }));
 }
+var SCAN = {
+  invoices: {
+    filter: { status: { neq: "draft" }, doc_type: { in: ["invoice", "proforma"] } },
+    fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at"
+  },
+  credit_notes: { filter: { status: { neq: "draft" } }, fields: "id,updated_at,issue_date,status,original_invoice_id" },
+  purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" },
+  [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" }
+};
 var COMMON = [
   ["2131", "Echipamente tehnologice (ma\u0219ini, utilaje \u0219i instala\u021Bii de lucru)", "asset"],
   ["2133", "Mijloace de transport", "asset"],
@@ -937,7 +947,7 @@ var COMMON = [
   ["627", "Cheltuieli cu serviciile bancare \u0219i asimilate", "expense"]
 ];
 var startPosting = async (input, host) => {
-  const { from, stock_cost } = input;
+  const { from, stock_cost, till } = input;
   const wanted = [...Object.values(PURPOSES).map((p) => [...p]), ...COMMON];
   const byCode = new Map((await all(host, "accounts", { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
   for (const [code, name, type] of wanted) {
@@ -950,7 +960,7 @@ var startPosting = async (input, host) => {
       await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
   }
   const s = await settings(host);
-  const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost } };
+  const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost }, ...till === undefined ? {} : { till } };
   if (s)
     await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else

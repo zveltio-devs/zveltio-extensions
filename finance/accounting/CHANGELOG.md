@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.7.0 (2026-12-28)
+
+- feat: a till of **Point of Sale** posts by itself when its session is closed: 5311, 5125 or 5121 = 707/704 + 4427, by VAT rate, with the loyalty points used taken off the price. D300 holds it. Choose it with **Post documents from a day on**; it is off until then. A sale without VAT, or at a rate the return has no row for, is under **To check**
+
 ## 4.6.0 (2026-12-28)
 
 - feat: VAT booked by hand says what it is for: sold, bought or imported, and its rate. The line of 4426 or 4427 takes `vat_kind`, and `vat_base` where the rate does not make it. D300 holds it in its row (9, 10, 11, 24 or 25), so a customs declaration, a day at the till or an expense no longer needs a change by hand in the return. A reversal takes it back on its own day

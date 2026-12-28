@@ -1,6 +1,6 @@
-// The cost of goods on a REAL engine (`onEngine`), both PACKED: Inventory's
-// actions record what left the stock and at what cost, and the job
-// `postDocuments` reads another extension's movements and posts the day that is over.
+// The cost of goods and a till's sales on a REAL engine (`onEngine`), all PACKED:
+// the actions of Inventory and of POS record them, and the job `postDocuments`
+// reads another extension's records and posts the day that is over, or the till once closed.
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { onEngine } from '../../../testing/ext-harness';
 
@@ -11,7 +11,7 @@ type Any = any;
 const SKU = `CUP-${Date.now()}`;
 const d = process.env.TEST_DATABASE_URL ? describe : describe.skip;
 
-d('finance/accounting posts the cost of what leaves operations/inventory', () => {
+d('finance/accounting posts what leaves operations/inventory and what operations/pos sells', () => {
   let e: Awaited<ReturnType<typeof onEngine>>;
   let cookie = '';
 
@@ -25,7 +25,7 @@ d('finance/accounting posts the cost of what leaves operations/inventory', () =>
   const rows = async (q: Any) => (await q.execute(e.db)).rows as Any[];
 
   beforeAll(async () => {
-    e = await onEngine(import.meta.dir, { beside: ['operations/inventory'] });
+    e = await onEngine(import.meta.dir, { beside: ['operations/inventory', 'operations/pos'] });
     cookie = await e.harness.createGodSession(e.engineApp, e.db);
   }, 180_000);
   afterAll(async () => {
@@ -58,6 +58,32 @@ d('finance/accounting posts the cost of what leaves operations/inventory', () =>
     expect(lines.map((l) => [l.code, Number(l.debit), Number(l.credit)])).toEqual([
       ['607', 9, 0],
       ['371', 0, 9],
+    ]);
+  }, 60_000);
+
+  it('a till is one entry once it is closed, less the points its customer used', async () => {
+    const till = await post('/ext/operations/pos/actions/openSession', { name: `Till ${SKU}`, opening_float: 50 });
+    const customer = await post('/api/data/partners', { name: `Buyer ${SKU}`, is_customer: true });
+    const sell = (more: Any) => post('/ext/operations/pos/actions/checkout', { session_id: till.id, customer_id: customer.id, ...more });
+    await sell({ lines: [{ product_name: 'Lamp', quantity: 10, unit_price: 100, tax_rate: 21 }], payment_method: 'card' });
+    await sell({ lines: [{ product_name: 'Bread', quantity: 3, unit_price: 5, tax_rate: 11 }], redeem_points: 111 });
+    await post('/ext/operations/pos/actions/closeSession', { id: till.id, closing_float: 65.54 });
+    await post('/ext/finance/accounting/actions/startPosting', { from: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), till: true });
+
+    const posted = () => rows(e.sql`SELECT * FROM zvd_posted_documents WHERE key = ${`pos_sessions:${till.id}`}`);
+    for (const end = Date.now() + 40_000; Date.now() < end && !(await posted()).length; ) await Bun.sleep(250);
+    const [doc] = await posted();
+    expect(doc).toMatchObject({ kind: 'till', status: 'posted', problem: null });
+    const lines = await rows(
+      e.sql`SELECT a.code, l.debit, l.credit, l.vat_kind, l.vat_base FROM zvd_journal_lines l JOIN zvd_accounts a ON a.id = l.account_id WHERE l.entry_id = ${doc.entry_id}`,
+    );
+    expect(lines.map((l) => [l.code, Number(l.debit) - Number(l.credit), l.vat_kind, l.vat_base === null ? null : Number(l.vat_base)]).sort()).toEqual([
+      ['4427', -1.54, 'sold_11', 14],
+      ['4427', -210, 'sold_21', 1000],
+      ['5125', 1210, null, null],
+      ['5311', 15.54, null, null],
+      ['707', -1000, null, null],
+      ['707', -14, null, null],
     ]);
   }, 60_000);
 });

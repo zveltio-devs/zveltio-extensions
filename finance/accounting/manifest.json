@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.6.0",
+  "version": "4.7.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -32,6 +32,10 @@
     {
       "name": "operations/inventory",
       "minVersion": "5.1.0"
+    },
+    {
+      "name": "operations/pos",
+      "minVersion": "4.0.0"
     }
   ],
   "contributes": {
@@ -1303,6 +1307,10 @@
           "stock_cost": {
             "type": "boolean",
             "title": "finance.accounting.input.stock_cost"
+          },
+          "till": {
+            "type": "boolean",
+            "title": "finance.accounting.input.till"
           }
         }
       },
@@ -1576,7 +1584,10 @@
         "stock_movements",
         "stock_items",
         "accounts",
-        "purchase_parts"
+        "purchase_parts",
+        "pos_sessions",
+        "pos_orders",
+        "pos_order_lines"
       ],
       "writes": [
         "posting_settings",
@@ -1594,9 +1605,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "f73505745af0046e05feddc2b40fc6107880796f80047b3bfcd66d065bbc9add",
-    "sourceSha256": "268a065bf2a8caac5932a55aa96c03077d449a3bfd5e605e5562024d2ca846f8",
-    "schemaSha256": "7c2a4bfb4e432becdf61add667972fd55af5f838aea2f0dc053e7df1a058ebb5",
-    "jobsSha256": "53be86a09de286e6711cc438c25cb0b9531c40de19c63fe1936280f6f6869796"
+    "engineSha256": "1e53fc63d21b528c9bc236291027a93b393be02da4a805552f93ce347ebcc52e",
+    "sourceSha256": "0be63628f15391edfacc4e20273304d1ab15ef18f6a4c9afcb07681a39446493",
+    "schemaSha256": "edd85965abcf8adfe073006e71520ba899c7aa1068233fc05f5848ffc15c4c65",
+    "jobsSha256": "cda434eda15fe614a4c58b4b742c4704cafb9d9a37bfff43408e3d8382680595"
   }
 }

@@ -14,7 +14,7 @@ const YEAR = { year: 2026, start_date: '2026-01-01', end_date: '2026-12-31', sta
 
 /** Accounting beside the three extensions it reads, over the same records. */
 function firm(profile: Row | null, rows: Record<string, Row[]>) {
-  const others = ['../../../masterdata/', '../../invoicing/', '../../purchases/', '../../../operations/inventory/'].map((dir) => ({ dir: at(dir) }));
+  const others = ['../../../masterdata/', '../../invoicing/', '../../purchases/', '../../../operations/inventory/', '../../../operations/pos/'].map((dir) => ({ dir: at(dir) }));
   const all: Record<string, Row[]> = {
     fiscal_years: [YEAR],
     company_profile: profile ? [{ singleton: 'company', name: 'Firma Noastra SRL', vat_payer: true, vat_on_collection: false, ...profile }] : [],
@@ -507,6 +507,67 @@ describe('the job', () => {
       await w.run();
       expect(w.ledger()).toEqual({ 607: 10, 371: -10 });
       expect(w.document(`stock_movements:${DAY}`)).toMatchObject({ status: 'posted', problem: null });
+    });
+  });
+
+  describe('what a till sold', () => {
+    const CAM = 'bbbbbbbb-0000-4000-8000-000000000001';
+    const WORK = 'bbbbbbbb-0000-4000-8000-000000000003';
+    const id = (k: number) => `99999999-0000-4000-8000-${String(k).padStart(12, '0')}`;
+    const ordered = (k: number, over: Row): Row => ({ id: id(k), session_id: id(1), number: `POS-${k}`, status: 'paid', payment_method: 'cash', loyalty_discount: 0, ...over });
+    const sold = (k: number, order: number, over: Row): Row => ({ id: id(k), order_id: id(order), product_name: 'X', quantity: 1, discount: 0, tax_rate: 21, product_id: null, ...over });
+    const rows = (over: Row = {}): Record<string, Row[]> => ({
+      products: [
+        { id: CAM, sku: 'CAM', name: 'Cameră', kind: 'product', sale_price: 100, currency: 'RON', tax_rate: 21, is_active: true },
+        { id: WORK, sku: 'MON', name: 'Montaj', kind: 'service', sale_price: 50, currency: 'RON', tax_rate: 21, is_active: true },
+      ],
+      // Closed on the 11th in UTC.
+      pos_sessions: [{ id: id(1), name: 'Casa 1', status: 'closed', opening_float: 100, closed_at: '2026-03-11T19:00:00.000Z', created_at: '2026-03-11T06:00:00.000Z', updated_at: '2026-03-11T19:00:00.000Z', ...over }],
+      pos_orders: [
+        ordered(2, { subtotal: 200, tax_amount: 42, loyalty_discount: 24.2, total: 217.8 }),
+        ordered(3, { subtotal: 60, tax_amount: 11.6, total: 71.6, payment_method: 'card' }),
+        ordered(4, { subtotal: 100, tax_amount: 21, total: 121, status: 'refunded' }),
+      ],
+      pos_order_lines: [
+        sold(5, 2, { quantity: 2, unit_price: 100, total: 242, product_id: CAM }),
+        sold(6, 3, { product_name: 'Pâine', unit_price: 10, tax_rate: 11, total: 11.1 }),
+        sold(7, 3, { unit_price: 50, total: 60.5, product_id: WORK }),
+        sold(8, 4, { unit_price: 100, total: 121, product_id: CAM }),
+      ],
+    });
+    const tills = async (r = rows(), till = true, profile: Row = {}) => {
+      const w = await world(profile, r);
+      await w.books.action('startPosting', { from: '2026-01-01', till });
+      await w.books.runQueued();
+      return w;
+    };
+
+    it('is one entry when the till is closed: the money, the income by rate less the points, and VAT the return reads', async () => {
+      const w = await tills();
+      expect(w.ledger()).toEqual({ 5311: 217.8, 5125: 71.6, 707: -190, 704: -50, 4427: -49.4 });
+      expect(w.document(`pos_sessions:${id(1)}`)).toMatchObject({ kind: 'till', status: 'posted', amount: 289.4, document_date: '2026-03-11', document_number: 'Casa 1', to_check: null });
+      const vat = w.books.rows('journal_lines').filter((l) => l.vat_kind);
+      expect(vat.map((l) => [l.vat_kind, l.vat_base, l.credit])).toEqual([['sold_21', 180, 37.8], ['sold_21', 50, 10.5], ['sold_11', 10, 1.1]]);
+      const entries = w.books.rows('journal_entries').length;
+      await w.run();
+      expect(w.books.rows('journal_entries')).toHaveLength(entries);
+    });
+
+    it('waits for the till to close, and is left alone before the start or unless asked', async () => {
+      expect((await tills(rows({ status: 'open', closed_at: null }))).ledger()).toEqual({});
+      expect((await tills(rows({ closed_at: '2025-12-31T19:00:00.000Z' }))).ledger()).toEqual({});
+      expect((await tills(rows(), false)).ledger()).toEqual({});
+    });
+
+    it('a sale without VAT is to be looked at by a firm that is registered; a till that sold nothing has no entry', async () => {
+      const free = { ...rows(), pos_orders: [ordered(2, { subtotal: 10, tax_amount: 0, total: 10 })], pos_order_lines: [sold(5, 2, { unit_price: 10, tax_rate: 0, total: 10 })] };
+      const w = await tills(free);
+      expect(w.ledger()).toEqual({ 5311: 10, 707: -10 });
+      expect(w.document(`pos_sessions:${id(1)}`).to_check).toBe('till_vat');
+      expect((await tills(free, true, { vat_payer: false })).document(`pos_sessions:${id(1)}`).to_check).toBeNull();
+      const none = await tills({ ...rows(), pos_orders: [], pos_order_lines: [] });
+      expect(none.ledger()).toEqual({});
+      expect(none.document(`pos_sessions:${id(1)}`)).toMatchObject({ kind: 'till', status: 'not_posted' });
     });
   });
 
