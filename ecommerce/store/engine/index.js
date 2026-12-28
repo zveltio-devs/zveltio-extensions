@@ -63,6 +63,7 @@ function netopiaOutcome(status) {
 // engine/couriers.ts
 var PARCELS = "ec_parcels";
 var LOCKERS = "ec_lockers";
+var QUOTES = "ec_delivery_quotes";
 function townKey(name) {
   const plain = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   return /^(bucuresti)?(sector(ul)?[1-6])?$/.test(plain) && plain ? "bucuresti" : plain;
@@ -267,18 +268,10 @@ var listProduct = async (input, host) => {
   }
   return listing;
 };
-var checkout = async (input, host) => {
-  const d = input;
-  const address = { ...d.shipping_address };
-  for (const k of ADDRESS)
-    if (d[`shipping_${k}`])
-      address[k] = d[`shipping_${k}`];
-  if (d.locker_id && !yes((await load(host, LOCKERS, String(d.locker_id), "locker")).is_active)) {
-    throw new ActionRefusal(409, "locker_gone", "This locker is no longer in use: choose another.");
-  }
-  const rateOf = await taxRates(host, address.country ? address : d.billing_address ?? {});
+async function priced(host, bought, address) {
+  const rateOf = await taxRates(host, address);
   const lines = [];
-  for (const l of d.lines) {
+  for (const l of bought) {
     const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
     const v = named ? await variantOf(host, named) : null;
     const p = await listingOf(host, v && !l.variant_id ? String(v.product_id) : l.product_id);
@@ -298,31 +291,106 @@ var checkout = async (input, host) => {
     throw new ActionRefusal(409, "mixed_currencies", "The products of one order are priced in one currency.");
   }
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
+  return { lines, currency, subtotal, rateOf, weight: lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0) };
+}
+async function rateFor(host, id, address) {
+  const rate = await host.collections.read("ec_shipping_rates", id);
+  const zone = rate ? await host.collections.read("ec_shipping_zones", String(rate.zone_id)) : null;
+  if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
+    throw new ActionRefusal(404, "shipping_rate_not_found", "No such shipping rate.");
+  }
+  for (const [part, listed] of [["country", zone.countries], ["region", zone.regions]]) {
+    const names = (listed ?? []).filter((x) => x.trim());
+    if (address[part] && names.length && !names.some((x) => same(x, address[part]))) {
+      throw new ActionRefusal(409, `shipping_zone_${part}`, `${rate.name} does not ship to ${String(address[part])}.`);
+    }
+  }
+  return { rate, zone };
+}
+var abroad = (at) => !/^(ro|rou|rom[a\u00E2]nia)?$/i.test(String(at.country ?? "").trim());
+var addressAbroad = () => new ActionRefusal(409, "address_abroad", "These couriers are asked only for deliveries in Romania.");
+var lockerOfAnother = (locker, rate) => new ActionRefusal(409, "locker_of_another", `The locker ${locker.name} is not of the courier of ${rate.name}.`);
+var QUOTE_MS = 6 * 3600000;
+var ASKING_MS = 2 * 60000;
+function addressOf(d) {
+  const address = { ...d.shipping_address };
+  for (const k of ADDRESS)
+    if (d[`shipping_${k}`])
+      address[k] = d[`shipping_${k}`];
+  return address;
+}
+var chargeable = (weight) => Math.ceil((weight > 0 ? weight : 1) * 10 - 0.000000001) / 10;
+var askDeliveryPrice = async (input, host) => {
+  const d = input;
+  const address = addressOf(d);
+  const { rate } = await rateFor(host, d.shipping_rate_id, address);
+  if (rate.type !== "courier" || !rate.courier)
+    throw new ActionRefusal(409, "rate_not_courier", `${rate.name} has a price of its own: no courier is asked for it.`);
+  const locker = d.locker_id ? await load(host, LOCKERS, d.locker_id, "locker") : null;
+  if (locker && locker.courier !== rate.courier)
+    throw lockerOfAnother(locker, rate);
+  if (abroad(address))
+    throw addressAbroad();
+  const town = String(address.city ?? locker?.town ?? "").trim();
+  const town_key = townKey(town);
+  if (!town_key || town_key !== "bucuresti" && !String(address.region ?? "").trim())
+    throw new ActionRefusal(409, "address_incomplete", "The courier needs the buyer's town and county.");
+  const { currency, subtotal, weight } = await priced(host, d.lines, address);
+  if (currency !== "RON")
+    throw new ActionRefusal(409, "courier_currency", "The couriers give their prices in RON.");
+  const asked = {
+    rate_id: rate.id,
+    courier: rate.courier,
+    locker_id: locker?.id ?? null,
+    town_key,
+    county: String(address.region ?? "").trim(),
+    weight: chargeable(weight),
+    cod: d.cash_on_delivery ? subtotal : 0
+  };
+  const { records } = await host.collections.list(QUOTES, { filter: { rate_id: rate.id, town_key }, sort: "created_at", order: "desc", limit: 50, count: "none" });
+  const now = Date.now();
+  const known = records.find((q) => (q.state === "ready" ? Date.parse(String(q.expires_at)) > now : q.state === "asking" && Date.parse(String(q.created_at)) > now - ASKING_MS) && (q.locker_id ?? null) === asked.locker_id && same(q.county, asked.county) && n(q.weight) === asked.weight && n(q.cod) === asked.cod);
+  if (known)
+    return known;
+  const quote = await host.collections.insert(QUOTES, { ...asked, town, postal_code: address.postal_code ?? null, state: "asking", expires_at: new Date(now + QUOTE_MS).toISOString() });
+  await host.enqueue("askPrice", { quote_id: quote.id });
+  return quote;
+};
+async function quoted(host, id, rate, address, locker_id, weight) {
+  const q = await load(host, QUOTES, id, "delivery_quote");
+  const fits = q.state === "ready" && q.rate_id === rate.id && Date.parse(String(q.expires_at)) > Date.now() && (q.locker_id ?? undefined) === locker_id && (locker_id !== undefined || q.town_key === townKey(String(address.city ?? "")) && same(q.county, address.region)) && n(q.weight) >= chargeable(weight);
+  if (!fits)
+    throw new ActionRefusal(409, "delivery_quote", "This price is not for this delivery, or is no longer good: ask the courier's price again.");
+  return n(q.price);
+}
+var checkout = async (input, host) => {
+  const d = input;
+  const address = addressOf(d);
+  const locker = d.locker_id ? await load(host, LOCKERS, d.locker_id, "locker") : null;
+  if (locker && !yes(locker.is_active)) {
+    throw new ActionRefusal(409, "locker_gone", "This locker is no longer in use: choose another.");
+  }
+  const { lines, currency, subtotal, weight, rateOf } = await priced(host, d.lines, address.country ? address : d.billing_address ?? {});
   const discount = d.coupon_code ? await redeem(host, d.coupon_code, subtotal) : 0;
   const paid = subtotal > 0 ? 1 - discount / subtotal : 1;
   const goods_tax = lines.reduce((s, l) => s + round2(l.net * paid * l.tax_rate / 100), 0);
   let shipping_cost = 0;
   let shipping_zone_id = null;
+  let courier = null;
   if (d.shipping_rate_id) {
-    const rate = await host.collections.read("ec_shipping_rates", d.shipping_rate_id);
-    const zone = rate ? await host.collections.read("ec_shipping_zones", String(rate.zone_id)) : null;
-    if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
-      throw new ActionRefusal(404, "shipping_rate_not_found", "No such shipping rate.");
-    }
-    for (const [part, listed] of [["country", zone.countries], ["region", zone.regions]]) {
-      const names = (listed ?? []).filter((x) => x.trim());
-      if (address[part] && names.length && !names.some((x) => same(x, address[part]))) {
-        throw new ActionRefusal(409, `shipping_zone_${part}`, `${rate.name} does not ship to ${String(address[part])}.`);
-      }
-    }
+    const { rate, zone } = await rateFor(host, d.shipping_rate_id, address);
+    if (locker && rate.type === "courier" && locker.courier !== rate.courier)
+      throw lockerOfAnother(locker, rate);
     if (rate.type === "weight") {
-      const weight = lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0);
       if (rate.min_weight != null && weight < n(rate.min_weight) || rate.max_weight != null && weight > n(rate.max_weight)) {
         throw new ActionRefusal(409, "shipping_rate_weight", `${rate.name} is not for a parcel of ${round2(weight)}.`);
       }
     }
-    const free = rate.type === "free_above" && rate.free_above_amount != null && subtotal >= n(rate.free_above_amount);
-    shipping_cost = free ? 0 : round2(n(rate.price));
+    const free = ["free_above", "courier"].includes(String(rate.type)) && rate.free_above_amount != null && subtotal >= n(rate.free_above_amount);
+    const price = rate.type === "courier" && d.quote_id ? await quoted(host, d.quote_id, rate, address, d.locker_id, weight) : n(rate.price);
+    shipping_cost = free ? 0 : round2(price);
+    if (rate.type === "courier")
+      courier = rate.courier;
     shipping_zone_id = zone.id;
   }
   const tax_amount = round2(goods_tax + round2(shipping_cost * (rateOf("shipping") ?? 0) / 100));
@@ -342,6 +410,7 @@ var checkout = async (input, host) => {
     coupon_code: d.coupon_code ?? null,
     shipping_zone_id,
     locker_id: d.locker_id ?? null,
+    courier,
     notes: d.notes ?? null
   });
   for (const l of lines) {
@@ -517,7 +586,7 @@ var sendParcel = async (input, host) => {
     return last;
   const locker_id = d.locker_id ?? order.locker_id ?? null;
   const locker = locker_id ? await load(host, LOCKERS, String(locker_id), "locker") : null;
-  const courier = d.courier ?? locker?.courier;
+  const courier = d.courier ?? (locker?.courier ?? order.courier ?? undefined);
   if (!courier)
     throw new ActionRefusal(400, "courier_needed", "Choose the courier.");
   if (locker && locker.courier !== courier) {
@@ -534,8 +603,8 @@ var sendParcel = async (input, host) => {
   ];
   if (missing.length)
     throw new ActionRefusal(409, "address_incomplete", `The courier needs the buyer's ${missing.join(", ")}.`);
-  if (!/^(ro|rou|rom[a\u00E2]nia)?$/i.test(String(at.country ?? "").trim()))
-    throw new ActionRefusal(409, "address_abroad", "These couriers are asked only for deliveries in Romania.");
+  if (abroad(at))
+    throw addressAbroad();
   let cod = 0;
   if (d.cash_on_delivery) {
     if (order.payment_status !== "unpaid")
@@ -686,6 +755,7 @@ var storeActions = {
   checkParcel,
   dropParcel,
   findLockers,
+  askDeliveryPrice,
   saveCart,
   submitReview,
   moderateReview

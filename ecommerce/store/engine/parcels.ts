@@ -3,7 +3,7 @@
 // is its own transaction.
 import type { ExtensionJob, JobHost } from '@zveltio/sdk/extension';
 import { Refused, said } from './ask.js';
-import { COURIER_SETTINGS, type Courier, type CourierName, LOCKERS, PARCELS, TITLES, type Where, courierOf, townKey } from './couriers.js';
+import { COURIER_SETTINGS, type Courier, type CourierName, LOCKERS, PARCELS, QUOTES, TITLES, type Where, courierOf, townKey } from './couriers.js';
 
 type Row = Record<string, unknown>;
 
@@ -192,4 +192,28 @@ const listLockers: ExtensionJob = async (input, host) => {
   for (const gone of had.values()) if (yes(gone.is_active)) await host.collections.update(LOCKERS, String(gone.id), { is_active: false });
 };
 
-export const parcelJobs = { makeAwb, fetchLabel, followParcels, listLockers };
+/** Ask a courier what the delivery `askDeliveryPrice` recorded costs; and take out the questions of the days before. */
+const askPrice: ExtensionJob = async (input, host) => {
+  const { quote_id } = input as { quote_id: string };
+  const quote = await host.collections.read(QUOTES, quote_id);
+  if (quote?.state !== 'asking') return;
+  const answer = await (async () => {
+    const locker = quote.locker_id ? await host.collections.read(LOCKERS, String(quote.locker_id)) : null;
+    // FAN Courier and the others know Bucharest, and no sectors as towns.
+    const town = quote.town_key === 'bucuresti' ? 'Bucuresti' : text(quote.town);
+    const price = await courierOf(host, await settingsOf(host), quote.courier as CourierName).price({
+      weight: Number(quote.weight),
+      cod: Number(quote.cod ?? 0),
+      locker: text(locker?.external_id),
+      town,
+      county: town === 'Bucuresti' ? 'Bucuresti' : text(quote.county),
+      postcode: text(quote.postal_code),
+    });
+    return { state: 'ready', price, error: null };
+  })().catch((err) => ({ state: 'failed', error: said(err) }));
+  await host.collections.update(QUOTES, quote_id, answer, { expect: { state: ['asking'] } });
+  const { records } = await host.collections.list(QUOTES, { filter: { expires_at: { lte: inTime(-DAY) } }, limit: 50, count: 'none' });
+  for (const old of records as Row[]) await host.collections.delete(QUOTES, String(old.id));
+};
+
+export const parcelJobs = { makeAwb, fetchLabel, followParcels, listLockers, askPrice };
