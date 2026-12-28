@@ -1,6 +1,5 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import { connectorActions } from './actions.js';
-import runnerJobs from './jobs.js';
 import { receiveWebhook } from './routes.js';
 
 // Connections, endpoints, the call log, incoming webhooks and their events are
@@ -18,9 +17,6 @@ const extension: ZveltioExtension = {
   actions: connectorActions,
   routes: { receiveWebhook },
 
-  // A worker runs `receive` in the Deno runner from `jobs.js`; the module export is
-  // what an in-process load (the test harness's `onEngine`) runs: same code.
-  jobs: { receive: runnerJobs.receive },
   async register() {},
 };
 
