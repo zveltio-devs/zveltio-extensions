@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0 (2026-12-28)
+
+- feat: VAT booked by hand that says what it is for (**Accounting** 4.6.0) has its tax code, on its line and on the line of its base. Imports have theirs (301204, 301205)
+
 ## 3.2.0 (2026-12-28)
 
 - feat: an amount booked by hand on a customer's or a supplier's account is in that partner's balance, when its line names the partner (**Accounting** 4.5.0). Without one it is listed, as before

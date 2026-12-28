@@ -158,6 +158,11 @@ function hardCases({ r, book, sale, buy, c1, s1 }: any): void {
   r.accounts.push({ id: 'odd', code: '999.1', name: 'Altele', type: 'asset' }, { id: 'sub', code: '4111.01', name: 'Clienți vechi', type: 'asset' });
   book('2026-03-23', 'Preluare sold client', 'NC 1', [{ account_id: 'sub', debit: 70, credit: 0 }, { account_id: 'capital', debit: 0, credit: 70 }]);
   book('2026-03-23', 'Preluare solduri', 'NC 4', [{ account_id: 'customers', debit: 30, credit: 0, partner_id: 'c1', partner: 'Client SRL' }, { account_id: 'suppliers', debit: 0, credit: 30, partner_id: 'gone', partner: 'Furnizor vechi' }]);
+  book('2026-03-24', 'Raport Z', 'Z 1', [
+    { account_id: 'cash', debit: 232, credit: 0 }, { account_id: 'sales_goods', debit: 0, credit: 100 }, { account_id: 'sales_services', debit: 0, credit: 100 },
+    { account_id: 'vat_collected', debit: 0, credit: 21, vat_kind: 'sold_21', vat_base: 100 }, { account_id: 'vat_collected', debit: 0, credit: 11, vat_kind: 'sold_11', vat_base: 100 },
+  ]);
+  book('2026-03-24', 'DVI', 'DVI 1', [{ account_id: 'vat_deductible', debit: 21, credit: 0, vat_kind: 'import_21', vat_base: 100 }, { account_id: 'bank', debit: 0, credit: 21 }]);
   book('2026-03-23', 'Alt cont', 'NC 3', [{ account_id: 'odd', debit: 1, credit: 0 }, { account_id: 'odd', debit: 0, credit: 1 }]);
   book('2026-03-24', 'Bon fiscal', 'BF 1', [{ account_id: 'fees', debit: 100, credit: 0 }, { account_id: 'vat_deductible', debit: 21, credit: 0 }, { account_id: 'cash', debit: 0, credit: 121 }]);
   book('2026-03-31', 'Închidere TVA', 'NC 2', [{ account_id: 'vat_collected', debit: 50, credit: 0 }, { account_id: 'due', debit: 0, credit: 29 }, { account_id: 'vat_deductible', debit: 0, credit: 21 }]);

@@ -91,6 +91,29 @@ async function openYear(host, date) {
   return years[0]?.id ?? null;
 }
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+var VAT_KINDS = {
+  sold_21: { on: "4427", rate: 21, row: "9" },
+  sold_11: { on: "4427", rate: 11, row: "10" },
+  sold_9: { on: "4427", rate: 9, row: "11" },
+  bought_21: { on: "4426", rate: 21, row: "24" },
+  bought_11: { on: "4426", rate: 11, row: "25" },
+  import_21: { on: "4426", rate: 21, row: "24" },
+  import_11: { on: "4426", rate: 11, row: "25" }
+};
+async function forVat(host, lines) {
+  if (!lines.some((l) => l.vat_kind))
+    return lines;
+  const codes = new Map((await all(host, "accounts", { id: { in: lines.map((l) => l.account_id) } })).map((a) => [String(a.id), String(a.code)]));
+  return lines.map((l) => {
+    const kind = l.vat_kind ? VAT_KINDS[l.vat_kind] : undefined;
+    if (!kind)
+      return { ...l, vat_kind: null, vat_base: null };
+    if (!codes.get(l.account_id)?.startsWith(kind.on))
+      throw new ActionRefusal(400, "vat_account", `This kind of VAT is booked on ${kind.on}: put it on the line of that account.`);
+    const vat = Math.max(cents(l.debit), cents(l.credit));
+    return { ...l, vat_base: Math.abs(l.vat_base ?? money(Math.round(vat * 100 / kind.rate))) };
+  });
+}
 async function partnerOf(host, ref) {
   const code = ref.trim().replace(/^RO\s*/i, "");
   const by = UUID.test(ref) ? [{ id: ref }] : [.../^\d+$/.test(code) ? [{ tax_id: { in: [ref.trim(), code, `RO${code}`] } }] : [], { name: ref.trim() }];
@@ -123,12 +146,13 @@ async function named(host, lines) {
   for (const l of lines)
     if (l.partner && !partners.has(l.partner))
       partners.set(l.partner, await partnerOf(host, l.partner));
-  return lines.map((l) => ({
+  const out = lines.map((l) => ({
     ...l,
     account_id: account(l.account_id),
     ...l.cost_center_id && { cost_center_id: centre(l.cost_center_id) },
     ...l.partner && partners.get(l.partner)
   }));
+  return forVat(host, out);
 }
 async function rated(host, lines, date) {
   const newest = async (from, to) => {
@@ -174,7 +198,9 @@ async function writeLines(host, entryId, lines) {
       amount_foreign: l.amount_foreign ?? null,
       cost_center_id: l.cost_center_id ?? null,
       partner_id: l.partner_id ?? null,
-      partner: l.partner ?? null
+      partner: l.partner ?? null,
+      vat_kind: l.vat_kind ?? null,
+      vat_base: l.vat_base ?? null
     });
   }
 }
@@ -1533,6 +1559,17 @@ async function everyPart(host) {
   }
   for (const c of notesOf.get("") ?? [])
     take(noteParts(c, ratesOf(c), await ratesFor(run, text3(c.currency) || "RON", [day(c.issue_date)])));
+  const byHand = await all(host, "journal_lines", { vat_kind: { in: Object.keys(VAT_KINDS) } });
+  const entries = new Map((await among(host, "journal_entries", "id", [...new Set(byHand.map((l) => text3(l.entry_id)))])).map((e) => [text3(e.id), e]));
+  for (const l of byHand) {
+    const e = entries.get(text3(l.entry_id));
+    const kind = VAT_KINDS[text3(l.vat_kind)];
+    if (!kind || !e || e.status === "draft")
+      continue;
+    const net = toCents(l.debit) - toCents(l.credit);
+    const vat = kind.on === "4427" ? -net : net;
+    out.parts.push({ key: `journal_lines:${l.id}`, date: day(e.date), number: text3(e.reference), partner: text3(l.partner) || text3(e.description).slice(0, 120), row: kind.row, base: Math.sign(vat) * toCents(l.vat_base), vat });
+  }
   const bought = await installed(all(host, "purchase_invoices", { status: { in: ["approved", "partially_paid", "paid"] } })) ?? [];
   const paid = by(await installed(all(host, "purchase_payments", {})) ?? [], "invoice_id");
   const posted = new Map((await all(host, "posted_documents", { kind: "purchase" })).map((p) => [text3(p.key), p]));

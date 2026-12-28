@@ -392,6 +392,163 @@
           "label": "Kontrahent"
         }
       }
+    },
+    {
+      "name": "vat_kind",
+      "type": "enum",
+      "label": "VAT for",
+      "indexed": true,
+      "options": {
+        "values": [
+          "sold_21",
+          "sold_11",
+          "sold_9",
+          "bought_21",
+          "bought_11",
+          "import_21",
+          "import_11"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "sold_21": "Sold, 21%",
+            "sold_11": "Sold, 11%",
+            "sold_9": "Sold, 9%",
+            "bought_21": "Bought, 21%",
+            "bought_11": "Bought, 11%",
+            "import_21": "Imported, 21%",
+            "import_11": "Imported, 11%"
+          }
+        },
+        "ro": {
+          "label": "TVA pentru",
+          "values": {
+            "sold_21": "Vândut, 21%",
+            "sold_11": "Vândut, 11%",
+            "sold_9": "Vândut, 9%",
+            "bought_21": "Cumpărat, 21%",
+            "bought_11": "Cumpărat, 11%",
+            "import_21": "Importat, 21%",
+            "import_11": "Importat, 11%"
+          }
+        },
+        "de": {
+          "label": "Steuer für",
+          "values": {
+            "sold_21": "Verkauft, 21%",
+            "sold_11": "Verkauft, 11%",
+            "sold_9": "Verkauft, 9%",
+            "bought_21": "Gekauft, 21%",
+            "bought_11": "Gekauft, 11%",
+            "import_21": "Eingeführt, 21%",
+            "import_11": "Eingeführt, 11%"
+          }
+        },
+        "fr": {
+          "label": "TVA pour",
+          "values": {
+            "sold_21": "Vendu, 21%",
+            "sold_11": "Vendu, 11%",
+            "sold_9": "Vendu, 9%",
+            "bought_21": "Acheté, 21%",
+            "bought_11": "Acheté, 11%",
+            "import_21": "Importé, 21%",
+            "import_11": "Importé, 11%"
+          }
+        },
+        "es": {
+          "label": "IVA por",
+          "values": {
+            "sold_21": "Vendido, 21%",
+            "sold_11": "Vendido, 11%",
+            "sold_9": "Vendido, 9%",
+            "bought_21": "Comprado, 21%",
+            "bought_11": "Comprado, 11%",
+            "import_21": "Importado, 21%",
+            "import_11": "Importado, 11%"
+          }
+        },
+        "it": {
+          "label": "IVA per",
+          "values": {
+            "sold_21": "Venduto, 21%",
+            "sold_11": "Venduto, 11%",
+            "sold_9": "Venduto, 9%",
+            "bought_21": "Acquistato, 21%",
+            "bought_11": "Acquistato, 11%",
+            "import_21": "Importato, 21%",
+            "import_11": "Importato, 11%"
+          }
+        },
+        "hu": {
+          "label": "Áfa jogcíme",
+          "values": {
+            "sold_21": "Eladott, 21%",
+            "sold_11": "Eladott, 11%",
+            "sold_9": "Eladott, 9%",
+            "bought_21": "Vásárolt, 21%",
+            "bought_11": "Vásárolt, 11%",
+            "import_21": "Importált, 21%",
+            "import_11": "Importált, 11%"
+          }
+        },
+        "nl": {
+          "label": "Btw voor",
+          "values": {
+            "sold_21": "Verkocht, 21%",
+            "sold_11": "Verkocht, 11%",
+            "sold_9": "Verkocht, 9%",
+            "bought_21": "Gekocht, 21%",
+            "bought_11": "Gekocht, 11%",
+            "import_21": "Ingevoerd, 21%",
+            "import_11": "Ingevoerd, 11%"
+          }
+        },
+        "pl": {
+          "label": "VAT za",
+          "values": {
+            "sold_21": "Sprzedane, 21%",
+            "sold_11": "Sprzedane, 11%",
+            "sold_9": "Sprzedane, 9%",
+            "bought_21": "Kupione, 21%",
+            "bought_11": "Kupione, 11%",
+            "import_21": "Importowane, 21%",
+            "import_11": "Importowane, 11%"
+          }
+        }
+      }
+    },
+    {
+      "name": "vat_base",
+      "type": "decimal",
+      "label": "VAT base",
+      "translations": {
+        "ro": {
+          "label": "Baza TVA"
+        },
+        "de": {
+          "label": "Steuerbasis"
+        },
+        "fr": {
+          "label": "Base de TVA"
+        },
+        "es": {
+          "label": "Base del IVA"
+        },
+        "it": {
+          "label": "Base IVA"
+        },
+        "hu": {
+          "label": "Áfa alapja"
+        },
+        "nl": {
+          "label": "Btw-grondslag"
+        },
+        "pl": {
+          "label": "Podstawa VAT"
+        }
+      }
     }
   ],
   "relations": [

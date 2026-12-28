@@ -13,7 +13,7 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 /** What an action and the scheduled job (`jobs.ts`) both have. */
 export type Host = Pick<Parameters<ExtensionAction>[1], 'collections' | 'timezone'>;
 export type Row = Record<string, unknown>;
-export type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string; partner_id?: string | null; partner?: string | null };
+export type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string; partner_id?: string | null; partner?: string | null; vat_kind?: string | null; vat_base?: number | null };
 
 export const E = 'journal_entries';
 export const L = 'journal_lines';
@@ -82,6 +82,30 @@ export async function openYear(host: Host, date: string): Promise<string | null>
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+/** What VAT booked by hand is for: the account it is on, its rate, and its row in D300. Imports are declared with the purchases (rows 24 and 25). */
+export const VAT_KINDS: Record<string, { on: string; rate: number; row: string }> = {
+  sold_21: { on: '4427', rate: 21, row: '9' },
+  sold_11: { on: '4427', rate: 11, row: '10' },
+  sold_9: { on: '4427', rate: 9, row: '11' },
+  bought_21: { on: '4426', rate: 21, row: '24' },
+  bought_11: { on: '4426', rate: 11, row: '25' },
+  import_21: { on: '4426', rate: 21, row: '24' },
+  import_11: { on: '4426', rate: 11, row: '25' },
+};
+
+/** VAT lines that say what they are for, each on its account and with its base: the one given, or the one its rate makes. */
+async function forVat(host: Host, lines: Line[]): Promise<Line[]> {
+  if (!lines.some((l) => l.vat_kind)) return lines;
+  const codes = new Map((await all(host, 'accounts', { id: { in: lines.map((l) => l.account_id) } })).map((a) => [String(a.id), String(a.code)]));
+  return lines.map((l) => {
+    const kind = l.vat_kind ? VAT_KINDS[l.vat_kind] : undefined;
+    if (!kind) return { ...l, vat_kind: null, vat_base: null };
+    if (!codes.get(l.account_id)?.startsWith(kind.on)) throw new ActionRefusal(400, 'vat_account', `This kind of VAT is booked on ${kind.on}: put it on the line of that account.`);
+    const vat = Math.max(cents(l.debit), cents(l.credit));
+    return { ...l, vat_base: Math.abs(l.vat_base ?? money(Math.round((vat * 100) / kind.rate))) };
+  });
+}
+
 /** The partner a line names by its tax code, its name or its id: what is owed is kept by partner (D406). */
 async function partnerOf(host: Host, ref: string): Promise<Pick<Line, 'partner_id' | 'partner'>> {
   const code = ref.trim().replace(/^RO\s*/i, '');
@@ -114,12 +138,13 @@ async function named(host: Host, lines: Line[]): Promise<Line[]> {
   const centre = await ids('cost_centers', 'cost_center', lines.map((l) => l.cost_center_id));
   const partners = new Map<string, Pick<Line, 'partner_id' | 'partner'>>();
   for (const l of lines) if (l.partner && !partners.has(l.partner)) partners.set(l.partner, await partnerOf(host, l.partner));
-  return lines.map((l) => ({
+  const out = lines.map((l) => ({
     ...l,
     account_id: account(l.account_id),
     ...(l.cost_center_id && { cost_center_id: centre(l.cost_center_id) }),
     ...(l.partner && partners.get(l.partner)),
   }));
+  return forVat(host, out);
 }
 
 /**
@@ -172,6 +197,8 @@ export async function writeLines(host: Host, entryId: string, lines: Line[]) {
       cost_center_id: l.cost_center_id ?? null,
       partner_id: l.partner_id ?? null,
       partner: l.partner ?? null,
+      vat_kind: l.vat_kind ?? null,
+      vat_base: l.vat_base ?? null,
     });
   }
 }

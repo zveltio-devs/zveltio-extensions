@@ -72,6 +72,8 @@
   "finance.accounting.input.stock_cost": "Boek de kostprijs van goederen die de voorraad verlaten (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Regel 38: nog verschuldigd uit vorige aangifte, in lei",
   "finance.accounting.input.vat": "Bij de btw, in lei (min om af te trekken)",
+  "finance.accounting.input.vat_base": "Btw-grondslag",
+  "finance.accounting.input.vat_kind": "Btw voor",
   "finance.accounting.input.year": "Jaar",
   "finance.accounting.newEntry": "Nieuwe vermelding",
   "finance.accounting.newRecurring": "Nieuwe terugkerende boeking",

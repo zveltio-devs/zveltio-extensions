@@ -72,6 +72,8 @@
   "finance.accounting.input.stock_cost": "Înregistrează costul mărfurilor ieșite din stoc (607 = 371)",
   "finance.accounting.input.unpaid_vat": "Rândul 38: TVA neachitată din decontul precedent, în lei",
   "finance.accounting.input.vat": "Se adaugă la TVA, în lei (cu minus se scade)",
+  "finance.accounting.input.vat_base": "Baza TVA",
+  "finance.accounting.input.vat_kind": "TVA pentru",
   "finance.accounting.input.year": "Anul",
   "finance.accounting.newEntry": "Înregistrare nouă",
   "finance.accounting.newRecurring": "Înregistrare recurentă nouă",

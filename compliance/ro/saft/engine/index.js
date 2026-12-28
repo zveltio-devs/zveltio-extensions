@@ -74,6 +74,8 @@ var TAX_CODES = {
   301103: [5, "Achizi\u021Bii taxabile cu 5%"],
   301104: [21, "Achizi\u021Bii taxabile cu 21%"],
   301105: [11, "Achizi\u021Bii taxabile cu 11%"],
+  301204: [21, "Achizi\u021Bii de bunuri din import 21%"],
+  301205: [11, "Achizi\u021Bii de bunuri din import 11%"],
   301301: [19, "Achizi\u021Bii cu TVA la \xEEncasare 19%"],
   301302: [9, "Achizi\u021Bii cu TVA la \xEEncasare 9%"],
   301303: [5, "Achizi\u021Bii cu TVA la \xEEncasare 5%"],
@@ -81,6 +83,14 @@ var TAX_CODES = {
   301306: [11, "Achizi\u021Bii cu TVA la \xEEncasare 11%"],
   308302: [0, "Achizi\u021Bii scutite de tax\u0103 sau neimpozabile"],
   380200: [0, "Not\u0103 \xEEnchidere TVA"]
+};
+var byHand = (kind, on) => {
+  const [what, rate] = kind.split("_");
+  if (what === "sold")
+    return soldAt(Number(rate), on, false);
+  if (what === "bought")
+    return boughtAt(Number(rate), false);
+  return { import_21: "301204", import_11: "301205" }[kind];
 };
 var boughtFor = (code, deduct) => !code.startsWith("30") || deduct === "full" ? [code] : (deduct === "half" ? ["34", "39"] : ["35"]).map((series) => series + code.slice(2));
 var notTaken = (code) => /^3[59]/.test(code);
@@ -559,6 +569,23 @@ function booksOf(r) {
     });
     return out;
   };
+  const handVat = (lines, on) => {
+    const found = new Map;
+    const vats = lines.filter((l) => l.vat_kind);
+    const bases = lines.filter((l) => !isVat(codeOf(l.account_id)) && !sideOf(codeOf(l.account_id)) && !isMoney(codeOf(l.account_id)));
+    for (const v of vats) {
+      const code = byHand(text(v.vat_kind), on);
+      if (!code)
+        continue;
+      found.set(v, { code, tax: 0 });
+      const left = bases.filter((l) => !found.has(l));
+      const base = cents(v.vat_base);
+      const one = left.find((l) => Math.abs(net(l)) === base);
+      const of = one ? [one] : vats.length === 1 && Math.abs(Math.abs(total(left.map(net))) - base) <= 2 ? left : [];
+      share(Math.abs(net(v)), of.map((l) => Math.abs(net(l)))).forEach((tax, k) => found.set(of[k], { code, tax }));
+    }
+    return found;
+  };
   const entries = [...r.entries].sort((a, b) => day(a.date).localeCompare(day(b.date)) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id)));
   for (const e of entries) {
     const date = day(e.date);
@@ -583,6 +610,7 @@ function booksOf(r) {
     const doc = from && docOf(isDoc ? from.key : from.root, bought);
     const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map;
     const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate && !notTaken(i.code)).map((i) => i.code))];
+    const hand = from ? new Map : handVat(lines, date);
     const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
     const out = [];
     for (const l of lines) {
@@ -613,6 +641,11 @@ function booksOf(r) {
         continue;
       }
       let own = [NO_TAX];
+      const mine = hand.get(l);
+      if (mine) {
+        out.push({ ...common, amount, taxes: [{ code: mine.code, base: isVat(code) ? 0 : amount.lei, amount: mine.tax }] });
+        continue;
+      }
       if (isVat(code)) {
         if (codes.length)
           own = [...new Set(codes.map((c) => code.startsWith("4428") ? c : dueCode(c)))];

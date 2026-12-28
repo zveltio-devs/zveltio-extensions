@@ -102,7 +102,9 @@ async function writeLines(host, entryId, lines) {
       amount_foreign: l.amount_foreign ?? null,
       cost_center_id: l.cost_center_id ?? null,
       partner_id: l.partner_id ?? null,
-      partner: l.partner ?? null
+      partner: l.partner ?? null,
+      vat_kind: l.vat_kind ?? null,
+      vat_base: l.vat_base ?? null
     });
   }
 }
