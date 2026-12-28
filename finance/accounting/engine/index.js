@@ -760,12 +760,12 @@ function purchaseEntries({ invoice: i, payments, bought = [{ base: 1, rate: 1, d
   const owes = spread(self, bought.map((b) => b.rate === 0 ? b.base : 0));
   const lost = { vat: 0, self: 0 };
   const cost = [];
-  const add = (l) => {
+  const add = ({ amount, ...l }) => {
     const same = cost.find((c) => c.to === l.to && c.account === l.account && c.note === l.note);
     if (same)
-      same.amount += l.amount;
+      same.amount += amount;
     else
-      cost.push(l);
+      cost.push({ amount, ...l });
   };
   bought.forEach((b, k) => {
     const own = b.account ? { account: b.account } : {};
