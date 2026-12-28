@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.6 (2026-12-28)
+
+- chore: the jobs are exported from `engine/jobs.ts` alone. Nothing changes in use.
+
 ## 2.4.5 (2026-12-27)
 
 - docs: a user's guide, `README.md`
