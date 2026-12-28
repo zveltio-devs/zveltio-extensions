@@ -1111,7 +1111,7 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
  * extension that asks whether another is installed would find it, depending on
  * which file ran first.
  */
-async function dropLeftovers(db: any, sql: any, harness: any): Promise<void> {
+async function dropLeftovers(db: any, sql: any, harness: any, DDLManager: any): Promise<void> {
   const { rows } = await sql`SELECT name FROM zvd_collections WHERE owner_extension IS NOT NULL ORDER BY created_at DESC`.execute(db);
   const names = rows.map((r: { name: string }) => r.name);
   if (!names.length) return;
@@ -1119,6 +1119,8 @@ async function dropLeftovers(db: any, sql: any, harness: any): Promise<void> {
   await sql`DELETE FROM zvd_rls_policies WHERE collection IN (${sql.join(names)})`.execute(db);
   await sql`DELETE FROM zv_validation_rules WHERE collection IN (${sql.join(names)})`.execute(db);
   for (const name of names) await harness.dropTestCollection(db, name);
+  // The engine keeps a definition 30 seconds: a read of a dropped collection would fail, not find nothing.
+  DDLManager.invalidateCache();
 }
 
 /**
@@ -1165,7 +1167,8 @@ export async function onEngine(engineDir: string, { beside = [] }: { beside?: st
   const { toJsonb } = await mod('lib/jsonb.js');
 
   const { app: engineApp, db } = await harness.getTestApp();
-  await dropLeftovers(db, sql, harness);
+  const { DDLManager } = await mod('lib/data/index.js');
+  await dropLeftovers(db, sql, harness, DDLManager);
   const others = beside.map((other) => {
     const dir = join(REPO, other);
     return { name: other, dir, manifest: JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) };
