@@ -465,10 +465,10 @@ export function purchaseEntries(
   const owes = spread(self, bought.map((b) => (b.rate === 0 ? b.base : 0)));
   const lost = { vat: 0, self: 0 };
   const cost: Line[] = [];
-  const add = (l: Line) => {
+  const add = ({ amount, ...l }: Line) => {
     const same = cost.find((c) => c.to === l.to && c.account === l.account && c.note === l.note);
-    if (same) same.amount += l.amount;
-    else cost.push(l);
+    if (same) same.amount += amount;
+    else cost.push({ amount, ...l });
   };
   bought.forEach((b, k) => {
     const own = b.account ? { account: b.account } : {};
