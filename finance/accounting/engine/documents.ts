@@ -5,7 +5,8 @@
 // a reversal and posted again as it is now. What left the stock of
 // `operations/inventory` is posted at its cost, a day at a time, and a till of
 // `operations/pos` when it is closed, and what employees spent (`finance/expenses`)
-// when their report is approved. None of them knows of it; a firm that installed only one gets that one's entries.
+// and the salaries of a month (`hr/payroll`) when they are approved. None of them
+// knows of it; a firm that installed only one gets that one's entries.
 import { ActionRefusal, type ExtensionAction, type ExtensionJob, todayIn } from '@zveltio/sdk/extension';
 import { E, type Host, L, type Line, type Row, all, balanced, day, money, openYear, takeBack, writeLines } from './actions.js';
 import {
@@ -20,6 +21,7 @@ import {
   type RateAt,
   balanceEntry,
   claimEntries,
+  payrollEntries,
   goodsEntry,
   looseNote,
   monthEnds,
@@ -40,8 +42,11 @@ const AGAIN = 'again';
 const MOVES = 'stock_movements';
 const TILLS = 'pos_sessions';
 const CLAIMS = 'expense_reports';
+const MONTHS = 'payroll_periods';
+/** What nothing but its own row tells has changed. */
+const BY_ROW = new Set([CLAIMS, MONTHS]);
 /** What is posted only when asked for, by the setting that asks. */
-const ASKED: Record<string, string> = { [MOVES]: 'stock_cost', [TILLS]: 'till', [CLAIMS]: 'expenses' };
+const ASKED: Record<string, string> = { [MOVES]: 'stock_cost', [TILLS]: 'till', [CLAIMS]: 'expenses', [MONTHS]: 'payroll' };
 const off = (s: Row, collection: string) => collection in ASKED && !s[ASKED[collection] as string];
 
 /** The data API calls one run may make, under the engine's 1,000, and its time; the rest waits for the next run. */
@@ -273,7 +278,7 @@ async function settle(run: Run, root: Root): Promise<void> {
   await host.collections.insert(DOCS, {
     key: root.key,
     root: root.key,
-    kind: root.key.startsWith(TILLS) ? 'till' : root.key.startsWith(CLAIMS) ? 'expenses' : root.key.startsWith('purchase') ? 'purchase' : root.key.startsWith('credit') ? 'credit_note' : 'sale',
+    kind: root.key.startsWith(TILLS) ? 'till' : root.key.startsWith(CLAIMS) ? 'expenses' : root.key.startsWith(MONTHS) ? 'payroll' : root.key.startsWith('purchase') ? 'purchase' : root.key.startsWith('credit') ? 'credit_note' : 'sale',
     document_date: day(doc.issue_date),
     document_number: doc.number ?? null,
     partner: doc.client_name ?? doc.supplier_name ?? null,
@@ -371,11 +376,37 @@ async function claim(run: Run, id: string): Promise<void> {
   return settle(run, { key: `${CLAIMS}:${id}`, seen: `${report.updated_at}|${run.from}`, doc, entries });
 }
 
+/** An approved month of **Payroll**: what was approved stays as it is, so only its payment comes after. */
+async function payroll(run: Run, id: string): Promise<void> {
+  const { host } = run;
+  const period = await host.collections.read(MONTHS, id);
+  run.calls++;
+  if (!period?.approved_at) return;
+  const of = (collection: string) => all(host, collection, { period_id: id });
+  const [slips, leaves, changes] = [await of('payroll_entries'), await of('payroll_sick_leave'), await of('payroll_adjustments')];
+  run.calls += 3 + Math.ceil(slips.length / 500);
+  const people = new Set(slips.map((s) => s.employee_id));
+  const ids = new Set(slips.map((s) => s.id));
+  const sum = (rows: Row[], ...fields: string[]) => rows.reduce((t, r) => t + fields.reduce((s, f) => s + toCents(r[f]), 0), 0);
+  const date = new Date(Date.UTC(Number(period.year), Number(period.month), 0)).toISOString().slice(0, 10);
+  const entries = payrollEntries({
+    period,
+    date,
+    paidOn: period.paid_at ? todayIn(host.timezone, new Date(String(period.paid_at))) : null,
+    slips,
+    fund: sum(leaves.filter((l) => people.has(l.employee_id)), 'fund_amount', 'previous_fund'),
+    advances: sum(changes.filter((c) => c.type === 'advance' && ids.has(c.entry_id)), 'amount'),
+  });
+  const [month] = entries as [Entry];
+  return settle(run, { key: month.key, seen: `${period.updated_at}|${run.from}`, doc: { issue_date: date, number: month.number, total: month.total / 100 }, entries });
+}
+
 /** One invoice, credit note or supplier invoice, read whole and settled. */
 async function document(run: Run, collection: string, id: string): Promise<void> {
   if (collection === MOVES) return goodsDay(run, id, (await goodsSince(run, id, id)).days.get(id) ?? []);
   if (collection === TILLS) return till(run, id);
   if (collection === CLAIMS) return claim(run, id);
+  if (collection === MONTHS) return payroll(run, id);
   const { host } = run;
   const c = host.collections;
   const doc = await c.read(collection, id);
@@ -436,6 +467,7 @@ async function document(run: Run, collection: string, id: string): Promise<void>
 function idle(collection: string, d: Row, from: string, timezone: string): boolean {
   if (collection === TILLS) return todayIn(timezone, new Date(String(d.closed_at))) < from;
   if (collection === CLAIMS) return Boolean(d.reimbursed_at) && todayIn(timezone, new Date(String(d.reimbursed_at))) < from;
+  if (collection === MONTHS) return Boolean(d.paid_at) && todayIn(timezone, new Date(String(d.paid_at))) < from;
   if (d.status === 'received' || d.status === 'rejected') return true;
   const old = day(d.issue_date) < from;
   if (collection === 'credit_notes') return old;
@@ -455,6 +487,7 @@ const SCAN: Record<string, { filter: Row; fields: string }> = {
   purchase_invoices: { filter: {}, fields: 'id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at' },
   [TILLS]: { filter: { status: 'closed' }, fields: 'id,updated_at,closed_at' },
   [CLAIMS]: { filter: { status: { in: ['approved', 'reimbursed'] } }, fields: 'id,updated_at,reimbursed_at' },
+  [MONTHS]: { filter: { status: { in: ['approved', 'closed'] } }, fields: 'id,updated_at,paid_at' },
 };
 
 /** Settle what changed in one collection since a day; false when the run has to stop before the end. */
@@ -476,7 +509,7 @@ async function changed(run: Run, collection: string, since: string | null): Prom
     for (const d of found) {
       const row = known.get(`${collection}:${d.id}`);
       // One with a problem is tried again after everything new.
-      if (row ? !row.seen || row.seen === (collection === CLAIMS ? `${d.updated_at}|${run.from}` : markOf(run, collection, d)) : idle(collection, d, run.from, host.timezone)) continue;
+      if (row ? !row.seen || row.seen === (BY_ROW.has(collection) ? `${d.updated_at}|${run.from}` : markOf(run, collection, d)) : idle(collection, d, run.from, host.timezone)) continue;
       if (spent(run)) return false;
       // A note on an invoice is settled with it: the note changes what is open there.
       if (d.original_invoice_id) await document(run, 'invoices', String(d.original_invoice_id));
@@ -672,7 +705,7 @@ const COMMON: [string, string, string][] = [
  * is there, and an account already chosen for a purpose, stay as they are.
  */
 const startPosting: ExtensionAction = async (input, host) => {
-  const { from, stock_cost, till, expenses } = input as { from: string; stock_cost?: boolean; till?: boolean; expenses?: boolean };
+  const { from, stock_cost, till, expenses, payroll } = input as { from: string; stock_cost?: boolean; till?: boolean; expenses?: boolean; payroll?: boolean };
   const wanted: [string, string, string][] = [...Object.values(PURPOSES).map((p) => [...p] as [string, string, string]), ...COMMON];
   const byCode = new Map((await all(host, 'accounts', { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
   for (const [code, name, type] of wanted) {
@@ -684,7 +717,7 @@ const startPosting: ExtensionAction = async (input, host) => {
   }
   const s = await settings(host);
   // `checked_on`, `stock_day` and `month_end` empty: everything is looked at again from the new day.
-  const goods = { stock_day: null, month_end: null, ...(stock_cost === undefined ? {} : { stock_cost }), ...(till === undefined ? {} : { till }), ...(expenses === undefined ? {} : { expenses }) };
+  const goods = { stock_day: null, month_end: null, ...(stock_cost === undefined ? {} : { stock_cost }), ...(till === undefined ? {} : { till }), ...(expenses === undefined ? {} : { expenses }), ...(payroll === undefined ? {} : { payroll }) };
   if (s) await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else await host.collections.insert(SETTINGS, { singleton: 'posting', post_from: from, ...goods });
   return { job: await enqueue(host) };

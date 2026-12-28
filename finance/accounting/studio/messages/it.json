@@ -63,6 +63,7 @@
   "finance.accounting.input.month": "Ultimo mese del periodo",
   "finance.accounting.input.part_amount": "Importo senza IVA (meno: il resto non cambia)",
   "finance.accounting.input.partner": "Partner (codice fiscale o nome)",
+  "finance.accounting.input.payroll": "Registra gli stipendi approvati",
   "finance.accounting.input.phones": "Vendita di cellulari in inversione contabile",
   "finance.accounting.input.pro_rata": "Pro rata (%)",
   "finance.accounting.input.reason": "Motivo",

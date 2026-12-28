@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.1 (2026-12-28)
+
+- feat: salaries posted by **Accounting** 4.9.0 are in the declaration, and what is paid to employees is among the payments
+
 ## 3.6.0 (2026-12-28)
 
 - feat: the file of a year's **fixed assets** (header A), from `operations/assets`, and the file of **stocks** between two days (header C), which ANAF asks for by letter, from `operations/inventory`. ANAF's validator takes both

@@ -249,6 +249,37 @@
       }
     },
     {
+      "name": "payroll",
+      "type": "boolean",
+      "label": "Salaries posted",
+      "translations": {
+        "ro": {
+          "label": "Salariile se înregistrează"
+        },
+        "de": {
+          "label": "Gehälter werden gebucht"
+        },
+        "fr": {
+          "label": "Salaires comptabilisés"
+        },
+        "es": {
+          "label": "Nóminas contabilizadas"
+        },
+        "it": {
+          "label": "Stipendi registrati"
+        },
+        "hu": {
+          "label": "Bérek könyvelése"
+        },
+        "nl": {
+          "label": "Salarissen geboekt"
+        },
+        "pl": {
+          "label": "Wynagrodzenia księgowane"
+        }
+      }
+    },
+    {
       "name": "month_end",
       "type": "date",
       "label": "Currencies revalued up to",

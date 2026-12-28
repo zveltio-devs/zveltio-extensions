@@ -63,6 +63,7 @@
   "finance.accounting.input.month": "Ultima lună a perioadei",
   "finance.accounting.input.part_amount": "Valoare fără TVA (mai puțin: restul rămâne cum era)",
   "finance.accounting.input.partner": "Partener (CUI sau nume)",
+  "finance.accounting.input.payroll": "Înregistrează salariile aprobate",
   "finance.accounting.input.phones": "Livrări de telefoane mobile cu taxare inversă",
   "finance.accounting.input.pro_rata": "Pro-rata (%)",
   "finance.accounting.input.reason": "Motivul",

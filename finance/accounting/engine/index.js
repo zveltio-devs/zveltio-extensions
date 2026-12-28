@@ -483,6 +483,22 @@ var PURPOSES = {
   protocol: ["623", "Cheltuieli de protocol, reclam\u0103 \u0219i publicitate", "expense"],
   fuel: ["6022", "Cheltuieli privind combustibilii", "expense"],
   supplies: ["604", "Cheltuieli privind materialele nestocate", "expense"],
+  salaries: ["641", "Cheltuieli cu salariile personalului", "expense"],
+  salaries_owed: ["421", "Personal - salarii datorate", "liability"],
+  sick_pay: ["6458", "Alte cheltuieli privind asigur\u0103rile \u0219i protec\u021Bia social\u0103", "expense"],
+  sick_fund: ["4382", "Alte crean\u021Be sociale", "asset"],
+  sick_owed: ["423", "Personal - ajutoare materiale datorate", "liability"],
+  meal_vouchers: ["6422", "Cheltuieli cu tichetele acordate salaria\u021Bilor", "expense"],
+  vouchers_held: ["5328", "Alte valori", "asset"],
+  pension: ["4315", "Contribu\u021Bia de asigur\u0103ri sociale", "liability"],
+  health: ["4316", "Contribu\u021Bia de asigur\u0103ri sociale de s\u0103n\u0103tate", "liability"],
+  salary_tax: ["444", "Impozitul pe venituri de natura salariilor", "liability"],
+  salary_advances: ["425", "Avansuri acordate personalului", "asset"],
+  withheld: ["427", "Re\u021Bineri din salarii datorate ter\u021Bilor", "liability"],
+  pension_cost: ["6451", "Cheltuieli privind contribu\u021Bia unit\u0103\u021Bii la asigur\u0103rile sociale", "expense"],
+  health_cost: ["6453", "Cheltuieli privind contribu\u021Bia angajatorului pentru asigur\u0103rile sociale de s\u0103n\u0103tate", "expense"],
+  work_insurance_cost: ["646", "Cheltuieli privind contribu\u021Bia asiguratorie pentru munc\u0103", "expense"],
+  work_insurance: ["436", "Contribu\u021Bia asiguratorie pentru munc\u0103", "liability"],
   vat_collected: ["4427", "TVA colectat\u0103", "liability"],
   vat_deductible: ["4426", "TVA deductibil\u0103", "asset"],
   vat_pending: ["4428", "TVA neexigibil\u0103", "liability"],
@@ -879,7 +895,9 @@ var AGAIN = "again";
 var MOVES = "stock_movements";
 var TILLS = "pos_sessions";
 var CLAIMS = "expense_reports";
-var ASKED = { [MOVES]: "stock_cost", [TILLS]: "till", [CLAIMS]: "expenses" };
+var MONTHS = "payroll_periods";
+var BY_ROW = new Set([CLAIMS, MONTHS]);
+var ASKED = { [MOVES]: "stock_cost", [TILLS]: "till", [CLAIMS]: "expenses", [MONTHS]: "payroll" };
 var RATE_DAYS = 7;
 var records = (res) => res.records ?? [];
 async function settings(host) {
@@ -934,7 +952,8 @@ var SCAN = {
   credit_notes: { filter: { status: { neq: "draft" } }, fields: "id,updated_at,issue_date,status,original_invoice_id" },
   purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" },
   [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" },
-  [CLAIMS]: { filter: { status: { in: ["approved", "reimbursed"] } }, fields: "id,updated_at,reimbursed_at" }
+  [CLAIMS]: { filter: { status: { in: ["approved", "reimbursed"] } }, fields: "id,updated_at,reimbursed_at" },
+  [MONTHS]: { filter: { status: { in: ["approved", "closed"] } }, fields: "id,updated_at,paid_at" }
 };
 var COMMON = [
   ["2131", "Echipamente tehnologice (ma\u0219ini, utilaje \u0219i instala\u021Bii de lucru)", "asset"],
@@ -956,7 +975,7 @@ var COMMON = [
   ["627", "Cheltuieli cu serviciile bancare \u0219i asimilate", "expense"]
 ];
 var startPosting = async (input, host) => {
-  const { from, stock_cost, till, expenses } = input;
+  const { from, stock_cost, till, expenses, payroll } = input;
   const wanted = [...Object.values(PURPOSES).map((p) => [...p]), ...COMMON];
   const byCode = new Map((await all(host, "accounts", { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
   for (const [code, name, type] of wanted) {
@@ -969,7 +988,7 @@ var startPosting = async (input, host) => {
       await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
   }
   const s = await settings(host);
-  const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost }, ...till === undefined ? {} : { till }, ...expenses === undefined ? {} : { expenses } };
+  const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost }, ...till === undefined ? {} : { till }, ...expenses === undefined ? {} : { expenses }, ...payroll === undefined ? {} : { payroll } };
   if (s)
     await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null, ...goods });
   else

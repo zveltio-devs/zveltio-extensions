@@ -3,7 +3,7 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.8.0",
+  "version": "4.9.0",
   "zveltioMinVersion": "3.0.0-beta.154",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
@@ -40,6 +40,10 @@
     {
       "name": "finance/expenses",
       "minVersion": "3.0.0"
+    },
+    {
+      "name": "hr/payroll",
+      "minVersion": "4.1.0"
     }
   ],
   "contributes": {
@@ -1319,6 +1323,10 @@
           "expenses": {
             "type": "boolean",
             "title": "finance.accounting.input.expenses"
+          },
+          "payroll": {
+            "type": "boolean",
+            "title": "finance.accounting.input.payroll"
           }
         }
       },
@@ -1600,7 +1608,11 @@
         "expenses",
         "mileage_entries",
         "per_diem_entries",
-        "expense_reimbursements"
+        "expense_reimbursements",
+        "payroll_periods",
+        "payroll_entries",
+        "payroll_sick_leave",
+        "payroll_adjustments"
       ],
       "writes": [
         "posting_settings",
@@ -1618,9 +1630,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "18f6b478ecbc5772146b0648c4c76497bf731fb2188c2c7f069adcc75bc1ba89",
-    "sourceSha256": "43424ca575ea6ed5dca83684913cad5fb04ded35c2d0116f978d7f037495bb21",
-    "schemaSha256": "00a130c484fa45dc320d1bc45af08b173bea9feef921d819d1c88369d2271787",
-    "jobsSha256": "d72804cb90eb3ef5ee6e7903fad8ecb0be6c435fc74eb3cbe51f7e8a7e8b66f2"
+    "engineSha256": "7dfd8dd8b4bda7b62071d128a6ed649e001ff57463926c9cfb84063b7d1fb882",
+    "sourceSha256": "92bcb8cd0912ae114542b0b64180a53a2e2dc6b332388fbd192939f1adba64d5",
+    "schemaSha256": "08a8f86aea216ee1375f64c7c77c02ed66667e5eacbd6b69e5e87ca6f4adc74c",
+    "jobsSha256": "5e26bd708be9794ae9a57764d94ded1c108cc01214784f76d9b44fb3a0500744"
   }
 }

@@ -180,7 +180,7 @@ const isMoney = (account: string) => /^(511|512|531|541)/.test(account);
 /** What stands beside a payment and is not paid to anybody: VAT falling due, rate differences, transfers between own accounts. */
 const beside = (account: string) => /^(442|665|765|581)/.test(account);
 
-type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'revaluation' | 'till' | 'expenses';
+type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'revaluation' | 'till' | 'expenses' | 'payroll';
 const KIND_OF: [RegExp, Kind][] = [
   [/^Factura /, 'sale'],
   [/^Notă de credit /, 'credit_note'],

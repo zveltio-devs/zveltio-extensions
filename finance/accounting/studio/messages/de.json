@@ -63,6 +63,7 @@
   "finance.accounting.input.month": "Letzter Monat des Zeitraums",
   "finance.accounting.input.part_amount": "Betrag ohne USt (weniger: der Rest bleibt wie er war)",
   "finance.accounting.input.partner": "Geschäftspartner (Steuernummer oder Name)",
+  "finance.accounting.input.payroll": "Genehmigte Gehälter buchen",
   "finance.accounting.input.phones": "Mobiltelefone mit Reverse-Charge verkauft",
   "finance.accounting.input.pro_rata": "Pro-rata-Satz (%)",
   "finance.accounting.input.reason": "Grund",

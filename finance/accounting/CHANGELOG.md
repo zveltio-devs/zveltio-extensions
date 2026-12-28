@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.9.0 (2026-12-28)
+
+- feat: the salaries of a month post by themselves when **Payroll** approves them, as one entry of totals: 641 = 421, 6458 and 4382 = 423, 6422 = 5328, what is withheld from both, and what the employer owes; then 421 and 423 = 5121 when they are marked as paid. Choose it with **Post documents from a day on**; it is off until then
+
 ## 4.8.0 (2026-12-28)
 
 - feat: an expense report posts by itself when it is approved, and so does what is paid back on it: 625, 623, 6022, 604 or 628 and 4426 = 4281, then 4281 = 5121 or 5311. VAT is taken back from receipts in lei at 21% or 11%, half of it for fuel, and D300 holds it. What the firm paid itself waits on 473. Choose it with **Post documents from a day on**; it is off until then

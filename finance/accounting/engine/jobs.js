@@ -196,6 +196,22 @@ var PURPOSES = {
   protocol: ["623", "Cheltuieli de protocol, reclamă și publicitate", "expense"],
   fuel: ["6022", "Cheltuieli privind combustibilii", "expense"],
   supplies: ["604", "Cheltuieli privind materialele nestocate", "expense"],
+  salaries: ["641", "Cheltuieli cu salariile personalului", "expense"],
+  salaries_owed: ["421", "Personal - salarii datorate", "liability"],
+  sick_pay: ["6458", "Alte cheltuieli privind asigurările și protecția socială", "expense"],
+  sick_fund: ["4382", "Alte creanțe sociale", "asset"],
+  sick_owed: ["423", "Personal - ajutoare materiale datorate", "liability"],
+  meal_vouchers: ["6422", "Cheltuieli cu tichetele acordate salariaților", "expense"],
+  vouchers_held: ["5328", "Alte valori", "asset"],
+  pension: ["4315", "Contribuția de asigurări sociale", "liability"],
+  health: ["4316", "Contribuția de asigurări sociale de sănătate", "liability"],
+  salary_tax: ["444", "Impozitul pe venituri de natura salariilor", "liability"],
+  salary_advances: ["425", "Avansuri acordate personalului", "asset"],
+  withheld: ["427", "Rețineri din salarii datorate terților", "liability"],
+  pension_cost: ["6451", "Cheltuieli privind contribuția unității la asigurările sociale", "expense"],
+  health_cost: ["6453", "Cheltuieli privind contribuția angajatorului pentru asigurările sociale de sănătate", "expense"],
+  work_insurance_cost: ["646", "Cheltuieli privind contribuția asiguratorie pentru muncă", "expense"],
+  work_insurance: ["436", "Contribuția asiguratorie pentru muncă", "liability"],
   vat_collected: ["4427", "TVA colectată", "liability"],
   vat_deductible: ["4426", "TVA deductibilă", "asset"],
   vat_pending: ["4428", "TVA neexigibilă", "liability"],
@@ -765,6 +781,79 @@ function claimEntries({ report: r, date, expenses, trips, perDiem, paid, registe
   }
   return out;
 }
+function payrollEntries({ period: p, date, paidOn, slips, fund, advances }) {
+  const sum = { salary: 0, sick: 0, net: 0, sickNet: 0, vouchers: 0, pension: 0, health: 0, tax: 0, deductions: 0, employerPension: 0, employerHealth: 0, insurance: 0 };
+  for (const s of slips) {
+    const salary = ["gross_salary", "overtime_amount", "night_shift_bonus", "taxable_bonuses", "untaxed_bonuses"].reduce((t, k) => t + toCents(s[k]), 0);
+    const sick = toCents(s.sick_leave_amount);
+    const [pension, health, tax, deductions] = [toCents(s.cas_employee), toCents(s.cass_employee), toCents(s.income_tax), toCents(s.deductions)];
+    const [, ofSick] = share(pension + health + tax + deductions, [["salary", salary], ["sick", sick]]).map(([, part]) => part);
+    sum.salary += salary;
+    sum.sick += sick;
+    sum.sickNet += sick - ofSick;
+    sum.net += salary + sick - pension - health - tax - deductions;
+    sum.vouchers += toCents(s.meal_vouchers_amount);
+    sum.pension += pension;
+    sum.health += health;
+    sum.tax += tax;
+    sum.deductions += deductions;
+    sum.employerPension += toCents(s.cas_employer) + toCents(s.cas_difference);
+    sum.employerHealth += toCents(s.cass_difference);
+    sum.insurance += toCents(s.cam);
+  }
+  const number = `${String(p.month).padStart(2, "0")}/${p.year}`;
+  const base = { number, partner: "", currency: "RON", rate: 1 };
+  const fromSick = sum.sick - sum.sickNet;
+  const taken = sum.pension + sum.health + sum.tax + sum.deductions;
+  const out = [
+    {
+      ...base,
+      key: `payroll_periods:${p.id}`,
+      kind: "payroll",
+      date,
+      total: sum.salary + sum.sick + sum.vouchers,
+      description: `Salarii ${number}`,
+      lines: drop0([
+        { to: "salaries", amount: sum.salary },
+        { to: "salaries_owed", amount: -sum.salary },
+        { to: "sick_pay", amount: sum.sick - fund },
+        { to: "sick_fund", amount: fund },
+        { to: "sick_owed", amount: -sum.sick },
+        { to: "meal_vouchers", amount: sum.vouchers },
+        { to: "vouchers_held", amount: -sum.vouchers },
+        { to: "salaries_owed", amount: taken - fromSick, note: "Rețineri" },
+        { to: "sick_owed", amount: fromSick, note: "Rețineri" },
+        { to: "pension", amount: -sum.pension },
+        { to: "health", amount: -sum.health },
+        { to: "salary_tax", amount: -sum.tax },
+        { to: "salary_advances", amount: -advances },
+        { to: "withheld", amount: advances - sum.deductions },
+        { to: "pension_cost", amount: sum.employerPension },
+        { to: "pension", amount: -sum.employerPension, note: "Angajator" },
+        { to: "health_cost", amount: sum.employerHealth },
+        { to: "health", amount: -sum.employerHealth, note: "Angajator" },
+        { to: "work_insurance_cost", amount: sum.insurance },
+        { to: "work_insurance", amount: -sum.insurance }
+      ])
+    }
+  ];
+  if (paidOn) {
+    out.push({
+      ...base,
+      key: `payroll_paid:${p.id}`,
+      kind: "payment",
+      date: paidOn,
+      total: sum.net,
+      description: `Plată salarii ${number}`,
+      lines: drop0([
+        { to: "salaries_owed", amount: sum.net - sum.sickNet },
+        { to: "sick_owed", amount: sum.sickNet },
+        { to: "bank", amount: -sum.net }
+      ])
+    });
+  }
+  return out;
+}
 
 // engine/documents.ts
 var DOCS = "posted_documents";
@@ -776,7 +865,9 @@ var AGAIN = "again";
 var MOVES = "stock_movements";
 var TILLS = "pos_sessions";
 var CLAIMS = "expense_reports";
-var ASKED = { [MOVES]: "stock_cost", [TILLS]: "till", [CLAIMS]: "expenses" };
+var MONTHS = "payroll_periods";
+var BY_ROW = new Set([CLAIMS, MONTHS]);
+var ASKED = { [MOVES]: "stock_cost", [TILLS]: "till", [CLAIMS]: "expenses", [MONTHS]: "payroll" };
 var off = (s, collection) => (collection in ASKED) && !s[ASKED[collection]];
 var RUN_CALLS2 = 700;
 var RUN_MS = 35000;
@@ -959,7 +1050,7 @@ async function settle(run, root) {
   await host.collections.insert(DOCS, {
     key: root.key,
     root: root.key,
-    kind: root.key.startsWith(TILLS) ? "till" : root.key.startsWith(CLAIMS) ? "expenses" : root.key.startsWith("purchase") ? "purchase" : root.key.startsWith("credit") ? "credit_note" : "sale",
+    kind: root.key.startsWith(TILLS) ? "till" : root.key.startsWith(CLAIMS) ? "expenses" : root.key.startsWith(MONTHS) ? "payroll" : root.key.startsWith("purchase") ? "purchase" : root.key.startsWith("credit") ? "credit_note" : "sale",
     document_date: day(doc.issue_date),
     document_number: doc.number ?? null,
     partner: doc.client_name ?? doc.supplier_name ?? null,
@@ -1055,6 +1146,30 @@ async function claim(run, id) {
   const doc = { issue_date: date, number: String(report.title).slice(0, 100), client_name: report.claimant, total: report.grand_total, currency: report.currency };
   return settle(run, { key: `${CLAIMS}:${id}`, seen: `${report.updated_at}|${run.from}`, doc, entries });
 }
+async function payroll(run, id) {
+  const { host } = run;
+  const period = await host.collections.read(MONTHS, id);
+  run.calls++;
+  if (!period?.approved_at)
+    return;
+  const of = (collection) => all(host, collection, { period_id: id });
+  const [slips, leaves, changes] = [await of("payroll_entries"), await of("payroll_sick_leave"), await of("payroll_adjustments")];
+  run.calls += 3 + Math.ceil(slips.length / 500);
+  const people = new Set(slips.map((s) => s.employee_id));
+  const ids = new Set(slips.map((s) => s.id));
+  const sum = (rows, ...fields) => rows.reduce((t, r) => t + fields.reduce((s, f) => s + toCents(r[f]), 0), 0);
+  const date = new Date(Date.UTC(Number(period.year), Number(period.month), 0)).toISOString().slice(0, 10);
+  const entries = payrollEntries({
+    period,
+    date,
+    paidOn: period.paid_at ? todayIn(host.timezone, new Date(String(period.paid_at))) : null,
+    slips,
+    fund: sum(leaves.filter((l) => people.has(l.employee_id)), "fund_amount", "previous_fund"),
+    advances: sum(changes.filter((c) => c.type === "advance" && ids.has(c.entry_id)), "amount")
+  });
+  const [month] = entries;
+  return settle(run, { key: month.key, seen: `${period.updated_at}|${run.from}`, doc: { issue_date: date, number: month.number, total: month.total / 100 }, entries });
+}
 async function document(run, collection, id) {
   if (collection === MOVES)
     return goodsDay(run, id, (await goodsSince(run, id, id)).days.get(id) ?? []);
@@ -1062,6 +1177,8 @@ async function document(run, collection, id) {
     return till(run, id);
   if (collection === CLAIMS)
     return claim(run, id);
+  if (collection === MONTHS)
+    return payroll(run, id);
   const { host } = run;
   const c = host.collections;
   const doc = await c.read(collection, id);
@@ -1120,6 +1237,8 @@ function idle(collection, d, from, timezone) {
     return todayIn(timezone, new Date(String(d.closed_at))) < from;
   if (collection === CLAIMS)
     return Boolean(d.reimbursed_at) && todayIn(timezone, new Date(String(d.reimbursed_at))) < from;
+  if (collection === MONTHS)
+    return Boolean(d.paid_at) && todayIn(timezone, new Date(String(d.paid_at))) < from;
   if (d.status === "received" || d.status === "rejected")
     return true;
   const old = day(d.issue_date) < from;
@@ -1140,7 +1259,8 @@ var SCAN = {
   credit_notes: { filter: { status: { neq: "draft" } }, fields: "id,updated_at,issue_date,status,original_invoice_id" },
   purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" },
   [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" },
-  [CLAIMS]: { filter: { status: { in: ["approved", "reimbursed"] } }, fields: "id,updated_at,reimbursed_at" }
+  [CLAIMS]: { filter: { status: { in: ["approved", "reimbursed"] } }, fields: "id,updated_at,reimbursed_at" },
+  [MONTHS]: { filter: { status: { in: ["approved", "closed"] } }, fields: "id,updated_at,paid_at" }
 };
 async function changed(run, collection, since) {
   const { host } = run;
@@ -1159,7 +1279,7 @@ async function changed(run, collection, since) {
     const known = new Map(rows.map((r) => [String(r.key), r]));
     for (const d of found) {
       const row = known.get(`${collection}:${d.id}`);
-      if (row ? !row.seen || row.seen === (collection === CLAIMS ? `${d.updated_at}|${run.from}` : markOf(run, collection, d)) : idle(collection, d, run.from, host.timezone))
+      if (row ? !row.seen || row.seen === (BY_ROW.has(collection) ? `${d.updated_at}|${run.from}` : markOf(run, collection, d)) : idle(collection, d, run.from, host.timezone))
         continue;
       if (spent(run))
         return false;

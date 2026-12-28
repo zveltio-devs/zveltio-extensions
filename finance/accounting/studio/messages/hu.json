@@ -63,6 +63,7 @@
   "finance.accounting.input.month": "Az időszak utolsó hónapja",
   "finance.accounting.input.part_amount": "Összeg áfa nélkül (kevesebb: a többi marad)",
   "finance.accounting.input.partner": "Partner (adószám vagy név)",
+  "finance.accounting.input.payroll": "A jóváhagyott bérek könyvelése",
   "finance.accounting.input.phones": "Mobiltelefonok eladása fordított adózással",
   "finance.accounting.input.pro_rata": "Arányosítás (%)",
   "finance.accounting.input.reason": "Indok",

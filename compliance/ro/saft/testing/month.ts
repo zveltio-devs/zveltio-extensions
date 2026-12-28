@@ -2,7 +2,7 @@
 // own rules (`entries.ts`), so what is tested is the pair as it runs: the same
 // invoices, posted there and reported here.
 import { boughtOf } from '../../../../finance/accounting/engine/documents';
-import { type Entry, PURPOSES, purchaseEntries, saleEntries, tillEntry, claimEntries } from '../../../../finance/accounting/engine/entries';
+import { type Entry, PURPOSES, purchaseEntries, saleEntries, tillEntry, claimEntries, payrollEntries } from '../../../../finance/accounting/engine/entries';
 import type { Records } from '../engine/books';
 import type { Row } from '../engine/codes';
 import type { Company } from '../engine/d406';
@@ -185,6 +185,9 @@ function hardCases({ r, book, post, sale, buy, c1, s1 }: any): void {
     paid: [{ id: 'x1p', amount: 297.5, payment_date: '2026-03-27', payment_method: 'cash' }],
     registered: true,
   }, () => null));
+  // The salaries of the month, and what was paid of them.
+  const slips = [{ gross_salary: 5000, sick_leave_amount: 600, cas_employee: 1400, cass_employee: 560, income_tax: 364, meal_vouchers_amount: 400, deductions: 300, cas_difference: 25, cam: 112.5 }];
+  post('payroll_periods:m1', payrollEntries({ period: { id: 'm1', year: 2026, month: 3 }, date: '2026-03-31', paidOn: '2026-03-31', slips, fund: 20_000, advances: 10_000 }));
   book('2026-03-24', 'DVI', 'DVI 1', [{ account_id: 'vat_deductible', debit: 21, credit: 0, vat_kind: 'import_21', vat_base: 100 }, { account_id: 'bank', debit: 0, credit: 21 }]);
   book('2026-03-23', 'Alt cont', 'NC 3', [{ account_id: 'odd', debit: 1, credit: 0 }, { account_id: 'odd', debit: 0, credit: 1 }]);
   book('2026-03-24', 'Bon fiscal', 'BF 1', [{ account_id: 'fees', debit: 100, credit: 0 }, { account_id: 'vat_deductible', debit: 21, credit: 0 }, { account_id: 'cash', debit: 0, credit: 121 }]);
