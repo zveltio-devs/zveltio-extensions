@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.0 (2026-12-28)
+
+- feat: what employees spent, posted by **Accounting** 4.8.0, has its tax codes, and what is paid back on it is among the payments
+
 ## 3.4.0 (2026-12-28)
 
 - feat: what a till sold, posted by **Accounting** 4.7.0, has its tax codes and is in the journal of sales

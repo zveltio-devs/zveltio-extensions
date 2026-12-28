@@ -60,7 +60,12 @@
           "stock",
           "cost_of_goods",
           "asset_suppliers",
-          "vat_not_deducted"
+          "vat_not_deducted",
+          "employees",
+          "travel",
+          "protocol",
+          "fuel",
+          "supplies"
         ]
       },
       "translations": {
@@ -89,7 +94,12 @@
             "stock": "Goods in stock",
             "cost_of_goods": "Cost of goods sold",
             "asset_suppliers": "Suppliers of fixed assets",
-            "vat_not_deducted": "VAT not taken back"
+            "vat_not_deducted": "VAT not taken back",
+            "employees": "What employees are owed for expenses",
+            "travel": "Travel, meals and accommodation",
+            "protocol": "Entertaining clients",
+            "fuel": "Fuel",
+            "supplies": "Supplies"
           }
         },
         "ro": {
@@ -118,7 +128,12 @@
             "stock": "Mărfuri în stoc",
             "cost_of_goods": "Costul mărfurilor vândute",
             "asset_suppliers": "Furnizori de imobilizări",
-            "vat_not_deducted": "TVA nedeductibilă"
+            "vat_not_deducted": "TVA nedeductibilă",
+            "employees": "Datorii către angajați din deconturi",
+            "travel": "Deplasări, masă și cazare",
+            "protocol": "Protocol",
+            "fuel": "Combustibil",
+            "supplies": "Materiale"
           }
         },
         "de": {
@@ -147,7 +162,12 @@
             "stock": "Warenbestand",
             "cost_of_goods": "Wareneinsatz",
             "asset_suppliers": "Lieferanten von Anlagevermögen",
-            "vat_not_deducted": "Nicht abziehbare Vorsteuer"
+            "vat_not_deducted": "Nicht abziehbare Vorsteuer",
+            "employees": "Schulden an Mitarbeitende aus Auslagen",
+            "travel": "Reisen, Verpflegung und Unterkunft",
+            "protocol": "Bewirtung",
+            "fuel": "Kraftstoff",
+            "supplies": "Material"
           }
         },
         "fr": {
@@ -176,7 +196,12 @@
             "stock": "Marchandises en stock",
             "cost_of_goods": "Coût des marchandises vendues",
             "asset_suppliers": "Fournisseurs d’immobilisations",
-            "vat_not_deducted": "TVA non déductible"
+            "vat_not_deducted": "TVA non déductible",
+            "employees": "Dettes envers le personnel (notes de frais)",
+            "travel": "Déplacements, repas et hébergement",
+            "protocol": "Réception",
+            "fuel": "Carburant",
+            "supplies": "Fournitures"
           }
         },
         "es": {
@@ -205,7 +230,12 @@
             "stock": "Mercancías en existencias",
             "cost_of_goods": "Coste de las mercancías vendidas",
             "asset_suppliers": "Proveedores de inmovilizado",
-            "vat_not_deducted": "IVA no deducible"
+            "vat_not_deducted": "IVA no deducible",
+            "employees": "Deudas con empleados por gastos",
+            "travel": "Viajes, comidas y alojamiento",
+            "protocol": "Representación",
+            "fuel": "Combustible",
+            "supplies": "Material"
           }
         },
         "it": {
@@ -234,7 +264,12 @@
             "stock": "Merci in magazzino",
             "cost_of_goods": "Costo delle merci vendute",
             "asset_suppliers": "Fornitori di immobilizzazioni",
-            "vat_not_deducted": "IVA indetraibile"
+            "vat_not_deducted": "IVA indetraibile",
+            "employees": "Debiti verso dipendenti per spese",
+            "travel": "Viaggi, pasti e alloggio",
+            "protocol": "Rappresentanza",
+            "fuel": "Carburante",
+            "supplies": "Materiali di consumo"
           }
         },
         "hu": {
@@ -263,7 +298,12 @@
             "stock": "Árukészlet",
             "cost_of_goods": "Eladott áruk költsége",
             "asset_suppliers": "Tárgyieszköz-szállítók",
-            "vat_not_deducted": "Le nem vonható áfa"
+            "vat_not_deducted": "Le nem vonható áfa",
+            "employees": "Tartozás a dolgozóknak (költségek)",
+            "travel": "Utazás, étkezés és szállás",
+            "protocol": "Reprezentáció",
+            "fuel": "Üzemanyag",
+            "supplies": "Anyagok"
           }
         },
         "nl": {
@@ -292,7 +332,12 @@
             "stock": "Goederen in voorraad",
             "cost_of_goods": "Kostprijs verkochte goederen",
             "asset_suppliers": "Leveranciers van vaste activa",
-            "vat_not_deducted": "Niet-aftrekbare btw"
+            "vat_not_deducted": "Niet-aftrekbare btw",
+            "employees": "Schulden aan werknemers voor onkosten",
+            "travel": "Reizen, maaltijden en verblijf",
+            "protocol": "Representatie",
+            "fuel": "Brandstof",
+            "supplies": "Materialen"
           }
         },
         "pl": {
@@ -321,7 +366,12 @@
             "stock": "Towary w magazynie",
             "cost_of_goods": "Koszt sprzedanych towarów",
             "asset_suppliers": "Dostawcy środków trwałych",
-            "vat_not_deducted": "VAT nieodliczony"
+            "vat_not_deducted": "VAT nieodliczony",
+            "employees": "Zobowiązania wobec pracowników z rozliczeń",
+            "travel": "Podróże, posiłki i noclegi",
+            "protocol": "Reprezentacja",
+            "fuel": "Paliwo",
+            "supplies": "Materiały"
           }
         }
       }

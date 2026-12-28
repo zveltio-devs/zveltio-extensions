@@ -56,6 +56,7 @@
   "finance.accounting.input.consoles": "Venta de consolas, tabletas o portátiles con inversión del sujeto pasivo",
   "finance.accounting.input.cost_center_id": "Código del centro de coste",
   "finance.accounting.input.deduct": "IVA deducido",
+  "finance.accounting.input.expenses": "Contabilizar los informes de gastos aprobados",
   "finance.accounting.input.from": "Desde",
   "finance.accounting.input.grain": "Venta de cereales con inversión del sujeto pasivo",
   "finance.accounting.input.kind": "Periodo de IVA (vacío: según los datos)",

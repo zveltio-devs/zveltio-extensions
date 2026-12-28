@@ -191,6 +191,11 @@ var PURPOSES = {
   stock: ["371", "Mărfuri", "asset"],
   cost_of_goods: ["607", "Cheltuieli privind mărfurile", "expense"],
   purchases: ["628", "Alte cheltuieli cu serviciile executate de terți", "expense"],
+  employees: ["4281", "Alte datorii în legătură cu personalul", "liability"],
+  travel: ["625", "Cheltuieli cu deplasări, detașări și transferări", "expense"],
+  protocol: ["623", "Cheltuieli de protocol, reclamă și publicitate", "expense"],
+  fuel: ["6022", "Cheltuieli privind combustibilii", "expense"],
+  supplies: ["604", "Cheltuieli privind materialele nestocate", "expense"],
   vat_collected: ["4427", "TVA colectată", "liability"],
   vat_deductible: ["4426", "TVA deductibilă", "asset"],
   vat_pending: ["4428", "TVA neexigibilă", "liability"],
@@ -667,6 +672,99 @@ function tillEntry({ session, date, orders, service, registered }) {
     ...unknown ? { check: "till_vat" } : {}
   };
 }
+var SPENT = { travel: "travel", meals: "travel", accommodation: "travel", entertainment: "protocol", fuel: "fuel", supplies: "supplies" };
+var rateOf = (whole, vat) => [21, 11].find((r) => Math.abs(vat - whole * r / (100 + r)) <= 2);
+function claimEntries({ report: r, date, expenses, trips, perDiem, paid, registered }, rateAt) {
+  const currency = text(r.currency) || "RON";
+  const partner = text(r.claimant);
+  const number = text(r.title).slice(0, 100);
+  const costs = [];
+  let own = 0;
+  let asked = false;
+  const add = ({ amount, ...l }) => {
+    const same = costs.find((c) => c.to === l.to && c.note === l.note && c.vat?.kind === l.vat?.kind && !c.vat === !l.vat);
+    if (!same)
+      return costs.push({ amount, ...l });
+    same.amount += amount;
+    if (same.vat && l.vat)
+      same.vat.base += l.vat.base;
+  };
+  const taken = new Map;
+  for (const e of expenses) {
+    const whole = toCents(Number(e.amount ?? 0) * Number(e.exchange_rate ?? 1));
+    const vat = toCents(e.tax_amount);
+    const to = SPENT[text(e.category)] ?? "purchases";
+    if (e.is_reimbursable === false)
+      own += whole;
+    if (vat !== 0 && registered !== false)
+      asked = true;
+    const rate = registered && vat !== 0 && currency === "RON" && (text(e.currency) || "RON") === "RON" ? rateOf(whole, vat) : undefined;
+    if (!rate) {
+      add({ to, amount: whole });
+      continue;
+    }
+    const lost = to === "fuel" ? vat - Math.round(vat / 2) : 0;
+    const lostBase = to === "fuel" ? whole - vat - Math.round((whole - vat) / 2) : 0;
+    if (lost) {
+      add({ to, amount: lostBase, note: NOT_DEDUCTED });
+      add({ to: "vat_not_deducted", amount: lost, note: NOT_DEDUCTED });
+    }
+    const kind = `bought_${rate}`;
+    const had = taken.get(`${to}:${kind}`) ?? { to, kind, base: 0, vat: 0 };
+    had.base += whole - vat - lostBase;
+    had.vat += vat - lost;
+    taken.set(`${to}:${kind}`, had);
+  }
+  const road = trips.reduce((s, m) => s + toCents(Number(m.distance_km) * Number(m.rate_per_km)), 0);
+  const days = perDiem.reduce((s, p) => s + toCents(toCents(Number(p.rate) * Number(p.day_percent ?? 100) / 100) / 100 - Number(p.meals_deducted ?? 0)), 0);
+  if (road + days)
+    add({ to: "travel", amount: road + days });
+  for (const t of taken.values()) {
+    costs.push({ to: t.to, amount: t.base }, { to: "vat_deductible", amount: t.vat, vat: { kind: t.kind, base: t.base } });
+  }
+  const total = costs.reduce((s, { amount }) => s + amount, 0);
+  const rate = currency === "RON" ? 1 : rateAt(currency, date);
+  const totalLei = times(total, rate ?? 0);
+  const owedLei = times(total - own, rate ?? 0);
+  const base = { currency, number, partner };
+  const named = `${number}${partner ? `, ${partner}` : ""}`;
+  const out = [
+    {
+      ...base,
+      key: `expense_reports:${r.id}`,
+      kind: "expenses",
+      date,
+      total,
+      rate: rate || 1,
+      description: `Decont ${named}`,
+      lines: drop0([
+        ...share(totalLei, costs.map((l) => [l, l.amount])).map(([l, amount]) => ({ ...l, amount })),
+        { to: "employees", amount: -owedLei, ...currency === "RON" ? {} : { foreign: total - own } },
+        { to: "clearing", amount: owedLei - totalLei }
+      ]),
+      ...asked ? { check: "receipt_vat" } : {},
+      ...!rate ? { problem: noRate(currency, date) } : asked && registered === null ? { problem: "Fill in the company details in Invoicing: whether the firm is registered for VAT decides how its expenses are posted." } : {}
+    }
+  ];
+  const balance = new Balance(total - own, owedLei, 0, rate ?? 0);
+  for (const p of [...paid].sort(byDate("payment_date"))) {
+    const amount = toCents(p.amount);
+    const paidOn = day2(p.payment_date);
+    const today = currency === "RON" ? 1 : rateAt(currency, paidOn);
+    out.push({
+      ...base,
+      key: `expense_reimbursements:${p.id}`,
+      kind: "payment",
+      date: paidOn,
+      total: amount,
+      rate: today ?? 1,
+      description: `Plată decont ${named}`,
+      lines: settlement({ way: "out", amount, currency, rate: today, closed: balance.settle(amount), money: moneyIn(p.payment_method, PAID, currency), partner: "employees" }),
+      ...rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }
+    });
+  }
+  return out;
+}
 
 // engine/documents.ts
 var DOCS = "posted_documents";
@@ -677,6 +775,9 @@ var PARTS = "purchase_parts";
 var AGAIN = "again";
 var MOVES = "stock_movements";
 var TILLS = "pos_sessions";
+var CLAIMS = "expense_reports";
+var ASKED = { [MOVES]: "stock_cost", [TILLS]: "till", [CLAIMS]: "expenses" };
+var off = (s, collection) => (collection in ASKED) && !s[ASKED[collection]];
 var RUN_CALLS2 = 700;
 var RUN_MS = 35000;
 var RATE_DAYS = 7;
@@ -858,7 +959,7 @@ async function settle(run, root) {
   await host.collections.insert(DOCS, {
     key: root.key,
     root: root.key,
-    kind: root.key.startsWith(TILLS) ? "till" : root.key.startsWith("purchase") ? "purchase" : root.key.startsWith("credit") ? "credit_note" : "sale",
+    kind: root.key.startsWith(TILLS) ? "till" : root.key.startsWith(CLAIMS) ? "expenses" : root.key.startsWith("purchase") ? "purchase" : root.key.startsWith("credit") ? "credit_note" : "sale",
     document_date: day(doc.issue_date),
     document_number: doc.number ?? null,
     partner: doc.client_name ?? doc.supplier_name ?? null,
@@ -938,11 +1039,29 @@ async function till(run, id) {
   });
   return settle(run, { key: entry.key, seen: markOf(run, TILLS, session), doc: { issue_date: date, number: session.name }, entries: [entry] });
 }
+async function claim(run, id) {
+  const { host } = run;
+  const report = await host.collections.read(CLAIMS, id);
+  run.calls++;
+  if (!report?.approved_at)
+    return;
+  const of = (collection) => all(host, collection, { report_id: id });
+  const [expenses, trips, perDiem, paid] = [await of("expenses"), await of("mileage_entries"), await of("per_diem_entries"), await of("expense_reimbursements")];
+  run.calls += 4;
+  const date = todayIn(host.timezone, new Date(String(report.approved_at)));
+  const firm = await firmVat(run);
+  const rateAt = await ratesFor(run, currencyOf(report), [date, ...paid.map((p) => day(p.payment_date))]);
+  const entries = claimEntries({ report, date, expenses, trips, perDiem, paid, registered: firm && firm !== "none" }, rateAt);
+  const doc = { issue_date: date, number: String(report.title).slice(0, 100), client_name: report.claimant, total: report.grand_total, currency: report.currency };
+  return settle(run, { key: `${CLAIMS}:${id}`, seen: `${report.updated_at}|${run.from}`, doc, entries });
+}
 async function document(run, collection, id) {
   if (collection === MOVES)
     return goodsDay(run, id, (await goodsSince(run, id, id)).days.get(id) ?? []);
   if (collection === TILLS)
     return till(run, id);
+  if (collection === CLAIMS)
+    return claim(run, id);
   const { host } = run;
   const c = host.collections;
   const doc = await c.read(collection, id);
@@ -999,6 +1118,8 @@ async function document(run, collection, id) {
 function idle(collection, d, from, timezone) {
   if (collection === TILLS)
     return todayIn(timezone, new Date(String(d.closed_at))) < from;
+  if (collection === CLAIMS)
+    return Boolean(d.reimbursed_at) && todayIn(timezone, new Date(String(d.reimbursed_at))) < from;
   if (d.status === "received" || d.status === "rejected")
     return true;
   const old = day(d.issue_date) < from;
@@ -1018,7 +1139,8 @@ var SCAN = {
   },
   credit_notes: { filter: { status: { neq: "draft" } }, fields: "id,updated_at,issue_date,status,original_invoice_id" },
   purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" },
-  [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" }
+  [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" },
+  [CLAIMS]: { filter: { status: { in: ["approved", "reimbursed"] } }, fields: "id,updated_at,reimbursed_at" }
 };
 async function changed(run, collection, since) {
   const { host } = run;
@@ -1037,7 +1159,7 @@ async function changed(run, collection, since) {
     const known = new Map(rows.map((r) => [String(r.key), r]));
     for (const d of found) {
       const row = known.get(`${collection}:${d.id}`);
-      if (row ? !row.seen || row.seen === markOf(run, collection, d) : idle(collection, d, run.from, host.timezone))
+      if (row ? !row.seen || row.seen === (collection === CLAIMS ? `${d.updated_at}|${run.from}` : markOf(run, collection, d)) : idle(collection, d, run.from, host.timezone))
         continue;
       if (spent(run))
         return false;
@@ -1171,7 +1293,7 @@ async function postAll(host) {
   const revalued = s.month_end ? day(s.month_end) : null;
   const since = s.checked_on && revalued === until ? shift(day(s.checked_on), -1) : null;
   for (const collection of Object.keys(SCAN)) {
-    if (collection === TILLS && !s.till)
+    if (off(s, collection))
       continue;
     if (!await changed(run, collection, since))
       return;
@@ -1191,7 +1313,7 @@ async function postAll(host) {
     if (spent(run))
       return;
     const [collection, id] = root.split(":");
-    if (collection === MOVES && !s.stock_cost || collection === TILLS && !s.till)
+    if (off(s, collection))
       continue;
     await document(run, collection, id);
   }

@@ -2,7 +2,7 @@
 // own rules (`entries.ts`), so what is tested is the pair as it runs: the same
 // invoices, posted there and reported here.
 import { boughtOf } from '../../../../finance/accounting/engine/documents';
-import { type Entry, PURPOSES, purchaseEntries, saleEntries, tillEntry } from '../../../../finance/accounting/engine/entries';
+import { type Entry, PURPOSES, purchaseEntries, saleEntries, tillEntry, claimEntries } from '../../../../finance/accounting/engine/entries';
 import type { Records } from '../engine/books';
 import type { Row } from '../engine/codes';
 import type { Company } from '../engine/d406';
@@ -175,6 +175,16 @@ function hardCases({ r, book, post, sale, buy, c1, s1 }: any): void {
       registered: true,
     }),
   ]);
+  // What an employee spent, with half of the VAT on fuel, paid back.
+  post('expense_reports:x1', claimEntries({
+    report: { id: 'x1', title: 'Decont 1', claimant: 'Ana Pop' },
+    date: '2026-03-26',
+    expenses: [{ category: 'fuel', amount: 242, tax_amount: 42 }, { category: 'supplies', amount: 55.5, tax_amount: 5.5 }],
+    trips: [],
+    perDiem: [],
+    paid: [{ id: 'x1p', amount: 297.5, payment_date: '2026-03-27', payment_method: 'cash' }],
+    registered: true,
+  }, () => null));
   book('2026-03-24', 'DVI', 'DVI 1', [{ account_id: 'vat_deductible', debit: 21, credit: 0, vat_kind: 'import_21', vat_base: 100 }, { account_id: 'bank', debit: 0, credit: 21 }]);
   book('2026-03-23', 'Alt cont', 'NC 3', [{ account_id: 'odd', debit: 1, credit: 0 }, { account_id: 'odd', debit: 0, credit: 1 }]);
   book('2026-03-24', 'Bon fiscal', 'BF 1', [{ account_id: 'fees', debit: 100, credit: 0 }, { account_id: 'vat_deductible', debit: 21, credit: 0 }, { account_id: 'cash', debit: 0, credit: 121 }]);

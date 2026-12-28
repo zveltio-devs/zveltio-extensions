@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.8.0 (2026-12-28)
+
+- feat: an expense report posts by itself when it is approved, and so does what is paid back on it: 625, 623, 6022, 604 or 628 and 4426 = 4281, then 4281 = 5121 or 5311. VAT is taken back from receipts in lei at 21% or 11%, half of it for fuel, and D300 holds it. What the firm paid itself waits on 473. Choose it with **Post documents from a day on**; it is off until then
+
 ## 4.7.0 (2026-12-28)
 
 - feat: a till of **Point of Sale** posts by itself when its session is closed: 5311, 5125 or 5121 = 707/704 + 4427, by VAT rate, with the loyalty points used taken off the price. D300 holds it. Choose it with **Post documents from a day on**; it is off until then. A sale without VAT, or at a rate the return has no row for, is under **To check**

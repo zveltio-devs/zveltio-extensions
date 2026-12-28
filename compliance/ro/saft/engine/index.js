@@ -611,7 +611,8 @@ function booksOf(r) {
     const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map;
     const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate && !notTaken(i.code)).map((i) => i.code))];
     const till = from?.kind === "till";
-    const hand = from && !till ? new Map : handVat(lines, date);
+    const says = till || from?.kind === "expenses";
+    const hand = from && !says ? new Map : handVat(lines, date);
     const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
     const out = [];
     for (const l of lines) {
@@ -652,7 +653,7 @@ function booksOf(r) {
           own = [...new Set(codes.map((c) => code.startsWith("4428") ? c : dueCode(c)))];
         else if (closing)
           own = ["380200"];
-        else if (!from || till)
+        else if (!from || says)
           note({ note: "vat_by_hand", date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
       }
       out.push({ ...common, amount, taxes: own.map((c) => ({ code: c, base: 0, amount: 0 })) });
@@ -719,7 +720,7 @@ function booksOf(r) {
       const at = money.map((l) => codeOf(l.account_id));
       const how = paid ? text(paid.payment_method) : at.some((c) => /^53[12]/.test(c)) ? "cash" : at.some((c) => c.startsWith("5125")) ? "card" : "transfer";
       const [method, mechanism] = PAID_BY[how] ?? PAID_BY.other;
-      const to = lines.filter((l) => from ? sideOf(codeOf(l.account_id)) : !isMoney(codeOf(l.account_id)) && !beside(codeOf(l.account_id)));
+      const to = lines.filter((l) => party ? sideOf(codeOf(l.account_id)) : !isMoney(codeOf(l.account_id)) && !beside(codeOf(l.account_id)));
       if (to.length) {
         payments.push({
           reference: text(paid?.reference) || number || text(e.id).replace(/-/g, ""),
@@ -957,7 +958,7 @@ async function records(host, own, from, to) {
     if (!inside(p.document_date))
       continue;
     const it = { date: day(p.document_date), number: text(p.document_number), partner: text(p.partner), amount: cents(p.amount) };
-    if (p.status === "problem" && ["receipt", "payment", "revaluation", "cost_of_goods", "till"].includes(text(p.kind)))
+    if (p.status === "problem" && ["receipt", "payment", "revaluation", "cost_of_goods", "till", "expenses"].includes(text(p.kind)))
       notes.push({ note: "not_posted", ...it });
     else if (p.to_check)
       notes.push({ note: "posting_check", ...it });

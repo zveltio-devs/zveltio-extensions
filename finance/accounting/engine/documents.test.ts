@@ -14,7 +14,7 @@ const YEAR = { year: 2026, start_date: '2026-01-01', end_date: '2026-12-31', sta
 
 /** Accounting beside the three extensions it reads, over the same records. */
 function firm(profile: Row | null, rows: Record<string, Row[]>) {
-  const others = ['../../../masterdata/', '../../invoicing/', '../../purchases/', '../../../operations/inventory/', '../../../operations/pos/'].map((dir) => ({ dir: at(dir) }));
+  const others = ['../../../masterdata/', '../../invoicing/', '../../purchases/', '../../../operations/inventory/', '../../../operations/pos/', '../../expenses/'].map((dir) => ({ dir: at(dir) }));
   const all: Record<string, Row[]> = {
     fiscal_years: [YEAR],
     company_profile: profile ? [{ singleton: 'company', name: 'Firma Noastra SRL', vat_payer: true, vat_on_collection: false, ...profile }] : [],
@@ -568,6 +568,74 @@ describe('the job', () => {
       const none = await tills({ ...rows(), pos_orders: [], pos_order_lines: [] });
       expect(none.ledger()).toEqual({});
       expect(none.document(`pos_sessions:${id(1)}`)).toMatchObject({ kind: 'till', status: 'not_posted' });
+    });
+  });
+
+  describe('what employees spent', () => {
+    const id = (k: number) => `88888888-0000-4000-8000-${String(k).padStart(12, '0')}`;
+    const report = (over: Row = {}): Row => ({
+      id: id(1), title: 'Cluj', claimant: 'Ana Pop', status: 'approved', currency: 'RON', approved_at: '2026-03-12T10:00:00.000Z', grand_total: 374, reimbursed_amount: 0,
+      created_at: '2026-03-12T06:00:00.000Z', updated_at: '2026-03-12T10:00:00.000Z', ...over,
+    });
+    const spent = (k: number, over: Row): Row => ({ id: id(k), report_id: id(1), date: '2026-03-10', currency: 'RON', exchange_rate: 1, tax_amount: 0, is_reimbursable: true, ...over });
+    const trip = (over: Row = {}): Record<string, Row[]> => ({
+      expense_reports: [report(over)],
+      expenses: [
+        spent(2, { category: 'fuel', amount: 121, tax_amount: 21 }),
+        spent(3, { category: 'meals', amount: 55.5, tax_amount: 5.5 }),
+        spent(4, { category: 'accommodation', amount: 200, is_reimbursable: false }),
+        spent(5, { category: 'other', amount: 30, tax_amount: 3 }),
+      ],
+      mileage_entries: [{ id: id(6), report_id: id(1), date: '2026-03-10', from_location: 'Brașov', to_location: 'Cluj', distance_km: 100, rate_per_km: 1.2, vehicle_type: 'personal' }],
+      per_diem_entries: [{ id: id(7), report_id: id(1), date: '2026-03-10', destination: 'Cluj', rate: 57.5, currency: 'RON', is_domestic: true, day_percent: 100, partial_day: false, meals_deducted: 10 }],
+    });
+    const claims = async (rows = trip(), profile: Row | null = {}, expenses = true) => {
+      const w = await world(profile, rows);
+      await w.books.action('startPosting', { from: '2026-01-01', expenses });
+      await w.books.runQueued();
+      return w;
+    };
+
+    it('is posted when the report is approved: costs, VAT by its rate and half of it for fuel, and what the employee is owed until paid', async () => {
+      const w = await claims();
+      expect(w.ledger()).toEqual({ 6022: 100, 635: 10.5, 4426: 16, 625: 417.5, 628: 30, 473: -200, 4281: -374 });
+      expect(w.document(`expense_reports:${id(1)}`)).toMatchObject({ kind: 'expenses', status: 'posted', amount: 574, partner: 'Ana Pop', document_date: '2026-03-12', to_check: 'receipt_vat' });
+      expect(w.books.rows('journal_lines').filter((l) => l.vat_kind).map((l) => [l.vat_kind, l.vat_base, l.debit]).sort()).toEqual([['bought_11', 50, 5.5], ['bought_21', 50, 10.5]]);
+      w.books.rows('expense_reimbursements').push({ id: id(8), report_id: id(1), amount: 374, currency: 'RON', payment_date: '2026-03-20', payment_method: 'transfer', ...fresh() });
+      w.touch('expense_reports', id(1), { status: 'reimbursed', reimbursed_amount: 374, reimbursed_at: '2026-03-20T10:00:00.000Z' });
+      await w.run();
+      expect(w.ledger()).toMatchObject({ 5121: -374, 473: -200 });
+      expect(w.ledger()[4281]).toBeUndefined();
+      const entries = w.books.rows('journal_entries').length;
+      expect(entries).toBe(2);
+      await w.run();
+      expect(w.books.rows('journal_entries')).toHaveLength(entries);
+    });
+
+    it('a firm that is not registered takes no VAT back, and one that has not said waits', async () => {
+      const w = await claims(trip(), { vat_payer: false });
+      expect(w.ledger()).toEqual({ 6022: 121, 625: 423, 628: 30, 473: -200, 4281: -374 });
+      expect(w.document(`expense_reports:${id(1)}`).to_check).toBeNull();
+      expect((await claims(trip(), null)).document(`expense_reports:${id(1)}`)).toMatchObject({ status: 'problem' });
+    });
+
+    it('waits to be approved, and is left alone unless asked', async () => {
+      expect((await claims(trip({ status: 'submitted', approved_at: null }))).ledger()).toEqual({});
+      expect((await claims(trip(), {}, false)).ledger()).toEqual({});
+    });
+
+    it('in another currency, the rate of the day it was approved, and the difference when it is paid back', async () => {
+      const w = await claims({
+        expense_reports: [report({ currency: 'EUR', grand_total: 100 })],
+        expenses: [spent(2, { category: 'accommodation', amount: 100, currency: 'EUR', tax_amount: 9 })],
+        exchange_rates: [
+          { id: id(20), from_currency: 'EUR', to_currency: 'RON', date: '2026-03-12', rate: 5 },
+          { id: id(21), from_currency: 'EUR', to_currency: 'RON', date: '2026-03-20', rate: 5.1 },
+        ],
+        expense_reimbursements: [{ id: id(8), report_id: id(1), amount: 100, currency: 'EUR', payment_date: '2026-03-20', payment_method: 'transfer', ...fresh() }],
+      });
+      expect(w.ledger()).toMatchObject({ 625: 500, 5124: -510, 6651: 10 });
+      expect(w.ledger()[4281]).toBeUndefined();
     });
   });
 

@@ -1,7 +1,8 @@
 # Accounting
 
 Double-entry books: the chart of accounts, entries, budgets, the reports, and the
-Romanian VAT return (D300). Invoices, payments and tills post themselves.
+Romanian VAT return (D300). Invoices, payments, tills and
+expense reports post themselves.
 
 ## First steps
 
@@ -17,6 +18,9 @@ Romanian VAT return (D300). Invoices, payments and tills post themselves.
    **Post what the tills sold** posts each session of **Point of Sale** when it is closed:
    the money, the income, and its VAT by rate, with the points customers used taken off.
    Leave it off if you book the Z report of your fiscal cash register instead.
+   **Post what employees spent** posts each report of **Expenses** when it is approved, and
+   what is paid back on it: 625, 623, 6022, 604 or 628 = 4281. Whether its VAT is taken
+   back is read from the company details in **Invoicing**.
 
 ## Every month
 
@@ -34,6 +38,10 @@ Romanian VAT return (D300). Invoices, payments and tills post themselves.
   edited: **Void entry** writes its reversal.
   On a customer's or a supplier's account, opening balances included, give the line its
   partner: D406 reports what is owed by partner.
+- **Expense reports**: VAT on receipts is taken back by itself when it is all at 21% or
+  11%, and half of it for fuel. It is right only where the receipt names your firm's tax
+  code: they wait under **To check**. What the firm paid itself is on 473 until you book its
+  line of the bank statement there.
 - **VAT by hand**: on the line of 4426 or 4427, choose what the VAT is for. A day at a till
   that does not post itself is sold, a receipt is bought, a customs declaration (DVI) is imported, with the customs value
   as its base. The VAT return and D406 then hold it.

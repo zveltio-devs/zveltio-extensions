@@ -14,5 +14,6 @@ given back.
 5. **Reimburse**: the whole sum, or a part; the rest stays owed.
 
 The rates per km and per day are typed for each trip: the extension does not know
-the legal limits. It records the reimbursement, it does not make the bank transfer
-or the entry in **Accounting**.
+the legal limits. It records the reimbursement, it does not make the bank transfer.
+**Accounting** can post an approved report by itself: write on each expense the VAT of its
+receipt.

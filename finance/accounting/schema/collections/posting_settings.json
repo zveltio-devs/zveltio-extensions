@@ -218,6 +218,37 @@
       }
     },
     {
+      "name": "expenses",
+      "type": "boolean",
+      "label": "Expense reports posted",
+      "translations": {
+        "ro": {
+          "label": "Deconturile se înregistrează"
+        },
+        "de": {
+          "label": "Spesenabrechnungen werden gebucht"
+        },
+        "fr": {
+          "label": "Notes de frais comptabilisées"
+        },
+        "es": {
+          "label": "Informes de gastos contabilizados"
+        },
+        "it": {
+          "label": "Note spese registrate"
+        },
+        "hu": {
+          "label": "Költségelszámolások könyvelése"
+        },
+        "nl": {
+          "label": "Onkostendeclaraties geboekt"
+        },
+        "pl": {
+          "label": "Rozliczenia wydatków księgowane"
+        }
+      }
+    },
+    {
       "name": "month_end",
       "type": "date",
       "label": "Currencies revalued up to",

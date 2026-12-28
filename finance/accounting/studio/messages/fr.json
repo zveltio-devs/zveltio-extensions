@@ -56,6 +56,7 @@
   "finance.accounting.input.consoles": "Vente de consoles, tablettes ou portables en autoliquidation",
   "finance.accounting.input.cost_center_id": "Code du centre de coûts",
   "finance.accounting.input.deduct": "TVA déduite",
+  "finance.accounting.input.expenses": "Comptabiliser les notes de frais approuvées",
   "finance.accounting.input.from": "À partir du",
   "finance.accounting.input.grain": "Vente de céréales en autoliquidation",
   "finance.accounting.input.kind": "Période de TVA (vide : selon les données)",

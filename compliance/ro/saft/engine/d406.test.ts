@@ -105,6 +105,11 @@ describe('a month with everything that goes wrong', () => {
     const booked = (number: string) => lines(b).filter((l) => l.document === number).map((l) => `${l.account} ${l.amount.lei} ${l.taxes[0]?.code} ${l.taxes[0]?.amount}`);
     expect(booked('Z 1')).toEqual(['5311 23200 000000 0', '707 10000 310344 2100', '704 10000 310351 1100', '4427 2100 310344 0', '4427 1100 310351 0']);
     expect(booked('Casa 1')).toEqual(['5311 7280 000000 0', '704 3000 000000 0', '4427 750 000000 0', '707 2000 310344 420', '4427 420 310344 0', '707 1000 310351 110', '4427 110 310351 0']);
+    expect(booked('Decont 1')).toEqual([
+      '5311 29750 000000 0', '4281 29750 000000 0',
+      '6022 10000 301104 2100', '635 2100 000000 0', '6022 10000 000000 0', '4426 2100 301104 0', '604 5000 301105 550', '4426 550 301105 0', '4281 29750 000000 0',
+    ]);
+    expect(b.payments.filter((p) => p.description.includes('Decont 1')).map((p) => p.lines.map((l) => [l.account, l.side, l.amount.lei]))).toEqual([[['4281', 'D', 29750]]]);
     expect(booked('DVI 1')).toEqual(['4426 2100 301204 0', '5121 2100 000000 0']);
   });
   it('an advance is on 419 with the code of its rate, and the final invoice takes it off', () => {

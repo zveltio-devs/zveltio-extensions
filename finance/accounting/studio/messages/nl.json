@@ -56,6 +56,7 @@
   "finance.accounting.input.consoles": "Consoles, tablets of laptops verkocht met verlegging",
   "finance.accounting.input.cost_center_id": "Kostenplaatscode",
   "finance.accounting.input.deduct": "Afgetrokken btw",
+  "finance.accounting.input.expenses": "Boek goedgekeurde onkostendeclaraties",
   "finance.accounting.input.from": "Vanaf",
   "finance.accounting.input.grain": "Granen verkocht met verlegging",
   "finance.accounting.input.kind": "Btw-tijdvak (leeg: uit de gegevens)",
