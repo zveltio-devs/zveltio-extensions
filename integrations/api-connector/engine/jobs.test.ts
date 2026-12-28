@@ -313,9 +313,7 @@ describe('receive', () => {
 // Both jobs run in the engine's job runner (jobs.js): the module carries none,
 // and the load needs none (the extension is isolated, ADR 0062).
 describe('isolated load', () => {
-  it('the manifest declares the runner jobs; the module exports `receive` for an in-process load', async () => {
-    const mod = (await import('./index.js')).default as { jobs?: Record<string, unknown> };
-    expect(typeof mod.jobs?.receive).toBe('function');
+  it('the manifest declares the runner jobs', () => {
     expect((manifest.jobs as Row[]).map((j) => j.name).sort()).toEqual(['call', 'receive']);
     expect(manifest.engine.isolation).toBeUndefined();
   });
