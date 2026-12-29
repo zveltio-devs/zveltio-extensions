@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Foglalás",
+  "operations.appointments.calendar": "Naptár",
+  "operations.appointments.cancel": "Időpont lemondása",
+  "operations.appointments.client": "Ügyfél",
+  "operations.appointments.closures": "Szabadnapok",
+  "operations.appointments.done": "Teljesült",
+  "operations.appointments.email": "E-mail",
+  "operations.appointments.hours": "Munkaidő",
+  "operations.appointments.list": "Lista",
+  "operations.appointments.missed": "Nem jelent meg",
+  "operations.appointments.move": "Áthelyezés",
+  "operations.appointments.notes": "Megjegyzések",
+  "operations.appointments.phone": "Telefon",
+  "operations.appointments.requests": "A webhelyről",
+  "operations.appointments.resource": "Kinél",
+  "operations.appointments.resources": "Személyek és termek",
+  "operations.appointments.service": "Szolgáltatás",
+  "operations.appointments.services": "Szolgáltatások",
+  "operations.appointments.settings": "Beállítások",
+  "operations.appointments.start": "Kezdete",
+  "operations.appointments.title": "Időpontok"
+}

@@ -1,0 +1,541 @@
+{
+  "name": "appointments",
+  "displayName": "Appointments",
+  "translations": {
+    "ro": {
+      "displayName": "Programări"
+    },
+    "de": {
+      "displayName": "Termine"
+    },
+    "fr": {
+      "displayName": "Rendez-vous"
+    },
+    "es": {
+      "displayName": "Citas"
+    },
+    "it": {
+      "displayName": "Appuntamenti"
+    },
+    "hu": {
+      "displayName": "Időpontok"
+    },
+    "nl": {
+      "displayName": "Afspraken"
+    },
+    "pl": {
+      "displayName": "Wizyty"
+    }
+  },
+  "fields": [
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Appointment",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Programare"
+        },
+        "de": {
+          "label": "Termin"
+        },
+        "fr": {
+          "label": "Rendez-vous"
+        },
+        "es": {
+          "label": "Cita"
+        },
+        "it": {
+          "label": "Appuntamento"
+        },
+        "hu": {
+          "label": "Időpont"
+        },
+        "nl": {
+          "label": "Afspraak"
+        },
+        "pl": {
+          "label": "Wizyta"
+        }
+      }
+    },
+    {
+      "name": "client_name",
+      "type": "text",
+      "label": "Client",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Client"
+        },
+        "de": {
+          "label": "Kunde"
+        },
+        "fr": {
+          "label": "Client"
+        },
+        "es": {
+          "label": "Cliente"
+        },
+        "it": {
+          "label": "Cliente"
+        },
+        "hu": {
+          "label": "Ügyfél"
+        },
+        "nl": {
+          "label": "Klant"
+        },
+        "pl": {
+          "label": "Klient"
+        }
+      }
+    },
+    {
+      "name": "resource_id",
+      "type": "m2o",
+      "label": "With",
+      "options": {
+        "related_collection": "appointment_resources"
+      },
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "La"
+        },
+        "de": {
+          "label": "Bei"
+        },
+        "fr": {
+          "label": "Avec"
+        },
+        "es": {
+          "label": "Con"
+        },
+        "it": {
+          "label": "Con"
+        },
+        "hu": {
+          "label": "Kinél"
+        },
+        "nl": {
+          "label": "Bij"
+        },
+        "pl": {
+          "label": "U kogo"
+        }
+      }
+    },
+    {
+      "name": "service_id",
+      "type": "m2o",
+      "label": "Service",
+      "options": {
+        "related_collection": "appointment_services"
+      },
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Serviciu"
+        },
+        "de": {
+          "label": "Leistung"
+        },
+        "fr": {
+          "label": "Prestation"
+        },
+        "es": {
+          "label": "Servicio"
+        },
+        "it": {
+          "label": "Servizio"
+        },
+        "hu": {
+          "label": "Szolgáltatás"
+        },
+        "nl": {
+          "label": "Dienst"
+        },
+        "pl": {
+          "label": "Usługa"
+        }
+      }
+    },
+    {
+      "name": "starts_at",
+      "type": "datetime",
+      "label": "Starts",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Începe"
+        },
+        "de": {
+          "label": "Beginn"
+        },
+        "fr": {
+          "label": "Début"
+        },
+        "es": {
+          "label": "Empieza"
+        },
+        "it": {
+          "label": "Inizio"
+        },
+        "hu": {
+          "label": "Kezdete"
+        },
+        "nl": {
+          "label": "Begint"
+        },
+        "pl": {
+          "label": "Początek"
+        }
+      }
+    },
+    {
+      "name": "ends_at",
+      "type": "datetime",
+      "label": "Ends",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Se termină"
+        },
+        "de": {
+          "label": "Ende"
+        },
+        "fr": {
+          "label": "Fin"
+        },
+        "es": {
+          "label": "Termina"
+        },
+        "it": {
+          "label": "Fine"
+        },
+        "hu": {
+          "label": "Vége"
+        },
+        "nl": {
+          "label": "Eindigt"
+        },
+        "pl": {
+          "label": "Koniec"
+        }
+      }
+    },
+    {
+      "name": "client_email",
+      "type": "email",
+      "label": "E-mail",
+      "translations": {
+        "ro": {
+          "label": "E-mail"
+        },
+        "de": {
+          "label": "E-Mail"
+        },
+        "fr": {
+          "label": "E-mail"
+        },
+        "es": {
+          "label": "Correo"
+        },
+        "it": {
+          "label": "E-mail"
+        },
+        "hu": {
+          "label": "E-mail"
+        },
+        "nl": {
+          "label": "E-mail"
+        },
+        "pl": {
+          "label": "E-mail"
+        }
+      }
+    },
+    {
+      "name": "client_phone",
+      "type": "phone",
+      "label": "Phone",
+      "translations": {
+        "ro": {
+          "label": "Telefon"
+        },
+        "de": {
+          "label": "Telefon"
+        },
+        "fr": {
+          "label": "Téléphone"
+        },
+        "es": {
+          "label": "Teléfono"
+        },
+        "it": {
+          "label": "Telefono"
+        },
+        "hu": {
+          "label": "Telefon"
+        },
+        "nl": {
+          "label": "Telefoon"
+        },
+        "pl": {
+          "label": "Telefon"
+        }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": {
+          "label": "Observații"
+        },
+        "de": {
+          "label": "Notizen"
+        },
+        "fr": {
+          "label": "Notes"
+        },
+        "es": {
+          "label": "Notas"
+        },
+        "it": {
+          "label": "Note"
+        },
+        "hu": {
+          "label": "Megjegyzések"
+        },
+        "nl": {
+          "label": "Notities"
+        },
+        "pl": {
+          "label": "Uwagi"
+        }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "booked",
+      "options": {
+        "values": [
+          "booked",
+          "done",
+          "cancelled",
+          "missed"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "booked": "Booked",
+            "done": "Done",
+            "cancelled": "Cancelled",
+            "missed": "Did not come"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "booked": "Rezervată",
+            "done": "Efectuată",
+            "cancelled": "Anulată",
+            "missed": "Neprezentat"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "booked": "Gebucht",
+            "done": "Erledigt",
+            "cancelled": "Abgesagt",
+            "missed": "Nicht erschienen"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "booked": "Réservé",
+            "done": "Effectué",
+            "cancelled": "Annulé",
+            "missed": "Absent"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "booked": "Reservada",
+            "done": "Realizada",
+            "cancelled": "Cancelada",
+            "missed": "No se presentó"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "booked": "Prenotato",
+            "done": "Svolto",
+            "cancelled": "Annullato",
+            "missed": "Non presentato"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "booked": "Foglalt",
+            "done": "Teljesült",
+            "cancelled": "Lemondva",
+            "missed": "Nem jelent meg"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "booked": "Geboekt",
+            "done": "Afgerond",
+            "cancelled": "Geannuleerd",
+            "missed": "Niet verschenen"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "booked": "Zarezerwowana",
+            "done": "Zrealizowana",
+            "cancelled": "Anulowana",
+            "missed": "Nie przyszedł"
+          }
+        }
+      }
+    },
+    {
+      "name": "reminder",
+      "type": "enum",
+      "label": "Reminder",
+      "required": true,
+      "defaultValue": "due",
+      "options": {
+        "values": [
+          "due",
+          "sending",
+          "sent",
+          "failed"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "due": "To send",
+            "sending": "Sending",
+            "sent": "Sent",
+            "failed": "Failed"
+          }
+        },
+        "ro": {
+          "label": "Reamintire",
+          "values": {
+            "due": "De trimis",
+            "sending": "Se trimite",
+            "sent": "Trimis",
+            "failed": "Eșuat"
+          }
+        },
+        "de": {
+          "label": "Erinnerung",
+          "values": {
+            "due": "Zu senden",
+            "sending": "Wird gesendet",
+            "sent": "Gesendet",
+            "failed": "Fehlgeschlagen"
+          }
+        },
+        "fr": {
+          "label": "Rappel",
+          "values": {
+            "due": "À envoyer",
+            "sending": "Envoi en cours",
+            "sent": "Envoyé",
+            "failed": "Échec"
+          }
+        },
+        "es": {
+          "label": "Recordatorio",
+          "values": {
+            "due": "Por enviar",
+            "sending": "Enviando",
+            "sent": "Enviado",
+            "failed": "Fallido"
+          }
+        },
+        "it": {
+          "label": "Promemoria",
+          "values": {
+            "due": "Da inviare",
+            "sending": "Invio in corso",
+            "sent": "Inviato",
+            "failed": "Non riuscito"
+          }
+        },
+        "hu": {
+          "label": "Emlékeztető",
+          "values": {
+            "due": "Küldendő",
+            "sending": "Küldés alatt",
+            "sent": "Elküldve",
+            "failed": "Sikertelen"
+          }
+        },
+        "nl": {
+          "label": "Herinnering",
+          "values": {
+            "due": "Te verzenden",
+            "sending": "Wordt verzonden",
+            "sent": "Verzonden",
+            "failed": "Mislukt"
+          }
+        },
+        "pl": {
+          "label": "Przypomnienie",
+          "values": {
+            "due": "Do wysłania",
+            "sending": "Wysyłanie",
+            "sent": "Wysłano",
+            "failed": "Niepowodzenie"
+          }
+        }
+      }
+    }
+  ],
+  "writtenBy": "actions",
+  "relations": [
+    {
+      "name": "appointments_resource_id",
+      "type": "m2o",
+      "field": "resource_id",
+      "target": "appointment_resources",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "appointments_service_id",
+      "type": "m2o",
+      "field": "service_id",
+      "target": "appointment_services",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "operations.fleet.cost": "Cost",
+  "operations.fleet.date": "Date",
+  "operations.fleet.km": "Odometer (km)",
+  "operations.fleet.notes": "Work done",
+  "operations.fleet.number": "Number",
+  "operations.fleet.papers": "Papers",
+  "operations.fleet.recordService": "Record a service visit",
+  "operations.fleet.renew": "Renew",
+  "operations.fleet.services": "Service visits",
+  "operations.fleet.settings": "Settings",
+  "operations.fleet.title": "Fleet",
+  "operations.fleet.validUntil": "Valid until",
+  "operations.fleet.vehicle": "Vehicle",
+  "operations.fleet.vehicles": "Vehicles"
+}

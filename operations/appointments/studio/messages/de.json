@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Buchen",
+  "operations.appointments.calendar": "Kalender",
+  "operations.appointments.cancel": "Termin absagen",
+  "operations.appointments.client": "Kunde",
+  "operations.appointments.closures": "Freie Tage",
+  "operations.appointments.done": "Erledigt",
+  "operations.appointments.email": "E-Mail",
+  "operations.appointments.hours": "Arbeitszeiten",
+  "operations.appointments.list": "Liste",
+  "operations.appointments.missed": "Nicht erschienen",
+  "operations.appointments.move": "Verschieben",
+  "operations.appointments.notes": "Notizen",
+  "operations.appointments.phone": "Telefon",
+  "operations.appointments.requests": "Von der Website",
+  "operations.appointments.resource": "Bei",
+  "operations.appointments.resources": "Personen und Räume",
+  "operations.appointments.service": "Leistung",
+  "operations.appointments.services": "Leistungen",
+  "operations.appointments.settings": "Einstellungen",
+  "operations.appointments.start": "Beginn",
+  "operations.appointments.title": "Termine"
+}

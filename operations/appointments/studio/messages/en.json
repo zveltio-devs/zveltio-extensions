@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Book",
+  "operations.appointments.calendar": "Calendar",
+  "operations.appointments.cancel": "Cancel the appointment",
+  "operations.appointments.client": "Client",
+  "operations.appointments.closures": "Days off",
+  "operations.appointments.done": "Done",
+  "operations.appointments.email": "E-mail",
+  "operations.appointments.hours": "Working hours",
+  "operations.appointments.list": "List",
+  "operations.appointments.missed": "Did not come",
+  "operations.appointments.move": "Move",
+  "operations.appointments.notes": "Notes",
+  "operations.appointments.phone": "Phone",
+  "operations.appointments.requests": "From the website",
+  "operations.appointments.resource": "With",
+  "operations.appointments.resources": "People and rooms",
+  "operations.appointments.service": "Service",
+  "operations.appointments.services": "Services",
+  "operations.appointments.settings": "Settings",
+  "operations.appointments.start": "Starts",
+  "operations.appointments.title": "Appointments"
+}

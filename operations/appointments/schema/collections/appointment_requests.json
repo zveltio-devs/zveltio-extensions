@@ -1,0 +1,333 @@
+{
+  "name": "appointment_requests",
+  "displayName": "Requests from the website",
+  "translations": {
+    "ro": {
+      "displayName": "Cereri de pe site"
+    },
+    "de": {
+      "displayName": "Anfragen von der Website"
+    },
+    "fr": {
+      "displayName": "Demandes depuis le site"
+    },
+    "es": {
+      "displayName": "Solicitudes desde la web"
+    },
+    "it": {
+      "displayName": "Richieste dal sito"
+    },
+    "hu": {
+      "displayName": "Kérések a webhelyről"
+    },
+    "nl": {
+      "displayName": "Aanvragen via de website"
+    },
+    "pl": {
+      "displayName": "Zgłoszenia ze strony"
+    }
+  },
+  "fields": [
+    {
+      "name": "client_name",
+      "type": "text",
+      "label": "Client",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Client"
+        },
+        "de": {
+          "label": "Kunde"
+        },
+        "fr": {
+          "label": "Client"
+        },
+        "es": {
+          "label": "Cliente"
+        },
+        "it": {
+          "label": "Cliente"
+        },
+        "hu": {
+          "label": "Ügyfél"
+        },
+        "nl": {
+          "label": "Klant"
+        },
+        "pl": {
+          "label": "Klient"
+        }
+      }
+    },
+    {
+      "name": "client_email",
+      "type": "email",
+      "label": "E-mail",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "E-mail"
+        },
+        "de": {
+          "label": "E-Mail"
+        },
+        "fr": {
+          "label": "E-mail"
+        },
+        "es": {
+          "label": "Correo"
+        },
+        "it": {
+          "label": "E-mail"
+        },
+        "hu": {
+          "label": "E-mail"
+        },
+        "nl": {
+          "label": "E-mail"
+        },
+        "pl": {
+          "label": "E-mail"
+        }
+      }
+    },
+    {
+      "name": "starts_at",
+      "type": "datetime",
+      "label": "Asked for",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Cerut pentru"
+        },
+        "de": {
+          "label": "Gewünscht"
+        },
+        "fr": {
+          "label": "Demandé pour"
+        },
+        "es": {
+          "label": "Solicitado para"
+        },
+        "it": {
+          "label": "Richiesto per"
+        },
+        "hu": {
+          "label": "Kért időpont"
+        },
+        "nl": {
+          "label": "Gevraagd voor"
+        },
+        "pl": {
+          "label": "Prośba o"
+        }
+      }
+    },
+    {
+      "name": "refused",
+      "type": "enum",
+      "label": "Refused because",
+      "options": {
+        "values": [
+          "not_bookable",
+          "in_the_past",
+          "too_far",
+          "closed",
+          "taken"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "not_bookable": "Not offered",
+            "in_the_past": "In the past",
+            "too_far": "Too far ahead",
+            "closed": "Closed",
+            "taken": "Already taken"
+          }
+        },
+        "ro": {
+          "label": "Refuzată pentru că",
+          "values": {
+            "not_bookable": "Nu se oferă",
+            "in_the_past": "În trecut",
+            "too_far": "Prea departe în viitor",
+            "closed": "Închis",
+            "taken": "Deja ocupat"
+          }
+        },
+        "de": {
+          "label": "Abgelehnt wegen",
+          "values": {
+            "not_bookable": "Nicht angeboten",
+            "in_the_past": "In der Vergangenheit",
+            "too_far": "Zu weit im Voraus",
+            "closed": "Geschlossen",
+            "taken": "Bereits belegt"
+          }
+        },
+        "fr": {
+          "label": "Refusé car",
+          "values": {
+            "not_bookable": "Non proposé",
+            "in_the_past": "Dans le passé",
+            "too_far": "Trop loin",
+            "closed": "Fermé",
+            "taken": "Déjà pris"
+          }
+        },
+        "es": {
+          "label": "Rechazada por",
+          "values": {
+            "not_bookable": "No se ofrece",
+            "in_the_past": "En el pasado",
+            "too_far": "Demasiado lejos",
+            "closed": "Cerrado",
+            "taken": "Ya ocupado"
+          }
+        },
+        "it": {
+          "label": "Rifiutata perché",
+          "values": {
+            "not_bookable": "Non offerto",
+            "in_the_past": "Nel passato",
+            "too_far": "Troppo in anticipo",
+            "closed": "Chiuso",
+            "taken": "Già occupato"
+          }
+        },
+        "hu": {
+          "label": "Elutasítva, mert",
+          "values": {
+            "not_bookable": "Nem elérhető",
+            "in_the_past": "Múltbeli",
+            "too_far": "Túl távoli",
+            "closed": "Zárva",
+            "taken": "Már foglalt"
+          }
+        },
+        "nl": {
+          "label": "Geweigerd omdat",
+          "values": {
+            "not_bookable": "Niet aangeboden",
+            "in_the_past": "In het verleden",
+            "too_far": "Te ver vooruit",
+            "closed": "Gesloten",
+            "taken": "Al bezet"
+          }
+        },
+        "pl": {
+          "label": "Odrzucono, bo",
+          "values": {
+            "not_bookable": "Brak w ofercie",
+            "in_the_past": "W przeszłości",
+            "too_far": "Zbyt odległy termin",
+            "closed": "Zamknięte",
+            "taken": "Już zajęte"
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "type": "enum",
+      "label": "Answer by e-mail",
+      "required": true,
+      "defaultValue": "due",
+      "indexed": true,
+      "options": {
+        "values": [
+          "due",
+          "sending",
+          "sent",
+          "failed"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "due": "To send",
+            "sending": "Sending",
+            "sent": "Sent",
+            "failed": "Failed"
+          }
+        },
+        "ro": {
+          "label": "Răspuns pe e-mail",
+          "values": {
+            "due": "De trimis",
+            "sending": "Se trimite",
+            "sent": "Trimis",
+            "failed": "Eșuat"
+          }
+        },
+        "de": {
+          "label": "Antwort per E-Mail",
+          "values": {
+            "due": "Zu senden",
+            "sending": "Wird gesendet",
+            "sent": "Gesendet",
+            "failed": "Fehlgeschlagen"
+          }
+        },
+        "fr": {
+          "label": "Réponse par e-mail",
+          "values": {
+            "due": "À envoyer",
+            "sending": "Envoi en cours",
+            "sent": "Envoyé",
+            "failed": "Échec"
+          }
+        },
+        "es": {
+          "label": "Respuesta por correo",
+          "values": {
+            "due": "Por enviar",
+            "sending": "Enviando",
+            "sent": "Enviado",
+            "failed": "Fallido"
+          }
+        },
+        "it": {
+          "label": "Risposta via e-mail",
+          "values": {
+            "due": "Da inviare",
+            "sending": "Invio in corso",
+            "sent": "Inviato",
+            "failed": "Non riuscito"
+          }
+        },
+        "hu": {
+          "label": "Válasz e-mailben",
+          "values": {
+            "due": "Küldendő",
+            "sending": "Küldés alatt",
+            "sent": "Elküldve",
+            "failed": "Sikertelen"
+          }
+        },
+        "nl": {
+          "label": "Antwoord per e-mail",
+          "values": {
+            "due": "Te verzenden",
+            "sending": "Wordt verzonden",
+            "sent": "Verzonden",
+            "failed": "Mislukt"
+          }
+        },
+        "pl": {
+          "label": "Odpowiedź e-mailem",
+          "values": {
+            "due": "Do wysłania",
+            "sending": "Wysyłanie",
+            "sent": "Wysłano",
+            "failed": "Niepowodzenie"
+          }
+        }
+      }
+    }
+  ],
+  "writtenBy": "actions"
+}

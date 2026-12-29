@@ -1,0 +1,352 @@
+{
+  "name": "operations/appointments",
+  "displayName": "Appointments",
+  "category": "operations",
+  "description": "Services booked in a calendar by the staff, or by clients from a website, never twice at once, with working hours, days off and reminders by e-mail",
+  "version": "1.0.0",
+  "zveltioMinVersion": "3.0.0-beta.155",
+  "zveltioMaxVersion": "4.0.0",
+  "package": "@zveltio/ext-appointments",
+  "permissions": [
+    "data:write",
+    "data:system",
+    "mail:send"
+  ],
+  "i18nPrefixes": [
+    "operations.appointments"
+  ],
+  "studio": {
+    "pages": [
+      {
+        "path": "/admin/operations/appointments",
+        "label": "operations.appointments.title",
+        "icon": "Calendar",
+        "schema": "schemas/appointments.json"
+      }
+    ],
+    "navGroup": "operations"
+  },
+  "collections": [
+    "appointments",
+    "appointment_resources",
+    "appointment_services",
+    "appointment_hours",
+    "appointment_closures",
+    "appointment_requests",
+    "appointment_settings"
+  ],
+  "actions": [
+    {
+      "name": "book",
+      "permission": {
+        "resource": "appointments",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "resource_id",
+          "service_id",
+          "starts_at",
+          "client_name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.appointments.resource"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.appointments.service"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "operations.appointments.start"
+          },
+          "client_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "title": "operations.appointments.client"
+          },
+          "client_email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email",
+            "maxLength": 254,
+            "title": "operations.appointments.email"
+          },
+          "client_phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "title": "operations.appointments.phone"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "title": "operations.appointments.notes"
+          }
+        }
+      },
+      "reads": [
+        "appointments",
+        "appointment_services",
+        "appointment_resources",
+        "appointment_hours",
+        "appointment_closures"
+      ],
+      "writes": [
+        "appointments",
+        "appointment_resources"
+      ]
+    },
+    {
+      "name": "move",
+      "permission": {
+        "resource": "appointments",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "resource_id",
+          "starts_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resource_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.appointments.resource"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "operations.appointments.start"
+          }
+        }
+      },
+      "reads": [
+        "appointments",
+        "appointment_services",
+        "appointment_resources",
+        "appointment_hours",
+        "appointment_closures"
+      ],
+      "writes": [
+        "appointments",
+        "appointment_resources"
+      ]
+    },
+    {
+      "name": "setStatus",
+      "permission": {
+        "resource": "appointments",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "cancelled",
+              "missed"
+            ]
+          }
+        }
+      },
+      "reads": [
+        "appointments"
+      ],
+      "writes": [
+        "appointments"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "name": "bookOnline",
+      "input": {
+        "type": "object",
+        "required": [
+          "resource_id",
+          "service_id",
+          "starts_at",
+          "client_name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.appointments.resource"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.appointments.service"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "operations.appointments.start"
+          },
+          "client_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "title": "operations.appointments.client"
+          },
+          "client_email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email",
+            "maxLength": 254,
+            "title": "operations.appointments.email"
+          },
+          "client_phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "title": "operations.appointments.phone"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "title": "operations.appointments.notes"
+          }
+        }
+      },
+      "fromPublicRoutes": [
+        "/book"
+      ],
+      "reads": [
+        "appointments",
+        "appointment_services",
+        "appointment_resources",
+        "appointment_hours",
+        "appointment_closures",
+        "appointment_requests",
+        "appointment_settings"
+      ],
+      "writes": [
+        "appointments",
+        "appointment_resources",
+        "appointment_requests"
+      ],
+      "retry": {
+        "limit": 5
+      }
+    },
+    {
+      "name": "answer",
+      "input": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "schedule": "* * * * *",
+      "mail": true,
+      "reads": [
+        "appointment_requests",
+        "appointment_settings"
+      ],
+      "writes": [
+        "appointment_requests",
+        "appointment_settings"
+      ]
+    },
+    {
+      "name": "remind",
+      "input": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "schedule": "*/15 * * * *",
+      "mail": true,
+      "reads": [
+        "appointments",
+        "appointment_settings"
+      ],
+      "writes": [
+        "appointments"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/services",
+      "access": "public",
+      "handler": "services"
+    },
+    {
+      "method": "GET",
+      "path": "/free",
+      "access": "public",
+      "handler": "free"
+    },
+    {
+      "method": "POST",
+      "path": "/book",
+      "access": "public",
+      "handler": "bookFromWebsite"
+    }
+  ],
+  "contributes": {
+    "engine": true,
+    "studio": true,
+    "fieldTypes": []
+  },
+  "engine": {
+    "entry": "engine/index.js",
+    "format": "esm",
+    "target": "bun",
+    "bundled": true,
+    "bundlePeers": false
+  },
+  "integrity": {
+    "engineSha256": "4076a637a774635c732016973c6537163f2c51086cb4dd863221d2bc4265ef8f",
+    "sourceSha256": "716d6a0eae1e702b9b3e4370a78755fbccefec25d0e0ea439eb9443f1b835495",
+    "schemaSha256": "cdae91328edd2a961ef124fc8725f31b8afe3ce026f4964a119219e61facfcb9",
+    "jobsSha256": "d114d86be68c5127064172c48f7b2cb8c1b194cffacc385e7366068418beb424"
+  }
+}
