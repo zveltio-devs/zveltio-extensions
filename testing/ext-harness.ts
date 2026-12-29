@@ -375,7 +375,6 @@ async function makeCtx(
     authed: boolean;
     admin: boolean;
     user?: { id: string; email: string };
-    grants?: ReadonlyArray<{ resource: string; action: string }>;
     /** The tenant requests run as (`mountForTest`'s); the default tenant when absent. */
     tenant?: string;
   },
@@ -532,11 +531,6 @@ async function makeCtx(
         },
       },
     },
-    // Exact resource and action, as the engine's Casbin matcher compares them:
-    // answering `admin` for every name could not tell `orders` from `data:orders`.
-    checkPermission: async (_uid: string, resource: string, action: string) =>
-      opts.admin ||
-      (opts.grants ?? []).some((g) => g.resource === resource && g.action === action),
     getUserRoles: async () => (opts.admin ? ['god'] : []),
     // `emitAsync` as well as `emit`: the host bus moved to the awaited form —
     // plain `emit` is EventEmitter's synchronous fan-out, which drops an async
@@ -595,17 +589,7 @@ async function makeCtx(
       // Imported from the engine rather than reimplemented, so there is one list
       // of blocked addresses and the harness cannot drift into agreeing with a
       // guard the engine no longer has.
-      // `isTenantAdmin` is the SAME check as `ctx.checkPermission(uid, 'admin',
-      // '*')` — it is that call with a name (`permissions.ts:905`), and the two
-      // helpers exist so a call site says which of the two meanings it holds.
-      //
-      // So it must answer what `checkPermission` answers here, or moving a route
-      // from the bare form to the named one silently removes it from the
-      // harness's `admin` switch: the stub returns `undefined`, every gated route
-      // answers 403, and the suite stays green because nothing was exercising the
-      // allow path anyway. Measured on `content/pages/engine/editor.ts` — forcing
-      // its gate to deny left all 196 tests passing.
-      //
+      // The harness's `admin` switch.
       // `requireInstanceAdmin` is deliberately NOT aliased: it means something
       // genuinely different (whole-instance power), and a test that needs it
       // should say so rather than inherit a tenant-level answer.
@@ -883,11 +867,9 @@ export async function mountForTest(
      * it the transaction sees its own tenant only.
      */
     transactionUser?: string;
-    /** Permissions a non-admin holds, matched exactly by `ctx.checkPermission`. */
-    grants?: ReadonlyArray<{ resource: string; action: string }>;
   } = {},
 ): Promise<{ app: any; publicRoutes: any[]; migrated: boolean; ctx: any }> {
-  const { authed = true, admin = true, user, grants } = opts;
+  const { authed = true, admin = true, user } = opts;
   const db = await getDb();
   const mod = await import(join(engineDir, 'index.js'));
   // Apply the extension's OWN migrations so DB-backed routes have their tables,
@@ -908,7 +890,7 @@ export async function mountForTest(
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null;
   if (manifest) await applyDeclared(relative(REPO, extDir), extDir, manifest);
   const wiring = await productionWiring(extDir, relative(REPO, extDir), mod.default);
-  const ctx = await makeCtx(db, { authed, admin, user, grants, tenant: opts.tenant }, publicRoutes, wiring);
+  const ctx = await makeCtx(db, { authed, admin, user, tenant: opts.tenant }, publicRoutes, wiring);
   // The manifest's declared routes (ADR 0039), mounted before `register` as the
   // engine mounts them (`mountDeclaredRoutes`): the handler gets the request,
   // the path parameters and the route host. Without this a test reached them

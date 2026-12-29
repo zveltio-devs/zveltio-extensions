@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-29)
+
+- docs: what a key that only sends a form needs: `create` on `form_submissions` and `form_answers` was missing from the README. From engine 3.0.0-beta.156 it needs no `read` on them
+
 ## 4.0.0 (2026-12-28)
 
 - feat!: a form's fields are records, in the new collection `form_fields` (`form_id`, `position`, `label`, `key`, `type`, `required`, `options`, `weight`, `placeholder`, `assignee`), and the JSON field `forms.fields` is gone. Each field is checked as it is written, and two fields of a form cannot share a key. `key` replaces the field's `id`: it names the answer in `submit`, `answer`, `form_submissions.data` and `form_answers.field_id`, as `id` did. The refusal `form_fields_invalid` is gone with the list
