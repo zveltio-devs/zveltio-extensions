@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Reservar",
+  "operations.appointments.calendar": "Calendario",
+  "operations.appointments.cancel": "Cancelar la cita",
+  "operations.appointments.client": "Cliente",
+  "operations.appointments.closures": "Días libres",
+  "operations.appointments.done": "Realizada",
+  "operations.appointments.email": "Correo",
+  "operations.appointments.hours": "Horario",
+  "operations.appointments.list": "Lista",
+  "operations.appointments.missed": "No se presentó",
+  "operations.appointments.move": "Mover",
+  "operations.appointments.notes": "Notas",
+  "operations.appointments.phone": "Teléfono",
+  "operations.appointments.requests": "Desde la web",
+  "operations.appointments.resource": "Con",
+  "operations.appointments.resources": "Personas y salas",
+  "operations.appointments.service": "Servicio",
+  "operations.appointments.services": "Servicios",
+  "operations.appointments.settings": "Ajustes",
+  "operations.appointments.start": "Empieza",
+  "operations.appointments.title": "Citas"
+}

@@ -1,0 +1,16 @@
+{
+  "operations.fleet.cost": "Coût",
+  "operations.fleet.date": "Date",
+  "operations.fleet.km": "Kilométrage",
+  "operations.fleet.notes": "Travaux effectués",
+  "operations.fleet.number": "Numéro",
+  "operations.fleet.papers": "Papiers",
+  "operations.fleet.recordService": "Enregistrer un passage au garage",
+  "operations.fleet.renew": "Renouveler",
+  "operations.fleet.services": "Passages au garage",
+  "operations.fleet.settings": "Paramètres",
+  "operations.fleet.title": "Parc automobile",
+  "operations.fleet.validUntil": "Valable jusqu'au",
+  "operations.fleet.vehicle": "Véhicule",
+  "operations.fleet.vehicles": "Véhicules"
+}

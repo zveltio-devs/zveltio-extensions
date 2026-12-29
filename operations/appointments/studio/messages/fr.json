@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Réserver",
+  "operations.appointments.calendar": "Calendrier",
+  "operations.appointments.cancel": "Annuler le rendez-vous",
+  "operations.appointments.client": "Client",
+  "operations.appointments.closures": "Jours de fermeture",
+  "operations.appointments.done": "Effectué",
+  "operations.appointments.email": "E-mail",
+  "operations.appointments.hours": "Horaires",
+  "operations.appointments.list": "Liste",
+  "operations.appointments.missed": "Absent",
+  "operations.appointments.move": "Déplacer",
+  "operations.appointments.notes": "Notes",
+  "operations.appointments.phone": "Téléphone",
+  "operations.appointments.requests": "Depuis le site",
+  "operations.appointments.resource": "Avec",
+  "operations.appointments.resources": "Personnes et salles",
+  "operations.appointments.service": "Prestation",
+  "operations.appointments.services": "Prestations",
+  "operations.appointments.settings": "Paramètres",
+  "operations.appointments.start": "Début",
+  "operations.appointments.title": "Rendez-vous"
+}

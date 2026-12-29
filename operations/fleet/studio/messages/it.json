@@ -1,0 +1,16 @@
+{
+  "operations.fleet.cost": "Costo",
+  "operations.fleet.date": "Data",
+  "operations.fleet.km": "Chilometraggio",
+  "operations.fleet.notes": "Lavori eseguiti",
+  "operations.fleet.number": "Numero",
+  "operations.fleet.papers": "Documenti",
+  "operations.fleet.recordService": "Registra un intervento",
+  "operations.fleet.renew": "Rinnova",
+  "operations.fleet.services": "Interventi in officina",
+  "operations.fleet.settings": "Impostazioni",
+  "operations.fleet.title": "Parco veicoli",
+  "operations.fleet.validUntil": "Valido fino al",
+  "operations.fleet.vehicle": "Veicolo",
+  "operations.fleet.vehicles": "Veicoli"
+}

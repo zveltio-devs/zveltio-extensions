@@ -1,0 +1,173 @@
+{
+  "name": "appointment_closures",
+  "displayName": "Days off",
+  "translations": {
+    "ro": {
+      "displayName": "Zile libere"
+    },
+    "de": {
+      "displayName": "Freie Tage"
+    },
+    "fr": {
+      "displayName": "Jours de fermeture"
+    },
+    "es": {
+      "displayName": "Días libres"
+    },
+    "it": {
+      "displayName": "Giorni di chiusura"
+    },
+    "hu": {
+      "displayName": "Szabadnapok"
+    },
+    "nl": {
+      "displayName": "Vrije dagen"
+    },
+    "pl": {
+      "displayName": "Dni wolne"
+    }
+  },
+  "fields": [
+    {
+      "name": "reason",
+      "type": "text",
+      "label": "Reason",
+      "translations": {
+        "ro": {
+          "label": "Motiv"
+        },
+        "de": {
+          "label": "Grund"
+        },
+        "fr": {
+          "label": "Motif"
+        },
+        "es": {
+          "label": "Motivo"
+        },
+        "it": {
+          "label": "Motivo"
+        },
+        "hu": {
+          "label": "Ok"
+        },
+        "nl": {
+          "label": "Reden"
+        },
+        "pl": {
+          "label": "Powód"
+        }
+      }
+    },
+    {
+      "name": "resource_id",
+      "type": "m2o",
+      "label": "Who (empty: everybody)",
+      "options": {
+        "related_collection": "appointment_resources"
+      },
+      "translations": {
+        "ro": {
+          "label": "Cine (gol: toți)"
+        },
+        "de": {
+          "label": "Wer (leer: alle)"
+        },
+        "fr": {
+          "label": "Qui (vide : tous)"
+        },
+        "es": {
+          "label": "Quién (vacío: todos)"
+        },
+        "it": {
+          "label": "Chi (vuoto: tutti)"
+        },
+        "hu": {
+          "label": "Ki (üresen: mindenki)"
+        },
+        "nl": {
+          "label": "Wie (leeg: iedereen)"
+        },
+        "pl": {
+          "label": "Kto (puste: wszyscy)"
+        }
+      }
+    },
+    {
+      "name": "starts_on",
+      "type": "date",
+      "label": "First day",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Prima zi"
+        },
+        "de": {
+          "label": "Erster Tag"
+        },
+        "fr": {
+          "label": "Premier jour"
+        },
+        "es": {
+          "label": "Primer día"
+        },
+        "it": {
+          "label": "Primo giorno"
+        },
+        "hu": {
+          "label": "Első nap"
+        },
+        "nl": {
+          "label": "Eerste dag"
+        },
+        "pl": {
+          "label": "Pierwszy dzień"
+        }
+      }
+    },
+    {
+      "name": "ends_on",
+      "type": "date",
+      "label": "Last day",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Ultima zi"
+        },
+        "de": {
+          "label": "Letzter Tag"
+        },
+        "fr": {
+          "label": "Dernier jour"
+        },
+        "es": {
+          "label": "Último día"
+        },
+        "it": {
+          "label": "Ultimo giorno"
+        },
+        "hu": {
+          "label": "Utolsó nap"
+        },
+        "nl": {
+          "label": "Laatste dag"
+        },
+        "pl": {
+          "label": "Ostatni dzień"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "appointment_closures_resource_id",
+      "type": "m2o",
+      "field": "resource_id",
+      "target": "appointment_resources",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

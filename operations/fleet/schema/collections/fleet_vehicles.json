@@ -1,0 +1,348 @@
+{
+  "name": "fleet_vehicles",
+  "displayName": "Vehicles",
+  "translations": {
+    "ro": {
+      "displayName": "Vehicule"
+    },
+    "de": {
+      "displayName": "Fahrzeuge"
+    },
+    "fr": {
+      "displayName": "Véhicules"
+    },
+    "es": {
+      "displayName": "Vehículos"
+    },
+    "it": {
+      "displayName": "Veicoli"
+    },
+    "hu": {
+      "displayName": "Járművek"
+    },
+    "nl": {
+      "displayName": "Voertuigen"
+    },
+    "pl": {
+      "displayName": "Pojazdy"
+    }
+  },
+  "fields": [
+    {
+      "name": "plate",
+      "type": "text",
+      "label": "Plate",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": {
+          "label": "Număr de înmatriculare"
+        },
+        "de": {
+          "label": "Kennzeichen"
+        },
+        "fr": {
+          "label": "Immatriculation"
+        },
+        "es": {
+          "label": "Matrícula"
+        },
+        "it": {
+          "label": "Targa"
+        },
+        "hu": {
+          "label": "Rendszám"
+        },
+        "nl": {
+          "label": "Kenteken"
+        },
+        "pl": {
+          "label": "Numer rejestracyjny"
+        }
+      }
+    },
+    {
+      "name": "make",
+      "type": "text",
+      "label": "Make",
+      "translations": {
+        "ro": {
+          "label": "Marcă"
+        },
+        "de": {
+          "label": "Marke"
+        },
+        "fr": {
+          "label": "Marque"
+        },
+        "es": {
+          "label": "Marca"
+        },
+        "it": {
+          "label": "Marca"
+        },
+        "hu": {
+          "label": "Márka"
+        },
+        "nl": {
+          "label": "Merk"
+        },
+        "pl": {
+          "label": "Marka"
+        }
+      }
+    },
+    {
+      "name": "model",
+      "type": "text",
+      "label": "Model",
+      "translations": {
+        "ro": {
+          "label": "Model"
+        },
+        "de": {
+          "label": "Modell"
+        },
+        "fr": {
+          "label": "Modèle"
+        },
+        "es": {
+          "label": "Modelo"
+        },
+        "it": {
+          "label": "Modello"
+        },
+        "hu": {
+          "label": "Modell"
+        },
+        "nl": {
+          "label": "Model"
+        },
+        "pl": {
+          "label": "Model"
+        }
+      }
+    },
+    {
+      "name": "year",
+      "type": "smallint",
+      "label": "Year of manufacture",
+      "translations": {
+        "ro": {
+          "label": "An de fabricație"
+        },
+        "de": {
+          "label": "Baujahr"
+        },
+        "fr": {
+          "label": "Année de fabrication"
+        },
+        "es": {
+          "label": "Año de fabricación"
+        },
+        "it": {
+          "label": "Anno di fabbricazione"
+        },
+        "hu": {
+          "label": "Gyártási év"
+        },
+        "nl": {
+          "label": "Bouwjaar"
+        },
+        "pl": {
+          "label": "Rok produkcji"
+        }
+      }
+    },
+    {
+      "name": "vin",
+      "type": "text",
+      "label": "Chassis number (VIN)",
+      "translations": {
+        "ro": {
+          "label": "Serie de șasiu (VIN)"
+        },
+        "de": {
+          "label": "Fahrgestellnummer (FIN)"
+        },
+        "fr": {
+          "label": "Numéro de châssis (VIN)"
+        },
+        "es": {
+          "label": "Número de bastidor (VIN)"
+        },
+        "it": {
+          "label": "Numero di telaio (VIN)"
+        },
+        "hu": {
+          "label": "Alvázszám (VIN)"
+        },
+        "nl": {
+          "label": "Chassisnummer (VIN)"
+        },
+        "pl": {
+          "label": "Numer nadwozia (VIN)"
+        }
+      }
+    },
+    {
+      "name": "driver",
+      "type": "text",
+      "label": "Driver",
+      "translations": {
+        "ro": {
+          "label": "Șofer"
+        },
+        "de": {
+          "label": "Fahrer"
+        },
+        "fr": {
+          "label": "Conducteur"
+        },
+        "es": {
+          "label": "Conductor"
+        },
+        "it": {
+          "label": "Conducente"
+        },
+        "hu": {
+          "label": "Sofőr"
+        },
+        "nl": {
+          "label": "Bestuurder"
+        },
+        "pl": {
+          "label": "Kierowca"
+        }
+      }
+    },
+    {
+      "name": "last_km",
+      "type": "integer",
+      "label": "Odometer (km)",
+      "translations": {
+        "ro": {
+          "label": "Kilometraj"
+        },
+        "de": {
+          "label": "Kilometerstand"
+        },
+        "fr": {
+          "label": "Kilométrage"
+        },
+        "es": {
+          "label": "Kilometraje"
+        },
+        "it": {
+          "label": "Chilometraggio"
+        },
+        "hu": {
+          "label": "Kilométeróra-állás"
+        },
+        "nl": {
+          "label": "Kilometerstand"
+        },
+        "pl": {
+          "label": "Przebieg (km)"
+        }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "active",
+      "options": {
+        "values": [
+          "active",
+          "out",
+          "sold"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "active": "In use",
+            "out": "Off the road",
+            "sold": "Sold"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "active": "În folosință",
+            "out": "Scos din circulație",
+            "sold": "Vândut"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "active": "In Betrieb",
+            "out": "Stillgelegt",
+            "sold": "Verkauft"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "active": "En service",
+            "out": "Immobilisé",
+            "sold": "Vendu"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "active": "En uso",
+            "out": "Fuera de servicio",
+            "sold": "Vendido"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "active": "In uso",
+            "out": "Fermo",
+            "sold": "Venduto"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "active": "Használatban",
+            "out": "Forgalmon kívül",
+            "sold": "Eladva"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "active": "In gebruik",
+            "out": "Buiten gebruik",
+            "sold": "Verkocht"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "active": "W użyciu",
+            "out": "Wyłączony z ruchu",
+            "sold": "Sprzedany"
+          }
+        }
+      }
+    }
+  ],
+  "validation": [
+    {
+      "field": "last_km",
+      "rule": "min",
+      "config": {
+        "value": 0
+      },
+      "message": "An odometer does not read less than zero."
+    }
+  ]
+}

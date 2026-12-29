@@ -1,0 +1,16 @@
+{
+  "operations.fleet.cost": "Költség",
+  "operations.fleet.date": "Dátum",
+  "operations.fleet.km": "Kilométeróra-állás",
+  "operations.fleet.notes": "Elvégzett munka",
+  "operations.fleet.number": "Szám",
+  "operations.fleet.papers": "Okmányok",
+  "operations.fleet.recordService": "Szervizlátogatás rögzítése",
+  "operations.fleet.renew": "Megújítás",
+  "operations.fleet.services": "Szervizlátogatások",
+  "operations.fleet.settings": "Beállítások",
+  "operations.fleet.title": "Járműpark",
+  "operations.fleet.validUntil": "Érvényes eddig",
+  "operations.fleet.vehicle": "Jármű",
+  "operations.fleet.vehicles": "Járművek"
+}

@@ -1,0 +1,207 @@
+{
+  "name": "fleet_services",
+  "displayName": "Service visits",
+  "translations": {
+    "ro": {
+      "displayName": "Vizite la service"
+    },
+    "de": {
+      "displayName": "Werkstattbesuche"
+    },
+    "fr": {
+      "displayName": "Passages au garage"
+    },
+    "es": {
+      "displayName": "Visitas al taller"
+    },
+    "it": {
+      "displayName": "Interventi in officina"
+    },
+    "hu": {
+      "displayName": "Szervizlátogatások"
+    },
+    "nl": {
+      "displayName": "Garagebezoeken"
+    },
+    "pl": {
+      "displayName": "Wizyty w serwisie"
+    }
+  },
+  "fields": [
+    {
+      "name": "vehicle_id",
+      "type": "m2o",
+      "label": "Vehicle",
+      "options": {
+        "related_collection": "fleet_vehicles"
+      },
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Vehicul"
+        },
+        "de": {
+          "label": "Fahrzeug"
+        },
+        "fr": {
+          "label": "Véhicule"
+        },
+        "es": {
+          "label": "Vehículo"
+        },
+        "it": {
+          "label": "Veicolo"
+        },
+        "hu": {
+          "label": "Jármű"
+        },
+        "nl": {
+          "label": "Voertuig"
+        },
+        "pl": {
+          "label": "Pojazd"
+        }
+      }
+    },
+    {
+      "name": "visited_on",
+      "type": "date",
+      "label": "Date",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Data"
+        },
+        "de": {
+          "label": "Datum"
+        },
+        "fr": {
+          "label": "Date"
+        },
+        "es": {
+          "label": "Fecha"
+        },
+        "it": {
+          "label": "Data"
+        },
+        "hu": {
+          "label": "Dátum"
+        },
+        "nl": {
+          "label": "Datum"
+        },
+        "pl": {
+          "label": "Data"
+        }
+      }
+    },
+    {
+      "name": "km",
+      "type": "integer",
+      "label": "Odometer (km)",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Kilometraj"
+        },
+        "de": {
+          "label": "Kilometerstand"
+        },
+        "fr": {
+          "label": "Kilométrage"
+        },
+        "es": {
+          "label": "Kilometraje"
+        },
+        "it": {
+          "label": "Chilometraggio"
+        },
+        "hu": {
+          "label": "Kilométeróra-állás"
+        },
+        "nl": {
+          "label": "Kilometerstand"
+        },
+        "pl": {
+          "label": "Przebieg (km)"
+        }
+      }
+    },
+    {
+      "name": "total",
+      "type": "money",
+      "label": "Cost",
+      "translations": {
+        "ro": {
+          "label": "Cost"
+        },
+        "de": {
+          "label": "Kosten"
+        },
+        "fr": {
+          "label": "Coût"
+        },
+        "es": {
+          "label": "Coste"
+        },
+        "it": {
+          "label": "Costo"
+        },
+        "hu": {
+          "label": "Költség"
+        },
+        "nl": {
+          "label": "Kosten"
+        },
+        "pl": {
+          "label": "Koszt"
+        }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Work done",
+      "translations": {
+        "ro": {
+          "label": "Lucrări"
+        },
+        "de": {
+          "label": "Ausgeführte Arbeiten"
+        },
+        "fr": {
+          "label": "Travaux effectués"
+        },
+        "es": {
+          "label": "Trabajos realizados"
+        },
+        "it": {
+          "label": "Lavori eseguiti"
+        },
+        "hu": {
+          "label": "Elvégzett munka"
+        },
+        "nl": {
+          "label": "Uitgevoerd werk"
+        },
+        "pl": {
+          "label": "Wykonane prace"
+        }
+      }
+    }
+  ],
+  "writtenBy": "actions",
+  "relations": [
+    {
+      "name": "fleet_services_vehicle_id",
+      "type": "m2o",
+      "field": "vehicle_id",
+      "target": "fleet_vehicles",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}
