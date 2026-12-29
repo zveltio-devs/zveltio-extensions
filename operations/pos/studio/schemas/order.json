@@ -38,6 +38,39 @@
   ],
   "actions": [
     {
+      "action": "printReceipt",
+      "label": "operations.pos.print",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "receipt.pdf",
+          "maxBytes": 1048576
+        }
+      }
+    },
+    {
+      "action": "printReceipt",
+      "label": "operations.pos.printIn",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "write": {
+          "name": "receipt.pdf",
+          "maxBytes": 1048576
+        }
+      },
+      "prompt": [
+        "language"
+      ]
+    },
+    {
       "action": "refundOrder",
       "label": "operations.pos.refund",
       "tone": "danger",
@@ -73,7 +106,7 @@
         "tax_rate",
         "total"
       ],
-      "sort": "created_at",
+      "sort": "position",
       "filter": [
         {
           "field": "order_id",

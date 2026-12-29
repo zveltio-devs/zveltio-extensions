@@ -3,12 +3,14 @@
   "displayName": "Point of Sale",
   "category": "operations",
   "description": "Till sessions, sales, receipts numbering, loyalty, cash movements and Z-reports, with stock moved through inventory",
-  "version": "4.0.4",
+  "version": "4.1.0",
   "zveltioMinVersion": "3.0.0-beta.153",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pos",
   "permissions": [
-    "data:write"
+    "data:write",
+    "documents",
+    "files"
   ],
   "i18nPrefixes": [
     "operations.pos"
@@ -21,6 +23,12 @@
     {
       "name": "masterdata",
       "minVersion": "1.0.0"
+    }
+  ],
+  "optionalDependencies": [
+    {
+      "name": "finance/invoicing",
+      "minVersion": "4.0.0"
     }
   ],
   "contributes": {
@@ -313,6 +321,47 @@
       ]
     },
     {
+      "name": "printReceipt",
+      "permission": {
+        "resource": "pos_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "de",
+              "fr",
+              "es",
+              "it",
+              "hu",
+              "nl",
+              "pl"
+            ],
+            "title": "operations.pos.language"
+          }
+        }
+      },
+      "reads": [
+        "pos_orders",
+        "pos_order_lines",
+        "company_profile"
+      ],
+      "writes": []
+    },
+    {
       "name": "closeSession",
       "permission": {
         "resource": "pos_sessions",
@@ -354,8 +403,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "2814f4f9779f8f4e3e0f88a4995e7339e0e2f92d0b28acd173e2343c4e3cc133",
-    "sourceSha256": "affb9efffe94bba3c3b03042fc67fc380c7b6f32c34f44547478359555c6a9d2",
-    "schemaSha256": "6afc26cc2069f9ba3f5bc7544c516db8cc2dc7c632e803273522b8348cc63297"
+    "engineSha256": "22e26889ea6de866650b57d1184e9022bd924c227f90923e06f25494b8fc840a",
+    "sourceSha256": "65accf03c58dc78ef7dc23802ac904432819b0ffe65e1603dab7e0087e322f00",
+    "schemaSha256": "24a6d719c0a3764e3ff1a98906ade4e97dbe28edee061cf1fac031a5f0e81fad"
   }
 }
