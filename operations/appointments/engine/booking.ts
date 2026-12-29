@@ -84,7 +84,8 @@ export async function claim(c: HostCollections, zone: string, slot: Slot, client
   const what = await offered(c, slot.resource_id, slot.service_id);
   if (!what) throw new ActionRefusal(404, 'not_bookable', 'This cannot be booked.');
   const start = new Date(slot.starts_at);
-  const end = new Date(start.getTime() + what.minutes * 60_000);
+  const length = what.minutes * 60_000;
+  const end = new Date(start.getTime() + length);
   if (start.getTime() <= Date.now()) throw new ActionRefusal(422, 'in_the_past', 'This time has passed.');
   const from = localTime(start, zone);
   const to = localTime(end, zone);
