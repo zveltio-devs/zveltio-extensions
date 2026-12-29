@@ -3,7 +3,7 @@
   "displayName": "Appointments",
   "category": "operations",
   "description": "Services booked in a calendar by the staff, or by clients from a website, never twice at once, with working hours, days off and reminders by e-mail",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-appointments",
