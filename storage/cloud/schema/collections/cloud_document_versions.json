@@ -30,6 +30,7 @@
   "fields": [
     {
       "name": "document_id",
+      "writtenBy": "actions",
       "type": "m2o",
       "label": "Document",
       "options": {
@@ -65,6 +66,7 @@
     },
     {
       "name": "version",
+      "writtenBy": "actions",
       "type": "integer",
       "label": "Version",
       "required": true,
@@ -97,6 +99,7 @@
     },
     {
       "name": "file",
+      "writtenBy": "actions",
       "type": "file",
       "label": "File",
       "translations": {
@@ -128,6 +131,7 @@
     },
     {
       "name": "origin",
+      "writtenBy": "actions",
       "type": "enum",
       "label": "What it is",
       "options": {
@@ -203,6 +207,7 @@
     },
     {
       "name": "note",
+      "writtenBy": "actions",
       "type": "text",
       "label": "Note",
       "translations": {
