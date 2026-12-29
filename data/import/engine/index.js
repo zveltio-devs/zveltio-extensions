@@ -522,8 +522,9 @@ function asMapping(value) {
 }
 function detailOf(err) {
   const { errors, problemDetail, message } = err;
-  if (errors !== undefined)
-    return JSON.stringify(errors);
+  if (Array.isArray(errors)) {
+    return errors.map((e) => e.pointer ? `${e.pointer.slice(1)}: ${e.detail}` : String(e.detail)).join(", ");
+  }
   return String(problemDetail ?? message ?? "refused");
 }
 var importRows = async (input, host) => {
