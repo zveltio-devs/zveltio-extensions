@@ -18,10 +18,10 @@ organisation's time zone.
 
 1. In **Settings**, turn on **Take bookings from the website**. Until then the addresses below
    answer 404.
-2. Let a booking link its service and its person. An administrator opens **Collections**,
+2. On an engine newer than 3.0.0-beta.155, let a booking link its service and its person. An administrator opens **Collections**,
    `appointments`, the **Schema** tab, and presses **Links to records the writer cannot see**, then
    **Permit**, on `resource_id` and on `service_id`. Until then what a website asks for is not
-   booked. This needs an engine newer than 3.0.0-beta.155.
+   booked. Up to 3.0.0-beta.155 there is no such step.
 3. If the website is on another address than Zveltio, add it to `CORS_ORIGINS`.
 
 The website then calls, without a sign-in:
