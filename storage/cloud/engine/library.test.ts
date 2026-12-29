@@ -250,4 +250,19 @@ d('storage/cloud: the document library', () => {
       expect(await left()).toEqual([b.id]);
     });
   });
+
+  it('has addresses and a history that only its actions write, and that go with it', async () => {
+    const { id } = await add(god, 'tariff.txt', 'TARIFF', { publish: true });
+    const other = await add(god, 'another.txt', 'ANOTHER', { publish: true });
+    const of = async (collection: string) =>
+      (await send(`/api/data/${collection}?filter=${encodeURIComponent(JSON.stringify({ document_id: id }))}`, god)).body.records as Any[];
+    const [name] = await of('cloud_document_names');
+    const [version] = await of('cloud_document_versions');
+    const moved = await send(`/api/data/cloud_document_names/${name.id}`, god, { document_id: other.id }, 'PATCH');
+    const rewritten = await send(`/api/data/cloud_document_versions/${version.id}`, god, { version: 9 }, 'PATCH');
+    const made = await send('/api/data/cloud_document_names', god, { name: 'mine.txt', document_id: id });
+    expect([moved, rewritten, made].map((r) => [r.status, r.body.code])).toEqual(Array(3).fill([409, 'written_by_actions']));
+    expect((await send(`/api/data/cloud_documents/${id}`, god, undefined, 'DELETE')).status).toBe(200);
+    expect([await of('cloud_document_names'), await of('cloud_document_versions')]).toEqual([[], []]);
+  });
 });

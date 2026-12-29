@@ -553,7 +553,11 @@ var checkPapers = async (_input, host) => {
     return;
   const vehicles = new Map;
   const told = [];
-  for (const paper of await find(host, { state: { in: ["expiring", "expired"] }, warned_on: { null: true } })) {
+  const sold = (await host.collections.list("fleet_vehicles", { filter: { status: "sold" }, limit: 500, count: "none" })).records;
+  const untold = { state: { in: ["expiring", "expired"] }, warned_on: { null: true } };
+  if (sold.length)
+    untold.vehicle_id = { not_in: sold.map((v) => v.id) };
+  for (const paper of await find(host, untold)) {
     const id = String(paper.vehicle_id);
     if (!vehicles.has(id))
       vehicles.set(id, await host.collections.read("fleet_vehicles", id));

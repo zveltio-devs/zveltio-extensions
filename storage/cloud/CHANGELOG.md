@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.1 (2026-12-29)
+
+- fix: the addresses of documents and the history of their versions are written by the library's actions only. Whoever could edit records, but not documents, could make a published address lead to another document
+
 ## 4.1.0 (2026-12-29)
 
 - feat: a document library. A document has a title, a category (a tree), a number, a date, an issuer and an address made from its file's name, `/ext/storage/cloud/d/<name>`. The address stays the same when the file is replaced; the ones a document had before keep leading to it

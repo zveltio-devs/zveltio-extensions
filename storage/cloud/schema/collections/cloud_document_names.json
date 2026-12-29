@@ -30,6 +30,7 @@
   "fields": [
     {
       "name": "name",
+      "writtenBy": "actions",
       "type": "text",
       "label": "Address",
       "required": true,
@@ -63,6 +64,7 @@
     },
     {
       "name": "document_id",
+      "writtenBy": "actions",
       "type": "m2o",
       "label": "Document",
       "options": {

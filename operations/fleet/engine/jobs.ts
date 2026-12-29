@@ -46,7 +46,12 @@ const checkPapers: ExtensionJob = async (_input, host) => {
   if (!settings?.notify_email) return;
   const vehicles = new Map<string, Row | null>();
   const told: Row[] = [];
-  for (const paper of await find(host, { state: { in: ['expiring', 'expired'] }, warned_on: { null: true } })) {
+  // The papers of sold vehicles are never told of, so they would stay first in this list and hold back the others.
+  // ponytail: 500 sold vehicles at most (one page); a filter on the vehicle's status once `testHost` follows a relation.
+  const sold = (await host.collections.list('fleet_vehicles', { filter: { status: 'sold' }, limit: 500, count: 'none' })).records as Row[];
+  const untold: Row = { state: { in: ['expiring', 'expired'] }, warned_on: { null: true } };
+  if (sold.length) untold.vehicle_id = { not_in: sold.map((v) => v.id) };
+  for (const paper of await find(host, untold)) {
     const id = String(paper.vehicle_id);
     if (!vehicles.has(id)) vehicles.set(id, await host.collections.read('fleet_vehicles', id));
     if (vehicles.get(id) && vehicles.get(id)?.status !== 'sold') told.push(paper);
