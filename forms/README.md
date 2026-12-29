@@ -19,8 +19,9 @@ New fields go to the end. To move one, open the form and change its **Position**
   answers to `POST /ext/forms/actions/submit` with the form's slug. The form is not
   drawn for you here: your page reads its fields from the collection `form_fields`
   (in the order of `position`). Who may send it is set under **Permissions**: the key
-  your page uses needs `read` on `forms` and `form_fields`, and `execute` on
-  `form_submissions`.
+  your page uses needs `read` on `forms` and `form_fields`, `execute` and `create` on
+  `form_submissions`, and `create` on `form_answers`. It needs no `read` on the
+  answers, so it cannot see what others sent.
 - **Attached to a record**: a checklist on a vehicle, an order, a site. **Attach to
   record**, under **Responses**, starts a response, which is then filled in field by field, by one person
   or several, each answer with its notes, person and due date. Completion and score

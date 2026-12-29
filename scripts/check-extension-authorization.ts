@@ -1,37 +1,24 @@
 #!/usr/bin/env bun
 /**
- * Gate: an extension that changes state must authorize the change.
+ * Gate: an extension carries no authorization and reaches nothing past the
+ * declared model (ADR 0056 d2, ADR 0062 d4; extension API v2, entry 3).
  *
- * `extension-auth-gate.ts` in the engine made AUTHENTICATION the host's job —
- * a route whose author forgot a session check answers 401 rather than serving
- * an anonymous caller. Authorization stayed with the extension, and the SDK
- * gives it one line: `app.use('*', permissionGate(ctx, 'invoices'))`.
+ * An extension uses host collections, actions and the data API as the caller,
+ * and nothing else: the engine's rules decide who may do what. The names below
+ * are the raw handles the declared model replaced: `ctx.db`,
+ * `ctx.registerPublicRoute`, the authorization helpers the wave retired
+ * (`checkPermission`, `getUserRoles`, `permissionGate`) and each
+ * `ctx.internals.<method>`. Every extension runs as a worker, where none of them
+ * exists, so there are no exceptions.
  *
- * Forty-three of forty-four extensions do exactly that. `operations/traceability`
- * did not: 55 routes behind a bare session check, so any member of a tenant
- * could create, alter and delete lots, movements and recalls. Nothing failed,
- * nothing warned; it was found by an external audit reading the code.
+ * The manifest side is the engine's: its schema refuses `resources`,
+ * `sensitiveResources` and an action gated on somebody else's collection, and
+ * `validate-all-extensions.ts` runs every manifest through it.
  *
- * One missing line among forty-four is not a reason to move authorization into
- * the host. Extensions choose resource names the host cannot know — `invoices`,
- * not `finance/invoicing` — and a host-side gate would demand a second,
- * differently-named permission on top of the one the extension already
- * enforces, breaking every deployment to solve a problem that measurement says
- * does not exist. This check is the proportionate control: it notices the
- * forty-fifth extension that forgets, and costs nothing at runtime.
- *
- * WHAT IT REQUIRES
- *   An extension whose engine code registers a state-changing HTTP route
- *   (POST/PUT/PATCH/DELETE) must reference an authorization helper somewhere in
- *   that code. Read-only extensions are exempt, as are extensions with no HTTP
- *   surface at all.
- *
- * WHAT IT DELIBERATELY DOES NOT DO
- *   It does not check that the right resource is named, or that every route is
- *   covered. A regex cannot know either, and pretending otherwise produces a
- *   gate people learn to satisfy rather than obey. It answers one question —
- *   "did anyone think about authorization here?" — which is the question
- *   traceability would have failed.
+ * Lexical: it sees `ctx.db`, a destructure from `ctx`, and
+ * `internals.<method>` under that name. A handle renamed on the way
+ * (`const h = ctx; h.db`) passes unseen. Hygiene gate, not a boundary: the
+ * boundary is the worker, where these handles do not exist.
  *
  * Usage: bun scripts/check-extension-authorization.ts [root]
  */
@@ -42,43 +29,11 @@ import { join, relative } from 'node:path';
 const ROOT = process.argv[2] ?? process.cwd();
 
 /**
- * Engine files whose write routes are exempt from the requirement, with the
- * reason. Per file, not per extension: the extension's other files, and its
- * global-route and resource checks, are still read.
- *
- * Short on purpose. An entry here is a decision someone has to defend in
- * review, which is the only thing that keeps a list like this short.
- */
-const ALLOWLIST: Record<string, string> = {};
-
-/** Any helper that represents an authorization decision. */
-const AUTHORIZATION = [
-  /\bpermissionGate\s*\(/,
-  /\bcheckPermission\s*\(/,
-  /\brequirePermission\s*\(/,
-  /\brequireAdmin\s*\(/,
-  /\bisAdmin\b/,
-  /\bisGodUser\s*\(/,
-  /\bisTenantAdmin\s*\(/,
-  /\bhasCapability\s*\(/,
-  // A write through the data API as the caller (`ctx.internals.createRecord`
-  // and its siblings) is authorized by the engine's own rules for that caller:
-  // the wave model, where an extension carries no authorization of its own.
-  /\b(?:createRecord|updateRecord|deleteRecord)\s*\(/,
-  // So is a write through the route's host (`ctx.host(c)`: its `collections`,
-  // ADR 0025, and `files`, ADR 0034), which acts as the caller.
-  /\bhost\s*\(\s*c\s*\)/,
-];
-
-/** A route that changes state. GET/HEAD alone never trip this gate. */
-const WRITE_ROUTE = /\b(?:app|router|routes)\s*\.\s*(?:post|put|patch|delete)\s*\(/i;
-
-/**
  * Strip comments so a docstring ABOUT permissions is not mistaken for one.
  *
  * Line-anchored on purpose. The obvious version — `/\/\*[\s\S]*?\*\//g` —
  * treats the `/*` inside a route pattern as the start of a block comment:
- * `app.use('/admin/*', permissionGate(ctx, 'store'))` begins a "comment" at
+ * `app.use('/admin/*', guard(ctx, 'store'))` begins a "comment" at
  * `/*` that runs to the next `*​/` somewhere below, swallowing the very call
  * being looked for. It reported `ecommerce/store` as having no authorization
  * when the line was three characters from the match, and would have done the
@@ -158,252 +113,49 @@ function findExtensions(root: string, depth = 0, found: string[] = []): string[]
   return found;
 }
 
-/**
- * Extensions that mount routes on the GLOBAL app must say so in the manifest.
- *
- * `ctx.registerPublicRoute` puts a path at the ROOT of the operator's instance,
- * outside `/ext/<name>` and therefore outside the auth gate. That is by design —
- * an IdP posting SCIM carries a bearer token, not a session — but the manifest
- * gave no sign of it, so installing an extension could open `/scim/v2/*` with
- * nothing in the file a reviewer reads to say so. An audit flagged the absence
- * as an oversight; it was documented design with no declaration behind it.
- *
- * `globalRoutes` is informational: the engine does not gate on it. This check is
- * what keeps it honest.
- *
- * It originally accepted any non-empty array, and `developer/edge-functions`
- * passed it with `["<operator-defined>"]` — which satisfied the check while
- * declaring nothing. The intent behind that was not dishonest: the paths come
- * from rows in a table, chosen by the operator after install, so the extension
- * genuinely cannot list them. But a gate that accepts a placeholder is a gate
- * that anyone can pass by typing angle brackets.
- *
- * So the dynamic case gets a declaration of its own: `"globalRoutesDynamic":
- * true`, alongside an empty `globalRoutes`. It says something true and
- * checkable — this extension mounts global routes whose paths live in data —
- * and a placeholder inside the array form is refused by name.
- *
- * The first attempt at this put the sentinel in `globalRoutes` itself, as the
- * string `"operator-defined"`. That made the manifest fail the ENGINE's schema,
- * where the field is `z.array(z.string())`, so the extension could no longer be
- * enabled at all — 422 on install, and this gate still green, because nothing
- * ran the manifest through the schema the engine actually parses. Both halves
- * are fixed: the declaration is a boolean the schema knows about, and
- * `validate-all-extensions.ts` now checks every manifest against
- * `ManifestSchema`.
- */
-function checkGlobalRouteDeclaration(extDir: string, code: string): string | null {
-  if (!/\bregisterPublicRoute\s*\(/.test(code)) return null;
-  try {
-    const manifest = JSON.parse(readFileSync(join(extDir, 'manifest.json'), 'utf8'));
-    const declared = manifest.globalRoutes;
-    if (manifest.globalRoutesDynamic === true) return null;
-    if (Array.isArray(declared) && declared.length > 0) {
-      const placeholder = declared.map(String).find((p) => p.includes('<') || p.includes('>'));
-      if (placeholder) {
-        return `declares the placeholder global route '${placeholder}' — list the real paths, or set "globalRoutesDynamic": true if they come from data`;
-      }
-      return null;
-    }
-  } catch {
-    /* unreadable manifest — reported below as undeclared */
-  }
-  return 'registers global routes without declaring them in manifest.globalRoutes';
-}
-
-/**
- * A resource nobody declared is a resource nobody can be granted.
- *
- * The engine denies by default: `permissionGate(ctx, 'invoices')` passes only
- * for a role holding an explicit grant on `invoices`. Grants for the resources
- * that existed when that landed were written by migration 034, and new ones are
- * materialized from what an extension declares here. So an extension that
- * guards a resource without declaring it installs cleanly, starts cleanly, and
- * answers 403 to everyone except administrators — with nothing in any log
- * saying why, because from the engine's side nothing went wrong.
- *
- * That is the failure this check exists to prevent, and it is worth saying why
- * it is a separate field from `permissions`. That one lists CAPABILITIES —
- * database, network, ddl — which the host grants to the extension. This lists
- * the resources the extension guards, which an operator grants to their staff.
- * The same English word pointing in opposite directions; folding them together
- * would quietly break the capability contract.
- *
- * Placeholders are rejected by name: `<resource>` is what the developer guide's
- * template contains, and a gate that accepts it teaches authors to paste rather
- * than think.
- */
-function checkResourceDeclaration(extDir: string, code: string): string | null {
-  const named = new Set<string>();
-  for (const m of code.matchAll(/permissionGate\s*\(\s*ctx\s*,\s*['"]([^'"]+)['"]/g)) {
-    named.add(m[1]);
-  }
-  if (named.size === 0) return null;
-
-  const placeholder = [...named].find((n) => n.startsWith('<') || n.includes(' '));
-  if (placeholder) return `guards the placeholder resource '${placeholder}'`;
-
-  let declared: unknown;
-  try {
-    declared = JSON.parse(readFileSync(join(extDir, 'manifest.json'), 'utf8')).resources;
-  } catch {
-    /* unreadable manifest — reported below as undeclared */
-  }
-  const list = new Set(Array.isArray(declared) ? declared.map(String) : []);
-  const missing = [...named].filter((n) => !list.has(n)).sort();
-  if (missing.length > 0) {
-    return `guards ${missing.map((m) => `'${m}'`).join(', ')} without declaring it in manifest.resources`;
-  }
-
-  // `sensitiveResources` withholds the automatic default grant, so a name in it
-  // that the extension does not actually guard withholds nothing and reads, to
-  // anyone auditing the manifest, as a protection that is in place. A typo here
-  // is silent in exactly the direction that matters.
-  let sensitive: unknown;
-  try {
-    sensitive = JSON.parse(readFileSync(join(extDir, 'manifest.json'), 'utf8')).sensitiveResources;
-  } catch {
-    /* already reported above */
-  }
-  const stray = (Array.isArray(sensitive) ? sensitive.map(String) : [])
-    .filter((s) => !list.has(s))
-    .sort();
-  if (stray.length > 0) {
-    return `declares ${stray.map((s) => `'${s}'`).join(', ')} as sensitive, but does not guard it — the name must appear in manifest.resources too`;
-  }
-  return null;
-}
-
-/**
- * Reach past the declared model (ADR 0056 d2, ADR 0062 d4).
- *
- * An extension uses host collections, actions and the data API as the caller,
- * and nothing else. The names below are the raw handles the declared model
- * replaced: `ctx.db`, the authorization helpers the wave retired
- * (`checkPermission`, `getUserRoles`) and each `ctx.internals.<method>`. Every
- * extension runs as a worker, where none of them exists (ADR 0062 step 6), so
- * there are no exceptions: the list that allowed some is gone.
- *
- * Lexical, like the rest of this file: it sees `ctx.db`, a destructure from
- * `ctx`, and `internals.<method>` under that name. A handle renamed on the way
- * (`const h = ctx; h.db`) passes unseen. Hygiene gate, not a boundary: the
- * boundary is the worker, where these handles do not exist.
- */
-const REACH_MEMBERS = new Set(['db', 'checkPermission', 'getUserRoles']);
+const REACH_MEMBERS = new Set(['db', 'checkPermission', 'getUserRoles', 'registerPublicRoute']);
 
 /** The raw handles one extension's engine code reaches for. */
 function reachOf(code: string): Set<string> {
   const found = new Set<string>();
-  for (const m of code.matchAll(/\bctx\.(db|checkPermission|getUserRoles)\b/g)) found.add(m[1]);
+  for (const m of code.matchAll(/\bctx\.([A-Za-z_$][\w$]*)/g)) {
+    if (REACH_MEMBERS.has(m[1])) found.add(m[1]);
+  }
   for (const m of code.matchAll(/\{([^{}]*)\}\s*=\s*ctx\b/g)) {
     for (const part of m[1].split(',')) {
       const name = part.split(':')[0].trim();
       if (REACH_MEMBERS.has(name)) found.add(name);
     }
   }
+  if (/\bpermissionGate\s*\(/.test(code)) found.add('permissionGate');
   for (const m of code.matchAll(/\binternals\.([A-Za-z_$][\w$]*)/g)) found.add(`internals.${m[1]}`);
   return found;
 }
 
 const findings: string[] = [];
-const globalFindings: string[] = [];
-const resourceFindings: string[] = [];
-const reachFindings: string[] = [];
-let checked = 0;
-let exempt = 0;
-
 const extensions = findExtensions(ROOT).sort();
 for (const extDir of extensions) {
-  const rel = relative(ROOT, extDir) || extDir;
-
-  let source = '';
-  // What the write-route requirement reads: every file but an allowlisted one.
-  let guarded = '';
-  for (const file of walk(join(extDir, 'engine'))) {
-    try {
-      const text = `${readFileSync(file, 'utf8')}\n`;
-      source += text;
-      if (ALLOWLIST[relative(ROOT, file)]) exempt++;
-      else guarded += text;
-    } catch {
-      /* unreadable — nothing to assert about it */
-    }
-  }
-  const code = stripComments(source);
-
-  const globalIssue = checkGlobalRouteDeclaration(extDir, code);
-  if (globalIssue) globalFindings.push(rel);
-
-  const resourceIssue = checkResourceDeclaration(extDir, code);
-  if (resourceIssue) resourceFindings.push(`${rel} — ${resourceIssue}`);
-
+  const code = walk(join(extDir, 'engine'))
+    .map((file) => stripComments(readFileSync(file, 'utf8')))
+    .join('\n');
   const reach = [...reachOf(code)].sort();
-  if (reach.length > 0) reachFindings.push(`${rel} — ${reach.join(', ')}`);
-
-  if (!WRITE_ROUTE.test(stripComments(guarded))) continue;
-
-  checked++;
-  if (!AUTHORIZATION.some((re) => re.test(code))) findings.push(rel);
+  if (reach.length > 0) findings.push(`${relative(ROOT, extDir) || extDir}: ${reach.join(', ')}`);
 }
 
-if (globalFindings.length > 0) {
-  console.error(
-    `\n❌ extension-authorization: ${globalFindings.length} extension(s) mount routes on the global app without declaring them.\n`,
-  );
-  for (const f of globalFindings) console.error(`  ${f}`);
-  console.error(
-    '\n  `ctx.registerPublicRoute` puts a path at the ROOT of the instance, outside\n' +
-      '  the /ext/* auth gate. That is allowed; leaving it invisible is not.\n\n' +
-      '  Add the paths to manifest.globalRoutes.\n',
-  );
-}
-
-if (resourceFindings.length > 0) {
-  console.error(
-    `\n❌ extension-authorization: ${resourceFindings.length} extension(s) guard resources they do not declare.\n`,
-  );
-  for (const f of resourceFindings) console.error(`  ${f}`);
-  console.error(
-    '\n  The engine denies by default, and grants for a resource are created from\n' +
-      '  this declaration. Undeclared, the guard still runs and still refuses —\n' +
-      '  everyone but an administrator gets a 403 and no log line explains it.\n\n' +
-      '  Add the names to manifest.resources (an array of strings). This is NOT\n' +
-      '  manifest.permissions, which lists host capabilities.\n',
-  );
-}
-
-if (reachFindings.length > 0) {
-  console.error(
-    `\n❌ extension-authorization: ${reachFindings.length} extension(s) reach past the declared model.\n`,
-  );
-  for (const f of reachFindings) console.error(`  ${f}`);
-  console.error(
-    '\n  ADR 0056 d2: a first-party extension uses what a third party has — host\n' +
-      '  collections, actions, the data API as the caller. Use those: the handles\n' +
-      '  above do not exist where extensions run (ADR 0062).\n',
-  );
-}
-
-if (findings.length > 0 || globalFindings.length > 0 || resourceFindings.length > 0 || reachFindings.length > 0) {
-  if (findings.length === 0) process.exit(1);
-}
+// A walk that found nothing checked nothing.
+if (extensions.length === 0) findings.push(`no extension found under ${ROOT}`);
 
 if (findings.length > 0) {
   console.error(
-    `❌ extension-authorization: ${findings.length} extension(s) register state-changing routes with no authorization anywhere.\n`,
+    `\n❌ extension-authorization: ${findings.length} extension(s) reach past the declared model.\n`,
   );
   for (const f of findings) console.error(`  ${f}`);
   console.error(
-    '\n  A session check proves the caller is somebody. It does not say they may\n' +
-      '  change this data — without a permission check, every member of a tenant can.\n\n' +
-      "  Add one line where the router is built:  app.use('*', permissionGate(ctx, '<resource>'))\n" +
-      '  (import from @zveltio/sdk/extension), or a per-route check where the\n' +
-      '  granularity differs.\n',
+    '\n  Use host collections, actions and the data API as the caller. The handles\n' +
+      '  above do not exist where extensions run (ADR 0062), and permissions are\n' +
+      "  the engine's: gate an action on one of the extension's own collections.\n",
   );
   process.exit(1);
 }
 
-console.log(
-  `✅ extension-authorization: all ${checked} extension(s) with state-changing routes authorize them` +
-    `${exempt > 0 ? ` (${exempt} allowlisted)` : ', with no exceptions'}.`,
-);
+console.log(`✅ extension-authorization: ${extensions.length} extensions stay in the declared model.`);

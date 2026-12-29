@@ -99,18 +99,9 @@ jobs:
         run: bun ../zveltio/scripts/check-ambient-authority.ts "$GITHUB_WORKSPACE"
 
       - name: Extension authorization
-        # A session check proves the caller is somebody; it does not say they
-        # may change this data. `operations/traceability` shipped 55 routes
-        # behind a bare session check, so any member of a tenant could alter
-        # lots and recalls — found by an external audit reading the code, not
-        # by anything here.
-        #
-        # 43 of 44 extensions already call `permissionGate(ctx, '<resource>')`.
-        # One missing line is not a reason to move authorization into the host:
-        # extensions pick resource names the host cannot know (`invoices`, not
-        # `finance/invoicing`), so a host-side gate would demand a second,
-        # differently-named permission on top of the one already enforced and
-        # break every deployment. This notices the next one that forgets.
+        # Permissions are the engine's: an extension declares collections and
+        # actions (extension API v2, entry 3). Refuses the raw handles that used
+        # to decide or go around them.
         run: bun scripts/check-extension-authorization.ts "$GITHUB_WORKSPACE"
 
       - name: Validate migration paths
@@ -185,18 +176,6 @@ jobs:
         env:
           BASE_REF: origin/${{ github.base_ref }}
         run: bun scripts/check-version-bumped.ts
-
-      - name: A route that decides something asks who is asking
-        # The gate existed in scripts/ and nothing ran it, so the class it was
-        # written for could come back unobserved: `permissionGate(ctx, 'leave')`
-        # on `*` says "you may use this module", not "you may approve this", and
-        # four extensions in a row treated those as the same thing — file a leave
-        # request against a colleague's balance and approve it yourself; approve
-        # and pay an entire payroll run. Leave is money, and an approved timesheet
-        # is what /entries/invoice bills from.
-        #
-        # It reports 0 on the baseline today. Wiring it is what keeps that true.
-        run: bun scripts/check-decision-routes.ts
 
       - name: Verify packed bundles were built from the committed source
         # The check below compares the bundle against the MANIFEST. It cannot
