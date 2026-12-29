@@ -1,0 +1,157 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "cloud.document",
+  "title": "storage.cloud.document",
+  "type": "detail",
+  "collection": "cloud_documents",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "title",
+    "file",
+    "name",
+    {
+      "field": "status",
+      "display": "badge",
+      "tones": {
+        "draft": "muted",
+        "published": "success",
+        "withdrawn": "warning"
+      }
+    },
+    "category_id",
+    "number",
+    "document_date",
+    "issuer",
+    "description",
+    "version",
+    "published_on"
+  ],
+  "actions": [
+    {
+      "action": "replaceDocument",
+      "label": "storage.cloud.newVersion",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "note"
+      ],
+      "files": {
+        "prompt": {
+          "input": "file",
+          "label": "storage.cloud.col.file"
+        }
+      }
+    },
+    {
+      "action": "publishDocument",
+      "label": "storage.cloud.publish",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "when": [
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "published"
+        }
+      ]
+    },
+    {
+      "action": "withdrawDocument",
+      "label": "storage.cloud.withdraw",
+      "tone": "danger",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "confirm": "storage.cloud.confirmWithdraw",
+      "when": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "published"
+        }
+      ]
+    },
+    {
+      "action": "renameDocument",
+      "label": "storage.cloud.changeAddress",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "name"
+      ],
+      "prefill": {
+        "name": {
+          "$record": "name"
+        }
+      }
+    },
+    {
+      "navigate": "cloud.documentEdit",
+      "label": "storage.cloud.editDocument",
+      "params": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "title": "storage.cloud.documentVersions",
+      "collection": "cloud_document_versions",
+      "fields": [
+        "version",
+        "file",
+        "origin",
+        "note",
+        {
+          "field": "created_at",
+          "label": "common.col.created"
+        }
+      ],
+      "filter": [
+        {
+          "field": "document_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "-version",
+      "rowActions": [
+        {
+          "action": "restoreDocument",
+          "label": "storage.cloud.bringBack",
+          "input": {
+            "version_id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "storage.cloud.confirmBringBack",
+          "when": [
+            {
+              "field": "file",
+              "op": "not_null"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

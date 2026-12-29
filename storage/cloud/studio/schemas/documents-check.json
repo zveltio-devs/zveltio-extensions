@@ -1,0 +1,72 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "cloud.documentsCheck",
+  "title": "storage.cloud.checkTitle",
+  "type": "detail",
+  "collection": "cloud_document_uploads",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "category_id",
+    "publish"
+  ],
+  "actions": [
+    {
+      "action": "confirmUpload",
+      "label": "storage.cloud.addAll",
+      "tone": "success",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "files": {
+        "read": {
+          "$record": "files"
+        }
+      },
+      "when": [
+        {
+          "field": "added",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "navigate": "cloud.documentsAdd",
+      "label": "storage.cloud.uploadManyTitle"
+    }
+  ],
+  "panels": [
+    {
+      "type": "report",
+      "title": "storage.cloud.whatHappens",
+      "action": "previewUpload",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "columns": [
+        {
+          "field": "file_name",
+          "label": "storage.cloud.col.file"
+        },
+        {
+          "field": "origin",
+          "collection": "cloud_document_versions"
+        },
+        {
+          "field": "title",
+          "collection": "cloud_documents"
+        },
+        {
+          "field": "name",
+          "collection": "cloud_documents"
+        }
+      ]
+    }
+  ]
+}

@@ -40,6 +40,8 @@ describe('listUrl', () => {
 
   test('a name that is not a collection or field name asks nothing', () => {
     expect(listUrl({ collection: '../users' })).toBeNull();
+    expect(new URL(listUrl({ collection: 'docs' }, 1, ' preț & taxe ')!, 'http://x').searchParams.get('search')).toBe('preț & taxe');
+    expect(listUrl({ collection: 'docs' }, 1, ' ')).not.toContain('search');
     expect(filterJson([{ field: 'a b', op: 'eq', value: 1 }])).toBeNull();
   });
 });

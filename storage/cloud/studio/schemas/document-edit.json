@@ -1,0 +1,18 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "cloud.documentEdit",
+  "title": "storage.cloud.editDocument",
+  "type": "form",
+  "collection": "cloud_documents",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "title",
+    "category_id",
+    "number",
+    "document_date",
+    "issuer",
+    "description"
+  ]
+}
