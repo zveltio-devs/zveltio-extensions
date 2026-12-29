@@ -152,6 +152,30 @@ describe('refundOrder', () => {
   });
 });
 
+describe('printReceipt', () => {
+  it('names the firm, and prints without it where it cannot be read', async () => {
+    const { host, rows } = fakeHost();
+    const printed: string[] = [];
+    const h = {
+      ...(host as object),
+      pdf: { render: async (html: string, o: Row) => (expect(o).toEqual({ pageSize: '80mm' }), printed.push(html), new Uint8Array(1)) },
+      files: { put: async () => ({ id: 'f1' }) },
+    } as any;
+    rows('company_profile').push({ id: 'c1', name: 'Firma SRL' });
+    await a.openSession({}, h);
+    const o = (await a.checkout({ lines: [line] }, h)) as Row;
+    rows('pos_orders')[0].created_at = '2026-12-29T10:00:00Z';
+    expect(await a.printReceipt({ id: o.id }, h)).toEqual({ file: 'f1' });
+    const { list } = h.collections;
+    for (const status of [403, 404, 500]) {
+      h.collections.list = async (c: string, q: Row) => (c === 'company_profile' ? Promise.reject(Object.assign(new Error('no'), { status })) : list(c, q));
+      if (status === 500) await expect(a.printReceipt({ id: o.id }, h)).rejects.toThrow('no');
+      else await a.printReceipt({ id: o.id }, h);
+    }
+    expect(printed.map((x) => x.includes('Firma SRL'))).toEqual([true, false, false]);
+  });
+});
+
 describe('closeSession', () => {
   it('takes a product by barcode or SKU, and refuses a line that says too little', async () => {
     const { host, rows } = fakeHost();
