@@ -20,8 +20,7 @@ decisions, forms, reports.
   draft. Colleagues who may read the library see drafts too.
 - **Categories** hold other categories. One that still holds something is not deleted.
 
-Files up to the installation's upload limit. The library needs an engine newer than
-3.0.0-beta.155.
+Files up to the installation's upload limit.
 
 ### Open it to visitors
 

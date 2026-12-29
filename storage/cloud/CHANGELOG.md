@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.2 (2026-12-29)
+
+- fix: asks for an engine of 3.0.0-beta.156 or later. The library needs what `host.files.share` answers from that version on; on an older engine adding a document failed
+
 ## 4.1.1 (2026-12-29)
 
 - fix: the addresses of documents and the history of their versions are written by the library's actions only. Whoever could edit records, but not documents, could make a published address lead to another document
