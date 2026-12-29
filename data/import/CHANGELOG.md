@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (2026-12-29)
+
+- fix: a refused import names each row's field and reason in words; it showed the refusal's JSON
+
 ## 3.1.0 (2026-12-28)
 
 - feat: rows can be imported from an Excel workbook (`.xlsx`): its first visible sheet, the titles in the first row, dates and times read as dates and times

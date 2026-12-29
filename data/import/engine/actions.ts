@@ -60,7 +60,11 @@ function asMapping(value: unknown): Record<string, string> {
 /** What a refusal of the data API says, for one row. */
 function detailOf(err: unknown): string {
   const { errors, problemDetail, message } = err as { errors?: unknown; problemDetail?: unknown; message?: unknown };
-  if (errors !== undefined) return JSON.stringify(errors);
+  if (Array.isArray(errors)) {
+    return (errors as { pointer?: string; detail?: string }[])
+      .map((e) => (e.pointer ? `${e.pointer.slice(1)}: ${e.detail}` : String(e.detail)))
+      .join(', ');
+  }
   return String(problemDetail ?? message ?? 'refused');
 }
 

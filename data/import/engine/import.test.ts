@@ -70,8 +70,10 @@ d('data/import — all or nothing, as the caller', () => {
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.code).toBe('invalid_rows');
-    expect(body.detail).toContain('row 2:');
-    expect(body.detail).toContain('row 3:');
+    // The field and the reason in words, never the refusal's JSON.
+    expect(body.detail).toContain('row 2: qty: ');
+    expect(body.detail).toContain('row 3: label: ');
+    expect(body.detail).not.toContain('{');
     expect(body.detail).not.toContain('row 1:');
     expect(await labels()).toEqual([]);
     expect(await jobs()).toEqual([]);
