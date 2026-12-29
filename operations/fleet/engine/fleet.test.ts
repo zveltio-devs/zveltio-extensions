@@ -49,6 +49,12 @@ describe('the papers', () => {
     expect(t.mail).toHaveLength(0);
   });
 
+  it('of sold vehicles do not hold back the others, however many', async () => {
+    const t = fleet([...Array.from({ length: 200 }, (_, i) => paper(`s${i}`, -400, { vehicle_id: SOLD, state: 'expired' })), paper('1', 10)]);
+    await t.job('checkPapers', {});
+    expect(t.mail.map((m) => m.text)).toEqual([expect.stringMatching(/^B-1: .*$/)]);
+  });
+
   it('wait for an address, and are told of once there is one', async () => {
     const t = fleet([paper('1', 10)], { warn_days: 30 });
     await t.job('checkPapers', {});
