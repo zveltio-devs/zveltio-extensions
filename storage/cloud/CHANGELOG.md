@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0 (2026-12-29)
+
+- feat: a document library. A document has a title, a category (a tree), a number, a date, an issuer and an address made from its file's name, `/ext/storage/cloud/d/<name>`. The address stays the same when the file is replaced; the ones a document had before keep leading to it
+- feat: the last 10 versions behind the current one are kept, and any can be brought back; the engine deletes the files of the older ones
+- feat: several files at once (30 at most): a file whose name a document already has becomes its new version, the others become new documents, and the list is shown before anything is added
+- feat: a document is a draft, published or withdrawn. A visitor opens only a published one, and only after an administrator opened the library to visitors (`README.md`); an update opens nothing
+- the document library needs an engine newer than 3.0.0-beta.155; the rest of the extension works on 3.0.0-beta.155 too
+
 ## 4.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

@@ -3,7 +3,7 @@
   "displayName": "Pages",
   "category": "content",
   "description": "Pages built from blocks, grouped into sites. Authors edit drafts; publishing writes the sanitized snapshot a public website or a signed-in portal renders, read through the data API under the engine's rules.",
-  "version": "2.18.0",
+  "version": "2.19.0",
   "zveltioMinVersion": "3.0.0-beta.111",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pages",
@@ -105,8 +105,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "2e997ad61fe899b2cf8940985097b9d83fb2847ddd2fb8f5c454766874472ddd",
-    "sourceSha256": "9b5e8c437131a5c3c85bfce3bc6c97a7cbc49a770c508ce288f303a5f1386958",
+    "engineSha256": "cebe2a06fb83bde31502d3e6194050cb059e230f283324aec48a011a5fd8a7ff",
+    "sourceSha256": "9108ce91393c92aba22a5b86d77355ef01f8c2d0f331b349bae61e8dc9df6c8b",
     "schemaSha256": "cc9d117e88463d140765c2e3c050edbdb0d13b9b0c93b0640adee4eebad56482"
   },
   "collections": [

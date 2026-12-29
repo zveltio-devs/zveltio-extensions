@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.19.0 (2026-12-29)
+
+- feat: a data block may have a search box (`search_text`, the text shown in it). It searches the collection as the visitor, over every page of the list and not only the one shown; without that text there is no box, as before
+
 ## 2.18.0 (2026-12-28)
 
 - feat: the sites, pages, publications, revisions, sections and menus are views of the current format (`zveltio.view/2`): every list is searched and paged, instead of showing the first 500 records, and says which site a page and a publication belong to; pages are narrowed to pages or pop-ups. Making and changing a site or a page is a screen of its own, and a site's form also has the menu's position and the page path

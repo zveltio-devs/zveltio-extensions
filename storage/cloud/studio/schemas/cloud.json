@@ -5,6 +5,171 @@
   "items": [
     {
       "type": "list",
+      "title": "storage.cloud.tab.documents",
+      "collection": "cloud_documents",
+      "fields": [
+        "title",
+        "category_id",
+        "number",
+        "document_date",
+        "version",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "draft": "muted",
+            "published": "success",
+            "withdrawn": "warning"
+          }
+        }
+      ],
+      "search": true,
+      "facets": [
+        "status"
+      ],
+      "sort": "-created_at",
+      "open": "cloud.document",
+      "delete": true,
+      "actions": [
+        {
+          "action": "addDocument",
+          "label": "storage.cloud.addDocument",
+          "prompt": [
+            "title",
+            "category_id",
+            "number",
+            "document_date",
+            "issuer",
+            "description",
+            "publish"
+          ],
+          "pick": {
+            "category_id": "cloud_document_categories"
+          },
+          "files": {
+            "prompt": {
+              "input": "file",
+              "label": "storage.cloud.col.file"
+            }
+          }
+        },
+        {
+          "navigate": "cloud.documentsAdd",
+          "label": "storage.cloud.uploadMany"
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "replaceDocument",
+          "label": "storage.cloud.newVersion",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "note"
+          ],
+          "files": {
+            "prompt": {
+              "input": "file",
+              "label": "storage.cloud.col.file"
+            }
+          }
+        },
+        {
+          "action": "publishDocument",
+          "label": "storage.cloud.publish",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "neq",
+              "value": "published"
+            }
+          ]
+        },
+        {
+          "action": "withdrawDocument",
+          "label": "storage.cloud.withdraw",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "storage.cloud.confirmWithdraw",
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "published"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "split",
+      "title": "storage.cloud.tab.categories",
+      "panes": [
+        {
+          "id": "category",
+          "type": "tree",
+          "collection": "cloud_document_categories",
+          "parent": "parent_id",
+          "label": "name",
+          "order": "position",
+          "move": "patch",
+          "actions": [
+            {
+              "navigate": "cloud.categories",
+              "label": "storage.cloud.editCategories"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "storage.cloud.tab.documents",
+          "collection": "cloud_documents",
+          "fields": [
+            "title",
+            "category_id",
+            "number",
+            "document_date",
+            "version",
+            {
+              "field": "status",
+              "display": "badge",
+              "tones": {
+                "draft": "muted",
+                "published": "success",
+                "withdrawn": "warning"
+              }
+            }
+          ],
+          "filter": [
+            {
+              "field": "category_id",
+              "op": "eq",
+              "value": {
+                "$selected": "category"
+              }
+            }
+          ],
+          "search": true,
+          "sort": "-document_date",
+          "open": "cloud.document"
+        }
+      ]
+    },
+    {
+      "type": "list",
       "collection": "cloud_file_versions",
       "title": "storage.cloud.tab.versions",
       "fields": [
@@ -125,5 +290,6 @@
       ],
       "sort": "-created_at"
     }
-  ]
+  ],
+  "id": "cloud.home"
 }

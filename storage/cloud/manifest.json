@@ -2,9 +2,9 @@
   "name": "storage/cloud",
   "displayName": "Cloud Storage",
   "category": "storage",
-  "description": "Version history, favorites and retention rules over the engine's stored files",
-  "version": "4.0.1",
-  "zveltioMinVersion": "3.0.0-beta.150",
+  "description": "A document library with fixed addresses and versions, favorites and retention rules over the engine's stored files",
+  "version": "4.1.0",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-cloud",
   "permissions": [
@@ -17,7 +17,12 @@
     "cloud_file_versions",
     "cloud_favorites",
     "cloud_retention_policies",
-    "cloud_retention_runs"
+    "cloud_retention_runs",
+    "cloud_document_categories",
+    "cloud_documents",
+    "cloud_document_versions",
+    "cloud_document_names",
+    "cloud_document_uploads"
   ],
   "i18nPrefixes": [
     "storage"
@@ -46,6 +51,36 @@
         "label": "storage.cloud.rule",
         "icon": "CalendarClock",
         "schema": "schemas/rule.json"
+      },
+      {
+        "path": "/admin/storage/cloud/documents/add",
+        "label": "storage.cloud.uploadManyTitle",
+        "icon": "FileText",
+        "schema": "schemas/documents-add.json"
+      },
+      {
+        "path": "/admin/storage/cloud/documents/check/:id",
+        "label": "storage.cloud.checkTitle",
+        "icon": "FileText",
+        "schema": "schemas/documents-check.json"
+      },
+      {
+        "path": "/admin/storage/cloud/documents/:id",
+        "label": "storage.cloud.document",
+        "icon": "FileText",
+        "schema": "schemas/document.json"
+      },
+      {
+        "path": "/admin/storage/cloud/documents/:id/edit",
+        "label": "storage.cloud.editDocument",
+        "icon": "FileText",
+        "schema": "schemas/document-edit.json"
+      },
+      {
+        "path": "/admin/storage/cloud/categories",
+        "label": "storage.cloud.tab.categories",
+        "icon": "FileText",
+        "schema": "schemas/categories.json"
       }
     ],
     "navGroup": "other"
@@ -149,6 +184,336 @@
       "enqueues": [
         "retention"
       ]
+    },
+    {
+      "name": "addDocument",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid",
+            "title": "storage.cloud.col.file"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "title": "storage.cloud.col.title"
+          },
+          "category_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "title": "storage.cloud.col.category"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100,
+            "title": "storage.cloud.col.number"
+          },
+          "document_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "title": "storage.cloud.col.date"
+          },
+          "issuer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "title": "storage.cloud.col.issuer"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "title": "storage.cloud.col.description"
+          },
+          "publish": {
+            "type": "boolean",
+            "title": "storage.cloud.col.publish"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents",
+        "cloud_document_versions",
+        "cloud_document_names"
+      ],
+      "writes": [
+        "cloud_documents",
+        "cloud_document_versions",
+        "cloud_document_names"
+      ]
+    },
+    {
+      "name": "replaceDocument",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "file"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "file": {
+            "type": "string",
+            "format": "uuid",
+            "title": "storage.cloud.col.file"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "title": "storage.cloud.col.note"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents",
+        "cloud_document_versions",
+        "cloud_document_names"
+      ],
+      "writes": [
+        "cloud_documents",
+        "cloud_document_versions",
+        "cloud_document_names"
+      ]
+    },
+    {
+      "name": "restoreDocument",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "version_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents",
+        "cloud_document_versions",
+        "cloud_document_names"
+      ],
+      "writes": [
+        "cloud_documents",
+        "cloud_document_versions",
+        "cloud_document_names"
+      ]
+    },
+    {
+      "name": "publishDocument",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents"
+      ],
+      "writes": [
+        "cloud_documents"
+      ]
+    },
+    {
+      "name": "withdrawDocument",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents"
+      ],
+      "writes": [
+        "cloud_documents"
+      ]
+    },
+    {
+      "name": "renameDocument",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "title": "storage.cloud.col.newAddress"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents",
+        "cloud_document_names"
+      ],
+      "writes": [
+        "cloud_documents",
+        "cloud_document_names"
+      ]
+    },
+    {
+      "name": "checkUpload",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents",
+        "cloud_document_names",
+        "cloud_document_uploads"
+      ],
+      "writes": [
+        "cloud_document_uploads"
+      ]
+    },
+    {
+      "name": "previewUpload",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents",
+        "cloud_document_names",
+        "cloud_document_uploads"
+      ],
+      "writes": []
+    },
+    {
+      "name": "confirmUpload",
+      "permission": {
+        "resource": "cloud_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "cloud_documents",
+        "cloud_document_versions",
+        "cloud_document_names",
+        "cloud_document_uploads"
+      ],
+      "writes": [
+        "cloud_documents",
+        "cloud_document_versions",
+        "cloud_document_names",
+        "cloud_document_uploads"
+      ]
     }
   ],
   "jobs": [
@@ -174,12 +539,38 @@
         "limit": 1,
         "backoff": true
       }
+    },
+    {
+      "name": "clearUploads",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "cloud_document_uploads"
+      ],
+      "writes": [
+        "cloud_document_uploads"
+      ],
+      "schedule": "15 1 * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      }
     }
   ],
   "integrity": {
-    "engineSha256": "4bd7302a127ad125d174dfe3b02a27d050a49d239aef1fbbc11cac018078a913",
-    "sourceSha256": "843f1be979d50aa0e3876dea8b382135937cd3b99289bba9dcf8eeef533c2c61",
-    "schemaSha256": "21cbc53562a4287409a1845bc76843063d2fa44b4bfd1274754afa167947d5d2",
-    "jobsSha256": "b06792118e7a796c084fda0c0e25ef750d094ceaa12634c963ce7589f5f84d84"
-  }
+    "engineSha256": "8d22fcdfe12456afd621769b6cd406ef813fe8474a14a9d2d33a0e4e876dd14c",
+    "sourceSha256": "7aa9243b1c55ba77fbcf1221980eacdfcd117071587fe7fc48f5f5c9894a7cc7",
+    "schemaSha256": "552f856aea6e0f279b243d3eba839a6df7b8eeeb0fd7ee0553185eba3667985a",
+    "jobsSha256": "14365f758a2baeae3fa1a1bedc7b3a4f120211142515643ae121cc5354ec7632"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/d/:name",
+      "access": "public",
+      "handler": "address"
+    }
+  ]
 }

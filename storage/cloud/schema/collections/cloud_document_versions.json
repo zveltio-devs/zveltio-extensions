@@ -1,0 +1,257 @@
+{
+  "name": "cloud_document_versions",
+  "displayName": "Document versions",
+  "translations": {
+    "ro": {
+      "displayName": "Versiuni de documente"
+    },
+    "de": {
+      "displayName": "Dokumentversionen"
+    },
+    "fr": {
+      "displayName": "Versions de documents"
+    },
+    "es": {
+      "displayName": "Versiones de documentos"
+    },
+    "it": {
+      "displayName": "Versioni dei documenti"
+    },
+    "hu": {
+      "displayName": "Dokumentumverziók"
+    },
+    "nl": {
+      "displayName": "Documentversies"
+    },
+    "pl": {
+      "displayName": "Wersje dokumentów"
+    }
+  },
+  "fields": [
+    {
+      "name": "document_id",
+      "type": "m2o",
+      "label": "Document",
+      "options": {
+        "related_collection": "cloud_documents"
+      },
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Document"
+        },
+        "de": {
+          "label": "Dokument"
+        },
+        "fr": {
+          "label": "Document"
+        },
+        "es": {
+          "label": "Documento"
+        },
+        "it": {
+          "label": "Documento"
+        },
+        "hu": {
+          "label": "Dokumentum"
+        },
+        "nl": {
+          "label": "Document"
+        },
+        "pl": {
+          "label": "Dokument"
+        }
+      }
+    },
+    {
+      "name": "version",
+      "type": "integer",
+      "label": "Version",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Versiune"
+        },
+        "de": {
+          "label": "Version"
+        },
+        "fr": {
+          "label": "Version"
+        },
+        "es": {
+          "label": "Versión"
+        },
+        "it": {
+          "label": "Versione"
+        },
+        "hu": {
+          "label": "Verzió"
+        },
+        "nl": {
+          "label": "Versie"
+        },
+        "pl": {
+          "label": "Wersja"
+        }
+      }
+    },
+    {
+      "name": "file",
+      "type": "file",
+      "label": "File",
+      "translations": {
+        "ro": {
+          "label": "Fișier"
+        },
+        "de": {
+          "label": "Datei"
+        },
+        "fr": {
+          "label": "Fichier"
+        },
+        "es": {
+          "label": "Archivo"
+        },
+        "it": {
+          "label": "File"
+        },
+        "hu": {
+          "label": "Fájl"
+        },
+        "nl": {
+          "label": "Bestand"
+        },
+        "pl": {
+          "label": "Plik"
+        }
+      }
+    },
+    {
+      "name": "origin",
+      "type": "enum",
+      "label": "What it is",
+      "options": {
+        "values": [
+          "new",
+          "replaces"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "new": "New document",
+            "replaces": "New version, replaces the file"
+          }
+        },
+        "ro": {
+          "label": "Ce este",
+          "values": {
+            "new": "Document nou",
+            "replaces": "Versiune nouă, înlocuiește fișierul"
+          }
+        },
+        "de": {
+          "label": "Was es ist",
+          "values": {
+            "new": "Neues Dokument",
+            "replaces": "Neue Version, ersetzt die Datei"
+          }
+        },
+        "fr": {
+          "label": "Nature",
+          "values": {
+            "new": "Nouveau document",
+            "replaces": "Nouvelle version, remplace le fichier"
+          }
+        },
+        "es": {
+          "label": "Qué es",
+          "values": {
+            "new": "Documento nuevo",
+            "replaces": "Versión nueva, sustituye el archivo"
+          }
+        },
+        "it": {
+          "label": "Che cos'è",
+          "values": {
+            "new": "Documento nuovo",
+            "replaces": "Nuova versione, sostituisce il file"
+          }
+        },
+        "hu": {
+          "label": "Mi ez",
+          "values": {
+            "new": "Új dokumentum",
+            "replaces": "Új verzió, lecseréli a fájlt"
+          }
+        },
+        "nl": {
+          "label": "Wat het is",
+          "values": {
+            "new": "Nieuw document",
+            "replaces": "Nieuwe versie, vervangt het bestand"
+          }
+        },
+        "pl": {
+          "label": "Co to jest",
+          "values": {
+            "new": "Nowy dokument",
+            "replaces": "Nowa wersja, zastępuje plik"
+          }
+        }
+      }
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "label": "Note",
+      "translations": {
+        "ro": {
+          "label": "Notă"
+        },
+        "de": {
+          "label": "Notiz"
+        },
+        "fr": {
+          "label": "Note"
+        },
+        "es": {
+          "label": "Nota"
+        },
+        "it": {
+          "label": "Nota"
+        },
+        "hu": {
+          "label": "Megjegyzés"
+        },
+        "nl": {
+          "label": "Notitie"
+        },
+        "pl": {
+          "label": "Uwaga"
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "fields": [
+        "document_id",
+        "version"
+      ],
+      "unique": true
+    }
+  ],
+  "relations": [
+    {
+      "name": "cloud_document_versions_document_id",
+      "type": "m2o",
+      "field": "document_id",
+      "target": "cloud_documents",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

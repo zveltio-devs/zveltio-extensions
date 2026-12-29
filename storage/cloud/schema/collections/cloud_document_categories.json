@@ -1,0 +1,143 @@
+{
+  "name": "cloud_document_categories",
+  "displayName": "Document categories",
+  "translations": {
+    "ro": {
+      "displayName": "Categorii de documente"
+    },
+    "de": {
+      "displayName": "Dokumentkategorien"
+    },
+    "fr": {
+      "displayName": "Catégories de documents"
+    },
+    "es": {
+      "displayName": "Categorías de documentos"
+    },
+    "it": {
+      "displayName": "Categorie di documenti"
+    },
+    "hu": {
+      "displayName": "Dokumentumkategóriák"
+    },
+    "nl": {
+      "displayName": "Documentcategorieën"
+    },
+    "pl": {
+      "displayName": "Kategorie dokumentów"
+    }
+  },
+  "fields": [
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Nume"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
+    },
+    {
+      "name": "parent_id",
+      "type": "m2o",
+      "label": "In category",
+      "options": {
+        "related_collection": "cloud_document_categories"
+      },
+      "translations": {
+        "ro": {
+          "label": "În categoria"
+        },
+        "de": {
+          "label": "In Kategorie"
+        },
+        "fr": {
+          "label": "Dans la catégorie"
+        },
+        "es": {
+          "label": "En la categoría"
+        },
+        "it": {
+          "label": "Nella categoria"
+        },
+        "hu": {
+          "label": "Szülőkategória"
+        },
+        "nl": {
+          "label": "In categorie"
+        },
+        "pl": {
+          "label": "W kategorii"
+        }
+      }
+    },
+    {
+      "name": "position",
+      "type": "integer",
+      "label": "Order",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Ordine"
+        },
+        "de": {
+          "label": "Reihenfolge"
+        },
+        "fr": {
+          "label": "Ordre"
+        },
+        "es": {
+          "label": "Orden"
+        },
+        "it": {
+          "label": "Ordine"
+        },
+        "hu": {
+          "label": "Sorrend"
+        },
+        "nl": {
+          "label": "Volgorde"
+        },
+        "pl": {
+          "label": "Kolejność"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "cloud_document_categories_parent_id",
+      "type": "m2o",
+      "field": "parent_id",
+      "target": "cloud_document_categories",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}
