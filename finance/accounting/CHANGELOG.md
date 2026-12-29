@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.10.1 (2026-12-29)
+
+- test: the check of the entries for goods passes in the first ten minutes after midnight UTC too. Nothing changes in use
+
 ## 4.10.0 (2026-12-28)
 
 - feat: the exchange rates of the National Bank of Romania come by themselves, for the currencies chosen with **Take rates from the BNR**, from the start of the year or another day. A rate typed for a day stays as it is. It is off until chosen. The administrator approves the new address `curs.bnr.ro` at update

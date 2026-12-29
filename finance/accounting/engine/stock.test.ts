@@ -40,7 +40,8 @@ d('finance/accounting posts what leaves operations/inventory, what operations/po
     await move('in', 10, { unit_cost: 4.5 });
     await move('out', 3);
     await move('return', 1);
-    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    // The job closes a day ten minutes after midnight (`postGoods`): until then the last day over is the one before.
+    const yesterday = new Date(Date.now() - 86_400_000 - 600_000).toISOString().slice(0, 10);
     // Movements are written by actions alone, so the day passes here in the table itself.
     await rows(e.sql`UPDATE zvd_stock_movements SET created_at = ${`${yesterday}T12:00:00Z`}::timestamptz WHERE product_id = ${product.id}`);
     for (const year of new Set([yesterday, new Date().toISOString()].map((x) => Number(x.slice(0, 4))))) {
