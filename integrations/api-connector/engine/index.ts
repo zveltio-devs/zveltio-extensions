@@ -10,14 +10,8 @@ import { receiveWebhook } from './routes.js';
 // operator bound to the `api` egress slot (ADR 0026). `receive`, which the
 // public webhook route queues, is a job in the same runner.
 const extension: ZveltioExtension = {
-  name: 'integrations/api-connector',
-  category: 'integrations',
-  mountStrategy: 'subapp',
-
   actions: connectorActions,
   routes: { receiveWebhook },
-
-  async register() {},
 };
 
 export default extension;

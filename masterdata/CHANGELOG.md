@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 1.1.0 (2026-12-28)
 
 - feat: a product may be a variant of another (`variant_of`), with what sets it apart (`attributes`): each size or colour has a code, a barcode, a price and a stock of its own, everywhere a product is named. A product's page lists its variants

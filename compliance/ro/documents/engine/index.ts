@@ -6,13 +6,7 @@ import { documentsActions } from './actions.js';
 // them through the data API. What is left in code is the actions: numbering,
 // versions, signing and archiving.
 const extension: ZveltioExtension = {
-  name: 'compliance/ro/documents',
-  category: 'compliance',
-  mountStrategy: 'subapp',
-
   actions: documentsActions,
-
-  async register() {},
 };
 
 export default extension;

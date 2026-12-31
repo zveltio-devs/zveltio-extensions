@@ -3,8 +3,8 @@
   "displayName": "AI",
   "category": "intelligence",
   "description": "AI chat on providers the operator allows: OpenAI, Anthropic, Ollama or any OpenAI-compatible server, with prompt templates and a usage log. The assistant acts as its caller and nothing more.",
-  "version": "2.1.5",
-  "zveltioMinVersion": "3.0.0-beta.111",
+  "version": "2.1.6",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ai",
   "permissions": [
@@ -16,12 +16,7 @@
   ],
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": [],
-    "slots": [
-      "topbar.center",
-      "dashboard.hero"
-    ]
+    "studio": true
   },
   "studio": {
     "pages": [
@@ -128,8 +123,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "f0c4648b479575b1e6c6f417106993ac67ddad09e0576ba985d242e999eadb87",
-    "sourceSha256": "206ac3f199713d439593524ce007ed37cacea9fccdf1543181c7780cf6187c1b",
+    "engineSha256": "3956594b8dd489e2d11d10791de2dd79c63f5b12bc09a588b38bc450808c89aa",
+    "sourceSha256": "0e58b61b4c6f426d08e905e3838620f3a5692f3f107a656c9ff012015c606b1a",
     "schemaSha256": "43b902351703c4625ef0294c3ad02236ea2c9ea0f4aefbd529781255dcc21ccc",
     "jobsSha256": "ddd2abf1c7ff6c125adf3b9327e148bbf7452c64e696c8aca8d6693476b6d538"
   }

@@ -7,13 +7,7 @@ import { posActions } from './actions.js';
 // creates them, owns their rules and serves them through the data API. What is
 // left in code is a till's life: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'operations/pos',
-  category: 'operations',
-  mountStrategy: 'subapp',
-
   actions: posActions,
-
-  async register() {},
 };
 
 export default extension;

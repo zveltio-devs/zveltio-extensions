@@ -294,11 +294,7 @@ var assetsActions = {
 
 // engine/index.ts
 var extension = {
-  name: "operations/assets",
-  category: "operations",
-  mountStrategy: "subapp",
-  actions: assetsActions,
-  async register() {}
+  actions: assetsActions
 };
 var engine_default = extension;
 export {

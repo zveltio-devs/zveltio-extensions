@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.3 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 4.1.2 (2026-12-29)
 
 - fix: asks for an engine of 3.0.0-beta.156 or later. The library needs what `host.files.share` answers from that version on; on an older engine adding a document failed

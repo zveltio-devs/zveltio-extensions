@@ -3,8 +3,8 @@
   "displayName": "SMS / Push Notifications",
   "category": "sms",
   "description": "Send SMS through Twilio or Vonage, with templates and delivery reports",
-  "version": "2.4.6",
-  "zveltioMinVersion": "3.0.0-beta.134",
+  "version": "2.4.7",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-sms",
   "permissions": [
@@ -27,8 +27,7 @@
   },
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -184,8 +183,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "ad8ab565264fe50629bb06645f2d9f924ecc0414e1fff5bad254eea9c51f8571",
-    "sourceSha256": "4044e0406a2602d9bf21075c7b93ffcec191cc6268522c1538d831f74d12f8ad",
+    "engineSha256": "01f1b87922bda271dd0b3aee07e63b6939acb7f74f7b4e692551f3a21fa05d0a",
+    "sourceSha256": "a11fe2545fa40b6e550151e58a729cf11ca13a134bd5919f4058072054d9c124",
     "schemaSha256": "f183c091c74ed2e3067430cd68a091516e3980ba2567879e65920ff490cda05c",
     "jobsSha256": "51253f77a7d71cbb1a2f0cb6d337af004db4766ad4cd3b1e12937c05395b2de6"
   }

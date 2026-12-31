@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 5.0.1 (2026-12-27)
 
 - fix: a new message, when no account is the default, is written from the account added first; it took the one added last

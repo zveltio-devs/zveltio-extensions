@@ -8664,6 +8664,7 @@ var require_browser = __commonJS(function(exports) {
     return SvgRenderer.render(data, opts);
   });
 });
+
 // /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
@@ -11286,7 +11287,7 @@ function timestamp() {
   var time = [pad(d.getHours()), pad(d.getMinutes()), pad(d.getSeconds())].join(":");
   return [d.getDate(), months[d.getMonth()], time].join(" ");
 }
-function log2() {
+function log() {
   console.log("%s - %s", timestamp(), format.apply(null, arguments));
 }
 function _extend(origin, add) {
@@ -11305,7 +11306,7 @@ function hasOwnProperty(obj, prop) {
 var require$$3 = {
   inherits: inherits$1,
   _extend,
-  log: log2,
+  log,
   isBuffer,
   isPrimitive,
   isFunction,
@@ -29506,11 +29507,11 @@ var base64DeflatedTrie = "eJwBAyH83gARAAAAAAAAAAFQcF14dyCb+/v26XFKh3FoUbGOqloNVX
 var data = JSON.parse(String.fromCharCode.apply(String, import_pako.default.inflate(base64Arraybuffer_2(base64DeflatedData))));
 var trieData = import_pako.default.inflate(base64Arraybuffer_2(base64DeflatedTrie));
 var trie = new unicodeTrie(trieData);
-var log22 = Math.log2 || function(n) {
+var log2 = Math.log2 || function(n) {
   return Math.log(n) / Math.LN2;
 };
 var bits = function bits(n) {
-  return log22(n) + 1 | 0;
+  return log2(n) + 1 | 0;
 };
 var CATEGORY_BITS = bits(data.categories.length - 1);
 var COMBINING_BITS = bits(data.combiningClasses.length - 1);
@@ -57328,10 +57329,7 @@ var traceabilityActions = {
 
 // engine/index.ts
 var extension = {
-  name: "operations/traceability",
-  category: "operations",
-  actions: traceabilityActions,
-  async register() {}
+  actions: traceabilityActions
 };
 var engine_default = extension;
 export {

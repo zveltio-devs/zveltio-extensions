@@ -8,13 +8,7 @@ import { migratorActions } from './actions.js';
 // through the data API. Reading a source is a job in the engine's Deno runner
 // (`jobs.ts`); writing into a collection is the `importFetch` action, as the caller.
 const extension: ZveltioExtension = {
-  name: 'integrations/migrators',
-  category: 'integrations',
-  mountStrategy: 'subapp',
-
   actions: migratorActions,
-
-  async register() {},
 };
 
 export default extension;

@@ -114,12 +114,8 @@ var receiveWebhook = async (request, { host }) => {
 
 // engine/index.ts
 var extension = {
-  name: "integrations/api-connector",
-  category: "integrations",
-  mountStrategy: "subapp",
   actions: connectorActions,
-  routes: { receiveWebhook },
-  async register() {}
+  routes: { receiveWebhook }
 };
 var engine_default = extension;
 export {

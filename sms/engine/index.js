@@ -117,12 +117,8 @@ var twilioStatus = async (request, { host }) => {
 
 // engine/index.ts
 var extension = {
-  name: "sms",
-  category: "sms",
-  mountStrategy: "subapp",
   actions: smsActions,
-  routes: { twilioStatus },
-  async register() {}
+  routes: { twilioStatus }
 };
 var engine_default = extension;
 export {

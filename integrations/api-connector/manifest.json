@@ -3,8 +3,8 @@
   "displayName": "API Connector",
   "category": "integrations",
   "description": "No-code HTTP integrations: call external REST APIs on hosts the operator allows, with retries, OAuth2 and a call log; receive signed incoming webhooks",
-  "version": "2.3.8",
-  "zveltioMinVersion": "3.0.0-beta.134",
+  "version": "2.3.9",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-api-connector",
   "permissions": [
@@ -28,8 +28,7 @@
   },
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -198,8 +197,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "6aeec941379df515ff5d95f95fd881f3d058da5d653f9fc0327e3189433af2af",
-    "sourceSha256": "8027c6bf3741df7dc0e10810fe8579b574e6cb303aca6fe2d39980c3b9aacaba",
+    "engineSha256": "54b0bb6f3b199ddb07973920905d202bca19c376b4e50abe140c5b19514fe911",
+    "sourceSha256": "e722469edd848b2161b33a635913f4b7e3b4dd50dcb66e90dc6c8a3e1f2b3c26",
     "schemaSha256": "033e0457dcd56c78b36307afdba567ce4186f147e0b499a89d20e04ca6a68d5a",
     "jobsSha256": "c0680162cfbb72cbb922a9aeeb4d8740b52e9c36c489886f021f3d5fb69e045e"
   }

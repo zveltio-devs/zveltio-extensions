@@ -286,11 +286,7 @@ var qualityActions = {
 
 // engine/index.ts
 var extension = {
-  name: "analytics/quality",
-  category: "analytics",
-  mountStrategy: "subapp",
-  actions: qualityActions,
-  async register() {}
+  actions: qualityActions
 };
 var engine_default = extension;
 export {

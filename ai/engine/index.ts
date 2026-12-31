@@ -9,13 +9,7 @@ import { aiActions } from './actions.js';
 // operator bound to the `provider` egress slot (ADR 0026). The agent acts as
 // its caller and nothing more (ADR 0027).
 const extension: ZveltioExtension = {
-  name: 'ai',
-  category: 'intelligence',
-  mountStrategy: 'subapp',
-
   actions: aiActions,
-
-  async register() {},
 };
 
 export default extension;

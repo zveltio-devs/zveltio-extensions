@@ -6,13 +6,7 @@ import { purchaseActions } from './actions.js';
 // engine creates them and serves them through the data API. In code is what a
 // plain edit cannot do: `actions.ts`, and the hourly job in `jobs.ts`.
 const extension: ZveltioExtension = {
-  name: 'finance/purchases',
-  category: 'finance',
-  mountStrategy: 'subapp',
-
   actions: purchaseActions,
-
-  async register() {},
 };
 
 export default extension;

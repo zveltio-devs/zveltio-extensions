@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 1.0.4 (2026-12-28)
 
 - fix: an invoice read from a file takes its id at ANAF when its e-Factura arrives through SPV, instead of staying listed as a problem. What a person changed on it, its supplier among them, stays

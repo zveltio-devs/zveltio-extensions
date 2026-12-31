@@ -1145,11 +1145,7 @@ var payrollActions = {
 
 // engine/index.ts
 var extension = {
-  name: "hr/payroll",
-  category: "hr",
-  mountStrategy: "subapp",
-  actions: payrollActions,
-  async register() {}
+  actions: payrollActions
 };
 var engine_default = extension;
 export {

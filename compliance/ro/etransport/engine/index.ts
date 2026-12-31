@@ -6,13 +6,7 @@ import { etransportActions } from './actions.js';
 // through the data API. What is left in code is the declaration's life: the
 // `recordUit`, `complete` and `cancel` actions.
 const extension: ZveltioExtension = {
-  name: 'compliance/ro/etransport',
-  category: 'compliance',
-  mountStrategy: 'subapp',
-
   actions: etransportActions,
-
-  async register() {},
 };
 
 export default extension;

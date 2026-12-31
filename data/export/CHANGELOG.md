@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 3.1.0 (2026-12-28)
 
 - feat: a collection can be saved as an Excel workbook (`.xlsx`): numbers add up, dates and times sort, and a phone or a tax number keeps its zeros

@@ -6,12 +6,6 @@ import type { ZveltioExtension } from '@zveltio/sdk/extension';
 // questions are data API filters on any `location` field
 // (`location[near]=lat,lng,radius`, `location[within]=minLat,minLng,maxLat,maxLng`,
 // ADR 0019), so no route of its own is left.
-const extension: ZveltioExtension = {
-  name: 'geospatial/postgis',
-  category: 'geospatial',
-  mountStrategy: 'subapp',
-
-  async register() {},
-};
+const extension: ZveltioExtension = {};
 
 export default extension;

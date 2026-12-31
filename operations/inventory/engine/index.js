@@ -432,11 +432,7 @@ var inventoryActions = {
 
 // engine/index.ts
 var extension = {
-  name: "operations/inventory",
-  category: "operations",
-  mountStrategy: "subapp",
-  actions: inventoryActions,
-  async register() {}
+  actions: inventoryActions
 };
 var engine_default = extension;
 export {

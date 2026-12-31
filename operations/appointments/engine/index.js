@@ -214,12 +214,8 @@ var bookFromWebsite = async (request, { host }) => {
 
 // engine/index.ts
 var extension = {
-  name: "operations/appointments",
-  category: "operations",
-  mountStrategy: "subapp",
   actions: { book, move, setStatus },
-  routes: { services, free, bookFromWebsite },
-  async register() {}
+  routes: { services, free, bookFromWebsite }
 };
 var engine_default = extension;
 export {

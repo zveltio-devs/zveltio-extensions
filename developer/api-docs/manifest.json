@@ -3,8 +3,8 @@
   "displayName": "API Documentation",
   "category": "developer",
   "description": "OpenAPI and Postman documents of the data API: each caller gets the collections they may read",
-  "version": "3.0.4",
-  "zveltioMinVersion": "3.0.0-beta.135",
+  "version": "3.0.5",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-api-docs",
   "permissions": [
@@ -37,8 +37,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "e999b16614c9dcf87a73a05e0e4646a94ae37f418b9ad122e24322c77de72785",
-    "sourceSha256": "8e48d6d3d15d5807b54a6d0678aa5b4bae9a8e908a794b95a51a7d14c67ce057",
+    "engineSha256": "95ac483f4fcca1b75fddf525d22a8384a44184bf9c256c9c005cd11812f85d47",
+    "sourceSha256": "37b55fe31df1af30fe60ada837a61f2457803ddd31691be9f8ce1ddc6a100f61",
     "schemaSha256": "50e47ae6e822a85eae2db3c559e0624301f46c3e840d57f6aa8e1c0ed408724b"
   },
   "collections": [

@@ -3,8 +3,8 @@
   "displayName": "e-Factura RO",
   "category": "compliance/ro",
   "description": "Romanian e-Invoice (e-Factura): build the UBL XML (CIUS-RO), submit it to ANAF, follow its state and keep ANAF's signed answer",
-  "version": "5.5.3",
-  "zveltioMinVersion": "3.0.0-beta.130",
+  "version": "5.5.4",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-efactura",
   "permissions": [
@@ -54,8 +54,7 @@
   },
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -1113,8 +1112,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "abdbe95b4bd8c88e7308de917b79822d5f33dad0227158444e5b714928113d5e",
-    "sourceSha256": "eb2688de77b8273a329b368682550a9f7a1eca1fe6d655def3cf3068103a9d91",
+    "engineSha256": "19197c5d327b4dd2562d85847d078a070d7a52a934b1db5b729fbeea3d1aca94",
+    "sourceSha256": "7ea73697c9e0d907f2d94aeb8e9d705c62094f70d5b7d5bbef63dbac13c88b41",
     "schemaSha256": "ada91a3bfe61f471eb483c64b1e45bbf6e0eba37312b8bc2c0ffff62a1a662b9",
     "jobsSha256": "2c758d08322d631e9cc011966c3eaa50858e15fe07334aa7d0425201bbcbbff7"
   }

@@ -3,8 +3,8 @@
   "displayName": "HR",
   "category": "hr",
   "description": "Employee records, departments, job positions, contracts and onboarding checklists",
-  "version": "5.0.0",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "5.0.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-hr",
   "permissions": [
@@ -16,8 +16,7 @@
   ],
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "studio": {
     "navGroup": "hr",
@@ -56,8 +55,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "fb82da8e70b8442ecc2f24c5672204394e363d9f7042282ba913a4b5848a8f49",
-    "sourceSha256": "7c2911f6ab5203fa8cd5e1eb9ac4cf2a33d44a35399cac8714e2e03c14e4ca21",
+    "engineSha256": "9229a1981bd003043e339c4199c6783ffd9784ed071bb934162a9cf585a80d33",
+    "sourceSha256": "5bad224aaa91740a21cab8d9c2da1e938fe529713960c7042372e3c971764640",
     "schemaSha256": "21bb874b6fdc297671480e8e924613880560f82050ce01a1bce412c4dddcdee4"
   },
   "collections": [

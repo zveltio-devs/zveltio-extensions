@@ -6,11 +6,11 @@
  * (`engine/index.js` — the exact file the engine loads) and a REAL Postgres
  * (TEST_DATABASE_URL; suite self-skips when unset):
  *
- *   1. manifest.json parses and matches the packed extension's `name`;
+ * *   1. manifest.json parses and the packed extension loads;
  *   2. every `getMigrations()` path exists and its UP section applies cleanly
  *      (server-side PG extensions that aren't installed — e.g. postgis — skip
  *      with a reason instead of failing);
- *   3. `register(app, ctx)` mounts without throwing on a tolerant mock ctx;
+ *   3. every route the manifest declares has its handler;
  *   4. no parameterless GET route crashes (status < 500) for an authenticated
  *      admin session, and the first GET route doesn't crash unauthenticated;
  *   5. no parameterless POST route crashes on an empty body.
@@ -654,7 +654,7 @@ async function makeCtx(
      * as `ctx.config?.x` — defensiveness against a shape only this file ever
      * produced. Giving it the real shape means those can stop, and means an
      * extension that reads `ctx.config.vars` is exercised rather than throwing
-     * on the first line of `register()`.
+     * at its first read.
      *
      * `vars` is empty on purpose: the contract suite runs an extension as an
      * instance that has configured nothing, which is the state a fresh install
@@ -850,6 +850,33 @@ async function applyDeclared(name: string, extDir: string, manifest: any): Promi
   await applyDeclaredCollections((await getTestApp()).db, name, files, true);
 }
 
+/**
+ * The manifest's declared routes (ADR 0039), as the engine mounts them
+ * (`mountDeclaredRoutes`): the handler gets the request, the path parameters
+ * and the route host. Without this a test reached them only on a live engine
+ * (`onEngine`).
+ */
+function mountDeclared(app: any, ctx: any, manifest: any, ext: any): void {
+  for (const r of manifest?.routes ?? []) {
+    const run = ext.routes?.[r.handler];
+    if (typeof run !== 'function') {
+      throw new Error(`manifest route ${r.method} ${r.path} names handler "${r.handler}", which routes does not export`);
+    }
+    app.on(r.method, r.path, (c: any) =>
+      run(c.req.raw, {
+        params: c.req.param(),
+        host: {
+          ...ctx.host(c),
+          enqueue: (job: string, input: unknown) => {
+            if (!ctx.internals?.enqueue) throw new Error('enqueue is not available to this extension');
+            return ctx.internals.enqueue(c, job, input);
+          },
+        },
+      }),
+    );
+  }
+}
+
 export async function mountForTest(
   engineDir: string,
   opts: {
@@ -891,29 +918,7 @@ export async function mountForTest(
   if (manifest) await applyDeclared(relative(REPO, extDir), extDir, manifest);
   const wiring = await productionWiring(extDir, relative(REPO, extDir), mod.default);
   const ctx = await makeCtx(db, { authed, admin, user, tenant: opts.tenant }, publicRoutes, wiring);
-  // The manifest's declared routes (ADR 0039), mounted before `register` as the
-  // engine mounts them (`mountDeclaredRoutes`): the handler gets the request,
-  // the path parameters and the route host. Without this a test reached them
-  // only on a live engine (`onEngine`).
-  for (const r of manifest?.routes ?? []) {
-    const run = mod.default.routes?.[r.handler];
-    if (typeof run !== 'function') {
-      throw new Error(`manifest route ${r.method} ${r.path} names handler "${r.handler}", which routes does not export`);
-    }
-    app.on(r.method, r.path, (c: any) =>
-      run(c.req.raw, {
-        params: c.req.param(),
-        host: {
-          ...ctx.host(c),
-          enqueue: (job: string, input: unknown) => {
-            if (!ctx.internals?.enqueue) throw new Error('enqueue is not available to this extension');
-            return ctx.internals.enqueue(c, job, input);
-          },
-        },
-      }),
-    );
-  }
-  await mod.default.register(app, ctx);
+  mountDeclared(app, ctx, manifest, mod.default);
   // Mount collected root-level public routes on the same app so tests can hit
   // them at their absolute paths (mirrors the engine mounting them globally).
   for (const spec of publicRoutes) app.on(spec.method, spec.path, spec.handler);
@@ -980,13 +985,11 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
     // postgis not installed in the CI image) — route smoke must skip too.
     let envUnsupported = false;
 
-    it('packed engine/index.js loads and matches manifest.json', async () => {
+    it('packed engine/index.js loads', async () => {
       manifest = JSON.parse(readFileSync(join(extDir, 'manifest.json'), 'utf8'));
       const mod = await import(join(engineDir, 'index.js'));
       ext = mod.default;
       expect(ext).toBeDefined();
-      expect(ext.name).toBe(manifest.name);
-      expect(typeof ext.register).toBe('function');
     });
 
     it('migrations exist and apply cleanly', async () => {
@@ -1009,10 +1012,10 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
       envUnsupported = !(await applyMigrations(ext));
     });
 
-    it('register(app, ctx) mounts without throwing', async () => {
+    it('every declared route has its handler', async () => {
       const db = await getDb();
       const app = await tenantApp();
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
+      mountDeclared(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)), manifest, ext);
       expect(Array.isArray(app.routes)).toBe(true);
     });
 
@@ -1020,7 +1023,7 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
       if (envUnsupported) return; // migrations env-skipped → tables absent by design
       const db = await getDb();
       const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
+      mountDeclared(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)), manifest, ext);
       const gets: string[] = [
         ...new Set(
           (app.routes as Array<{ method: string; path: string }>)
@@ -1042,7 +1045,7 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
       if (envUnsupported) return; // migrations env-skipped → tables absent by design
       const db = await getDb();
       const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
+      mountDeclared(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)), manifest, ext);
       const posts: string[] = [
         ...new Set(
           (app.routes as Array<{ method: string; path: string }>)
@@ -1077,7 +1080,7 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
       if (envUnsupported) return; // migrations env-skipped → tables absent by design
       const db = await getDb();
       const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: false, admin: false }, undefined, await productionWiring(extDir, name, ext)));
+      mountDeclared(app, await makeCtx(db, { authed: false, admin: false }, undefined, await productionWiring(extDir, name, ext)), manifest, ext);
       const first = (app.routes as Array<{ method: string; path: string }>).find(
         (r) => r.method === 'GET' && !r.path.includes(':') && !r.path.includes('*'),
       );

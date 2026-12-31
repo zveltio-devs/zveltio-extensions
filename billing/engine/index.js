@@ -103,11 +103,7 @@ var stripeWebhook = async (request, { host }) => {
 
 // engine/index.ts
 var extension = {
-  name: "billing",
-  category: "billing",
-  mountStrategy: "subapp",
-  routes: { stripeWebhook },
-  async register() {}
+  routes: { stripeWebhook }
 };
 var engine_default = extension;
 export {

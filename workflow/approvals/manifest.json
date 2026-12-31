@@ -3,8 +3,8 @@
   "displayName": "Approval Workflows",
   "category": "workflow",
   "description": "Multi-step approval workflows for any collection",
-  "version": "2.3.3",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "2.3.4",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-approvals",
   "permissions": [
@@ -15,11 +15,7 @@
   ],
   "contributes": {
     "engine": true,
-    "studio": true,
-    "studioComponents": [
-      "WorkflowActions"
-    ],
-    "fieldTypes": []
+    "studio": true
   },
   "studio": {
     "navGroup": "other",
@@ -242,8 +238,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "e0d42eff2f9e6bfe22f4e822671a604ade447a3106f59ee543b6b2bc87ab5483",
-    "sourceSha256": "37b2c1351da2dec6b69ee147a2f56c9a33f4ff2c24154326797b5ff5a7abf188",
+    "engineSha256": "f0e1945b928026ab1e521cea1463210dedb1436454938e07877d2aefc7934d89",
+    "sourceSha256": "532123975d006ad4038700ce93535274dbbe4ae2a78cf139cd39e6b0f4ccfabc",
     "schemaSha256": "17f515fbb5c0a7ce09c99def22be6e9a77bf1a7ef2e59c36e1f9c50d41e358a3"
   }
 }

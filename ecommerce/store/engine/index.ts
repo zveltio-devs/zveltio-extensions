@@ -9,14 +9,8 @@ import { netopiaWebhook, stripeWebhook } from './routes.js';
 // purchase and what follows it: the actions in `actions.ts`, the card payments'
 // calls in `jobs.ts` and the providers' notices in `routes.ts`.
 const extension: ZveltioExtension = {
-  name: 'ecommerce/store',
-  category: 'ecommerce',
-  mountStrategy: 'subapp',
-
   actions: storeActions,
   routes: { stripeWebhook, netopiaWebhook },
-
-  async register() {},
 };
 
 export default extension;

@@ -3,8 +3,8 @@
   "displayName": "Inventory",
   "category": "operations",
   "description": "Warehouses, stock movements, average cost, purchase orders and reorder alerts for the shared products",
-  "version": "5.1.1",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "version": "5.1.2",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
@@ -22,8 +22,7 @@
   ],
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "studio": {
     "pages": [
@@ -636,8 +635,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "8990d26e0a4e0b9cddb0ef7a012ca07dc48f786d950194860408a554020d291f",
-    "sourceSha256": "709868efc17ad26934a599d65b270c6f673910756fc8975bed261820925eb7ae",
+    "engineSha256": "16fc2b159cb90de65c0a3da9b53d68d9713a3c897987b702c04a929414608eec",
+    "sourceSha256": "5b77c23cfd51c919f0b24c10d2bd5d3ceed52495bf2d5aae60216dfec18bd742",
     "schemaSha256": "99ac8c000a84a9f602668c1a769df506badffa9dfff1da458ec853127d058c2e"
   }
 }

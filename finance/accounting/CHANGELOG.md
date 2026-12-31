@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.10.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 4.10.1 (2026-12-29)
 
 - test: the check of the entries for goods passes in the first ten minutes after midnight UTC too. Nothing changes in use

@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.5.4 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 5.5.3 (2026-12-28)
 
 - fix: a company with more than 500 messages at ANAF in the period asked for gets them. ANAF's plain list answers such a period with an error, so neither its messages nor its supplier invoices came in; the list is now read page by page, up to 4000 messages at a time

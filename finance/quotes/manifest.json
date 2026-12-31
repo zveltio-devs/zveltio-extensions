@@ -3,8 +3,8 @@
   "displayName": "Quotes & Proposals",
   "category": "finance",
   "description": "Quotes and proposals for the shared partners, converted into invoices",
-  "version": "3.1.0",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "version": "3.1.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quotes",
   "permissions": [
@@ -50,8 +50,7 @@
   },
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -316,8 +315,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "9cace8a5e4b9179911ff819a83d9bcca5606b8e4e99aa881276b651a56192ff7",
-    "sourceSha256": "eb0528827b6de63c8061a8edbb7dd95f948e579db6666d3949f7141b72d83739",
+    "engineSha256": "dc775ea6af159fb317d0e84a7eb9b95d6365402836278cbdaea994f927166e22",
+    "sourceSha256": "16244a1e8e3e13dcb563155f2d4564d4b0fa8e1c02b39ea4e33d0815cca5ed91",
     "schemaSha256": "7cca1a4651b2b91571687a4a1cb223d95697aed949f0b4c5d186355a801de0bf",
     "jobsSha256": "7b08f2f64b9493438745abee5ddc523dc638bf5d32b7f6217dc5fa96e7920ffc"
   }

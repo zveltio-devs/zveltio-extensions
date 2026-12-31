@@ -3,7 +3,7 @@
   "displayName": "Appointments",
   "category": "operations",
   "description": "Services booked in a calendar by the staff, or by clients from a website, never twice at once, with working hours, days off and reminders by e-mail",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-appointments",
@@ -333,8 +333,7 @@
   ],
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -344,8 +343,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "4076a637a774635c732016973c6537163f2c51086cb4dd863221d2bc4265ef8f",
-    "sourceSha256": "716d6a0eae1e702b9b3e4370a78755fbccefec25d0e0ea439eb9443f1b835495",
+    "engineSha256": "2a5310eb1163a9710b41ccf476cb5f668f792225683e3c2302029a3faaf37720",
+    "sourceSha256": "a0efb52025f454714bbae22b95aa0b1193cabbd9d47dff607b5c17398d325ae3",
     "schemaSha256": "cdae91328edd2a961ef124fc8725f31b8afe3ce026f4964a119219e61facfcb9",
     "jobsSha256": "d114d86be68c5127064172c48f7b2cb8c1b194cffacc385e7366068418beb424"
   }

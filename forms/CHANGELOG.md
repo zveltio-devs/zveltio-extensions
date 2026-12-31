@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 4.0.1 (2026-12-29)
 
 - docs: what a key that only sends a form needs: `create` on `form_submissions` and `form_answers` was missing from the README. From engine 3.0.0-beta.156 it needs no `read` on them

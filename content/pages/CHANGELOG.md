@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.19.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 2.19.0 (2026-12-29)
 
 - feat: a data block may have a search box (`search_text`, the text shown in it). It searches the collection as the visitor, over every page of the list and not only the one shown; without that text there is no box, as before

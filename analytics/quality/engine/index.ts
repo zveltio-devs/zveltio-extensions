@@ -6,13 +6,7 @@ import { qualityActions } from './actions.js';
 // data API. What is left in code is the scan and the dismissals: the actions
 // in `actions.ts`, run as the caller.
 const extension: ZveltioExtension = {
-  name: 'analytics/quality',
-  category: 'analytics',
-  mountStrategy: 'subapp',
-
   actions: qualityActions,
-
-  async register() {},
 };
 
 export default extension;

@@ -848,12 +848,8 @@ var netopiaWebhook = async (request, { host }) => {
 
 // engine/index.ts
 var extension = {
-  name: "ecommerce/store",
-  category: "ecommerce",
-  mountStrategy: "subapp",
   actions: storeActions,
-  routes: { stripeWebhook, netopiaWebhook },
-  async register() {}
+  routes: { stripeWebhook, netopiaWebhook }
 };
 var engine_default = extension;
 export {

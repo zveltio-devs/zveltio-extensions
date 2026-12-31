@@ -3,8 +3,8 @@
   "displayName": "Partners and products",
   "category": "business",
   "description": "The one record of each customer and supplier, and of each product and service, that the other extensions point at",
-  "version": "1.1.0",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "version": "1.1.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-masterdata",
   "i18nPrefixes": [
@@ -39,8 +39,7 @@
   },
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -50,8 +49,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "03a7b45b16a8232af52918abed7e820f50a028e98be81ca43d1800f3abc289dd",
-    "sourceSha256": "590cc52902e0ef6fdf87564ed714bbae6368d73751af26b1255e6a460287a53c",
+    "engineSha256": "f1378c7be08cd3aa4d5d53f55edd428827a98ea05e7c6021112107084083ae70",
+    "sourceSha256": "d97a0b6d913d9592153d1c010f114c130ca3cfff39264189dc2f610c0809f672",
     "schemaSha256": "179dfac766659cd4790dbda8236825ee9caf419101f89b0b610d7a61769cfa7b"
   }
 }

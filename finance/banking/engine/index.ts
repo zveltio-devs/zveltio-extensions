@@ -7,13 +7,7 @@ import { bankingActions } from "./actions.js";
 // their rules and serves them through the data API. What is left in code is
 // what banking does beyond a plain edit: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-	name: "finance/banking",
-	category: "finance",
-	mountStrategy: "subapp",
-
 	actions: bankingActions,
-
-	async register() {},
 };
 
 export default extension;

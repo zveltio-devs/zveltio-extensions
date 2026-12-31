@@ -3,8 +3,8 @@
   "displayName": "SCIM Provisioning",
   "category": "auth",
   "description": "SCIM 2.0 user provisioning for Azure AD / Entra, Okta and other identity providers — engine API keys, Users CRUD, active-flag offboarding",
-  "version": "3.0.2",
-  "zveltioMinVersion": "3.0.0-beta.114",
+  "version": "3.0.3",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-scim",
   "permissions": [
@@ -79,7 +79,7 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "2138bb1bd5071f2c1780989d7163b01f55c2e1db7f64fac8bd03fffbf49dd2fc",
-    "sourceSha256": "f1f6364de60a0819af04c25840c9181db5521db6787a278b7ee003ea3f68c17c"
+    "engineSha256": "7b619072035a8ad9a903513268d03aa0dbeaaa083533ed82e7caa46de0c0ff77",
+    "sourceSha256": "39c12f250e269d6e164bfb6d411b9f05b077cfb71f14ab67a4a3e8ee5ee274d7"
   }
 }

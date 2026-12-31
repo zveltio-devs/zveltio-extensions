@@ -157,11 +157,7 @@ var documentsActions = { create, edit, restore, sign, archive, remove };
 
 // engine/index.ts
 var extension = {
-  name: "compliance/ro/documents",
-  category: "compliance",
-  mountStrategy: "subapp",
-  actions: documentsActions,
-  async register() {}
+  actions: documentsActions
 };
 var engine_default = extension;
 export {

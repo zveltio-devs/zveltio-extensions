@@ -3,8 +3,8 @@
   "displayName": "Accountant hand-over RO",
   "category": "compliance/ro",
   "description": "The month for an outside accountant, as one file: registers of invoices, receipts and payments, files for SAGA C., and the e-Factura documents, with a list of what to check first",
-  "version": "1.0.1",
-  "zveltioMinVersion": "3.0.0-beta.154",
+  "version": "1.0.2",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-handover",
   "permissions": [
@@ -33,8 +33,7 @@
   },
   "contributes": {
     "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "studio": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -44,8 +43,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "16455abff13a73cb16c7e4a31aced9c3efc52ebc3db11014c29efc1ca9d90ce6",
-    "sourceSha256": "e21c6700fb7077a2abc86974491c85a86e4df2db0b062f0c85c95f62c4fa4adf",
+    "engineSha256": "0424339cc131ee69af706c3a4a8658a54e07db8366b0a4c1de671327a018081d",
+    "sourceSha256": "a335d89c60d979a23386b535f67114b565ed85ea68e00b5f23133b1ca1a71d0a",
     "schemaSha256": "d8a134f0b8759fe7f466577a07375ceb89b2c22e5ec222ea8d4ccac05a9b6f90"
   },
   "dependencies": [

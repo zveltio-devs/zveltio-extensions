@@ -79,11 +79,7 @@ var renewPaper = async (input, host) => {
 
 // engine/index.ts
 var extension = {
-  name: "operations/fleet",
-  category: "operations",
-  mountStrategy: "subapp",
-  actions: { recordService, renewPaper },
-  async register() {}
+  actions: { recordService, renewPaper }
 };
 var engine_default = extension;
 export {

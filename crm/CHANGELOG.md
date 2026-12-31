@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 4.0.0 (2026-12-28)
 
 - feat!: deals are a collection of their own, `deals`, with a stage, a value, an expected close and who follows them, on a board where a card is moved from stage to stage. The former "deals" were `transactions` (invoices, payments), which **Invoicing** keeps; the collection, the `markPaid` action and the card on Studio's home are gone

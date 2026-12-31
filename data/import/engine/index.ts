@@ -6,13 +6,7 @@ import { importActions } from './actions.js';
 // them through the data API. What is left in code is the two actions in
 // `actions.ts` — import and roll back — run as the caller.
 const extension: ZveltioExtension = {
-  name: 'data/import',
-  category: 'data',
-  mountStrategy: 'subapp',
-
   actions: importActions,
-
-  async register() {},
 };
 
 export default extension;

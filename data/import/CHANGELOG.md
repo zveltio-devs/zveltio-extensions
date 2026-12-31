@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 3.1.1 (2026-12-29)
 
 - fix: a refused import names each row's field and reason in words; it showed the refusal's JSON

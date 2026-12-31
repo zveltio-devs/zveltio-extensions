@@ -123,11 +123,7 @@ var documentActions = { generate };
 
 // engine/index.ts
 var extension = {
-  name: "content/documents",
-  category: "content",
-  mountStrategy: "subapp",
-  actions: documentActions,
-  async register() {}
+  actions: documentActions
 };
 var engine_default = extension;
 export {

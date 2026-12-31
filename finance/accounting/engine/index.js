@@ -1909,11 +1909,7 @@ var returnActions = {
 
 // engine/index.ts
 var extension = {
-  name: "finance/accounting",
-  category: "finance",
-  mountStrategy: "subapp",
-  actions: { ...accountingActions, ...documentActions, ...returnActions, ...bnrActions },
-  async register() {}
+  actions: { ...accountingActions, ...documentActions, ...returnActions, ...bnrActions }
 };
 var engine_default = extension;
 export {

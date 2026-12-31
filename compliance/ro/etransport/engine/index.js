@@ -79,11 +79,7 @@ var etransportActions = { create, recordUit, complete, cancel };
 
 // engine/index.ts
 var extension = {
-  name: "compliance/ro/etransport",
-  category: "compliance",
-  mountStrategy: "subapp",
-  actions: etransportActions,
-  async register() {}
+  actions: etransportActions
 };
 var engine_default = extension;
 export {

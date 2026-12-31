@@ -7,5 +7,5 @@ import { extensionContract } from '../../../testing/ext-harness';
 // and the largest in the catalogue — and it was the only one of the 55 with
 // engine code that the contract suite never ran against. So nothing checked that
 // its packed bundle loads, that its six migrations apply to a clean database,
-// that `register()` mounts, or that its routes answer rather than crash.
+// or that its routes answer rather than crash.
 await extensionContract(import.meta.dir);
