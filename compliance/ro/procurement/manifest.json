@@ -3,8 +3,8 @@
   "displayName": "Achiziții publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier evaluations, budget tracking",
-  "version": "5.0.1",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "version": "5.0.2",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
@@ -76,9 +76,7 @@
     "navGroup": "compliance"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -88,8 +86,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "94800178d81337ad02b2b7d75800edada208832a38f590c88051fa1922b1aedb",
-    "sourceSha256": "59137b3c3a2c15ca28c8220d7161786de77a926067bfe7c85293cfe36adad8a0",
+    "engineSha256": "d465f222d639c90ce2a25888ae9b415afb766f380369f86105a7f49b69d8f647",
+    "sourceSha256": "58c8b14c13c21eec17d128bd43617912fb4127b3b679e1f63c5773895c987ef0",
     "schemaSha256": "c6de4ae5093058af10bd25b96adc3c803b26f6f1b01db4dd49a0dffa63d349fb",
     "jobsSha256": "a04003254a4fda63e506d22c45dced2474bfad331ca3b05cf83e3be82f4f6e4c"
   },

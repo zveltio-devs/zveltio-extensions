@@ -9,13 +9,7 @@ import { employeesActions } from './actions.js';
 // HR modules read `employees` there too. What is left in code is what HR does
 // beyond a plain edit: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'hr/employees',
-  category: 'hr',
-  mountStrategy: 'subapp',
-
   actions: employeesActions,
-
-  async register() {},
 };
 
 export default extension;

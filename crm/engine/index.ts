@@ -6,13 +6,7 @@ import { crmActions } from './actions.js';
 // their rules and serves them through the data API. What is left in code is
 // business logic: closing a deal, doing an activity.
 const extension: ZveltioExtension = {
-  name: 'crm',
-  category: 'business',
-  mountStrategy: 'subapp',
-
   actions: crmActions,
-
-  async register() {},
 };
 
 export default extension;

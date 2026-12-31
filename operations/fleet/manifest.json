@@ -3,7 +3,7 @@
   "displayName": "Fleet",
   "category": "operations",
   "description": "Company vehicles, their papers that expire (inspection, insurance, vignette) with a warning by e-mail before they do, and what each visit to the workshop cost",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-fleet",
@@ -170,9 +170,7 @@
     }
   ],
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -182,8 +180,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "e565463d90a75d42eb8418bf7ac4d5a7c4a27ca457b8d490da1760fc1982fc27",
-    "sourceSha256": "400b0f4db7c980b5054d2ad33acb487f5d6762f582537e6f73a2fa3f666ba94c",
+    "engineSha256": "4181bb78ac8a1c5f2591cd2ca6c8e88a6ceb42666b1e00d4a7b741df3afd79e4",
+    "sourceSha256": "f2b45762059c029a04a7789c0fbe27017850f89e756d5c0674b1ce1cd51cc9a4",
     "schemaSha256": "da445b1177a30db53398db5149c4818e176d86a94daf5db6af6cf37c6447168f",
     "jobsSha256": "ad419fc4f171622e06b9e11e7812046d666ce1d9d5939446c10e5b89441facce"
   }

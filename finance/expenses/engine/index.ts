@@ -7,13 +7,7 @@ import { expensesActions } from './actions.js';
 // through the data API. What is left in code is the report's life: the
 // actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'finance/expenses',
-  category: 'finance',
-  mountStrategy: 'subapp',
-
   actions: expensesActions,
-
-  async register() {},
 };
 
 export default extension;

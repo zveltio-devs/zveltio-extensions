@@ -1060,11 +1060,7 @@ var employeesActions = {
 
 // engine/index.ts
 var extension = {
-  name: "hr/employees",
-  category: "hr",
-  mountStrategy: "subapp",
-  actions: employeesActions,
-  async register() {}
+  actions: employeesActions
 };
 var engine_default = extension;
 export {

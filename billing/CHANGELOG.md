@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.11 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 3.0.10 (2026-12-28)
 
 - docs: the guide says which field an administrator permits on an engine newer than 3.0.0-beta.155,

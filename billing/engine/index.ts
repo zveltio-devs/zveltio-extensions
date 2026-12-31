@@ -9,13 +9,7 @@ import { stripeWebhook } from './routes.js';
 // signature with the tenant's secret and enqueues the `applyEvent` job, which
 // claims the event id and writes the subscriptions (ADR 0018, ADR 0062).
 const extension: ZveltioExtension = {
-  name: 'billing',
-  category: 'billing',
-  mountStrategy: 'subapp',
-
   routes: { stripeWebhook },
-
-  async register() {},
 };
 
 export default extension;

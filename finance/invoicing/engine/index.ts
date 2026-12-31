@@ -7,13 +7,7 @@ import { invoicingActions } from './actions.js';
 // creates them, owns their rules and serves them through the data API. What is
 // left in code is what invoicing does beyond a plain edit: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'finance/invoicing',
-  category: 'finance',
-  mountStrategy: 'subapp',
-
   actions: invoicingActions,
-
-  async register() {},
 };
 
 export default extension;

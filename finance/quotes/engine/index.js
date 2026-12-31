@@ -231,11 +231,7 @@ var quotesActions = {
 
 // engine/index.ts
 var extension = {
-  name: "finance/quotes",
-  category: "finance",
-  mountStrategy: "subapp",
-  actions: quotesActions,
-  async register() {}
+  actions: quotesActions
 };
 var engine_default = extension;
 export {

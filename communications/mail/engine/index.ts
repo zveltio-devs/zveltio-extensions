@@ -9,13 +9,7 @@ import { mailActions } from './actions.js';
 // engine's Deno runner (`jobs.ts`), which reach the mail server only through
 // the `mail` tcp slot an operator binds (ADR 0026).
 const extension: ZveltioExtension = {
-  name: 'communications/mail',
-  category: 'communications',
-  mountStrategy: 'subapp',
-
   actions: mailActions,
-
-  async register() {},
 };
 
 export default extension;

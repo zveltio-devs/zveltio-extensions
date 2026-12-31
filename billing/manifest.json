@@ -3,8 +3,8 @@
   "displayName": "Billing & Usage",
   "category": "billing",
   "description": "Usage metering and Stripe billing integration",
-  "version": "3.0.10",
-  "zveltioMinVersion": "3.0.0-beta.134",
+  "version": "3.0.11",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-billing",
   "permissions": [
@@ -101,12 +101,11 @@
     "navGroup": "finance"
   },
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "integrity": {
-    "engineSha256": "3b9e64083445b9092017ddd673077cbfedec1fd0d7045809e9a579fc215a82b5",
-    "sourceSha256": "2e6869064194d5dac71a705cb199c46847926e1be97343e845da4f78cb4e778b",
+    "engineSha256": "2cfe87369dbbc3a615570db844a4113cc9126905b3e83b20d50f692fe8db0fb7",
+    "sourceSha256": "d4c07de0140985e55a1bfe697640fbd938350db86693583b9836ef744751bdfe",
     "schemaSha256": "3b5e357c42235df6d6d63d4ffecbe627212cab6c33d2cb1f3948ae963954432a",
     "jobsSha256": "07c12ce2dd3ea89121dda21721faf784fbe470cdee51aa541573b51346e38f29"
   }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.4 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 2.1.3 (2026-12-27)
 
 - docs: a user's guide, `README.md`

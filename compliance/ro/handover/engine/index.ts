@@ -6,13 +6,7 @@ import { handoverActions } from './actions.js';
 // their rules and serves them through the data API. What is left in code is
 // putting the month together.
 const extension: ZveltioExtension = {
-  name: 'compliance/ro/handover',
-  category: 'compliance',
-  mountStrategy: 'subapp',
-
   actions: handoverActions,
-
-  async register() {},
 };
 
 export default extension;

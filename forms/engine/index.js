@@ -314,11 +314,7 @@ var formsActions = {
 
 // engine/index.ts
 var extension = {
-  name: "forms",
-  category: "forms",
-  mountStrategy: "subapp",
-  actions: formsActions,
-  async register() {}
+  actions: formsActions
 };
 var engine_default = extension;
 export {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 4.1.0 (2026-12-29)
 
 - feat: **Print receipt** makes a PDF of a sale for a till printer (80 mm): the firm's name from Invoicing, if installed, what was sold, the VAT of each rate, how it was paid. In the nine languages, Romanian unless another is asked for. It is not a fiscal receipt and says so

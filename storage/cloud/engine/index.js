@@ -341,12 +341,8 @@ var cloudActions = { restoreVersion, addFileVersion };
 
 // engine/index.ts
 var extension = {
-  name: "storage/cloud",
-  category: "storage",
-  mountStrategy: "subapp",
   actions: { ...cloudActions, ...retentionActions, ...libraryActions },
-  routes: libraryRoutes,
-  async register() {}
+  routes: libraryRoutes
 };
 var engine_default = extension;
 export {

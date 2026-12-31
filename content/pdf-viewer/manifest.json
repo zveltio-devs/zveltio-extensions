@@ -3,7 +3,7 @@
   "displayName": "PDF Viewer",
   "category": "content",
   "description": "Inline PDF viewer components for client apps and integrator-built pages. Exports PdfViewer and PdfBlock; no page-builder block type is registered.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "zveltioMinVersion": "1.0.0",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pdf-viewer",
@@ -12,13 +12,7 @@
     "content.pdf-viewer"
   ],
   "contributes": {
-    "engine": false,
-    "studio": true,
-    "client": true,
-    "clientComponents": [
-      "PdfViewer",
-      "PdfBlock"
-    ]
+    "engine": false
   },
   "studio": {
     "navGroup": "content"

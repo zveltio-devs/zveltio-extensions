@@ -8,13 +8,7 @@ import { gdprActions } from './actions.js';
 // `DELETE /api/me` (Art. 17, ADR 0046); their own rows here they read through the
 // data API, filtered on `created_by`.
 const extension: ZveltioExtension = {
-  name: 'compliance/gdpr',
-  category: 'compliance',
-  mountStrategy: 'subapp',
-
   actions: gdprActions,
-
-  async register() {},
 };
 
 export default extension;

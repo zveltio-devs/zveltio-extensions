@@ -8,14 +8,8 @@ import { cloudActions } from './versions.js';
 // and restored by the actions in `versions.ts`, and the retention rules a nightly
 // job applies (`retention.ts`), and the document library (`library.ts`).
 const extension: ZveltioExtension = {
-  name: 'storage/cloud',
-  category: 'storage',
-  mountStrategy: 'subapp',
-
   actions: { ...cloudActions, ...retentionActions, ...libraryActions },
   routes: libraryRoutes,
-
-  async register() {},
 };
 
 export default extension;

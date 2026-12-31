@@ -6526,7 +6526,7 @@ var require_input = __commonJS(function(exports, module) {
   }
 });
 
-// /zveltio-extension/node_modules/postcss/lib/zveltio-extension.js
+// /zveltio-extension/node_modules/postcss/lib/root.js
 var require_root = __commonJS(function(exports, module) {
   var Container = require_container();
   var LazyResult;
@@ -11767,16 +11767,12 @@ Sitemap: ${origin(request)}${at.pathname}
 
 // engine/index.ts
 var extension = {
-  name: "content/pages",
-  category: "content",
-  mountStrategy: "subapp",
   actions: pagesActions,
   routes: {
     sitemap,
     robots,
     vocabulary: () => Response.json({ icons: ICON_NAMES, iconPaths: ICONS, motion: MOTION_TYPES })
-  },
-  async register() {}
+  }
 };
 var engine_default = extension;
 export {

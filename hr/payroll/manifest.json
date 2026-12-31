@@ -3,8 +3,8 @@
   "displayName": "Payroll RO",
   "category": "hr",
   "description": "Romanian payroll: CAS, CASS and income tax, medical certificates, meal vouchers and declaration 112 as an XML file",
-  "version": "4.1.1",
-  "zveltioMinVersion": "3.0.0-beta.154",
+  "version": "4.1.2",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-payroll",
   "permissions": [
@@ -22,9 +22,7 @@
     }
   ],
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "studio": {
     "navGroup": "hr",
@@ -69,8 +67,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "fce371cdcb26bf61ed16fa8e42d60f3dc6ac3b892f69d3bcb11025cac0773c3c",
-    "sourceSha256": "3f4c7398b0a0b73d3ae801fb6729e44ed5dcfe38abe381db79a8100a4f4f471d",
+    "engineSha256": "8acdb65c5fdb199d1004fe1fa22fd3d94725f1936e330ee3a9801ebc22d0177c",
+    "sourceSha256": "aa604a60689a30cef6b0f0d800ea573bae2b825b30bcd5d81c998eb3cb98094f",
     "schemaSha256": "ca0165e6c88076809582f2539f9d383ccfb872fc7bc76971d5ebc07aa8b9f868"
   },
   "collections": [

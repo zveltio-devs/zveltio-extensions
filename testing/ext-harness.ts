@@ -6,23 +6,17 @@
  * (`engine/index.js` — the exact file the engine loads) and a REAL Postgres
  * (TEST_DATABASE_URL; suite self-skips when unset):
  *
- *   1. manifest.json parses and matches the packed extension's `name`;
+ * *   1. manifest.json parses and the packed extension loads;
  *   2. every `getMigrations()` path exists and its UP section applies cleanly
  *      (server-side PG extensions that aren't installed — e.g. postgis — skip
  *      with a reason instead of failing);
- *   3. `register(app, ctx)` mounts without throwing on a tolerant mock ctx;
- *   4. no parameterless GET route crashes (status < 500) for an authenticated
- *      admin session, and the first GET route doesn't crash unauthenticated;
- *   5. no parameterless POST route crashes on an empty body.
+ *   3. every route the manifest declares has its handler;
+ *   4. no declared route without a path parameter crashes on an empty request,
+ *      signed in or not, on a real engine with the extension in its worker.
  *
- * Check 5 exists because checks 1-4 never touched a write path. Across 57
- * extensions this suite was green while `created_by` was being stripped from
- * every insert, `tenant_id` was being taken from the request body, and a POS
- * sale could not be written at all — none of which a GET can see. An empty body
- * is the one request that can be sent to any route without knowing what it
- * wants, and a 5xx answer to it means the handler either does not validate
- * before it reaches SQL, or reaches SQL that does not match the schema. Both
- * were live defects found by hand in this audit.
+ * Check 4 exists because the others never touch a write path. An empty body is
+ * the one request that can be sent to any route without knowing what it wants,
+ * and a 5xx answer to it means the handler does not validate before it writes.
  *
  * Deliberate constraints:
  *   - `hono` and `kysely` are loaded via explicit file paths, NOT bare
@@ -654,7 +648,7 @@ async function makeCtx(
      * as `ctx.config?.x` — defensiveness against a shape only this file ever
      * produced. Giving it the real shape means those can stop, and means an
      * extension that reads `ctx.config.vars` is exercised rather than throwing
-     * on the first line of `register()`.
+     * at its first read.
      *
      * `vars` is empty on purpose: the contract suite runs an extension as an
      * instance that has configured nothing, which is the state a fresh install
@@ -756,14 +750,6 @@ async function tenantApp(tenant?: string, transaction = false, userId?: string):
 }
 
 export interface ContractOptions {
-  /** GET paths to skip in the route smoke (e.g. routes needing live externals). */
-  skipRoutes?: string[];
-  /** GET paths allowed to return 5xx (documented per-extension exceptions). */
-  allow500?: string[];
-  /** POST paths allowed to return 5xx on an empty body (documented exceptions). */
-  allow500Post?: string[];
-  /** POST paths to skip entirely in the write smoke (e.g. ones that call out). */
-  skipPostRoutes?: string[];
   /**
    * Extensions whose migrations must be applied first (repo-relative names,
    * e.g. 'hr/employees'). Mirrors a real cross-extension data dependency.
@@ -891,10 +877,10 @@ export async function mountForTest(
   if (manifest) await applyDeclared(relative(REPO, extDir), extDir, manifest);
   const wiring = await productionWiring(extDir, relative(REPO, extDir), mod.default);
   const ctx = await makeCtx(db, { authed, admin, user, tenant: opts.tenant }, publicRoutes, wiring);
-  // The manifest's declared routes (ADR 0039), mounted before `register` as the
-  // engine mounts them (`mountDeclaredRoutes`): the handler gets the request,
-  // the path parameters and the route host. Without this a test reached them
-  // only on a live engine (`onEngine`).
+  // The manifest's declared routes (ADR 0039), mounted as the engine mounts them
+  // (`mountDeclaredRoutes`): the handler gets the request, the path parameters
+  // and the route host. Without this a test reached them only on a live engine
+  // (`onEngine`).
   for (const r of manifest?.routes ?? []) {
     const run = mod.default.routes?.[r.handler];
     if (typeof run !== 'function') {
@@ -913,7 +899,6 @@ export async function mountForTest(
       }),
     );
   }
-  await mod.default.register(app, ctx);
   // Mount collected root-level public routes on the same app so tests can hit
   // them at their absolute paths (mirrors the engine mounting them globally).
   for (const spec of publicRoutes) app.on(spec.method, spec.path, spec.handler);
@@ -968,10 +953,6 @@ export async function godAcrossFirms(
 export async function extensionContract(engineDir: string, opts: ContractOptions = {}) {
   const extDir = dirname(engineDir);
   const name = relative(REPO, extDir); // e.g. "hr/employees"
-  const skip = new Set(opts.skipRoutes ?? []);
-  const allow500 = new Set(opts.allow500 ?? []);
-  const allow500Post = new Set(opts.allow500Post ?? []);
-  const skipPost = new Set(opts.skipPostRoutes ?? []);
 
   d(`extension contract: ${name}`, () => {
     let ext: any;
@@ -980,13 +961,11 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
     // postgis not installed in the CI image) — route smoke must skip too.
     let envUnsupported = false;
 
-    it('packed engine/index.js loads and matches manifest.json', async () => {
+    it('packed engine/index.js loads', async () => {
       manifest = JSON.parse(readFileSync(join(extDir, 'manifest.json'), 'utf8'));
       const mod = await import(join(engineDir, 'index.js'));
       ext = mod.default;
       expect(ext).toBeDefined();
-      expect(ext.name).toBe(manifest.name);
-      expect(typeof ext.register).toBe('function');
     });
 
     it('migrations exist and apply cleanly', async () => {
@@ -1009,82 +988,38 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
       envUnsupported = !(await applyMigrations(ext));
     });
 
-    it('register(app, ctx) mounts without throwing', async () => {
-      const db = await getDb();
-      const app = await tenantApp();
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
-      expect(Array.isArray(app.routes)).toBe(true);
+    it('exports a handler for every declared route, and no other', () => {
+      const declared = (manifest.routes ?? []).map((r: { handler: string }) => r.handler);
+      expect(Object.keys(ext.routes ?? {}).sort()).toEqual([...new Set<string>(declared)].sort());
     });
 
-    it('no parameterless GET route crashes (authed admin)', async () => {
-      if (envUnsupported) return; // migrations env-skipped → tables absent by design
-      const db = await getDb();
-      const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
-      const gets: string[] = [
-        ...new Set(
-          (app.routes as Array<{ method: string; path: string }>)
-            .filter((r) => r.method === 'GET' && !r.path.includes(':') && !r.path.includes('*'))
-            .map((r) => r.path),
-        ),
-      ].filter((p) => !skip.has(p)).slice(0, 20);
-      for (const p of gets) {
-        const res = await app.request(p);
-        // 501/503 are legitimate "not implemented / not configured" states on a
-        // bare install (e.g. SAML without IdP config) — only crash-class fails.
-        if ([500, 502, 504].includes(res.status) && !allow500.has(p)) {
-          throw new Error(`${name} GET ${p} → ${res.status}: ${(await res.text()).slice(0, 300)}`);
-        }
-      }
-    });
-
-    it('no parameterless POST route crashes on an empty body', async () => {
-      if (envUnsupported) return; // migrations env-skipped → tables absent by design
-      const db = await getDb();
-      const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
-      const posts: string[] = [
-        ...new Set(
-          (app.routes as Array<{ method: string; path: string }>)
-            .filter((r) => r.method === 'POST' && !r.path.includes(':') && !r.path.includes('*'))
-            .map((r) => r.path),
-        ),
-      ]
-        .filter((p) => !skipPost.has(p))
-        .slice(0, 20);
-      const broken: string[] = [];
-      for (const p of posts) {
-        if (allow500Post.has(p)) continue;
-        const res = await app.request(p, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: '{}',
-        });
-        // 400/422 is the CORRECT answer here — the body is empty on purpose, and
-        // a route that says so is a route that validates. 401/403/404/409 are
-        // fine too. Only a crash is a defect: it means the missing fields
-        // travelled as far as the database.
-        if (res.status >= 500 && res.status !== 501 && res.status !== 503) {
-          broken.push(`POST ${p} → ${res.status}: ${(await res.text()).slice(0, 200)}`);
-        }
-      }
-      if (broken.length > 0) {
-        throw new Error(`${name} does not survive an empty body:\n  ${broken.join('\n  ')}`);
-      }
-    });
-
-    it('unauthenticated request does not crash', async () => {
-      if (envUnsupported) return; // migrations env-skipped → tables absent by design
-      const db = await getDb();
-      const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: false, admin: false }, undefined, await productionWiring(extDir, name, ext)));
-      const first = (app.routes as Array<{ method: string; path: string }>).find(
-        (r) => r.method === 'GET' && !r.path.includes(':') && !r.path.includes('*'),
+    it('no declared route crashes on an empty request', async () => {
+      const routes = ((manifest.routes ?? []) as Array<{ method: string; path: string }>).filter(
+        (r) => !r.path.includes(':'),
       );
-      if (!first) return;
-      const res = await app.request(first.path);
-      expect([500, 502, 504]).not.toContain(res.status);
-    });
+      if (envUnsupported || routes.length === 0) return;
+      const e = await onEngine(engineDir);
+      try {
+        const cookie = await e.harness.createGodSession(e.engineApp, e.db);
+        const broken: string[] = [];
+        for (const r of routes) {
+          for (const session of [{ cookie }, {}]) {
+            const res = await e.app.request(`/ext/${name}${r.path}`, {
+              method: r.method,
+              headers: { 'content-type': 'application/json', ...session },
+              ...(r.method === 'GET' ? {} : { body: '{}' }),
+            });
+            // 501 and 503 say "not configured", which a fresh install is.
+            if (res.status >= 500 && res.status !== 501 && res.status !== 503) {
+              broken.push(`${r.method} ${r.path} → ${res.status}: ${(await res.text()).slice(0, 300)}`);
+            }
+          }
+        }
+        expect(broken).toEqual([]);
+      } finally {
+        await e.done();
+      }
+    }, 180_000);
   });
 }
 

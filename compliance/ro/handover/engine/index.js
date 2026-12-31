@@ -689,11 +689,7 @@ var handoverActions = { prepare, refresh, download, remove };
 
 // engine/index.ts
 var extension = {
-  name: "compliance/ro/handover",
-  category: "compliance",
-  mountStrategy: "subapp",
-  actions: handoverActions,
-  async register() {}
+  actions: handoverActions
 };
 var engine_default = extension;
 export {

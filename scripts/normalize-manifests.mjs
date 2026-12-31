@@ -15,7 +15,7 @@
  *     "zveltioMaxVersion": "2.0.0",
  *     "package":      "@zveltio/ext-<…>",
  *     "permissions":  [...],
- *     "contributes":  { engine, studio, fieldTypes, … }
+ *     "contributes":  { engine }
  *   }
  *
  * Why this exists: the registry was populated from manifests where `name`
@@ -95,7 +95,7 @@ for (const path of manifests) {
     zveltioMinVersion: typeof m.zveltioMinVersion === 'string' ? m.zveltioMinVersion : '1.0.0',
     zveltioMaxVersion: typeof m.zveltioMaxVersion === 'string' ? m.zveltioMaxVersion : '2.0.0',
     package:     typeof m.package === 'string' && m.package ? m.package : `@zveltio/ext-${slug.replaceAll('/', '-')}`,
-    permissions: Array.isArray(m.permissions) ? m.permissions : ['database'],
+    permissions: Array.isArray(m.permissions) ? m.permissions : [],
   };
 
   // Preserve all extra fields (contributes, engine, studio, dependencies, peerDependencies, tags, …)
@@ -107,7 +107,7 @@ for (const path of manifests) {
 
   // contributes default
   if (!next.contributes) {
-    next.contributes = { engine: true, studio: false, fieldTypes: [] };
+    next.contributes = { engine: true };
   }
 
   const after = JSON.stringify(next, null, 2) + '\n';

@@ -253,11 +253,7 @@ var helpdeskActions = { open, reply, awaitCustomer, resolve, reopen, close, rate
 
 // engine/index.ts
 var extension = {
-  name: "projects/helpdesk",
-  category: "projects",
-  mountStrategy: "subapp",
-  actions: helpdeskActions,
-  async register() {}
+  actions: helpdeskActions
 };
 var engine_default = extension;
 export {

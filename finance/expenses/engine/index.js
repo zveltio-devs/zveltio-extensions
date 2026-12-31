@@ -224,11 +224,7 @@ var expensesActions = {
 
 // engine/index.ts
 var extension = {
-  name: "finance/expenses",
-  category: "finance",
-  mountStrategy: "subapp",
-  actions: expensesActions,
-  async register() {}
+  actions: expensesActions
 };
 var engine_default = extension;
 export {

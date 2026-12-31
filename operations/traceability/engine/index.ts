@@ -7,11 +7,7 @@ import { traceabilityActions } from './actions.js';
 // scanner is a view (`studio/schemas/scanner.json`); labels and reports are
 // stored files (ADR 0052).
 const extension: ZveltioExtension = {
-  name: 'operations/traceability',
-  category: 'operations',
   actions: traceabilityActions,
-
-  async register() {},
 };
 
 export default extension;

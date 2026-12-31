@@ -3,8 +3,8 @@
   "displayName": "CRM",
   "category": "business",
   "description": "Deals through their stages on a board, the calls, meetings and tasks around them, and the contacts of the shared partners",
-  "version": "4.0.0",
-  "zveltioMinVersion": "3.0.0-beta.154",
+  "version": "4.0.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
@@ -48,9 +48,7 @@
     "navGroup": "business"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -60,8 +58,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "999a45d74226e8ca6625069865d29e80a3606211155db2f0abee2e5d1998fea5",
-    "sourceSha256": "4f7cddfffc83a52d01287743f36888b0222ce90b0c3494c0301abb1d41a891e8",
+    "engineSha256": "527ea1dddc4db1613530c3d96b3c093c79f80a67d232297e9468f66942009a43",
+    "sourceSha256": "cdcf1e219215e298e3211d5b3c1011b96fc907094517381219c631e8d70a2e42",
     "schemaSha256": "d7f90bea521169293c3b2a9760392cfef14d63fade0f3b7d9ee5dd74e27810c5"
   },
   "actions": [

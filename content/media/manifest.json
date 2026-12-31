@@ -3,8 +3,8 @@
   "displayName": "Media Library",
   "category": "content",
   "description": "Tags, favorites, curated collections and AI metadata for the engine’s media files",
-  "version": "3.0.1",
-  "zveltioMinVersion": "3.0.0-beta.129",
+  "version": "3.0.2",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-media",
   "permissions": [
@@ -199,8 +199,7 @@
     "navGroup": "content"
   },
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -210,8 +209,8 @@
     "bundlePeers": true
   },
   "integrity": {
-    "engineSha256": "9d0f7e3dbb5f401f494fa4cb60acf9f5be83b142252169111877b49fc0158256",
-    "sourceSha256": "58099f8dce94b96252595bd0fd6c2b57b50071a2d13415e4cd11ce42bb9d356f",
+    "engineSha256": "336f38cbc6b5b7ede0bcd9c7cb4cf9c87b2800eb54bb0920edb30ee6c75d1dfd",
+    "sourceSha256": "6afe42c4df52f6108c66a32b885c0b70d5fc47e9bce181ccc56f3018fd3c77c1",
     "schemaSha256": "8d93302fae26e708c8267717dcde8960fb5a5858177cb2367cbe650620580d30"
   }
 }

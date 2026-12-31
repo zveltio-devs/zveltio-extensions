@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 1.0.1 (2026-12-29)
 
 - docs: the guide says that the permit for bookings from a website is a step of engines newer than 3.0.0-beta.155 alone

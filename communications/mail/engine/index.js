@@ -292,11 +292,7 @@ var mailActions = { sync, send, fetchAttachment, openAttachment, newDraft, reply
 
 // engine/index.ts
 var extension = {
-  name: "communications/mail",
-  category: "communications",
-  mountStrategy: "subapp",
-  actions: mailActions,
-  async register() {}
+  actions: mailActions
 };
 var engine_default = extension;
 export {

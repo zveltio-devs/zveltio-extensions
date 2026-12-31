@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 (2026-12-31)
+
+- chore: the manifest leaves out keys that nothing reads
+
 ## 1.0.1 (2026-09-04)
 
 - fix: align pdf-viewer zveltioMinVersion to 1.0.0 (matches all other extensions)

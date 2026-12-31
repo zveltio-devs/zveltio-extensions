@@ -3,8 +3,8 @@
   "displayName": "Helpdesk",
   "category": "projects",
   "description": "Support ticket management with SLA timers, priorities, assignments and message threads",
-  "version": "2.5.1",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "2.5.2",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-helpdesk",
   "permissions": [
@@ -32,9 +32,7 @@
     "navGroup": "projects"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -67,8 +65,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "348d0b583321084883bf23461f76a9211705438b6a70f6785c3426c4470c09c9",
-    "sourceSha256": "b863d27d00408a5b478b4b0eb23ed30fafd7438a6cae0981fa014412e349b0cb",
+    "engineSha256": "7dcdf1c612d24798bccbc1df5124df5642dd6fbe72955cd3dda3981ca5b051db",
+    "sourceSha256": "8126b9b249a1e68d5036ce9d0adc0cc207ae922e6398c811230b2d06507a151d",
     "schemaSha256": "275663faffcc19cba14e427a1a12fae59e7fc22db65fd9c4114fff530c10da40",
     "jobsSha256": "77221de47a786577a8d8965fdcba059d9b8838a18211b9489287304a055bbe85"
   },

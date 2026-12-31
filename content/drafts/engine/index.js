@@ -175,11 +175,7 @@ var draftActions = { reviewDraft, snapshotDraft, publishDraft, bulkPublish, publ
 
 // engine/index.ts
 var extension = {
-  name: "content/drafts",
-  category: "content",
-  mountStrategy: "subapp",
-  actions: draftActions,
-  async register() {}
+  actions: draftActions
 };
 var engine_default = extension;
 export {

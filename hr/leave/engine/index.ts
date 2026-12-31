@@ -7,13 +7,7 @@ import { leaveActions } from './actions.js';
 // Employees are `hr/employees`' collection, read through the same API. What is
 // left in code is what leave does beyond a plain edit: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'hr/leave',
-  category: 'hr',
-  mountStrategy: 'subapp',
-
   actions: leaveActions,
-
-  async register() {},
 };
 
 export default extension;

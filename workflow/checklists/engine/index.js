@@ -338,11 +338,7 @@ var checklistsActions = {
 
 // engine/index.ts
 var extension = {
-  name: "workflow/checklists",
-  category: "workflow",
-  mountStrategy: "subapp",
-  actions: checklistsActions,
-  async register() {}
+  actions: checklistsActions
 };
 var engine_default = extension;
 export {

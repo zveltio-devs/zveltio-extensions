@@ -15,10 +15,6 @@ import { robots, sitemap } from './sitemap.js';
  * (ADR 0017) or to a portal's roles. `seed` adds sample drafts to a site.
  */
 const extension: ZveltioExtension = {
-  name: 'content/pages',
-  category: 'content',
-  mountStrategy: 'subapp',
-
   actions: pagesActions,
   // `vocabulary`: the lists the editor picks from. A Studio page cannot import
   // outside `studio/src/`, so the engine, which can, hands the lists over.
@@ -30,8 +26,6 @@ const extension: ZveltioExtension = {
     vocabulary: () =>
       Response.json({ icons: ICON_NAMES, iconPaths: ICONS, motion: MOTION_TYPES }),
   },
-
-  async register() {},
 };
 
 export default extension;

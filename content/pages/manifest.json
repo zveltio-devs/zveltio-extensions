@@ -3,8 +3,8 @@
   "displayName": "Pages",
   "category": "content",
   "description": "Pages built from blocks, grouped into sites. Authors edit drafts; publishing writes the sanitized snapshot a public website or a signed-in portal renders, read through the data API under the engine's rules.",
-  "version": "2.19.0",
-  "zveltioMinVersion": "3.0.0-beta.111",
+  "version": "2.19.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pages",
   "permissions": [
@@ -81,21 +81,7 @@
     "navGroup": "content"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "client": true,
-    "clientComponents": [
-      "HeroSection",
-      "GridSection",
-      "CTASection",
-      "TextSection"
-    ],
-    "studioComponents": [
-      "CalendarView",
-      "CardView",
-      "ListView"
-    ],
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -105,8 +91,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "cebe2a06fb83bde31502d3e6194050cb059e230f283324aec48a011a5fd8a7ff",
-    "sourceSha256": "9108ce91393c92aba22a5b86d77355ef01f8c2d0f331b349bae61e8dc9df6c8b",
+    "engineSha256": "d51ac692eace289e6f54fc8c84c1b9dee34c4dd744c39ce1ad22adf7618e3d69",
+    "sourceSha256": "2f954111442186690458084eeffc1211f3129d5f6733ee4c18622da7dd0548b8",
     "schemaSha256": "cc9d117e88463d140765c2e3c050edbdb0d13b9b0c93b0640adee4eebad56482"
   },
   "collections": [

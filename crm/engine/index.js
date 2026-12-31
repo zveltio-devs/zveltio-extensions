@@ -69,11 +69,7 @@ var crmActions = { moveDeal, completeActivity };
 
 // engine/index.ts
 var extension = {
-  name: "crm",
-  category: "business",
-  mountStrategy: "subapp",
-  actions: crmActions,
-  async register() {}
+  actions: crmActions
 };
 var engine_default = extension;
 export {

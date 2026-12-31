@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 3.6.1 (2026-12-28)
 
 - feat: salaries posted by **Accounting** 4.9.0 are in the declaration, and what is paid to employees is among the payments

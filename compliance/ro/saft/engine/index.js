@@ -1365,11 +1365,7 @@ var saftActions = { generate, generateAssets, generateStocks, refresh, download,
 
 // engine/index.ts
 var extension = {
-  name: "compliance/ro/saft",
-  category: "compliance",
-  mountStrategy: "subapp",
-  actions: saftActions,
-  async register() {}
+  actions: saftActions
 };
 var engine_default = extension;
 export {

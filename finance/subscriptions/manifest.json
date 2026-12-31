@@ -3,8 +3,8 @@
   "displayName": "Subscriptions",
   "category": "finance",
   "description": "Recurring billing plans, subscribers, metered usage, invoices and dunning",
-  "version": "3.0.1",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "version": "3.0.2",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
@@ -21,9 +21,7 @@
     "finance.subscriptions"
   ],
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "studio": {
     "navGroup": "finance",
@@ -368,8 +366,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "42e9254814dbbcf56f5d768f4853ed20e4bd89955fd8301dad89865c5033034e",
-    "sourceSha256": "5f3986d3d5e7fbb3174609c44d65dfae7930a6e7b7f74a9925c8c72123f44077",
+    "engineSha256": "9cecd005037ac5af56823c9dc1c70648b643749a0b5f1a7a95e637a1b32508f5",
+    "sourceSha256": "f44773262f84417d897527ac03b396a28500279373b80906d11b0525043cdb69",
     "schemaSha256": "2f56eab06aecd2805bc496bf2c7d89bea1d7aac85f49073b9c1f4ea58e160239",
     "jobsSha256": "2551c0ecc4e7b11c321efdc7f6ce1d8b39d9d7cd5bbf84234fbde016ffdf6ae7"
   }

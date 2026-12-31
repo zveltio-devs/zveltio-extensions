@@ -108,11 +108,7 @@ var migratorActions = { discover, fetch, importFetch };
 
 // engine/index.ts
 var extension = {
-  name: "integrations/migrators",
-  category: "integrations",
-  mountStrategy: "subapp",
-  actions: migratorActions,
-  async register() {}
+  actions: migratorActions
 };
 var engine_default = extension;
 export {

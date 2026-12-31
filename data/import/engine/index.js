@@ -643,11 +643,7 @@ var importActions = { importRows, rollbackImport };
 
 // engine/index.ts
 var extension = {
-  name: "data/import",
-  category: "data",
-  mountStrategy: "subapp",
-  actions: importActions,
-  async register() {}
+  actions: importActions
 };
 var engine_default = extension;
 export {

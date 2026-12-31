@@ -294,11 +294,7 @@ var exportActions = { export: exportRows };
 
 // engine/index.ts
 var extension = {
-  name: "data/export",
-  category: "data",
-  mountStrategy: "subapp",
-  actions: exportActions,
-  async register() {}
+  actions: exportActions
 };
 var engine_default = extension;
 export {

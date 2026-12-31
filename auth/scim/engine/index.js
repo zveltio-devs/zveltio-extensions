@@ -168,9 +168,6 @@ var listGroups = scim(async () => json({ schemas: [SCIM_LIST], totalResults: 0, 
 
 // engine/index.ts
 var extension = {
-  name: "auth/scim",
-  category: "auth",
-  mountStrategy: "subapp",
   routes: {
     serviceProviderConfig,
     listUsers,
@@ -180,8 +177,7 @@ var extension = {
     patchUser,
     deleteUser,
     listGroups
-  },
-  async register() {}
+  }
 };
 var engine_default = extension;
 export {

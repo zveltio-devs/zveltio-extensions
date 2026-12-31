@@ -1,10 +1,6 @@
 // @bun
 // engine/index.ts
-var extension = {
-  name: "templates/project",
-  category: "templates",
-  async register() {}
-};
+var extension = {};
 var engine_default = extension;
 export {
   engine_default as default

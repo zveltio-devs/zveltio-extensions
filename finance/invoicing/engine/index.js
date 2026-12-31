@@ -1357,11 +1357,7 @@ var invoicingActions = {
 
 // engine/index.ts
 var extension = {
-  name: "finance/invoicing",
-  category: "finance",
-  mountStrategy: "subapp",
-  actions: invoicingActions,
-  async register() {}
+  actions: invoicingActions
 };
 var engine_default = extension;
 export {

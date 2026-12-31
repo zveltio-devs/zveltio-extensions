@@ -513,11 +513,7 @@ var posActions = {
 
 // engine/index.ts
 var extension = {
-  name: "operations/pos",
-  category: "operations",
-  mountStrategy: "subapp",
-  actions: posActions,
-  async register() {}
+  actions: posActions
 };
 var engine_default = extension;
 export {

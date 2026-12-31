@@ -7,13 +7,7 @@ import { assetsActions } from './actions.js';
 // their rules and serves them through the data API. What is left in code is an
 // asset's life: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'operations/assets',
-  category: 'operations',
-  mountStrategy: 'subapp',
-
   actions: assetsActions,
-
-  async register() {},
 };
 
 export default extension;

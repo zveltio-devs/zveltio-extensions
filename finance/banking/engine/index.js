@@ -1,6 +1,7 @@
 // @bun
 // engine/actions.ts
 import { createHash } from "crypto";
+
 // /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
@@ -601,11 +602,7 @@ var bankingActions = {
 
 // engine/index.ts
 var extension = {
-  name: "finance/banking",
-  category: "finance",
-  mountStrategy: "subapp",
-  actions: bankingActions,
-  async register() {}
+  actions: bankingActions
 };
 var engine_default = extension;
 export {

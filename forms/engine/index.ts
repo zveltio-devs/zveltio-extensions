@@ -7,13 +7,7 @@ import { formsActions } from "./actions.js";
 // API. What is left in code is writing a response and its answers: the
 // actions in `actions.ts`.
 const extension: ZveltioExtension = {
-	name: "forms",
-	category: "forms",
-	mountStrategy: "subapp",
-
 	actions: formsActions,
-
-	async register() {},
 };
 
 export default extension;

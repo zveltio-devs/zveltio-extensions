@@ -5,13 +5,7 @@ import { documentActions } from './actions.js';
 // declares; the engine creates them and serves them through the data API. What
 // is left in code is the one action, `generate`.
 const extension: ZveltioExtension = {
-  name: 'content/documents',
-  category: 'content',
-  mountStrategy: 'subapp',
-
   actions: documentActions,
-
-  async register() {},
 };
 
 export default extension;

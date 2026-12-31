@@ -3,8 +3,8 @@
   "displayName": "e-Transport RO",
   "category": "compliance/ro",
   "description": "Romanian e-Transport monitoring system — declare and track road transport of goods via ANAF",
-  "version": "2.1.3",
-  "zveltioMinVersion": "3.0.0-beta.118",
+  "version": "2.1.4",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-etransport",
   "permissions": [
@@ -31,9 +31,7 @@
     "navGroup": "compliance"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -43,8 +41,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "3b378ea1562dd08d4da59f076ea32b9570b3d5aacc7c2f5952a8f64d6dc72fbf",
-    "sourceSha256": "ca7f122af40f2bcd35bb663b2f388407db0df405b549123f7d4459d3cbc069eb",
+    "engineSha256": "eccadd17c713ba19fd28beb1019b6eee9b7aecc629bb15930be379da280690c8",
+    "sourceSha256": "9375a6850217ced827aab4704e6710407295641fcca8c063f130a64ce1fad926",
     "schemaSha256": "b6586ebc5e5de5bdef2a858f497b64a25f982b0ab09821c6829b527434748578"
   },
   "collections": [

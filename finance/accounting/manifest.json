@@ -3,8 +3,8 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.10.1",
-  "zveltioMinVersion": "3.0.0-beta.154",
+  "version": "4.10.2",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
   "permissions": [
@@ -47,9 +47,7 @@
     }
   ],
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "studio": {
     "navGroup": "finance",
@@ -1686,8 +1684,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "ede290324fc6a9ae0679b2cb0953f5b30af924fe6ade73c0fcc69134d5cd06cd",
-    "sourceSha256": "5f65fb181842b4bafcea8e7f2bde45bd9538c4d6b99f7bfd17922b9d0221b587",
+    "engineSha256": "c5225acf43143f2480e82437783528bad7e543e9f05ceca3563a5f06d864d318",
+    "sourceSha256": "d756ed1b3f15b82ea6453be2dab0b5b5e7070b17238e800fd099af3739858539",
     "schemaSha256": "0073f67136acba234d302ff1686faab7e9678240c02928362dace4aefde86db8",
     "jobsSha256": "c193448ad538919ccad2ce0e37dd13042a84dcc676ac2031c9be4c484005b9e1"
   }

@@ -3,8 +3,8 @@
   "displayName": "Data Migrators",
   "category": "integrations",
   "description": "Import your data from HubSpot, Notion and Airtable into Zveltio collections, through the data API as the importing user",
-  "version": "3.0.8",
-  "zveltioMinVersion": "3.0.0-beta.121",
+  "version": "3.0.9",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-migrators",
   "permissions": [
@@ -26,8 +26,7 @@
     ]
   },
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -222,8 +221,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "cd4f164c1f15efb959e2ebeca04f2d097a3c9a3f2089a58bc06674cb66d69edf",
-    "sourceSha256": "b6b8b5f216ff670e9d256de28a6e1b3722e7cc3c4ff2101dce13e3a9f2efecdd",
+    "engineSha256": "6cc53e9e91a5335758e7d35004a433cf211517bc9122389e17cf1ed4aa4f19a8",
+    "sourceSha256": "c16c96b58962ea00e8e312f8e9ec53aa92db67960fe3a1f2ebf8e2119f8e0be0",
     "schemaSha256": "7348ba68f2c7950194009e452520457c4c0c1f2bc7aa99757e25833de3120a18",
     "jobsSha256": "7fa330571e26ec7746437b3b4da5a17003232d186a32c31aaf9c0f8515510201"
   }

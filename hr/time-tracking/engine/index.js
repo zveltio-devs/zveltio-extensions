@@ -245,11 +245,7 @@ var timeTrackingActions = {
 
 // engine/index.ts
 var extension = {
-  name: "hr/time-tracking",
-  category: "hr",
-  mountStrategy: "subapp",
-  actions: timeTrackingActions,
-  async register() {}
+  actions: timeTrackingActions
 };
 var engine_default = extension;
 export {

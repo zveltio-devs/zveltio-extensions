@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 5.1.0 (2026-12-28)
 
 - feat: a delivery rate may take the courier's own price. A rate of the new type `courier` names Sameday, Cargus or FAN Courier; `askDeliveryPrice` asks it for this cart, town or locker, in the new `ec_delivery_quotes`, and `checkout` takes the answer as `quote_id`. The price is refused when it is older than six hours, or was asked for another place or a lighter cart. Where the courier does not answer, the rate's own price stands

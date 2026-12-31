@@ -134,11 +134,7 @@ var gdprActions = {
 
 // engine/index.ts
 var extension = {
-  name: "compliance/gdpr",
-  category: "compliance",
-  mountStrategy: "subapp",
-  actions: gdprActions,
-  async register() {}
+  actions: gdprActions
 };
 var engine_default = extension;
 export {

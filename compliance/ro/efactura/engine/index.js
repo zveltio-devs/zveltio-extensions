@@ -1011,12 +1011,8 @@ var oauthCallback = async (request) => {
 
 // engine/index.ts
 var extension = {
-  name: "compliance/ro/efactura",
-  category: "compliance",
-  mountStrategy: "subapp",
   actions: efacturaActions,
-  routes: { oauthCallback },
-  async register() {}
+  routes: { oauthCallback }
 };
 var engine_default = extension;
 export {

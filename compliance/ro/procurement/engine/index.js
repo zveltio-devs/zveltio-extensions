@@ -332,11 +332,7 @@ var procurementActions = {
 
 // engine/index.ts
 var extension = {
-  name: "compliance/ro/procurement",
-  category: "compliance",
-  mountStrategy: "subapp",
-  actions: procurementActions,
-  async register() {}
+  actions: procurementActions
 };
 var engine_default = extension;
 export {
