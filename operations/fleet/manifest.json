@@ -170,8 +170,7 @@
     }
   ],
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",

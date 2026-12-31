@@ -101,8 +101,7 @@
     "navGroup": "finance"
   },
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "integrity": {
     "engineSha256": "2cfe87369dbbc3a615570db844a4113cc9126905b3e83b20d50f692fe8db0fb7",

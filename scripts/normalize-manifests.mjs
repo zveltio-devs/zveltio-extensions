@@ -15,7 +15,7 @@
  *     "zveltioMaxVersion": "2.0.0",
  *     "package":      "@zveltio/ext-<…>",
  *     "permissions":  [...],
- *     "contributes":  { engine, studio }
+ *     "contributes":  { engine }
  *   }
  *
  * Why this exists: the registry was populated from manifests where `name`
@@ -107,7 +107,7 @@ for (const path of manifests) {
 
   // contributes default
   if (!next.contributes) {
-    next.contributes = { engine: true, studio: false };
+    next.contributes = { engine: true };
   }
 
   const after = JSON.stringify(next, null, 2) + '\n';

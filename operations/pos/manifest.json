@@ -32,8 +32,7 @@
     }
   ],
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "studio": {
     "pages": [

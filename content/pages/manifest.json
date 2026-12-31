@@ -81,9 +81,7 @@
     "navGroup": "content"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "client": true
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",

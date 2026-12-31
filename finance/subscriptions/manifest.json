@@ -21,8 +21,7 @@
     "finance.subscriptions"
   ],
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "studio": {
     "navGroup": "finance",

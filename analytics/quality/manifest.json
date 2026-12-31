@@ -136,8 +136,7 @@
     "analytics.quality"
   ],
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "studio": {
     "navGroup": "developer",

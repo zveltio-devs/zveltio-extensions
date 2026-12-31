@@ -14,8 +14,7 @@
     "compliance.gdpr"
   ],
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "studio": {
     "navGroup": "compliance",

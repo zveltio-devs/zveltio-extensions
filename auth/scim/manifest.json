@@ -68,8 +68,7 @@
     "DELETE /v2/Users/*"
   ],
   "contributes": {
-    "engine": true,
-    "studio": false
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",

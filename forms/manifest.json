@@ -57,8 +57,7 @@
     "navGroup": "content"
   },
   "contributes": {
-    "engine": true,
-    "studio": true
+    "engine": true
   },
   "collections": [
     "forms",

@@ -12,9 +12,7 @@
     "content.pdf-viewer"
   ],
   "contributes": {
-    "engine": false,
-    "studio": true,
-    "client": true
+    "engine": false
   },
   "studio": {
     "navGroup": "content"

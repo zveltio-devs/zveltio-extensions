@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.3 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads
+
 ## 3.0.2 (2026-12-27)
 
 - docs: a user's guide, `README.md`
