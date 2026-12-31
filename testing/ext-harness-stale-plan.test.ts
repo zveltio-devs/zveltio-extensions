@@ -36,12 +36,15 @@ const fixture = (name: string, migration: string) => {
   writeFileSync(
     join(dir, 'index.js'),
     `export default {
-       name: '${name}',
        getMigrations: () => [${JSON.stringify(join(dir, '001.sql'))}],
-       register(app) {
-         app.get('/', async (c) => c.json(await (await import(${JSON.stringify(TENANCY)})).getCurrentTenantTrx().selectFrom('${TABLE}').selectAll().where('id', '>', 0).execute()));
+       routes: {
+         read: async () => Response.json(await (await import(${JSON.stringify(TENANCY)})).getCurrentTenantTrx().selectFrom('${TABLE}').selectAll().where('id', '>', 0).execute()),
        },
      };`,
+  );
+  writeFileSync(
+    join(root, name, 'manifest.json'),
+    JSON.stringify({ name, routes: [{ method: 'GET', path: '/', handler: 'read' }] }),
   );
   return dir;
 };
