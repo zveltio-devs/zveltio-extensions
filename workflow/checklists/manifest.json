@@ -3,7 +3,7 @@
   "displayName": "Checklists",
   "category": "workflow",
   "description": "Deprecated: use forms 3.0.0, which attaches checklists to records. Attach reusable checklists to any collection record",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-checklists",
@@ -407,9 +407,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "953dae87730590f497ac1cb957e51f60b79047bfdc5971735c4edd293f02384a",
-    "sourceSha256": "155d8940609ec6b4a463fd756bb600e683ba82aae1ee683e04239be65f4b37fd",
-    "schemaSha256": "8bbae945205aae6204408dde8f3e4fbb13d1d4d0c75feddca1bed8f0e65ee124",
+    "engineSha256": "0088808ccd432d1b1cba1db87af0295f08ef3a1d69779388d48145412face4e7",
+    "sourceSha256": "629656fab7ad76117b0df9ded14be3023fb68b4f40c0c3b2899ceebb7e5850c3",
+    "schemaSha256": "cbb577ba854ed7e1ecc2f8b673fa79e3ed49a47924d3736aafba632e2f9140f6",
     "jobsSha256": "6f3e21e1aff542d28dd672943b4c8bfacb4c0a28f91959fdfbae1f21938e2933"
   }
 }

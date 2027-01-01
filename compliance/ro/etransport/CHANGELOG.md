@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 2.2.0 (2027-01-01)
 
 - feat: a declaration names its trading partner from Partners and products, and its goods can be given by a product's SKU, which brings its name, unit and tariff code. Now needs **Partners and products**

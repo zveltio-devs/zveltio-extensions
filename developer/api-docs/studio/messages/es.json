@@ -1,26 +1,10 @@
 {
   "developer.api-docs.action.openapi": "Especificación OpenAPI",
   "developer.api-docs.action.postman": "Colección de Postman",
-  "developer.api-docs.btn.create": "Crear",
-  "developer.api-docs.btn.newPage": "Nueva página",
   "developer.api-docs.btn.unpublish": "Despublicar",
   "developer.api-docs.col.public": "Público",
   "developer.api-docs.col.updated": "Actualizado",
-  "developer.api-docs.empty": "Aún no hay datos.",
-  "developer.api-docs.empty.changelog": "No hay entradas en el registro de cambios.",
-  "developer.api-docs.form.breaking": "Breaking changes",
-  "developer.api-docs.form.changes": "Changes",
-  "developer.api-docs.form.migration": "Migration guide",
-  "developer.api-docs.link.openApi": "View OpenAPI spec →",
-  "developer.api-docs.subtitle": "Changelog, custom pages, and access tokens",
   "developer.api-docs.tab.changelog": "Registro de cambios",
   "developer.api-docs.tab.customPages": "Páginas personalizadas",
-  "developer.api-docs.title": "Documentación de la API",
-  "developer.api-docs.ui.body_markdown": "Body (Markdown)",
-  "developer.api-docs.ui.getting_started": "getting-started",
-  "developer.api-docs.ui.new_doc_page": "Nueva página de documentación",
-  "developer.api-docs.ui.no_custom_doc_pages": "No hay páginas de documentación personalizadas.",
-  "developer.api-docs.ui.public": "Público",
-  "developer.api-docs.ui.slug": "Slug",
-  "developer.api-docs.ui.title": "Título *"
+  "developer.api-docs.title": "Documentación de la API"
 }

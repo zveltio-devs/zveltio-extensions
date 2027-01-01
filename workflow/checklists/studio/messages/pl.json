@@ -11,7 +11,6 @@
   "workflow.checklists.col.record": "Rekord",
   "workflow.checklists.col.template": "Szablon",
   "workflow.checklists.confirmDelete": "Usunąć tę listę kontrolną?",
-  "workflow.checklists.pageSubtitle": "Templates and recent activity",
   "workflow.checklists.scheme": "Schemat punktacji",
   "workflow.checklists.schemes": "Schematy punktacji",
   "workflow.checklists.scores": "Wyniki",
@@ -22,10 +21,6 @@
   "workflow.checklists.tab.templateItems": "Pozycje szablonu",
   "workflow.checklists.tab.templates": "Szablony",
   "workflow.checklists.title": "Listy kontrolne",
-  "workflow.checklists.ui.daily": "Daily",
-  "workflow.checklists.ui.monthly": "Monthly",
-  "workflow.checklists.ui.quarterly": "Quarterly",
-  "workflow.checklists.ui.weekly": "Weekly",
   "workflow.checklists.weight": "Waga (0 usuwa pozycję)",
   "workflow.checklists.weights": "Wagi"
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 (2027-01-01)
+
+- chore: no Studio texts; the extension has no screen
+
 ## 1.0.2 (2026-12-31)
 
 - chore: the manifest leaves out keys that nothing reads

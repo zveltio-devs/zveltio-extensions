@@ -1,26 +1,10 @@
 {
   "developer.api-docs.action.openapi": "Specificație OpenAPI",
   "developer.api-docs.action.postman": "Colecție Postman",
-  "developer.api-docs.btn.create": "Creează",
-  "developer.api-docs.btn.newPage": "Pagină nouă",
   "developer.api-docs.btn.unpublish": "Retrage publicarea",
   "developer.api-docs.col.public": "Public",
   "developer.api-docs.col.updated": "Actualizat",
-  "developer.api-docs.empty": "Niciun date încă.",
-  "developer.api-docs.empty.changelog": "Nicio intrare în jurnalul de modificări.",
-  "developer.api-docs.form.breaking": "Breaking changes",
-  "developer.api-docs.form.changes": "Changes",
-  "developer.api-docs.form.migration": "Migration guide",
-  "developer.api-docs.link.openApi": "Vezi specificația OpenAPI →",
-  "developer.api-docs.subtitle": "Changelog, custom pages, and access tokens",
   "developer.api-docs.tab.changelog": "Jurnal de modificări",
   "developer.api-docs.tab.customPages": "Pagini personalizate",
-  "developer.api-docs.title": "Documentație API",
-  "developer.api-docs.ui.body_markdown": "Body (Markdown)",
-  "developer.api-docs.ui.getting_started": "getting-started",
-  "developer.api-docs.ui.new_doc_page": "Pagină de documentație nouă",
-  "developer.api-docs.ui.no_custom_doc_pages": "Nicio pagină de documentație personalizată.",
-  "developer.api-docs.ui.public": "Public",
-  "developer.api-docs.ui.slug": "Slug",
-  "developer.api-docs.ui.title": "Titlu *"
+  "developer.api-docs.title": "Documentație API"
 }

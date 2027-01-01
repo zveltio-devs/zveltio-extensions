@@ -18,17 +18,10 @@
   "compliance.gdpr.col.severity": "Ważność",
   "compliance.gdpr.col.withdrawn": "Wycofano",
   "compliance.gdpr.confirm.withdraw": "Wycofać tę zgodę? W tym wpisie nie można jej udzielić ponownie.",
-  "compliance.gdpr.empty": "Brak danych.",
   "compliance.gdpr.in.source": "Gdzie udzielono (web, papier, telefon)",
-  "compliance.gdpr.subtitle": "Zarządzaj żądaniami osób, których dane dotyczą, naruszeniami, zgodami i rejestrami przetwarzania",
   "compliance.gdpr.tab.breaches": "Naruszenia",
   "compliance.gdpr.tab.consents": "Zgody",
   "compliance.gdpr.tab.records": "Rejestry przetwarzania",
   "compliance.gdpr.tab.requests": "Żądania dostępu",
-  "compliance.gdpr.title": "Zgodność z RODO",
-  "compliance.gdpr.toast.fulfilled": "Żądanie zrealizowane.",
-  "compliance.gdpr.toast.rejected": "Żądanie odrzucone.",
-  "compliance.gdpr.ui.no_breach_incidents_recorded": "Nie zarejestrowano naruszeń.",
-  "compliance.gdpr.ui.no_consents_recorded": "Nie zarejestrowano zgód.",
-  "compliance.gdpr.ui.no_records_of_processing_yet": "Brak rejestrów przetwarzania."
+  "compliance.gdpr.title": "Zgodność z RODO"
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.20.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 2.20.0 (2027-01-01)
 
 - feat: a page taken off the site and published again keeps its old addresses. Each publish writes them in its revision, so this works for a page published at least once with this version

@@ -4,13 +4,11 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
-  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message, errors) {
+  constructor(status, code, message) {
     super(message);
     this.status = status;
     this.code = code;
-    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }

@@ -1,19 +1,4 @@
 {
-  "content.document-templates.bodyHintRich": "Body — use {var} for substitution",
-  "content.document-templates.btn.new": "Neue Vorlage",
-  "content.document-templates.col.description": "Beschreibung",
-  "content.document-templates.col.format": "Format",
-  "content.document-templates.empty": "Noch keine Daten.",
-  "content.document-templates.format.docx": "DOCX",
-  "content.document-templates.modal.edit": "Vorlage bearbeiten",
-  "content.document-templates.modal.new": "Neue Vorlage",
-  "content.document-templates.placeholder.template": "Vorlage",
-  "content.document-templates.subtitle": "Wiederverwendbare Vorlagen mit Variablenersetzung",
   "content.document-templates.title": "Dokumentvorlagen",
-  "content.document-templates.ui.format": "Format",
-  "content.document-templates.ui.html_pdf": "HTML (PDF)",
-  "content.document-templates.ui.markdown": "Markdown",
-  "content.document-templates.ui.name": "Name *",
-  "content.document-templates.ui.no_templates_yet": "Noch keine Vorlagen.",
   "content.document-templates.btn.generate": "PDF erzeugen"
 }

@@ -5,13 +5,11 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
-  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message, errors) {
+  constructor(status, code, message) {
     super(message);
     this.status = status;
     this.code = code;
-    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -707,7 +705,7 @@ async function clientOf(host, id) {
     client_county: p.county,
     client_country: p.country,
     client_email: p.email,
-    due_days: p.payment_terms
+    due_days: p.payment_terms == null ? undefined : Number(p.payment_terms)
   };
 }
 async function fromProduct(host, { product: key, ...l }, currency) {

@@ -3,7 +3,7 @@
   "displayName": "BYOD Import",
   "category": "developer",
   "description": "The Studio side of `zveltio adopt`: key maps, sync bucket hashes and the run history (ADR 0054)",
-  "version": "3.0.5",
+  "version": "3.0.6",
   "zveltioMinVersion": "3.0.0-beta.136",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-byod",
@@ -26,7 +26,7 @@
     "engine": false
   },
   "integrity": {
-    "schemaSha256": "4b6e3d09a93d3765134fba678acd0ddf6822e21d7006523587a8d22d628c9767"
+    "schemaSha256": "3f07390e9e052b8829934ed8d8cc5c42c7a4a170c6d65912ac8c11c906a04a55"
   },
   "collections": [
     "byod_profiles",

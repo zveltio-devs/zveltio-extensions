@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 3.4.0 (2027-01-01)
 
 - feat: an asset's supplier is a partner from Partners and products; one that is not there is still typed, under **Other supplier**. Now needs **Partners and products**

@@ -2,6 +2,7 @@
 // host: the extension's own manifest and collections decide what it may reach.
 import { describe, expect, it } from 'bun:test';
 import { type TestHostOptions, testHost } from '@zveltio/sdk/testing';
+import { nums } from '../../../testing/seed';
 import { generateUBLXML } from '../../../compliance/ro/efactura/engine/ubl-generator';
 import { inventoryActions } from '../../../operations/inventory/engine/actions';
 import { purchaseActions as actions } from './actions';
@@ -227,7 +228,7 @@ describe('receive', () => {
     const typed = (await t.action('createInvoice', {
       supplier_id: t.rows('partners')[0]!.id, number: 'FCT 0012', issue_date: '2026-12-10', due_date: '2027-02-01', lines: [{ description: 'Cablu', unit_price: 1, vat_rate: 21 }],
     })) as Row;
-    expect(typed).toMatchObject({ total: 1.21, source: 'manual' });
+    expect(nums(typed)).toMatchObject({ total: 1.21, source: 'manual' });
     await t.job('receive', {});
     expect(t.rows('purchase_invoices')).toMatchObject([{ id: typed.id, total: 226.95, efactura_id: '1', source: 'efactura', due_date: '2027-02-01' }]);
     expect(t.rows('purchase_lines')).toHaveLength(2);
@@ -329,11 +330,11 @@ describe('by hand', () => {
       supplier_id: t.rows('partners')[0]!.id, number: 'R1', issue_date: '2026-12-25', currency: 'EUR',
       lines: [{ description: 'VPS', quantity: 3, unit_price: 3.333, vat_rate: 19 }, { description: 'IP', unit_price: 0.5, vat_rate: 19 }, { description: 'x', unit_price: 2, vat_rate: 0 }],
     };
-    expect(await t.action('createInvoice', input)).toMatchObject({
+    expect(nums(await t.action('createInvoice', input))).toMatchObject({
       supplier_name: 'Hetzner Online GmbH', supplier_tax_id: 'DE812871812', due_date: '2027-01-08', subtotal: 12.5, vat_total: 2, total: 14.5, payable: 14.5,
     });
     expect(await refusal(t.action('createInvoice', input))).toBe('already_recorded');
-    expect(await t.action('createInvoice', { ...input, doc_type: 'credit_note' })).toMatchObject({ total: -14.5 });
+    expect(nums(await t.action('createInvoice', { ...input, doc_type: 'credit_note' }))).toMatchObject({ total: -14.5 });
     const [first] = t.rows('purchase_invoices') as Row[];
     await t.action('deleteInvoice', { id: first!.id });
     expect(t.rows('purchase_invoices')).toHaveLength(1);

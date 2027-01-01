@@ -3,7 +3,6 @@
   "workflow.approvals.btn.newRequest": "Nouvelle demande",
   "workflow.approvals.cancelRequest": "Annuler la demande",
   "workflow.approvals.col.approverRole": "Rôle de l’approbateur",
-  "workflow.approvals.col.approverUser": "Approver user",
   "workflow.approvals.col.deadlineHours": "Délai (heures)",
   "workflow.approvals.col.record": "Enregistrement",
   "workflow.approvals.col.step": "Étape en cours",
@@ -11,17 +10,11 @@
   "workflow.approvals.comment": "Comment",
   "workflow.approvals.confirmCancel": "Annuler cette demande d'approbation ?",
   "workflow.approvals.decisions": "Décisions",
-  "workflow.approvals.empty": "Aucune donnée pour l'instant.",
-  "workflow.approvals.empty.requests": "Aucune demande d'approbation trouvée.",
-  "workflow.approvals.empty.workflows": "Aucun flux de travail configuré.",
   "workflow.approvals.markOverdue": "Marquer les retards",
   "workflow.approvals.rejectSelected": "Rejeter la sélection",
   "workflow.approvals.request": "Demande d'approbation",
-  "workflow.approvals.subtitle": "Gérer les demandes d'approbation et les définitions de flux",
   "workflow.approvals.tab.requests": "Demandes",
   "workflow.approvals.tab.steps": "Étapes",
   "workflow.approvals.tab.workflows": "Flux de travail",
-  "workflow.approvals.tab.workflowsLabel": "Flux de travail",
-  "workflow.approvals.title": "Approbations",
-  "workflow.approvals.toast.cancelled": "Annulé."
+  "workflow.approvals.title": "Approbations"
 }

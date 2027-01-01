@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.5 (2027-01-01)
+
+- fix: the Italian, German and Dutch names of collections and flows are the ones the rest of Zveltio uses
+- chore: leaves out texts no screen shows any more
+
 ## 2.3.4 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

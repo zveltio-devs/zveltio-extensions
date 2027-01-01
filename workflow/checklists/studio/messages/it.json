@@ -11,7 +11,6 @@
   "workflow.checklists.col.record": "Record",
   "workflow.checklists.col.template": "Modello",
   "workflow.checklists.confirmDelete": "Eliminare questa lista di controllo?",
-  "workflow.checklists.pageSubtitle": "Templates and recent activity",
   "workflow.checklists.scheme": "Schema di punteggio",
   "workflow.checklists.schemes": "Schemi di punteggio",
   "workflow.checklists.scores": "Punteggi",
@@ -22,10 +21,6 @@
   "workflow.checklists.tab.templateItems": "Voci del modello",
   "workflow.checklists.tab.templates": "Modelli",
   "workflow.checklists.title": "Liste di controllo",
-  "workflow.checklists.ui.daily": "Daily",
-  "workflow.checklists.ui.monthly": "Monthly",
-  "workflow.checklists.ui.quarterly": "Quarterly",
-  "workflow.checklists.ui.weekly": "Weekly",
   "workflow.checklists.weight": "Peso (0 toglie la voce)",
   "workflow.checklists.weights": "Pesi"
 }

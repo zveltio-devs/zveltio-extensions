@@ -3,7 +3,6 @@
   "workflow.approvals.btn.newRequest": "Neuer Antrag",
   "workflow.approvals.cancelRequest": "Antrag zurückziehen",
   "workflow.approvals.col.approverRole": "Rolle des Genehmigers",
-  "workflow.approvals.col.approverUser": "Approver user",
   "workflow.approvals.col.deadlineHours": "Frist (Stunden)",
   "workflow.approvals.col.record": "Datensatz",
   "workflow.approvals.col.step": "Aktueller Schritt",
@@ -11,17 +10,11 @@
   "workflow.approvals.comment": "Comment",
   "workflow.approvals.confirmCancel": "Diese Genehmigungsanfrage abbrechen?",
   "workflow.approvals.decisions": "Entscheidungen",
-  "workflow.approvals.empty": "Noch keine Daten.",
-  "workflow.approvals.empty.requests": "Keine Genehmigungsanfragen gefunden.",
-  "workflow.approvals.empty.workflows": "Keine Workflows konfiguriert.",
   "workflow.approvals.markOverdue": "Überfällige markieren",
   "workflow.approvals.rejectSelected": "Auswahl ablehnen",
   "workflow.approvals.request": "Genehmigungsanfrage",
-  "workflow.approvals.subtitle": "Genehmigungsanfragen und Workflow-Definitionen verwalten",
   "workflow.approvals.tab.requests": "Anfragen",
   "workflow.approvals.tab.steps": "Schritte",
   "workflow.approvals.tab.workflows": "Workflows",
-  "workflow.approvals.tab.workflowsLabel": "Workflows",
-  "workflow.approvals.title": "Genehmigungen",
-  "workflow.approvals.toast.cancelled": "Storniert."
+  "workflow.approvals.title": "Genehmigungen"
 }

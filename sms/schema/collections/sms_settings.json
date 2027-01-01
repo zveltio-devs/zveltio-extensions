@@ -4,7 +4,7 @@
   "translations": {
     "ro": { "displayName": "Setări SMS" },
     "de": { "displayName": "SMS-Einstellungen" },
-    "fr": { "displayName": "Réglages SMS" },
+    "fr": { "displayName": "Paramètres SMS" },
     "es": { "displayName": "Ajustes de SMS" },
     "it": { "displayName": "Impostazioni SMS" },
     "hu": { "displayName": "SMS-beállítások" },

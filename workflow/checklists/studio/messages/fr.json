@@ -11,7 +11,6 @@
   "workflow.checklists.col.record": "Enregistrement",
   "workflow.checklists.col.template": "Modèle",
   "workflow.checklists.confirmDelete": "Supprimer cette liste de contrôle ?",
-  "workflow.checklists.pageSubtitle": "Templates and recent activity",
   "workflow.checklists.scheme": "Barème",
   "workflow.checklists.schemes": "Barèmes",
   "workflow.checklists.scores": "Scores",
@@ -22,10 +21,6 @@
   "workflow.checklists.tab.templateItems": "Points du modèle",
   "workflow.checklists.tab.templates": "Modèles",
   "workflow.checklists.title": "Listes de contrôle",
-  "workflow.checklists.ui.daily": "Daily",
-  "workflow.checklists.ui.monthly": "Monthly",
-  "workflow.checklists.ui.quarterly": "Quarterly",
-  "workflow.checklists.ui.weekly": "Weekly",
   "workflow.checklists.weight": "Pondération (0 retire l’élément)",
   "workflow.checklists.weights": "Pondérations"
 }
