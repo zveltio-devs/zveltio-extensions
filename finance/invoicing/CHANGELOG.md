@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.5 (2027-01-01)
+
+- chore: a needless conversion removed. The note of 4.1.4 about due dates years away was wrong and is taken out: due dates followed the partner's payment terms before it too
+
 ## 4.1.4 (2027-01-01)
 
 - fix: the card of overdue invoices is in the user's language

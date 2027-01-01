@@ -705,7 +705,7 @@ async function clientOf(host, id) {
     client_county: p.county,
     client_country: p.country,
     client_email: p.email,
-    due_days: p.payment_terms == null ? undefined : Number(p.payment_terms)
+    due_days: p.payment_terms
   };
 }
 async function fromProduct(host, { product: key, ...l }, currency) {

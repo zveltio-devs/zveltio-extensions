@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.2 (2027-01-01)
+
+- chore: a needless conversion removed. The note of 5.1.1 about the size of a forwarded attachment was wrong and is taken out: it was a number before too
+
 ## 5.1.1 (2027-01-01)
 
 - chore: leaves out texts no screen shows any more
