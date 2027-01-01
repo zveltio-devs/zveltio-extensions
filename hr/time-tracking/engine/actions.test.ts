@@ -3,7 +3,7 @@
 // and its checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from "bun:test";
 import { testHost, type TestHostOptions } from '@zveltio/sdk/testing';
-import { reading, seed, through, uid } from '../../../testing/seed';
+import { seed, through, uid } from '../../../testing/seed';
 import { ActionRefusal, type HostCollections, todayIn } from "@zveltio/sdk/extension";
 import { invoicingActions } from "../../../finance/invoicing/engine/actions";
 import { timeTrackingActions as a } from "./actions";
@@ -14,7 +14,7 @@ function fakeHost(o: Partial<TestHostOptions> = {}) {
 	// What the caller may not read: set in a test.
 	let change: (c: HostCollections) => Partial<HostCollections> = () => ({});
 	const invoicing = { dir: new URL("../../../finance/invoicing", import.meta.url), actions: invoicingActions };
-	const host = reading(testHost({ dir: new URL("..", import.meta.url), actions: through(a, (c) => change(c)), with: [invoicing], ...o }));
+	const host = testHost({ dir: new URL("..", import.meta.url), actions: through(a, (c) => change(c)), with: [invoicing], ...o });
 	return { host, rows: host.rows, see: (f: typeof change) => void (change = f) };
 }
 

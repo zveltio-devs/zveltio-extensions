@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { type TestHostOptions, testHost } from '@zveltio/sdk/testing';
-import { nums } from '../../../testing/seed';
 import { accountingActions } from './actions';
 import { ADJUSTABLE, evidenceNumber, periodOf, returnRows } from './d300';
 import { documentActions } from './documents';
@@ -83,7 +82,7 @@ describe('the rows of a return', () => {
       ],
     });
     const r = await run(t, 'generateD300', { year: 2026, month: 2 });
-    expect(nums(r)).toMatchObject({ status: 'draft', kind: 'monthly' });
+    expect(r).toMatchObject({ status: 'draft', kind: 'monthly' });
     const order = (r.rows as Row[]).map((x) => Number(x.row));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(shown(r)).toEqual({
@@ -171,7 +170,7 @@ describe('a return after another', () => {
   it('what was filed stays; what changed since goes into the rows for corrections', async () => {
     const t = firm({ invoices: [inv(1, { issue_date: '2026-01-10' }), inv(2, { issue_date: '2026-01-11' })], purchase_invoices: [bill(30, { issue_date: '2026-01-05', subtotal: 9000, vat_total: 1890, total: 10890, payable: 10890, vat_breakdown: [{ category: 'S', rate: 21, base: 9000, vat: 1890 }] })] });
     const jan = await run(t, 'generateD300', { year: 2026, month: 1 });
-    expect(nums(jan)).toMatchObject({ to_pay: 0, to_recover: 1470 });
+    expect(jan).toMatchObject({ to_pay: 0, to_recover: 1470 });
     expect(await code(run(t, 'recordD300Filing', { id: jan.id }))).toBe('not_downloaded');
     await run(t, 'downloadD300', { id: jan.id });
     await run(t, 'recordD300Filing', { id: jan.id, anaf_ref: 'INTERNT-1' });
@@ -235,11 +234,11 @@ describe('what a person decides', () => {
     const r = await run(t, 'generateD300', { year: 2026, month: 2 });
     // Half of a car's VAT is not taken back: row 31.
     const less = await run(t, 'adjustD300', { id: r.id, row: '31', vat: -500, reason: 'Autoturism, art. 298' });
-    expect(nums(less)).toMatchObject({ to_recover: 10000, deducted: 10000 });
+    expect(less).toMatchObject({ to_recover: 10000, deducted: 10000 });
     expect(await code(run(t, 'adjustD300', { id: r.id, row: '19', vat: 1, reason: 'x' }))).toBe('invalid_input');
     expect(await code(run(t, 'adjustD300', { id: r.id, row: '13', vat: 1, reason: 'x' }))).toBe('no_such_column');
     const back = await run(t, 'setD300Options', { id: r.id, refund: true, carried_vat: 100, phones: true });
-    expect(nums(back)).toMatchObject({ refund: true, to_recover: 10100 });
+    expect(back).toMatchObject({ refund: true, to_recover: 10100 });
     await run(t, 'downloadD300', { id: r.id });
     const xml = String(t.rows('tax_reports')[0]!.xml_content);
     expect(xml).toContain('solicit_ramb="D"');
@@ -247,7 +246,7 @@ describe('what a person decides', () => {
     if (process.env.D300_OUT) writeFileSync(`${process.env.D300_OUT}/refund.xml`, xml);
     // The file is of what was computed: a change takes it away.
     const undone = await run(t, 'removeAdjustment', { id: t.rows('tax_report_adjustments')[0]!.id });
-    expect(nums(undone)).toMatchObject({ to_recover: 10600, xml_content: null });
+    expect(undone).toMatchObject({ to_recover: 10600, xml_content: null });
     expect(await code(run(t, 'setD300Options', { id: r.id, unpaid_vat: 0, carried_vat: 0, pro_rata: 10, refund: true }))).toBe('refund_too_small');
   });
 
@@ -327,7 +326,7 @@ describe('what a person decides', () => {
     await t.action('startPosting', { from: '2026-01-01' });
     await t.job('postDocuments');
     const r = await run(t, 'generateD300', { year: 2026, month: 2 });
-    expect(nums(r)).toMatchObject({ books_collected: 210, books_deductible: 84 });
+    expect(r).toMatchObject({ books_collected: 210, books_deductible: 84 });
     expect(t.rows('tax_report_notes').map((x) => x.note)).not.toContain('books_differ');
     const id = Object.fromEntries(t.rows('accounts').map((a) => [a.code, a.id]));
     const due = uid(70);
@@ -337,7 +336,7 @@ describe('what a person decides', () => {
       await t.action('postEntry', { id: (e as Row).id });
     };
     await book([{ account_id: id['4427'], debit: 210 }, { account_id: id['4426'], credit: 84 }, { account_id: due, credit: 126 }]);
-    expect(nums(await run(t, 'recalculateD300', { id: r.id }))).toMatchObject({ books_collected: 210, books_deductible: 84 });
+    expect(await run(t, 'recalculateD300', { id: r.id })).toMatchObject({ books_collected: 210, books_deductible: 84 });
     await book([{ account_id: id['5311'], debit: 21 }, { account_id: id['4427'], credit: 21 }]);
     await run(t, 'recalculateD300', { id: r.id });
     expect(t.rows('tax_report_notes').map((x) => [x.note, x.amount])).toContainEqual(['books_differ', 21]);

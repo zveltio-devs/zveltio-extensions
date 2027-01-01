@@ -2,7 +2,6 @@
 // it, and that the file adds up to the cent.
 import { describe, expect, it } from 'bun:test';
 import { testHost } from '@zveltio/sdk/testing';
-import { nums } from '../../../../testing/seed';
 import { handoverActions } from './actions';
 import type { Row } from './month';
 
@@ -70,7 +69,7 @@ describe('prepare', () => {
   it('counts the month and says what to look at; the same month is one hand-over', async () => {
     const t = firm();
     const a = await run(t, 'prepare', march);
-    expect(nums(a)).toMatchObject({ period_start: '2026-03-01', period_end: '2026-03-31', issued_count: 3, received_count: 2, receipts_count: 2, payments_count: 1, notes_count: 7, file_name: 'contabil_18547290_2026-03.zip' });
+    expect(a).toMatchObject({ period_start: '2026-03-01', period_end: '2026-03-31', issued_count: 3, received_count: 2, receipts_count: 2, payments_count: 1, notes_count: 7, file_name: 'contabil_18547290_2026-03.zip' });
     expect(kinds(t)).toEqual(['draft_invoice Client & Fiii SRL', 'no_document 77', 'no_tax_code 77', 'not_approved 77', 'not_in_efactura F-2', 'not_in_efactura S-1', 'unreadable Factura 5 de la X']);
     expect((await run(t, 'prepare', march)).id).toBe(a.id);
     expect(t.rows('handover_notes')).toHaveLength(7);

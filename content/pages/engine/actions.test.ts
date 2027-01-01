@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { HostCollections } from '@zveltio/sdk/extension';
 import { testHost } from '@zveltio/sdk/testing';
-import { nums, seed as record, through, uid } from '../../../testing/seed';
+import { seed as record, through, uid } from '../../../testing/seed';
 import { pagesActions as a } from './actions';
 
 type Row = Record<string, unknown>;
@@ -42,7 +42,7 @@ describe('publish', () => {
     await host.action('publish', { id: uid('p1') });
     expect(db.page_publications).toHaveLength(1);
     const pub = db.page_publications![0]!;
-    expect(nums(pub)).toMatchObject({ page_id: uid('p1'), site_id: uid('s1'), slug: 'about', parent_slug: 'company', sort_order: 2 });
+    expect(pub).toMatchObject({ page_id: uid('p1'), site_id: uid('s1'), slug: 'about', parent_slug: 'company', sort_order: 2 });
     expect(JSON.stringify(pub.content)).not.toContain('<script');
     expect(db.page_revisions).toHaveLength(2);
   });

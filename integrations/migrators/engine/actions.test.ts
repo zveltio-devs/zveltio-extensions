@@ -1,7 +1,7 @@
 // The actions over the SDK's test host: what they record and queue.
 import { describe, expect, it } from 'bun:test';
 import { testHost } from '@zveltio/sdk/testing';
-import { nums, seed, uid } from '../../../testing/seed';
+import { seed, uid } from '../../../testing/seed';
 
 // The packed file, as the engine loads it.
 const ext = (await import(new URL('index.js', import.meta.url).pathname)).default;
@@ -15,7 +15,7 @@ describe('actions', () => {
   it('fetch records a pending fetch with the source and its limit, and queues it', async () => {
     const { host, connection_id } = setup();
     const f = (await host.action('fetch', { connection_id, object: 'db1', limit: 1000 })) as { id: string };
-    expect(nums(f)).toMatchObject({ connection_id, source: 'notion', object: 'db1', row_limit: 1000, status: 'pending' });
+    expect(f).toMatchObject({ connection_id, source: 'notion', object: 'db1', row_limit: 1000, status: 'pending' });
     expect(host.queued).toMatchObject([{ job: 'fetch', input: { id: f.id } }]);
   });
 

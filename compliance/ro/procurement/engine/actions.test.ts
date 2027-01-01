@@ -3,7 +3,7 @@
 // checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { testHost, type TestHost, type TestHostOptions } from '@zveltio/sdk/testing';
-import { reading, seed } from '../../../../testing/seed';
+import { seed } from '../../../../testing/seed';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { procurementActions as a } from './actions';
 import jobs from './jobs';
@@ -11,7 +11,7 @@ import jobs from './jobs';
 type Row = Record<string, unknown>;
 
 function fakeHost(pdf?: TestHostOptions['pdf']) {
-  const host = reading(testHost({ dir: new URL('..', import.meta.url), actions: a, jobs, pdf }));
+  const host = testHost({ dir: new URL('..', import.meta.url), actions: a, jobs, pdf });
   return { host, rows: host.rows };
 }
 
@@ -207,7 +207,7 @@ describe('compliance/ro/procurement actions', () => {
     await run('approveOrder', { id: o.id }, host);
     const { data } = (await run('budgetReport', { year: 2026 }, host)) as unknown as { data: Row[] };
     expect(data).toHaveLength(1);
-    expect(data[0]).toMatchObject({ code: 20.01, spent: 36.72, remaining: 63.28 });
+    expect(data[0]).toMatchObject({ code: '20.01', spent: 36.72, remaining: 63.28 });
     expect(await run('budgetRemaining', { id: line.id }, host)).toBe(63.28 as never);
     await refusal(order({ budget_line_id: line.id, currency: 'EUR' }), 'budget_currency');
   });

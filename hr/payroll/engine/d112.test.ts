@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { type TestHostOptions, testHost } from '@zveltio/sdk/testing';
-import { nums } from '../../../testing/seed';
 import { payrollActions } from './actions';
 import { easter, workingDays } from './calendar';
 import { pays } from './sick';
@@ -170,8 +169,8 @@ describe('declaration 112', () => {
     await f.sick(5, 'AB0000001', '01', '2026-09-07', '2026-09-11');
     // Thursday to the Wednesday after: the employer bears Thursday to Saturday, the pension fund three working days.
     const hurt = await f.sick(6, 'AB0000002', '03', '2026-09-10', '2026-09-16');
-    expect(nums(hurt)).toMatchObject({ percent: 80, cut: false, employer_days: 2, fund_days: 3, employer_amount: 461, fund_amount: 691, amount: 1152 });
-    expect(nums(await f.sick(7, 'AB0000003', '02', '2026-09-10', '2026-09-11', { emergency_code: '1' }))).toMatchObject({ percent: 100, employer_amount: 576 });
+    expect(hurt).toMatchObject({ percent: 80, cut: false, employer_days: 2, fund_days: 3, employer_amount: 461, fund_amount: 691, amount: 1152 });
+    expect(await f.sick(7, 'AB0000003', '02', '2026-09-10', '2026-09-11', { emergency_code: '1' })).toMatchObject({ percent: 100, employer_amount: 576 });
     await f.sick(7, 'AB0000004', '01', '2026-09-21', '2026-09-25');
     await f.sick(8, 'AB0000005', '01', '2026-09-07', '2026-09-11');
     await f.sick(9, 'AB0000006', '04', '2026-09-01', '2026-09-15');
@@ -247,16 +246,16 @@ describe('declaration 112', () => {
     const f = firm([{ name: 'Bolnav', salary: 6000 }]);
     // Daily 288. Three working days, the first not paid, at 55%: 2 × 288 × 55% = 317.
     const first = await f.sick(0, 'AB0000001', '01', '2026-09-28', '2026-09-30');
-    expect(nums(first)).toMatchObject({ days: 3, percent: 55, cut: true, employer_days: 3, employer_paid_days: 2, employer_amount: 317, fund_amount: 0, amount: 317 });
+    expect(first).toMatchObject({ days: 3, percent: 55, cut: true, employer_days: 3, employer_paid_days: 2, employer_amount: 317, fund_amount: 0, amount: 317 });
     await f.run('generatePayroll', { period_id: SEPTEMBER });
     await f.file(SEPTEMBER);
     // 12 days in all: 65%. The employer bears up to the sixth day (1 to 3 October), the fund the five working days after it.
     // The September days at 65% are 374, so 57 more.
     const second = await f.sick(0, 'AB0000002', '01', '2026-10-01', '2026-10-09', { initial_series: 'AB', initial_number: '0000001' });
-    expect(nums(second)).toMatchObject({ percent: 65, cut: false, employer_days: 2, fund_days: 5, employer_amount: 374, fund_amount: 936, previous_employer: 57, previous_fund: 0, amount: 1367 });
+    expect(second).toMatchObject({ percent: 65, cut: false, employer_days: 2, fund_days: 5, employer_amount: 374, fund_amount: 936, previous_employer: 57, previous_fund: 0, amount: 1367 });
     // 19 days in all: 75%, for October's first certificate too, and 432 - 317 for September.
     const third = await f.sick(0, 'AB0000003', '01', '2026-10-10', '2026-10-16', { initial_series: 'AB', initial_number: '0000001' });
-    expect(nums(third)).toMatchObject({ percent: 75, employer_days: 0, fund_days: 5, fund_amount: 1080, previous_employer: 0, amount: 1080 });
+    expect(third).toMatchObject({ percent: 75, employer_days: 0, fund_days: 5, fund_amount: 1080, previous_employer: 0, amount: 1080 });
     const now = () => f.t.rows('payroll_sick_leave').find((r) => r.number === '0000002') as Row;
     expect(now()).toMatchObject({ percent: 75, employer_amount: 432, fund_amount: 1080, previous_employer: 115, amount: 1627 });
     // September stays as it was approved; without the third certificate October goes back.
@@ -275,7 +274,7 @@ describe('declaration 112', () => {
       f.t.rows('payroll_entries').push({ id: uid(700 + k), period_id: id, employee_id: uid(100), employee_name: 'Bolnav', gross_salary: k === 4 ? 90000 : 6000, worked_days: 20, sick_leave_days: 0, status: 'paid' });
     }
     // 90,000 counts as 12 minimum wages, 51,900.
-    expect(nums(await f.sick(0, 'AB0000001', '01', '2026-10-05', '2026-10-07', paper))).toMatchObject({ income: 81900, income_days: 120, daily_income: 682.5 });
+    expect(await f.sick(0, 'AB0000001', '01', '2026-10-05', '2026-10-07', paper)).toMatchObject({ income: 81900, income_days: 120, daily_income: 682.5 });
     const refused = (series: string, c: string, from: string, to: string, over: Row = {}) => code(f.sick(0, series, c, from, to, over));
     expect(await refused('AB0000001', '01', '2026-10-12', '2026-10-13')).toBe('already_recorded');
     expect(await refused('AB0000002', '01', '2026-10-07', '2026-10-08')).toBe('certificate_overlaps');

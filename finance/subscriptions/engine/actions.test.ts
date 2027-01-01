@@ -3,7 +3,7 @@
 // checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from "bun:test";
 import { testHost } from "@zveltio/sdk/testing";
-import { author, nums, seed } from "../../../testing/seed";
+import { author, seed } from "../../../testing/seed";
 import { ActionRefusal } from "@zveltio/sdk/extension";
 import { subscriptionsActions as a, addInterval, proration } from "./actions";
 import jobs from "./jobs";
@@ -39,7 +39,7 @@ async function setup(plan: Row = {}) {
 	});
 	const run = (name: string, input: Row) => {
 		author(f.host, "subscribers", "subscription_invoices");
-		return f.host.action(name, input).then(nums) as Promise<Row>;
+		return f.host.action(name, input) as Promise<Row>;
 	};
 	const s = await run("subscribe", {
 		plan_id: p.id,

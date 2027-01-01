@@ -4,7 +4,7 @@
 // what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { testHost, type TestHostOptions } from '@zveltio/sdk/testing';
-import { nums, seed } from '../../../testing/seed';
+import { seed } from '../../../testing/seed';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import employees from '../schema/collections/employees.json';
 import details from '../schema/collections/employee_private.json';
@@ -166,7 +166,7 @@ describe('hr/employees actions', () => {
     await refusal(host.action('signContract', { ...sign, end_date: '2026-01-01' }), 'end_before_start');
     const contract = (await host.action('signContract', sign)) as Row;
     expect(rows('employees')[0]).toMatchObject({ hire_date: '2026-02-01' });
-    expect(nums(rows('employee_private'))).toMatchObject([{ employee_id: emp.id, salary: 7000 }]);
+    expect(rows('employee_private')).toMatchObject([{ employee_id: emp.id, salary: 7000 }]);
     await refusal(host.action('signContract', { ...sign, contract_number: 'C-2' }), 'contract_live');
 
     await refusal(host.action('amendContract', { id: contract.id, amendment_number: 'A-0', effective_date: '2026-05-01', reason: 'x' }), 'nothing_changed');

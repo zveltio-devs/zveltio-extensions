@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal, type ExtensionJob, type JobHost, todayIn } from '@zveltio/sdk/extension';
 import { testHost } from '@zveltio/sdk/testing';
-import { reading, seed, uid } from '../../../testing/seed';
+import { seed, uid } from '../../../testing/seed';
 import { invoicingActions, documentHtml, isValidCnp, isValidCui, runDue } from './actions';
 import jobs from './jobs';
 
@@ -20,8 +20,7 @@ function fakeHost(mail?: (input: Row) => unknown) {
   const hooks: { send?: (m: Mailed) => Promise<void> } = {};
   const recurring: ExtensionJob = async (_input, h) => void (made = await runDue(h));
   const emails: ExtensionJob = (input, h) => jobs.emails(input, { ...h, mail: { send: (m) => (hooks.send ?? h.mail.send)(m) } });
-  const made_ = reading(
-    testHost({
+  const made_ = testHost({
       dir: at('..'),
       actions: invoicingActions,
       jobs: { ...jobs, recurring, emails },
@@ -39,8 +38,7 @@ function fakeHost(mail?: (input: Row) => unknown) {
         busy--;
         for (const r of rows(collection)) r.next_number = Number(r.next_number) + 1;
       },
-    }),
-  );
+    });
   /** An action that may store one document. */
   const act = (name: string, input: Row = {}) => made_.action(name, input, files) as Promise<Row>;
   const due = async () => {

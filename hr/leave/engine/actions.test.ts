@@ -2,7 +2,7 @@
 // tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { testHost } from '@zveltio/sdk/testing';
-import { reading, seed, through, uid } from '../../../testing/seed';
+import { seed, through, uid } from '../../../testing/seed';
 import { ActionRefusal, type HostCollections } from '@zveltio/sdk/extension';
 import { leaveActions as a } from './actions';
 
@@ -11,7 +11,7 @@ type Row = Record<string, unknown>;
 function fakeHost() {
   // What the caller may not read: set in a test.
   let change: (c: HostCollections) => Partial<HostCollections> = () => ({});
-  const host = reading(testHost({ dir: new URL('..', import.meta.url), actions: through(a, (c) => change(c)) }));
+  const host = testHost({ dir: new URL('..', import.meta.url), actions: through(a, (c) => change(c)) });
   return { host, rows: host.rows, see: (f: typeof change) => void (change = f) };
 }
 
