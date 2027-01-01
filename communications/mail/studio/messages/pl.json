@@ -57,7 +57,6 @@
   "communications.mail.ui.folder": "Folder",
   "communications.mail.ui.forward": "Przekaż",
   "communications.mail.ui.fromLabel": "From:",
-  "communications.mail.ui.imagesBlocked": "Zdalne obrazy zablokowane — mogą powiadomić nadawcę, że otworzyłeś tę wiadomość.",
   "communications.mail.ui.imapIncoming": "IMAP (Incoming)",
   "communications.mail.ui.imap_gmail_com": "imap.gmail.com",
   "communications.mail.ui.markRead": "Oznacz jako przeczytane",
@@ -78,7 +77,6 @@
   "communications.mail.ui.send": "Wyślij",
   "communications.mail.ui.sendPending": "Wciąż wysyłanie; szkic zostaje w Szkicach, dopóki nie wyjdzie.",
   "communications.mail.ui.sent": "Wysłano",
-  "communications.mail.ui.showImages": "Pokaż zdalne obrazy",
   "communications.mail.ui.smtpOutgoing": "SMTP (Outgoing)",
   "communications.mail.ui.smtp_gmail_com": "smtp.gmail.com",
   "communications.mail.ui.star": "Oznacz gwiazdką",
@@ -88,5 +86,6 @@
   "communications.mail.ui.toLabel": "To:",
   "communications.mail.ui.unstar": "Usuń gwiazdkę",
   "communications.mail.ui.write_your_message": "Napisz swoją wiadomość...",
-  "communications.mail.tab.drafts": "Szkice"
+  "communications.mail.tab.drafts": "Szkice",
+  "communications.mail.ui.alwaysShowImages": "Zawsze pokazuj od tego nadawcy"
 }

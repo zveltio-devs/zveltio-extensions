@@ -37,6 +37,7 @@ var ATTACHMENTS = "mail_attachments";
 var DRAFTS = "mail_drafts";
 var IDENTITIES = "mail_identities";
 var SIGNATURES = "mail_signatures";
+var CONTACTS = "mail_contacts";
 var STALE_MS = 15 * 60000;
 var written = (a) => {
   const name = (a.name ?? "").replace(/[,;<>"]/g, " ").replace(/\s+/g, " ").trim();
@@ -245,6 +246,21 @@ var setFlags = async (input, host) => {
   }
   return { ok: true };
 };
+var trustSender = async (input, host) => {
+  const m = await host.collections.read(MESSAGES, input.message_id);
+  if (!m)
+    throw new ActionRefusal(404, "message_not_found", "No such message.");
+  if (!m.from_address)
+    throw new ActionRefusal(422, "no_sender", "The message names no sender.");
+  const { updated_by: me } = await host.collections.update(MESSAGES, m.id, { is_read: true });
+  const filter = { email_address: { eq: m.from_address }, created_by: { eq: me } };
+  const { records } = await host.collections.list(CONTACTS, { filter, limit: 1 });
+  if (records?.[0])
+    await host.collections.update(CONTACTS, records[0].id, { show_images: true });
+  else
+    await host.collections.insert(CONTACTS, { email_address: m.from_address, display_name: m.from_name ?? null, show_images: true });
+  return { ok: true };
+};
 var moveMessages = async (input, host) => {
   const i = input;
   const target = await folder(host, i.folder_id);
@@ -288,7 +304,7 @@ var deleteFolder = async (input, host) => {
   await host.enqueue("apply", { account_id: f.account_id, op: "deleteFolder", folder_id: f.id });
   return { queued: true };
 };
-var mailActions = { sync, send, fetchAttachment, openAttachment, newDraft, reply, setFlags, moveMessages, deleteMessages, createFolder, renameFolder, deleteFolder };
+var mailActions = { sync, send, fetchAttachment, openAttachment, newDraft, reply, setFlags, trustSender, moveMessages, deleteMessages, createFolder, renameFolder, deleteFolder };
 
 // engine/index.ts
 var extension = {

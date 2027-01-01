@@ -57,7 +57,6 @@
   "communications.mail.ui.folder": "Cartella",
   "communications.mail.ui.forward": "Inoltra",
   "communications.mail.ui.fromLabel": "From:",
-  "communications.mail.ui.imagesBlocked": "Immagini remote bloccate: possono dire al mittente che hai aperto il messaggio.",
   "communications.mail.ui.imapIncoming": "IMAP (Incoming)",
   "communications.mail.ui.imap_gmail_com": "imap.gmail.com",
   "communications.mail.ui.markRead": "Segna come letto",
@@ -78,7 +77,6 @@
   "communications.mail.ui.send": "Invia",
   "communications.mail.ui.sendPending": "Invio in corso; la bozza resta in Bozze finché non parte.",
   "communications.mail.ui.sent": "Inviato",
-  "communications.mail.ui.showImages": "Mostra immagini remote",
   "communications.mail.ui.smtpOutgoing": "SMTP (Outgoing)",
   "communications.mail.ui.smtp_gmail_com": "smtp.gmail.com",
   "communications.mail.ui.star": "Aggiungi a preferiti",
@@ -88,5 +86,6 @@
   "communications.mail.ui.toLabel": "To:",
   "communications.mail.ui.unstar": "Rimuovi stella",
   "communications.mail.ui.write_your_message": "Scrivi il tuo messaggio...",
-  "communications.mail.tab.drafts": "Bozze"
+  "communications.mail.tab.drafts": "Bozze",
+  "communications.mail.ui.alwaysShowImages": "Mostra sempre da questo mittente"
 }

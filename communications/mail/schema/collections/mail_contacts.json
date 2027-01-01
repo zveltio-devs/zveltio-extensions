@@ -46,6 +46,23 @@
       }
     },
     {
+      "name": "show_images",
+      "type": "boolean",
+      "label": "Always show images",
+      "description": "Images from the internet in this person's messages are shown without asking. They tell the sender the message was opened.",
+      "defaultValue": false,
+      "translations": {
+        "ro": { "label": "Arată mereu imaginile", "description": "Imaginile de pe internet din mesajele acestei persoane sunt afișate fără întrebare. Ele îi spun expeditorului că mesajul a fost deschis." },
+        "de": { "label": "Bilder immer anzeigen", "description": "Bilder aus dem Internet in Nachrichten dieser Person werden ohne Nachfrage angezeigt. Der Absender erfährt dadurch, dass die Nachricht geöffnet wurde." },
+        "fr": { "label": "Toujours afficher les images", "description": "Les images provenant d'Internet dans les messages de cette personne sont affichées sans demander. Elles indiquent à l'expéditeur que le message a été ouvert." },
+        "es": { "label": "Mostrar siempre las imágenes", "description": "Las imágenes de Internet de los mensajes de esta persona se muestran sin preguntar. Indican al remitente que el mensaje se ha abierto." },
+        "it": { "label": "Mostra sempre le immagini", "description": "Le immagini da Internet nei messaggi di questa persona vengono mostrate senza chiedere. Dicono al mittente che il messaggio è stato aperto." },
+        "hu": { "label": "Képek megjelenítése mindig", "description": "A személy üzeneteiben lévő internetes képek kérdés nélkül megjelennek. Ezekből a feladó megtudja, hogy az üzenetet megnyitották." },
+        "nl": { "label": "Afbeeldingen altijd tonen", "description": "Afbeeldingen van internet in berichten van deze persoon worden zonder vragen getoond. De afzender ziet daaraan dat het bericht is geopend." },
+        "pl": { "label": "Zawsze pokazuj obrazy", "description": "Obrazy z internetu w wiadomościach tej osoby są wyświetlane bez pytania. Nadawca dowie się z nich, że wiadomość została otwarta." }
+      }
+    },
+    {
       "name": "notes",
       "type": "textarea",
       "label": "Notes",

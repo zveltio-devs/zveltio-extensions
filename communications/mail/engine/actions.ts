@@ -1,5 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
-import { ACCOUNTS, ATTACHMENTS, DRAFTS, FOLDERS, IDENTITIES, MESSAGES, othersMailbox, recipients, SIGNATURES, STALE_MS, written } from './mail.js';
+import { ACCOUNTS, ATTACHMENTS, CONTACTS, DRAFTS, FOLDERS, IDENTITIES, MESSAGES, othersMailbox, recipients, SIGNATURES, STALE_MS, written } from './mail.js';
 
 // The engine runs every action as the caller, through the data API, in the
 // request's transaction: what the caller cannot read, an action cannot find.
@@ -226,6 +226,25 @@ const setFlags: ExtensionAction = async (input, host) => {
   return { ok: true };
 };
 
+/**
+ * From now on the images in this sender's messages are shown without asking:
+ * their contact says so, and it is made when the caller has none. The address
+ * is the one the message names, which a forger can write too.
+ */
+const trustSender: ExtensionAction = async (input, host) => {
+  const m = (await host.collections.read(MESSAGES, (input as { message_id: string }).message_id)) as Row | null;
+  if (!m) throw new ActionRefusal(404, 'message_not_found', 'No such message.');
+  if (!m.from_address) throw new ActionRefusal(422, 'no_sender', 'The message names no sender.');
+  // The message is open, so it is read; the answer says who the caller is. An
+  // administrator finds everybody's contacts, and changes only their own.
+  const { updated_by: me } = (await host.collections.update(MESSAGES, m.id, { is_read: true })) as Row;
+  const filter = { email_address: { eq: m.from_address }, created_by: { eq: me } };
+  const { records } = (await host.collections.list(CONTACTS, { filter, limit: 1 })) as { records?: Row[] };
+  if (records?.[0]) await host.collections.update(CONTACTS, records[0].id, { show_images: true });
+  else await host.collections.insert(CONTACTS, { email_address: m.from_address, display_name: m.from_name ?? null, show_images: true });
+  return { ok: true };
+};
+
 const moveMessages: ExtensionAction = async (input, host) => {
   const i = input as { message_ids: string[]; folder_id: string };
   const target = await folder(host, i.folder_id);
@@ -274,4 +293,4 @@ const deleteFolder: ExtensionAction = async (input, host) => {
   return { queued: true };
 };
 
-export const mailActions = { sync, send, fetchAttachment, openAttachment, newDraft, reply, setFlags, moveMessages, deleteMessages, createFolder, renameFolder, deleteFolder };
+export const mailActions = { sync, send, fetchAttachment, openAttachment, newDraft, reply, setFlags, trustSender, moveMessages, deleteMessages, createFolder, renameFolder, deleteFolder };
