@@ -1157,8 +1157,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "b0343b8422fa1bd8b8994312005bbeeaa1e28d07a9f7d01bf13aad2ca0f0fca9",
-    "sourceSha256": "6239acaaebab0d5dc8a79f22844189af61e9b58c74eadd50c3faa8bb8d4e916a",
+    "engineSha256": "b2bad9aa9276f49c69969bb5f0574c50243b9291ea10f13aa6f089d001afea27",
+    "sourceSha256": "ca4ca6455986807b60dd42cfc5a8372c1c22c25170af7c3a9d5c722c139fea42",
     "schemaSha256": "b509ea97b4ec3bcfa7d606a4b35af96024f80a13bde460f7b4efffbe561a5ce1"
   }
 }

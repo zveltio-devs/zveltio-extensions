@@ -57025,7 +57025,7 @@ var importInvoice = async (input, host) => {
     throw new ActionRefusal(409, "invoice_not_issued", `The ${invoice.doc_type} is ${invoice.status}.`);
   }
   const created = [];
-  const lines = await all(host, "invoice_lines", { invoice_id });
+  const lines = (await all(host, "invoice_lines", { invoice_id })).sort((x, y) => Number(x.sort_order ?? 0) - Number(y.sort_order ?? 0));
   const products = [...new Set(lines.flatMap((l) => l.product_id ? [String(l.product_id)] : []))];
   const traced = new Set((products.length ? await all(host, PROFILES, { product_id: { in: products } }) : []).map((p) => String(p.product_id)));
   const asked = new Map;
@@ -57141,6 +57141,7 @@ function localTime(v, timeZone) {
   return `${todayIn(timeZone, at)} ${clock.format(at)}`;
 }
 var inRange = (d, from, to) => d != null && (!from || d >= from) && (!to || d <= to);
+var byTime = (x, y) => Date.parse(String(x.checked_at)) - Date.parse(String(y.checked_at)) || String(x.ccp).localeCompare(String(y.ccp));
 var checkText = (c) => {
   const limits = [c.limit_min == null ? "" : `min ${c.limit_min}`, c.limit_max == null ? "" : `max ${c.limit_max}`].filter(Boolean);
   const value = [c.value, c.unit].filter((v) => v != null && v !== "").join(" ");
@@ -57307,7 +57308,7 @@ var buildReport = async (input, host) => {
         Produs: (await cached(host, cache, PRODUCTS, lot.product_id))?.name ?? null,
         "Cantitate produs\u0103": o.actual_quantity,
         UM: o.unit,
-        "Verific\u0103ri CCP": (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join("; ")
+        "Verific\u0103ri CCP": (await all(host, CHECKS, { production_order_id: o.id })).sort(byTime).map(checkText).join("; ")
       });
     }
   }

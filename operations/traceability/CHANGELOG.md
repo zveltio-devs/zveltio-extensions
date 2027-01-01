@@ -3,6 +3,7 @@
 ## 4.1.1 (2027-01-01)
 
 - fix: the title of a sheet of labels reads well for one lot too
+- fix: the checks in the HACCP report stand in the order they were made, and the lines of an invoice are given lots in their own order
 - chore: leaves out texts no screen shows any more
 
 ## 4.1.0 (2027-01-01)

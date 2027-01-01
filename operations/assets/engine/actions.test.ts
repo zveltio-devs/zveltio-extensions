@@ -1,70 +1,28 @@
-// The asset actions over an in-memory data API that answers like the engine's:
-// decimals come back as strings, and `expect` guards an update. The engine's own
-// data API and its checks are tested in the engine; this proves what the
-// actions ask of it.
+// The asset actions on `testHost`, with the ledger's own actions replaced by a
+// record of what they were asked. The engine's data API and its checks are
+// tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
+import { testHost } from '@zveltio/sdk/testing';
+import { seed, uid } from '../../../testing/seed';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { assetsActions as a, schedule } from './actions';
 import jobs from './jobs';
 
 type Row = Record<string, unknown>;
 
-const DEFAULTS: Record<string, Row> = {
-  assets: { status: 'active', location: null, accumulated_depreciation: 0 },
-  asset_depreciation: { is_posted: false },
-};
-
-const out = (r: Row) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'number' ? String(v) : v]));
-
 function fakeHost() {
-  const tables: Record<string, Row[]> = {};
-  const runs: { extension: string; action: string; input: Row }[] = [];
-  let seq = 0;
-  const rows = (c: string) => (tables[c] ??= []);
-  const match = (r: Row, filter: Row = {}) =>
-    Object.entries(filter).every(([k, v]) => {
-      if (!v || typeof v !== 'object') return r[k] === v;
-      const { lte, lt } = v as { lte?: string; lt?: string };
-      return r[k] != null && (lt === undefined ? String(r[k]) <= String(lte) : String(r[k]) < lt);
-    });
-  const host = {
-    timezone: 'UTC',
-    enqueue: async () => '',
-    actions: {
-      run: async (extension: string, action: string, input: Row) => {
-        runs.push({ extension, action, input });
-        return { id: `je-${runs.length}` };
-      },
-    },
-    collections: {
-      read: async (c: string, id: string) => {
-        const r = rows(c).find((x) => x.id === id);
-        return r ? out(r) : null;
-      },
-      list: async (c: string, q: { filter?: Row; sort?: string; order?: 'asc' | 'desc'; limit: number; page?: number }) => ({
-        records: rows(c)
-          .filter((r) => match(r, q.filter))
-          // As the data API: without `order`, descending.
-          .sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])) * (q.order === 'asc' ? 1 : -1))
-          .slice(((q.page ?? 1) - 1) * q.limit, (q.page ?? 1) * q.limit)
-          .map(out),
-      }),
-      insert: async (c: string, data: Row) => {
-        const row = { id: `id-${++seq}`, ...DEFAULTS[c], ...data };
-        rows(c).push(row);
-        return out(row);
-      },
-      update: async (c: string, id: string, data: Row, opts?: { expect?: Record<string, unknown[]> }) => {
-        const row = rows(c).find((r) => r.id === id)!;
-        for (const [k, vs] of Object.entries(opts?.expect ?? {})) {
-          if (!vs.map(String).includes(String(row[k]))) throw new ActionRefusal(409, 'precondition_failed', k);
-        }
-        return out(Object.assign(row, data));
-      },
-      delete: async () => {},
-    },
+  const runs: { action: string; input: Row }[] = [];
+  const ledger = (action: string) => (input: unknown) => {
+    runs.push({ action, input: input as Row });
+    return Promise.resolve({ id: uid(`je-${runs.length}`) });
   };
-  return { host: host as never, rows, runs };
+  const host = testHost({
+    dir: new URL('..', import.meta.url),
+    actions: a,
+    jobs,
+    with: [{ dir: new URL('../../../finance/accounting', import.meta.url), actions: { createEntry: ledger('createEntry'), postEntry: ledger('postEntry') } }],
+  });
+  return { host, rows: host.rows, runs };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {
@@ -105,107 +63,107 @@ describe('schedule', () => {
 describe('assets', () => {
   it('creates the asset with its schedule and posts a period to the ledger once', async () => {
     const { host, rows, runs } = fakeHost();
-    await refusal(a.createAsset({ ...base, residual_value: 1000 }, host), 'residual_too_high');
-    const asset = (await a.createAsset({ ...base, residual_value: 100 }, host)) as Row;
-    expect(asset.current_value).toBe('1000');
+    await refusal(host.action('createAsset', { ...base, residual_value: 1000 }), 'residual_too_high');
+    const asset = (await host.action('createAsset', { ...base, residual_value: 100 })) as Row;
+    expect(Number(asset.current_value)).toBe(1000);
     expect(rows('asset_depreciation')).toHaveLength(3);
 
     const post = { id: rows('asset_depreciation')[0].id };
-    await refusal(a.postDepreciation(post, host), 'accounts_missing');
-    Object.assign(rows('assets')[0], { depreciation_account_id: 'e', accumulated_dep_account_id: 'c' });
-    await a.postDepreciation(post, host);
+    await refusal(host.action('postDepreciation', post), 'accounts_missing');
+    Object.assign(rows('assets')[0], { depreciation_account_id: uid('e'), accumulated_dep_account_id: uid('c') });
+    await host.action('postDepreciation', post);
     expect(runs.map((r) => r.action)).toEqual(['createEntry', 'postEntry']);
     expect(runs[0].input.lines).toEqual([
-      { account_id: 'e', debit: 300, credit: 0, description: 'Depreciation expense' },
-      { account_id: 'c', debit: 0, credit: 300, description: 'Accumulated depreciation' },
+      { account_id: uid('e'), debit: 300, credit: 0, description: 'Depreciation expense' },
+      { account_id: uid('c'), debit: 0, credit: 300, description: 'Accumulated depreciation' },
     ]);
-    expect(runs[1].input).toEqual({ id: 'je-1' });
+    expect(runs[1].input).toEqual({ id: uid('je-1') });
     const x = rows('assets')[0];
     expect([x.accumulated_depreciation, x.current_value]).toEqual([300, 700]);
-    expect(rows('asset_depreciation')[0]).toMatchObject({ is_posted: true, journal_entry_id: 'je-1' });
-    await refusal(a.postDepreciation(post, host), 'period_posted');
-    await refusal(a.postDepreciation({ id: 'nope' }, host), 'period_not_found');
+    expect(rows('asset_depreciation')[0]).toMatchObject({ is_posted: true, journal_entry_id: uid('je-1') });
+    await refusal(host.action('postDepreciation', post), 'period_posted');
+    await refusal(host.action('postDepreciation', { id: uid('nope') }), 'period_not_found');
   });
 
   it('posts every period due by a date, for the assets that have accounts', async () => {
     const { host, rows, runs } = fakeHost();
-    const accounts = { depreciation_account_id: 'e', accumulated_dep_account_id: 'c' };
+    const accounts = { depreciation_account_id: uid('e'), accumulated_dep_account_id: uid('c') };
     const m = { ...base, depreciation_period: 'monthly', purchase_cost: 3600 };
-    await a.createAsset({ ...m, ...accounts }, host);
-    const bare = (await a.createAsset({ ...m, code: 'A2', name: 'Desk' }, host)) as Row;
-    await refusal(a.postDepreciationUntil({ until: '2024-05-31' }, host), 'accounts_missing');
+    await host.action('createAsset', { ...m, ...accounts });
+    const bare = (await host.action('createAsset', { ...m, code: 'A2', name: 'Desk' })) as Row;
+    await refusal(host.action('postDepreciationUntil', { until: '2024-05-31' }), 'accounts_missing');
     expect(runs).toHaveLength(0);
-    expect(await a.postDepreciationUntil({ until: '2024-05-31', skip_without_accounts: true }, host)).toEqual({ posted: 3, more: false });
+    expect(await host.action('postDepreciationUntil', { until: '2024-05-31', skip_without_accounts: true })).toEqual({ posted: 3, more: false });
     expect(runs.filter((r) => r.action === 'createEntry').map((r) => r.input.date)).toEqual(['2024-03-31', '2024-04-30', '2024-05-31']);
     expect(rows('assets')[0]).toMatchObject({ accumulated_depreciation: 300, current_value: 3300 });
     expect(rows('assets')[1].accumulated_depreciation).toBe(0);
-    await refusal(a.setAssetAccounts({ id: bare.id }, host), 'nothing_to_set');
-    await a.setAssetAccounts({ id: bare.id, ...accounts }, host);
-    expect(await a.postDepreciationUntil({ until: '2024-05-31' }, host)).toEqual({ posted: 3, more: false });
-    await refusal(a.postDepreciationUntil({ until: '2024-05-31' }, host), 'nothing_due');
+    await refusal(host.action('setAssetAccounts', { id: bare.id }), 'nothing_to_set');
+    await host.action('setAssetAccounts', { id: bare.id, ...accounts });
+    expect(await host.action('postDepreciationUntil', { until: '2024-05-31' })).toEqual({ posted: 3, more: false });
+    await refusal(host.action('postDepreciationUntil', { until: '2024-05-31' }), 'nothing_due');
     // 33 periods are left on each: one run stays within its limit only by count, not by asset.
-    expect(await a.postDepreciationUntil({ until: '2030-01-01' }, host)).toEqual({ posted: 66, more: false });
+    expect(await host.action('postDepreciationUntil', { until: '2030-01-01' })).toEqual({ posted: 66, more: false });
     expect(rows('assets').map((x) => x.current_value)).toEqual([0, 0]);
   });
 
   it('spreads a revalued asset over the periods left, down to its residual value', async () => {
     const { host, rows } = fakeHost();
-    const asset = (await a.createAsset({ ...base, residual_value: 100, depreciation_account_id: 'e', accumulated_dep_account_id: 'c' }, host)) as Row;
-    await a.postDepreciation({ id: rows('asset_depreciation')[0].id }, host);
-    await a.revalueAsset({ id: asset.id, revaluation_date: '2025-06-01', new_value: 1000.01 }, host);
+    const asset = (await host.action('createAsset', { ...base, residual_value: 100, depreciation_account_id: uid('e'), accumulated_dep_account_id: uid('c') })) as Row;
+    await host.action('postDepreciation', { id: rows('asset_depreciation')[0].id });
+    await host.action('revalueAsset', { id: asset.id, revaluation_date: '2025-06-01', new_value: 1000.01 });
     expect(rows('asset_depreciation').map((r) => [r.amount, r.book_value_after])).toEqual([
       [300, 700],
       [450.01, 550],
       [450, 100],
     ]);
-    await a.postDepreciationUntil({ until: '2027-03-01' }, host);
+    await host.action('postDepreciationUntil', { until: '2027-03-01' });
     expect(rows('assets')[0].current_value).toBe(100);
     // Written down below the residual value: nothing is left to lose, and no entry is booked.
-    const low = (await a.createAsset({ ...base, code: 'A3', residual_value: 100, depreciation_account_id: 'e', accumulated_dep_account_id: 'c' }, host)) as Row;
-    await a.revalueAsset({ id: low.id, revaluation_date: '2024-06-01', new_value: 50 }, host);
-    expect(await a.postDepreciationUntil({ until: '2027-03-01' }, host)).toEqual({ posted: 3, more: false });
+    const low = (await host.action('createAsset', { ...base, code: 'A3', residual_value: 100, depreciation_account_id: uid('e'), accumulated_dep_account_id: uid('c') })) as Row;
+    await host.action('revalueAsset', { id: low.id, revaluation_date: '2024-06-01', new_value: 50 });
+    expect(await host.action('postDepreciationUntil', { until: '2027-03-01' })).toEqual({ posted: 3, more: false });
     expect(rows('assets')[1]).toMatchObject({ current_value: 50, accumulated_depreciation: 0 });
   });
 
   it('records transfers and revaluations with the value they replaced, and stops at disposal', async () => {
     const { host, rows } = fakeHost();
-    const asset = (await a.createAsset({ ...base, location: 'HQ' }, host)) as Row;
-    await a.transferAsset({ id: asset.id, to_location: 'Depot', transfer_date: '2025-01-01' }, host);
+    const asset = (await host.action('createAsset', { ...base, location: 'HQ' })) as Row;
+    await host.action('transferAsset', { id: asset.id, to_location: 'Depot', transfer_date: '2025-01-01' });
     expect(rows('asset_transfers')[0]).toMatchObject({ from_location: 'HQ', to_location: 'Depot' });
-    await a.revalueAsset({ id: asset.id, revaluation_date: '2025-01-02', new_value: 1200 }, host);
+    await host.action('revalueAsset', { id: asset.id, revaluation_date: '2025-01-02', new_value: 1200 });
     expect(rows('asset_revaluations')[0]).toMatchObject({ previous_value: 1000, new_value: 1200 });
-    await a.disposeAsset({ id: asset.id, disposal_date: '2025-02-01', disposal_value: 50 }, host);
+    await host.action('disposeAsset', { id: asset.id, disposal_date: '2025-02-01', disposal_value: 50 });
     expect(rows('assets')[0]).toMatchObject({ status: 'disposed', current_value: 0, disposal_value: 50 });
-    await refusal(a.transferAsset({ id: asset.id, to_location: 'X', transfer_date: '2025-03-01' }, host), 'asset_disposed');
-    await refusal(a.disposeAsset({ id: 'nope', disposal_date: '2025-03-01' }, host), 'asset_not_found');
+    await refusal(host.action('transferAsset', { id: asset.id, to_location: 'X', transfer_date: '2025-03-01' }), 'asset_disposed');
+    await refusal(host.action('disposeAsset', { id: uid('nope'), disposal_date: '2025-03-01' }), 'asset_not_found');
   });
 
   it('closes a disposed asset in the ledger at cost when it has an asset account', async () => {
     const { host, rows, runs } = fakeHost();
-    const asset = (await a.createAsset({ ...base, depreciation_account_id: 'e', accumulated_dep_account_id: 'c', asset_account_id: 'f' }, host)) as Row;
-    await refusal(a.disposeAsset({ id: asset.id, disposal_date: '2025-04-01' }, host), 'accounts_missing');
-    rows('assets')[0].disposal_loss_account_id = 'l';
-    await a.postDepreciation({ id: rows('asset_depreciation')[0].id }, host);
-    await a.disposeAsset({ id: asset.id, disposal_date: '2025-04-01' }, host);
+    const asset = (await host.action('createAsset', { ...base, depreciation_account_id: uid('e'), accumulated_dep_account_id: uid('c'), asset_account_id: uid('f') })) as Row;
+    await refusal(host.action('disposeAsset', { id: asset.id, disposal_date: '2025-04-01' }), 'accounts_missing');
+    rows('assets')[0].disposal_loss_account_id = uid('l');
+    await host.action('postDepreciation', { id: rows('asset_depreciation')[0].id });
+    await host.action('disposeAsset', { id: asset.id, disposal_date: '2025-04-01' });
     expect(runs.map((r) => r.action)).toEqual(['createEntry', 'postEntry', 'createEntry', 'postEntry']);
     expect(runs[2].input.lines).toEqual([
-      { account_id: 'c', debit: 333.33, credit: 0, description: 'Accumulated depreciation' },
-      { account_id: 'l', debit: 666.67, credit: 0, description: 'Net book value written off' },
-      { account_id: 'f', debit: 0, credit: 1000, description: 'Asset at cost' },
+      { account_id: uid('c'), debit: 333.33, credit: 0, description: 'Accumulated depreciation' },
+      { account_id: uid('l'), debit: 666.67, credit: 0, description: 'Net book value written off' },
+      { account_id: uid('f'), debit: 0, credit: 1000, description: 'Asset at cost' },
     ]);
-    expect(rows('assets')[0]).toMatchObject({ status: 'disposed', disposal_entry_id: 'je-3' });
+    expect(rows('assets')[0]).toMatchObject({ status: 'disposed', disposal_entry_id: uid('je-3') });
   });
 });
 
 describe('the hourly job', () => {
   it('marks scheduled maintenance whose date has passed, and no other', async () => {
     const { host, rows } = fakeHost();
-    const add = (status: string, scheduled_date: string | null) => host.collections.insert('asset_maintenance', { status, scheduled_date });
+    const add = (status: string, scheduled_date: string | null) => seed(host, 'asset_maintenance', { asset_id: uid('a'), description: 'Oil', status, scheduled_date });
     await add('scheduled', '2020-01-31');
     await add('scheduled', '2999-01-31');
     await add('scheduled', null);
     await add('completed', '2020-01-31');
-    await jobs.maintenance({}, host as never);
+    await host.job('maintenance');
     expect(rows('asset_maintenance').map((m) => m.status)).toEqual(['overdue', 'scheduled', 'scheduled', 'completed']);
   });
 });

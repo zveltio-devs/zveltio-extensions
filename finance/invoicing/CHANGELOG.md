@@ -2,6 +2,7 @@
 
 ## 4.1.4 (2027-01-01)
 
+- fix: an invoice made out to a partner falls due after the partner's own payment terms; before, its due date came out years away
 - fix: the card of overdue invoices is in the user's language
 - chore: leaves out texts no screen shows any more
 

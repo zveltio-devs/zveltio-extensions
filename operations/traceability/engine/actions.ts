@@ -701,7 +701,7 @@ const importInvoice: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'invoice_not_issued', `The ${invoice.doc_type} is ${invoice.status}.`);
   }
   const created: Row[] = [];
-  const lines = await all(host, 'invoice_lines', { invoice_id });
+  const lines = (await all(host, 'invoice_lines', { invoice_id })).sort((x, y) => Number(x.sort_order ?? 0) - Number(y.sort_order ?? 0));
   const products = [...new Set(lines.flatMap((l) => (l.product_id ? [String(l.product_id)] : [])))];
   const traced = new Set((products.length ? await all(host, PROFILES, { product_id: { in: products } }) : []).map((p) => String(p.product_id)));
   // What other dispatches, and this invoice's earlier lines, already ask of each lot.
@@ -832,6 +832,9 @@ const inRange = (d: string | null, from?: string, to?: string) =>
   d != null && (!from || d >= from) && (!to || d <= to);
 
 /** One check as a sentence: `Temperatură: 90 C (min 80) conform`. */
+/** The order checks were made in; those recorded at once, by name. */
+const byTime = (x: Row, y: Row) =>
+  Date.parse(String(x.checked_at)) - Date.parse(String(y.checked_at)) || String(x.ccp).localeCompare(String(y.ccp));
 const checkText = (c: Row) => {
   const limits = [c.limit_min == null ? '' : `min ${c.limit_min}`, c.limit_max == null ? '' : `max ${c.limit_max}`].filter(Boolean);
   const value = [c.value, c.unit].filter((v) => v != null && v !== '').join(' ');
@@ -1012,7 +1015,7 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
         Produs: (await cached(host, cache, PRODUCTS, lot.product_id))?.name ?? null,
         'Cantitate produsă': o.actual_quantity,
         UM: o.unit,
-        'Verificări CCP': (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join('; '),
+        'Verificări CCP': (await all(host, CHECKS, { production_order_id: o.id })).sort(byTime).map(checkText).join('; '),
       });
     }
   }

@@ -88,10 +88,10 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "cde0ee4e3f1795738c9aa5f37258f5e7c913e598bfd0bb3bd2566ebf2f9947c7",
-    "sourceSha256": "a202e972fd1e190ffcdf5d31d4f76a4e0423040941417ed967ec4b28935968ec",
+    "engineSha256": "955f193acaa0eaf35fdfc4d152f991488f882945e4b0fffdd617a5122cc472b9",
+    "sourceSha256": "d4688dabfbb0503d69b3f1893fb317ba04c99026f424b0e54448d01826a472ae",
     "schemaSha256": "6e5ef74e662979fb25cbe55b99e0fe43bd2f67a8d625bea04857d1dd4fcafb74",
-    "jobsSha256": "3e26d88c9adb65da6875eb2704d04af96bfc9a22d5ab626e31daad3ff06dcb6e"
+    "jobsSha256": "4d6e5440b44416a0d3dad54dfe3b10ccc852e5329827d282d9c18cc2c18ee82f"
   },
   "optionalDependencies": [
     {

@@ -213,7 +213,7 @@ var reply = async (input, host) => {
     const { records } = await host.collections.list(ATTACHMENTS, { filter: { message_id: { eq: m.id } }, limit: 100 });
     const files = (records ?? []).filter((x) => x.file_id && !x.is_inline);
     if (files.length)
-      draft.attachments = files.map((x) => ({ id: String(x.file_id), name: String(x.filename), size: x.size ?? undefined, type: x.mime_type ?? undefined }));
+      draft.attachments = files.map((x) => ({ id: String(x.file_id), name: String(x.filename), size: x.size == null ? undefined : Number(x.size), type: x.mime_type ?? undefined }));
   } else {
     const own = String(a.email_address ?? "").toLowerCase();
     const to = m.reply_to ? [{ address: String(m.reply_to) }] : m.from_address ? [{ address: String(m.from_address), ...m.from_name ? { name: String(m.from_name) } : {} }] : [];

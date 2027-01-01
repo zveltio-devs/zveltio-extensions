@@ -1,49 +1,9 @@
-// `generate` over an in-memory data API, PDF renderer and file store. What the
-// data API checks (rules, grants, the unique keys) is tested in the engine;
-// this proves what the action reads, what it writes and what it hands back.
+// `generate` over the SDK's test host: what it reads, what it writes and what it
+// hands back.
 import { describe, expect, it } from 'bun:test';
+import { testHost } from '@zveltio/sdk/testing';
+import { seed, uid } from '../../../testing/seed';
 import { documentTemplateActions as a, pdfOptions, populatePlaceholders } from './actions';
-
-type Row = Record<string, unknown>;
-
-function fakeHost(templates: Row[], opts: { failPdf?: boolean } = {}) {
-  const renders: Row[] = [];
-  const rendered: { html: string; options: unknown }[] = [];
-  const put: { bytes: Uint8Array; options: unknown }[] = [];
-  const host = {
-    collections: {
-      read: async (c: string, id: string) =>
-        c === 'document_templates' ? (templates.find((t) => t.id === id) ?? null) : null,
-      insert: async (c: string, data: Row) => {
-        if (c !== 'document_renders') throw new Error(`unexpected insert into ${c}`);
-        renders.push(data);
-        return { id: `r${renders.length}`, ...data };
-      },
-    },
-    pdf: {
-      render: async (html: string, options?: unknown) => {
-        if (opts.failPdf) throw new Error('renderer down');
-        rendered.push({ html, options });
-        return new TextEncoder().encode(`%PDF ${html}`);
-      },
-    },
-    files: {
-      put: async (bytes: Uint8Array, options: unknown) => {
-        put.push({ bytes, options });
-        return { id: 'file-1' };
-      },
-    },
-  };
-  return { host: host as never, renders, rendered, put };
-}
-
-const offer = {
-  id: 't1',
-  name: 'Offer',
-  html_body: '<h1>{{client.name}}</h1>{{missing}}',
-  is_active: true,
-  pdf_options: { page_size: 'A5', orientation: 'landscape', margin: 20, title: 'x' },
-};
 
 describe('populatePlaceholders', () => {
   it('escapes values, walks dotted keys and renders a missing one empty', () => {
@@ -73,47 +33,61 @@ describe('pdfOptions', () => {
 });
 
 describe('generate', () => {
-  it('renders the filled template, logs the render, stores the PDF and answers its id', async () => {
-    const { host, renders, rendered, put } = fakeHost([offer]);
-    const out = await a.generate(
-      { id: 't1', variables: { client: { name: 'Acme <img src=x>' } } },
-      host,
-    );
-    expect(out).toEqual({ file: 'file-1' });
-    expect(renders).toEqual([
-      { template_id: 't1', variables: { client: { name: 'Acme <img src=x>' } } },
-    ]);
-    expect(rendered).toEqual([
-      {
-        html: '<h1>Acme &lt;img src=x&gt;</h1>',
-        options: { pageSize: 'A5', orientation: 'landscape', margin: 20 },
+  const files = { files: { write: { name: 'offer.pdf', maxBytes: 10_000 } } };
+  function setup(template: Record<string, unknown> = {}, failPdf = false) {
+    const options: unknown[] = [];
+    const generate: typeof a.generate = (input, h) =>
+      a.generate(input, { ...h, pdf: { render: (html, o) => (options.push(o), h.pdf!.render(html, o)) } });
+    const host = testHost({
+      dir: new URL('..', import.meta.url),
+      actions: { ...a, generate },
+      pdf: (html) => {
+        if (failPdf) throw new Error('renderer down');
+        return new TextEncoder().encode(`%PDF ${html}`);
       },
-    ]);
-    expect(put[0]!.options).toEqual({ contentType: 'application/pdf' });
+    });
+    const { id } = seed(host, 'document_templates', {
+      name: 'Offer',
+      html_body: '<h1>{{client.name}}</h1>{{missing}}',
+      is_active: true,
+      pdf_options: { page_size: 'A5', orientation: 'landscape', margin: 20, title: 'x' },
+      ...template,
+    });
+    return { host, id, options, renders: () => host.rows('document_renders') };
+  }
+
+  it('renders the filled template, logs the render, stores the PDF and answers its id', async () => {
+    const { host, id, options, renders } = setup();
+    const variables = { client: { name: 'Acme <img src=x>' } };
+    const out = await host.action('generate', { id, variables }, files);
+    expect(out).toEqual({ file: host.stored[0]!.id });
+    expect(renders()).toMatchObject([{ template_id: id, variables }]);
+    expect(options).toEqual([{ pageSize: 'A5', orientation: 'landscape', margin: 20 }]);
+    expect(host.stored).toMatchObject([{ contentType: 'application/pdf' }]);
+    expect(new TextDecoder().decode(host.stored[0]!.bytes)).toBe('%PDF <h1>Acme &lt;img src=x&gt;</h1>');
   });
 
   it('without variables renders with none', async () => {
-    const { host, renders } = fakeHost([offer]);
-    await a.generate({ id: 't1' }, host);
-    expect(renders[0]!.variables).toEqual({});
+    const { host, id, renders } = setup();
+    await host.action('generate', { id }, files);
+    expect(renders()[0]!.variables).toEqual({});
   });
 
   it('refuses a missing template with 404 and an inactive one with 400, logging nothing', async () => {
-    const { host, renders } = fakeHost([{ ...offer, id: 'old', is_active: false }]);
-    await expect(a.generate({ id: 'nope' }, host)).rejects.toMatchObject({ status: 404 });
-    await expect(a.generate({ id: 'old' }, host)).rejects.toMatchObject({ status: 400 });
-    expect(renders).toHaveLength(0);
+    const { host, id, renders } = setup({ is_active: false });
+    await expect(host.action('generate', { id: uid('nope') }, files)).rejects.toMatchObject({ status: 404 });
+    await expect(host.action('generate', { id }, files)).rejects.toMatchObject({ status: 400 });
+    expect(renders()).toHaveLength(0);
   });
 
-  it('a failed render throws, so the request rolls back the render row and stores no file', async () => {
-    const { host, put } = fakeHost([offer], { failPdf: true });
-    await expect(a.generate({ id: 't1' }, host)).rejects.toThrow('renderer down');
-    expect(put).toHaveLength(0);
+  it('a failed render leaves no render row and no file', async () => {
+    const { host, id, renders } = setup({}, true);
+    await expect(host.action('generate', { id }, files)).rejects.toThrow('renderer down');
+    expect(renders()).toHaveLength(0);
+    expect(host.stored).toHaveLength(0);
   });
 
   it('refuses plainly on an engine without host.pdf', async () => {
-    const { host } = fakeHost([offer]);
-    delete (host as { pdf?: unknown }).pdf;
-    await expect(a.generate({ id: 't1' }, host)).rejects.toThrow('host.pdf');
+    await expect(a.generate({ id: uid('t') }, { files: {} } as never)).rejects.toThrow('host.pdf');
   });
 });
