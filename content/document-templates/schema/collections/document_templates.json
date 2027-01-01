@@ -81,7 +81,7 @@
       "translations": {
         "ro": { "label": "Setări PDF" },
         "de": { "label": "PDF-Einstellungen" },
-        "fr": { "label": "Réglages PDF" },
+        "fr": { "label": "Paramètres PDF" },
         "es": { "label": "Ajustes de PDF" },
         "it": { "label": "Impostazioni PDF" },
         "hu": { "label": "PDF-beállítások" },

@@ -1,22 +1,13 @@
 {
   "data.export.btn.csv": "CSV",
-  "data.export.btn.download": "Télécharger",
   "data.export.btn.json": "JSON",
   "data.export.btn.ndjson": "NDJSON",
   "data.export.btn.xlsx": "Excel",
-  "data.export.col.collection": "Collection",
   "data.export.col.fields": "Champs",
   "data.export.col.format": "Format",
   "data.export.col.name": "Nom",
   "data.export.col.rows": "Lignes",
-  "data.export.col.time": "Temps",
-  "data.export.empty": "Aucun export pour l'instant.",
   "data.export.filterHint": "Filtre (requête Zveltio, facultatif)",
   "data.export.rowLimit": "Limite de lignes (1–50000)",
-  "data.export.subtitle": "Exportez les données de collection au format Excel, CSV, JSON ou NDJSON avec prise en charge du filtrage",
-  "data.export.title": "Export de données",
-  "data.export.ui.excel_xlsx": "Excel (xlsx)",
-  "data.export.ui.export_collection": "Exporter la collection",
-  "data.export.ui.no_exports_recorded": "Aucun export enregistré.",
-  "data.export.ui.select": "— Sélectionner —"
+  "data.export.title": "Export de données"
 }

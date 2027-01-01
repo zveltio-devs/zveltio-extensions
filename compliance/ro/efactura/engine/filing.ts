@@ -161,7 +161,7 @@ export async function warning(host: Data, s: Row): Promise<{ subject: string; te
   if (rows.length > LISTED) lines.push(`- și încă ${rows.length - LISTED}`);
   const expired = s.last_error ? '\n\nLegătura cu ANAF are o problemă. Verific-o în pagina de conectare e-Factura.' : '';
   return {
-    subject: late ? `e-Factura: termen depășit la ${late} din ${rows.length} facturi netrimise` : `e-Factura: ${rows.length} facturi de trimis la ANAF`,
+    subject: late ? `e-Factura: facturi netrimise ${rows.length}, cu termenul depășit ${late}` : `e-Factura: facturi de trimis la ANAF, ${rows.length}`,
     text: `Facturi netrimise la ANAF, cu termenul legal de 5 zile lucrătoare aproape sau depășit:\n\n${lines.join('\n')}${expired}\n`,
   };
 }

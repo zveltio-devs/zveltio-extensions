@@ -18,17 +18,10 @@
   "compliance.gdpr.col.severity": "Severity",
   "compliance.gdpr.col.withdrawn": "Withdrawn",
   "compliance.gdpr.confirm.withdraw": "Withdraw this consent? It cannot be given back on this record.",
-  "compliance.gdpr.empty": "No data yet.",
   "compliance.gdpr.in.source": "Where it was given (web, paper, phone)",
-  "compliance.gdpr.subtitle": "Manage data subject requests, breaches, consents, and processing records",
   "compliance.gdpr.tab.breaches": "Breaches",
   "compliance.gdpr.tab.consents": "Consents",
   "compliance.gdpr.tab.records": "Processing records",
   "compliance.gdpr.tab.requests": "Access requests",
-  "compliance.gdpr.title": "GDPR Compliance",
-  "compliance.gdpr.toast.fulfilled": "Request fulfilled.",
-  "compliance.gdpr.toast.rejected": "Request rejected.",
-  "compliance.gdpr.ui.no_breach_incidents_recorded": "No breach incidents recorded.",
-  "compliance.gdpr.ui.no_consents_recorded": "No consents recorded.",
-  "compliance.gdpr.ui.no_records_of_processing_yet": "No records of processing yet."
+  "compliance.gdpr.title": "GDPR Compliance"
 }
