@@ -3,7 +3,7 @@
   "displayName": "Accountant hand-over RO",
   "category": "compliance/ro",
   "description": "The month for an outside accountant, as one file: registers of invoices, receipts and payments, files for SAGA C., and the e-Factura documents, with a list of what to check first",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-handover",

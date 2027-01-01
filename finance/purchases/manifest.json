@@ -3,7 +3,7 @@
   "displayName": "Supplier invoices",
   "category": "finance",
   "description": "Invoices from suppliers: recorded from the e-Facturi received through SPV, a file or by hand, tied to the shared partner, then approved and paid",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-purchases",
@@ -600,9 +600,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "89827fd79101bdf7b83ce47c65794d6ac0e797665e67eae45b62fb0ee8ed0624",
-    "sourceSha256": "870c956977e26b57f421e49029e500b79a356f5eca35f653253500dd451aa1d8",
+    "engineSha256": "0008ab536070b2eeb6bf3f0380ff526039f0d66c956bb40d2661653215cc754c",
+    "sourceSha256": "e00b8760c712c2bf9764925049ee18c056e9614119758748986e2f73e90f1a80",
     "schemaSha256": "4bc1be4f72f6e55a09c8ca6524d2d7260b1f5ce6bba5cb00c6a97ccee5b22a16",
-    "jobsSha256": "8476afbebb6cd27af247137051ac54fba101833e6be61dfccc3c022c795ba98e"
+    "jobsSha256": "b73d1dd1c0f5ed91c267ecbb1a8fd37521f8687225b318e7116df45b35a310c8"
   }
 }
