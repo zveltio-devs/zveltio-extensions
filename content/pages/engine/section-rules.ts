@@ -15,18 +15,20 @@ import { SECTION_MAX_DEPTH } from '@zveltio/sdk/page';
 
 const TAGS =
   '[abipsu]|[bh]r|h[1-6]|span|div|strong|em|mark|small|su[bp]|del|ins|[uo]l|li|blockquote|code|pre|img|' +
-  'fig(ure|caption)|t(able|head|body|foot|[rhd])|caption|col(group)?';
-const PLAIN = '(title|alt|width|height|loading|(col|row)?span|scope|class|rel)(="[^"<>]*")?';
+  'figure|(fig)?caption|t(able|head|body|foot|[rhd])|col(group)?';
+const PLAIN = '(title|alt|width|height|loading|(col|row)?span|scope|class)(="[^"<>]*")?';
+/** Without a `target`, as `sanitize.ts` leaves it. Of two `rel` a browser reads the first, so an `opener` before `TARGET` would win. */
+const REL = 'rel="nofollow"';
 /** A named scheme, or nothing before the first `/`, `?` or `#` that could be one. */
 const URL = '(href|src)="((?i:https?|mailto|tel):[^"<>]*|([^":&<>]|&amp;)*([/?#][^"<>]*)?)"';
 /** The only function a value may call is one of plain numbers (`rgb(…)`), so never `url(…)`. */
 const STYLE =
-  'style="(((background-)?color|text-align|font-weight|font-style|text-decoration):[\\w#%., -]*(\\([\\d\\s.,%]+\\))?;?)*"';
+  'style="(((background-)?color|font-(weight|style)|text-(align|decoration)):[\\w#%., -]*(\\([\\d\\s.,%]+\\))?;?)*"';
 /** A link that opens another tab cannot reach back through `window.opener`. */
 const TARGET = 'target="[^"<>]*" rel="noopener noreferrer"';
 
 /** Text, and allowed tags with allowed attributes: the whole string, or it is refused. */
-export const SAFE_HTML = `^([^<]|</?(${TAGS})( (${PLAIN}|${URL}|${STYLE}|${TARGET}))*( /)?>)*$`;
+export const SAFE_HTML = `^([^<]|</?(${TAGS})( (${PLAIN}|${REL}|${URL}|${STYLE}|${TARGET}))*( /)?>)*$`;
 
 const LEVELS = ['a', 'b', 'c', 'd', 'e', 'f'];
 

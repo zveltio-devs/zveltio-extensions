@@ -3,7 +3,7 @@
   "displayName": "Media Library",
   "category": "content",
   "description": "Tags, favorites, curated collections and AI metadata for the engine’s media files",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-media",

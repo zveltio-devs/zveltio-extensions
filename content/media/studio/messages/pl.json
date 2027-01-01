@@ -43,7 +43,5 @@
   "content.media.ui.new_tag": "Nowy tag",
   "content.media.ui.search": "Szukaj mediów…",
   "content.media.ui.tags": "Tagi",
-  "content.media.ui.upload_files": "Prześlij pliki",
-  "content.media.uploadFiles": "Prześlij {n} plik(ów)",
-  "content.media.uploadFilesCount": "Prześlij {n} plik(ów)"
+  "content.media.ui.upload_files": "Prześlij pliki"
 }

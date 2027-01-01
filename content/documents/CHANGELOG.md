@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.7 (2027-01-01)
+
+- chore: a text nobody showed is gone
+
 ## 3.0.6 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

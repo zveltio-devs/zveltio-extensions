@@ -19,7 +19,6 @@
   "content.documents.toast.generated": "Document généré.",
   "content.documents.ui.signer_email": "E-mail du signataire *",
   "content.documents.ui.signer_name": "Nom du signataire",
-  "content.documents.variablesCount": "{n} variable(s)",
   "content.documents.btn.sign": "Sign",
   "content.documents.btn.revoke": "Revoke",
   "content.documents.confirmSign": "Sign this document as yourself?",

@@ -67,9 +67,13 @@ const OPTIONS: sanitizeHtml.IOptions = {
   // the opened page cannot reach back through window.opener.
   transformTags: {
     a: (tagName, attribs) => {
-      if (!attribs.target) return { tagName, attribs };
+      const { target, rel, ...rest } = attribs;
+      if (!target) {
+        // `opener` would hand the page to what it opens, and the rest says nothing here.
+        const nofollow = /(^|\s)nofollow(\s|$)/i.test(rel ?? '');
+        return { tagName, attribs: nofollow ? { ...rest, rel: 'nofollow' } : rest };
+      }
       // Last and in this order: the rules of `page_sections` accept a `target` only so.
-      const { target, rel: _, ...rest } = attribs;
       return { tagName, attribs: { ...rest, target, rel: 'noopener noreferrer' } };
     },
   },

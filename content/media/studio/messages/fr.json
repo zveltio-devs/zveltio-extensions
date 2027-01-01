@@ -43,7 +43,5 @@
   "content.media.ui.new_tag": "Nouvelle étiquette",
   "content.media.ui.search": "Rechercher des médias…",
   "content.media.ui.tags": "Étiquettes",
-  "content.media.ui.upload_files": "Téléverser des fichiers",
-  "content.media.uploadFiles": "Téléverser {n} fichier(s)",
-  "content.media.uploadFilesCount": "Téléverser {n} fichier(s)"
+  "content.media.ui.upload_files": "Téléverser des fichiers"
 }
