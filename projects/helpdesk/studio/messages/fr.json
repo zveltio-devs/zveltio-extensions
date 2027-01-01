@@ -64,5 +64,6 @@
   "projects.helpdesk.ui.reply": "Reply…",
   "projects.helpdesk.ui.requester_email": "E-mail du demandeur",
   "projects.helpdesk.ui.subject": "Objet *",
-  "projects.helpdesk.ui.urgent": "Urgent"
+  "projects.helpdesk.ui.urgent": "Urgent",
+  "projects.helpdesk.ui.customer_id": "Client"
 }

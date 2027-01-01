@@ -45,7 +45,7 @@
   "operations.assets.input.method": "Metoda",
   "operations.assets.input.next_maintenance_date": "Następna konserwacja",
   "operations.assets.input.skip_without_accounts": "Pomiń środki trwałe bez kont księgowych",
-  "operations.assets.input.supplier": "Dostawca",
+  "operations.assets.input.supplier": "Inny dostawca",
   "operations.assets.input.until": "Wszystkie okresy do",
   "operations.assets.input.warranty_expiry": "Gwarancja do",
   "operations.assets.panel.depreciation": "Amortyzacja",
@@ -62,5 +62,6 @@
   "operations.assets.ui.location": "Lokalizacja",
   "operations.assets.ui.new_asset": "Nowy środek trwały",
   "operations.assets.ui.serial_number": "Numer seryjny",
-  "operations.assets.ui.catalogue_code": "Kod klasyfikacji (HG 2139/2004)"
+  "operations.assets.ui.catalogue_code": "Kod klasyfikacji (HG 2139/2004)",
+  "operations.assets.input.supplier_id": "Dostawca"
 }

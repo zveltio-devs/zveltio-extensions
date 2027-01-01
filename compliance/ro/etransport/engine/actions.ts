@@ -19,11 +19,28 @@ async function load(host: Parameters<ExtensionAction>[1], id: string) {
 }
 
 interface Good {
+  /** A product's SKU: it gives the description and the unit where the line has none. */
+  product?: string;
   tariff_code?: string;
-  description: string;
+  description?: string;
   quantity?: number;
   unit?: string;
   weight_kg?: number;
+}
+
+/** The goods with what the products named by SKU say of them. */
+async function described(host: Parameters<ExtensionAction>[1], goods: Good[]) {
+  const skus = [...new Set(goods.flatMap((g) => g.product?.trim() || []))];
+  const found = skus.length ? await host.collections.list('products', { filter: { sku: { in: skus } }, limit: 500, count: 'none' }) : { records: [] };
+  const bySku = new Map((found.records as Record<string, unknown>[]).map((p) => [String(p.sku), p]));
+  return goods.map(({ product, ...g }, i) => {
+    const sku = product?.trim();
+    const p = sku ? bySku.get(sku) : undefined;
+    if (sku && !p) throw new ActionRefusal(400, 'product_not_found', `No product with the SKU ${sku}.`);
+    const description = g.description || p?.name;
+    if (!description) throw new ActionRefusal(400, 'description_required', `Line ${i + 1}: name a product, or say what the goods are.`);
+    return { ...g, description, ...(g.unit || p?.unit ? { unit: g.unit || p?.unit } : {}), ...(p ? { product_id: p.id } : {}) };
+  });
 }
 
 /**
@@ -36,7 +53,7 @@ const create: ExtensionAction = async (input, host) => {
   const total = goods.reduce((sum, g) => sum + (g.weight_kg ?? 0), 0);
   return host.collections.insert(C, {
     ...rest,
-    goods,
+    goods: await described(host, goods),
     total_weight_kg: Math.round(total * 1000) / 1000,
     status: 'draft',
   });

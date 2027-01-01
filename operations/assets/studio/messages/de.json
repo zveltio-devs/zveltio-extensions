@@ -45,7 +45,7 @@
   "operations.assets.input.method": "Methode",
   "operations.assets.input.next_maintenance_date": "Nächste Wartung",
   "operations.assets.input.skip_without_accounts": "Anlagen ohne Sachkonten auslassen",
-  "operations.assets.input.supplier": "Lieferant",
+  "operations.assets.input.supplier": "Anderer Lieferant",
   "operations.assets.input.until": "Alle Perioden bis",
   "operations.assets.input.warranty_expiry": "Garantie bis",
   "operations.assets.panel.depreciation": "Abschreibung",
@@ -62,5 +62,6 @@
   "operations.assets.ui.location": "Standort",
   "operations.assets.ui.new_asset": "Neue Anlage",
   "operations.assets.ui.serial_number": "Seriennummer",
-  "operations.assets.ui.catalogue_code": "Klassifizierungscode (HG 2139/2004)"
+  "operations.assets.ui.catalogue_code": "Klassifizierungscode (HG 2139/2004)",
+  "operations.assets.input.supplier_id": "Lieferant"
 }

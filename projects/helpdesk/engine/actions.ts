@@ -33,10 +33,11 @@ async function records(host: Host, collection: string, filter: Row, limit = 500)
  * concurrent duplicate with 409. The SLA clock starts from the category.
  */
 const open: ExtensionAction = async (input, host) => {
-  const d = input as {
+  const given = input as {
     title: string;
     description: string;
-    requester_email: string;
+    customer_id?: string;
+    requester_email?: string;
     requester_name?: string;
     priority?: string;
     category_id?: string;
@@ -44,6 +45,13 @@ const open: ExtensionAction = async (input, host) => {
     assignee_id?: string;
     tags?: string[];
   };
+  // Who asks, where only the customer is named, is who the customer's record says to talk to.
+  const customer = given.customer_id ? await host.collections.read('partners', given.customer_id) : null;
+  if (given.customer_id && !customer) throw new ActionRefusal(404, 'customer_not_found', 'No such customer.');
+  const requester_email = given.requester_email || customer?.email;
+  if (!requester_email) throw new ActionRefusal(400, 'requester_required', 'Give the e-mail of who asks, or pick a customer that has one.');
+  const requester_name = given.requester_name || customer?.contact_name || customer?.name;
+  const d = { ...given, requester_email: String(requester_email), ...(requester_name ? { requester_name: String(requester_name) } : {}) };
   const last = await host.collections.list(T, { sort: 'number', order: 'desc', limit: 1, count: 'none' });
   const lastNumber = String((last.records as Row[])[0]?.number ?? 'TKT-00000');
   const number = `TKT-${String((Number.parseInt(lastNumber.slice(4), 10) || 0) + 1).padStart(5, '0')}`;

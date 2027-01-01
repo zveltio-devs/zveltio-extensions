@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.0 (2027-01-01)
+
+- feat: an asset's supplier is a partner from Partners and products; one that is not there is still typed, under **Other supplier**. Now needs **Partners and products**
+
 ## 3.3.1 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

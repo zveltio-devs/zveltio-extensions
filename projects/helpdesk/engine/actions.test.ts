@@ -64,6 +64,18 @@ function fakeHost() {
 const ticket = { title: 'Printer', description: 'It jams', requester_email: 'a@b.ro' };
 
 describe('helpdesk actions', () => {
+  it('open takes who asks from the customer, unless they are named', async () => {
+    const { host, rows } = fakeHost();
+    const { requester_email: _, ...bare } = ticket;
+    const firm = await host.collections.insert('partners', { name: 'Alfa', contact_name: 'Ana', email: 'ana@alfa.test' });
+    const silent = await host.collections.insert('partners', { name: 'Beta' });
+    expect((await a.open({ ...bare, customer_id: firm.id }, host)) as Row).toMatchObject({ customer_id: firm.id, requester_email: 'ana@alfa.test', requester_name: 'Ana' });
+    expect(rows('ticket_messages').at(-1)).toMatchObject({ author_email: 'ana@alfa.test', author_name: 'Ana' });
+    expect((await a.open({ ...ticket, customer_id: silent.id }, host)) as Row).toMatchObject({ requester_email: 'a@b.ro', requester_name: 'Beta' });
+    await expect(a.open({ ...bare, customer_id: silent.id }, host)).rejects.toMatchObject({ code: 'requester_required' });
+    await expect(a.open({ ...bare, customer_id: 'nope' }, host)).rejects.toMatchObject({ code: 'customer_not_found' });
+  });
+
   it('open numbers tickets, starts the SLA clock and writes the first message', async () => {
     const { host, rows } = fakeHost();
     const cat = await host.collections.insert('ticket_categories', { name: 'HW', sla_hours: 2, sla_response_hours: 1, default_priority: 'high' });

@@ -45,7 +45,7 @@
   "operations.assets.input.method": "Methode",
   "operations.assets.input.next_maintenance_date": "Volgend onderhoud",
   "operations.assets.input.skip_without_accounts": "Activa zonder grootboekrekeningen overslaan",
-  "operations.assets.input.supplier": "Leverancier",
+  "operations.assets.input.supplier": "Andere leverancier",
   "operations.assets.input.until": "Alle perioden tot en met",
   "operations.assets.input.warranty_expiry": "Garantie tot",
   "operations.assets.panel.depreciation": "Afschrijving",
@@ -62,5 +62,6 @@
   "operations.assets.ui.location": "Locatie",
   "operations.assets.ui.new_asset": "Nieuw activum",
   "operations.assets.ui.serial_number": "Serienummer",
-  "operations.assets.ui.catalogue_code": "Classificatiecode (HG 2139/2004)"
+  "operations.assets.ui.catalogue_code": "Classificatiecode (HG 2139/2004)",
+  "operations.assets.input.supplier_id": "Leverancier"
 }

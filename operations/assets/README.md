@@ -1,7 +1,8 @@
 # Fixed Assets
 
 The register of what the firm owns for years: value, depreciation, maintenance and
-insurance. It needs **Accounting**, where depreciation is posted.
+insurance. It needs **Accounting**, where depreciation is posted, and **Partners and
+products**, which holds the suppliers.
 
 1. **New Asset**: cost, purchase date, useful life and method. The whole depreciation
    schedule is made at once.

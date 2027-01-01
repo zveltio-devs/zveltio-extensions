@@ -45,7 +45,7 @@
   "operations.assets.input.method": "Method",
   "operations.assets.input.next_maintenance_date": "Next maintenance",
   "operations.assets.input.skip_without_accounts": "Leave out assets without ledger accounts",
-  "operations.assets.input.supplier": "Supplier",
+  "operations.assets.input.supplier": "Other supplier",
   "operations.assets.input.until": "Every period up to",
   "operations.assets.input.warranty_expiry": "Warranty until",
   "operations.assets.panel.depreciation": "Depreciation",
@@ -62,5 +62,6 @@
   "operations.assets.ui.location": "Location",
   "operations.assets.ui.new_asset": "New Asset",
   "operations.assets.ui.serial_number": "Serial Number",
-  "operations.assets.ui.catalogue_code": "Classification code (HG 2139/2004)"
+  "operations.assets.ui.catalogue_code": "Classification code (HG 2139/2004)",
+  "operations.assets.input.supplier_id": "Supplier"
 }

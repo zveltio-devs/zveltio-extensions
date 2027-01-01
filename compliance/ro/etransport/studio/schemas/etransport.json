@@ -7,6 +7,7 @@
   "fields": [
     { "field": "uit", "label": "compliance.ro.etransport.col.uit", "display": "mono" },
     { "field": "transport_date", "label": "common.col.date" },
+    { "field": "partner_id", "label": "compliance.ro.etransport.ui.partner_id" },
     { "field": "vehicle_plate", "label": "compliance.ro.etransport.col.vehicle", "display": "mono" },
     { "field": "driver_name", "label": "compliance.ro.etransport.col.driver" },
     { "field": "destination_county", "label": "compliance.ro.etransport.col.route" },

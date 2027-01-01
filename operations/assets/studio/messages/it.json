@@ -45,7 +45,7 @@
   "operations.assets.input.method": "Metodo",
   "operations.assets.input.next_maintenance_date": "Prossima manutenzione",
   "operations.assets.input.skip_without_accounts": "Escludi i cespiti senza conti contabili",
-  "operations.assets.input.supplier": "Fornitore",
+  "operations.assets.input.supplier": "Altro fornitore",
   "operations.assets.input.until": "Tutti i periodi fino al",
   "operations.assets.input.warranty_expiry": "Garanzia fino al",
   "operations.assets.panel.depreciation": "Ammortamento",
@@ -62,5 +62,6 @@
   "operations.assets.ui.location": "Posizione",
   "operations.assets.ui.new_asset": "Nuovo cespite",
   "operations.assets.ui.serial_number": "Numero di serie",
-  "operations.assets.ui.catalogue_code": "Codice di classificazione (HG 2139/2004)"
+  "operations.assets.ui.catalogue_code": "Codice di classificazione (HG 2139/2004)",
+  "operations.assets.input.supplier_id": "Fornitore"
 }

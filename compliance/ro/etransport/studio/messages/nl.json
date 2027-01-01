@@ -37,5 +37,7 @@
   "compliance.ro.etransport.ui.purpose": "Doel",
   "compliance.ro.etransport.ui.return": "Retour",
   "compliance.ro.etransport.ui.transport_date": "Transportdatum",
-  "compliance.ro.etransport.ui.vehicle_plate": "Kenteken"
+  "compliance.ro.etransport.ui.vehicle_plate": "Kenteken",
+  "compliance.ro.etransport.ui.partner_id": "Handelspartner",
+  "compliance.ro.etransport.col.product": "Product (SKU)"
 }

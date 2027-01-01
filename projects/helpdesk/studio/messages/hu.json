@@ -64,5 +64,6 @@
   "projects.helpdesk.ui.reply": "Reply…",
   "projects.helpdesk.ui.requester_email": "Kérelmező e-mail",
   "projects.helpdesk.ui.subject": "Tárgy *",
-  "projects.helpdesk.ui.urgent": "Sürgős"
+  "projects.helpdesk.ui.urgent": "Sürgős",
+  "projects.helpdesk.ui.customer_id": "Ügyfél"
 }

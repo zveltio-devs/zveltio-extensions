@@ -45,7 +45,7 @@
   "operations.assets.input.method": "Método",
   "operations.assets.input.next_maintenance_date": "Próximo mantenimiento",
   "operations.assets.input.skip_without_accounts": "Omitir los activos sin cuentas contables",
-  "operations.assets.input.supplier": "Proveedor",
+  "operations.assets.input.supplier": "Otro proveedor",
   "operations.assets.input.until": "Todos los periodos hasta",
   "operations.assets.input.warranty_expiry": "Garantía hasta",
   "operations.assets.panel.depreciation": "Amortización",
@@ -62,5 +62,6 @@
   "operations.assets.ui.location": "Ubicación",
   "operations.assets.ui.new_asset": "Nuevo activo",
   "operations.assets.ui.serial_number": "Número de serie",
-  "operations.assets.ui.catalogue_code": "Código de clasificación (HG 2139/2004)"
+  "operations.assets.ui.catalogue_code": "Código de clasificación (HG 2139/2004)",
+  "operations.assets.input.supplier_id": "Proveedor"
 }

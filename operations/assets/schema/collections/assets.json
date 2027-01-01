@@ -134,16 +134,16 @@
     {
       "name": "supplier",
       "type": "text",
-      "label": "Supplier",
+      "label": "Other supplier",
       "translations": {
-        "ro": { "label": "Furnizor" },
-        "de": { "label": "Lieferant" },
-        "fr": { "label": "Fournisseur" },
-        "es": { "label": "Proveedor" },
-        "it": { "label": "Fornitore" },
-        "hu": { "label": "Szállító" },
-        "nl": { "label": "Leverancier" },
-        "pl": { "label": "Dostawca" }
+        "ro": { "label": "Alt furnizor" },
+        "de": { "label": "Anderer Lieferant" },
+        "fr": { "label": "Autre fournisseur" },
+        "es": { "label": "Otro proveedor" },
+        "it": { "label": "Altro fornitore" },
+        "hu": { "label": "Más szállító" },
+        "nl": { "label": "Andere leverancier" },
+        "pl": { "label": "Inny dostawca" }
       }
     },
     {
@@ -479,6 +479,53 @@
         "nl": { "label": "Boeking afstoting" },
         "pl": { "label": "Zapis likwidacji" }
       }
+    },
+    {
+      "name": "supplier_id",
+      "type": "m2o",
+      "label": "Supplier",
+      "indexed": true,
+      "options": {
+        "related_collection": "partners"
+      },
+      "translations": {
+        "ro": {
+          "label": "Furnizor"
+        },
+        "de": {
+          "label": "Lieferant"
+        },
+        "fr": {
+          "label": "Fournisseur"
+        },
+        "es": {
+          "label": "Proveedor"
+        },
+        "it": {
+          "label": "Fornitore"
+        },
+        "hu": {
+          "label": "Szállító"
+        },
+        "nl": {
+          "label": "Leverancier"
+        },
+        "pl": {
+          "label": "Dostawca"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "assets_supplier_id",
+      "type": "m2o",
+      "field": "supplier_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
     }
   ]
 }
