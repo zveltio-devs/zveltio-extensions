@@ -14,7 +14,7 @@ export const company: Company = {
 const vat = (...of: [number, number, string?][]) => of.map(([rate, base, category]) => ({ rate, base, vat: category === 'AE' ? 0 : Math.round(base * rate) / 100, category: category ?? (rate ? 'S' : 'E') }));
 
 /** A month of documents, posted as `finance/accounting` posts them. */
-export function month(hard = false): Records {
+export function month(hard = false, reduced = false): Records {
   const accounts: Row[] = Object.entries(PURPOSES).map(([p, [code, name, type]]) => ({ id: p, code, name, type }));
   accounts.push({ id: 'goods', code: '371', name: 'Mărfuri', type: 'asset' }, { id: 'fees', code: '622', name: 'Comisioane și onorarii', type: 'expense' });
   accounts.push({ id: 'capital', code: '1012', name: 'Capital subscris vărsat', type: 'equity' }, { id: 'bankfee', code: '627', name: 'Servicii bancare', type: 'expense' }, { id: 'due', code: '4423', name: 'TVA de plată', type: 'liability' });
@@ -55,12 +55,13 @@ export function month(hard = false): Records {
     const kinds = lines.map((l) => ({ base: Number(l.quantity) * Number(l.unit_price), goods: r.products.get(l.product_id as string)?.kind === 'product', advance: Boolean(l.advance) }));
     post(`invoices:${i.id}`, saleEntries({ invoice: i, lines: kinds, notes: notes.map(([n]) => n), payments }, () => 5));
   };
-  const buy = (i: Row, lines: Row[], payments: Row[] = [], account = 'fees', how: { parts?: Row[]; deduct?: string } = {}) => {
+  const buy = (i: Row, lines: Row[], payments: Row[] = [], account = 'fees', how: { parts?: Row[]; deduct?: string; reduced?: boolean } = {}) => {
     r.purchases.set(i.id as string, i);
     r.documentLines.set(`purchase_invoices:${i.id}`, lines);
     for (const p of payments) r.paid.set(`purchase_payments:${p.id}`, p);
     post(`purchase_invoices:${i.id}`, purchaseEntries({ invoice: i, payments, bought: boughtOf({ account_id: account, ...how }, how.parts ?? [], new Map(accounts.map((a) => [a.id as string, a.code as string]))) }, 'normal', () => 5), account);
     if (how.parts) r.parts.set(`purchase_invoices:${i.id}`, how.parts);
+    if (how.reduced) (r.posted.find((p) => p.key === `purchase_invoices:${i.id}`) as Row).reduced = true;
     if (how.deduct) (r.posted.find((p) => p.key === `purchase_invoices:${i.id}`) as Row).deduct = how.deduct;
   };
   const c1 = { client_id: 'c1', client_name: 'Client SRL', client_tax_id: 'RO14399840', client_type: 'company', client_city: 'Iași', client_county: 'Iași', client_country: 'RO', doc_type: 'invoice', status: 'sent', currency: 'RON', vat_regime: 'standard' };
@@ -97,7 +98,7 @@ export function month(hard = false): Records {
   buy({ ...s1, id: 'b3', number: 'A-3', doc_type: 'credit_note', original_ref: 'A-1', issue_date: '2026-03-13', subtotal: -20, vat_total: -4.2, total: -24.2, vat_breakdown: vat([21, -20]) }, [{ description: 'Discount', quantity: -1, unit: 'C62', net_amount: -20, vat_category: 'S', vat_rate: 21 }], [], 'goods');
   buy({ ...s1, id: 'b4', number: 'EU-9', supplier_id: 's2', supplier_name: 'Hosting Oy', supplier_tax_id: 'FI20774740', supplier_city: 'Helsinki', supplier_county: '', supplier_country: 'FI', currency: 'EUR', exchange_rate: 5, issue_date: '2026-03-14', subtotal: 40, vat_total: 0, total: 40, vat_breakdown: vat([0, 40, 'AE']) }, [{ description: 'Server', quantity: 1, unit: 'MON', net_amount: 40, vat_category: 'AE', vat_rate: 0 }]);
 
-  if (hard) hardCases({ r, book, post, sale, buy, c1, s1 });
+  if (hard) hardCases({ r, book, post, sale, buy, c1, s1, reduced });
   book('2026-03-31', 'Comision bancar', 'EXT 3', [{ account_id: 'bankfee', debit: 12.5, credit: 0 }, { account_id: 'bank', debit: 0, credit: 12.5 }]);
   book('2026-03-31', 'Depunere numerar', 'FV 1', [{ account_id: 'bank', debit: 50, credit: 0 }, { account_id: 'cash', debit: 0, credit: 50 }]);
   return r;
@@ -105,7 +106,7 @@ export function month(hard = false): Records {
 
 /** What goes wrong in a real month: entries taken back, sums booked by hand, partners without a code, goods from abroad. */
 // biome-ignore lint/suspicious/noExplicitAny: the helpers of `month`
-function hardCases({ r, book, post, sale, buy, c1, s1 }: any): void {
+function hardCases({ r, book, post, sale, buy, c1, s1, reduced }: any): void {
   // The reversal of what a document had posted, as `finance/accounting` writes it; `on` is the day of the reversal.
   const takeBack = (key: string, on: string) => {
     const p = r.posted.find((x: Row) => x.key === key);
@@ -150,11 +151,11 @@ function hardCases({ r, book, post, sale, buy, c1, s1 }: any): void {
   );
   // Bought abroad: goods in the Union, goods from elsewhere, and with another country's VAT.
   const abroad = { ...s1, vat_total: 0 };
-  buy({ ...abroad, id: 'h6', number: 'X1', supplier_id: 's3', supplier_name: 'Ware GmbH', supplier_tax_id: 'DE811569869', supplier_city: 'Köln', supplier_country: 'DE', issue_date: '2026-03-19', subtotal: 100, total: 100 }, [{ description: 'Senzor', quantity: 1, unit: 'H87', net_amount: 100, vat_category: 'K', vat_rate: 0 }], [], 'goods');
+  buy({ ...abroad, id: 'h6', number: 'X1', supplier_id: 's3', supplier_name: 'Ware GmbH', supplier_tax_id: 'DE811569869', supplier_city: 'Köln', supplier_country: 'DE', issue_date: '2026-03-19', subtotal: 100, total: 100 }, [{ description: 'Senzor', quantity: 1, unit: 'H87', net_amount: 100, vat_category: 'K', vat_rate: 0 }], [], 'goods', { reduced });
   buy({ ...abroad, id: 'h7', number: 'X2', supplier_id: 's4', supplier_name: 'Shenzhen Ltd', supplier_tax_id: null, supplier_city: 'Shenzhen', supplier_country: 'CN', issue_date: '2026-03-19', subtotal: 100, total: 100 }, [{ description: 'Senzor', quantity: 1, unit: 'H87', net_amount: 100, vat_category: 'O', vat_rate: 0 }], [], 'goods');
   buy({ ...s1, id: 'h8', number: 'X3', supplier_id: 's5', supplier_name: 'Hôtel SARL', supplier_tax_id: null, supplier_city: 'Paris', supplier_country: 'FR', issue_date: '2026-03-19', subtotal: 100, vat_total: 20, total: 120 }, [{ description: 'Cazare', quantity: 1, unit: 'DAY', net_amount: 100, vat_category: 'S', vat_rate: 20 }]);
   // A domestic reverse charge, and an invoice set off instead of paid.
-  buy({ ...s1, id: 'h9', number: 'X4', issue_date: '2026-03-21', subtotal: 100, vat_total: 0, total: 100, vat_breakdown: vat([0, 100, 'AE']) }, [{ description: 'Cupru', quantity: 1, unit: 'KGM', net_amount: 100, vat_category: 'AE', vat_rate: 0 }], [{ id: 'h9p', amount: 100, payment_date: '2026-03-22', payment_method: 'offset' }], 'goods');
+  buy({ ...s1, id: 'h9', number: 'X4', issue_date: '2026-03-21', subtotal: 100, vat_total: 0, total: 100, vat_breakdown: vat([0, 100, 'AE']) }, [{ description: 'Cupru', quantity: 1, unit: 'KGM', net_amount: 100, vat_category: 'AE', vat_rate: 0 }], [{ id: 'h9p', amount: 100, payment_date: '2026-03-22', payment_method: 'offset' }], 'goods', { reduced });
   // By hand: a customer's balance, VAT, the VAT closed at the end of the month, and an account that is not in the chart.
   r.accounts.push({ id: 'odd', code: '999.1', name: 'Altele', type: 'asset' }, { id: 'sub', code: '4111.01', name: 'Clienți vechi', type: 'asset' });
   book('2026-03-23', 'Preluare sold client', 'NC 1', [{ account_id: 'sub', debit: 70, credit: 0 }, { account_id: 'capital', debit: 0, credit: 70 }]);

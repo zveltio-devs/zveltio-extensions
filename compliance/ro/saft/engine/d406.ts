@@ -19,6 +19,8 @@ export interface Company {
   phone: string;
   email?: string;
   iban?: string;
+  /** `TaxAccountingBasis`: the chart the books are kept by. */
+  basis?: string;
 }
 
 // Only what XML 1.0 allows, and no line breaks: a description is one line in the file.
@@ -156,7 +158,7 @@ const header = ({ company: c, from, to, created }: Made, report: Report) =>
     num('HeaderComment', report),
     num('SegmentIndex', 1),
     num('TotalSegmentsInsequence', 1),
-    num('TaxAccountingBasis', 'A'),
+    num('TaxAccountingBasis', c.basis ?? 'A'),
   );
 
 const ledgerAccounts = (list: Books['accounts']) =>
@@ -186,7 +188,7 @@ const productTable = (list: Product[]) =>
         tx('ProductCode', p.code, MIDDLE2),
         num('GoodsServicesID', p.goods ? '01' : '02'),
         tx('Description', p.name, LONG),
-        num('ProductCommodityCode', '0'),
+        num('ProductCommodityCode', p.nc ?? '0'),
         num('UOMBase', p.unit),
         num('UOMStandard', p.unit),
         num('UOMToUOMBaseConversionFactor', 1),
@@ -388,6 +390,7 @@ const VALUATION = 'contabil';
 /** The stocks of a period, by warehouse, and each movement of them. */
 export function stocksXml(o: Made & { books: StockBooks }): string {
   const { accounts, products, stock, moves, owner, account } = o.books;
+  const nc = new Map(products.map((p) => [p.code, p.nc]));
   const qty = (name: string, q: number) => num(name, Number(q.toFixed(6)));
   const received = moves.reduce((s, m) => s + (m.sign > 0 ? m.quantity : 0), 0);
   const issued = moves.reduce((s, m) => s + (m.sign < 0 ? m.quantity : 0), 0);
@@ -411,7 +414,7 @@ export function stocksXml(o: Made & { books: StockBooks }): string {
               tx('WarehouseID', x.warehouse, MIDDLE1),
               tx('ProductCode', x.product, MIDDLE2),
               num('ProductType', 'marfa'),
-              num('StockAccountCommodityCode', '0'),
+              num('StockAccountCommodityCode', nc.get(x.product) ?? '0'),
               num('OwnerID', owner),
               num('UOMPhysicalStock', x.unit),
               num('UOMToUOMBaseConversionFactor', 1),

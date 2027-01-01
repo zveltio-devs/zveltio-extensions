@@ -41,14 +41,14 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "0881b90a8c86c3bdbff298fd72131bc94aaf2bf78dc04df82a261199552f2c79",
-    "sourceSha256": "f945b3301bf0aa00479d9b18a6b712babde24b84f7906ef14f76383ecfbdbd42",
+    "engineSha256": "1490be76a8b6bdf962f1e4ba3c8d65f9fa1e3407bd8664ef36e9069721c74da6",
+    "sourceSha256": "13eb2725c7b3977bbbe2d080ae48608270205bb0c10bf7e9d71a35c39634f629",
     "schemaSha256": "afe0d5139976974f415dbb1eeb2abff98f046e1e7e185c93fbc6d4d6652892a1"
   },
   "dependencies": [
     {
       "name": "masterdata",
-      "minVersion": "1.0.0"
+      "minVersion": "1.2.0"
     }
   ],
   "collections": [

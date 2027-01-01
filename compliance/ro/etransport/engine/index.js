@@ -51,7 +51,8 @@ async function described(host, goods) {
     const description = g.description || p?.name;
     if (!description)
       throw new ActionRefusal(400, "description_required", `Line ${i + 1}: name a product, or say what the goods are.`);
-    return { ...g, description, ...g.unit || p?.unit ? { unit: g.unit || p?.unit } : {}, ...p ? { product_id: p.id } : {} };
+    const tariff = g.tariff_code || p?.nc_code;
+    return { ...g, description, ...tariff ? { tariff_code: tariff } : {}, ...g.unit || p?.unit ? { unit: g.unit || p?.unit } : {}, ...p ? { product_id: p.id } : {} };
   });
 }
 var create = async (input, host) => {

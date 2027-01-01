@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -66,9 +68,13 @@ var TAX_CODES = {
   310357: [9, "Livr\u0103ri de locuin\u021Be taxabile cu 9%"],
   310358: [9, "Livr\u0103ri de locuin\u021Be cu TVA la \xEEncasare 9%"],
   300204: [21, "Achizi\u021Bii intracomunitare de bunuri 21%"],
+  300205: [11, "Achizi\u021Bii intracomunitare de bunuri 11%"],
   300504: [21, "Achizi\u021Bii de servicii din afara UE, taxare invers\u0103 21%"],
+  300505: [11, "Achizi\u021Bii de servicii din afara UE, taxare invers\u0103 11%"],
   300704: [21, "Achizi\u021Bii de servicii intracomunitare 21%"],
+  300705: [11, "Achizi\u021Bii de servicii intracomunitare 11%"],
   300906: [21, "Achizi\u021Bii supuse m\u0103surilor de simplificare 21%"],
+  300907: [11, "Achizi\u021Bii supuse m\u0103surilor de simplificare 11%"],
   301101: [19, "Achizi\u021Bii taxabile cu 19%"],
   301102: [9, "Achizi\u021Bii taxabile cu 9%"],
   301103: [5, "Achizi\u021Bii taxabile cu 5%"],
@@ -121,7 +127,8 @@ var dueCode = (code) => {
   return code === "310358" ? "310357" : code;
 };
 var EU = new Set("AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI".split(" "));
-var boughtAbroad = (country, goods) => EU.has(country) ? goods ? "300204" : "300704" : goods ? NO_TAX : "300504";
+var boughtAbroad = (country, goods, reduced) => EU.has(country) ? goods ? reduced ? "300205" : "300204" : reduced ? "300705" : "300704" : goods ? NO_TAX : reduced ? "300505" : "300504";
+var reversedAt = (reduced) => reduced ? "300907" : "300906";
 function untaxed(regime, reason, country, goods) {
   const abroad = country !== "RO";
   const inEu = abroad && EU.has(country);
@@ -144,8 +151,17 @@ function untaxed(regime, reason, country, goods) {
   return { code: inEu && goods ? "310301" : "310326", note: "exemption" };
 }
 var isGoods = (account) => /^(2|3|409[1-3]|60[1-46-8])/.test(account);
-var CHART = new Set(("101 103 104 105 106 107 108 109 117 121 129 141 149 151 161 162 166 167 168 169 " + "201 203 205 206 207 208 211 212 213 214 215 216 217 223 224 227 231 235 261 262 263 264 265 266 267 269 280 281 290 291 293 296 " + "301 302 303 308 321 322 323 326 327 328 331 332 341 345 346 347 348 351 354 356 357 358 361 368 371 378 381 388 391 392 393 394 395 396 397 398 " + "401 403 404 405 408 409 411 413 418 419 421 423 424 425 426 427 428 431 436 437 438 441 442 444 445 446 447 448 451 453 455 456 457 458 461 462 463 466 467 471 472 473 475 478 481 482 490 491 495 496 " + "501 505 506 507 508 509 511 512 518 519 531 532 541 542 581 591 595 596 598 " + "601 602 603 604 605 606 607 608 609 611 612 613 614 615 616 617 618 621 622 623 624 625 626 627 628 635 641 642 643 644 645 646 651 652 654 655 658 663 664 665 666 667 668 681 686 691 694 695 697 698 " + "701 702 703 704 705 706 707 708 709 711 712 721 722 725 741 751 754 755 758 761 762 764 765 766 767 768 781 786 794 " + "801 802 803 804 805 806 807 808 809 891 892 " + "901 902 903 921 922 923 924 925 931 933").split(" "));
-var inChart = (account) => CHART.has(account.slice(0, 3));
+var CHARTS = {
+  A: "101 103 104 105 106 107 108 109 117 121 129 141 149 151 161 162 166 167 168 169 " + "201 203 205 206 207 208 211 212 213 214 215 216 217 223 224 227 231 235 261 262 263 264 265 266 267 269 280 281 290 291 293 296 " + "301 302 303 308 321 322 323 326 327 328 331 332 341 345 346 347 348 351 354 356 357 358 361 368 371 378 381 388 391 392 393 394 395 396 397 398 " + "401 403 404 405 408 409 411 413 418 419 421 423 424 425 426 427 428 431 436 437 438 441 442 444 445 446 447 448 451 453 455 456 457 458 461 462 463 466 467 471 472 473 475 478 481 482 490 491 495 496 " + "501 505 506 507 508 509 511 512 518 519 531 532 541 542 581 591 595 596 598 " + "601 602 603 604 605 606 607 608 609 611 612 613 614 615 616 617 618 621 622 623 624 625 626 627 628 635 641 642 643 644 645 646 651 652 654 655 658 663 664 665 666 667 668 681 686 691 694 695 697 698 " + "701 702 703 704 705 706 707 708 709 711 712 721 722 725 741 751 754 755 758 761 762 764 765 766 767 768 781 786 794 " + "801 802 803 804 805 806 807 808 809 891 892 " + "901 902 903 921 922 923 924 925 931 933",
+  IFRS: "101 102 103 104 105 106 107 108 109 117 118 121 129 141 149 151 161 162 166 167 168 169 203 205 206 207 208 211 212 213 214 215 216 218 223 224 227 231 235 241 " + "251 261 262 263 264 265 266 267 269 280 281 284 285 290 291 293 294 295 296 301 302 303 308 311 321 322 323 326 327 328 331 332 341 345 346 347 348 351 354 356 " + "357 358 361 368 371 378 381 388 391 392 393 394 395 396 397 398 401 403 404 405 406 408 409 411 413 418 419 421 422 423 424 425 426 427 428 431 436 437 438 441 " + "442 444 445 446 447 448 451 453 455 456 457 458 461 462 463 464 465 466 467 471 472 473 474 475 476 478 481 482 490 491 494 495 496 505 506 507 508 509 511 512 " + "518 519 531 532 541 542 581 595 596 598 601 602 603 604 605 606 607 608 609 611 612 613 614 615 616 617 618 621 622 623 624 625 626 627 628 635 641 642 643 644 " + "645 646 651 652 653 654 655 656 657 658 661 662 663 664 665 666 667 668 681 685 686 691 692 693 694 695 697 698 701 702 703 704 705 706 707 708 709 711 712 713 " + "721 722 725 741 751 753 754 755 756 757 758 761 762 763 764 765 766 767 768 781 786 792 794 801 802 803 804 805 806 807 808 809 891 892 901 902 903 921 922 923 " + "924 925 931 933",
+  ONG: "101 105 106 107 113 114 115 116 117 121 129 151 162 166 167 168 169 201 203 205 207 208 211 212 213 214 215 217 223 224 227 231 261 262 265 267 269 280 281 290 " + "291 293 296 301 302 303 308 321 322 323 326 327 328 331 332 341 345 346 347 348 351 354 356 357 358 361 368 371 378 381 388 391 392 393 394 395 396 397 398 401 " + "403 404 405 408 409 411 413 418 419 421 422 423 424 425 426 427 428 431 436 437 438 441 442 444 445 446 447 448 451 453 458 461 462 471 472 473 475 481 482 485 " + "490 491 495 496 501 506 508 509 511 512 518 519 531 532 541 542 550 581 591 596 598 601 602 603 604 605 606 607 608 609 611 612 613 614 615 616 617 618 621 622 " + "623 624 625 626 627 628 635 641 642 644 645 646 652 653 654 655 656 657 658 663 664 665 666 667 668 681 686 691 695 698 701 702 703 704 705 706 707 708 709 711 " + "712 721 722 731 732 733 734 735 736 737 738 741 754 755 758 761 762 764 765 766 767 768 781 786 791 798 801 802 803 805 807 808 891 892 901 902 903 921 922 923 " + "924 925 931 933",
+  NORMA39: "101 102 103 104 105 106 107 108 109 117 118 121 129 141 149 151 161 162 166 167 168 169 203 205 207 208 211 212 213 214 215 223 224 231 235 241 251 261 262 263 " + "264 265 267 269 280 281 282 284 290 291 292 293 294 296 302 303 308 311 322 323 332 351 392 394 395 401 403 404 405 406 408 409 411 413 418 419 421 422 423 424 " + "425 426 427 428 431 437 438 441 442 444 445 446 447 448 451 452 455 456 457 458 461 462 471 472 473 475 478 481 482 491 494 495 496 503 505 506 507 508 509 511 " + "512 518 519 531 532 541 542 581 591 593 595 596 597 598 602 603 604 605 609 611 612 613 614 621 622 623 624 625 626 627 628 635 641 642 643 644 645 652 653 654 " + "655 656 657 658 661 663 664 665 666 667 668 681 685 686 691 692 698 704 705 706 708 711 721 722 725 741 753 754 755 756 757 758 761 762 763 764 765 766 767 768 " + "781 786 792 801 802 803 805 807 808 821 822 823 824 825 841 844 846 851 891 892",
+  NORMA36: "101 102 103 104 105 106 107 108 109 117 121 129 141 149 151 161 162 166 167 168 169 201 203 205 207 208 211 212 213 214 215 231 235 261 262 263 264 265 267 269 " + "280 281 290 291 293 296 302 303 392 401 408 409 411 412 413 414 415 418 419 421 422 423 424 425 426 427 428 431 436 437 438 441 442 443 444 445 446 447 448 451 " + "453 455 456 457 458 461 462 463 464 465 471 472 473 475 481 482 491 495 496 501 505 506 508 509 511 512 531 532 541 542 581 591 595 596 598 602 603 605 609 611 " + "612 613 614 615 621 622 623 624 625 626 627 628 633 635 641 642 643 644 645 646 652 654 655 656 658 663 664 665 666 667 668 681 686 691 698 704 705 706 707 709 " + "721 722 725 741 754 755 758 761 762 764 765 766 767 768 781 786 801 802 803 805 807 808 809 836 891 892",
+  NORMA14: "101 103 104 105 106 107 108 109 117 121 129 141 149 150 151 161 162 166 167 168 169 201 203 205 207 208 211 212 213 214 223 224 231 261 263 264 265 267 269 270 " + "279 280 281 290 291 293 296 302 303 322 323 392 401 403 404 405 408 409 411 413 418 419 421 423 424 425 426 427 428 431 436 437 438 441 442 444 445 446 447 448 " + "451 452 453 455 456 457 458 459 461 462 463 471 472 473 475 481 482 491 495 496 501 505 506 508 509 511 512 518 519 520 526 527 528 529 531 532 541 542 581 591 " + "595 596 598 602 603 604 605 608 609 611 612 613 614 615 620 621 622 623 624 625 626 627 628 635 641 642 643 644 645 646 652 654 655 658 663 664 665 666 667 668 " + "681 686 691 698 704 705 706 708 721 722 741 754 755 758 761 762 763 764 765 766 767 768 781 786 800 801 802 803 805 806 807 808 891 892"
+};
+var INDEX = Object.fromEntries(Object.entries(CHARTS).map(([basis, list]) => [basis, new Set(list.split(" "))]));
+var basisOf = (v) => Object.hasOwn(CHARTS, text(v)) ? text(v) : "A";
+var inChart = (account, basis = "A") => INDEX[basis].has(account.slice(0, 3));
 var EITHER = /^(103[138]|117|121|308|348|368|378|388|4428|451|453|456|473|481|482|581|711|712)/;
 var natureOf = (code, type) => EITHER.test(code) ? "Bifunctional" : type === "asset" || type === "expense" ? "Activ" : "Pasiv";
 var UNITS = {
@@ -309,7 +325,7 @@ var KIND_OF = [
   [/^Plat\u0103 /, "payment"],
   [/^Reevaluare /, "revaluation"]
 ];
-var owedByBuyer = (code) => /^3[0459](0204|0504|0704|0906)$/.test(code);
+var owedByBuyer = (code) => /^3[0459](020[45]|050[45]|070[45]|090[67])$/.test(code);
 var isLost = (l) => l.description === "TVA nedeductibil\u0103";
 function booksOf(r) {
   const notes = [];
@@ -421,9 +437,6 @@ function booksOf(r) {
       const p = r.products.get(text(l.product_id));
       const goods = p?.kind === "product";
       const unit = unitCode(l.unit ?? p?.unit);
-      const product = p && (text(p.sku) || text(p.id));
-      if (p && product)
-        products.set(product, { code: product, goods, name: text(p.name), unit: unitCode(p.unit) });
       const rate = charged ? Number(l.tax_rate ?? 0) : 0;
       return {
         code: code(rate, goods),
@@ -431,12 +444,20 @@ function booksOf(r) {
         weight: cents(Number(l.quantity ?? 0) * Number(l.unit_price ?? 0)),
         goods,
         advance: Boolean(l.advance),
-        product: product || undefined,
+        product: named(l.product_id),
         description: text(l.description),
         quantity: Number(l.quantity ?? 0),
         unit
       };
     });
+  };
+  const named = (id) => {
+    const p = r.products.get(text(id));
+    const code = p && (text(p.sku) || text(p.id));
+    if (!p || !code)
+      return;
+    products.set(code, { code, goods: p.kind === "product", name: text(p.name), unit: unitCode(p.unit), nc: text(p.nc_code) || undefined });
+    return code;
   };
   const noteItems = (key, n) => {
     const i = r.invoices.get(text(n.original_invoice_id));
@@ -453,7 +474,7 @@ function booksOf(r) {
     const from = country(i.supplier_country);
     const about = { date: day(i.issue_date), number: text(i.number), partner: text(i.supplier_name), amount: cents(i.total) };
     const cash = firm === "cash" || i.vat_on_collection === true;
-    const code = (rate, category, account) => {
+    const code = (rate, category, account, reduced) => {
       if (firm === "none")
         return NO_TAX;
       if (from !== "RO") {
@@ -464,15 +485,15 @@ function booksOf(r) {
         const goods = category === "K" || isGoods(account);
         if (goods && !EU.has(from))
           note({ note: "import", ...about });
-        return boughtAbroad(from, goods);
+        return boughtAbroad(from, goods, reduced);
       }
       if (category === "AE" || category === "K")
-        return "300906";
+        return reversedAt(reduced);
       return rate === 0 ? "308302" : boughtAt(rate, cash) ?? NO_TAX;
     };
     const lines = r.documentLines.get(key) ?? [];
     const parts = r.parts.get(key) ?? [];
-    const whole = { account: undefined, deduct: row?.deduct ?? "full" };
+    const whole = { account: undefined, deduct: row?.deduct ?? "full", reduced: row?.reduced === true };
     const line = new Map(lines.map((l) => [text(l.id), l]));
     const of = parts.length ? parts.map((p) => {
       const l = line.get(text(p.line_id));
@@ -485,12 +506,14 @@ function booksOf(r) {
         quantity: l && all ? Number(l.quantity ?? 1) * weight / all : 1,
         unit: unitCode(l?.unit),
         account: text(p.account_id),
-        deduct: p.deduct ?? "full"
+        deduct: p.deduct ?? "full",
+        reduced: p.reduced === true,
+        product: named(l?.product_id)
       };
-    }) : lines.length ? lines.map((l) => ({ ...whole, rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit) })) : breakdown(i).map((b) => ({ ...whole, rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: "C62" }));
-    return of.flatMap(({ rate, category, deduct, ...x }) => {
+    }) : lines.length ? lines.map((l) => ({ ...whole, rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit), product: named(l.product_id) })) : breakdown(i).map((b) => ({ ...whole, rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: "C62", product: undefined }));
+    return of.flatMap(({ rate, category, deduct, reduced, ...x }) => {
       const at = x.account ? codeOf(x.account) : bought;
-      const codes = boughtFor(code(rate, category, at), deduct);
+      const codes = boughtFor(code(rate, category, at, reduced), deduct);
       return codes.map((c) => ({ ...x, weight: x.weight / codes.length, quantity: x.quantity / codes.length, code: c, rate: TAX_CODES[c]?.[0] ?? 0, goods: isGoods(at) }));
     });
   };
@@ -759,7 +782,7 @@ function booksOf(r) {
   }
   const chart = new Map([...r.accounts].reverse().map((a) => [codeOf(a.id), a]));
   for (const code of balances.keys())
-    if (!inChart(code))
+    if (!inChart(code, r.basis))
       note({ note: "account_code", number: text(chart.get(code)?.code), partner: text(chart.get(code)?.name) });
   const customers = listed(partnerBalances.customer, used.customer);
   const suppliers = listed(partnerBalances.supplier, used.supplier);
@@ -813,12 +836,12 @@ var invoice = (i, side) => {
 };
 var totals = (count, debit, credit) => [num("NumberOfEntries", count), num("TotalDebit", lei(debit)), num("TotalCredit", lei(credit))];
 var sum = (list, of) => total(list.map(of));
-var header = ({ company: c, from, to, created }, report) => el("Header", num("AuditFileVersion", "2.0"), num("AuditFileCountry", "RO"), countyCode(c.county) && num("AuditFileRegion", countyCode(c.county)), num("AuditFileDateCreated", created), num("SoftwareCompanyName", "Zveltio"), num("SoftwareID", "Zveltio"), num("SoftwareVersion", "3.0"), el("Company", tx("RegistrationNumber", c.cui, MIDDLE1), tx("Name", c.name, LONG), address("Address", { street: c.address, city: c.city, county: c.county, country: c.country }), el("Contact", el("ContactPerson", tx("FirstName", c.first_name, MIDDLE1), tx("LastName", c.last_name, MIDDLE2)), tx("Telephone", c.phone, SHORT), optional("Email", c.email, MIDDLE2)), el("BankAccount", c.iban ? num("IBANNumber", c.iban) : num("BankAccountNumber", "Fara cont bancar"))), num("DefaultCurrencyCode", "RON"), el("SelectionCriteria", num("SelectionStartDate", from), num("SelectionEndDate", to)), num("HeaderComment", report), num("SegmentIndex", 1), num("TotalSegmentsInsequence", 1), num("TaxAccountingBasis", "A"));
+var header = ({ company: c, from, to, created }, report) => el("Header", num("AuditFileVersion", "2.0"), num("AuditFileCountry", "RO"), countyCode(c.county) && num("AuditFileRegion", countyCode(c.county)), num("AuditFileDateCreated", created), num("SoftwareCompanyName", "Zveltio"), num("SoftwareID", "Zveltio"), num("SoftwareVersion", "3.0"), el("Company", tx("RegistrationNumber", c.cui, MIDDLE1), tx("Name", c.name, LONG), address("Address", { street: c.address, city: c.city, county: c.county, country: c.country }), el("Contact", el("ContactPerson", tx("FirstName", c.first_name, MIDDLE1), tx("LastName", c.last_name, MIDDLE2)), tx("Telephone", c.phone, SHORT), optional("Email", c.email, MIDDLE2)), el("BankAccount", c.iban ? num("IBANNumber", c.iban) : num("BankAccountNumber", "Fara cont bancar"))), num("DefaultCurrencyCode", "RON"), el("SelectionCriteria", num("SelectionStartDate", from), num("SelectionEndDate", to)), num("HeaderComment", report), num("SegmentIndex", 1), num("TotalSegmentsInsequence", 1), num("TaxAccountingBasis", c.basis ?? "A"));
 var ledgerAccounts = (list) => el("GeneralLedgerAccounts", list.map((a) => el("Account", tx("AccountID", a.account, MIDDLE2), tx("AccountDescription", a.name, LONG), num("AccountType", a.nature), balances(a, natureOf("", a.type) === "Pasiv"))));
 var NO_TAX_NAME = "F\u0103r\u0103 relevan\u021B\u0103 pentru taxe";
 var taxEntry = (type, description, list) => list.length > 0 && el("TaxTableEntry", num("TaxType", type), tx("Description", description, LONG), list.map((x) => el("TaxCodeDetails", num("TaxCode", x), tx("Description", TAX_CODES[x]?.[1] ?? description, LONG), num("TaxPercentage", TAX_CODES[x]?.[0] ?? 0), num("BaseRate", 1), num("Country", "RO"))));
 var unitTable = (units) => el("UOMTable", [...new Set(units)].sort().map((u) => el("UOMTableEntry", num("UnitOfMeasure", u), tx("Description", UNIT_NAMES[u], LONG))));
-var productTable = (list) => el("Products", list.map((p) => el("Product", tx("ProductCode", p.code, MIDDLE2), num("GoodsServicesID", p.goods ? "01" : "02"), tx("Description", p.name, LONG), num("ProductCommodityCode", "0"), num("UOMBase", p.unit), num("UOMStandard", p.unit), num("UOMToUOMBaseConversionFactor", 1))));
+var productTable = (list) => el("Products", list.map((p) => el("Product", tx("ProductCode", p.code, MIDDLE2), num("GoodsServicesID", p.goods ? "01" : "02"), tx("Description", p.name, LONG), num("ProductCommodityCode", p.nc ?? "0"), num("UOMBase", p.unit), num("UOMStandard", p.unit), num("UOMToUOMBaseConversionFactor", 1))));
 var auditFile = (...body) => `<?xml version="1.0" encoding="UTF-8"?>
 <AuditFile xmlns="${NAMESPACE}">${body.join(`
 `)}</AuditFile>
@@ -849,10 +872,11 @@ function assetsXml(o) {
 var VALUATION = "contabil";
 function stocksXml(o) {
   const { accounts, products, stock, moves, owner, account } = o.books;
+  const nc = new Map(products.map((p) => [p.code, p.nc]));
   const qty = (name, q) => num(name, Number(q.toFixed(6)));
   const received = moves.reduce((s, m) => s + (m.sign > 0 ? m.quantity : 0), 0);
   const issued = moves.reduce((s, m) => s + (m.sign < 0 ? m.quantity : 0), 0);
-  return auditFile(header(o, "C"), el("MasterFiles", ledgerAccounts(accounts), empty("Customers", "Suppliers"), el("TaxTable", taxEntry("000", NO_TAX_NAME, [NO_TAX])), unitTable(products.map((p) => p.unit)), empty("AnalysisTypeTable"), el("MovementTypeTable", [...new Set(moves.map((m) => m.type))].sort().map((t) => el("MovementTypeTableEntry", num("MovementType", t), tx("Description", MOVEMENTS[t], LONG)))), productTable(products), stock.length > 0 && el("PhysicalStock", stock.map((x) => el("PhysicalStockEntry", tx("WarehouseID", x.warehouse, MIDDLE1), tx("ProductCode", x.product, MIDDLE2), num("ProductType", "marfa"), num("StockAccountCommodityCode", "0"), num("OwnerID", owner), num("UOMPhysicalStock", x.unit), num("UOMToUOMBaseConversionFactor", 1), num("UnitPrice", lei(x.price)), qty("OpeningStockQuantity", x.openingQuantity), num("OpeningStockValue", lei(x.opening)), qty("ClosingStockQuantity", x.closingQuantity), num("ClosingStockValue", lei(x.closing)), el("StockCharacteristics", num("StockCharacteristic", "0"), num("StockCharacteristicValue", "0"))))), el("Owners", el("Owner", el("CompanyStructure", tx("RegistrationNumber", owner, MIDDLE1), tx("Name", o.company.name, LONG), address("Address", { street: o.company.address, city: o.company.city, county: o.company.county, country: o.company.country })), num("OwnerID", owner), num("AccountID", account))), empty("Assets")), el("GeneralLedgerEntries"), el("SourceDocuments", empty("SalesInvoices", "PurchaseInvoices", "Payments"), el("MovementOfGoods", moves.length > 0 && [num("NumberOfMovementLines", moves.length), qty("TotalQuantityReceived", received), qty("TotalQuantityIssued", issued)], moves.map((m) => el("StockMovement", tx("MovementReference", m.id, MIDDLE1), num("MovementDate", m.date), num("MovementType", m.type), m.document && el("DocumentReference", num("DocumentType", "document"), tx("DocumentNumber", m.document, MIDDLE1)), el("StockMovementLine", num("LineNumber", 1), num("AccountID", account), num("CustomerID", m.supplier ? "0" : owner), num("SupplierID", m.supplier ?? "0"), m.to && el("ShipTo", tx("WarehouseID", m.to, MIDDLE1)), m.from && el("ShipFrom", tx("WarehouseID", m.from, MIDDLE1)), tx("ProductCode", m.product, MIDDLE2), qty("Quantity", m.quantity), num("UnitOfMeasure", m.unit), num("UOMToUOMPhysicalStockConversionFactor", 1), num("BookValue", lei(m.value)), num("MovementSubType", m.type), optional("MovementComments", m.note, LONG)))))));
+  return auditFile(header(o, "C"), el("MasterFiles", ledgerAccounts(accounts), empty("Customers", "Suppliers"), el("TaxTable", taxEntry("000", NO_TAX_NAME, [NO_TAX])), unitTable(products.map((p) => p.unit)), empty("AnalysisTypeTable"), el("MovementTypeTable", [...new Set(moves.map((m) => m.type))].sort().map((t) => el("MovementTypeTableEntry", num("MovementType", t), tx("Description", MOVEMENTS[t], LONG)))), productTable(products), stock.length > 0 && el("PhysicalStock", stock.map((x) => el("PhysicalStockEntry", tx("WarehouseID", x.warehouse, MIDDLE1), tx("ProductCode", x.product, MIDDLE2), num("ProductType", "marfa"), num("StockAccountCommodityCode", nc.get(x.product) ?? "0"), num("OwnerID", owner), num("UOMPhysicalStock", x.unit), num("UOMToUOMBaseConversionFactor", 1), num("UnitPrice", lei(x.price)), qty("OpeningStockQuantity", x.openingQuantity), num("OpeningStockValue", lei(x.opening)), qty("ClosingStockQuantity", x.closingQuantity), num("ClosingStockValue", lei(x.closing)), el("StockCharacteristics", num("StockCharacteristic", "0"), num("StockCharacteristicValue", "0"))))), el("Owners", el("Owner", el("CompanyStructure", tx("RegistrationNumber", owner, MIDDLE1), tx("Name", o.company.name, LONG), address("Address", { street: o.company.address, city: o.company.city, county: o.company.county, country: o.company.country })), num("OwnerID", owner), num("AccountID", account))), empty("Assets")), el("GeneralLedgerEntries"), el("SourceDocuments", empty("SalesInvoices", "PurchaseInvoices", "Payments"), el("MovementOfGoods", moves.length > 0 && [num("NumberOfMovementLines", moves.length), qty("TotalQuantityReceived", received), qty("TotalQuantityIssued", issued)], moves.map((m) => el("StockMovement", tx("MovementReference", m.id, MIDDLE1), num("MovementDate", m.date), num("MovementType", m.type), m.document && el("DocumentReference", num("DocumentType", "document"), tx("DocumentNumber", m.document, MIDDLE1)), el("StockMovementLine", num("LineNumber", 1), num("AccountID", account), num("CustomerID", m.supplier ? "0" : owner), num("SupplierID", m.supplier ?? "0"), m.to && el("ShipTo", tx("WarehouseID", m.to, MIDDLE1)), m.from && el("ShipFrom", tx("WarehouseID", m.from, MIDDLE1)), tx("ProductCode", m.product, MIDDLE2), qty("Quantity", m.quantity), num("UnitOfMeasure", m.unit), num("UOMToUOMPhysicalStockConversionFactor", 1), num("BookValue", lei(m.value)), num("MovementSubType", m.type), optional("MovementComments", m.note, LONG)))))));
 }
 
 // engine/registers.ts
@@ -888,7 +912,7 @@ function assetsOf(r) {
     const inside = (d) => d >= r.from && d <= r.to;
     const about = { number: text(a.code), partner: text(a.name) };
     const account = codes.get(text(a.asset_account_id)) ?? "";
-    if (!account || !inChart(account))
+    if (!account || !inChart(account, r.basis))
       notes.push({ note: "asset_account", ...about });
     if (!text(a.catalogue_code))
       notes.push({ note: "asset_group", ...about });
@@ -1021,7 +1045,7 @@ function stocksOf(r) {
   stock.sort((a, b) => a.warehouse.localeCompare(b.warehouse) || a.product.localeCompare(b.product));
   return {
     accounts: r.balances,
-    products: [...used].map((id) => ({ code: codeOf(id), goods: true, name: text(r.products.get(id)?.name), unit: unitOf(id) })).sort((a, b) => a.code.localeCompare(b.code)),
+    products: [...used].map((id) => ({ code: codeOf(id), goods: true, name: text(r.products.get(id)?.name), unit: unitOf(id), nc: text(r.products.get(id)?.nc_code) || undefined })).sort((a, b) => a.code.localeCompare(b.code)),
     stock,
     moves,
     owner: r.own,
@@ -1043,8 +1067,10 @@ var NAMED = {
 };
 async function all(host, collection, filter) {
   const out = [];
-  for (let page = 1;; page++) {
-    const { records } = await host.collections.list(collection, { filter, limit: PAGE, page, sort: "id", count: "none" });
+  for (let after = "";; after = text(out.at(-1)?.id)) {
+    const from = after && !("id" in filter) ? { ...filter, id: { gt: after } } : filter;
+    const page = from === filter ? out.length / PAGE + 1 : 1;
+    const { records } = await host.collections.list(collection, { filter: from, limit: PAGE, page, sort: "id", order: "asc", count: "none" });
     if (!Array.isArray(records))
       throw new Error(`The data API listed ${collection} without records.`);
     out.push(...records);
@@ -1067,6 +1093,10 @@ async function among(host, collection, field, values) {
   for (let i = 0;i < ids.length; i += 100)
     out.push(...await installed(all(host, collection, { [field]: { in: ids.slice(i, i + 100) } })));
   return out;
+}
+async function linesOf(host, entries) {
+  const ids = new Set(entries.map((e) => text(e.id)));
+  return (await all(host, "journal_lines", {})).filter((l) => ids.has(text(l.entry_id)));
 }
 var first = async (host, collection) => (await host.collections.list(collection, { sort: "created_at", order: "asc", limit: 1, count: "none" })).records[0];
 var byId = (rows) => new Map(rows.map((r) => [text(r.id), r]));
@@ -1099,8 +1129,10 @@ async function company(host) {
   const missing = needs.filter(([, v]) => !v).map(([what]) => what);
   if (missing.length)
     throw new ActionRefusal(409, "details_missing", `The file still needs ${missing.join(", ")}: fill in the company details in Invoicing and the details for returns in Accounting.`);
+  const basis = basisOf(t?.chart);
   return {
     vat: c.vat_payer !== false,
+    basis,
     kind: text(t?.return_kind),
     header: {
       cui,
@@ -1113,6 +1145,7 @@ async function company(host) {
       last_name: text(t?.last_name),
       phone: text(c.phone),
       email: text(c.email) || undefined,
+      basis: basis === "ONG" && c.vat_payer !== false ? "ONGE" : basis,
       iban: text(c.iban).replace(/\s/g, "").toUpperCase() || undefined
     }
   };
@@ -1120,7 +1153,7 @@ async function company(host) {
 async function records(host, own, from, to) {
   const upTo = (await all(host, "journal_entries", {})).filter((e) => day(e.date) <= to);
   const entries = upTo.filter((e) => e.status === "posted" || e.status === "voided");
-  const lines = await among(host, "journal_lines", "entry_id", entries.map((e) => text(e.id)));
+  const lines = await linesOf(host, entries);
   const accounts = await all(host, "accounts", {});
   const known = byId(accounts);
   if (lines.some((l) => !known.has(text(l.account_id))))
@@ -1188,24 +1221,25 @@ async function records(host, own, from, to) {
       ]),
       parts: grouped(divided, (p) => keys.get(text(p.document_id))),
       paid: new Map([...received.map((p) => [`invoice_payments:${p.id}`, p]), ...paid.map((p) => [`purchase_payments:${p.id}`, p])]),
-      products: byId(await among(host, "products", "id", soldLines.map((l) => text(l.product_id)))),
+      products: byId(await among(host, "products", "id", [...soldLines, ...boughtLines].map((l) => text(l.product_id)))),
       partners: byId(await among(host, "partners", "id", [...loose, ...lines.map((l) => text(l.partner_id)).filter(Boolean)]))
     }
   };
 }
 async function ledger(host, own, from, to) {
   const entries = (await all(host, "journal_entries", {})).filter((e) => day(e.date) <= to && (e.status === "posted" || e.status === "voided"));
-  const lines = await among(host, "journal_lines", "entry_id", entries.map((e) => text(e.id)));
+  const lines = await linesOf(host, entries);
   const accounts = await all(host, "accounts", {});
   return { accounts, balances: balancesOf({ from, to, own, accounts, entries, lines }) };
 }
-var unknownAccounts = (balances) => balances.filter((a) => !inChart(a.account)).map((a) => ({ note: "account_code", number: a.account, partner: a.name }));
+var unknownAccounts = (balances, basis) => balances.filter((a) => !inChart(a.account, basis)).map((a) => ({ note: "account_code", number: a.account, partner: a.name }));
 async function makeAssets(host, c, from, to) {
   const assets = await installed(all(host, "assets", {}));
   if (!assets.length)
     throw new ActionRefusal(409, "no_assets", "The register of Fixed Assets is empty: there is no file to make.");
   const { accounts, balances } = await ledger(host, `00${c.header.cui}`, from, to);
   const books = assetsOf({
+    basis: c.basis,
     from,
     to,
     accounts,
@@ -1217,7 +1251,7 @@ async function makeAssets(host, c, from, to) {
   });
   return {
     xml: assetsXml({ company: c.header, from, to, created: todayIn(host.timezone), books }),
-    notes: [...unknownAccounts(balances), ...books.notes],
+    notes: [...unknownAccounts(balances, c.basis), ...books.notes],
     counts: { entries_count: books.moves.length }
   };
 }
@@ -1249,7 +1283,7 @@ async function makeStocks(host, c, from, to) {
     throw new ActionRefusal(409, "no_stock", "There was no stock in this period: there is no file to make.");
   return {
     xml: stocksXml({ company: c.header, from, to, created: todayIn(host.timezone), books }),
-    notes: [...unknownAccounts(balances), ...books.notes],
+    notes: [...unknownAccounts(balances, c.basis), ...books.notes],
     counts: { entries_count: books.moves.length }
   };
 }
@@ -1257,7 +1291,7 @@ var makeBooks = (quarterly) => async (host, c, from, to) => {
   const read = await records(host, `00${c.header.cui}`, from, to);
   if (!read.records.entries.length)
     throw new ActionRefusal(409, "nothing_booked", "Nothing is booked up to the end of this period. Start posting documents in Accounting first.");
-  const books = booksOf(read.records);
+  const books = booksOf({ ...read.records, basis: c.basis });
   return {
     xml: d406Xml({ company: c.header, quarterly, from, to, created: todayIn(host.timezone), books }),
     notes: [...read.notes, ...books.notes],

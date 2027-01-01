@@ -19,7 +19,7 @@ async function load(host: Parameters<ExtensionAction>[1], id: string) {
 }
 
 interface Good {
-  /** A product's SKU: it gives the description and the unit where the line has none. */
+  /** A product's SKU: it gives the description, the unit and the tariff code where the line has none. */
   product?: string;
   tariff_code?: string;
   description?: string;
@@ -39,7 +39,8 @@ async function described(host: Parameters<ExtensionAction>[1], goods: Good[]) {
     if (sku && !p) throw new ActionRefusal(400, 'product_not_found', `No product with the SKU ${sku}.`);
     const description = g.description || p?.name;
     if (!description) throw new ActionRefusal(400, 'description_required', `Line ${i + 1}: name a product, or say what the goods are.`);
-    return { ...g, description, ...(g.unit || p?.unit ? { unit: g.unit || p?.unit } : {}), ...(p ? { product_id: p.id } : {}) };
+    const tariff = g.tariff_code || p?.nc_code;
+    return { ...g, description, ...(tariff ? { tariff_code: tariff } : {}), ...(g.unit || p?.unit ? { unit: g.unit || p?.unit } : {}), ...(p ? { product_id: p.id } : {}) };
   });
 }
 

@@ -3,6 +3,7 @@
 ## 4.11.0 (2027-01-01)
 
 - feat: **Reverse charge at 11%** on a purchase, on one of its parts and on what is remembered for a supplier: the VAT owed is worked out at 11%, and it is in row 12.2 of the D300. Until now every reverse charge was at 21%
+- feat: **Chart of accounts** in the details for returns says which chart the books are kept by, for the D406: the general one when left empty, or IFRS, non-profit, leasing and investment, insurance brokers, private pensions
 
 ## 4.10.3 (2027-01-01)
 

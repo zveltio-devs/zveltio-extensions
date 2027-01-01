@@ -9,6 +9,13 @@ A person signs it and files it: nothing is sent to ANAF from here.
 - the details for returns, in **Accounting → Tax reports → Details for returns**;
 - the documents in the books: start posting them in **Accounting → Documents**.
 
+If the books are not kept by the general chart of accounts (OMFP 1802/2014), choose the
+chart in the same details for returns. Banks, other lenders and insurers have charts that
+the postings of Accounting do not fit: no D406 is made for them here.
+
+A product's **Tariff code (NC8)**, in Partners and products, is optional: without one the
+file says 0, which ANAF takes.
+
 ## Each period
 
 1. **New file**: the year, the month (for a quarter, its last one) and the period.

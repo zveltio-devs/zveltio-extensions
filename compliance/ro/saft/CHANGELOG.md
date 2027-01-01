@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.7.0 (2027-01-01)
+
+- feat: a purchase with reverse charge at 11%, in Romania or from abroad, has ANAF's code for 11%
+- feat: a product's tariff code (NC8) is in the file, in the list of products and in that of stocks; products named on supplier invoices are listed too
+- feat: the file names the chart the books are kept by, from the details for returns in Accounting, and accounts are checked against it: general, IFRS, non-profit, leasing and investment, insurance brokers or private pensions
+- perf: a long ledger is read about twice as fast: 50,000 entries take 6 seconds instead of 12. Needs Accounting 4.11.0 or newer
+
 ## 3.6.2 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
