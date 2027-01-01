@@ -93,6 +93,8 @@ export interface Bought {
   base: number;
   rate: number;
   deduct: Deduct;
+  /** Where the buyer owes the VAT: at 11%, not at the standard rate. */
+  reduced?: boolean;
 }
 
 export interface Entry {
@@ -119,6 +121,17 @@ export type RateAt = (currency: string, date: string) => number | null;
 
 // The standard rate since 1 August 2025 (Legea 141/2025), for a buyer who owes the VAT the invoice leaves out.
 export const STANDARD_VAT = 21;
+export const REDUCED_VAT = 11;
+/** `of` cents that the buyer owes VAT on, by the rate it is owed at: what the invoice leaves without VAT, by its parts. */
+export function byOwnRate(of: number, bought: Bought[]): [rate: number, base: number][] {
+  const own = bought.some((b) => b.rate === 0 && b.base !== 0) ? bought.filter((b) => b.rate === 0) : bought;
+  const out = new Map<number, number>();
+  for (const [b, part] of share(of, own.map((b) => [b, b.base]))) {
+    const rate = b.reduced ? REDUCED_VAT : STANDARD_VAT;
+    out.set(rate, (out.get(rate) ?? 0) + part);
+  }
+  return [...out].sort(([a], [b]) => b - a);
+}
 export const EU = new Set('AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI'.split(' '));
 
 /** Whole cents, half away from zero: 1.005 is 101, and a credit note rounds as its invoice does. */
@@ -481,14 +494,15 @@ export function purchaseEntries(
   const breakdown = (Array.isArray(i.vat_breakdown) ? i.vat_breakdown : []) as Row[];
   const reversed = breakdown.filter((b) => b.category === 'AE' || b.category === 'K').reduce((s, b) => s + toCents(b.base), 0);
   const fromEu = country !== 'RO' && EU.has(country) && stated === 0 ? total : 0;
-  const self = firm === 'none' ? 0 : times(Math.round(((reversed || fromEu) * STANDARD_VAT) / 100), r);
+  const self = firm === 'none' ? 0 : times(Math.round(byOwnRate(reversed || fromEu, bought).reduce((s, [rate, part]) => s + part * rate, 0) / 100), r);
 
   // Each part's cost, and the VAT on it that is not taken back.
   const some = (weights: number[]) => (weights.some((w) => w !== 0) ? weights : bought.map((b) => b.base));
   const spread = (whole: number, weights: number[]) => share(whole, some(weights).map((w, k) => [k, w])).map(([, part]) => part);
   const costs = spread(totalLei - vat, bought.map((b) => b.base * (deducts ? 1 : 1 + b.rate / 100)));
   const vats = spread(vat, bought.map((b) => b.base * b.rate));
-  const owes = spread(self, bought.map((b) => (b.rate === 0 ? b.base : 0)));
+  const own = bought.map((b) => b.base * (b.reduced ? REDUCED_VAT : STANDARD_VAT));
+  const owes = spread(self, bought.some((b) => b.rate === 0 && b.base !== 0) ? own.map((w, k) => (bought[k]?.rate === 0 ? w : 0)) : own);
   const lost = { vat: 0, self: 0 };
   const cost: Line[] = [];
   const add = ({ amount, ...l }: Line) => {

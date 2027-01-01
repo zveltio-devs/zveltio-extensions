@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Código del centro de coste",
   "finance.accounting.input.currencies": "Divisas, por ejemplo EUR, USD (vacío: ninguna)",
   "finance.accounting.input.deduct": "IVA deducido",
+  "finance.accounting.input.reduced": "Inversión del sujeto pasivo al 11 %",
   "finance.accounting.input.expenses": "Contabilizar los informes de gastos aprobados",
   "finance.accounting.input.from": "Desde",
   "finance.accounting.input.grain": "Venta de cereales con inversión del sujeto pasivo",

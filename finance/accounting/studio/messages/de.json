@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Kostenstellencode",
   "finance.accounting.input.currencies": "Währungen, z. B. EUR, USD (leer: keine)",
   "finance.accounting.input.deduct": "Abgezogene Vorsteuer",
+  "finance.accounting.input.reduced": "Reverse-Charge zu 11 %",
   "finance.accounting.input.expenses": "Genehmigte Spesenabrechnungen buchen",
   "finance.accounting.input.from": "Ab",
   "finance.accounting.input.grain": "Getreide mit Reverse-Charge verkauft",

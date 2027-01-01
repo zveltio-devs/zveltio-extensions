@@ -824,6 +824,37 @@
       }
     },
     {
+      "name": "reduced",
+      "type": "boolean",
+      "label": "Reverse charge at 11%",
+      "translations": {
+        "ro": {
+          "label": "Taxare inversă la 11%"
+        },
+        "de": {
+          "label": "Reverse-Charge zu 11 %"
+        },
+        "fr": {
+          "label": "Autoliquidation à 11 %"
+        },
+        "es": {
+          "label": "Inversión del sujeto pasivo al 11 %"
+        },
+        "it": {
+          "label": "Inversione contabile all’11%"
+        },
+        "hu": {
+          "label": "Fordított adózás 11%-kal"
+        },
+        "nl": {
+          "label": "Verlegde btw tegen 11%"
+        },
+        "pl": {
+          "label": "Odwrotne obciążenie 11%"
+        }
+      }
+    },
+    {
       "name": "supplier_id",
       "type": "uuid",
       "label": "Supplier ID",

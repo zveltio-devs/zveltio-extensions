@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Code du centre de coûts",
   "finance.accounting.input.currencies": "Devises, par exemple EUR, USD (vide : aucune)",
   "finance.accounting.input.deduct": "TVA déduite",
+  "finance.accounting.input.reduced": "Autoliquidation à 11 %",
   "finance.accounting.input.expenses": "Comptabiliser les notes de frais approuvées",
   "finance.accounting.input.from": "À partir du",
   "finance.accounting.input.grain": "Vente de céréales en autoliquidation",

@@ -147,6 +147,8 @@ interface Root {
 interface Choice {
   account_id: string | null;
   deduct: Deduct;
+  /** The VAT the firm owes on it is at 11%. */
+  reduced: boolean;
 }
 
 /** The ledger lines of an entry, each on its account; refused while one of its accounts is not chosen. */
@@ -237,7 +239,7 @@ async function settle(run: Run, root: Root): Promise<void> {
         entry_id: entry,
         fingerprint,
         to_check: e.check ?? (guessed ? 'account' : null),
-        ...(e.kind === 'purchase' ? { account_id: chosen ?? run.accounts.get('purchases'), deduct: root.choice?.deduct ?? 'full' } : {}),
+        ...(e.kind === 'purchase' ? { account_id: chosen ?? run.accounts.get('purchases'), deduct: root.choice?.deduct ?? 'full', reduced: root.choice?.reduced ?? false } : {}),
       });
     } catch (err) {
       // Every refusal comes before the first write, so the run goes on with the rest.
@@ -303,7 +305,7 @@ async function post(run: Run, e: Entry, lines: Line[], fy: string | null): Promi
 
 /** The parts of a supplier's invoice, each with its account and how much of its VAT is taken back; one, unless a person divided it. */
 export function boughtOf(row: Row | undefined, parts: Row[], codes: Map<string, string>): Bought[] {
-  if (!parts.length) return [{ base: 1, rate: 1, deduct: (row?.deduct as Deduct | null) ?? 'full', code: codes.get(String(row?.account_id)) }];
+  if (!parts.length) return [{ base: 1, rate: 1, deduct: (row?.deduct as Deduct | null) ?? 'full', reduced: row?.reduced === true, code: codes.get(String(row?.account_id)) }];
   const inOrder = [...parts].sort((a, b) => Number(a.sort_order) - Number(b.sort_order) || String(a.id).localeCompare(String(b.id)));
   return inOrder.map((p) => ({
     account: String(p.account_id),
@@ -311,12 +313,13 @@ export function boughtOf(row: Row | undefined, parts: Row[], codes: Map<string, 
     base: toCents(p.amount),
     rate: Number(p.vat_rate ?? 0),
     deduct: (p.deduct as Deduct | null) ?? 'full',
+    reduced: p.reduced === true,
   }));
 }
 
 async function boughtFor(run: Run, doc: Row, row: Row | undefined, approved: boolean): Promise<{ choice: Choice; bought: Bought[] }> {
   const { host } = run;
-  if (!approved && !row) return { choice: { account_id: null, deduct: 'full' }, bought: boughtOf(undefined, [], new Map()) };
+  if (!approved && !row) return { choice: { account_id: null, deduct: 'full', reduced: false }, bought: boughtOf(undefined, [], new Map()) };
   const parts = row ? await all(host, PARTS, { document_id: row.id }) : [];
   // Sent back to be corrected: its lines may change, so it is divided again.
   if (!approved) for (const p of parts) await host.collections.delete(PARTS, String(p.id));
@@ -324,7 +327,7 @@ async function boughtFor(run: Run, doc: Row, row: Row | undefined, approved: boo
   if (!from && doc.supplier_id) from = records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: doc.supplier_id }, limit: 1, count: 'none' }))[0];
   run.codes ??= new Map((await all(host, 'accounts', {})).map((a) => [String(a.id), String(a.code)]));
   run.calls += 3 + (approved ? 0 : parts.length);
-  const choice = { account_id: from ? String(from.account_id) : null, deduct: (from?.deduct as Deduct | null) ?? 'full' };
+  const choice = { account_id: from ? String(from.account_id) : null, deduct: (from?.deduct as Deduct | null) ?? 'full', reduced: from?.reduced === true };
   return { choice, bought: boughtOf(choice, approved ? parts : [], run.codes) };
 }
 
@@ -811,17 +814,17 @@ async function account(host: Host, id: string): Promise<void> {
 
 /** Another account for a supplier's invoice, and how much of its VAT is taken back; the supplier's next invoices go there too. */
 const setPurchaseAccount: ExtensionAction = async (input, host) => {
-  const { id, account_id, remember, deduct = 'full' } = input as { id: string; account_id: string; remember?: boolean; deduct?: Deduct };
+  const { id, account_id, remember, deduct = 'full', reduced = false } = input as { id: string; account_id: string; remember?: boolean; deduct?: Deduct; reduced?: boolean };
   const row = await purchaseRow(host, id);
   await account(host, account_id);
   if (remember !== false && row.supplier_id) {
     const rule = records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: row.supplier_id }, limit: 1, count: 'none' }))[0];
-    if (rule) await host.collections.update(SUPPLIERS, String(rule.id), { account_id, deduct });
-    else await host.collections.insert(SUPPLIERS, { supplier_id: row.supplier_id, supplier_name: row.partner, account_id, deduct });
+    if (rule) await host.collections.update(SUPPLIERS, String(rule.id), { account_id, deduct, reduced });
+    else await host.collections.insert(SUPPLIERS, { supplier_id: row.supplier_id, supplier_name: row.partner, account_id, deduct, reduced });
   }
   // One account for all of it: no longer divided.
   for (const p of await all(host, PARTS, { document_id: id })) await host.collections.delete(PARTS, String(p.id));
-  return postAgain(host, id, { account_id, deduct });
+  return postAgain(host, id, { account_id, deduct, reduced });
 };
 
 /** A supplier's invoice by its lines, each then with an account of its own (`setPurchasePart`). What is posted stays until one changes. */
@@ -835,7 +838,7 @@ const splitPurchase: ExtensionAction = async (input, host) => {
   if (!lines.length) throw new ActionRefusal(409, 'no_lines', 'This invoice has no lines to divide it by.');
   for (const [sort_order, l] of lines.entries()) {
     await host.collections.insert(PARTS, {
-      document_id: id, line_id: l.id, description: l.description, amount: l.net_amount, vat_rate: l.vat_rate ?? 0, account_id: row.account_id, deduct: row.deduct ?? 'full', sort_order,
+      document_id: id, line_id: l.id, description: l.description, amount: l.net_amount, vat_rate: l.vat_rate ?? 0, account_id: row.account_id, deduct: row.deduct ?? 'full', reduced: row.reduced === true, sort_order,
     });
   }
   return { parts: lines.length };
@@ -843,7 +846,7 @@ const splitPurchase: ExtensionAction = async (input, host) => {
 
 /** The account of one part, and how much of its VAT is taken back. With a smaller amount, the rest stays as it was, as a part of its own. */
 const setPurchasePart: ExtensionAction = async (input, host) => {
-  const { id, account_id, deduct = 'full', amount } = input as { id: string; account_id: string; deduct?: Deduct; amount?: number };
+  const { id, account_id, deduct = 'full', reduced = false, amount } = input as { id: string; account_id: string; deduct?: Deduct; reduced?: boolean; amount?: number };
   const part = await host.collections.read(PARTS, id);
   if (!part) throw new ActionRefusal(404, 'part_not_found', 'No such part.');
   await purchaseRow(host, String(part.document_id));
@@ -853,9 +856,9 @@ const setPurchasePart: ExtensionAction = async (input, host) => {
   if (Math.sign(taken) !== Math.sign(whole) || Math.abs(taken) > Math.abs(whole)) throw new ActionRefusal(400, 'part_too_large', `Give at most the ${money(whole)} of this part.`);
   if (taken !== whole) {
     const { document_id, line_id, description, vat_rate, sort_order } = part;
-    await host.collections.insert(PARTS, { document_id, line_id, description, vat_rate, sort_order, account_id: part.account_id, deduct: part.deduct, amount: money(whole - taken) });
+    await host.collections.insert(PARTS, { document_id, line_id, description, vat_rate, sort_order, account_id: part.account_id, deduct: part.deduct, reduced: part.reduced === true, amount: money(whole - taken) });
   }
-  await host.collections.update(PARTS, id, { account_id, deduct, amount: money(taken) });
+  await host.collections.update(PARTS, id, { account_id, deduct, reduced, amount: money(taken) });
   await postAgain(host, String(part.document_id));
   return { id };
 };

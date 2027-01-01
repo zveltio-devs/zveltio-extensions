@@ -4,7 +4,7 @@
 // say, the base and the rate, comes from the document. No reads, no writes.
 //
 // The rows and what goes in them: OPANAF 174/2026, annex 2.
-import { type Bought, EU, type Entry, type FirmVat, type RateAt, type Row, type Sale, STANDARD_VAT, looseNote, purchaseEntries, saleEntries, share, times, toCents } from './entries.js';
+import { type Bought, EU, type Entry, type FirmVat, type RateAt, type Row, type Sale, STANDARD_VAT, byOwnRate, looseNote, purchaseEntries, saleEntries, share, times, toCents } from './entries.js';
 
 /** What a person should look at before the return is filed. */
 export type Note =
@@ -199,7 +199,7 @@ export const isGoods = (code: string) => /^(2|3|409[1-3]|60[1-46-8])/.test(code)
 export function purchaseParts(o: { invoice: Row; payments: Row[]; bought?: Bought[] }, firm: FirmVat, rateAt: RateAt, account: { code: string; chosen: boolean } | null): Parts {
   const out: Parts = { parts: [], notes: [], waiting: [] };
   if (firm === 'none') return out;
-  const { invoice: i } = o;
+  const { invoice: i, bought = [{ base: 1, rate: 1, deduct: 'full' }] } = o;
   const [e, ...paid] = purchaseEntries(o, firm, rateAt) as [Entry, ...Entry[]];
   if (e.problem) {
     out.notes.push(noted('no_rate', e));
@@ -227,7 +227,7 @@ export function purchaseParts(o: { invoice: Row; payments: Row[]; bought?: Bough
       out.notes.push(noted('import', e));
       return out;
     }
-    const owed = -sumOf(e, 'vat_collected') || times(lei, STANDARD_VAT / 100);
+    const owed = -sumOf(e, 'vat_collected') || byOwnRate(lei, bought).reduce((s, [rate, part]) => s + times(part, rate / 100), 0);
     if (sumOf(e, 'vat_collected') === 0) out.notes.push(noted('not_in_books', e));
     for (const row of goods ? ['5', '5.1'] : inEu ? ['7', '7.1'] : ['7']) out.parts.push(partOf(e, date, row, lei, owed));
     less(e, date, lost.self);
@@ -243,8 +243,9 @@ export function purchaseParts(o: { invoice: Row; payments: Row[]; bought?: Bough
     if (r.vat !== 0) {
       if (!waits) out.parts.push(partOf(e, date, BOUGHT[r.rate] ?? '33', r.base, r.vat));
     } else if (b.category === 'AE' || b.category === 'K') {
-      const owed = times(r.base, STANDARD_VAT / 100);
-      for (const row of ['12', '12.1']) out.parts.push(partOf(e, date, row, r.base, owed));
+      for (const [rate, part] of byOwnRate(r.base, bought)) {
+        for (const row of ['12', rate === STANDARD_VAT ? '12.1' : '12.2']) out.parts.push(partOf(e, date, row, part, times(part, rate / 100)));
+      }
       out.notes.push(noted('reverse_charge', e));
     } else if (r.base !== 0) out.parts.push(partOf(e, date, '29', r.base, 0));
   });

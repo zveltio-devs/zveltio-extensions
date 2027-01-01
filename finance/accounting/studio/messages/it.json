@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Codice centro di costo",
   "finance.accounting.input.currencies": "Valute, ad esempio EUR, USD (vuoto: nessuna)",
   "finance.accounting.input.deduct": "IVA detratta",
+  "finance.accounting.input.reduced": "Inversione contabile all’11%",
   "finance.accounting.input.expenses": "Registra le note spese approvate",
   "finance.accounting.input.from": "Dal",
   "finance.accounting.input.grain": "Vendita di cereali in inversione contabile",

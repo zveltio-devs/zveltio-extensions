@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Cost centre code",
   "finance.accounting.input.currencies": "Currencies, such as EUR, USD (empty: none)",
   "finance.accounting.input.deduct": "VAT taken back",
+  "finance.accounting.input.reduced": "Reverse charge at 11%",
   "finance.accounting.input.expenses": "Post what employees spent, when a report is approved",
   "finance.accounting.input.from": "From",
   "finance.accounting.input.grain": "Sold grain or oil seeds under reverse charge",

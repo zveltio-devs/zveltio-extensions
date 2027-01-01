@@ -115,6 +115,9 @@ describe('what a sale posts', () => {
     const reversed = bill({ vat_total: 0, total: 100, payable: 100, vat_breakdown: [{ category: 'AE', rate: 0, base: 100, vat: 0 }] });
     const [r] = purchaseEntries({ invoice: reversed, payments: [], bought: [{ base: 1, rate: 0, deduct: 'half' }] }, 'normal', none);
     expect(lines(r)).toEqual({ purchases: 100, vat_not_deducted: 10.5, vat_deductible: 10.5, vat_collected: -21, suppliers: -100 });
+    // At 11% for what the person marked, beside the rest at 21%.
+    const [m] = purchaseEntries({ invoice: reversed, payments: [], bought: [{ base: 60, rate: 0, deduct: 'full' }, { base: 40, rate: 0, deduct: 'half', reduced: true }] }, 'normal', none);
+    expect(lines(m)).toEqual({ purchases: 100, vat_not_deducted: 2.2, vat_deductible: 14.8, vat_collected: -17, suppliers: -100 });
     // A firm that is not registered takes nothing back: each part costs its VAT too.
     const [n] = purchaseEntries({ invoice, payments: [], bought }, 'none', none);
     expect(n?.lines.map((l) => [l.account, l.amount / 100])).toEqual([['car', 968], ['fuel', 242], [undefined, -1210]]);

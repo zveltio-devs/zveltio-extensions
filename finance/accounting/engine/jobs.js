@@ -4,11 +4,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -308,6 +310,16 @@ var PURPOSES = {
 var LOST = { full: 0, half: 0.5, none: 1 };
 var NOT_DEDUCTED = "TVA nedeductibilă";
 var STANDARD_VAT = 21;
+var REDUCED_VAT = 11;
+function byOwnRate(of, bought) {
+  const own = bought.some((b) => b.rate === 0 && b.base !== 0) ? bought.filter((b) => b.rate === 0) : bought;
+  const out = new Map;
+  for (const [b, part] of share(of, own.map((b) => [b, b.base]))) {
+    const rate = b.reduced ? REDUCED_VAT : STANDARD_VAT;
+    out.set(rate, (out.get(rate) ?? 0) + part);
+  }
+  return [...out].sort(([a], [b]) => b - a);
+}
 var EU = new Set("AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI".split(" "));
 var toCents = (v) => {
   const x = Number(v ?? 0) * 100;
@@ -590,12 +602,13 @@ function purchaseEntries({ invoice: i, payments, bought = [{ base: 1, rate: 1, d
   const breakdown = Array.isArray(i.vat_breakdown) ? i.vat_breakdown : [];
   const reversed = breakdown.filter((b) => b.category === "AE" || b.category === "K").reduce((s, b) => s + toCents(b.base), 0);
   const fromEu = country !== "RO" && EU.has(country) && stated === 0 ? total : 0;
-  const self = firm === "none" ? 0 : times(Math.round((reversed || fromEu) * STANDARD_VAT / 100), r);
+  const self = firm === "none" ? 0 : times(Math.round(byOwnRate(reversed || fromEu, bought).reduce((s, [rate, part]) => s + part * rate, 0) / 100), r);
   const some = (weights) => weights.some((w) => w !== 0) ? weights : bought.map((b) => b.base);
   const spread = (whole, weights) => share(whole, some(weights).map((w, k) => [k, w])).map(([, part]) => part);
   const costs = spread(totalLei - vat, bought.map((b) => b.base * (deducts ? 1 : 1 + b.rate / 100)));
   const vats = spread(vat, bought.map((b) => b.base * b.rate));
-  const owes = spread(self, bought.map((b) => b.rate === 0 ? b.base : 0));
+  const own = bought.map((b) => b.base * (b.reduced ? REDUCED_VAT : STANDARD_VAT));
+  const owes = spread(self, bought.some((b) => b.rate === 0 && b.base !== 0) ? own.map((w, k) => bought[k]?.rate === 0 ? w : 0) : own);
   const lost = { vat: 0, self: 0 };
   const cost = [];
   const add = ({ amount, ...l }) => {
@@ -1082,7 +1095,7 @@ async function settle(run, root) {
         entry_id: entry,
         fingerprint,
         to_check: e.check ?? (guessed ? "account" : null),
-        ...e.kind === "purchase" ? { account_id: chosen ?? run.accounts.get("purchases"), deduct: root.choice?.deduct ?? "full" } : {}
+        ...e.kind === "purchase" ? { account_id: chosen ?? run.accounts.get("purchases"), deduct: root.choice?.deduct ?? "full", reduced: root.choice?.reduced ?? false } : {}
       });
     } catch (err) {
       if (!(err instanceof ActionRefusal))
@@ -1150,20 +1163,21 @@ async function post(run, e, lines, fy) {
 }
 function boughtOf(row, parts, codes) {
   if (!parts.length)
-    return [{ base: 1, rate: 1, deduct: row?.deduct ?? "full", code: codes.get(String(row?.account_id)) }];
+    return [{ base: 1, rate: 1, deduct: row?.deduct ?? "full", reduced: row?.reduced === true, code: codes.get(String(row?.account_id)) }];
   const inOrder = [...parts].sort((a, b) => Number(a.sort_order) - Number(b.sort_order) || String(a.id).localeCompare(String(b.id)));
   return inOrder.map((p) => ({
     account: String(p.account_id),
     code: codes.get(String(p.account_id)),
     base: toCents(p.amount),
     rate: Number(p.vat_rate ?? 0),
-    deduct: p.deduct ?? "full"
+    deduct: p.deduct ?? "full",
+    reduced: p.reduced === true
   }));
 }
 async function boughtFor(run, doc, row, approved) {
   const { host } = run;
   if (!approved && !row)
-    return { choice: { account_id: null, deduct: "full" }, bought: boughtOf(undefined, [], new Map) };
+    return { choice: { account_id: null, deduct: "full", reduced: false }, bought: boughtOf(undefined, [], new Map) };
   const parts = row ? await all(host, PARTS, { document_id: row.id }) : [];
   if (!approved)
     for (const p of parts)
@@ -1173,7 +1187,7 @@ async function boughtFor(run, doc, row, approved) {
     from = records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: doc.supplier_id }, limit: 1, count: "none" }))[0];
   run.codes ??= new Map((await all(host, "accounts", {})).map((a) => [String(a.id), String(a.code)]));
   run.calls += 3 + (approved ? 0 : parts.length);
-  const choice = { account_id: from ? String(from.account_id) : null, deduct: from?.deduct ?? "full" };
+  const choice = { account_id: from ? String(from.account_id) : null, deduct: from?.deduct ?? "full", reduced: from?.reduced === true };
   return { choice, bought: boughtOf(choice, approved ? parts : [], run.codes) };
 }
 async function till(run, id) {
