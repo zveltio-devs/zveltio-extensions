@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.0 (2027-01-01)
+
+- feat: who submitted a request takes it back while it is open (`withdrawRequest`, **Withdraw** on the request); until now only the person who decides requests could record it
+- fix: a data protection officer who is also a plain member of the tenant was refused with `row_level_security_violation`; the refusal (`decider_is_member`) now says which grade to ask for
+
 ## 4.1.4 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

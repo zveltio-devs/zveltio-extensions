@@ -18,6 +18,7 @@
   "compliance.gdpr.col.severity": "Severitate",
   "compliance.gdpr.col.withdrawn": "Retras",
   "compliance.gdpr.confirm.withdraw": "Retragi acest consimțământ? Pe această înregistrare nu mai poate fi dat înapoi.",
+  "compliance.gdpr.confirm.withdrawRequest": "Retragi această cerere? Ca să ceri din nou, trimite una nouă.",
   "compliance.gdpr.empty": "Niciun date încă.",
   "compliance.gdpr.in.source": "Unde a fost dat (web, hârtie, telefon)",
   "compliance.gdpr.subtitle": "Gestionează cererile persoanelor vizate, incidentele, consimțămintele și evidențele de prelucrare",

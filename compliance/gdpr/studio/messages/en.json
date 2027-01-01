@@ -18,6 +18,7 @@
   "compliance.gdpr.col.severity": "Severity",
   "compliance.gdpr.col.withdrawn": "Withdrawn",
   "compliance.gdpr.confirm.withdraw": "Withdraw this consent? It cannot be given back on this record.",
+  "compliance.gdpr.confirm.withdrawRequest": "Withdraw this request? To ask again, submit a new one.",
   "compliance.gdpr.empty": "No data yet.",
   "compliance.gdpr.in.source": "Where it was given (web, paper, phone)",
   "compliance.gdpr.subtitle": "Manage data subject requests, breaches, consents, and processing records",
