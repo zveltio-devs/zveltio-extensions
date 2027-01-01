@@ -70,6 +70,7 @@
   "invoicing.line.product": "Código del producto",
   "invoicing.line.unit": "Unidad",
   "invoicing.newInvoice": "Nueva factura",
+  "invoicing.overdue": "Facturas vencidas",
   "invoicing.payment.amount": "Importe",
   "invoicing.payment.date": "Fecha",
   "invoicing.payment.method": "Método",
@@ -99,18 +100,6 @@
   "invoicing.settings.vatExemptionReason": "Base legal de las facturas sin IVA",
   "invoicing.settings.vatPayer": "Sujeto a IVA",
   "invoicing.settings.website": "Sitio web",
-  "invoicing.suggestions.overdueHint": "Revisa y envía recordatorios desde Facturación.",
-  "invoicing.suggestions.overdueTitle": {
-    "declarations": [
-      "local countPlural = count: plural"
-    ],
-    "match": {
-      "countPlural=one": "{count} factura vencida",
-      "countPlural=*": "{count} facturas vencidas"
-    }
-  },
   "invoicing.title": "Facturación",
-  "invoicing.vat.onCollection": "IVA de caja",
-  "invoicing.widget.overdueCount": "Vencidas: {count}",
-  "invoicing.widget.title": "Facturas pendientes"
+  "invoicing.vat.onCollection": "IVA de caja"
 }

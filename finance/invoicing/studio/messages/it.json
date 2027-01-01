@@ -70,6 +70,7 @@
   "invoicing.line.product": "Codice prodotto",
   "invoicing.line.unit": "U.M.",
   "invoicing.newInvoice": "Nuova fattura",
+  "invoicing.overdue": "Fatture scadute",
   "invoicing.payment.amount": "Importo",
   "invoicing.payment.date": "Data",
   "invoicing.payment.method": "Metodo",
@@ -99,18 +100,6 @@
   "invoicing.settings.vatExemptionReason": "Base giuridica delle fatture senza IVA",
   "invoicing.settings.vatPayer": "Soggetto IVA",
   "invoicing.settings.website": "Sito web",
-  "invoicing.suggestions.overdueHint": "Rivedi e invia promemoria da Fatturazione.",
-  "invoicing.suggestions.overdueTitle": {
-    "declarations": [
-      "local countPlural = count: plural"
-    ],
-    "match": {
-      "countPlural=one": "{count} fattura scaduta",
-      "countPlural=*": "{count} fatture scadute"
-    }
-  },
   "invoicing.title": "Fatturazione",
-  "invoicing.vat.onCollection": "IVA per cassa",
-  "invoicing.widget.overdueCount": "Scadute: {count}",
-  "invoicing.widget.title": "Fatture da incassare"
+  "invoicing.vat.onCollection": "IVA per cassa"
 }

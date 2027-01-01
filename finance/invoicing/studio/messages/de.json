@@ -70,6 +70,7 @@
   "invoicing.line.product": "Artikelnummer",
   "invoicing.line.unit": "Einheit",
   "invoicing.newInvoice": "Neue Rechnung",
+  "invoicing.overdue": "Überfällige Rechnungen",
   "invoicing.payment.amount": "Betrag",
   "invoicing.payment.date": "Datum",
   "invoicing.payment.method": "Methode",
@@ -99,18 +100,6 @@
   "invoicing.settings.vatExemptionReason": "Rechtsgrundlage für Rechnungen ohne USt",
   "invoicing.settings.vatPayer": "USt-pflichtig",
   "invoicing.settings.website": "Website",
-  "invoicing.suggestions.overdueHint": "Prüfen und Erinnerungen aus der Rechnungsstellung senden.",
-  "invoicing.suggestions.overdueTitle": {
-    "declarations": [
-      "local countPlural = count: plural"
-    ],
-    "match": {
-      "countPlural=one": "{count} überfällige Rechnung",
-      "countPlural=*": "{count} überfällige Rechnungen"
-    }
-  },
   "invoicing.title": "Rechnungsstellung",
-  "invoicing.vat.onCollection": "Ist-Besteuerung",
-  "invoicing.widget.overdueCount": "{count} überfällig",
-  "invoicing.widget.title": "Offene Rechnungen"
+  "invoicing.vat.onCollection": "Ist-Besteuerung"
 }

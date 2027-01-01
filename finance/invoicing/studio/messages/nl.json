@@ -70,6 +70,7 @@
   "invoicing.line.product": "Productcode",
   "invoicing.line.unit": "Eenheid",
   "invoicing.newInvoice": "Nieuwe factuur",
+  "invoicing.overdue": "Achterstallige facturen",
   "invoicing.payment.amount": "Bedrag",
   "invoicing.payment.date": "Datum",
   "invoicing.payment.method": "Methode",
@@ -99,18 +100,6 @@
   "invoicing.settings.vatExemptionReason": "Rechtsgrond voor facturen zonder btw",
   "invoicing.settings.vatPayer": "Btw-plichtig",
   "invoicing.settings.website": "Website",
-  "invoicing.suggestions.overdueHint": "Bekijk en stuur herinneringen vanuit Facturatie.",
-  "invoicing.suggestions.overdueTitle": {
-    "declarations": [
-      "local countPlural = count: plural"
-    ],
-    "match": {
-      "countPlural=one": "{count} achterstallige factuur",
-      "countPlural=*": "{count} achterstallige facturen"
-    }
-  },
   "invoicing.title": "Facturatie",
-  "invoicing.vat.onCollection": "Kasstelsel",
-  "invoicing.widget.overdueCount": "{count} achterstallig",
-  "invoicing.widget.title": "Openstaande facturen"
+  "invoicing.vat.onCollection": "Kasstelsel"
 }

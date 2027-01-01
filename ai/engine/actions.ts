@@ -7,13 +7,16 @@ import { CONVERSATIONS, MESSAGES } from './ai.js';
 // from `ai_messages` (realtime carries the change).
 
 interface ChatInput {
-  conversation_id: string;
+  /** Absent: the message begins a conversation, named after its first words. */
+  conversation_id?: string;
   content: string;
 }
 
 const chat: ExtensionAction = async (input, host) => {
   const i = input as ChatInput;
-  const conv = await host.collections.read(CONVERSATIONS, i.conversation_id);
+  const conv = i.conversation_id
+    ? await host.collections.read(CONVERSATIONS, i.conversation_id)
+    : await host.collections.insert(CONVERSATIONS, { title: i.content.trim().slice(0, 60) });
   if (!conv) throw new ActionRefusal(404, 'conversation_not_found', 'No such conversation.');
   const busy = (await host.collections.list(MESSAGES, {
     filter: { conversation_id: { eq: conv.id }, status: { in: ['pending', 'running'] } },

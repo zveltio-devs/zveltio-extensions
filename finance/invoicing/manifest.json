@@ -33,6 +33,13 @@
         "schema": "schemas/invoicing.json"
       },
       {
+        "path": "/admin/finance/invoicing/overdue",
+        "label": "invoicing.overdue",
+        "icon": "FileWarning",
+        "home": true,
+        "schema": "schemas/overdue.json"
+      },
+      {
         "path": "/admin/finance/invoicing/new",
         "label": "invoicing.newInvoice",
         "icon": "FilePlus",

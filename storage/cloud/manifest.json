@@ -38,7 +38,8 @@
       {
         "path": "/admin/storage/cloud/drive",
         "label": "Drive",
-        "icon": "HardDrive"
+        "icon": "HardDrive",
+        "schema": "schemas/drive.json"
       },
       {
         "path": "/admin/storage/cloud/rules/new",

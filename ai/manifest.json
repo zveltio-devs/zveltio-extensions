@@ -28,7 +28,8 @@
       {
         "path": "/admin/ai/chat",
         "label": "AI Chat",
-        "icon": "MessageSquare"
+        "icon": "MessageSquare",
+        "schema": "schemas/chat.json"
       }
     ],
     "navGroup": "developer"
@@ -57,7 +58,6 @@
       "input": {
         "type": "object",
         "required": [
-          "conversation_id",
           "content"
         ],
         "additionalProperties": false,
@@ -78,6 +78,7 @@
         "ai_messages"
       ],
       "writes": [
+        "ai_conversations",
         "ai_messages"
       ],
       "enqueues": [

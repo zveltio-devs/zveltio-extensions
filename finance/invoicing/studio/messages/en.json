@@ -70,6 +70,7 @@
   "invoicing.line.product": "Product code",
   "invoicing.line.unit": "Unit",
   "invoicing.newInvoice": "New invoice",
+  "invoicing.overdue": "Overdue invoices",
   "invoicing.payment.amount": "Amount",
   "invoicing.payment.date": "Date",
   "invoicing.payment.method": "Method",
@@ -99,18 +100,6 @@
   "invoicing.settings.vatExemptionReason": "Legal basis of invoices without VAT",
   "invoicing.settings.vatPayer": "VAT registered",
   "invoicing.settings.website": "Website",
-  "invoicing.suggestions.overdueHint": "Review and send reminders from Invoicing.",
-  "invoicing.suggestions.overdueTitle": {
-    "declarations": [
-      "local countPlural = count: plural"
-    ],
-    "match": {
-      "countPlural=one": "{count} overdue invoice",
-      "countPlural=*": "{count} overdue invoices"
-    }
-  },
   "invoicing.title": "Invoicing",
-  "invoicing.vat.onCollection": "VAT on collection",
-  "invoicing.widget.overdueCount": "{count} overdue",
-  "invoicing.widget.title": "Outstanding invoices"
+  "invoicing.vat.onCollection": "VAT on collection"
 }

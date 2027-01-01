@@ -1,0 +1,64 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "ai.chat",
+  "title": "ai.tab.chat",
+  "type": "split",
+  "panes": [
+    {
+      "id": "conversation",
+      "type": "list",
+      "collection": "ai_conversations",
+      "fields": [
+        "title"
+      ],
+      "search": true,
+      "sort": "-updated_at",
+      "delete": true
+    },
+    {
+      "type": "chat",
+      "collection": "ai_messages",
+      "filter": [
+        {
+          "field": "conversation_id",
+          "op": "eq",
+          "value": {
+            "$selected": "conversation"
+          }
+        }
+      ],
+      "text": "content",
+      "mine": [
+        {
+          "field": "role",
+          "op": "eq",
+          "value": "user"
+        }
+      ],
+      "error": "error",
+      "busyWhen": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "pending",
+            "running"
+          ]
+        }
+      ],
+      "send": {
+        "action": "chat",
+        "text": "content",
+        "input": {
+          "conversation_id": {
+            "$selected": "conversation"
+          }
+        },
+        "starts": {
+          "pane": "conversation",
+          "field": "conversation_id"
+        }
+      }
+    }
+  ]
+}
