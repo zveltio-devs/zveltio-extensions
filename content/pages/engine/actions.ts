@@ -57,6 +57,29 @@ async function translationGroup(host: Host, page: Row): Promise<string> {
   return group;
 }
 
+/** The addresses a page had on `site_id`, oldest first, `at` being where it was last. */
+function addressesLeft(at: Row | null | undefined, site_id: unknown, now: string): string | null {
+  // An address of another site is not this site's to answer.
+  if (!at || at.site_id !== site_id) return null;
+  return groupedAddresses([...formerAddresses(at.former_slugs), String(at.slug)].filter((s) => s !== now));
+}
+
+/**
+ * Where a page that is not published now was published last, from its latest
+ * revision. Someone who may publish but not read the revisions publishes the
+ * page without its old addresses.
+ */
+async function lastAddress(host: Host, page_id: string): Promise<Row | null> {
+  try {
+    const list = await host.collections.list('page_revisions', { filter: { page_id }, limit: 1, sort: 'created_at', order: 'desc', count: 'none' });
+    const [latest] = (list.records as Row[]) ?? [];
+    return ((latest?.content as Row | null)?.address as Row | undefined) ?? null;
+  } catch (err) {
+    if ((err as { status?: unknown }).status === 403) return null;
+    throw err;
+  }
+}
+
 /**
  * Publish a page: what the public reads is `page_publications`, a snapshot
  * made here, never the draft in `pages`. The blocks are checked against the
@@ -68,7 +91,8 @@ async function translationGroup(host: Host, page: Row): Promise<string> {
  *
  * A page published at another address than before keeps the old one in
  * `former_slugs`, so a visitor who follows an old link is taken to the page
- * (`movedTo`, `client/load.ts`). A translation is grouped with the page it
+ * (`movedTo`, `client/load.ts`). The revision keeps them too, so a page taken
+ * off the site and published again still has them. A translation is grouped with the page it
  * translates, so each language's page can name the others to a search engine.
  */
 const publish: ExtensionAction = async (input, host) => {
@@ -118,17 +142,11 @@ const publish: ExtensionAction = async (input, host) => {
   };
 
   const existing = await first(host, 'page_publications', { page_id: id });
+  const former_slugs = addressesLeft(existing ?? (await lastAddress(host, id)), page.site_id, slug);
   const publication = existing
-    ? await host.collections.update('page_publications', String(existing.id), {
-        ...snapshot,
-        // An address of another site is not this site's to answer.
-        former_slugs:
-          existing.site_id === page.site_id
-            ? groupedAddresses([...formerAddresses(existing.former_slugs), String(existing.slug)].filter((s) => s !== slug))
-            : null,
-      })
-    : await host.collections.insert('page_publications', { page_id: id, ...snapshot });
-  await host.collections.insert('page_revisions', { page_id: id, content });
+    ? await host.collections.update('page_publications', String(existing.id), { ...snapshot, former_slugs })
+    : await host.collections.insert('page_publications', { page_id: id, ...snapshot, former_slugs });
+  await host.collections.insert('page_revisions', { page_id: id, content: { ...content, address: { site_id: page.site_id, slug, former_slugs } } });
   return publication;
 };
 
@@ -162,7 +180,7 @@ const saveSection: ExtensionAction = async (input, host) => {
   return host.collections.update('page_sections', id, row);
 };
 
-/** Takes a published page off the site; its draft and its revisions stay. */
+/** Takes a published page off the site; its draft and its revisions stay, and with them its old addresses. */
 const unpublish: ExtensionAction = async (input, host) => {
   const { id } = input as { id: string };
   await one(host, 'page_publications', id, 'publication');

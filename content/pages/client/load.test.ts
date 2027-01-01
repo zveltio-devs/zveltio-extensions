@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { DEFAULT_FOOTER, DEFAULT_HEADER, DEFAULT_LAYOUT } from '@zveltio/sdk/page';
-import { loadMenus, loadPage, loadSite, movedTo, ownTheme, siteTheme } from './load.js';
+import { loadAddress, loadMenus, loadPage, loadSite, movedTo, ownTheme, siteTheme } from './load.js';
 import { filterJson, listUrl } from './query.js';
 
 /** A data API double: `collection -> rows`, filtered by equality (a scalar, or an `eq` operator). */
@@ -89,6 +89,61 @@ describe('alternates', () => {
   test('a page in one language names none, and so does one published before translations were grouped', async () => {
     expect(await at([lang('pg', 'about', 'ro')])).toEqual([]);
     expect(await at([pub({}), pub({ id: 'q', slug: 'b' })])).toEqual([]);
+  });
+});
+
+describe('a record page', () => {
+  const recordPage = (page_id: string, slug: string, locale: string, over = {}, pubOver = {}) =>
+    pub({ id: page_id, page_id, slug, translation_group: 'pg', ...pubOver,
+      content: { blocks: [], locale, record_collection: 'products', record_field: 'key', ...over } });
+  const data = {
+    page_sites: [site],
+    page_publications: [
+      recordPage('pg', 'shop/produs', 'ro', {}, { former_slugs: '|articol|' }),
+      recordPage('p2', 'product', 'en', { record_field: 'key_en' }),
+      recordPage('p3', 'produkt', 'de', { record_filter: [{ field: 'in_de', op: 'eq', value: true }] }),
+      recordPage('p4', 'produit', 'fr', { record_collection: 'others' }),
+      recordPage('p5', 'tutti', 'it', { record_collection: null }),
+    ],
+    products: [
+      { id: 'r1', key: 'scaun', key_en: 'Chair & co', in_de: false },
+      { id: 'r2', key: 'masa', key_en: null, in_de: true },
+    ],
+  };
+  const f = api(data);
+
+  test('names the same record on the page of each other language that shows it', async () => {
+    const at = (slug: string, recordKey: string) => loadPage(f, slug, { recordKey }).then((p) => p?.alternates);
+    const both = [
+      { language: 'ro', slug: 'shop/produs/scaun', is_homepage: false },
+      { language: 'en', slug: 'product/Chair%20%26%20co', is_homepage: false },
+      { language: 'x-default', slug: 'shop/produs/scaun', is_homepage: false },
+    ];
+    expect(await at('shop/produs', 'scaun')).toEqual(both);
+    expect(await at('product', 'Chair & co')).toEqual(both);
+    expect((await at('shop/produs', 'masa'))?.map((a) => a.slug)).toEqual(['shop/produs/masa', 'produkt/masa', 'shop/produs/masa']);
+  });
+
+  test('is not the translation of a page that shows none', async () => {
+    expect((await loadPage(f, 'tutti'))?.alternates).toEqual([]);
+  });
+
+  test('loadAddress finds a page, a record page with its key, and where either moved', async () => {
+    const at = async (path: string) => {
+      const found = await loadAddress(f, path, { site: 'shop' });
+      return found && ('page' in found ? [found.page.page.slug, found.page.record?.id ?? null] : found);
+    };
+    expect(await at('tutti')).toEqual(['tutti', null]);
+    expect(await at('shop/produs/scaun')).toEqual(['shop/produs', 'r1']);
+    expect(await at('product/Chair & co')).toEqual(['product', 'r1']);
+    expect(await at('articol/scaun')).toEqual({ moved: 'shop/produs/scaun' });
+    for (const none of ['', 'shop/produs', 'shop/produs/nimic', 'articol/nimic', 'tutti/x', 'x/', '/x', 'app.js', 'a/b/c']) expect(await at(none)).toBeNull();
+  });
+
+  test('a page whose own address has the shape of a record goes first', async () => {
+    const g = api({ ...data, page_publications: [...data.page_publications, pub({ slug: 'product/Chair'.toLowerCase(), former_slugs: '|old/one|' })] });
+    expect(await loadAddress(g, 'product/chair')).toMatchObject({ page: { page: { slug: 'product/chair' }, record: null } });
+    expect(await loadAddress(g, 'old/one')).toEqual({ moved: 'product/chair' });
   });
 });
 

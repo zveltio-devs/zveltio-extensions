@@ -1,5 +1,5 @@
 import type { DataApiReadQuery, RouteHandler } from '@zveltio/sdk/extension';
-import { alternatesOf } from '../client/addresses.js';
+import { alternatesOf, isRecordPage } from '../client/addresses.js';
 
 type Row = Record<string, unknown>;
 type List = (collection: string, query?: DataApiReadQuery) => Promise<{ records?: unknown }>;
@@ -56,7 +56,8 @@ export const sitemap: RouteHandler = async (request, { host }) => {
   const base = origin(request);
   const urls = new Set<string>();
   for (const site of sites) {
-    const pubs = await all(list, 'page_publications', { site_id: site.id, kind: 'page', is_noindex: false });
+    // A record page answers only with a record's key after its address: its own address is a 404.
+    const pubs = (await all(list, 'page_publications', { site_id: site.id, kind: 'page', is_noindex: false })).filter((p) => !isRecordPage(p));
     const path = String(site.base_path ?? '/').replace(/^\/*/, '/').replace(/\/+$/, '');
     const root = `${base}${path}/`;
     const loc = (p: { slug?: unknown; is_homepage?: unknown }) =>

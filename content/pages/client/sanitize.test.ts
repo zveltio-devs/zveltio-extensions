@@ -16,7 +16,9 @@
  */
 
 import { describe, expect, test } from 'bun:test';
-import { safeFrameSrc, safeHref, safeHtml } from './sanitize.js';
+import sanitizeHtml from 'sanitize-html';
+import { HTML_RULES } from './html-rules.js';
+import { safeFrameSrc, safeHref, safeHtml, useServerSanitizer } from './sanitize.js';
 
 /** These run under bun, where there is no `window`, so this IS the server branch. */
 describe('safeHtml — the no-DOM branch', () => {
@@ -74,5 +76,16 @@ describe('safeHref / safeFrameSrc — author-typed URLs', () => {
     expect(safeFrameSrc('https://www.youtube.com/embed/x')).toBe('https://www.youtube.com/embed/x');
     expect(safeFrameSrc('javascript:alert(1)')).toBeNull();
     expect(safeFrameSrc('data:text/html,<script>')).toBeNull();
+  });
+});
+
+// Last: the sanitizer stays for the rest of the process.
+describe('safeHtml with the sanitizer of a server host', () => {
+  test('keeps headings and links, and nothing that runs', () => {
+    useServerSanitizer((html) => sanitizeHtml(html, HTML_RULES));
+    expect(safeHtml('<h2>Chairs</h2><p>See <a href="/shop">the shop</a></p>')).toBe('<h2>Chairs</h2><p>See <a href="/shop">the shop</a></p>');
+    const out = safeHtml('<h2 onclick="x()">Hi</h2><script>x()</script><a href="javascript:x()">y</a><img src=x onerror=alert(1)');
+    expect(out).toContain('<h2>Hi</h2>');
+    expect(out).not.toMatch(/onclick|script|onerror/);
   });
 });
