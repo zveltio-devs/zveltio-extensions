@@ -91,8 +91,9 @@ kept on the payment, and you give it back with **Give the money back**.
 
 - **Stripe:** refunding the order also gives the card its money back. If Stripe
   refuses, the order says paid again and the payment says why.
-- **NETOPIA:** give it back in the NETOPIA account. Its notice then marks the
-  payment and the order.
+- **NETOPIA:** give it back in the NETOPIA account: its specification has a call
+  for it, marked as not available yet. An order you refund here first says so on
+  its payment. NETOPIA's notice then marks the payment and the order.
 - Always the whole payment. A part of it is given back in the provider's account,
   and does not change the order here.
 

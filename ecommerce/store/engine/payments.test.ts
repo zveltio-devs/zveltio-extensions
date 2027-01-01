@@ -268,6 +268,19 @@ describe('NETOPIA', () => {
     const p = s.put('ec_payments', { provider: 'netopia', state: 'paid' });
     expect(await refusal(s.act('returnPayment', { id: p.id }))).toBe('refund_at_provider');
   });
+
+  it('an order refunded here says on its payment that the money is still to be given back, until the notice comes', async () => {
+    const s = await start();
+    const told = async (status: number) => {
+      await s.hear('netopiaWebhook', ...netopiaNotice('ORD-7-1', status));
+      await s.drain();
+    };
+    await told(3);
+    await s.act('refundOrder', { id: s.order.id });
+    expect(s.payment(s.id)).toMatchObject({ state: 'paid', error: expect.stringContaining('NETOPIA account') });
+    await told(8);
+    expect(s.payment(s.id)).toMatchObject({ state: 'refunded', error: null });
+  }, 30_000);
 });
 
 describe('what is sent', () => {
