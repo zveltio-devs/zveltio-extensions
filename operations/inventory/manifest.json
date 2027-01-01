@@ -3,7 +3,7 @@
   "displayName": "Inventory",
   "category": "operations",
   "description": "Warehouses, stock movements, average cost, purchase orders and reorder alerts for the shared products",
-  "version": "5.2.0",
+  "version": "5.2.1",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [

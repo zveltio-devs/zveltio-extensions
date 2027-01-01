@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.6 (2027-01-01)
+
+- fix: the French word for settings is the one the rest of Zveltio uses
+- chore: leaves out texts no screen shows any more
+
 ## 2.1.5 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

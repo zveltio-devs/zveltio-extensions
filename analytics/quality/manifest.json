@@ -3,7 +3,7 @@
   "displayName": "Data Quality",
   "category": "analytics",
   "description": "Data quality scans over the data API, as the scanning user: duplicates, missing values, outliers and optional AI normalization hints",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-quality",
@@ -157,8 +157,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "7fd0e32f956502e7668cfd63ba6c1fb46e60541499f624f7076b58bbad3eb9e2",
-    "sourceSha256": "dd2c347a76dd2cb2664abd8fcd411b40796bc46b0edfdebf073205e1e6e64bf1",
+    "engineSha256": "0d8f76a3d6a5ff1205ad33ba164aa4e77aeb2637bc336656b7bc0bb171f46f10",
+    "sourceSha256": "9965551f5d5a01d6f6354548f3e44bd6fc0bf3cad78d025011f36a886d9e469d",
     "schemaSha256": "bebbc1e7c53c60232b432130e989c3025e9860486fe7262499442dbe9668f2b7"
   }
 }

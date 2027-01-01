@@ -853,7 +853,7 @@ async function warning(host, s) {
 
 Legătura cu ANAF are o problemă. Verific-o în pagina de conectare e-Factura.` : "";
   return {
-    subject: late ? `e-Factura: termen depășit la ${late} din ${rows.length} facturi netrimise` : `e-Factura: ${rows.length} facturi de trimis la ANAF`,
+    subject: late ? `e-Factura: facturi netrimise ${rows.length}, cu termenul depășit ${late}` : `e-Factura: facturi de trimis la ANAF, ${rows.length}`,
     text: `Facturi netrimise la ANAF, cu termenul legal de 5 zile lucrătoare aproape sau depășit:
 
 ${lines.join(`

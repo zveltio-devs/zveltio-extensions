@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 5.1.0 (2027-01-01)
 
 - feat: an order's line can name a product by its SKU, which gives its name and unit and goes on to the reception note

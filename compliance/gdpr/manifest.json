@@ -3,7 +3,7 @@
   "displayName": "GDPR Compliance",
   "category": "compliance",
   "description": "GDPR register: consents, data-subject requests, processing activities, breaches",
-  "version": "4.1.4",
+  "version": "4.1.5",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-gdpr",

@@ -8671,13 +8671,11 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
-  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message, errors) {
+  constructor(status, code, message) {
     super(message);
     this.status = status;
     this.code = code;
-    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -56477,7 +56475,7 @@ class LabelService {
   static async generateBatchLabels(lots) {
     if (lots.length === 0)
       throw new Error("No lots to label");
-    return render2(lots, `Etichete \u2014 ${lots.length} loturi`);
+    return render2(lots, `Etichete, loturi: ${lots.length}`);
   }
 }
 

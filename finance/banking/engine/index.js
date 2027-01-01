@@ -461,7 +461,7 @@ var importMT940 = async (input, host) => {
   }
   const parsed = parseMT940(content);
   if (parsed.unparsed.length) {
-    throw new ActionRefusal(400, "mt940_unparsed", `${parsed.unparsed.length} statement line(s) could not be read; nothing was imported.`);
+    throw new ActionRefusal(400, "mt940_unparsed", `Statement lines that could not be read: ${parsed.unparsed.length}. Nothing was imported.`);
   }
   if (!parsed.transactions.length)
     throw new ActionRefusal(400, "mt940_empty", "The statement holds no transactions.");

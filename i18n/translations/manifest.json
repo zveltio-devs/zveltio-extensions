@@ -3,7 +3,7 @@
   "displayName": "Translations",
   "category": "i18n",
   "description": "Internationalization: locales, translation keys, per-locale values, a glossary and approvals",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-translations",
