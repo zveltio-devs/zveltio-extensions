@@ -689,9 +689,12 @@ var refundOrder = async (input, host) => {
   const refunded = await step(host, d.id, [String(order.status)], { status: "refunded", payment_status: "refunded" });
   if (d.restock && order.status !== "cancelled")
     await returnStock(host, order);
-  for (const p of await all(host, PAYMENTS, { order_id: d.id, state: "paid" }))
+  for (const p of await all(host, PAYMENTS, { order_id: d.id, state: "paid" })) {
     if (p.provider === "stripe")
       await giveBack(host, p);
+    else
+      await host.collections.update(PAYMENTS, String(p.id), { error: "Not given back yet: do it in the NETOPIA account. This payment then follows by itself." });
+  }
   return refunded;
 };
 var saveCart = async (input, host) => {

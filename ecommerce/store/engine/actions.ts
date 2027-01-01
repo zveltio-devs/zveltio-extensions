@@ -624,6 +624,7 @@ async function giveBack(host: Host, payment: Row) {
 }
 
 /** Give one card payment back: one made twice, one made for a cancelled order, or one whose refund failed. */
+// NETOPIA's API has a call for it (`/operation/credit`), which its specification still marks as not available.
 const returnPayment: ExtensionAction = async (input, host) => {
   const payment = await load(host, PAYMENTS, (input as { id: string }).id, 'payment');
   if (payment.provider !== 'stripe') throw new ActionRefusal(409, 'refund_at_provider', 'Give this money back in the NETOPIA account; the payment follows by itself.');
@@ -791,7 +792,11 @@ const refundOrder: ExtensionAction = async (input, host) => {
   if (order.status === 'refunded') throw new ActionRefusal(409, 'order_status', 'The order is already refunded.');
   const refunded = await step(host, d.id, [String(order.status)], { status: 'refunded', payment_status: 'refunded' });
   if (d.restock && order.status !== 'cancelled') await returnStock(host, order);
-  for (const p of await all(host, PAYMENTS, { order_id: d.id, state: 'paid' })) if (p.provider === 'stripe') await giveBack(host, p);
+  for (const p of await all(host, PAYMENTS, { order_id: d.id, state: 'paid' })) {
+    if (p.provider === 'stripe') await giveBack(host, p);
+    // Said on the payment, or the order reads as refunded and nobody gives the money back. NETOPIA's notice clears it.
+    else await host.collections.update(PAYMENTS, String(p.id), { error: 'Not given back yet: do it in the NETOPIA account. This payment then follows by itself.' });
+  }
   return refunded;
 };
 
