@@ -57,7 +57,6 @@
   "communications.mail.ui.folder": "Map",
   "communications.mail.ui.forward": "Doorsturen",
   "communications.mail.ui.fromLabel": "From:",
-  "communications.mail.ui.imagesBlocked": "Externe afbeeldingen geblokkeerd — ze kunnen de afzender vertellen dat u dit hebt geopend.",
   "communications.mail.ui.imapIncoming": "IMAP (Incoming)",
   "communications.mail.ui.imap_gmail_com": "imap.gmail.com",
   "communications.mail.ui.markRead": "Markeren als gelezen",
@@ -78,7 +77,6 @@
   "communications.mail.ui.send": "Verzenden",
   "communications.mail.ui.sendPending": "Wordt nog verzonden; het concept blijft in Concepten tot het weg is.",
   "communications.mail.ui.sent": "Verzonden",
-  "communications.mail.ui.showImages": "Externe afbeeldingen tonen",
   "communications.mail.ui.smtpOutgoing": "SMTP (Outgoing)",
   "communications.mail.ui.smtp_gmail_com": "smtp.gmail.com",
   "communications.mail.ui.star": "Ster toevoegen",
@@ -88,5 +86,6 @@
   "communications.mail.ui.toLabel": "To:",
   "communications.mail.ui.unstar": "Ster verwijderen",
   "communications.mail.ui.write_your_message": "Schrijf je bericht...",
-  "communications.mail.tab.drafts": "Concepten"
+  "communications.mail.tab.drafts": "Concepten",
+  "communications.mail.ui.alwaysShowImages": "Altijd tonen van deze afzender"
 }

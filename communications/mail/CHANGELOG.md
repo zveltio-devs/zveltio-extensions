@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.1.0 (2027-01-01)
+
+- feat: images from the internet in a message can be shown: of that message, or from then on of everybody it came from ("Always show from this sender"). They stay blocked until asked, because they tell the sender the message was opened. A contact's new "Always show images" takes the choice back
+- feat: To, Cc and Bcc offer the contacts while you type
+- feat: a draft's identities are those of its own account, and selected messages are moved to a folder of the account being read; both lists mixed every account's
+- Needs the engine after 3.0.0-beta.158
+
 ## 5.0.2 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

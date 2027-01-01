@@ -57,7 +57,6 @@
   "communications.mail.ui.folder": "Dosar",
   "communications.mail.ui.forward": "Redirecționează",
   "communications.mail.ui.fromLabel": "De la:",
-  "communications.mail.ui.imagesBlocked": "Imagini externe blocate — pot spune expeditorului că ai deschis mesajul.",
   "communications.mail.ui.imapIncoming": "IMAP (intrare)",
   "communications.mail.ui.imap_gmail_com": "imap.gmail.com",
   "communications.mail.ui.markRead": "Marchează ca citit",
@@ -78,7 +77,6 @@
   "communications.mail.ui.send": "Trimite",
   "communications.mail.ui.sendPending": "Se trimite încă; ciorna rămâne în Ciorne până pleacă.",
   "communications.mail.ui.sent": "Trimis",
-  "communications.mail.ui.showImages": "Arată imaginile externe",
   "communications.mail.ui.smtpOutgoing": "SMTP (ieșire)",
   "communications.mail.ui.smtp_gmail_com": "smtp.gmail.com",
   "communications.mail.ui.star": "Marchează cu stea",
@@ -88,5 +86,6 @@
   "communications.mail.ui.toLabel": "Către:",
   "communications.mail.ui.unstar": "Elimină steaua",
   "communications.mail.ui.write_your_message": "Scrie mesajul tău...",
-  "communications.mail.tab.drafts": "Ciorne"
+  "communications.mail.tab.drafts": "Ciorne",
+  "communications.mail.ui.alwaysShowImages": "Arată mereu de la acest expeditor"
 }

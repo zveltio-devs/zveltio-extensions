@@ -53,6 +53,33 @@ const m1 = { id: 'm1', account_id: 'a1', folder_id: 'f1' };
 const m2 = { id: 'm2', account_id: 'a2', folder_id: 'f9' };
 const run = (name: string, input: Row, h: ReturnType<typeof host>) => ext.actions[name](input, h);
 
+describe('trustSender', () => {
+  const from = { ...m1, from_address: 'Ana@firma.ro', from_name: 'Ana' };
+  it("makes the sender a contact whose images are shown", async () => {
+    const h = host([from]);
+    expect(await run('trustSender', { message_id: 'm1' }, h)).toEqual({ ok: true });
+    expect(h.inserted).toEqual([{ collection: 'mail_contacts', data: { email_address: 'Ana@firma.ro', display_name: 'Ana', show_images: true } }]);
+  });
+
+  it("changes the caller's own contact, never a colleague's", async () => {
+    const colleague = { id: 'c1', in: 'mail_contacts', email_address: 'Ana@firma.ro', created_by: 'dan' };
+    const own = { ...colleague, id: 'c2', created_by: 'me' };
+    const h = host([from, colleague, own]);
+    await run('trustSender', { message_id: 'm1' }, h);
+    expect(h.updates.at(-1)).toMatchObject({ id: 'c2', data: { show_images: true } });
+    expect(h.inserted).toEqual([]);
+    const admin = host([from, colleague]);
+    await run('trustSender', { message_id: 'm1' }, admin);
+    expect(admin.updates.map((u) => u.id)).toEqual(['m1']);
+    expect(admin.inserted).toHaveLength(1);
+  });
+
+  it('refuses a message the caller cannot read, or one with no sender', async () => {
+    await expect(run('trustSender', { message_id: 'm1' }, host([]))).rejects.toMatchObject({ status: 404 });
+    await expect(run('trustSender', { message_id: 'm1' }, host([m1]))).rejects.toMatchObject({ code: 'no_sender' });
+  });
+});
+
 describe('sync', () => {
   it('queues an idle account, under a precondition on its status', async () => {
     const h = host([acct]);
