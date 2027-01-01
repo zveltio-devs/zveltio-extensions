@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -550,6 +552,17 @@ function isValidCui(value) {
     sum += Number(padded[i]) * Number(key[i]);
   return sum * 10 % 11 % 10 === Number(digits.slice(-1));
 }
+function isValidCnp(value) {
+  const cnp = String(value).trim();
+  if (!/^[1-9]\d{12}$/.test(cnp))
+    return false;
+  const key = "279146358279";
+  let sum = 0;
+  for (let i = 0;i < 12; i++)
+    sum += Number(cnp[i]) * Number(key[i]);
+  const rest = sum % 11;
+  return (rest === 10 ? 1 : rest) === Number(cnp[12]);
+}
 async function findSeries(host, docType, series) {
   const found = records(await host.collections.list("document_series", {
     filter: { doc_type: docType, ...series && { series } },
@@ -763,7 +776,8 @@ var createInvoice = async (input, host) => {
     throw new ActionRefusal(400, "client_tax_id_required", "An invoice to a company names its tax code (Cod fiscal art. 319).");
   }
   const roClient = !d.client_country || d.client_country.toUpperCase() === "RO";
-  if (d.client_tax_id && roClient && !isValidCui(d.client_tax_id)) {
+  const personal = d.client_type !== "company" && isValidCnp(d.client_tax_id ?? "");
+  if (d.client_tax_id && roClient && !personal && !isValidCui(d.client_tax_id)) {
     throw new ActionRefusal(400, "client_tax_id_invalid", `"${d.client_tax_id}" is not a valid Romanian tax code: the check digit does not match.`);
   }
   if (regime === "exempt" && !d.vat_exemption_reason) {

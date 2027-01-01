@@ -3,7 +3,7 @@
 // its checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal, todayIn } from '@zveltio/sdk/extension';
-import { invoicingActions as a, documentHtml, isValidCui, runDue } from './actions';
+import { invoicingActions as a, documentHtml, isValidCnp, isValidCui, runDue } from './actions';
 import jobs from './jobs';
 
 type Row = Record<string, unknown>;
@@ -189,6 +189,14 @@ describe('createInvoice', () => {
     const inv = (await a.createInvoice({ ...BASE, vat_regime: 'reverse_charge' }, host as never)) as Row;
     const cn = await a.createCreditNote({ reason: 'Retur', original_invoice_id: inv.id, lines: [{ description: 'x', unit_price: 100 }] }, host as never);
     expect(cn).toMatchObject({ tax_amount: 0, total: 100 });
+  });
+
+  it('a private person may have their CNP on the invoice, a company may not', async () => {
+    const { host } = await setup();
+    const inv = await a.createInvoice({ ...BASE, client_type: 'individual', client_tax_id: '9000101000003' }, host as never);
+    expect(inv).toMatchObject({ client_tax_id: '9000101000003' });
+    await refusal(a.createInvoice({ ...BASE, client_type: 'individual', client_tax_id: '9000101000004' }, host as never), 'client_tax_id_invalid');
+    await refusal(a.createInvoice({ ...BASE, client_type: 'company', client_tax_id: '9000101000003' }, host as never), 'client_tax_id_invalid');
   });
 
   it('refuses what an invoice may not be', async () => {
@@ -663,6 +671,12 @@ describe('saveCompany', () => {
     await Promise.all([a.saveCompany({ name: 'A' }, host as never), a.saveCompany({ name: 'B' }, host as never)]);
     expect(rows('company_profile')).toHaveLength(1);
   });
+});
+
+it('isValidCnp', () => {
+  expect(isValidCnp('9000101000003')).toBe(true);
+  expect(isValidCnp('9000101000004')).toBe(false);
+  expect(isValidCnp('14399840')).toBe(false);
 });
 
 it('isValidCui', () => {
