@@ -323,7 +323,7 @@ const cancelProduction: ExtensionAction = async (input, host) => {
 type Check = { ccp: string; value: number; unit: string; limit_min?: number; limit_max?: number; ok: boolean; checked_at?: string };
 
 /** A reading outside its limits is not ok, whatever was ticked; the time defaults to now. */
-const checkRow = (orderId: unknown, c: Check) => ({
+const checkRow = (orderId: unknown, c: Check, at = now()) => ({
   production_order_id: orderId,
   ccp: c.ccp,
   value: c.value,
@@ -331,7 +331,7 @@ const checkRow = (orderId: unknown, c: Check) => ({
   limit_min: c.limit_min ?? null,
   limit_max: c.limit_max ?? null,
   ok: c.ok && (c.limit_min == null || c.value >= c.limit_min) && (c.limit_max == null || c.value <= c.limit_max),
-  checked_at: c.checked_at ?? now(),
+  checked_at: c.checked_at ?? at,
 });
 
 /** One critical-control-point reading; the engine stamps who recorded it. */
@@ -376,7 +376,9 @@ const completeProduction: ExtensionAction = async (input, host) => {
     reference_id: order.id,
     reference_number: order.order_number,
   });
-  for (const c of d.haccp_checks ?? []) await host.collections.insert(CHECKS, checkRow(order.id, c));
+  // Checks sent together are of one moment, so the report orders them by name.
+  const at = now();
+  for (const c of d.haccp_checks ?? []) await host.collections.insert(CHECKS, checkRow(order.id, c, at));
   return done;
 };
 

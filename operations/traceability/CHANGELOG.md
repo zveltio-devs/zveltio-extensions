@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.2 (2027-01-02)
+
+- Critical-point checks sent together when an order is completed carry the same time, so the HACCP report lists them by name; they could come in the order they were written.
+
 ## 4.1.1 (2027-01-01)
 
 - fix: the title of a sheet of labels reads well for one lot too
