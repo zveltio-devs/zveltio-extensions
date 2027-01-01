@@ -354,6 +354,103 @@
           "label": "Kolejność"
         }
       }
+    },
+    {
+      "name": "product_id",
+      "type": "m2o",
+      "label": "Product",
+      "indexed": true,
+      "options": {
+        "related_collection": "products"
+      },
+      "translations": {
+        "ro": {
+          "label": "Produs"
+        },
+        "de": {
+          "label": "Produkt"
+        },
+        "fr": {
+          "label": "Produit"
+        },
+        "es": {
+          "label": "Producto"
+        },
+        "it": {
+          "label": "Prodotto"
+        },
+        "hu": {
+          "label": "Termék"
+        },
+        "nl": {
+          "label": "Product"
+        },
+        "pl": {
+          "label": "Produkt"
+        }
+      }
+    },
+    {
+      "name": "stock_quantity",
+      "type": "decimal",
+      "label": "Quantity in stock units",
+      "translations": {
+        "ro": {
+          "label": "Cantitate în unitatea de stoc"
+        },
+        "de": {
+          "label": "Menge in Lagereinheit"
+        },
+        "fr": {
+          "label": "Quantité en unité de stock"
+        },
+        "es": {
+          "label": "Cantidad en unidad de stock"
+        },
+        "it": {
+          "label": "Quantità in unità di magazzino"
+        },
+        "hu": {
+          "label": "Mennyiség készletegységben"
+        },
+        "nl": {
+          "label": "Aantal in voorraadeenheid"
+        },
+        "pl": {
+          "label": "Ilość w jednostce magazynowej"
+        }
+      }
+    },
+    {
+      "name": "stocked_at",
+      "type": "datetime",
+      "label": "In stock since",
+      "translations": {
+        "ro": {
+          "label": "Intrat în stoc la"
+        },
+        "de": {
+          "label": "Im Lager seit"
+        },
+        "fr": {
+          "label": "En stock depuis"
+        },
+        "es": {
+          "label": "En stock desde"
+        },
+        "it": {
+          "label": "In magazzino dal"
+        },
+        "hu": {
+          "label": "Készleten ettől"
+        },
+        "nl": {
+          "label": "Op voorraad sinds"
+        },
+        "pl": {
+          "label": "W magazynie od"
+        }
+      }
     }
   ],
   "relations": [
@@ -364,6 +461,16 @@
       "target": "purchase_invoices",
       "targetField": "id",
       "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "purchase_lines_product_id",
+      "type": "m2o",
+      "field": "product_id",
+      "target": "products",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
       "onUpdate": "CASCADE",
       "metadata": {}
     }

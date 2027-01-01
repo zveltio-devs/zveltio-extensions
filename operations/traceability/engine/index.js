@@ -8671,11 +8671,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -57017,6 +57019,7 @@ var directDispatch = async (input, host) => {
     notes: d.notes ?? null
   });
 };
+var UNITS = ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"];
 var importInvoice = async (input, host) => {
   const { invoice_id } = input;
   const invoice = await load(host, "invoices", invoice_id, "invoice");
@@ -57024,25 +57027,41 @@ var importInvoice = async (input, host) => {
     throw new ActionRefusal(409, "invoice_not_issued", `The ${invoice.doc_type} is ${invoice.status}.`);
   }
   const created = [];
-  for (const line of await all(host, "invoice_lines", { invoice_id })) {
-    const lotId = line.metadata?.lot_id;
-    if (typeof lotId !== "string")
-      continue;
-    const lot = await host.collections.read(LOTS, lotId);
-    if (lot?.status !== "available")
+  const lines = await all(host, "invoice_lines", { invoice_id });
+  const products = [...new Set(lines.flatMap((l) => l.product_id ? [String(l.product_id)] : []))];
+  const traced = new Set((products.length ? await all(host, PROFILES, { product_id: { in: products } }) : []).map((p) => String(p.product_id)));
+  const asked = new Map;
+  const ask = (lot, q) => lot && asked.set(String(lot), qty((asked.get(String(lot)) ?? 0) + qty(q)));
+  if (traced.size)
+    for (const d of await all(host, DISPATCHES, { status: "pending" }))
+      ask(d.lot_id, d.quantity_invoiced);
+  const soonest = (l) => String(l.best_before_date ?? "9999").slice(0, 10);
+  const unitOf = (line) => UNITS.find((u) => u === String(line.unit ?? "").toLowerCase());
+  const propose = async (product, q, unit) => (await all(host, LOTS, { product_id: product, status: "available" })).filter((l) => !unit || l.unit === unit).filter((l) => qty(qty(l.quantity_remaining) - (asked.get(String(l.id)) ?? 0)) >= q && soonest(l) >= todayIn(host.timezone)).sort((x, y) => soonest(x).localeCompare(soonest(y)) || String(x.lot_number).localeCompare(String(y.lot_number)))[0];
+  for (const line of lines) {
+    const named = line.metadata?.lot_id;
+    const product = line.product_id && traced.has(String(line.product_id)) ? String(line.product_id) : null;
+    if (typeof named !== "string" && !product)
       continue;
     if (await first(host, DISPATCHES, { invoice_line_id: line.id }))
       continue;
+    let lot = typeof named === "string" ? await host.collections.read(LOTS, named) : null;
+    if (lot?.status !== "available")
+      lot = product ? await propose(product, qty(line.quantity), unitOf(line)) ?? null : null;
+    if (!lot && !product)
+      continue;
+    ask(lot?.id, line.quantity);
+    const unit = lot?.unit ?? unitOf(line) ?? "buc";
     created.push(await host.collections.insert(DISPATCHES, {
       invoice_id,
       invoice_number: invoice.number ?? null,
       invoice_line_id: line.id,
       customer_id: invoice.client_id ?? null,
       customer_name: invoice.client_name ?? null,
-      lot_id: lotId,
+      lot_id: lot?.id ?? null,
       item_name_from_invoice: line.description ?? null,
       quantity_invoiced: qty(line.quantity),
-      unit: lot.unit,
+      unit,
       status: "pending"
     }));
   }

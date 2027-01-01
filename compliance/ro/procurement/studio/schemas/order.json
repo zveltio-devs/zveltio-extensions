@@ -104,6 +104,28 @@
       ]
     },
     {
+      "action": "linkInvoices",
+      "label": "compliance.ro.procurement.action.invoice",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "number"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "approved",
+            "received"
+          ]
+        }
+      ]
+    },
+    {
       "action": "cancelOrder",
       "label": "compliance.ro.procurement.action.cancel",
       "tone": "danger",
@@ -157,6 +179,7 @@
         }
       ],
       "fields": [
+        "product_id",
         "description",
         "quantity",
         "unit",
@@ -199,6 +222,42 @@
       ],
       "sort": "-date",
       "open": "procurement.reception"
+    },
+    {
+      "title": "compliance.ro.procurement.invoices",
+      "type": "list",
+      "collection": "procurement_order_invoices",
+      "filter": [
+        {
+          "field": "order_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "number",
+          "display": "mono"
+        },
+        "issue_date",
+        "total",
+        "currency"
+      ],
+      "sort": "-issue_date",
+      "rowActions": [
+        {
+          "action": "unlinkInvoice",
+          "label": "compliance.ro.procurement.action.unlink",
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          }
+        }
+      ]
     },
     {
       "title": "compliance.ro.procurement.decisions",

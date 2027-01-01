@@ -16,6 +16,9 @@ when the goods come in parts, with the batch and its expiry. What comes in raise
 stock and works out the average cost again. An order in another currency asks for the
 exchange rate of the day, because stock is valued in lei.
 
+Without an order, a supplier's invoice brings its goods in from **Supplier invoices**, with
+**Into stock**.
+
 ## What to look at
 
 - **Below the reorder point**, on Products;

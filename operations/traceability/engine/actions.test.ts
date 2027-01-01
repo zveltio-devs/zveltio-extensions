@@ -316,6 +316,32 @@ describe('tracing, recalls and dispatches', () => {
   });
 });
 
+describe('an invoice whose lines name products', () => {
+  it('proposes the lot that expires first and holds enough, once per lot, or waits for a person', async () => {
+    const t = fakeHost();
+    const item = await product(t, 'FLOUR');
+    const lot = async (quantity_initial: number, best_before_date: string) => {
+      const l = id(await a.receiveLot({ product_id: item, quantity_initial, unit: 'kg', best_before_date }, t.host));
+      await a.releaseLot({ id: l }, t.host);
+      return l;
+    };
+    await lot(50, '2020-01-01');
+    const late = await lot(50, '2999-12-01');
+    const soon = await lot(5, '2999-06-01');
+    const inv = id(await t.c.insert('invoices', { number: 'F-2', doc_type: 'invoice', status: 'sent', client_name: 'Shop' }));
+    const line = (d: Row) => t.c.insert('invoice_lines', { invoice_id: inv, description: 'Făină', unit: 'kg', metadata: {}, ...d });
+    await line({ product_id: item, quantity: '4' });
+    await line({ product_id: item, quantity: '4' });
+    await line({ product_id: item, quantity: '400' });
+    await line({ product_id: item, quantity: '1', unit: 'sac' });
+    await line({ product_id: 'not-traced', quantity: '1' });
+    expect(((await a.importInvoice({ invoice_id: inv }, t.host)) as Row).created).toBe(4);
+    expect(t.rows('trace_dispatches').map((d) => [d.lot_id, d.unit])).toEqual([[soon, 'kg'], [late, 'kg'], [null, 'kg'], [null, 'sac']]);
+    expect(((await a.importInvoice({ invoice_id: inv }, t.host)) as Row).created).toBe(0);
+    await refusal(a.confirmDispatch({ id: id(t.rows('trace_dispatches')[2]), quantity_dispatched: 1 }, t.host), 'no_lot');
+  });
+});
+
 describe('the shared records', () => {
   it('a lot shows its product, what traceability adds to it, and its supplier; goods go to a partner', async () => {
     const t = fakeHost();

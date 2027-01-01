@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'bun:test';
 import { type TestHostOptions, testHost } from '@zveltio/sdk/testing';
 import { generateUBLXML } from '../../../compliance/ro/efactura/engine/ubl-generator';
+import { inventoryActions } from '../../../operations/inventory/engine/actions';
 import { purchaseActions as actions } from './actions';
 import { Unreadable, invoiceXml } from './archive';
 import jobs from './jobs';
@@ -336,5 +337,63 @@ describe('by hand', () => {
     const [first] = t.rows('purchase_invoices') as Row[];
     await t.action('deleteInvoice', { id: first!.id });
     expect(t.rows('purchase_invoices')).toHaveLength(1);
+  });
+});
+
+describe('products and stock', () => {
+  const INVENTORY = { dir: new URL('../../../operations/inventory/', import.meta.url), actions: inventoryActions };
+  const stocked = (rows: Row = {}) =>
+    world(
+      {
+        products: [
+          { id: P1, sku: 'UTP', name: 'Cablu', unit: 'm', kind: 'product', is_active: true },
+          { id: P2, sku: 'RJ45', name: 'Mufe', unit: 'buc', kind: 'product', is_active: true },
+        ],
+        warehouses: [{ id: W1, name: 'Central', is_active: true }],
+        ...rows,
+      },
+      { with: [MASTER, INVENTORY] },
+    );
+  const P1 = '00000000-0000-4000-8000-0000000000a1';
+  const P2 = '00000000-0000-4000-8000-0000000000a2';
+  const W1 = '00000000-0000-4000-8000-0000000000b1';
+  const lineOf = (t: ReturnType<typeof stocked>, invoice: Row) => (t.rows('purchase_lines') as Row[]).filter((l) => l.invoice_id === invoice.id);
+  const read = async (t: ReturnType<typeof stocked>, o: Row) => {
+    const file = { id: '00000000-0000-4000-8000-0000000000f1', name: 'f.xml', mimetype: 'text/xml', size: 1, bytes: new TextEncoder().encode(efactura(o)) };
+    return (await t.action('importFile', { file: file.id }, { files: { read: [file] } })) as Row;
+  };
+
+  it('remembers the product a supplier’s item is, and takes the goods in once, at what they cost', async () => {
+    const t = stocked();
+    const first = await read(t, {});
+    expect(await refusal(t.action('intoStock', { id: first.id }))).toBe('nothing_to_stock');
+    const [cable] = lineOf(t, first);
+    await t.action('setLineProduct', { id: cable!.id, product_id: P1, units: 2 });
+    expect(await t.action('intoStock', { id: first.id })).toEqual({ moved: 1, warehouse: 'Central' });
+    expect(t.rows('stock_levels')).toMatchObject([{ product_id: P1, quantity: 400 }]);
+    expect(t.rows('stock_movements')).toMatchObject([{ type: 'in', quantity: 400, unit_cost: 0.25, reference: 'Dante International SA: FCT 0012' }]);
+    expect(await refusal(t.action('intoStock', { id: first.id }))).toBe('nothing_to_stock');
+    expect(await refusal(t.action('setLineProduct', { id: cable!.id, product_id: P2 }))).toBe('in_stock');
+
+    const next = await read(t, { number: 'FCT 0013' });
+    expect(lineOf(t, next)).toMatchObject([{ product_id: P1, stock_quantity: 400 }, { description: 'Carte' }]);
+    await t.action('setLineProduct', { id: lineOf(t, next)[0]!.id });
+    expect(lineOf(t, next)[0]).toMatchObject({ product_id: null, stock_quantity: null });
+    expect(t.rows('purchase_items')).toHaveLength(0);
+  });
+
+  it('does not take in twice goods of an invoice typed before its e-Factura, or received on their order', async () => {
+    const supplier = { id: '00000000-0000-4000-8000-0000000000c1', name: 'Dante', legal_name: 'Dante International SA', tax_id: '14399840', is_supplier: true };
+    const t = stocked({ partners: [supplier] });
+    const line = { description: 'Cablu', quantity: 100, unit_price: 1, vat_rate: 21 };
+    const typed = { supplier_id: supplier.id, number: 'FCT 0012', issue_date: '2026-12-10' };
+    expect(await refusal(t.action('createInvoice', { ...typed, lines: [{ ...line, product: 'nope' }] }))).toBe('product_not_found');
+    const inv = (await t.action('createInvoice', { ...typed, lines: [{ ...line, product: 'UTP' }] })) as Row;
+    await t.action('intoStock', { id: inv.id, warehouse: 'central' });
+    await read(t, {});
+    const lines = lineOf(t, inv);
+    expect(lines).toHaveLength(2);
+    expect(lines.every((l) => l.stocked_at)).toBe(true);
+    expect(t.rows('stock_levels')).toMatchObject([{ quantity: 100 }]);
   });
 });

@@ -302,3 +302,23 @@ describe('reports', () => {
     expect(readActionResult(await a.showExpiring({ days: 5 }, host))).toMatchObject({ kind: 'view', view: { filter: [{ value: soon }, { value: 0 }] } });
   });
 });
+
+describe('takeIn', () => {
+  it('brings goods into the named warehouse, or the only one, and not what an order received', async () => {
+    const { host, rows } = fakeHost();
+    const id = async (c: string, d: Row) => String((await host.collections.insert(c, d)).id);
+    const p = await id('products', { name: 'Cablu' });
+    const s = await id('products', { name: 'Montaj', kind: 'service' });
+    const lines = [{ product_id: p, quantity: 10, unit_cost: 2.5 }, { product_id: s, quantity: 1, unit_cost: 50 }];
+    const taken = (o: Row) => a.takeIn({ reference: 'F-1', lines, ...o }, host as never);
+    await expect(taken({})).rejects.toMatchObject({ code: 'no_warehouse' });
+    await id('warehouses', { name: 'Central', is_active: true });
+    expect(await taken({})).toEqual({ moved: 1, warehouse: 'Central' });
+    await id('warehouses', { name: 'Nord', is_active: true });
+    await expect(taken({})).rejects.toMatchObject({ code: 'which_warehouse' });
+    expect(await taken({ warehouse: ' nord' })).toEqual({ moved: 1, warehouse: 'Nord' });
+    expect(rows('stock_levels')).toHaveLength(2);
+    await id('purchase_orders', { number: 'PO-00001', status: 'partial' });
+    await expect(taken({ warehouse: 'Nord', order: 'PO-00001' })).rejects.toMatchObject({ code: 'already_received' });
+  });
+});

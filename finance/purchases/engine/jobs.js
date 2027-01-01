@@ -4,11 +4,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -330,6 +332,7 @@ var INVOICES = "purchase_invoices";
 var LINES = "purchase_lines";
 var PROBLEMS = "purchase_problems";
 var PARTNERS = "partners";
+var ITEMS = "purchase_items";
 var MESSAGES = "efactura_messages";
 var records = (res) => res.records ?? [];
 async function supplierId(host, s) {
@@ -371,27 +374,48 @@ async function sameDocument(host, of) {
   };
   return records(await host.collections.list(INVOICES, { filter, limit: 1, count: "none" }))[0];
 }
+var itemOf = (line) => String(line.item_code || line.description).slice(0, 500);
+var qty = (v) => Math.round(v * 1e4) / 1e4;
+async function withProducts(host, supplierId, lines) {
+  const items = [...new Set(lines.filter((l) => !l.product_id).map(itemOf))];
+  if (!supplierId || !items.length)
+    return lines;
+  const known = new Map;
+  for (let i = 0;i < items.length; i += 50) {
+    const filter = { supplier_id: supplierId, item: { in: items.slice(i, i + 50) } };
+    for (const k of records(await host.collections.list(ITEMS, { filter, limit: 50, count: "none" })))
+      known.set(String(k.item), k);
+  }
+  return lines.map((l) => {
+    const k = l.product_id ? undefined : known.get(itemOf(l));
+    return k ? { ...l, product_id: k.product_id, stock_quantity: qty(Number(l.quantity) * Number(k.units)) } : l;
+  });
+}
 async function insertLines(host, invoiceId, lines) {
   for (const [sort_order, l] of lines.entries())
     await host.collections.insert(LINES, { invoice_id: invoiceId, sort_order, ...l });
 }
 async function dropLines(host, invoiceId) {
+  let stocked = null;
   for (;; ) {
     const ls = records(await host.collections.list(LINES, { filter: { invoice_id: invoiceId }, limit: 500, count: "none" }));
-    for (const l of ls)
+    for (const l of ls) {
+      stocked ??= l.stocked_at;
       await host.collections.delete(LINES, String(l.id));
+    }
     if (ls.length < 500)
-      return;
+      return stocked;
   }
 }
 async function recordRead(host, inv, from) {
   const supplier_id = await supplierId(host, inv.supplier);
   const row = { ...inv.head, ...supplierCopy(inv.supplier), supplier_id, ...from };
   const same = await sameDocument(host, row);
+  const lines = await withProducts(host, supplier_id, inv.lines);
   if (!same) {
     const made = await host.collections.insert(INVOICES, row);
     try {
-      await insertLines(host, made.id, inv.lines);
+      await insertLines(host, made.id, lines);
     } catch (err) {
       await host.collections.delete(INVOICES, String(made.id));
       throw err;
@@ -403,8 +427,8 @@ async function recordRead(host, inv, from) {
     throw new ActionRefusal(409, "already_recorded", `Invoice ${same.number} of ${same.supplier_name} is already recorded.`);
   }
   if (same.source === "manual" && same.status === "received") {
-    await dropLines(host, id);
-    await insertLines(host, id, inv.lines);
+    const stocked_at = await dropLines(host, id);
+    await insertLines(host, id, stocked_at ? lines.map((l) => ({ ...l, stocked_at })) : lines);
     return host.collections.update(INVOICES, id, { ...row, due_date: row.due_date ?? same.due_date }, { expect: { status: ["received"] } });
   }
   if (Number(same.total) !== inv.head.total || same.currency !== inv.head.currency) {

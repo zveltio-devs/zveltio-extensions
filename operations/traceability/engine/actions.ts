@@ -683,10 +683,15 @@ const directDispatch: ExtensionAction = async (input, host) => {
   });
 };
 
+/** The units a lot is counted in; a product's own unit may be another word. */
+const UNITS = ['kg', 'g', 'l', 'ml', 'buc', 'cutie', 'sac', 'palet'];
+
 /**
- * One pending dispatch per line of an invoice (`finance/invoicing`) whose
- * `metadata.lot_id` names an available lot. A line already imported is skipped,
- * so importing the same invoice again adds nothing.
+ * One pending dispatch per line of an invoice (`finance/invoicing`) that is a
+ * traced product, or whose `metadata.lot_id` names an available lot. For a
+ * product it proposes the lot that expires first and still holds all of it;
+ * with none, the dispatch waits for a person to assign one. A line already
+ * imported is skipped, so importing the same invoice again adds nothing.
  */
 const importInvoice: ExtensionAction = async (input, host) => {
   const { invoice_id } = input as { invoice_id: string };
@@ -696,12 +701,30 @@ const importInvoice: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'invoice_not_issued', `The ${invoice.doc_type} is ${invoice.status}.`);
   }
   const created: Row[] = [];
-  for (const line of await all(host, 'invoice_lines', { invoice_id })) {
-    const lotId = (line.metadata as Row | null)?.lot_id;
-    if (typeof lotId !== 'string') continue;
-    const lot = await host.collections.read(LOTS, lotId);
-    if (lot?.status !== 'available') continue;
+  const lines = await all(host, 'invoice_lines', { invoice_id });
+  const products = [...new Set(lines.flatMap((l) => (l.product_id ? [String(l.product_id)] : [])))];
+  const traced = new Set((products.length ? await all(host, PROFILES, { product_id: { in: products } }) : []).map((p) => String(p.product_id)));
+  // What other dispatches, and this invoice's earlier lines, already ask of each lot.
+  const asked = new Map<string, number>();
+  const ask = (lot: unknown, q: unknown) => lot && asked.set(String(lot), qty((asked.get(String(lot)) ?? 0) + qty(q)));
+  if (traced.size) for (const d of await all(host, DISPATCHES, { status: 'pending' })) ask(d.lot_id, d.quantity_invoiced);
+  const soonest = (l: Row) => String(l.best_before_date ?? '9999').slice(0, 10);
+  const unitOf = (line: Row) => UNITS.find((u) => u === String(line.unit ?? '').toLowerCase());
+  const propose = async (product: string, q: number, unit?: string) =>
+    (await all(host, LOTS, { product_id: product, status: 'available' }))
+      .filter((l) => !unit || l.unit === unit)
+      .filter((l) => qty(qty(l.quantity_remaining) - (asked.get(String(l.id)) ?? 0)) >= q && soonest(l) >= todayIn(host.timezone))
+      .sort((x, y) => soonest(x).localeCompare(soonest(y)) || String(x.lot_number).localeCompare(String(y.lot_number)))[0];
+  for (const line of lines) {
+    const named = (line.metadata as Row | null)?.lot_id;
+    const product = line.product_id && traced.has(String(line.product_id)) ? String(line.product_id) : null;
+    if (typeof named !== 'string' && !product) continue;
     if (await first(host, DISPATCHES, { invoice_line_id: line.id })) continue;
+    let lot = typeof named === 'string' ? await host.collections.read(LOTS, named) : null;
+    if (lot?.status !== 'available') lot = product ? ((await propose(product, qty(line.quantity), unitOf(line))) ?? null) : null;
+    if (!lot && !product) continue;
+    ask(lot?.id, line.quantity);
+    const unit = lot?.unit ?? unitOf(line) ?? 'buc';
     created.push(
       await host.collections.insert(DISPATCHES, {
         invoice_id,
@@ -709,10 +732,10 @@ const importInvoice: ExtensionAction = async (input, host) => {
         invoice_line_id: line.id,
         customer_id: invoice.client_id ?? null,
         customer_name: invoice.client_name ?? null,
-        lot_id: lotId,
+        lot_id: lot?.id ?? null,
         item_name_from_invoice: line.description ?? null,
         quantity_invoiced: qty(line.quantity),
-        unit: lot.unit,
+        unit,
         status: 'pending',
       }),
     );

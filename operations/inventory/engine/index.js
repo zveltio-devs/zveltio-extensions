@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -173,6 +175,45 @@ var takeOut = async (input, host) => {
     moved++;
   }
   return { moved };
+};
+async function warehouseNamed(host, name) {
+  const found = await all(host, "warehouses", { is_active: true });
+  const same = (w) => String(w.name).trim().toLowerCase() === name?.trim().toLowerCase();
+  const of = name ? found.filter(same) : found;
+  if (of.length === 1)
+    return of[0];
+  const names = found.map((w) => w.name).sort().join(", ");
+  if (!names)
+    throw new ActionRefusal(409, "no_warehouse", "Add a warehouse in Inventory first.");
+  throw new ActionRefusal(409, "which_warehouse", `Say which warehouse the goods go into: ${names}.`);
+}
+var takeIn = async (input, host) => {
+  const d = input;
+  const order = d.order ? await first(host, "purchase_orders", { number: d.order.trim() }) : null;
+  if (order && ["partial", "received"].includes(String(order.status))) {
+    throw new ActionRefusal(409, "already_received", `Goods of order ${order.number} were received on the order; what is left comes in there too.`);
+  }
+  const warehouse = await warehouseNamed(host, d.warehouse);
+  let moved = 0;
+  for (const l of [...d.lines].sort((x, y) => x.product_id.localeCompare(y.product_id))) {
+    const product = await load(host, PRODUCTS, l.product_id, "product");
+    const q = qty(l.quantity);
+    if (product.kind === "service" || q <= 0)
+      continue;
+    await shift(host, l.product_id, String(warehouse.id), q);
+    const avg = await average(host, l.product_id, q, l.unit_cost);
+    await host.collections.insert(MOVES, {
+      product_id: l.product_id,
+      warehouse_id: warehouse.id,
+      type: "in",
+      quantity: q,
+      unit_cost: l.unit_cost,
+      avg_cost_after: avg,
+      reference: d.reference
+    });
+    moved++;
+  }
+  return { moved, warehouse: warehouse.name };
 };
 var putBack = async (input, host) => {
   const { reference } = input;
@@ -416,6 +457,7 @@ var showExpiring = async (input, host) => {
 var inventoryActions = {
   moveStock,
   takeOut,
+  takeIn,
   putBack,
   createPurchaseOrder,
   sendPurchaseOrder,
