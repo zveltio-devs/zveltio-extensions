@@ -1,7 +1,7 @@
 // The traceability actions over the SDK's test host, which answers as the data API does.
 import { describe, expect, it } from 'bun:test';
 import { testHost, type TestHostOptions } from '@zveltio/sdk/testing';
-import { expanding, seed, through, uid } from '../../../testing/seed';
+import { expanding, nums, seed, through, uid } from '../../../testing/seed';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { readActionResult } from '@zveltio/sdk/view';
 import { buildReport, REPORT_COLUMNS, traceabilityActions as a } from './actions';
@@ -23,7 +23,7 @@ function fakeHost(options: Pick<TestHostOptions, 'beforeWrite' | 'timezone'> = {
   const host = {
     rows: made.rows,
     /** An action, which may store one file, as its manifest lets it. */
-    action: async (name: string, input: Row) => await made.action(name, input, { files: { write } }),
+    action: async (name: string, input: Row) => nums(await made.action(name, input, { files: { write } })),
   };
   return {
     host,

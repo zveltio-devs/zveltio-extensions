@@ -28,6 +28,26 @@ export const uid = (name: string) => {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 };
 
+/**
+ * An answer with its numbers written as text read as numbers, a code such as `tax_id` left as it is. No new test
+ * needs it: the data API answers numbers (text only past the digits a number holds), and it reads a code such as
+ * `20.01` as a number too. Take it out of an extension's tests when that extension next changes.
+ */
+// biome-ignore lint/suspicious/noExplicitAny: whatever an action answers
+export const nums = (v: unknown): any =>
+  Array.isArray(v)
+    ? v.map(nums)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k.endsWith('_id') ? x : nums(x)]))
+      : typeof v === 'string' && /^-?(0|[1-9]\d*)(\.\d+)?$/.test(v)
+        ? Number(v)
+        : v;
+
+/** A `testHost` whose actions answer through `nums`. */
+// biome-ignore lint/suspicious/noExplicitAny: whatever an action answers
+export const reading = (host: TestHost): Omit<TestHost, 'action'> & { action: (...a: Parameters<TestHost['action']>) => Promise<any> } =>
+  Object.create(host, { action: { value: async (...a: Parameters<TestHost['action']>) => nums(await host.action(...a)) } });
+
 /** Gives every record of these collections an author, `u_<collection>`, as the engine stamps one. */
 export const author = (host: Pick<TestHost, 'rows'>, ...collections: string[]) => {
   for (const c of collections) for (const r of host.rows(c)) r.created_by ??= `u_${c}`;

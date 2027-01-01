@@ -3,7 +3,7 @@
 // unique key refuses a second row. What the data API checks is tested in the
 // engine; this proves what the actions ask of it and what they write.
 import { describe, expect, it } from 'bun:test';
-import { uid } from '../../../../testing/seed';
+import { nums, uid } from '../../../../testing/seed';
 import { testHost, type TestHostOptions } from '@zveltio/sdk/testing';
 import { documentsActions as a } from './actions';
 
@@ -81,7 +81,7 @@ describe('sign, archive, remove', () => {
     rows('ro_documents')[0].created_by = 'u1';
     await host.action('sign', { id: d.id });
     expect(rows('ro_documents')[0].status).toBe('signed');
-    expect(rows('ro_document_signatures')).toMatchObject([{ document_id: d.id, document_author: 'u1', signed_version: 1 }]);
+    expect(nums(rows('ro_document_signatures'))).toMatchObject([{ document_id: d.id, document_author: 'u1', signed_version: 1 }]);
     await expect(host.action('sign', { id: d.id })).rejects.toMatchObject({ code: 'document_not_draft' });
     await expect(host.action('remove', { id: d.id })).rejects.toMatchObject({ code: 'document_not_draft' });
     await host.action('archive', { id: d.id });

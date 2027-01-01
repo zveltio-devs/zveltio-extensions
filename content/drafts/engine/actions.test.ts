@@ -2,7 +2,7 @@
 // rules on each collection, `writtenBy`, `expect`, the unique version key) is
 // tested in the engine; this proves what each action reads and what it writes.
 import { describe, expect, it } from 'bun:test';
-import { uid } from '../../../testing/seed';
+import { nums, uid } from '../../../testing/seed';
 import { testHost, type TestHostOptions } from '@zveltio/sdk/testing';
 import { draftActions as a } from './actions';
 
@@ -62,8 +62,8 @@ describe('snapshotDraft', () => {
       content_drafts: [draft()],
       content_draft_snapshots: [{ id: uid('s0'), draft_id: uid('other'), version: 7 }],
     });
-    expect(await host.action('snapshotDraft', { id: uid('d1') })).toMatchObject({ version: 1, snapshot_data: { title: 'v2' } });
-    expect(await host.action('snapshotDraft', { id: uid('d1'), description: 'b' })).toMatchObject({ version: 2, description: 'b' });
+    expect(nums(await host.action('snapshotDraft', { id: uid('d1') }))).toMatchObject({ version: 1, snapshot_data: { title: 'v2' } });
+    expect(nums(await host.action('snapshotDraft', { id: uid('d1'), description: 'b' }))).toMatchObject({ version: 2, description: 'b' });
     expect(rows('content_draft_snapshots')).toHaveLength(3);
     expect(rows('content_drafts')[0]!.snapshot_count).toBe(2);
   });
@@ -74,7 +74,7 @@ describe('snapshotDraft', () => {
       content_drafts: [draft({ snapshot_count: 5 })],
       content_draft_snapshots: [{ id: uid('s2'), draft_id: uid('d1'), version: 2 }],
     });
-    expect(await host.action('snapshotDraft', { id: uid('d1') })).toMatchObject({ version: 6 });
+    expect(nums(await host.action('snapshotDraft', { id: uid('d1') }))).toMatchObject({ version: 6 });
   });
 
   it('refuses, busy, when another snapshot took the number first', async () => {

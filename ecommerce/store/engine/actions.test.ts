@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'bun:test';
 import { ActionRefusal, type HostCollections } from '@zveltio/sdk/extension';
 import { testHost } from '@zveltio/sdk/testing';
-import { seed as record, through, uid } from '../../../testing/seed';
+import { nums, seed as record, through, uid } from '../../../testing/seed';
 import { storeActions as a } from './actions';
 
 type Row = Record<string, unknown>;
@@ -27,7 +27,7 @@ function fakeHost(unreadable: string[] = []) {
     list: async (name, q) => (guard(name), c.list(name, q)),
   });
   const made = testHost({ dir: new URL('..', import.meta.url), actions: through(a, seen), with: [{ dir: new URL('../../../masterdata/', import.meta.url) }] });
-  const host = { action: async (name: string, input: Row): Promise<Row> => await made.action(name, input) };
+  const host = { action: async (name: string, input: Row): Promise<Row> => nums(await made.action(name, input)) };
   const seed = (c: string, data: Row) => record(made, c, { ...DEFAULTS[c], ...data });
   /** A product and its listing in the shop. */
   const listing = ({ sku, tax_rate, currency, ...own }: Row) => {

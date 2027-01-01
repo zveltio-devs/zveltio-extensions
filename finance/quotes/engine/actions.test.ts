@@ -3,7 +3,7 @@
 // API and its checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from "bun:test";
 import { testHost, type TestHostOptions } from '@zveltio/sdk/testing';
-import { seed } from '../../../testing/seed';
+import { reading, seed } from '../../../testing/seed';
 import { ActionRefusal } from "@zveltio/sdk/extension";
 import { invoicingActions } from "../../invoicing/engine/actions";
 import { quotesActions as a } from "./actions";
@@ -13,7 +13,7 @@ type Row = Record<string, unknown>;
 
 function fakeHost(beforeWrite?: TestHostOptions["beforeWrite"]) {
 	const invoicing = { dir: new URL("../../invoicing", import.meta.url), actions: invoicingActions };
-	const host = testHost({ dir: new URL("..", import.meta.url), actions: a, jobs, with: [invoicing], beforeWrite });
+	const host = reading(testHost({ dir: new URL("..", import.meta.url), actions: a, jobs, with: [invoicing], beforeWrite }));
 	return { host, rows: host.rows };
 }
 

@@ -3,14 +3,14 @@
 // this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { testHost } from '@zveltio/sdk/testing';
-import { seed, uid } from '../../../testing/seed';
+import { reading, seed, uid } from '../../../testing/seed';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { expensesActions as a } from './actions';
 
 type Row = Record<string, unknown>;
 
 function fakeHost() {
-  const host = testHost({ dir: new URL('..', import.meta.url), actions: a });
+  const host = reading(testHost({ dir: new URL('..', import.meta.url), actions: a }));
   return { host, rows: host.rows };
 }
 

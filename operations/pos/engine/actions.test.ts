@@ -2,7 +2,7 @@
 // tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
 import { testHost, type TestHost, type TestHostOptions } from '@zveltio/sdk/testing';
-import { seed, through, uid } from '../../../testing/seed';
+import { reading, seed, through, uid } from '../../../testing/seed';
 import { ActionRefusal, type HostCollections } from '@zveltio/sdk/extension';
 import { posActions as a } from './actions';
 
@@ -31,7 +31,7 @@ function fakeHost(pdf?: TestHostOptions['pdf']) {
     rows: { products: [COFFEE, { id: uid('p2'), sku: 'OLD', name: 'Old', sale_price: 1, tax_rate: 0, is_active: false }] },
     pdf,
   });
-  return { host: host, rows: host.rows, runs, sizes, see: (f: typeof change) => void (change = f) };
+  return { host: reading(host), rows: host.rows, runs, sizes, see: (f: typeof change) => void (change = f) };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {

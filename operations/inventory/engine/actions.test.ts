@@ -1,7 +1,7 @@
 // The inventory actions over the SDK's test host, which answers as the data API does.
 import { describe, expect, it } from 'bun:test';
 import { testHost, type TestHostOptions } from '@zveltio/sdk/testing';
-import { seed, uid } from '../../../testing/seed';
+import { reading, seed, uid } from '../../../testing/seed';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { readActionResult } from '@zveltio/sdk/view';
 import { inventoryActions as a } from './actions';
@@ -16,7 +16,7 @@ type Host = ReturnType<typeof fakeHost>['host'];
 
 function fakeHost(beforeWrite?: TestHostOptions['beforeWrite']) {
   const host = testHost({ dir: new URL('..', import.meta.url), actions: a, beforeWrite });
-  return { host: host, rows: host.rows };
+  return { host: reading(host), rows: host.rows };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {

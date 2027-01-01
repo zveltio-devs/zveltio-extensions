@@ -2,6 +2,7 @@
 // the file says is tested in `d406.test.ts`.
 import { describe, expect, it } from 'bun:test';
 import { testHost } from '@zveltio/sdk/testing';
+import { nums } from '../../../../testing/seed';
 import { month } from '../testing/month';
 import { saftActions } from './actions';
 import type { Row } from './codes';
@@ -75,7 +76,7 @@ describe('generate', () => {
   it('makes the file of the month, and the same one again until it is filed', async () => {
     const t = firm();
     const a = await run(t, 'generate', march);
-    expect(a).toMatchObject({ kind: 'monthly', period_start: '2026-03-01', period_end: '2026-03-31', status: 'draft', entries_count: 15, sales_count: 4, purchases_count: 4, payments_count: 6, notes_count: 0, file_name: 'D406_18547290_2026-03.xml' });
+    expect(nums(a)).toMatchObject({ kind: 'monthly', period_start: '2026-03-01', period_end: '2026-03-31', status: 'draft', entries_count: 15, sales_count: 4, purchases_count: 4, payments_count: 6, notes_count: 0, file_name: 'D406_18547290_2026-03.xml' });
     expect((await run(t, 'generate', march)).id).toBe(a.id);
     expect(t.rows('saft_files')).toHaveLength(1);
     const xml = t.rows('saft_files')[0]?.xml as string;
@@ -136,7 +137,7 @@ describe('the files of assets and of stocks', () => {
     const t = firm({ rows: { assets: [van], asset_depreciation: [period('1', '2026-01-31', true), period('2', '2026-02-28', false)] } });
     const monthly = await run(t, 'generate', march);
     const a = await run(t, 'generateAssets', { year: 2026 });
-    expect(a).toMatchObject({ kind: 'assets', period_start: '2026-01-01', period_end: '2026-12-31', entries_count: 1, file_name: 'D406_18547290_2026_active.xml' });
+    expect(nums(a)).toMatchObject({ kind: 'assets', period_start: '2026-01-01', period_end: '2026-12-31', entries_count: 1, file_name: 'D406_18547290_2026_active.xml' });
     expect(a.id).not.toBe(monthly.id);
     expect(t.rows('saft_notes').filter((n) => n.export_id === a.id).map((n) => n.note)).toEqual(['asset_account', 'depreciation_due']);
     const xml = t.rows('saft_files').find((f) => f.export_id === a.id)?.xml as string;
@@ -153,7 +154,7 @@ describe('the files of assets and of stocks', () => {
     const t = firm({ rows: { products: [{ id: product, sku: 'CUP', name: 'Cană', unit: 'buc' }], warehouses: [{ id: warehouse, name: 'Depozit' }], stock_movements: [moved('1', '2026-02-10T09:00:00Z', 'in', 10), moved('2', '2026-03-05T09:00:00Z', 'out', 4), moved('3', '2026-04-05T09:00:00Z', 'out', 1)] } });
     const days = { from: '2026-03-01', to: '2026-03-31' };
     const a = await run(t, 'generateStocks', days);
-    expect(a).toMatchObject({ kind: 'stocks', ...{ period_start: days.from, period_end: days.to }, entries_count: 1, notes_count: 0, file_name: 'D406_18547290_2026-03-01_2026-03-31_stocuri.xml' });
+    expect(nums(a)).toMatchObject({ kind: 'stocks', ...{ period_start: days.from, period_end: days.to }, entries_count: 1, notes_count: 0, file_name: 'D406_18547290_2026-03-01_2026-03-31_stocuri.xml' });
     const xml = t.rows('saft_files')[0]?.xml as string;
     expect(xml).toContain('<HeaderComment>C</HeaderComment>');
     expect(xml).toContain('<OpeningStockQuantity>10</OpeningStockQuantity>');
