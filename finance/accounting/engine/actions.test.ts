@@ -2,7 +2,7 @@
 // engine's: a `date` comes back as an ISO timestamp, a filter applies one
 // operator per field, and `expect` guards an update. The engine's own data API
 // and its checks are tested in the engine; this proves what the actions ask of it.
-import { describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, setSystemTime } from 'bun:test';
 import { ActionRefusal, todayIn } from '@zveltio/sdk/extension';
 import { accountingActions as a, advance, runDue } from './actions';
 
@@ -102,6 +102,10 @@ async function books() {
   };
   return { ...f, ids, fy, entry };
 }
+
+// The dates below are of 2026, and a void or a rate is dated today.
+beforeAll(() => void setSystemTime(new Date('2026-12-28T12:00:00Z')));
+afterAll(() => void setSystemTime());
 
 describe('journal entries', () => {
   it('a draft is balanced in whole cents, and takes the open year', async () => {

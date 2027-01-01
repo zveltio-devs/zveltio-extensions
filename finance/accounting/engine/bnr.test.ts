@@ -1,5 +1,5 @@
 // The BNR's rates over the SDK's test host; the files stand in for the bank's.
-import { describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, setSystemTime } from 'bun:test';
 import { type TestHostOptions, testHost } from '@zveltio/sdk/testing';
 import { bnrActions, expected, readRates } from './bnr';
 import jobs from './jobs';
@@ -10,8 +10,7 @@ const file = (days: Record<string, Record<string, string>>) =>
     .join('')}</Body></DataSet>`;
 
 const ago = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
-const THIS = ago(0).slice(0, 4);
-const LAST = String(Number(THIS) - 1);
+const LAST = '2025';
 
 function bank(files: Record<string, string>, rates: Record<string, unknown>[] = []) {
   const asked: string[] = [];
@@ -29,6 +28,10 @@ function bank(files: Record<string, string>, rates: Record<string, unknown>[] = 
   const kept = () => books.rows('exchange_rates').map((r) => `${String(r.date).slice(0, 10)} ${r.from_currency} ${Number(r.rate)} ${r.source}`).sort();
   return { books, asked, kept, settings: () => books.rows('posting_settings')[0] as Record<string, unknown> };
 }
+
+// The dates below are of 2026, and a void or a rate is dated today.
+beforeAll(() => void setSystemTime(new Date('2026-12-28T12:00:00Z')));
+afterAll(() => void setSystemTime());
 
 describe('the BNR’s rates', () => {
   it('reads a day, and gives one unit of what is quoted by the hundred', () => {
