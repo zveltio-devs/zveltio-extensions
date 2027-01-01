@@ -56716,7 +56716,7 @@ var cancelProduction = async (input, host) => {
   }
   return done;
 };
-var checkRow = (orderId, c) => ({
+var checkRow = (orderId, c, at = now()) => ({
   production_order_id: orderId,
   ccp: c.ccp,
   value: c.value,
@@ -56724,7 +56724,7 @@ var checkRow = (orderId, c) => ({
   limit_min: c.limit_min ?? null,
   limit_max: c.limit_max ?? null,
   ok: c.ok && (c.limit_min == null || c.value >= c.limit_min) && (c.limit_max == null || c.value <= c.limit_max),
-  checked_at: c.checked_at ?? now()
+  checked_at: c.checked_at ?? at
 });
 var recordHaccp = async (input, host) => {
   const d = input;
@@ -56753,8 +56753,9 @@ var completeProduction = async (input, host) => {
     reference_id: order.id,
     reference_number: order.order_number
   });
+  const at = now();
   for (const c of d.haccp_checks ?? [])
-    await host.collections.insert(CHECKS, checkRow(order.id, c));
+    await host.collections.insert(CHECKS, checkRow(order.id, c, at));
   return done;
 };
 async function cached(host, cache, collection, id) {
