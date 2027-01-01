@@ -9,19 +9,19 @@
  *
  * Exit 1 on any other tracked or new file under a `studio/` directory.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { $ } from 'bun';
 
-const listed = await $`git ls-files --cached --others --exclude-standard`
-  .cwd(new URL('..', import.meta.url).pathname)
-  .text();
+const root = new URL('..', import.meta.url).pathname;
+const args = ['ls-files', '--cached', '--others', '--exclude-standard'];
+const listed = execFileSync('git', args, { cwd: root, encoding: 'utf8' });
 const inStudio = [...new Set(listed.split('\n'))].filter((f) => /(^|\/)studio\//.test(f));
 if (inStudio.length === 0) {
   console.error('[studio-data-only] FAIL: no studio/ file found; the gate looked at nothing.');
   process.exit(1);
 }
 const other = inStudio.filter(
-  (f) => !/\/studio\/(schemas|messages)\/.+\.json$/.test(f) && existsSync(new URL(`../${f}`, import.meta.url)),
+  (f) => !/\/studio\/(schemas|messages)\/.+\.json$/.test(f) && existsSync(root + f),
 );
 if (other.length) {
   console.error(`[studio-data-only] FAIL: ${other.length} file(s) under studio/ are neither a view nor a catalogue:`);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2.0 (2027-01-02)
+
+- Drive is a `files` view: folders, upload, open, share, delete and the star as before, in the App too.
+
 ## 4.1.4 (2027-01-01)
 
 - chore: leaves out texts no screen shows any more

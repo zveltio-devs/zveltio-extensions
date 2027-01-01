@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 (2027-01-02)
+
+- The chat is a view (`split` of the conversations and a `chat`), so Studio, the App, React and Vue draw it. It was a page of Studio's own code, and the App had none.
+- `chat` without `conversation_id` begins a conversation named after the message's first words, and answers its id.
+- The prompt in Studio's top bar and the panel on its home are gone: the command palette sends what you type to the chat.
+
 ## 2.1.7 (2027-01-01)
 
 - chore: leaves out texts no screen shows any more

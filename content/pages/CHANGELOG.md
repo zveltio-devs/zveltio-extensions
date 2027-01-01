@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.20.2 (2027-01-02)
+
+- Removes three Studio components nothing used.
+
 ## 2.20.1 (2027-01-01)
 
 - chore: leaves out texts no screen shows any more
