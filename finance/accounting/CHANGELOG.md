@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.10.3 (2027-01-01)
+
+- test: the checks pass in 2027 too; they took today for a day of 2026. Nothing changes in use
+
 ## 4.10.2 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
