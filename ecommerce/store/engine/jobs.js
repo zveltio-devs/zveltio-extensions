@@ -432,13 +432,15 @@ function cargus(host, s) {
 var FAN = "https://api.fancourier.ro";
 var FAN_BACK = new Set(["S6", "S7", "S15", "S16", "S33", "S43"]);
 function fanWhere(answer) {
-  const events = rows(rows(dataOf(answer))[0]?.events);
-  const ids = events.map((e) => String(e.id ?? "").toUpperCase());
+  const all = rows(rows(dataOf(answer))[0]?.events);
+  const code = (e) => String(e.id ?? "").toUpperCase();
+  const events = all.slice(all.findLastIndex((e) => code(e) === "S35") + 1);
+  const ids = events.map(code);
   if (ids.some((i) => FAN_BACK.has(i)) || events.some((e) => /retur/.test(plain(e.name))))
     return "returned";
   if (ids.includes("S2"))
     return "delivered";
-  return events.length ? "moving" : "waiting";
+  return all.length ? "moving" : "waiting";
 }
 function fancourier(host, s) {
   const clientId = String(s.fancourier_client_id);
@@ -653,13 +655,14 @@ async function moved(host, parcel, where, sure) {
       await host.collections.update(ORDERS, String(order.id), patch, { expect: { status: [String(order.status)], payment_status: [String(order.payment_status)] } });
     }
   }
-  const done = next === "delivered" || next === "returned" || Date.now() - Date.parse(String(parcel.created_at)) > LOOK_FOR_MS;
+  const back = next === "returned" && parcel.courier !== "fancourier";
+  const done = next === "delivered" || back || Date.now() - Date.parse(String(parcel.created_at)) > LOOK_FOR_MS;
   await host.collections.update(PARCELS, String(parcel.id), { state: next, error, next_look_at: done ? null : inTime(LOOK_MS) }, { expect: { state: [String(parcel.state)] } });
 }
 var followParcels = async (input, host) => {
   const { parcel_id } = input;
   const { records } = await host.collections.list(PARCELS, {
-    filter: { state: { in: ["made", "sent"] }, ...parcel_id ? { id: parcel_id } : { next_look_at: { lte: new Date().toISOString() } } },
+    filter: { state: { in: ["made", "sent", "returned"] }, ...parcel_id ? { id: parcel_id } : { next_look_at: { lte: new Date().toISOString() } } },
     sort: "next_look_at",
     order: "asc",
     limit: PER_RUN,

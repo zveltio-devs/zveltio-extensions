@@ -406,16 +406,19 @@ const FAN = 'https://api.fancourier.ro';
 /**
  * FAN Courier's events (its API's documentation, 13.08.2025): S6 the parcel was
  * refused, S7 its transport, S15 the cash to pay; S16, S33 and S43 are returns.
+ * S35 is a parcel sent out again: what came before it no longer counts.
  */
 const FAN_BACK = new Set(['S6', 'S7', 'S15', 'S16', 'S33', 'S43']);
 
-/** From its events: sent back, delivered (S2, by its code alone), taken (any other), or waiting. */
+/** From its events, oldest first: sent back, delivered (S2, by its code alone), taken (any other), or waiting. */
 export function fanWhere(answer: unknown): Where {
-  const events = rows(rows(dataOf(answer))[0]?.events);
-  const ids = events.map((e) => String(e.id ?? '').toUpperCase());
+  const all = rows(rows(dataOf(answer))[0]?.events);
+  const code = (e: Row) => String(e.id ?? '').toUpperCase();
+  const events = all.slice(all.findLastIndex((e) => code(e) === 'S35') + 1);
+  const ids = events.map(code);
   if (ids.some((i) => FAN_BACK.has(i)) || events.some((e) => /retur/.test(plain(e.name)))) return 'returned';
   if (ids.includes('S2')) return 'delivered';
-  return events.length ? 'moving' : 'waiting';
+  return all.length ? 'moving' : 'waiting';
 }
 
 function fancourier(host: JobHost, s: Row): Courier {

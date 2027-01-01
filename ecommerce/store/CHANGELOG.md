@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.2 (2027-01-01)
+
+- fix: a refused parcel that FAN Courier takes out again is followed on, and its order is delivered when it arrives; it stayed `returned`
+
 ## 5.1.1 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

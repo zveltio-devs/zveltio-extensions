@@ -246,6 +246,19 @@ describe('a parcel under way', () => {
     expect(d.order_()).toMatchObject({ status: 'delivered', payment_status: 'paid' });
   }, 30_000);
 
+  it('refused, then taken out again and delivered, is followed to the end', async () => {
+    const events: Row[] = [{ id: 'S6' }];
+    const s = underWay({ status: 'shipped' }, { state: 'sent' }, events);
+    await s.run('followParcels');
+    expect(s.parcel(s.p.id).state).toBe('returned');
+    expect(s.parcel(s.p.id).next_look_at).toBeTruthy();
+    events.push({ id: 'S35' }, { id: 'S2' });
+    await s.act('checkParcel', { id: s.p.id });
+    await s.drain();
+    expect(s.parcel(s.p.id)).toMatchObject({ state: 'delivered', next_look_at: null });
+    expect(s.order_().status).toBe('delivered');
+  }, 30_000);
+
   it('delivered with nothing to collect, leaves the payment as it was', async () => {
     const s = underWay({}, {}, [{ id: 'S2' }]);
     await s.run('followParcels');
@@ -305,6 +318,8 @@ describe('what the couriers say', () => {
     expect(samedayWhere({ expeditionHistory: [{ statusLabel: 'Coletul nu a fost livrat' }] })).toBe('moving');
     const fan = (...events: Row[]) => fanWhere({ data: [{ events }] });
     expect([fan({ id: 'S6' }, { id: 'S2' }), fan({ id: 'S43', name: 'Retur' }, { id: 'S2' }), fan({ id: 'S15' }), fan({ id: 'S3', name: 'Livrat' })]).toEqual(['returned', 'returned', 'returned', 'moving']);
+    const again = [{ id: 'S6' }, { id: 'S35' }];
+    expect([fan(...again), fan(...again, { id: 'S2' }), fan(...again, { id: 'S43' }, { id: 'S2' })]).toEqual(['moving', 'delivered', 'returned']);
   });
 
   it('is read to the last page, and no further', async () => {
