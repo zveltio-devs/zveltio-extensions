@@ -79,6 +79,17 @@ describe('sitemap.xml', () => {
     expect(xml).toContain('<loc>http://cms.test/alone</loc></url>');
   });
 
+  it("leaves out a record page, whose own address is a 404, and never names it as a page's translation", async () => {
+    const of = (page_id: string, slug: string, content: Row) => ({ site_id: 's1', kind: 'page', is_noindex: false, page_id, slug, translation_group: 'p1', content });
+    const { a } = app({
+      page_sites: [sites[0]!],
+      page_publications: [of('p1', 'chairs', { locale: 'ro' }), of('p2', 'chair', { locale: 'en', record_collection: 'products' })],
+    });
+    const xml = await (await get(a, '/sitemap.xml')).text();
+    expect([...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])).toEqual(['http://cms.test/chairs']);
+    expect(xml).not.toContain('hreflang');
+  });
+
   it('names one site with ?site=', async () => {
     const { a, calls } = app({ page_sites: sites, page_publications: pubs });
     const xml = await (await get(a, '/sitemap.xml?site=docs')).text();

@@ -13,9 +13,10 @@ function fakeHost(seed: Record<string, Row[]>) {
     timezone: 'Europe/Bucharest',
     collections: {
       read: async (c: string, id: string) => db[c]?.find((r) => r.id === id) ?? null,
-      list: async (c: string, q: { filter?: Row }) => ({
-        records: (db[c] ?? []).filter((r) => Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v)),
-      }),
+      list: async (c: string, q: { filter?: Row; order?: string }) => {
+        const records = (db[c] ?? []).filter((r) => Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v));
+        return { records: q.order === 'desc' ? records.reverse() : records };
+      },
       insert: async (c: string, data: Row) => {
         const row = { id: `${c}-${++n}`, ...data };
         (db[c] ??= []).push(row);
@@ -74,7 +75,7 @@ describe('publish', () => {
       await a.publish({ id: 'p1' }, host);
       return db.page_publications![0]!.former_slugs;
     };
-    expect(await at('about')).toBeUndefined();
+    expect(await at('about')).toBeNull();
     expect(await at('about')).toBeNull();
     expect(await at('about-us')).toBe('|about|');
     expect(await at('company')).toBe('|about|about-us|');
@@ -82,6 +83,38 @@ describe('publish', () => {
     // The addresses of the site it leaves are not the other site's.
     db.pages![0]!.site_id = 's2';
     expect(await at('team')).toBeNull();
+  });
+
+  it('gives a page taken off the site its old addresses back when it is published again', async () => {
+    const { host, db } = fakeHost({ pages: [{ ...page }] });
+    const at = async (slug: string) => {
+      db.pages![0]!.slug = slug;
+      return (await a.publish({ id: 'p1' }, host)) as Row;
+    };
+    await at('about');
+    const { id } = await at('about-us');
+    await a.unpublish({ id: String(id) }, host);
+    expect((await at('company')).former_slugs).toBe('|about|about-us|');
+    // Deleted through the data API, without the action: the same.
+    db.page_publications = [];
+    expect((await at('company')).former_slugs).toBe('|about|about-us|');
+    db.page_publications = [];
+    db.pages![0]!.site_id = 's2';
+    expect((await at('team')).former_slugs).toBeNull();
+  });
+
+  it('publishes for someone who may not read the revisions, and no other failure is hidden', async () => {
+    for (const [status, done] of [[403, true], [500, false]] as const) {
+      const { host, db } = fakeHost({ pages: [{ ...page }] });
+      const c = (host as { collections: { list: (c: string, q: object) => Promise<unknown> } }).collections;
+      const list = c.list;
+      c.list = async (name, q) => {
+        if (name === 'page_revisions') throw Object.assign(new Error('refused'), { status });
+        return list(name, q);
+      };
+      await a.publish({ id: 'p1' }, host).catch(() => {});
+      expect((db.page_publications ?? []).length === 1).toBe(done);
+    }
   });
 
   it('groups a translation with the page it translates, and refuses a second one in a language', async () => {

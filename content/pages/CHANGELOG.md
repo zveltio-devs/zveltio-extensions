@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.20.0 (2027-01-01)
+
+- feat: a page taken off the site and published again keeps its old addresses. Each publish writes them in its revision, so this works for a page published at least once with this version
+- feat: a record page (one that shows a record of a collection) names the same record in the other languages, as other pages do (`alternates` of `loadPage`)
+- feat: `loadAddress` (`client/`) answers what is at a path of the site: a page whose slug has `/` in it, a record page with its record, or where either moved
+- feat: `useServerSanitizer` and `HTML_RULES` (`client/`): a site drawn on a server keeps the headings, links and lists of authored text in its first answer, where it had only the words
+- fix: `sitemap.xml` no longer lists the bare address of a record page, which is a 404
+
 ## 2.19.2 (2027-01-01)
 
 - fix: a link that opens in the same tab keeps only `nofollow` of its `rel`, and one that opens another keeps `noopener noreferrer`, as before. A shared section could hold a link whose `rel="opener"` let the page it opens reach back

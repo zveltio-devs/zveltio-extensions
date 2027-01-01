@@ -28,7 +28,8 @@ a visitor who follows an old link gets a permanent redirect (301) to the new one
 
 - Going back to an old address works, and makes no loop.
 - If another page takes the old address, that page is shown there.
-- Taking a page off the site (**Unpublish**) forgets its old addresses.
+- A page taken off the site (**Unpublish**) answers at none of its addresses. Publish it
+  again and the old ones lead to it again.
 - Links written inside your own pages and menus are not changed. They keep
   working through the redirect, but it is better to correct them.
 
@@ -43,12 +44,17 @@ page and in the sitemap, so a person searching in English is shown the English
 page. A visitor whose language you do not have is sent to the main page. A page
 hidden from search engines is left out.
 
-Pages that show a record of a collection (record pages) are not paired this way.
+A page that shows a record of a collection (a record page) is at
+`/<slug>/<record>`, for example `/product/chair`. Its translation is another
+record page of the same collection, paired the same way; each then names the
+other at the same record. A record the other page's conditions leave out is not
+named there.
 
 ## Search engines
 
 - `/ext/content/pages/sitemap.xml` lists the published pages of the active sites;
   `?site=<slug>` names one site. Give this address to Google Search Console.
+  Record pages are not in it: search engines find them by the links to them.
 - **Hide from search engines** on a page keeps it out of the sitemap and marks it `noindex`.
 - **Meta title** and **Meta description** on a page are what search results show.
 
@@ -62,9 +68,15 @@ field**, so the pages that show that field keep showing it.
 
 ## For developers
 
-- `loadPage`, `movedTo`, `loadSite` and `loadMenus` (`client/`) read everything
-  through the data API as the visitor. When `loadPage` answers `null`, ask
-  `movedTo(fetch, slug)` before you answer 404.
+- `loadAddress(fetch, path, { site })` (`client/`) answers what is at a path of the
+  site: `{ page }`, `{ moved }` (the path to answer a 301 with) or `null` for a 404.
+  A page's slug may hold `/`, so give it the whole path. `loadPage`, `movedTo`,
+  `loadSite` and `loadMenus` are the parts. All read the data API as the visitor.
+- A site drawn on a server gives `safeHtml` a sanitizer once, in a module only the
+  server loads (SvelteKit: `hooks.server.ts`). Without it the first answer has the
+  words of a rich text and no headings or links:
+  `useServerSanitizer((html) => sanitizeHtml(html, HTML_RULES))`, with the library
+  `sanitize-html`.
 - Actions: `publish`, `unpublish`, `restoreRevision`, `seed`, `saveSection`, `renameField`, at
   `POST /ext/content/pages/actions/<name>`. Who may run each is the engine's
   rules on the collections.
