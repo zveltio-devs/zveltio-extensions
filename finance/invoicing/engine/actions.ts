@@ -273,8 +273,7 @@ async function clientOf(host: Host, id: string): Promise<Row> {
     client_county: p.county,
     client_country: p.country,
     client_email: p.email,
-    // The data API sends a whole number as text too, and a day plus "15" is another month.
-    due_days: p.payment_terms == null ? undefined : Number(p.payment_terms),
+    due_days: p.payment_terms,
   };
 }
 

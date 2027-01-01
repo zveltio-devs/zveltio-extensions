@@ -28,7 +28,11 @@ export const uid = (name: string) => {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 };
 
-/** An answer with its exact numbers, which the data API sends as text, read as numbers; lists and records inside it too, a code such as `tax_id` left as it is. */
+/**
+ * An answer with its numbers written as text read as numbers, a code such as `tax_id` left as it is. No new test
+ * needs it: the data API answers numbers (text only past the digits a number holds), and it reads a code such as
+ * `20.01` as a number too. Take it out of an extension's tests when that extension next changes.
+ */
 // biome-ignore lint/suspicious/noExplicitAny: whatever an action answers
 export const nums = (v: unknown): any =>
   Array.isArray(v)
