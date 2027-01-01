@@ -186,6 +186,51 @@ const takeOut: ExtensionAction = async (input, host) => {
   return { moved };
 };
 
+/** The warehouse of that name, or the only one there is. */
+async function warehouseNamed(host: Host, name?: string): Promise<Row> {
+  const found = await all(host, 'warehouses', { is_active: true });
+  const same = (w: Row) => String(w.name).trim().toLowerCase() === name?.trim().toLowerCase();
+  const of = name ? found.filter(same) : found;
+  if (of.length === 1) return of[0]!;
+  const names = found.map((w) => w.name).sort().join(', ');
+  if (!names) throw new ActionRefusal(409, 'no_warehouse', 'Add a warehouse in Inventory first.');
+  throw new ActionRefusal(409, 'which_warehouse', `Say which warehouse the goods go into: ${names}.`);
+}
+
+/**
+ * Goods that came in with a document of another extension, a supplier's invoice
+ * say, each line at its cost in lei. `order` is the purchase order the document
+ * names: what was received on that order is in stock already, so it is refused.
+ */
+const takeIn: ExtensionAction = async (input, host) => {
+  const d = input as { reference: string; order?: string; warehouse?: string; lines: { product_id: string; quantity: number; unit_cost: number }[] };
+  const order = d.order ? await first(host, 'purchase_orders', { number: d.order.trim() }) : null;
+  if (order && ['partial', 'received'].includes(String(order.status))) {
+    throw new ActionRefusal(409, 'already_received', `Goods of order ${order.number} were received on the order; what is left comes in there too.`);
+  }
+  const warehouse = await warehouseNamed(host, d.warehouse);
+  let moved = 0;
+  // Products in one order, as `takeOut`.
+  for (const l of [...d.lines].sort((x, y) => x.product_id.localeCompare(y.product_id))) {
+    const product = await load(host, PRODUCTS, l.product_id, 'product');
+    const q = qty(l.quantity);
+    if (product.kind === 'service' || q <= 0) continue;
+    await shift(host, l.product_id, String(warehouse.id), q);
+    const avg = await average(host, l.product_id, q, l.unit_cost);
+    await host.collections.insert(MOVES, {
+      product_id: l.product_id,
+      warehouse_id: warehouse.id,
+      type: 'in',
+      quantity: q,
+      unit_cost: l.unit_cost,
+      avg_cost_after: avg,
+      reference: d.reference,
+    });
+    moved++;
+  }
+  return { moved, warehouse: warehouse.name };
+};
+
 /** What `takeOut` took under a reference and is not back yet, back where it was, at the cost it left at. */
 const putBack: ExtensionAction = async (input, host) => {
   const { reference } = input as { reference: string };
@@ -521,6 +566,7 @@ const showExpiring: ExtensionAction = async (input, host) => {
 export const inventoryActions: Record<string, ExtensionAction> = {
   moveStock,
   takeOut,
+  takeIn,
   putBack,
   createPurchaseOrder,
   sendPurchaseOrder,

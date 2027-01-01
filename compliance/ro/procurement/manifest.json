@@ -3,7 +3,7 @@
   "displayName": "Achiziții publice RO",
   "category": "compliance/ro",
   "description": "Romanian public procurement management — purchase orders, supplier evaluations, budget tracking",
-  "version": "5.0.2",
+  "version": "5.1.0",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
@@ -86,15 +86,19 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "d465f222d639c90ce2a25888ae9b415afb766f380369f86105a7f49b69d8f647",
-    "sourceSha256": "58c8b14c13c21eec17d128bd43617912fb4127b3b679e1f63c5773895c987ef0",
-    "schemaSha256": "c6de4ae5093058af10bd25b96adc3c803b26f6f1b01db4dd49a0dffa63d349fb",
+    "engineSha256": "e866f89636e035bc9c4357a04c3f0a460bbc6082dfedd4641267f6c0e05c01d6",
+    "sourceSha256": "2cf86faed48043a9428e811b3c153aae0672b56f2c8745728fad40e4f7ff7eb1",
+    "schemaSha256": "04970a1188dbf8f77d00a2c4921716c34cb8668835bbd419aeeeff6ed9a9c420",
     "jobsSha256": "a04003254a4fda63e506d22c45dced2474bfad331ca3b05cf83e3be82f4f6e4c"
   },
   "optionalDependencies": [
     {
       "name": "finance/invoicing",
       "minVersion": "2.3.0"
+    },
+    {
+      "name": "finance/purchases",
+      "minVersion": "1.0.0"
     }
   ],
   "collections": [
@@ -105,7 +109,8 @@
     "procurement_order_decisions",
     "procurement_reception_notes",
     "procurement_reception_lines",
-    "procurement_supplier_evaluations"
+    "procurement_supplier_evaluations",
+    "procurement_order_invoices"
   ],
   "actions": [
     {
@@ -196,13 +201,17 @@
             "items": {
               "type": "object",
               "required": [
-                "description",
                 "quantity",
                 "unit_price",
                 "vat_rate"
               ],
               "additionalProperties": false,
               "properties": {
+                "product": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "title": "compliance.ro.procurement.input.product"
+                },
                 "description": {
                   "type": "string",
                   "minLength": 1,
@@ -236,7 +245,8 @@
       },
       "reads": [
         "partners",
-        "procurement_budget_lines"
+        "procurement_budget_lines",
+        "products"
       ],
       "writes": [
         "procurement_orders",
@@ -357,6 +367,66 @@
       ]
     },
     {
+      "name": "linkInvoices",
+      "permission": {
+        "resource": "procurement_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "compliance.ro.procurement.input.invoice",
+            "description": "Left out, the invoices that name this order."
+          }
+        }
+      },
+      "reads": [
+        "procurement_orders",
+        "purchase_invoices",
+        "procurement_order_invoices"
+      ],
+      "writes": [
+        "procurement_order_invoices"
+      ]
+    },
+    {
+      "name": "unlinkInvoice",
+      "permission": {
+        "resource": "procurement_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "procurement_order_invoices"
+      ],
+      "writes": [
+        "procurement_order_invoices"
+      ]
+    },
+    {
       "name": "createReceptionNote",
       "permission": {
         "resource": "procurement_reception_notes",
@@ -417,13 +487,17 @@
             "items": {
               "type": "object",
               "required": [
-                "description",
                 "ordered_qty",
                 "received_qty",
                 "unit_price"
               ],
               "additionalProperties": false,
               "properties": {
+                "product": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "title": "compliance.ro.procurement.input.product"
+                },
                 "description": {
                   "type": "string",
                   "minLength": 1,
@@ -458,7 +532,8 @@
       "reads": [
         "procurement_orders",
         "partners",
-        "procurement_order_lines"
+        "procurement_order_lines",
+        "products"
       ],
       "writes": [
         "procurement_reception_notes",

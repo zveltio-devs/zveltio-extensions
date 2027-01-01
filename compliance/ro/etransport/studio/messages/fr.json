@@ -37,5 +37,7 @@
   "compliance.ro.etransport.ui.purpose": "Objet",
   "compliance.ro.etransport.ui.return": "Retour",
   "compliance.ro.etransport.ui.transport_date": "Date de transport",
-  "compliance.ro.etransport.ui.vehicle_plate": "Plaque d'immatriculation"
+  "compliance.ro.etransport.ui.vehicle_plate": "Plaque d'immatriculation",
+  "compliance.ro.etransport.ui.partner_id": "Partenaire commercial",
+  "compliance.ro.etransport.col.product": "Produit (SKU)"
 }

@@ -137,7 +137,9 @@ async function moved(host: JobHost, parcel: Row, where: Where, sure: boolean): P
       await host.collections.update(ORDERS, String(order!.id), patch, { expect: { status: [String(order!.status)], payment_status: [String(order!.payment_status)] } });
     }
   }
-  const done = next === 'delivered' || next === 'returned' || Date.now() - Date.parse(String(parcel.created_at)) > LOOK_FOR_MS;
+  // FAN Courier may take a refused parcel out again, so it is still asked about that one.
+  const back = next === 'returned' && parcel.courier !== 'fancourier';
+  const done = next === 'delivered' || back || Date.now() - Date.parse(String(parcel.created_at)) > LOOK_FOR_MS;
   await host.collections.update(PARCELS, String(parcel.id), { state: next, error, next_look_at: done ? null : inTime(LOOK_MS) }, { expect: { state: [String(parcel.state)] } });
 }
 
@@ -145,7 +147,7 @@ async function moved(host: JobHost, parcel: Row, where: Where, sure: boolean): P
 const followParcels: ExtensionJob = async (input, host) => {
   const { parcel_id } = input as { parcel_id?: string };
   const { records } = await host.collections.list(PARCELS, {
-    filter: { state: { in: ['made', 'sent'] }, ...(parcel_id ? { id: parcel_id } : { next_look_at: { lte: new Date().toISOString() } }) },
+    filter: { state: { in: ['made', 'sent', 'returned'] }, ...(parcel_id ? { id: parcel_id } : { next_look_at: { lte: new Date().toISOString() } }) },
     sort: 'next_look_at',
     order: 'asc',
     limit: PER_RUN,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.3 (2027-01-01)
+
+- fix: an invoice to a private person may carry their personal numeric code (CNP), checked by its check digit; before, only a company tax code was taken
+
 ## 4.1.2 (2027-01-01)
 
 - fix: the notice about overdue invoices counts in words: "1 overdue invoice", "3 overdue invoices", in each language

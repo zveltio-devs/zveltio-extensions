@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Költséghely kódja",
   "finance.accounting.input.currencies": "Pénznemek, például EUR, USD (üres: egyik sem)",
   "finance.accounting.input.deduct": "Levont áfa",
+  "finance.accounting.input.reduced": "Fordított adózás 11%-kal",
   "finance.accounting.input.expenses": "A jóváhagyott költségelszámolások könyvelése",
   "finance.accounting.input.from": "Kezdőnap",
   "finance.accounting.input.grain": "Gabona eladása fordított adózással",

@@ -278,6 +278,53 @@
         "nl": { "label": "Antwoord van ANAF" },
         "pl": { "label": "Odpowiedź ANAF" }
       }
+    },
+    {
+      "name": "partner_id",
+      "type": "m2o",
+      "label": "Trading partner",
+      "indexed": true,
+      "options": {
+        "related_collection": "partners"
+      },
+      "translations": {
+        "ro": {
+          "label": "Partener comercial"
+        },
+        "de": {
+          "label": "Geschäftspartner"
+        },
+        "fr": {
+          "label": "Partenaire commercial"
+        },
+        "es": {
+          "label": "Socio comercial"
+        },
+        "it": {
+          "label": "Partner commerciale"
+        },
+        "hu": {
+          "label": "Üzleti partner"
+        },
+        "nl": {
+          "label": "Handelspartner"
+        },
+        "pl": {
+          "label": "Partner handlowy"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "etransport_declarations_partner_id",
+      "type": "m2o",
+      "field": "partner_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
     }
   ],
   "validation": [

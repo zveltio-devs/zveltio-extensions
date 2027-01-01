@@ -1,17 +1,20 @@
 // The file from documents to XML. The two months of `testing/month.ts` were
-// checked with ANAF's validator (D406Validator J2.2.15, offline) and its schema
+// checked with ANAF's validator (D406Validator J2.2.18 of 16.02.2026, offline) and its schema
 // 2.4.9: no error, but for account 999.1, which the notes name. What is asserted here is what that validator does not look at:
 // ANAF's published consistency tests, and which code goes on which line.
 import { describe, expect, it } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { company, month } from '../testing/month';
 import { type Books, booksOf } from './books';
-import { TAX_CODES, countyCode, cuiOf, partnerCode, soldAt, unitCode, untaxed } from './codes';
+import { type Row, TAX_CODES, basisOf, boughtAbroad, countyCode, cuiOf, inChart, partnerCode, soldAt, unitCode, untaxed } from './codes';
 import { d406Xml } from './d406';
 
 const xmlOf = (books: Books) => d406Xml({ company, quarterly: false, from: '2026-03-01', to: '2026-03-31', created: '2026-04-10', books });
 // To put them through the validator again: D406_OUT=<dir> bun test d406.test.ts
-if (process.env.D406_OUT) for (const hard of [false, true]) writeFileSync(`${process.env.D406_OUT}/d406-${hard ? 'hard' : 'plain'}.xml`, xmlOf(booksOf(month(hard))));
+if (process.env.D406_OUT) {
+  for (const hard of [false, true]) writeFileSync(`${process.env.D406_OUT}/d406-${hard ? 'hard' : 'plain'}.xml`, xmlOf(booksOf(month(hard))));
+  writeFileSync(`${process.env.D406_OUT}/d406-reduced.xml`, xmlOf(booksOf(month(true, true))));
+}
 
 const sum = (list: number[]) => list.reduce((s, x) => s + x, 0);
 const lines = (b: Books) => b.journals.flatMap((j) => j.entries).flatMap((t) => t.lines);
@@ -149,6 +152,31 @@ describe('a month with everything that goes wrong', () => {
     expect(xml).toContain('Lucrare &lt;1&gt; &amp; „ghilimele”');
     expect(xml).not.toMatch(/[\u0000-\u0008]/);
   });
+});
+
+it('what the buyer owes at 11% has its own codes', () => {
+  const b = booksOf(month(true, true));
+  expect(['X1', 'X4'].map((n) => codes(b, n)?.[0]?.slice(1))).toEqual([['300205', 10000, 1100], ['300907', 10000, 1100]]);
+  expect([boughtAbroad('DE', false, true), boughtAbroad('US', false, true), boughtAbroad('US', true, true)]).toEqual(['300705', '300505', '000000']);
+});
+
+it('a product bought is listed, with its tariff code', () => {
+  const r = month();
+  const line = [...r.documentLines].find(([k]) => k.startsWith('purchase_invoices:'))?.[1][0] as Row;
+  line.product_id = 'bought';
+  r.products.set('bought', { id: 'bought', sku: 'CAM-9', name: 'Cameră', kind: 'product', unit: 'buc', nc_code: '85258900' });
+  const b = booksOf(r);
+  expect(b.products.find((p) => p.code === 'CAM-9')).toEqual({ code: 'CAM-9', goods: true, name: 'Cameră', unit: 'H87', nc: '85258900' });
+  expect(xmlOf(b)).toMatch(/<[a-zA-Z:]*ProductCommodityCode>85258900</);
+});
+
+it('accounts are those of the chart the books are kept by, and the file names it', () => {
+  expect([inChart('731'), inChart('731', 'ONG'), inChart('118', 'IFRS'), inChart('371', 'NORMA39')]).toEqual([false, true, true, false]);
+  expect([basisOf(null), basisOf('IFRS'), basisOf('toString')]).toEqual(['A', 'IFRS', 'A']);
+  const r = { ...month(), basis: 'NORMA39' as const };
+  expect(booksOf(r).notes.filter((n) => n.note === 'account_code').map((n) => n.number)).toContain('371');
+  const xml = d406Xml({ company: { ...company, basis: 'ONGE' }, quarterly: false, from: '2026-03-01', to: '2026-03-31', created: '2026-04-10', books: booksOf(month()) });
+  expect(xml).toMatch(/TaxAccountingBasis>ONGE</);
 });
 
 it('a firm that is not registered for VAT writes no VAT code', () => {

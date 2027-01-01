@@ -37,5 +37,7 @@
   "compliance.ro.etransport.ui.purpose": "Cel",
   "compliance.ro.etransport.ui.return": "Zwrot",
   "compliance.ro.etransport.ui.transport_date": "Data transportu",
-  "compliance.ro.etransport.ui.vehicle_plate": "Tablica rejestracyjna"
+  "compliance.ro.etransport.ui.vehicle_plate": "Tablica rejestracyjna",
+  "compliance.ro.etransport.ui.partner_id": "Partner handlowy",
+  "compliance.ro.etransport.col.product": "Produkt (SKU)"
 }

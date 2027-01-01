@@ -31,6 +31,8 @@ const fetch: ExtensionAction = async (input, host) => {
   return row;
 };
 
+const alreadyImported = () => new ActionRefusal(409, 'already_imported', 'This fetch is already imported.');
+
 /**
  * A ready fetch's rows into a collection, all or nothing. `importFetch` lists
  * `"*"` in `writes` because the target is the collection the caller names: it
@@ -59,9 +61,9 @@ const importFetch: ExtensionAction = async (input, host) => {
   }
 
   // Once per fetch: a repeated request (a retry, a second click) would import every row again.
-  // ponytail: two requests at the same instant both pass; a lock is a fetch write, which would need `update` on fetches.
+  // Two requests at the same instant both pass here; the run's unique key (a fetch has one source) refuses the second below.
   const done = (await host.collections.list(RUNS, { limit: 1, count: 'none', filter: { fetch_id: { eq: f.id } } })) as { records?: Row[] };
-  if (done.records?.length) throw new ActionRefusal(409, 'already_imported', 'This fetch is already imported.');
+  if (done.records?.length) throw alreadyImported();
 
   const mapping: Record<string, string> = i.mapping
     ? Object.fromEntries(Object.entries(i.mapping).filter(([, t]) => t))
@@ -82,15 +84,20 @@ const importFetch: ExtensionAction = async (input, host) => {
     ids.push(String((await host.collections.insert(target, row)).id));
   }
 
-  const run = await host.collections.insert(RUNS, {
-    fetch_id: f.id,
-    source: f.source,
-    source_object: f.object,
-    target_collection: target,
-    imported_rows: ids.length,
-    skipped_fields: skipped,
-    record_ids: ids,
-  });
+  const run = await host.collections
+    .insert(RUNS, {
+      fetch_id: f.id,
+      source: f.source,
+      source_object: f.object,
+      target_collection: target,
+      imported_rows: ids.length,
+      skipped_fields: skipped,
+      record_ids: ids,
+    })
+    .catch((err) => {
+      if ((err as { code?: unknown }).code === 'unique_violation') throw alreadyImported();
+      throw err;
+    });
   return { run, imported_rows: ids.length, skipped_fields: skipped };
 };
 

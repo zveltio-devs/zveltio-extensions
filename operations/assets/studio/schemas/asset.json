@@ -25,6 +25,7 @@
     "description",
     "catalogue_code",
     "serial_number",
+    "supplier_id",
     "supplier",
     "location",
     "purchase_date",

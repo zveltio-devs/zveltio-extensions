@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.2.0 (2027-01-01)
+
+- feat: the action `takeIn` brings in goods that came with another extension's document, such as a supplier's invoice
+
 ## 5.1.2 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

@@ -171,6 +171,35 @@
       ]
     },
     {
+      "action": "intoStock",
+      "label": "purchases.btn.stock",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "warehouse"
+      ],
+      "when": [
+        {
+          "field": "doc_type",
+          "op": "eq",
+          "value": "invoice"
+        },
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "received",
+            "approved",
+            "partially_paid",
+            "paid"
+          ]
+        }
+      ]
+    },
+    {
       "action": "reject",
       "label": "common.reject",
       "tone": "warning",
@@ -260,9 +289,41 @@
         "unit",
         "unit_price",
         "vat_rate",
-        "net_amount"
+        "net_amount",
+        "product_id",
+        "stock_quantity",
+        "stocked_at"
       ],
-      "sort": "sort_order"
+      "sort": "sort_order",
+      "rowActions": [
+        {
+          "action": "setLineProduct",
+          "label": "purchases.btn.product",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "product_id",
+            "units"
+          ],
+          "pick": {
+            "product_id": "products"
+          },
+          "prefill": {
+            "product_id": {
+              "$record": "product_id"
+            }
+          },
+          "when": [
+            {
+              "field": "stocked_at",
+              "op": "null"
+            }
+          ]
+        }
+      ]
     },
     {
       "title": "purchases.payments",

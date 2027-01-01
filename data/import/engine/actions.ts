@@ -83,8 +83,8 @@ interface ImportInput {
 
 /**
  * One import, all or nothing: every row through the data API's create, as the
- * caller. A row the data API refuses with 422 (validation, answered before it
- * writes) is noted and the rest are still checked, so one refusal names every
+ * caller. A row the data API refuses as invalid (answered before it writes) is
+ * noted and the rest are still checked, so one refusal names every
  * invalid row (up to 100); any other refusal stops at that row. Either way the
  * action throws and nothing is kept.
  */
@@ -137,14 +137,17 @@ const importRows: ExtensionAction = async (input, host) => {
       ids.push(String((await host.collections.insert(collection, row)).id));
     } catch (err) {
       const status = statusOf(err);
-      if (status === 422) {
+      const code = (err as { code?: unknown }).code;
+      // Checked before the row was written (the data API names no code of its own). A 422
+      // with the database's code (a number too large for its field) ended the
+      // transaction: the next row would answer 500.
+      if (status === 422 && (code === 'action_data_refused' || code === 'validation_failed')) {
         invalid.push(`row ${i + 1}: ${detailOf(err)}`);
         if (invalid.length >= MAX_ERRORS) break;
         continue;
       }
       // Anything else ends the import here; the transaction keeps none of it.
       if (typeof status !== 'number' || !REFUSAL_STATUSES.has(status)) throw err;
-      const code = (err as { code?: unknown }).code;
       throw new ActionRefusal(
         status as RefusalStatus,
         typeof code === 'string' ? code : 'import_refused',

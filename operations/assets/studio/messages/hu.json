@@ -45,7 +45,7 @@
   "operations.assets.input.method": "Módszer",
   "operations.assets.input.next_maintenance_date": "Következő karbantartás",
   "operations.assets.input.skip_without_accounts": "A főkönyvi számla nélküli eszközök kihagyása",
-  "operations.assets.input.supplier": "Beszállító",
+  "operations.assets.input.supplier": "Más szállító",
   "operations.assets.input.until": "Minden időszak eddig",
   "operations.assets.input.warranty_expiry": "Garancia vége",
   "operations.assets.panel.depreciation": "Értékcsökkenés",
@@ -62,5 +62,6 @@
   "operations.assets.ui.location": "Hely",
   "operations.assets.ui.new_asset": "Új eszköz",
   "operations.assets.ui.serial_number": "Sorozatszám",
-  "operations.assets.ui.catalogue_code": "Besorolási kód (HG 2139/2004)"
+  "operations.assets.ui.catalogue_code": "Besorolási kód (HG 2139/2004)",
+  "operations.assets.input.supplier_id": "Szállító"
 }

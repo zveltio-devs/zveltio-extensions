@@ -1,0 +1,201 @@
+{
+  "name": "purchase_items",
+  "displayName": "Suppliers' items",
+  "translations": {
+    "ro": {
+      "displayName": "Articolele furnizorilor"
+    },
+    "de": {
+      "displayName": "Lieferantenartikel"
+    },
+    "fr": {
+      "displayName": "Articles des fournisseurs"
+    },
+    "es": {
+      "displayName": "Artículos de proveedores"
+    },
+    "it": {
+      "displayName": "Articoli dei fornitori"
+    },
+    "hu": {
+      "displayName": "Szállítói cikkek"
+    },
+    "nl": {
+      "displayName": "Artikelen van leveranciers"
+    },
+    "pl": {
+      "displayName": "Artykuły dostawców"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "supplier_id",
+      "type": "m2o",
+      "label": "Supplier",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "partners"
+      },
+      "translations": {
+        "ro": {
+          "label": "Furnizor"
+        },
+        "de": {
+          "label": "Lieferant"
+        },
+        "fr": {
+          "label": "Fournisseur"
+        },
+        "es": {
+          "label": "Proveedor"
+        },
+        "it": {
+          "label": "Fornitore"
+        },
+        "hu": {
+          "label": "Szállító"
+        },
+        "nl": {
+          "label": "Leverancier"
+        },
+        "pl": {
+          "label": "Dostawca"
+        }
+      }
+    },
+    {
+      "name": "item",
+      "type": "text",
+      "label": "Supplier's code or name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Codul sau numele la furnizor"
+        },
+        "de": {
+          "label": "Code oder Name beim Lieferanten"
+        },
+        "fr": {
+          "label": "Code ou nom chez le fournisseur"
+        },
+        "es": {
+          "label": "Código o nombre del proveedor"
+        },
+        "it": {
+          "label": "Codice o nome del fornitore"
+        },
+        "hu": {
+          "label": "Szállítói kód vagy név"
+        },
+        "nl": {
+          "label": "Code of naam bij de leverancier"
+        },
+        "pl": {
+          "label": "Kod lub nazwa u dostawcy"
+        }
+      }
+    },
+    {
+      "name": "product_id",
+      "type": "m2o",
+      "label": "Product",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "products"
+      },
+      "translations": {
+        "ro": {
+          "label": "Produs"
+        },
+        "de": {
+          "label": "Produkt"
+        },
+        "fr": {
+          "label": "Produit"
+        },
+        "es": {
+          "label": "Producto"
+        },
+        "it": {
+          "label": "Prodotto"
+        },
+        "hu": {
+          "label": "Termék"
+        },
+        "nl": {
+          "label": "Product"
+        },
+        "pl": {
+          "label": "Produkt"
+        }
+      }
+    },
+    {
+      "name": "units",
+      "type": "decimal",
+      "label": "Stock units in one",
+      "required": true,
+      "defaultValue": 1,
+      "translations": {
+        "ro": {
+          "label": "Unități de stoc într-una"
+        },
+        "de": {
+          "label": "Lagereinheiten je Einheit"
+        },
+        "fr": {
+          "label": "Unités de stock dans une"
+        },
+        "es": {
+          "label": "Unidades de stock en una"
+        },
+        "it": {
+          "label": "Unità di magazzino in una"
+        },
+        "hu": {
+          "label": "Készletegység egyben"
+        },
+        "nl": {
+          "label": "Voorraadeenheden per stuk"
+        },
+        "pl": {
+          "label": "Jednostek magazynowych w jednej"
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "fields": [
+        "supplier_id",
+        "item"
+      ],
+      "unique": true
+    }
+  ],
+  "relations": [
+    {
+      "name": "purchase_items_supplier_id",
+      "type": "m2o",
+      "field": "supplier_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "purchase_items_product_id",
+      "type": "m2o",
+      "field": "product_id",
+      "target": "products",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

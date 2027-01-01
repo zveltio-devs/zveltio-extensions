@@ -3,7 +3,7 @@
   "displayName": "Inventory",
   "category": "operations",
   "description": "Warehouses, stock movements, average cost, purchase orders and reorder alerts for the shared products",
-  "version": "5.1.2",
+  "version": "5.2.0",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
@@ -194,6 +194,76 @@
         "products"
       ],
       "writes": [
+        "stock_levels",
+        "stock_movements"
+      ]
+    },
+    {
+      "name": "takeIn",
+      "permission": {
+        "resource": "stock_movements",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "reference",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "order": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "warehouse": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "product_id",
+                "quantity",
+                "unit_cost"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "product_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "quantity": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit_cost": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "reads": [
+        "warehouses",
+        "stock_items",
+        "stock_levels",
+        "products",
+        "purchase_orders"
+      ],
+      "writes": [
+        "stock_items",
         "stock_levels",
         "stock_movements"
       ]
@@ -634,8 +704,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "16fc2b159cb90de65c0a3da9b53d68d9713a3c897987b702c04a929414608eec",
-    "sourceSha256": "5b77c23cfd51c919f0b24c10d2bd5d3ceed52495bf2d5aae60216dfec18bd742",
+    "engineSha256": "151b49759d9e2f91bb189fc99ed2ea668509c8e9eb7fa466e79f459fdb728fcb",
+    "sourceSha256": "874dbdc1eb8bcbdd7683a71ba8e32d23a03a189127b3aa6dd438ddc3c7d86ac3",
     "schemaSha256": "99ac8c000a84a9f602668c1a769df506badffa9dfff1da458ec853127d058c2e"
   }
 }

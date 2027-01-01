@@ -3,7 +3,7 @@
   "displayName": "Helpdesk",
   "category": "projects",
   "description": "Support ticket management with SLA timers, priorities, assignments and message threads",
-  "version": "2.5.2",
+  "version": "2.6.0",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-helpdesk",
@@ -65,11 +65,17 @@
     }
   ],
   "integrity": {
-    "engineSha256": "7dcdf1c612d24798bccbc1df5124df5642dd6fbe72955cd3dda3981ca5b051db",
-    "sourceSha256": "8126b9b249a1e68d5036ce9d0adc0cc207ae922e6398c811230b2d06507a151d",
-    "schemaSha256": "275663faffcc19cba14e427a1a12fae59e7fc22db65fd9c4114fff530c10da40",
+    "engineSha256": "1359decb9d86d6cfa7fed4a99098c19be6f5afe7beac17a5d52c2287d6fddd1a",
+    "sourceSha256": "1386a4da0954f72f4a18fbcb48b70447cbf70049f56d66137d1a8e23a8a7a5cb",
+    "schemaSha256": "35020f5546e39083e61f602f2ab8ca0d9cbe56207703d759d31f3d5df1bb9800",
     "jobsSha256": "77221de47a786577a8d8965fdcba059d9b8838a18211b9489287304a055bbe85"
   },
+  "dependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    }
+  ],
   "collections": [
     "ticket_categories",
     "tickets",
@@ -90,8 +96,7 @@
         "type": "object",
         "required": [
           "title",
-          "description",
-          "requester_email"
+          "description"
         ],
         "additionalProperties": false,
         "properties": {
@@ -106,6 +111,11 @@
             "minLength": 1,
             "title": "common.col.description",
             "maxLength": 20000
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "projects.helpdesk.ui.customer_id"
           },
           "requester_email": {
             "type": "string",
@@ -157,7 +167,8 @@
       },
       "reads": [
         "tickets",
-        "ticket_categories"
+        "ticket_categories",
+        "partners"
       ],
       "writes": [
         "tickets",

@@ -47,6 +47,31 @@ const code = (p: Promise<unknown>) => p.then(() => 'done', (e) => e.code);
 const march = { year: 2026, month: 3 };
 
 describe('generate', () => {
+  it('reads a ledger longer than a page to its end', async () => {
+    const before = firm();
+    const balance = (t: T) => /AccountID>5121<.*?ClosingDebitBalance>([\d.]+)</.exec(t.rows('saft_files')[0]?.xml as string)?.[1];
+    await run(before, 'generate', march);
+    const t = firm({
+      change: (r) => {
+        const id = (code: string) => r.accounts.find((a) => a.code === code)?.id;
+        for (let k = 0; k < 1201; k++) {
+          const entry_id = `00000000-0000-4000-8000-${String(k).padStart(12, '0')}`;
+          r.entries.push({ id: entry_id, date: '2026-01-10', description: 'x', reference: `L-${k}`, status: 'posted' });
+          r.lines.push({ id: `${entry_id}d`, entry_id, account_id: id('5121'), debit: 1, credit: 0 }, { id: `${entry_id}c`, entry_id, account_id: id('1012'), debit: 0, credit: 1 });
+        }
+      },
+    });
+    await run(t, 'generate', march);
+    expect(Number(balance(t)) - Number(balance(before))).toBe(1201);
+  });
+  it('names the chart of the details for returns; a non-profit registered for VAT has its own', async () => {
+    const basis = async (chart: string | null, vat_payer = true) => {
+      const t = firm({ details: { chart }, company: { vat_payer } });
+      await run(t, 'generate', vat_payer ? march : { ...march, kind: 'quarterly' });
+      return /TaxAccountingBasis>(\w+)</.exec(t.rows('saft_files')[0]?.xml as string)?.[1];
+    };
+    expect([await basis(null), await basis('ONG'), await basis('ONG', false), await basis('IFRS')]).toEqual(['A', 'ONGE', 'ONG', 'IFRS']);
+  });
   it('makes the file of the month, and the same one again until it is filed', async () => {
     const t = firm();
     const a = await run(t, 'generate', march);

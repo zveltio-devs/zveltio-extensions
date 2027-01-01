@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -116,7 +118,15 @@ async function records(host, collection, filter, limit = 500) {
   return page.records ?? [];
 }
 var open = async (input, host) => {
-  const d = input;
+  const given = input;
+  const customer = given.customer_id ? await host.collections.read("partners", given.customer_id) : null;
+  if (given.customer_id && !customer)
+    throw new ActionRefusal(404, "customer_not_found", "No such customer.");
+  const requester_email = given.requester_email || customer?.email;
+  if (!requester_email)
+    throw new ActionRefusal(400, "requester_required", "Give the e-mail of who asks, or pick a customer that has one.");
+  const requester_name = given.requester_name || customer?.contact_name || customer?.name;
+  const d = { ...given, requester_email: String(requester_email), ...requester_name ? { requester_name: String(requester_name) } : {} };
   const last = await host.collections.list(T, { sort: "number", order: "desc", limit: 1, count: "none" });
   const lastNumber = String(last.records[0]?.number ?? "TKT-00000");
   const number = `TKT-${String((Number.parseInt(lastNumber.slice(4), 10) || 0) + 1).padStart(5, "0")}`;

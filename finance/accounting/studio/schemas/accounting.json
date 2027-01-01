@@ -230,6 +230,7 @@
               "prompt": [
                 "account_id",
                 "deduct",
+                "reduced",
                 "remember"
               ],
               "pick": {
@@ -242,7 +243,10 @@
                 "deduct": {
                   "$record": "deduct"
                 },
-                "remember": true
+                "remember": true,
+                "reduced": {
+                  "$record": "reduced"
+                }
               },
               "when": [
                 {
@@ -301,6 +305,7 @@
               "prompt": [
                 "account_id",
                 "deduct",
+                "reduced",
                 "remember"
               ],
               "pick": {
@@ -313,7 +318,10 @@
                 "deduct": {
                   "$record": "deduct"
                 },
-                "remember": true
+                "remember": true,
+                "reduced": {
+                  "$record": "reduced"
+                }
               },
               "when": [
                 {
@@ -376,7 +384,8 @@
           "fields": [
             "supplier_name",
             "account_id",
-            "deduct"
+            "deduct",
+            "reduced"
           ],
           "sort": "supplier_name",
           "edit": true,
@@ -1033,7 +1042,8 @@
             "role",
             "caen",
             "return_kind",
-            "pro_rata"
+            "pro_rata",
+            "chart"
           ]
         }
       ]

@@ -37,5 +37,7 @@
   "compliance.ro.etransport.ui.purpose": "Cél",
   "compliance.ro.etransport.ui.return": "Visszaküldés",
   "compliance.ro.etransport.ui.transport_date": "Szállítás dátuma",
-  "compliance.ro.etransport.ui.vehicle_plate": "Rendszám"
+  "compliance.ro.etransport.ui.vehicle_plate": "Rendszám",
+  "compliance.ro.etransport.ui.partner_id": "Üzleti partner",
+  "compliance.ro.etransport.col.product": "Termék (SKU)"
 }

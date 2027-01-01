@@ -68,6 +68,7 @@ d(`${NAME}: declared collections`, () => {
       'partners.country:pattern',
       'partners.payment_terms:min',
       'partners.tax_id:custom',
+      'products.nc_code:pattern',
       'products.sale_price:min',
       'products.tax_rate:range',
     ]);

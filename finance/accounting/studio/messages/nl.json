@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Kostenplaatscode",
   "finance.accounting.input.currencies": "Valuta’s, bijvoorbeeld EUR, USD (leeg: geen)",
   "finance.accounting.input.deduct": "Afgetrokken btw",
+  "finance.accounting.input.reduced": "Verlegde btw tegen 11%",
   "finance.accounting.input.expenses": "Boek goedgekeurde onkostendeclaraties",
   "finance.accounting.input.from": "Vanaf",
   "finance.accounting.input.grain": "Granen verkocht met verlegging",

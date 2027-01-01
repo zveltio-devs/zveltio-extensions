@@ -277,6 +277,27 @@ describe('what a person decides', () => {
     }
   });
 
+  it('a reverse charge at 11% is in its own row, and an EU purchase owes VAT at 11%', async () => {
+    const t = firm({
+      purchase_invoices: [
+        bill(33, { subtotal: 200, vat_total: 0, total: 200, payable: 200, vat_breakdown: [{ category: 'AE', rate: 0, base: 200, vat: 0 }] }),
+        abroad(36, 1000, { supplier_country: 'DE', vat_breakdown: [{ category: 'K', rate: 0, base: 1000, vat: 0 }] }),
+      ],
+    });
+    await t.action('startPosting', { from: '2026-01-01' });
+    await t.job('postDocuments');
+    const goods = t.rows('accounts').find((a) => a.code === '371')!.id;
+    for (const k of [33, 36]) {
+      const doc = t.rows('posted_documents').find((p) => p.key === `purchase_invoices:${uid(k)}`)!;
+      await t.action('setPurchaseAccount', { id: doc.id, account_id: goods, reduced: true });
+    }
+    await t.job('postDocuments');
+    const r = await run(t, 'generateD300', { year: 2026, month: 2 });
+    expect(shown(r)).toMatchObject({ '5': [1000, 110], '5.1': [1000, 110], '12': [200, 22], '12.2': [200, 22], '20': [1000, 110], '26': [200, 22], '26.2': [200, 22] });
+    expect(shown(r)['12.1']).toBeUndefined();
+    expect(t.rows('tax_report_notes').map((x) => x.note)).not.toContain('books_differ');
+  });
+
   it('VAT booked by hand is in the row it names: the till, a customs declaration, and one taken back', async () => {
     const t = firm({});
     await t.action('startPosting', { from: '2026-01-01' });

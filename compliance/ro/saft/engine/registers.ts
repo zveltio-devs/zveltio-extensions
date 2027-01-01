@@ -2,7 +2,7 @@
 // register of `operations/assets`, and the stocks of a period, from the
 // movements of `operations/inventory`. Amounts are whole cents. No reads, no writes.
 import { type Books, type Note, type Product, type Records, booksOf, cents } from './books.js';
-import { ASSET_MOVES, type Row, day, inChart, partnerCode, text, unitCode } from './codes.js';
+import { ASSET_MOVES, type Basis, type Row, day, inChart, partnerCode, text, unitCode } from './codes.js';
 
 /** The ledger's balances alone: these files hold no entries. */
 export function balancesOf(r: Pick<Records, 'from' | 'to' | 'own' | 'accounts' | 'entries' | 'lines'>): Books['accounts'] {
@@ -54,7 +54,7 @@ export interface AssetBooks {
 const KEPT_ON: Record<string, string> = { building: '212', equipment: '2131', vehicle: '2133', furniture: '214', software: '208', land: '2111', other: '214' };
 const GROUP: Record<string, string> = { building: 'constructii', equipment: 'echipamente', vehicle: 'transport', furniture: 'mobilier', software: 'programe', land: 'terenuri', other: 'altele' };
 
-export function assetsOf(r: { from: string; to: string; accounts: Row[]; balances: Books['accounts']; assets: Row[]; depreciation: Row[]; revaluations: Row[]; transfers: Row[] }): AssetBooks {
+export function assetsOf(r: { basis?: Basis; from: string; to: string; accounts: Row[]; balances: Books['accounts']; assets: Row[]; depreciation: Row[]; revaluations: Row[]; transfers: Row[] }): AssetBooks {
   const codes = new Map(r.accounts.map((a) => [text(a.id), digits(a.code)]));
   const of = (rows: Row[], id: unknown) => rows.filter((x) => x.asset_id === id);
   const assets: Asset[] = [];
@@ -80,7 +80,7 @@ export function assetsOf(r: { from: string; to: string; accounts: Row[]; balance
     const inside = (d: string) => d >= r.from && d <= r.to;
     const about = { number: text(a.code), partner: text(a.name) };
     const account = codes.get(text(a.asset_account_id)) ?? '';
-    if (!account || !inChart(account)) notes.push({ note: 'asset_account', ...about });
+    if (!account || !inChart(account, r.basis)) notes.push({ note: 'asset_account', ...about });
     if (!text(a.catalogue_code)) notes.push({ note: 'asset_group', ...about });
     const due = of(r.depreciation, a.id).filter((x) => !x.is_posted && day(x.period_date) <= (left ? (gone as string) : r.to) && cents(x.amount) !== 0);
     if (due.length) notes.push({ note: 'depreciation_due', date: day(due[0]?.period_date), ...about, amount: due.reduce((s, x) => s + cents(x.amount), 0) });
@@ -251,7 +251,7 @@ export function stocksOf(r: {
   stock.sort((a, b) => a.warehouse.localeCompare(b.warehouse) || a.product.localeCompare(b.product));
   return {
     accounts: r.balances,
-    products: [...used].map((id) => ({ code: codeOf(id), goods: true, name: text(r.products.get(id)?.name), unit: unitOf(id) })).sort((a, b) => a.code.localeCompare(b.code)),
+    products: [...used].map((id) => ({ code: codeOf(id), goods: true, name: text(r.products.get(id)?.name), unit: unitOf(id), nc: text(r.products.get(id)?.nc_code) || undefined })).sort((a, b) => a.code.localeCompare(b.code)),
     stock,
     moves,
     owner: r.own,

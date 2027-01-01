@@ -20,6 +20,8 @@ import {
   day,
   dueCode,
   inChart,
+  reversedAt,
+  type Basis,
   isGoods,
   natureOf,
   partnerCode,
@@ -127,6 +129,8 @@ export interface Product {
   goods: boolean;
   name: string;
   unit: string;
+  /** Its code in the Combined Nomenclature, eight digits. */
+  nc?: string;
 }
 export interface Note {
   note: NoteKind;
@@ -148,6 +152,8 @@ export interface Books {
 }
 
 export interface Records {
+  /** The chart the books are kept by; the general one when it is not said. */
+  basis?: Basis;
   from: string;
   to: string;
   /** The firm's own code: `00` and its CUI. */
@@ -222,7 +228,7 @@ interface Piece {
 }
 
 /** Owed by the buyer: the VAT is not on the invoice, it is the rate of its base. */
-const owedByBuyer = (code: string) => /^3[0459](0204|0504|0704|0906)$/.test(code);
+const owedByBuyer = (code: string) => /^3[0459](020[45]|050[45]|070[45]|090[67])$/.test(code);
 /** The line of VAT that is not taken back, as `finance/accounting` words it. */
 const isLost = (l: Row) => l.description === 'TVA nedeductibilă';
 
@@ -339,8 +345,6 @@ export function booksOf(r: Records): Books {
       const p = r.products.get(text(l.product_id));
       const goods = p?.kind === 'product';
       const unit = unitCode(l.unit ?? p?.unit);
-      const product = p && (text(p.sku) || text(p.id));
-      if (p && product) products.set(product, { code: product, goods, name: text(p.name), unit: unitCode(p.unit) });
       const rate = charged ? Number(l.tax_rate ?? 0) : 0;
       return {
         code: code(rate, goods),
@@ -348,12 +352,21 @@ export function booksOf(r: Records): Books {
         weight: cents(Number(l.quantity ?? 0) * Number(l.unit_price ?? 0)),
         goods,
         advance: Boolean(l.advance),
-        product: product || undefined,
+        product: named(l.product_id),
         description: text(l.description),
         quantity: Number(l.quantity ?? 0),
         unit,
       };
     });
+  };
+
+  /** A product a line names, put in the file's list. */
+  const named = (id: unknown): string | undefined => {
+    const p = r.products.get(text(id));
+    const code = p && (text(p.sku) || text(p.id));
+    if (!p || !code) return undefined;
+    products.set(code, { code, goods: p.kind === 'product', name: text(p.name), unit: unitCode(p.unit), nc: text(p.nc_code) || undefined });
+    return code;
   };
 
   const noteItems = (key: string, n: Row): Item[] => {
@@ -377,7 +390,7 @@ export function booksOf(r: Records): Books {
     const from = country(i.supplier_country);
     const about = { date: day(i.issue_date), number: text(i.number), partner: text(i.supplier_name), amount: cents(i.total) };
     const cash = firm === 'cash' || i.vat_on_collection === true;
-    const code = (rate: number, category: string, account: string): string => {
+    const code = (rate: number, category: string, account: string, reduced: boolean): string => {
       if (firm === 'none') return NO_TAX;
       if (from !== 'RO') {
         if (cents(i.vat_total) !== 0) {
@@ -386,14 +399,14 @@ export function booksOf(r: Records): Books {
         }
         const goods = category === 'K' || isGoods(account);
         if (goods && !EU.has(from)) note({ note: 'import', ...about });
-        return boughtAbroad(from, goods);
+        return boughtAbroad(from, goods, reduced);
       }
-      if (category === 'AE' || category === 'K') return '300906';
+      if (category === 'AE' || category === 'K') return reversedAt(reduced);
       return rate === 0 ? '308302' : (boughtAt(rate, cash) ?? NO_TAX);
     };
     const lines = r.documentLines.get(key) ?? [];
     const parts = r.parts.get(key) ?? [];
-    const whole = { account: undefined as string | undefined, deduct: (row?.deduct ?? 'full') as Deduct };
+    const whole = { account: undefined as string | undefined, deduct: (row?.deduct ?? 'full') as Deduct, reduced: row?.reduced === true };
     const line = new Map(lines.map((l) => [text(l.id), l]));
     const of = parts.length
       ? parts.map((p) => {
@@ -401,15 +414,15 @@ export function booksOf(r: Records): Books {
           const [weight, all] = [cents(p.amount), cents(l?.net_amount)];
           return {
             rate: Number(p.vat_rate ?? 0), category: text(l?.vat_category), weight, description: text(p.description),
-            quantity: l && all ? (Number(l.quantity ?? 1) * weight) / all : 1, unit: unitCode(l?.unit), account: text(p.account_id), deduct: (p.deduct ?? 'full') as Deduct,
+            quantity: l && all ? (Number(l.quantity ?? 1) * weight) / all : 1, unit: unitCode(l?.unit), account: text(p.account_id), deduct: (p.deduct ?? 'full') as Deduct, reduced: p.reduced === true, product: named(l?.product_id),
           };
         })
       : lines.length
-      ? lines.map((l) => ({ ...whole, rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit) }))
-      : breakdown(i).map((b) => ({ ...whole, rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: 'C62' }));
-    return of.flatMap(({ rate, category, deduct, ...x }) => {
+      ? lines.map((l) => ({ ...whole, rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit), product: named(l.product_id) }))
+      : breakdown(i).map((b) => ({ ...whole, rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: 'C62', product: undefined }));
+    return of.flatMap(({ rate, category, deduct, reduced, ...x }) => {
       const at = x.account ? codeOf(x.account) : bought;
-      const codes = boughtFor(code(rate, category, at), deduct);
+      const codes = boughtFor(code(rate, category, at, reduced), deduct);
       return codes.map((c) => ({ ...x, weight: x.weight / codes.length, quantity: x.quantity / codes.length, code: c, rate: TAX_CODES[c]?.[0] ?? 0, goods: isGoods(at) }));
     });
   };
@@ -691,7 +704,7 @@ export function booksOf(r: Records): Books {
     }
   }
   const chart = new Map([...r.accounts].reverse().map((a) => [codeOf(a.id), a]));
-  for (const code of balances.keys()) if (!inChart(code)) note({ note: 'account_code', number: text(chart.get(code)?.code), partner: text(chart.get(code)?.name) });
+  for (const code of balances.keys()) if (!inChart(code, r.basis)) note({ note: 'account_code', number: text(chart.get(code)?.code), partner: text(chart.get(code)?.name) });
   const customers = listed(partnerBalances.customer, used.customer);
   const suppliers = listed(partnerBalances.supplier, used.supplier);
   for (const p of new Map([...customers, ...suppliers].map((x) => [x.code, x])).values()) {

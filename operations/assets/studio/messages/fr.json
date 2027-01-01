@@ -45,7 +45,7 @@
   "operations.assets.input.method": "Méthode",
   "operations.assets.input.next_maintenance_date": "Prochaine maintenance",
   "operations.assets.input.skip_without_accounts": "Ignorer les immobilisations sans comptes",
-  "operations.assets.input.supplier": "Fournisseur",
+  "operations.assets.input.supplier": "Autre fournisseur",
   "operations.assets.input.until": "Toutes les périodes jusqu'au",
   "operations.assets.input.warranty_expiry": "Garantie jusqu'au",
   "operations.assets.panel.depreciation": "Amortissement",
@@ -62,5 +62,6 @@
   "operations.assets.ui.location": "Emplacement",
   "operations.assets.ui.new_asset": "Nouvel actif",
   "operations.assets.ui.serial_number": "Numéro de série",
-  "operations.assets.ui.catalogue_code": "Code de classification (HG 2139/2004)"
+  "operations.assets.ui.catalogue_code": "Code de classification (HG 2139/2004)",
+  "operations.assets.input.supplier_id": "Fournisseur"
 }

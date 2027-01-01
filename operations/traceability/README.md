@@ -25,7 +25,8 @@ to what went into it.
 
 ## Goods out
 
-**Direct dispatch**, or **From an invoice**, then **Assign lot** and **Confirm**. Name the
+**Direct dispatch**, or **From an invoice**, then **Confirm**. An invoice line that is a traced
+product gets the lot that expires first and holds enough; **Assign lot** changes it. Name the
 customer: a recall must reach them.
 
 ## A recall

@@ -50,7 +50,6 @@
       "name": "supplier_name",
       "type": "text",
       "label": "Supplier",
-      "required": true,
       "translations": {
         "ro": { "label": "Furnizor" },
         "de": { "label": "Lieferant" },
@@ -66,7 +65,6 @@
       "name": "supplier_cui",
       "type": "text",
       "label": "Tax ID",
-      "required": true,
       "translations": {
         "ro": { "label": "CUI / CIF" },
         "de": { "label": "Steuernummer" },

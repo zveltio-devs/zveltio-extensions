@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Kod centrum kosztów",
   "finance.accounting.input.currencies": "Waluty, na przykład EUR, USD (puste: żadna)",
   "finance.accounting.input.deduct": "Odliczony VAT",
+  "finance.accounting.input.reduced": "Odwrotne obciążenie 11%",
   "finance.accounting.input.expenses": "Księguj zatwierdzone rozliczenia wydatków",
   "finance.accounting.input.from": "Od dnia",
   "finance.accounting.input.grain": "Sprzedaż zbóż z odwrotnym obciążeniem",

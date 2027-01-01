@@ -131,6 +131,39 @@ describe('compliance/ro/procurement actions', () => {
     ]);
   });
 
+  it('a line names a product, which goes on to the reception note', async () => {
+    const { host, rows, order } = await setup();
+    const p = await host.collections.insert('products', { sku: 'A4-80', name: 'Hârtie A4', unit: 'top' });
+    const line = { quantity: 2, unit_price: 10, vat_rate: 21 };
+    await refusal(order({ items: [{ ...line, product: 'nope' }] }), 'product_not_found');
+    await refusal(order({ items: [line] }), 'description_required');
+    const o = await order({ items: [{ ...line, product: 'A4-80' }] });
+    expect(rows('procurement_order_lines').at(-1)).toMatchObject({ product_id: p.id, description: 'Hârtie A4', unit: 'top' });
+    await run('approveOrder', { id: o.id }, host);
+    await run('createReceptionNote', { number: 'N', date: '2026-03-20', order_id: o.id }, host);
+    expect(rows('procurement_reception_lines')).toMatchObject([{ product_id: p.id, description: 'Hârtie A4', received_qty: 2 }]);
+  });
+
+  it('ties the supplier’s invoices that name the order, or the one given, each once', async () => {
+    const { host, rows, order, supplier } = await setup();
+    const o = await order({ number: 'C-7' });
+    await refusal(run('linkInvoices', { id: o.id }, host), 'order_not_approved');
+    await run('approveOrder', { id: o.id }, host);
+    await refusal(run('linkInvoices', { id: o.id }, host), 'invoice_not_found');
+    const invoice = (d: Row) => host.collections.insert('purchase_invoices', { supplier_id: supplier.id, status: 'received', issue_date: '2026-03-21', total: 10, currency: 'RON', ...d });
+    await invoice({ number: 'F1', order_ref: 'C-7' });
+    await invoice({ number: 'F2', order_ref: null });
+    await invoice({ number: 'F3', order_ref: 'C-7', supplier_id: 'other' });
+    await invoice({ number: 'F4', order_ref: 'C-7', status: 'rejected' });
+    expect(await run('linkInvoices', { id: o.id }, host)).toEqual({ linked: 1 });
+    expect(await run('linkInvoices', { id: o.id }, host)).toEqual({ linked: 0 });
+    expect(await run('linkInvoices', { id: o.id, number: 'F2' }, host)).toEqual({ linked: 1 });
+    await refusal(run('linkInvoices', { id: o.id, number: 'F3' }, host), 'invoice_not_found');
+    expect(rows('procurement_order_invoices').map((r) => r.number)).toEqual(['F1', 'F2']);
+    await run('unlinkInvoice', { id: rows('procurement_order_invoices')[0].id }, host);
+    expect(rows('procurement_order_invoices')).toHaveLength(1);
+  });
+
   it('createOrder needs a supplier and refuses an inactive one', async () => {
     const { host, supplier, order } = await setup();
     await refusal(order({ supplier_id: undefined }), 'supplier_required');

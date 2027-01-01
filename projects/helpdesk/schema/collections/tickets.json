@@ -338,9 +338,54 @@
         "nl": { "label": "Te laat" },
         "pl": { "label": "Po terminie" }
       }
+    },
+    {
+      "name": "customer_id",
+      "type": "m2o",
+      "label": "Customer",
+      "indexed": true,
+      "options": {
+        "related_collection": "partners"
+      },
+      "translations": {
+        "ro": {
+          "label": "Client"
+        },
+        "de": {
+          "label": "Kunde"
+        },
+        "fr": {
+          "label": "Client"
+        },
+        "es": {
+          "label": "Cliente"
+        },
+        "it": {
+          "label": "Cliente"
+        },
+        "hu": {
+          "label": "Ügyfél"
+        },
+        "nl": {
+          "label": "Klant"
+        },
+        "pl": {
+          "label": "Klient"
+        }
+      }
     }
   ],
   "relations": [
+    {
+      "name": "tickets_customer_id",
+      "type": "m2o",
+      "field": "customer_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
     {
       "name": "tickets_category_id",
       "type": "m2o",

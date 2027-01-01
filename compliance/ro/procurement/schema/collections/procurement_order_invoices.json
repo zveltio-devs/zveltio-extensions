@@ -1,0 +1,251 @@
+{
+  "name": "procurement_order_invoices",
+  "displayName": "Invoices of orders",
+  "translations": {
+    "ro": {
+      "displayName": "Facturile comenzilor"
+    },
+    "de": {
+      "displayName": "Rechnungen zu Bestellungen"
+    },
+    "fr": {
+      "displayName": "Factures des commandes"
+    },
+    "es": {
+      "displayName": "Facturas de pedidos"
+    },
+    "it": {
+      "displayName": "Fatture degli ordini"
+    },
+    "hu": {
+      "displayName": "Rendelések számlái"
+    },
+    "nl": {
+      "displayName": "Facturen bij bestellingen"
+    },
+    "pl": {
+      "displayName": "Faktury do zamówień"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "order_id",
+      "type": "m2o",
+      "label": "Order",
+      "required": true,
+      "indexed": true,
+      "options": {
+        "related_collection": "procurement_orders"
+      },
+      "translations": {
+        "ro": {
+          "label": "Comandă"
+        },
+        "de": {
+          "label": "Bestellung"
+        },
+        "fr": {
+          "label": "Commande"
+        },
+        "es": {
+          "label": "Pedido"
+        },
+        "it": {
+          "label": "Ordine"
+        },
+        "hu": {
+          "label": "Rendelés"
+        },
+        "nl": {
+          "label": "Bestelling"
+        },
+        "pl": {
+          "label": "Zamówienie"
+        }
+      }
+    },
+    {
+      "name": "invoice_id",
+      "type": "uuid",
+      "label": "Invoice",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Factură"
+        },
+        "de": {
+          "label": "Rechnung"
+        },
+        "fr": {
+          "label": "Facture"
+        },
+        "es": {
+          "label": "Factura"
+        },
+        "it": {
+          "label": "Fattura"
+        },
+        "hu": {
+          "label": "Számla"
+        },
+        "nl": {
+          "label": "Factuur"
+        },
+        "pl": {
+          "label": "Faktura"
+        }
+      }
+    },
+    {
+      "name": "number",
+      "type": "text",
+      "label": "Number",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Număr"
+        },
+        "de": {
+          "label": "Nummer"
+        },
+        "fr": {
+          "label": "Numéro"
+        },
+        "es": {
+          "label": "Número"
+        },
+        "it": {
+          "label": "Numero"
+        },
+        "hu": {
+          "label": "Szám"
+        },
+        "nl": {
+          "label": "Nummer"
+        },
+        "pl": {
+          "label": "Numer"
+        }
+      }
+    },
+    {
+      "name": "issue_date",
+      "type": "date",
+      "label": "Date",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Data"
+        },
+        "de": {
+          "label": "Datum"
+        },
+        "fr": {
+          "label": "Date"
+        },
+        "es": {
+          "label": "Fecha"
+        },
+        "it": {
+          "label": "Data"
+        },
+        "hu": {
+          "label": "Dátum"
+        },
+        "nl": {
+          "label": "Datum"
+        },
+        "pl": {
+          "label": "Data"
+        }
+      }
+    },
+    {
+      "name": "total",
+      "type": "decimal",
+      "label": "Total",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Total"
+        },
+        "de": {
+          "label": "Gesamt"
+        },
+        "fr": {
+          "label": "Total"
+        },
+        "es": {
+          "label": "Total"
+        },
+        "it": {
+          "label": "Totale"
+        },
+        "hu": {
+          "label": "Összesen"
+        },
+        "nl": {
+          "label": "Totaal"
+        },
+        "pl": {
+          "label": "Razem"
+        }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Monedă"
+        },
+        "de": {
+          "label": "Währung"
+        },
+        "fr": {
+          "label": "Devise"
+        },
+        "es": {
+          "label": "Moneda"
+        },
+        "it": {
+          "label": "Valuta"
+        },
+        "hu": {
+          "label": "Pénznem"
+        },
+        "nl": {
+          "label": "Valuta"
+        },
+        "pl": {
+          "label": "Waluta"
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "fields": [
+        "order_id",
+        "invoice_id"
+      ],
+      "unique": true
+    }
+  ],
+  "relations": [
+    {
+      "name": "procurement_order_invoices_order_id",
+      "type": "m2o",
+      "field": "order_id",
+      "target": "procurement_orders",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

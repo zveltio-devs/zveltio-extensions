@@ -45,6 +45,22 @@
       }
     },
     {
+      "name": "nc_code",
+      "type": "text",
+      "label": "Tariff code (NC8)",
+      "description": "Its eight digits in the Combined Nomenclature.",
+      "translations": {
+        "ro": { "label": "Cod tarifar (NC8)", "description": "Cele opt cifre din Nomenclatura Combinată." },
+        "de": { "label": "Zolltarifnummer (KN8)", "description": "Die acht Stellen der Kombinierten Nomenklatur." },
+        "fr": { "label": "Code douanier (NC8)", "description": "Ses huit chiffres dans la nomenclature combinée." },
+        "es": { "label": "Código arancelario (NC8)", "description": "Sus ocho cifras en la nomenclatura combinada." },
+        "it": { "label": "Codice doganale (NC8)", "description": "Le otto cifre della nomenclatura combinata." },
+        "hu": { "label": "Vámtarifaszám (KN8)", "description": "A Kombinált Nómenklatúra szerinti nyolc számjegy." },
+        "nl": { "label": "Tariefcode (GN8)", "description": "De acht cijfers in de gecombineerde nomenclatuur." },
+        "pl": { "label": "Kod taryfy (CN8)", "description": "Osiem cyfr w Nomenklaturze scalonej." }
+      }
+    },
+    {
       "name": "name",
       "type": "text",
       "label": "Name",
@@ -262,6 +278,12 @@
     }
   ],
   "validation": [
+    {
+      "field": "nc_code",
+      "rule": "pattern",
+      "config": { "pattern": "^[0-9]{8}$" },
+      "message": "A tariff code has eight digits."
+    },
     {
       "field": "sale_price",
       "rule": "min",

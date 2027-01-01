@@ -33,7 +33,8 @@ An advance in another currency is made by hand: a new invoice, with the line mar
 **Advance**.
 
 An invoice in another currency needs its rate to RON. A firm needs a tax code on its
-invoice, and an exempt one the legal reason.
+invoice, and an exempt one the legal reason. A private person needs none, but may have their
+personal numeric code (CNP) on it if they ask.
 
 ## By itself
 

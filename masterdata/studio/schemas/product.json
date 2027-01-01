@@ -17,6 +17,10 @@
       "field": "barcode",
       "display": "mono"
     },
+    {
+      "field": "nc_code",
+      "display": "mono"
+    },
     "kind",
     "category",
     "variant_of",

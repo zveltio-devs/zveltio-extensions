@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (2027-01-01)
+
+- feat: a product has a tariff code (NC8), for the D406 and for e-Transport
+
 ## 1.1.1 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

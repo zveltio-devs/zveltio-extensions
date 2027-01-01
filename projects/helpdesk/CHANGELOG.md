@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 (2027-01-01)
+
+- feat: a ticket names its customer from Partners and products, whose e-mail and contact are who asks when nobody else is named. Now needs **Partners and products**
+
 ## 2.5.2 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

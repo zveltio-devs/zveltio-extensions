@@ -42,6 +42,9 @@ expense reports and salaries post themselves.
   edited: **Void entry** writes its reversal.
   On a customer's or a supplier's account, opening balances included, give the line its
   partner: D406 reports what is owed by partner.
+- **Reverse charge at 11%**: a supplier's invoice with reverse charge, or from another
+  EU country, owes VAT at 21% unless you say 11% where you choose its account, for the
+  whole of it or for one part.
 - **Expense reports**: VAT on receipts is taken back by itself when it is all at 21% or
   11%, and half of it for fuel. It is right only where the receipt names your firm's tax
   code: they wait under **To check**. What the firm paid itself is on 473 until you book its

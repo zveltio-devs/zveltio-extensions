@@ -58,6 +58,7 @@
   "finance.accounting.input.cost_center_id": "Cod centru de cost",
   "finance.accounting.input.currencies": "Valute, de exemplu EUR, USD (gol: niciuna)",
   "finance.accounting.input.deduct": "TVA dedusă",
+  "finance.accounting.input.reduced": "Taxare inversă la 11%",
   "finance.accounting.input.expenses": "Înregistrează deconturile, la aprobarea lor",
   "finance.accounting.input.from": "De la data",
   "finance.accounting.input.grain": "Livrări de cereale și plante tehnice cu taxare inversă",

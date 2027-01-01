@@ -45,6 +45,10 @@
       "label": "common.col.category"
     },
     {
+      "field": "customer_id",
+      "label": "projects.helpdesk.ui.customer_id"
+    },
+    {
       "field": "requester_name",
       "label": "projects.helpdesk.col.requester"
     },

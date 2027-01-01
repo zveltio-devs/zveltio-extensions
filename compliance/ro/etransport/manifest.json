@@ -3,7 +3,7 @@
   "displayName": "e-Transport RO",
   "category": "compliance/ro",
   "description": "Romanian e-Transport monitoring system — declare and track road transport of goods via ANAF",
-  "version": "2.1.4",
+  "version": "2.2.0",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-etransport",
@@ -41,10 +41,16 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "eccadd17c713ba19fd28beb1019b6eee9b7aecc629bb15930be379da280690c8",
-    "sourceSha256": "9375a6850217ced827aab4704e6710407295641fcca8c063f130a64ce1fad926",
-    "schemaSha256": "b6586ebc5e5de5bdef2a858f497b64a25f982b0ab09821c6829b527434748578"
+    "engineSha256": "1490be76a8b6bdf962f1e4ba3c8d65f9fa1e3407bd8664ef36e9069721c74da6",
+    "sourceSha256": "13eb2725c7b3977bbbe2d080ae48608270205bb0c10bf7e9d71a35c39634f629",
+    "schemaSha256": "afe0d5139976974f415dbb1eeb2abff98f046e1e7e185c93fbc6d4d6652892a1"
   },
+  "dependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.2.0"
+    }
+  ],
   "collections": [
     "etransport_declarations"
   ],
@@ -79,6 +85,11 @@
               "personal",
               "return"
             ]
+          },
+          "partner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "compliance.ro.etransport.ui.partner_id"
           },
           "vehicle_plate": {
             "type": "string",
@@ -122,11 +133,13 @@
             "minItems": 1,
             "items": {
               "type": "object",
-              "required": [
-                "description"
-              ],
               "additionalProperties": false,
               "properties": {
+                "product": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "title": "compliance.ro.etransport.col.product"
+                },
                 "tariff_code": {
                   "type": "string",
                   "title": "compliance.ro.etransport.col.tariffCode"
@@ -156,7 +169,8 @@
         }
       },
       "reads": [
-        "etransport_declarations"
+        "etransport_declarations",
+        "products"
       ],
       "writes": [
         "etransport_declarations"

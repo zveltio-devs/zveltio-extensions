@@ -37,5 +37,7 @@
   "compliance.ro.etransport.ui.purpose": "Propósito",
   "compliance.ro.etransport.ui.return": "Devolución",
   "compliance.ro.etransport.ui.transport_date": "Fecha de transporte",
-  "compliance.ro.etransport.ui.vehicle_plate": "Matrícula"
+  "compliance.ro.etransport.ui.vehicle_plate": "Matrícula",
+  "compliance.ro.etransport.ui.partner_id": "Socio comercial",
+  "compliance.ro.etransport.col.product": "Producto (SKU)"
 }
