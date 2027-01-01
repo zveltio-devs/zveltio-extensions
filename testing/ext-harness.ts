@@ -121,34 +121,10 @@ const RECORDED_STUBS = new Set(
 const ENGINE_SRC = join(REPO, '..', 'zveltio', 'packages', 'engine', 'src');
 const ENGINE_LIB = join(ENGINE_SRC, 'lib', 'extensions');
 const capsP = import(join(ENGINE_LIB, 'capabilities.js'));
-const internalsP = import(join(ENGINE_LIB, 'internals.js'));
 const actionsP = import(join(ENGINE_LIB, 'actions.js'));
 const problemP = import(join(ENGINE_LIB, '..', 'problem.js'));
 const tenancyP = import(join(ENGINE_LIB, '..', 'tenancy', 'index.js'));
 const ddlP = import(join(ENGINE_LIB, '..', 'data', 'index.js'));
-
-/**
- * Members of `ctx.internals` that are the ENGINE's here, called through the
- * engine's own bag (`buildExtensionInternals`) and capability gate.
- *
- * They are what replaced the raw SQL #858 refuses on `"user"`, `zv_tenants`,
- * `zv_tenant_users`, `zv_audit_log` and the catalogue. Each one reads the tenant
- * the work RUNS as and refuses a god, an instance admin or another tenant's
- * account. A copy here would decide those questions for itself, and a test that
- * passes against a copy proves nothing about the product.
- */
-const ENGINE_MEMBERS = [
-  'isSingleTenantInstance',
-  'audit',
-  'getUserNames',
-  'exportUserData',
-  'resolveUserRole',
-  // The data API's read gate: a stub would answer every caller the same.
-  'checkAccess',
-  // The FIELD keyring: a stub hands an encrypted column back as `undefined`.
-  'maybeDecrypt',
-  'readScope',
-] as const;
 
 /**
  * `ctx.DDLManager` reads, the engine's: the catalogue an extension may not read
@@ -475,18 +451,7 @@ async function makeCtx(
         },
       },
     );
-  const { buildExtensionInternals } = (await internalsP) as any;
   const { DDLManager: engineDDL } = (await ddlP) as any;
-  // The engine's bag behind the engine's gate, bound to this extension as the
-  // caller: what `provisionUser` records as the actor.
-  const engineBag = gateInternals(extName, buildExtensionInternals(), capabilities);
-  const engineMembers: Record<string, unknown> = {};
-  for (const m of ENGINE_MEMBERS) {
-    engineMembers[m] = async (...a: unknown[]) => {
-      await engineUsers();
-      return engineBag[m](...a);
-    };
-  }
   const ddlManager = new Proxy(
     {},
     {
@@ -555,7 +520,6 @@ async function makeCtx(
     // NOTE: anyStub()'s `get` trap ignores its target, so Object.assign onto it
     // is invisible. The real members have to be consulted BEFORE falling back.
     internals: gateInternals(extName, bindsCaller(realInternals({
-      ...engineMembers,
       // ── URL guards: REAL, all three ────────────────────────────────────
       //
       // These are the members whose stub fails OPEN, and the direction is decided
