@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -582,7 +584,8 @@ var importRows = async (input, host) => {
       ids.push(String((await host.collections.insert(collection, row)).id));
     } catch (err) {
       const status = statusOf(err);
-      if (status === 422) {
+      const code = err.code;
+      if (status === 422 && (code === "action_data_refused" || code === "validation_failed")) {
         invalid.push(`row ${i + 1}: ${detailOf(err)}`);
         if (invalid.length >= MAX_ERRORS)
           break;
@@ -590,7 +593,6 @@ var importRows = async (input, host) => {
       }
       if (typeof status !== "number" || !REFUSAL_STATUSES.has(status))
         throw err;
-      const code = err.code;
       throw new ActionRefusal(status, typeof code === "string" ? code : "import_refused", `Row ${i + 1}: ${detailOf(err)}`);
     }
   }

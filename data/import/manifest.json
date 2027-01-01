@@ -3,7 +3,7 @@
   "displayName": "Data Import",
   "category": "data",
   "description": "Import collection data from Excel, CSV, JSON or NDJSON files through the data API, as the importing user",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-import",
@@ -40,8 +40,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "46b4e59bc3d9ebe459cab41f77d928888471008757c69a92d5e4e51ed9f300d3",
-    "sourceSha256": "56f2c42da57ad47fab65298fa4cb72294481c3f7247e81dfdcd080e5a7f5049c",
+    "engineSha256": "baf2ca46a5306b51817d09457722bb1b01e3e1cc17e3e9cdeeac694ba33b4267",
+    "sourceSha256": "8033356f4dbb983a776f1543c1df4ee96a71e6852bdf9f0619ab4343f468d24c",
     "schemaSha256": "f3f93f273742f74ee88a232ea14f37cd2695f6aa6237559da1eb41c7448c6a0b"
   },
   "actions": [

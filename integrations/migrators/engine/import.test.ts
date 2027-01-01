@@ -49,7 +49,7 @@ d('migrators importFetch — all or nothing, as the caller', () => {
     await data.DDLManager.createCollection(db, {
       name: C,
       fields: [
-        { name: 'label', type: 'text', required: true, unique: true, indexed: false },
+        { name: 'label', type: 'text', required: true, unique: false, indexed: false },
         { name: 'qty', type: 'integer', required: false, unique: false, indexed: false },
       ],
     });
@@ -94,6 +94,18 @@ d('migrators importFetch — all or nothing, as the caller', () => {
     expect(again.status).toBe(409);
     expect((await again.json()).code).toBe('already_imported');
     expect(await labels()).toEqual(['alpha', 'beta']);
+    expect(await runs()).toHaveLength(1);
+    await e.sql`DELETE FROM ${e.sql.table(`zvd_${C}`)}`.execute(e.db);
+    await e.sql`DELETE FROM zvd_migrator_runs`.execute(e.db);
+  });
+
+  it('imports once when two requests come at the same moment', async () => {
+    const id = await fetched(Array.from({ length: 20 }, (_, i) => ({ Name: `n${i}` })));
+    const body = { fetch_id: id, target_collection: C, mapping: { Name: 'label' } };
+    const two = await Promise.all([run(body), run(body)]);
+    expect(two.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await two.find((r) => r.status === 409)!.json()).code).toBe('already_imported');
+    expect(await labels()).toHaveLength(20);
     expect(await runs()).toHaveLength(1);
     await e.sql`DELETE FROM ${e.sql.table(`zvd_${C}`)}`.execute(e.db);
     await e.sql`DELETE FROM zvd_migrator_runs`.execute(e.db);

@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -59,6 +61,7 @@ var fetch = async (input, host) => {
   await host.enqueue("fetch", { id: row.id });
   return row;
 };
+var alreadyImported = () => new ActionRefusal(409, "already_imported", "This fetch is already imported.");
 var importFetch = async (input, host) => {
   const i = input;
   const target = i.target_collection.replace(/^zvd_/, "");
@@ -75,7 +78,7 @@ var importFetch = async (input, host) => {
   }
   const done = await host.collections.list(RUNS, { limit: 1, count: "none", filter: { fetch_id: { eq: f.id } } });
   if (done.records?.length)
-    throw new ActionRefusal(409, "already_imported", "This fetch is already imported.");
+    throw alreadyImported();
   const mapping = i.mapping ? Object.fromEntries(Object.entries(i.mapping).filter(([, t]) => t)) : Object.fromEntries(columns.map((col) => [col.source_field, col.column]));
   const targets = Object.values(mapping);
   if (new Set(targets).size !== targets.length) {
@@ -101,6 +104,10 @@ var importFetch = async (input, host) => {
     imported_rows: ids.length,
     skipped_fields: skipped,
     record_ids: ids
+  }).catch((err) => {
+    if (err.code === "unique_violation")
+      throw alreadyImported();
+    throw err;
   });
   return { run, imported_rows: ids.length, skipped_fields: skipped };
 };

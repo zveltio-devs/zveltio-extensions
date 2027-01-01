@@ -86,6 +86,13 @@ d('data/import — all or nothing, as the caller', () => {
     expect(await labels()).toEqual([]);
   });
 
+  it('a value the database refuses ends the import at its row, though the answer is a 422', async () => {
+    const res = await run('importRows', { collection: C, rows: [{ label: 'x' }, { label: 'y', qty: 99999999999999999999 }, { label: 'z' }] });
+    expect(res.status).toBe(422);
+    expect((await res.json()).detail).toStartWith('Row 2:');
+    expect(await labels()).toEqual([]);
+  });
+
   it('reaches the target only as the caller: without create there, nothing is imported', async () => {
     const res = await run('importRows', { collection: C, rows: [{ label: 'r' }] }, reader.cookie);
     expect(res.status).toBe(403);

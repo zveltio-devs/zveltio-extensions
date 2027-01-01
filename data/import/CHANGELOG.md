@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.3 (2027-01-01)
+
+- fix: a value the database refuses (a number too large for its field) ends the import at its row, with the reason; it answered 500 when more rows followed
+
 ## 3.1.2 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
