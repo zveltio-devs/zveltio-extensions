@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.19.2 (2027-01-01)
+
+- fix: a link that opens in the same tab keeps only `nofollow` of its `rel`, and one that opens another keeps `noopener noreferrer`, as before. A shared section could hold a link whose `rel="opener"` let the page it opens reach back
+
 ## 2.19.1 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

@@ -43,7 +43,5 @@
   "content.media.ui.new_tag": "Nueva etiqueta",
   "content.media.ui.search": "Buscar medios…",
   "content.media.ui.tags": "Etiquetas",
-  "content.media.ui.upload_files": "Subir archivos",
-  "content.media.uploadFiles": "Subir {n} archivo(s)",
-  "content.media.uploadFilesCount": "Subir {n} archivo(s)"
+  "content.media.ui.upload_files": "Subir archivos"
 }

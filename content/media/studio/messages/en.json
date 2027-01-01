@@ -43,7 +43,5 @@
   "content.media.ui.new_tag": "New Tag",
   "content.media.ui.search": "Search media…",
   "content.media.ui.tags": "Tags",
-  "content.media.ui.upload_files": "Upload Files",
-  "content.media.uploadFiles": "Upload {n} file(s)",
-  "content.media.uploadFilesCount": "Upload {n} file(s)"
+  "content.media.ui.upload_files": "Upload Files"
 }

@@ -136,7 +136,15 @@
   "invoicing.status.sent": "Sent",
   "invoicing.subtitle": "Create and manage invoices and payments",
   "invoicing.suggestions.overdueHint": "Review and send reminders from Invoicing.",
-  "invoicing.suggestions.overdueTitle": "{count} overdue invoice(s)",
+  "invoicing.suggestions.overdueTitle": {
+    "declarations": [
+      "local countPlural = count: plural"
+    ],
+    "match": {
+      "countPlural=one": "{count} overdue invoice",
+      "countPlural=*": "{count} overdue invoices"
+    }
+  },
   "invoicing.title": "Invoicing",
   "invoicing.toast.created": "Invoice created",
   "invoicing.toast.deleted": "Invoice deleted",

@@ -43,7 +43,5 @@
   "content.media.ui.new_tag": "Nieuwe tag",
   "content.media.ui.search": "Media zoeken…",
   "content.media.ui.tags": "Tags",
-  "content.media.ui.upload_files": "Bestanden uploaden",
-  "content.media.uploadFiles": "{n} bestand(en) uploaden",
-  "content.media.uploadFilesCount": "{n} bestand(en) uploaden"
+  "content.media.ui.upload_files": "Bestanden uploaden"
 }

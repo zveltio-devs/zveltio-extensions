@@ -136,7 +136,15 @@
   "invoicing.status.sent": "Elküldve",
   "invoicing.subtitle": "Számlák és fizetések létrehozása és kezelése",
   "invoicing.suggestions.overdueHint": "Ellenőrizd és küldj emlékeztetőt a Számlázásból.",
-  "invoicing.suggestions.overdueTitle": "{count} lejárt számla",
+  "invoicing.suggestions.overdueTitle": {
+    "declarations": [
+      "local countPlural = count: plural"
+    ],
+    "match": {
+      "countPlural=one": "{count} lejárt számla",
+      "countPlural=*": "{count} lejárt számla"
+    }
+  },
   "invoicing.title": "Számlázás",
   "invoicing.toast.created": "Számla létrehozva",
   "invoicing.toast.deleted": "Számla törölve",

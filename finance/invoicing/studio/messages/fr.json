@@ -136,7 +136,15 @@
   "invoicing.status.sent": "Envoyé",
   "invoicing.subtitle": "Créer et gérer les factures et les paiements",
   "invoicing.suggestions.overdueHint": "Vérifiez et envoyez des rappels depuis Facturation.",
-  "invoicing.suggestions.overdueTitle": "{count} facture(s) en retard",
+  "invoicing.suggestions.overdueTitle": {
+    "declarations": [
+      "local countPlural = count: plural"
+    ],
+    "match": {
+      "countPlural=one": "{count} facture en retard",
+      "countPlural=*": "{count} factures en retard"
+    }
+  },
   "invoicing.title": "Facturation",
   "invoicing.toast.created": "Facture créée",
   "invoicing.toast.deleted": "Facture supprimée",

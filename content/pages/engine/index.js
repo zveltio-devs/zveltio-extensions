@@ -6526,7 +6526,7 @@ var require_input = __commonJS(function(exports, module) {
   }
 });
 
-// /zveltio-extension/node_modules/postcss/lib/root.js
+// /zveltio-extension/node_modules/postcss/lib/zveltio-extension.js
 var require_root = __commonJS(function(exports, module) {
   var Container = require_container();
   var LazyResult;
@@ -11400,9 +11400,11 @@ var OPTIONS = {
   },
   transformTags: {
     a: (tagName, attribs) => {
-      if (!attribs.target)
-        return { tagName, attribs };
-      const { target, rel: _, ...rest } = attribs;
+      const { target, rel, ...rest } = attribs;
+      if (!target) {
+        const nofollow = /(^|\s)nofollow(\s|$)/i.test(rel ?? "");
+        return { tagName, attribs: nofollow ? { ...rest, rel: "nofollow" } : rest };
+      }
       return { tagName, attribs: { ...rest, target, rel: "noopener noreferrer" } };
     }
   },

@@ -91,6 +91,9 @@ describe('markup', () => {
   it('refuses a target that keeps window.opener', async () => {
     expect(await accepts(rich('<a href="/" target="_blank">x</a>'))).toBe(false);
     expect(await accepts(rich('<a href="/" target="_blank" rel="noopener noreferrer">x</a>'))).toBe(true);
+    // Of two `rel` the browser reads the first.
+    expect(await accepts(rich('<a rel="opener" href="/" target="_blank" rel="noopener noreferrer">x</a>'))).toBe(false);
+    expect(await accepts(rich(scrubHtml('<a rel="opener nofollow" href="/">x</a><a rel="opener" href="/">y</a>')))).toBe(true);
   });
 
   it('looks in every field drawn as HTML, at every depth, and in an item template', async () => {
