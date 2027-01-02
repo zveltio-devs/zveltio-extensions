@@ -155,6 +155,20 @@ describe('call', () => {
     expect(w.seen).toHaveLength(1);
   });
 
+  it('calls nothing when a path parameter climbs out of the endpoint path', async () => {
+    for (const [path, params] of [
+      ['/users/{id}/notes', { id: '..' }],
+      ['/users/{id}', { id: '.' }],
+      ['/users/{a}{b}/notes', { a: '.', b: '.' }],
+    ] as const) {
+      const w = world({});
+      const { call } = setup(w, {}, { path }, { path_params: params });
+      await w.run('call', { id: call.id });
+      expect(w.seen).toHaveLength(0);
+      expect(w.table('connector_calls').get(call.id)!.error).toContain('path parameter');
+    }
+  });
+
   it('calls nothing while the slot is unbound, or for an inactive endpoint', async () => {
     const w = world({}, []);
     const { call } = setup(w);

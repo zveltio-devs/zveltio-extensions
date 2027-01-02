@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -117,7 +119,7 @@ var extension = {
   actions: connectorActions,
   routes: { receiveWebhook }
 };
-var engine_default = extension;
+var index_default = extension;
 export {
-  engine_default as default
+  index_default as default
 };
