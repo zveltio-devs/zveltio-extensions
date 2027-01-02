@@ -139,6 +139,10 @@ const call: ExtensionJob = async (input, host) => {
 
     let path = String(ep.path);
     for (const [k, v] of Object.entries(obj(c.path_params))) path = path.replaceAll(`{${k}}`, encodeURIComponent(String(v)));
+    // `.` and `..` survive the encoding, and the URL would climb out of the endpoint's path.
+    if (path.split(/[/\\]/).some((part) => /^(\.|%2e){1,2}$/i.test(part))) {
+      return void (await fail('A path parameter may not make a "." or ".." part of the path.'));
+    }
     const base = new URL(String(conn.base_url));
     const target = new URL(base.pathname.replace(/\/$/, '') + path, base);
     // The connection's credentials go to its own host only, never to another host bound to the slot.

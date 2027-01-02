@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.11 (2027-01-02)
+
+- fix: a path parameter that is `.` or `..` is refused, so that a call stays on its endpoint's path
+
 ## 2.3.10 (2027-01-01)
 
 - chore: leaves out texts no screen shows any more
