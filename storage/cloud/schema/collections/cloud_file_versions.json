@@ -64,6 +64,22 @@
       }
     },
     {
+      "name": "stored",
+      "type": "file",
+      "label": "Version's own file",
+      "ownsFile": true,
+      "translations": {
+        "ro": { "label": "Fișierul propriu al versiunii" },
+        "de": { "label": "Eigene Datei der Version" },
+        "fr": { "label": "Fichier propre à la version" },
+        "es": { "label": "Archivo propio de la versión" },
+        "it": { "label": "File proprio della versione" },
+        "hu": { "label": "A verzió saját fájlja" },
+        "nl": { "label": "Eigen bestand van de versie" },
+        "pl": { "label": "Własny plik wersji" }
+      }
+    },
+    {
       "name": "note",
       "type": "text",
       "label": "Note",

@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -294,7 +296,7 @@ async function versionsOf(collections, fileId) {
   });
   return records;
 }
-async function addVersion(collections, fileId, versionFileId, note) {
+async function addVersion(collections, fileId, versionFileId, note, owns = false) {
   const versions = await versionsOf(collections, fileId);
   if (versions.length === 0) {
     versions.push(await collections.insert(VERSIONS, { file_id: fileId, version: 1, version_file_id: fileId }));
@@ -303,6 +305,7 @@ async function addVersion(collections, fileId, versionFileId, note) {
     file_id: fileId,
     version: Number(versions[0].version) + 1,
     version_file_id: versionFileId,
+    ...owns ? { stored: { id: versionFileId } } : {},
     note
   });
   return { row, versions: [row, ...versions] };
@@ -325,8 +328,11 @@ var addFileVersion = async (input, host) => {
   if (!host.files)
     throw new Error("This engine gives actions no host.files.");
   await host.files.read(file);
-  const { row, versions } = await addVersion(host.collections, file_id, file, note || null);
+  const { row, versions } = await addVersion(host.collections, file_id, file, note || null, true);
+  const kept = new Set(versions.slice(0, KEEP_VERSIONS).map((v) => v.version_file_id));
   for (const old of versions.slice(KEEP_VERSIONS).reverse()) {
+    if (kept.has(old.version_file_id))
+      continue;
     try {
       await host.collections.delete(VERSIONS, String(old.id));
     } catch (err) {

@@ -3,7 +3,9 @@ import { ActionRefusal, type ExtensionAction, type HostCollections } from '@zvel
 // A file's version history is rows of `cloud_file_versions`, each naming a
 // stored file of the engine: `file_id` is the file the history belongs to,
 // `version_file_id` the file holding that version's bytes. Version 1 is the
-// file itself. Nothing here decides who may read, add or remove a version: the
+// file itself. `stored` holds the file a version brought, which the row owns (ADR
+// 0061): the engine deletes it with the row. Version 1 and a restored version
+// name a file that is not theirs, so they own none. Nothing here decides who may read, add or remove a version: the
 // engine's rules on the collection and on each stored file do.
 
 type Row = Record<string, unknown>;
@@ -35,6 +37,7 @@ export async function addVersion(
   fileId: string,
   versionFileId: string,
   note: string | null,
+  owns = false,
 ): Promise<{ row: Row; versions: Row[] }> {
   const versions = await versionsOf(collections, fileId);
   if (versions.length === 0) {
@@ -44,6 +47,7 @@ export async function addVersion(
     file_id: fileId,
     version: Number(versions[0]!.version) + 1,
     version_file_id: versionFileId,
+    ...(owns ? { stored: { id: versionFileId } } : {}),
     note,
   });
   return { row, versions: [row, ...versions] };
@@ -75,16 +79,19 @@ const refused = (err: unknown) => {
  * A new version of `file_id`: the stored file the request hands in `$files.read`
  * and as `file` (ADR 0052) — a front end uploads it as the caller first. Reading
  * it through `host.files` is the check that it was handed and that the caller may
- * read it; no bytes move. Past KEEP_VERSIONS the oldest rows go, each only as far
- * as the caller may delete it; their files stay the caller's own.
+ * read it; no bytes move. Past KEEP_VERSIONS the oldest rows go with the files they
+ * own, each only as far as the caller may delete it. One whose file a kept version
+ * was restored from stays until that version goes.
  */
 const addFileVersion: ExtensionAction = async (input, host) => {
   const { file_id, file, note } = input as { file_id: string; file: string; note?: string };
   // Present from engine 3.0.0-beta.123; the manifest asks for later.
   if (!host.files) throw new Error('This engine gives actions no host.files.');
   await host.files.read(file);
-  const { row, versions } = await addVersion(host.collections, file_id, file, note || null);
+  const { row, versions } = await addVersion(host.collections, file_id, file, note || null, true);
+  const kept = new Set(versions.slice(0, KEEP_VERSIONS).map((v) => v.version_file_id));
   for (const old of versions.slice(KEEP_VERSIONS).reverse()) {
+    if (kept.has(old.version_file_id)) continue;
     try {
       await host.collections.delete(VERSIONS, String(old.id));
     } catch (err) {
