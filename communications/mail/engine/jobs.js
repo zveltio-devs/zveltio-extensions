@@ -49,17 +49,12 @@ var __toCommonJS = (from) => {
 };
 var __moduleCache;
 var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);
-var __returnValue = (v) => v;
-function __exportSetter(name, newValue) {
-  this[name] = __returnValue.bind(null, newValue);
-}
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, {
       get: all[name],
       enumerable: true,
-      configurable: true,
-      set: __exportSetter.bind(all, name)
+      configurable: true
     });
 };
 var __esm = (fn, res, err) => () => {
@@ -2799,8 +2794,8 @@ var require_stringify = __commonJS(function(exports, module) {
 
 // /zveltio-extension/node_modules/postcss/lib/symbols.js
 var require_symbols = __commonJS(function(exports, module) {
-  exports.isClean = Symbol("isClean");
-  exports.my = Symbol("my");
+  exports.isClean = /* @__PURE__ */ Symbol("isClean");
+  exports.my = /* @__PURE__ */ Symbol("my");
 });
 
 // /zveltio-extension/node_modules/postcss/lib/node.js
@@ -3733,7 +3728,7 @@ var require_document = __commonJS(function(exports, module) {
   Document.default = Document;
 });
 
-// /zveltio-extension/node_modules/postcss/node_modules/nanoid/non-secure/index.cjs
+// /zveltio-extension/node_modules/nanoid/non-secure/index.cjs
 var require_non_secure = __commonJS(function(exports, module) {
   var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
   var customAlphabet = (alphabet, defaultSize = 21) => {
@@ -3916,7 +3911,7 @@ var require_input = __commonJS(function(exports, module) {
   var CssSyntaxError = require_css_syntax_error();
   var PreviousMap = require_previous_map();
   var terminalHighlight = (() => ({}));
-  var lineToIndexCache = Symbol("lineToIndexCache");
+  var lineToIndexCache = /* @__PURE__ */ Symbol("lineToIndexCache");
   var sourceMapAvailable = Boolean(SourceMapConsumer && SourceMapGenerator);
   var pathAvailable = Boolean(resolve && isAbsolute);
   function getLineToIndex(input) {
@@ -4131,7 +4126,7 @@ var require_input = __commonJS(function(exports, module) {
   }
 });
 
-// /zveltio-extension/node_modules/postcss/lib/zveltio-extension.js
+// /zveltio-extension/node_modules/postcss/lib/root.js
 var require_root = __commonJS(function(exports, module) {
   var Container = require_container();
   var LazyResult;
@@ -5499,20 +5494,7 @@ var require_parse = __commonJS(function(exports, module) {
     try {
       parser.parse();
     } catch (e) {
-      if (true) {
-        if (e.name === "CssSyntaxError" && opts && opts.from) {
-          if (/\.scss$/i.test(opts.from)) {
-            e.message += `
-You tried to parse SCSS with ` + "the standard CSS parser; " + "try again with the postcss-scss parser";
-          } else if (/\.sass/i.test(opts.from)) {
-            e.message += `
-You tried to parse Sass with ` + "the standard CSS parser; " + "try again with the postcss-sass parser";
-          } else if (/\.less$/i.test(opts.from)) {
-            e.message += `
-You tried to parse Less with ` + "the standard CSS parser; " + "try again with the postcss-less parser";
-          }
-        }
-      }
+      if (false) {}
       throw e;
     }
     return parser.root;
@@ -5812,16 +5794,7 @@ var require_lazy_result = __commonJS(function(exports, module) {
           error.plugin = plugin.postcssPlugin;
           error.setMessage();
         } else if (plugin.postcssVersion) {
-          if (true) {
-            let pluginName = plugin.postcssPlugin;
-            let pluginVer = plugin.postcssVersion;
-            let runtimeVer = this.result.processor.version;
-            let a = pluginVer.split(".");
-            let b = runtimeVer.split(".");
-            if (a[0] !== b[0] || parseInt(a[1]) > parseInt(b[1])) {
-              console.error("Unknown error from PostCSS plugin. Your current PostCSS " + "version is " + runtimeVer + ", but " + pluginName + " uses " + pluginVer + ". Perhaps this is the source of the error below.");
-            }
-          }
+          if (false) {}
         }
       } catch (err) {
         if (console && console.error)
@@ -5994,11 +5967,7 @@ var require_lazy_result = __commonJS(function(exports, module) {
       return this.result;
     }
     then(onFulfilled, onRejected) {
-      if (true) {
-        if (!("from" in this.opts)) {
-          warnOnce("Without `from` option PostCSS could generate wrong source map " + "and will not find Browserslist config. Set it to CSS file path " + "or to `undefined` to prevent this warning.");
-        }
-      }
+      if (false) {}
       return this.async().then(onFulfilled, onRejected);
     }
     toString() {
@@ -6239,11 +6208,7 @@ var require_no_work_result = __commonJS(function(exports, module) {
       return this.result;
     }
     then(onFulfilled, onRejected) {
-      if (true) {
-        if (!("from" in this._opts)) {
-          warnOnce("Without `from` option PostCSS could generate wrong source map " + "and will not find Browserslist config. Set it to CSS file path " + "or to `undefined` to prevent this warning.");
-        }
-      }
+      if (false) {}
       return this.async().then(onFulfilled, onRejected);
     }
     toString() {
@@ -6284,9 +6249,7 @@ var require_processor = __commonJS(function(exports, module) {
         } else if (typeof i === "function") {
           normalized.push(i);
         } else if (typeof i === "object" && (i.parse || i.stringify)) {
-          if (true) {
-            throw new Error("PostCSS syntaxes cannot be used as plugins. Instead, please use " + "one of the syntax/parser/stringifier options as outlined " + "in your PostCSS runner documentation.");
-          }
+          if (false) {}
         } else {
           throw new Error(i + " is not a PostCSS plugin");
         }
@@ -6434,6 +6397,7 @@ var require_dayjs_min = __commonJS(function(exports, module) {
   (function(t, e) {
     typeof exports == "object" && typeof module != "undefined" ? module.exports = e() : typeof define == "function" && define.amd ? define(e) : (t = typeof globalThis != "undefined" ? globalThis : t || self).dayjs = e();
   })(exports, function() {
+    "use strict";
     var t = 1000, e = 60000, n = 3600000, r = "millisecond", i = "second", s = "minute", u = "hour", a = "day", o = "week", c = "month", f = "quarter", h = "year", d = "date", l = "Invalid Date", $ = /^(\d{4})[-/]?(\d{1,2})?[-/]?(\d{0,2})[Tt\s]*(\d{1,2})?:?(\d{1,2})?:?(\d{1,2})?[.:]?(\d+)?$/, y = /\[([^\]]+)]|YYYY|YY|M{1,4}|D{1,2}|d{1,4}|H{1,2}|h{1,2}|a|A|m{1,2}|s{1,2}|Z{1,2}|SSS/g, M = { name: "en", weekdays: "Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday".split("_"), months: "January_February_March_April_May_June_July_August_September_October_November_December".split("_"), ordinal: function(t) {
       var e = ["th", "st", "nd", "rd"], n = t % 100;
       return "[" + t + (e[(n - 20) % 10] || e[n] || e[0]) + "]";
@@ -12866,6 +12830,18 @@ function formatAddress(a) {
   return `${name} <${a.address}>`;
 }
 var noCrlf = (v) => v.replace(/[\r\n]+/g, " ");
+function fold(line) {
+  const [field = "", first = "", ...rest] = line.split(/ (?=\S)/);
+  let out = `${field} ${first}`;
+  let width = out.length;
+  for (const word of rest) {
+    const folds = width + 1 + word.length > 76;
+    out += `${folds ? `\r
+` : ""} ${word}`;
+    width = (folds ? 0 : width) + 1 + word.length;
+  }
+  return out;
+}
 function buildMessage(o) {
   const domain = o.from.address.split("@")[1] ?? "zveltio.invalid";
   const messageId = o.messageId ?? `<${crypto.randomUUID()}@${domain}>`;
@@ -12906,8 +12882,8 @@ ${alt}`;
     for (const a of o.attachments) {
       const name = encodeWord(noCrlf(a.filename).replace(/"/g, ""));
       body += `--${boundary}\r
-Content-Type: ${noCrlf(a.mimeType)}; name="${name}"\r
-` + `Content-Disposition: attachment; filename="${name}"\r
+${fold(`Content-Type: ${noCrlf(a.mimeType)}; name="${name}"`)}\r
+` + `${fold(`Content-Disposition: attachment; filename="${name}"`)}\r
 Content-Transfer-Encoding: base64\r
 \r
 ${b64Lines(a.content)}\r
@@ -12916,7 +12892,7 @@ ${b64Lines(a.content)}\r
     body += `--${boundary}--\r
 `;
   }
-  return { raw: enc3.encode(`${h.join(`\r
+  return { raw: enc3.encode(`${h.map(fold).join(`\r
 `)}\r
 ${body}`), messageId };
 }

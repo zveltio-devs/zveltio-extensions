@@ -330,6 +330,7 @@ describe('compose (ADR 0042 slice 5: an action answers a view)', () => {
     expect(d.subject).toBe('Fwd: Plan');
     expect(d.attachments).toEqual([{ id: 'f1', name: 'a.pdf', size: 3, type: 'application/pdf' }]);
     expect(d.body_html).toContain('&lt;b&gt;Ana&lt;/b&gt;');
+    expect(d.body_html).toContain('not downloaded: b.pdf]');
     expect(d.to_recipients).toBeUndefined();
     await expect(run('reply', { message_id: 'zz', mode: 'reply' }, h)).rejects.toMatchObject({ status: 404 });
   });

@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -214,6 +216,9 @@ var reply = async (input, host) => {
     const files = (records ?? []).filter((x) => x.file_id && !x.is_inline);
     if (files.length)
       draft.attachments = files.map((x) => ({ id: String(x.file_id), name: String(x.filename), size: x.size ?? undefined, type: x.mime_type ?? undefined }));
+    const missing = (records ?? []).filter((x) => !x.file_id && !x.is_inline);
+    if (missing.length)
+      draft.body_html = `<p>[Not attached, because not downloaded: ${missing.map((x) => escape(x.filename)).join(", ")}]</p>${draft.body_html}`;
   } else {
     const own = String(a.email_address ?? "").toLowerCase();
     const to = m.reply_to ? [{ address: String(m.reply_to) }] : m.from_address ? [{ address: String(m.from_address), ...m.from_name ? { name: String(m.from_name) } : {} }] : [];
@@ -310,7 +315,7 @@ var mailActions = { sync, send, fetchAttachment, openAttachment, newDraft, reply
 var extension = {
   actions: mailActions
 };
-var engine_default = extension;
+var index_default = extension;
 export {
-  engine_default as default
+  index_default as default
 };

@@ -318,6 +318,31 @@ describe('MIME', () => {
     expect(() => buildMessage({ from: { address: 'me@x.test' }, to: [{ address: 'a@x.test\r\nBcc: e@x.test' }], cc: [], bcc: [], subject: 's', text: 't', attachments: [] })).toThrow(/invalid address/);
   });
 
+  it('a long subject, many recipients and a long file name are folded, and read back whole', async () => {
+    const subject = 'ășț '.repeat(125).trim();
+    const filename = `${'raport ședință '.repeat(16)}.txt`;
+    const references = Array.from({ length: 40 }, (_, i) => `<${i}-${crypto.randomUUID()}@x.test>`).join(' ');
+    const { raw } = buildMessage({
+      from: { address: 'me@x.test' },
+      to: Array.from({ length: 50 }, (_, i) => ({ address: `someone-${i}@x.test`, name: `Ștefan ${i}` })),
+      cc: [],
+      bcc: [],
+      subject,
+      text: 't',
+      references,
+      attachments: [{ filename, mimeType: 'text/plain', content: new TextEncoder().encode('x') }],
+    });
+    for (const line of new TextDecoder().decode(raw).split('\r\n')) {
+      expect(line.length).toBeLessThanOrEqual(120);
+      expect(line === '' || line.trim() !== '').toBe(true);
+    }
+    const m = await parseMessage(raw);
+    expect(m.subject).toBe(subject);
+    expect(m.to).toHaveLength(50);
+    expect(m.attachments[0]!.filename).toBe(filename);
+    expect(m.references).toBe(references);
+  });
+
   it('encodes long non-ASCII words under 76 columns and strips scripts', () => {
     for (const w of encodeWord('ș'.repeat(80)).split(' ')) expect(w.length).toBeLessThanOrEqual(75);
     expect(cleanHtml('<a href="https://x.test">x</a><iframe src="https://e"></iframe>')).toBe(
