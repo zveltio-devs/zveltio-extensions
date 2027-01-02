@@ -93,7 +93,7 @@ function detectMissingData(rows) {
       issue_type: "missing_data",
       severity: "warning",
       field_name: field,
-      description: `${missing.length} records (${pct}%) have empty "${field}"`,
+      description: `"${field}" is empty in ${pct}% of the records: ${missing.length}`,
       suggestion: `Consider filling in "${field}" for better data completeness.`,
       record_ids: missing.slice(0, 10).map(idOf)
     });
@@ -137,7 +137,7 @@ function detectOutliers(rows, skipped = []) {
       issue_type: "outlier",
       severity: "info",
       field_name: field,
-      description: `${outliers.length} outlier values in "${field}" (avg: ${mean.toFixed(2)}, range: ${Math.min(...ns)}\u2013${Math.max(...ns)})`,
+      description: `Outlier values in "${field}": ${outliers.length} (avg: ${mean.toFixed(2)}, range: ${Math.min(...ns)}\u2013${Math.max(...ns)})`,
       suggestion: "Review these records \u2014 values are >3\u03C3 from the mean.",
       record_ids: outliers.slice(0, 10).map((p) => p.id)
     });
@@ -286,11 +286,7 @@ var qualityActions = {
 
 // engine/index.ts
 var extension = {
-  name: "analytics/quality",
-  category: "analytics",
-  mountStrategy: "subapp",
-  actions: qualityActions,
-  async register() {}
+  actions: qualityActions
 };
 var engine_default = extension;
 export {

@@ -3,8 +3,8 @@
   "displayName": "Form Builder",
   "category": "forms",
   "description": "Forms, checklists and inspections: public one-shot forms and responses attached to records, filled field by field, with completion, scoring and recurrence",
-  "version": "3.1.1",
-  "zveltioMinVersion": "3.0.0-beta.93",
+  "version": "4.0.3",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-forms",
   "permissions": [
@@ -30,21 +30,38 @@
         "schema": "schemas/forms.json"
       },
       {
-        "path": "/admin/forms/:id",
-        "label": "Form builder",
+        "path": "/admin/forms/new",
+        "label": "forms.btn.new",
+        "icon": "file-plus",
+        "schema": "schemas/form-new.json"
+      },
+      {
+        "path": "/admin/forms/forms/:id",
+        "label": "forms.col.form",
         "icon": "file-text",
-        "schema": "schemas/form-builder.json"
+        "schema": "schemas/form.json"
+      },
+      {
+        "path": "/admin/forms/forms/:id/edit",
+        "label": "forms.btn.builder",
+        "icon": "pencil",
+        "schema": "schemas/form-edit.json"
+      },
+      {
+        "path": "/admin/forms/responses/:id",
+        "label": "forms.col.response",
+        "icon": "inbox",
+        "schema": "schemas/response.json"
       }
     ],
     "navGroup": "content"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "collections": [
     "forms",
+    "form_fields",
     "form_submissions",
     "form_answers",
     "form_recurrences"
@@ -75,7 +92,8 @@
         }
       },
       "reads": [
-        "forms"
+        "forms",
+        "form_fields"
       ],
       "writes": [
         "form_submissions",
@@ -99,24 +117,29 @@
         "properties": {
           "form_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "forms.col.form"
           },
           "collection": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.collection"
           },
           "record_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "title": "forms.col.record"
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "common.col.name"
           }
         }
       },
       "reads": [
         "forms",
+        "form_fields",
         "form_answers"
       ],
       "writes": [
@@ -151,6 +174,7 @@
       },
       "reads": [
         "forms",
+        "form_fields",
         "form_submissions",
         "form_answers"
       ],
@@ -176,34 +200,44 @@
             "type": "string",
             "format": "uuid"
           },
-          "value": {},
+          "value": {
+            "title": "forms.col.value"
+          },
           "time_spent_minutes": {
-            "type": "integer",
-            "minimum": 0
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "title": "forms.col.timeSpent"
           },
           "notes": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "title": "common.col.notes"
           },
           "assignee_user_id": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "title": "forms.field.assignee"
           },
           "due_at": {
             "type": [
               "string",
               "null"
             ],
-            "format": "date-time"
+            "format": "date-time",
+            "title": "forms.col.due"
           }
         }
       },
       "reads": [
         "forms",
+        "form_fields",
         "form_submissions",
         "form_answers"
       ],
@@ -253,6 +287,7 @@
       "reads": [
         "form_recurrences",
         "forms",
+        "form_fields",
         "form_answers"
       ],
       "writes": [
@@ -272,6 +307,7 @@
       "reads": [
         "form_recurrences",
         "forms",
+        "form_fields",
         "form_answers"
       ],
       "writes": [
@@ -287,9 +323,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "dbfdccc7668dfdaf5de083f732f0e8d2fd41e5b84f2c5b3ef90b694af743bb15",
-    "sourceSha256": "8a5cea5357cf6d45ebc038e7761216e2c9cf76cc5ed0bd28f6b23acd9b4105ef",
-    "schemaSha256": "3218ffe25af365faf20901146ddb1839c5931549f35de8afbe2d81a26f311e6e",
-    "jobsSha256": "10c84ae41093151424742c8af60b7699722aa22221dd3bbb89f28dd1bea454f0"
+    "engineSha256": "d63cb9eece1186d88c25867a8619b4301069ad00ea6801bda618b392963e803f",
+    "sourceSha256": "92b31fa727c429254f71a9c77bce35d36fe700850dfd5244fd0cdfa8f8011b0b",
+    "schemaSha256": "ceb8a78a5d883f8181f3f89dfebc371b0d1d28296ce84fb9debaa5f794c84fa3",
+    "jobsSha256": "c4de32831f9ab3034ad99ac10695b145156f4fcaede8e0f6b4fb5dc7d22173b2"
   }
 }

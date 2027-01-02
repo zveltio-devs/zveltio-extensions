@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Boeken",
+  "operations.appointments.calendar": "Agenda",
+  "operations.appointments.cancel": "Afspraak annuleren",
+  "operations.appointments.client": "Klant",
+  "operations.appointments.closures": "Vrije dagen",
+  "operations.appointments.done": "Afgerond",
+  "operations.appointments.email": "E-mail",
+  "operations.appointments.hours": "Werktijden",
+  "operations.appointments.list": "Lijst",
+  "operations.appointments.missed": "Niet verschenen",
+  "operations.appointments.move": "Verplaatsen",
+  "operations.appointments.notes": "Notities",
+  "operations.appointments.phone": "Telefoon",
+  "operations.appointments.requests": "Van de website",
+  "operations.appointments.resource": "Bij",
+  "operations.appointments.resources": "Personen en ruimtes",
+  "operations.appointments.service": "Dienst",
+  "operations.appointments.services": "Diensten",
+  "operations.appointments.settings": "Instellingen",
+  "operations.appointments.start": "Begint",
+  "operations.appointments.title": "Afspraken"
+}

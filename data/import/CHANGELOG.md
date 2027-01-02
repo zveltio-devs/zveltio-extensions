@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.1.3 (2027-01-01)
+
+- fix: a value the database refuses (a number too large for its field) ends the import at its row, with the reason; it answered 500 when more rows followed
+
+## 3.1.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 3.1.1 (2026-12-29)
+
+- fix: a refused import names each row's field and reason in words; it showed the refusal's JSON
+
+## 3.1.0 (2026-12-28)
+
+- feat: rows can be imported from an Excel workbook (`.xlsx`): its first visible sheet, the titles in the first row, dates and times read as dates and times
+- an old `.xls`, a damaged workbook or a file that is not one is refused with the reason
+
 ## 3.0.4 (2026-12-27)
 
 - docs: a user's guide, `README.md`

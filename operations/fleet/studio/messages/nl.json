@@ -1,0 +1,16 @@
+{
+  "operations.fleet.cost": "Kosten",
+  "operations.fleet.date": "Datum",
+  "operations.fleet.km": "Kilometerstand",
+  "operations.fleet.notes": "Uitgevoerd werk",
+  "operations.fleet.number": "Nummer",
+  "operations.fleet.papers": "Papieren",
+  "operations.fleet.recordService": "Garagebezoek vastleggen",
+  "operations.fleet.renew": "Vernieuwen",
+  "operations.fleet.services": "Garagebezoeken",
+  "operations.fleet.settings": "Instellingen",
+  "operations.fleet.title": "Wagenpark",
+  "operations.fleet.validUntil": "Geldig tot",
+  "operations.fleet.vehicle": "Voertuig",
+  "operations.fleet.vehicles": "Voertuigen"
+}

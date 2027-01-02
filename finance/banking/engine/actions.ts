@@ -309,7 +309,7 @@ const importMT940: ExtensionAction = async (input, host) => {
 		throw new ActionRefusal(
 			400,
 			"mt940_unparsed",
-			`${parsed.unparsed.length} statement line(s) could not be read; nothing was imported.`,
+			`Statement lines that could not be read: ${parsed.unparsed.length}. Nothing was imported.`,
 		);
 	}
 	if (!parsed.transactions.length)

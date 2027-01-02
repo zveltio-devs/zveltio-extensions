@@ -3,8 +3,8 @@
   "displayName": "Pages",
   "category": "content",
   "description": "Pages built from blocks, grouped into sites. Authors edit drafts; publishing writes the sanitized snapshot a public website or a signed-in portal renders, read through the data API under the engine's rules.",
-  "version": "2.17.0",
-  "zveltioMinVersion": "3.0.0-beta.111",
+  "version": "2.20.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-pages",
   "permissions": [
@@ -46,26 +46,42 @@
         "label": "Page builder",
         "icon": "Layout",
         "schema": "schemas/builder.json"
+      },
+      {
+        "path": "/admin/pages/new",
+        "label": "content.pages.newPage",
+        "icon": "file-plus",
+        "schema": "schemas/page-new.json"
+      },
+      {
+        "path": "/admin/pages/settings/:id",
+        "label": "content.pages.section.settings",
+        "icon": "settings",
+        "schema": "schemas/page-settings.json"
+      },
+      {
+        "path": "/admin/pages/sites/new",
+        "label": "content.pages.newSite",
+        "icon": "globe",
+        "schema": "schemas/site-new.json"
+      },
+      {
+        "path": "/admin/pages/sites/:id",
+        "label": "content.pages.siteSettings",
+        "icon": "globe",
+        "schema": "schemas/site.json"
+      },
+      {
+        "path": "/admin/pages/sections/:id",
+        "label": "content.pages.sections",
+        "icon": "layers",
+        "schema": "schemas/section.json"
       }
     ],
     "navGroup": "content"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "client": true,
-    "clientComponents": [
-      "HeroSection",
-      "GridSection",
-      "CTASection",
-      "TextSection"
-    ],
-    "studioComponents": [
-      "CalendarView",
-      "CardView",
-      "ListView"
-    ],
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -75,9 +91,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "547dec25b400faa7f48b012658444440ac90eb0f1715089f7cee5fa6ed5b8387",
-    "sourceSha256": "1507afa706e2965b3a6ef2de96bd2f62b7c74f1b692c42b940a229df7c06dc2d",
-    "schemaSha256": "cc9d117e88463d140765c2e3c050edbdb0d13b9b0c93b0640adee4eebad56482"
+    "engineSha256": "8c9011a8c7b47417a8b23430b7d106778a232a4aa84bf6d05068ad376022c288",
+    "sourceSha256": "e9f21aef7501140060a36f206381e509e60a178477053e20528fa5afcdde2e3a",
+    "schemaSha256": "c28ac5fd1246daa44f933735e6acafba0acfe846a4746e87cc503399d7a116a2"
   },
   "collections": [
     "page_sites",
@@ -110,11 +126,38 @@
       },
       "reads": [
         "pages",
-        "page_publications"
+        "page_publications",
+        "page_revisions"
       ],
       "writes": [
         "page_publications",
         "page_revisions"
+      ]
+    },
+    {
+      "name": "unpublish",
+      "permission": {
+        "resource": "page_publications",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "page_publications"
+      ],
+      "writes": [
+        "page_publications"
       ]
     },
     {
@@ -189,16 +232,19 @@
         "properties": {
           "collection": {
             "type": "string",
+            "title": "content.pages.renameField.collection",
             "minLength": 1,
             "maxLength": 63
           },
           "from": {
             "type": "string",
+            "title": "content.pages.renameField.from",
             "minLength": 1,
             "maxLength": 63
           },
           "to": {
             "type": "string",
+            "title": "content.pages.renameField.to",
             "minLength": 1,
             "maxLength": 63
           }

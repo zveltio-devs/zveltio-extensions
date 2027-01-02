@@ -1,0 +1,13 @@
+{
+  "compliance.ro.handover.title": "Übergabe an die Buchhaltung",
+  "compliance.ro.handover.one": "Monat für die Buchhaltung",
+  "compliance.ro.handover.tab.months": "Monate",
+  "compliance.ro.handover.tab.settings": "Konten",
+  "compliance.ro.handover.btn.prepare": "Monat vorbereiten",
+  "compliance.ro.handover.confirm.remove": "Diese Übergabe löschen? Die Belege bleiben.",
+  "compliance.ro.handover.input.month": "Monat",
+  "compliance.ro.handover.btn.refresh": "Neu berechnen",
+  "compliance.ro.handover.btn.open": "Öffnen",
+  "compliance.ro.handover.input.year": "Jahr",
+  "compliance.ro.handover.toCheck": "Vor der Übergabe prüfen"
+}

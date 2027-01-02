@@ -58,11 +58,7 @@ var mediaActions = { addFile, placeFile, setCover, clearCover, tagFile };
 
 // engine/index.ts
 var extension = {
-  name: "content/media",
-  category: "content",
-  mountStrategy: "subapp",
-  actions: mediaActions,
-  async register() {}
+  actions: mediaActions
 };
 var engine_default = extension;
 export {

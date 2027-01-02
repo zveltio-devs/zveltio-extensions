@@ -3,7 +3,6 @@
   "workflow.approvals.btn.newRequest": "Nueva solicitud",
   "workflow.approvals.cancelRequest": "Cancelar solicitud",
   "workflow.approvals.col.approverRole": "Rol del aprobador",
-  "workflow.approvals.col.approverUser": "Approver user",
   "workflow.approvals.col.deadlineHours": "Plazo (horas)",
   "workflow.approvals.col.record": "Registro",
   "workflow.approvals.col.step": "Paso actual",
@@ -11,17 +10,11 @@
   "workflow.approvals.comment": "Comment",
   "workflow.approvals.confirmCancel": "¿Cancelar esta solicitud de aprobación?",
   "workflow.approvals.decisions": "Decisiones",
-  "workflow.approvals.empty": "Aún no hay datos.",
-  "workflow.approvals.empty.requests": "No se encontraron solicitudes de aprobación.",
-  "workflow.approvals.empty.workflows": "No hay flujos de trabajo configurados.",
   "workflow.approvals.markOverdue": "Marcar vencidas",
   "workflow.approvals.rejectSelected": "Rechazar selección",
   "workflow.approvals.request": "Solicitud de aprobación",
-  "workflow.approvals.subtitle": "Gestiona solicitudes de aprobación y definiciones de flujo",
   "workflow.approvals.tab.requests": "Solicitudes",
   "workflow.approvals.tab.steps": "Pasos",
   "workflow.approvals.tab.workflows": "Flujos de trabajo",
-  "workflow.approvals.tab.workflowsLabel": "Flujos de trabajo",
-  "workflow.approvals.title": "Aprobaciones",
-  "workflow.approvals.toast.cancelled": "Cancelado."
+  "workflow.approvals.title": "Aprobaciones"
 }

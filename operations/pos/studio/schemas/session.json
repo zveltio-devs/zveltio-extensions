@@ -121,6 +121,21 @@
       "open": "pos.order",
       "rowActions": [
         {
+          "action": "printReceipt",
+          "label": "operations.pos.print",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "files": {
+            "write": {
+              "name": "receipt.pdf",
+              "maxBytes": 1048576
+            }
+          }
+        },
+        {
           "action": "refundOrder",
           "label": "operations.pos.refund",
           "tone": "danger",

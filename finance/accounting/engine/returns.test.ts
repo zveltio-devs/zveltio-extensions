@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { type TestHostOptions, testHost } from '@zveltio/sdk/testing';
+import { nums } from '../../../testing/seed';
 import { accountingActions } from './actions';
 import { ADJUSTABLE, evidenceNumber, periodOf, returnRows } from './d300';
 import { documentActions } from './documents';
@@ -82,7 +83,7 @@ describe('the rows of a return', () => {
       ],
     });
     const r = await run(t, 'generateD300', { year: 2026, month: 2 });
-    expect(r).toMatchObject({ status: 'draft', kind: 'monthly' });
+    expect(nums(r)).toMatchObject({ status: 'draft', kind: 'monthly' });
     const order = (r.rows as Row[]).map((x) => Number(x.row));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(shown(r)).toEqual({
@@ -170,7 +171,7 @@ describe('a return after another', () => {
   it('what was filed stays; what changed since goes into the rows for corrections', async () => {
     const t = firm({ invoices: [inv(1, { issue_date: '2026-01-10' }), inv(2, { issue_date: '2026-01-11' })], purchase_invoices: [bill(30, { issue_date: '2026-01-05', subtotal: 9000, vat_total: 1890, total: 10890, payable: 10890, vat_breakdown: [{ category: 'S', rate: 21, base: 9000, vat: 1890 }] })] });
     const jan = await run(t, 'generateD300', { year: 2026, month: 1 });
-    expect(jan).toMatchObject({ to_pay: 0, to_recover: 1470 });
+    expect(nums(jan)).toMatchObject({ to_pay: 0, to_recover: 1470 });
     expect(await code(run(t, 'recordD300Filing', { id: jan.id }))).toBe('not_downloaded');
     await run(t, 'downloadD300', { id: jan.id });
     await run(t, 'recordD300Filing', { id: jan.id, anaf_ref: 'INTERNT-1' });
@@ -234,11 +235,11 @@ describe('what a person decides', () => {
     const r = await run(t, 'generateD300', { year: 2026, month: 2 });
     // Half of a car's VAT is not taken back: row 31.
     const less = await run(t, 'adjustD300', { id: r.id, row: '31', vat: -500, reason: 'Autoturism, art. 298' });
-    expect(less).toMatchObject({ to_recover: 10000, deducted: 10000 });
+    expect(nums(less)).toMatchObject({ to_recover: 10000, deducted: 10000 });
     expect(await code(run(t, 'adjustD300', { id: r.id, row: '19', vat: 1, reason: 'x' }))).toBe('invalid_input');
     expect(await code(run(t, 'adjustD300', { id: r.id, row: '13', vat: 1, reason: 'x' }))).toBe('no_such_column');
     const back = await run(t, 'setD300Options', { id: r.id, refund: true, carried_vat: 100, phones: true });
-    expect(back).toMatchObject({ refund: true, to_recover: 10100 });
+    expect(nums(back)).toMatchObject({ refund: true, to_recover: 10100 });
     await run(t, 'downloadD300', { id: r.id });
     const xml = String(t.rows('tax_reports')[0]!.xml_content);
     expect(xml).toContain('solicit_ramb="D"');
@@ -246,7 +247,7 @@ describe('what a person decides', () => {
     if (process.env.D300_OUT) writeFileSync(`${process.env.D300_OUT}/refund.xml`, xml);
     // The file is of what was computed: a change takes it away.
     const undone = await run(t, 'removeAdjustment', { id: t.rows('tax_report_adjustments')[0]!.id });
-    expect(undone).toMatchObject({ to_recover: 10600, xml_content: null });
+    expect(nums(undone)).toMatchObject({ to_recover: 10600, xml_content: null });
     expect(await code(run(t, 'setD300Options', { id: r.id, unpaid_vat: 0, carried_vat: 0, pro_rata: 10, refund: true }))).toBe('refund_too_small');
   });
 
@@ -259,12 +260,74 @@ describe('what a person decides', () => {
     expect(await code(run(t, 'downloadD300', { id: r.id }))).toBe('details_missing');
   });
 
+  it('VAT taken back by half: whole in row 24, less in row 31, before the pro-rata, and with the money when it waits', async () => {
+    for (const vat_on_collection of [false, true]) {
+      const t = firm({ purchase_invoices: [bill(30), bill(31)], purchase_payments: [{ id: uid(60), invoice_id: uid(30), amount: 484, currency: 'RON', payment_date: '2026-02-20', payment_method: 'transfer' }] }, { vat_on_collection });
+      await t.action('startPosting', { from: '2026-01-01' });
+      await t.job('postDocuments');
+      const fuel = t.rows('accounts').find((a) => a.code === '6022')!.id;
+      const doc = t.rows('posted_documents').find((p) => p.key === `purchase_invoices:${uid(30)}`)!;
+      await t.action('setPurchaseAccount', { id: doc.id, account_id: fuel, deduct: 'half' });
+      await t.job('postDocuments');
+      const r = await run(t, 'generateD300', { year: 2026, month: 2 });
+      const [base, vat] = vat_on_collection ? [400, 84] : [800, 168];
+      expect(shown(r)).toMatchObject({ '24': [base, vat], '30': [base, vat], '31': [0, vat - 42], '35': [0, vat - 42] });
+      expect(Number(r.books_deductible)).toBe(vat - 42);
+      expect(t.rows('tax_report_notes').map((x) => x.note)).not.toContain('books_differ');
+      expect(shown(await run(t, 'setD300Options', { id: r.id, pro_rata: 50 }))).toMatchObject({ '31': [0, (vat - 42) / 2] });
+    }
+  });
+
+  it('a reverse charge at 11% is in its own row, and an EU purchase owes VAT at 11%', async () => {
+    const t = firm({
+      purchase_invoices: [
+        bill(33, { subtotal: 200, vat_total: 0, total: 200, payable: 200, vat_breakdown: [{ category: 'AE', rate: 0, base: 200, vat: 0 }] }),
+        abroad(36, 1000, { supplier_country: 'DE', vat_breakdown: [{ category: 'K', rate: 0, base: 1000, vat: 0 }] }),
+      ],
+    });
+    await t.action('startPosting', { from: '2026-01-01' });
+    await t.job('postDocuments');
+    const goods = t.rows('accounts').find((a) => a.code === '371')!.id;
+    for (const k of [33, 36]) {
+      const doc = t.rows('posted_documents').find((p) => p.key === `purchase_invoices:${uid(k)}`)!;
+      await t.action('setPurchaseAccount', { id: doc.id, account_id: goods, reduced: true });
+    }
+    await t.job('postDocuments');
+    const r = await run(t, 'generateD300', { year: 2026, month: 2 });
+    expect(shown(r)).toMatchObject({ '5': [1000, 110], '5.1': [1000, 110], '12': [200, 22], '12.2': [200, 22], '20': [1000, 110], '26': [200, 22], '26.2': [200, 22] });
+    expect(shown(r)['12.1']).toBeUndefined();
+    expect(t.rows('tax_report_notes').map((x) => x.note)).not.toContain('books_differ');
+  });
+
+  it('VAT booked by hand is in the row it names: the till, a customs declaration, and one taken back', async () => {
+    const t = firm({});
+    await t.action('startPosting', { from: '2026-01-01' });
+    const id = Object.fromEntries(t.rows('accounts').map((a) => [a.code, a.id]));
+    const book = async (date: string, lines: Row[]) => {
+      const e = (await t.action('createEntry', { date, description: 'x', reference: 'N', lines })) as Row;
+      await t.action('postEntry', { id: e.id });
+      return e.id;
+    };
+    await book('2026-02-03', [
+      { account_id: id['5311'], debit: 232 }, { account_id: id['707'], credit: 200 },
+      { account_id: id['4427'], credit: 21, vat_kind: 'sold_21' }, { account_id: id['4427'], credit: 11, vat_kind: 'sold_11' },
+    ]);
+    const customs = await book('2026-02-04', [{ account_id: id['4426'], debit: 2100, vat_kind: 'import_21', vat_base: 10001 }, { account_id: id['5121'], credit: 2100 }]);
+    const r = await run(t, 'generateD300', { year: 2026, month: 2 });
+    expect(shown(r)).toMatchObject({ '9': [100, 21], '10': [100, 11], '24': [10001, 2100] });
+    expect(t.rows('tax_report_notes').map((x) => x.note)).not.toContain('books_differ');
+    await t.action('voidEntry', { id: customs });
+    const back = t.rows('journal_entries').find((e) => String(e.reference).startsWith('VOID-'))!;
+    const [year, month] = String(back.date).split('-').map(Number);
+    expect(shown(await run(t, 'generateD300', { year, month }))['24']).toEqual([-10001, -2100]);
+  });
+
   it('is compared with the books, without the entry that closes the VAT accounts', async () => {
     const t = firm({ invoices: [inv(1)], purchase_invoices: [bill(30)] });
     await t.action('startPosting', { from: '2026-01-01' });
     await t.job('postDocuments');
     const r = await run(t, 'generateD300', { year: 2026, month: 2 });
-    expect(r).toMatchObject({ books_collected: 210, books_deductible: 84 });
+    expect(nums(r)).toMatchObject({ books_collected: 210, books_deductible: 84 });
     expect(t.rows('tax_report_notes').map((x) => x.note)).not.toContain('books_differ');
     const id = Object.fromEntries(t.rows('accounts').map((a) => [a.code, a.id]));
     const due = uid(70);
@@ -274,7 +337,7 @@ describe('what a person decides', () => {
       await t.action('postEntry', { id: (e as Row).id });
     };
     await book([{ account_id: id['4427'], debit: 210 }, { account_id: id['4426'], credit: 84 }, { account_id: due, credit: 126 }]);
-    expect(await run(t, 'recalculateD300', { id: r.id })).toMatchObject({ books_collected: 210, books_deductible: 84 });
+    expect(nums(await run(t, 'recalculateD300', { id: r.id }))).toMatchObject({ books_collected: 210, books_deductible: 84 });
     await book([{ account_id: id['5311'], debit: 21 }, { account_id: id['4427'], credit: 21 }]);
     await run(t, 'recalculateD300', { id: r.id });
     expect(t.rows('tax_report_notes').map((x) => [x.note, x.amount])).toContainEqual(['books_differ', 21]);

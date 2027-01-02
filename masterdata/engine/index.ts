@@ -4,10 +4,6 @@ import type { ZveltioExtension } from '@zveltio/sdk/extension';
 // `schema/collections/` (manifest `collections`); the engine creates it and serves
 // it through the data API. The engine loads declared collections only for an
 // extension with an engine entry, so this one stays, with nothing to register.
-const extension: ZveltioExtension = {
-  name: 'masterdata',
-  category: 'business',
-  async register() {},
-};
+const extension: ZveltioExtension = {};
 
 export default extension;

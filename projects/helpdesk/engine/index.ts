@@ -7,13 +7,7 @@ import { helpdeskActions } from './actions.js';
 // serves them through the data API. What is left in code is a ticket's life:
 // the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'projects/helpdesk',
-  category: 'projects',
-  mountStrategy: 'subapp',
-
   actions: helpdeskActions,
-
-  async register() {},
 };
 
 export default extension;

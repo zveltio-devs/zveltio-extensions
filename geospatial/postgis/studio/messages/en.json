@@ -4,8 +4,5 @@
   "geospatial.postgis.col.location": "Location",
   "geospatial.postgis.col.recordedAt": "Recorded at",
   "geospatial.postgis.col.source": "Source",
-  "geospatial.postgis.empty": "No data yet.",
-  "geospatial.postgis.subtitle": "Location history and proximity search",
-  "geospatial.postgis.tab.history": "Location history",
   "geospatial.postgis.title": "Geospatial"
 }

@@ -1,5 +1,33 @@
 # Changelog
 
+## 5.1.4 (2027-01-01)
+
+- fix: an order refunded here and paid through NETOPIA says on its payment that the money is still to be given back, in the NETOPIA account; before, nothing said it
+
+## 5.1.3 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 5.1.2 (2027-01-01)
+
+- fix: a refused parcel that FAN Courier takes out again is followed on, and its order is delivered when it arrives; it stayed `returned`
+
+## 5.1.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 5.1.0 (2026-12-28)
+
+- feat: a delivery rate may take the courier's own price. A rate of the new type `courier` names Sameday, Cargus or FAN Courier; `askDeliveryPrice` asks it for this cart, town or locker, in the new `ec_delivery_quotes`, and `checkout` takes the answer as `quote_id`. The price is refused when it is older than six hours, or was asked for another place or a lighter cart. Where the courier does not answer, the rate's own price stands
+- feat: an order remembers the courier of its rate (`ec_orders.courier`), and **Give to a courier** uses it when none is chosen
+- none of the three was asked with a real account yet
+
+## 5.0.0 (2026-12-28)
+
+- feat!: a variant sold is a product of Partners and products (`ec_product_variants.variant_id`): its code, currency and VAT rate are read there. `sku`, `cost` and `attributes` are no longer on `ec_product_variants`. Putting a product on sale brings its variants
+- feat: the shop sells from the stock of Inventory, where a warehouse supplies it: every five minutes `followStock` sets what is offered to what is there, less what is ordered and not sent; the goods leave the warehouse when the order is given to a courier or marked sent (`ec_orders.goods_out_at`), and return when it is cancelled or refunded as fit to sell. Sending such an order needs the right to move stock
+- there is no upgrade from 4.x for a shop with variants: remove the extension with its data and install it again
+
 ## 4.3.0 (2026-12-27)
 
 - fix: a parcel that came back, or was not delivered, could be read as delivered, and its order as paid. A return or a refusal is now asked about first. Sameday's delivery is read from its own flag and FAN Courier's from its code `S2`; Cargus gives words only, and just the plain ones count ("Livrat la destinatar", not "nu a fost livrat")

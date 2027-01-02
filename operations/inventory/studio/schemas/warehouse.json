@@ -10,6 +10,7 @@
   "fields": [
     "name",
     "location",
+    "for_shop",
     "notes",
     "is_active"
   ],
@@ -83,7 +84,8 @@
             "in": "success",
             "out": "warning",
             "transfer": "info",
-            "adjustment": "muted"
+            "adjustment": "muted",
+            "return": "success"
           }
         },
         "quantity",

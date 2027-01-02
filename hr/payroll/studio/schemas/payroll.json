@@ -137,7 +137,21 @@
           "display": "flag"
         },
         "minimum_base_exemption",
+        "working_conditions",
+        "office_id",
         "notes"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true
+    },
+    {
+      "title": "hr.payroll.tab.offices",
+      "type": "list",
+      "collection": "payroll_offices",
+      "fields": [
+        "name",
+        "tax_id"
       ],
       "create": true,
       "edit": true,

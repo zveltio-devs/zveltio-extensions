@@ -88,7 +88,7 @@ export function detectMissingData(rows: Row[]): QualityIssue[] {
       issue_type: 'missing_data',
       severity: 'warning',
       field_name: field,
-      description: `${missing.length} records (${pct}%) have empty "${field}"`,
+      description: `"${field}" is empty in ${pct}% of the records: ${missing.length}`,
       suggestion: `Consider filling in "${field}" for better data completeness.`,
       record_ids: missing.slice(0, 10).map(idOf),
     });
@@ -134,7 +134,7 @@ export function detectOutliers(rows: Row[], skipped: string[] = []): QualityIssu
       issue_type: 'outlier',
       severity: 'info',
       field_name: field,
-      description: `${outliers.length} outlier values in "${field}" (avg: ${mean.toFixed(2)}, range: ${Math.min(...ns)}–${Math.max(...ns)})`,
+      description: `Outlier values in "${field}": ${outliers.length} (avg: ${mean.toFixed(2)}, range: ${Math.min(...ns)}–${Math.max(...ns)})`,
       suggestion: 'Review these records — values are >3σ from the mean.',
       record_ids: outliers.slice(0, 10).map((p) => p.id),
     });

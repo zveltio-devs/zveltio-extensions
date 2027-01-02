@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -91,6 +93,45 @@ async function openYear(host, date) {
   return years[0]?.id ?? null;
 }
 var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+var VAT_KINDS = {
+  sold_21: { on: "4427", rate: 21, row: "9" },
+  sold_11: { on: "4427", rate: 11, row: "10" },
+  sold_9: { on: "4427", rate: 9, row: "11" },
+  bought_21: { on: "4426", rate: 21, row: "24" },
+  bought_11: { on: "4426", rate: 11, row: "25" },
+  import_21: { on: "4426", rate: 21, row: "24" },
+  import_11: { on: "4426", rate: 11, row: "25" }
+};
+async function forVat(host, lines) {
+  if (!lines.some((l) => l.vat_kind))
+    return lines;
+  const codes = new Map((await all(host, "accounts", { id: { in: lines.map((l) => l.account_id) } })).map((a) => [String(a.id), String(a.code)]));
+  return lines.map((l) => {
+    const kind = l.vat_kind ? VAT_KINDS[l.vat_kind] : undefined;
+    if (!kind)
+      return { ...l, vat_kind: null, vat_base: null };
+    if (!codes.get(l.account_id)?.startsWith(kind.on))
+      throw new ActionRefusal(400, "vat_account", `This kind of VAT is booked on ${kind.on}: put it on the line of that account.`);
+    const vat = Math.max(cents(l.debit), cents(l.credit));
+    return { ...l, vat_base: Math.abs(l.vat_base ?? money(Math.round(vat * 100 / kind.rate))) };
+  });
+}
+async function partnerOf(host, ref) {
+  const code = ref.trim().replace(/^RO\s*/i, "");
+  const by = UUID.test(ref) ? [{ id: ref }] : [.../^\d+$/.test(code) ? [{ tax_id: { in: [ref.trim(), code, `RO${code}`] } }] : [], { name: ref.trim() }];
+  for (const filter of by) {
+    const found = await all(host, "partners", filter).catch((err) => {
+      if (err.status === 404)
+        return [];
+      throw err;
+    });
+    if (found.length > 1)
+      throw new ActionRefusal(409, "partner_not_clear", `More than one partner is called ${ref}: give its tax code.`);
+    if (found[0])
+      return { partner_id: String(found[0].id), partner: String(found[0].name) };
+  }
+  throw new ActionRefusal(400, "partner_not_found", `No partner with the tax code or the name ${ref}.`);
+}
 async function named(host, lines) {
   const ids = async (collection, what, refs) => {
     const codes = [...new Set(refs.filter((r) => !!r && !UUID.test(r)).map((r) => r.trim()))];
@@ -103,7 +144,17 @@ async function named(host, lines) {
   };
   const account = await ids("accounts", "account", lines.map((l) => l.account_id));
   const centre = await ids("cost_centers", "cost_center", lines.map((l) => l.cost_center_id));
-  return lines.map((l) => ({ ...l, account_id: account(l.account_id), ...l.cost_center_id && { cost_center_id: centre(l.cost_center_id) } }));
+  const partners = new Map;
+  for (const l of lines)
+    if (l.partner && !partners.has(l.partner))
+      partners.set(l.partner, await partnerOf(host, l.partner));
+  const out = lines.map((l) => ({
+    ...l,
+    account_id: account(l.account_id),
+    ...l.cost_center_id && { cost_center_id: centre(l.cost_center_id) },
+    ...l.partner && partners.get(l.partner)
+  }));
+  return forVat(host, out);
 }
 async function rated(host, lines, date) {
   const newest = async (from, to) => {
@@ -147,7 +198,11 @@ async function writeLines(host, entryId, lines) {
       currency: l.currency ?? "RON",
       exchange_rate: l.exchange_rate ?? 1,
       amount_foreign: l.amount_foreign ?? null,
-      cost_center_id: l.cost_center_id ?? null
+      cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null,
+      vat_kind: l.vat_kind ?? null,
+      vat_base: l.vat_base ?? null
     });
   }
 }
@@ -191,7 +246,7 @@ async function takeBack(host, e, date) {
     reference: `VOID-${e.reference ?? e.id}`,
     fiscal_year_id: fy
   });
-  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...l, debit: Number(l.credit), credit: Number(l.debit), amount_foreign: undefined }));
+  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...l, debit: Number(l.credit), credit: Number(l.debit), amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign) }));
   await writeLines(host, reversal.id, lines);
   return { reversal: await host.collections.update(E, reversal.id, { status: "posted" }), original };
 }
@@ -258,7 +313,9 @@ var createRecurring = async (input, host) => {
       debit: money(cents(l.debit)),
       credit: money(cents(l.credit)),
       description: l.description ?? null,
-      cost_center_id: l.cost_center_id ?? null
+      cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null
     });
   }
   return rec;
@@ -284,7 +341,7 @@ async function runTemplate(host, id) {
   const is_active = !(r.end_date && next > day(r.end_date));
   await host.collections.update("recurring_journals", id, { next_run_date: next, last_run_date: date, is_active, last_error: null }, { expect: { next_run_date: [r.next_run_date] } });
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
+  await writeLines(host, entry.id, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id, partner_id: l.partner_id, partner: l.partner })));
   return { entry, next: is_active ? next : null, lines: lines.length };
 }
 var runRecurring = async (input, host) => (await runTemplate(host, input.id)).entry;
@@ -412,6 +469,30 @@ var accountingActions = {
   budgetVsActual
 };
 
+// engine/bnr.ts
+var SETTINGS = "posting_settings";
+var ZONE = "Europe/Bucharest";
+var shift = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+var chooseRates = async (input, host) => {
+  const { currencies, from } = input;
+  const chosen = [...new Set((currencies ?? "").toUpperCase().split(/[\s,;]+/).filter((c) => c && c !== "RON"))];
+  const wrong = chosen.find((c) => !/^[A-Z]{3}$/.test(c));
+  if (wrong)
+    throw new ActionRefusal(400, "bad_currency", `"${wrong}" is not the three letters of a currency, such as EUR.`);
+  const today = todayIn(ZONE);
+  const start = from ?? `${today.slice(0, 4)}-01-01`;
+  if (start < "2005-01-03" || start > today)
+    throw new ActionRefusal(400, "bad_day", "Choose a day from 2005 until today.");
+  const s = (await host.collections.list(SETTINGS, { limit: 1, count: "none" })).records[0];
+  const data = { bnr_currencies: chosen.join(", ") || null, bnr_until: chosen.length ? shift(start, -1) : null };
+  if (s)
+    await host.collections.update(SETTINGS, String(s.id), data);
+  else
+    await host.collections.insert(SETTINGS, { singleton: "posting", ...data });
+  return chosen.length ? { job: await host.enqueue("bnrRates", {}) } : {};
+};
+var bnrActions = { chooseRates };
+
 // engine/entries.ts
 var PURPOSES = {
   customers: ["4111", "Clien\u021Bi", "asset"],
@@ -419,10 +500,35 @@ var PURPOSES = {
   sales_goods: ["707", "Venituri din v\xE2nzarea m\u0103rfurilor", "revenue"],
   sales_services: ["704", "Venituri din servicii prestate", "revenue"],
   suppliers: ["401", "Furnizori", "liability"],
+  asset_suppliers: ["404", "Furnizori de imobiliz\u0103ri", "liability"],
+  stock: ["371", "M\u0103rfuri", "asset"],
+  cost_of_goods: ["607", "Cheltuieli privind m\u0103rfurile", "expense"],
   purchases: ["628", "Alte cheltuieli cu serviciile executate de ter\u021Bi", "expense"],
+  employees: ["4281", "Alte datorii \xEEn leg\u0103tur\u0103 cu personalul", "liability"],
+  travel: ["625", "Cheltuieli cu deplas\u0103ri, deta\u0219\u0103ri \u0219i transfer\u0103ri", "expense"],
+  protocol: ["623", "Cheltuieli de protocol, reclam\u0103 \u0219i publicitate", "expense"],
+  fuel: ["6022", "Cheltuieli privind combustibilii", "expense"],
+  supplies: ["604", "Cheltuieli privind materialele nestocate", "expense"],
+  salaries: ["641", "Cheltuieli cu salariile personalului", "expense"],
+  salaries_owed: ["421", "Personal - salarii datorate", "liability"],
+  sick_pay: ["6458", "Alte cheltuieli privind asigur\u0103rile \u0219i protec\u021Bia social\u0103", "expense"],
+  sick_fund: ["4382", "Alte crean\u021Be sociale", "asset"],
+  sick_owed: ["423", "Personal - ajutoare materiale datorate", "liability"],
+  meal_vouchers: ["6422", "Cheltuieli cu tichetele acordate salaria\u021Bilor", "expense"],
+  vouchers_held: ["5328", "Alte valori", "asset"],
+  pension: ["4315", "Contribu\u021Bia de asigur\u0103ri sociale", "liability"],
+  health: ["4316", "Contribu\u021Bia de asigur\u0103ri sociale de s\u0103n\u0103tate", "liability"],
+  salary_tax: ["444", "Impozitul pe venituri de natura salariilor", "liability"],
+  salary_advances: ["425", "Avansuri acordate personalului", "asset"],
+  withheld: ["427", "Re\u021Bineri din salarii datorate ter\u021Bilor", "liability"],
+  pension_cost: ["6451", "Cheltuieli privind contribu\u021Bia unit\u0103\u021Bii la asigur\u0103rile sociale", "expense"],
+  health_cost: ["6453", "Cheltuieli privind contribu\u021Bia angajatorului pentru asigur\u0103rile sociale de s\u0103n\u0103tate", "expense"],
+  work_insurance_cost: ["646", "Cheltuieli privind contribu\u021Bia asiguratorie pentru munc\u0103", "expense"],
+  work_insurance: ["436", "Contribu\u021Bia asiguratorie pentru munc\u0103", "liability"],
   vat_collected: ["4427", "TVA colectat\u0103", "liability"],
   vat_deductible: ["4426", "TVA deductibil\u0103", "asset"],
   vat_pending: ["4428", "TVA neexigibil\u0103", "liability"],
+  vat_not_deducted: ["635", "Cheltuieli cu alte impozite, taxe \u0219i v\u0103rs\u0103minte asimilate", "expense"],
   bank: ["5121", "Conturi la b\u0103nci \xEEn lei", "asset"],
   bank_currency: ["5124", "Conturi la b\u0103nci \xEEn valut\u0103", "asset"],
   cash: ["5311", "Casa \xEEn lei", "asset"],
@@ -435,7 +541,19 @@ var PURPOSES = {
   rounding_loss: ["6588", "Alte cheltuieli de exploatare", "expense"],
   rounding_gain: ["7588", "Alte venituri din exploatare", "revenue"]
 };
+var LOST = { full: 0, half: 0.5, none: 1 };
+var NOT_DEDUCTED = "TVA nedeductibil\u0103";
 var STANDARD_VAT = 21;
+var REDUCED_VAT = 11;
+function byOwnRate(of, bought) {
+  const own = bought.some((b) => b.rate === 0 && b.base !== 0) ? bought.filter((b) => b.rate === 0) : bought;
+  const out = new Map;
+  for (const [b, part] of share(of, own.map((b) => [b, b.base]))) {
+    const rate = b.reduced ? REDUCED_VAT : STANDARD_VAT;
+    out.set(rate, (out.get(rate) ?? 0) + part);
+  }
+  return [...out].sort(([a], [b]) => b - a);
+}
 var EU = new Set("AT BE BG HR CY CZ DK EE FI FR DE EL GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE XI".split(" "));
 var toCents = (v) => {
   const x = Number(v ?? 0) * 100;
@@ -465,6 +583,9 @@ class Balance {
     this.pending = pending;
     this.rate = rate;
   }
+  get openAmount() {
+    return this.open;
+  }
   settle(amount) {
     const same = Math.sign(this.open) === Math.sign(amount);
     const covers = !same ? 0 : Math.abs(amount) >= Math.abs(this.open) ? this.open : amount;
@@ -483,6 +604,62 @@ class Balance {
     this.pending -= fromPending;
     return fromPending;
   }
+  revalue(rateAt) {
+    const rate = this.open === 0 ? 0 : rateAt();
+    if (rate === null)
+      return null;
+    const more = times(this.open, rate) - this.lei;
+    this.lei += more;
+    return more;
+  }
+}
+var monthEnd = (date) => new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).toISOString().slice(0, 10);
+function monthEnds(from, until) {
+  const out = [];
+  for (let end = monthEnd(from);end <= until; ) {
+    out.push(end);
+    const next = new Date(`${end}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    end = monthEnd(next.toISOString().slice(0, 10));
+  }
+  return out;
+}
+function revaluedOn(issued, { from, until }) {
+  const ends = monthEnds(issued, until);
+  return ends.slice(Math.max(0, ends.filter((e) => e < from).length - 1));
+}
+function revaluation(balance, o, out) {
+  const ends = o.currency !== "RON" && o.months ? revaluedOn(o.issued, o.months) : [];
+  let gap = null;
+  return (before) => {
+    while (ends[0] && (!before || ends[0] < before)) {
+      const date = ends.shift();
+      const amount = balance.openAmount;
+      const more = balance.revalue(() => o.rateAt(o.currency, date));
+      if (more === null && date < o.months.from)
+        gap = date;
+      if (more === 0 && !gap)
+        continue;
+      const sign = o.way === "in" ? 1 : -1;
+      const gain = sign * (more ?? 0);
+      out.push({
+        key: `revaluation:${o.key}:${date}`,
+        kind: "revaluation",
+        date,
+        number: o.number,
+        partner: o.partner,
+        total: amount,
+        currency: o.currency,
+        rate: o.rateAt(o.currency, date) ?? 1,
+        description: `Reevaluare ${o.way === "in" ? "factura" : "factur\u0103 furnizor"} ${o.number}, ${o.partner}`,
+        lines: drop0([
+          { to: o.owner ?? "customers", amount: gain },
+          { to: gain > 0 ? "rate_gain" : "rate_loss", amount: -gain }
+        ]),
+        ...more === null || gap ? { problem: noRate(o.currency, gap ?? date) } : {}
+      });
+    }
+  };
 }
 var byDate = (field) => (a, b) => day2(a[field]).localeCompare(day2(b[field])) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id));
 var RECEIVED = { transfer: "bank", cash: "cash", card: "card", check: "cheques" };
@@ -537,7 +714,7 @@ function looseNote(n, rateAt) {
   const e = creditNote(n, { revenue: [["sales_services", 1]], rate: rate ?? 1, pending: 0 });
   return rate ? e : { ...e, problem: noRate(currency, e.date) };
 }
-function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
+function saleEntries({ invoice: i, lines, notes, payments }, rateAt, months) {
   const currency = text(i.currency) || "RON";
   const rate = currency === "RON" ? 1 : Number(i.exchange_rate) || 1;
   const number = text(i.number);
@@ -548,11 +725,15 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
   const charged = i.vat_regime == null || i.vat_regime === "standard" || i.vat_regime === "vat_on_collection";
   const cash = i.vat_regime === "vat_on_collection";
   const vat = !charged ? 0 : currency !== "RON" && i.tax_amount_ron != null ? toCents(i.tax_amount_ron) : times(toCents(i.tax_amount), rate);
-  const goods = lines.reduce((s, l) => s + (l.goods ? l.base : 0), 0);
-  const services = lines.reduce((s, l) => s + (l.goods ? 0 : l.base), 0);
+  const sold = lines.filter((l) => !l.advance);
+  const goods = sold.reduce((s, l) => s + (l.goods ? l.base : 0), 0);
+  const services = sold.reduce((s, l) => s + (l.goods ? 0 : l.base), 0);
+  const advances = lines.filter((l) => l.advance);
+  const onlyAdvance = advances.length > 0 && sold.length === 0;
+  const advanced = onlyAdvance ? 0 : times(toCents(advances.reduce((s, l) => s + l.base, 0) * (1 - Number(i.discount_percent ?? 0) / 100)), rate);
   const parts = [["sales_goods", goods], ["sales_services", services]];
   const kept = parts.filter(([, w]) => w !== 0);
-  const revenue = kept.length && goods + services !== 0 ? kept : [["sales_services", 1]];
+  const revenue = onlyAdvance ? [["advances", 1]] : kept.length && goods + services !== 0 ? kept : [["sales_services", 1]];
   const out = [];
   const base = { currency, number, partner };
   if (sells) {
@@ -566,7 +747,8 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
       description: `Factura ${number}, ${partner}`,
       lines: drop0([
         { to: "customers", amount: lei, ...currency === "RON" ? {} : { foreign: total } },
-        ...share(lei - vat, revenue).map(([p, amount]) => ({ to: p, amount: -amount })),
+        ...share(lei - vat - advanced, revenue).map(([p, amount]) => ({ to: p, amount: -amount })),
+        { to: "advances", amount: -advanced },
         { to: cash ? "vat_pending" : "vat_collected", amount: -vat }
       ]),
       ...cash && total < 0 ? { check: "vat_timing" } : {}
@@ -578,7 +760,9 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
     ...payments.map((p) => ({ p, date: p.payment_date, created_at: p.created_at, id: p.id }))
   ].sort(byDate("date"));
   const own = new Set(notes.map((n) => text(n.id)));
+  const revalue = revaluation(balance, { ...base, key: `invoices:${i.id}`, way: "in", issued: day2(i.issue_date), months: sells ? months : undefined, rateAt }, out);
   for (const { n, p } of moves) {
+    revalue(day2(n ? n.issue_date : p?.payment_date));
     if (n) {
       const total = toCents(n.total);
       const vat = times(toCents(n.tax_amount), rate);
@@ -625,9 +809,10 @@ function saleEntries({ invoice: i, lines, notes, payments }, rateAt) {
       ...today ? {} : { problem: noRate(currency, date) }
     });
   }
+  revalue();
   return out;
 }
-function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
+function purchaseEntries({ invoice: i, payments, bought = [{ base: 1, rate: 1, deduct: "full" }] }, firm, rateAt, months) {
   const currency = text(i.currency) || "RON";
   const date = day2(i.issue_date);
   const number = text(i.number);
@@ -647,11 +832,39 @@ function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
   const owedLei = times(owed, r);
   const deducts = firm !== "none" && country === "RO";
   const vat = deducts ? vatLei : 0;
-  const waits = vat !== 0 && (firm === "cash" || Boolean(i.vat_on_collection));
   const breakdown = Array.isArray(i.vat_breakdown) ? i.vat_breakdown : [];
   const reversed = breakdown.filter((b) => b.category === "AE" || b.category === "K").reduce((s, b) => s + toCents(b.base), 0);
   const fromEu = country !== "RO" && EU.has(country) && stated === 0 ? total : 0;
-  const self = firm === "none" ? 0 : times(Math.round((reversed || fromEu) * STANDARD_VAT / 100), r);
+  const self = firm === "none" ? 0 : times(Math.round(byOwnRate(reversed || fromEu, bought).reduce((s, [rate, part]) => s + part * rate, 0) / 100), r);
+  const some = (weights) => weights.some((w) => w !== 0) ? weights : bought.map((b) => b.base);
+  const spread = (whole, weights) => share(whole, some(weights).map((w, k) => [k, w])).map(([, part]) => part);
+  const costs = spread(totalLei - vat, bought.map((b) => b.base * (deducts ? 1 : 1 + b.rate / 100)));
+  const vats = spread(vat, bought.map((b) => b.base * b.rate));
+  const own = bought.map((b) => b.base * (b.reduced ? REDUCED_VAT : STANDARD_VAT));
+  const owes = spread(self, bought.some((b) => b.rate === 0 && b.base !== 0) ? own.map((w, k) => bought[k]?.rate === 0 ? w : 0) : own);
+  const lost = { vat: 0, self: 0 };
+  const cost = [];
+  const add = ({ amount, ...l }) => {
+    const same = cost.find((c) => c.to === l.to && c.account === l.account && c.note === l.note);
+    if (same)
+      same.amount += amount;
+    else
+      cost.push({ amount, ...l });
+  };
+  bought.forEach((b, k) => {
+    const own = b.account ? { account: b.account } : {};
+    add({ to: "purchases", amount: costs[k], ...own });
+    const ofVat = Math.round(vats[k] * LOST[b.deduct]);
+    const ofSelf = Math.round(owes[k] * LOST[b.deduct]);
+    lost.vat += ofVat;
+    lost.self += ofSelf;
+    const inCost = /^[23]/.test(b.code ?? "");
+    add({ to: inCost ? "purchases" : "vat_not_deducted", amount: ofVat + ofSelf, ...inCost ? own : {}, note: NOT_DEDUCTED });
+  });
+  const taken = vat - lost.vat;
+  const waits = taken !== 0 && (firm === "cash" || Boolean(i.vat_on_collection));
+  const main = bought.reduce((a, b) => Math.abs(b.base) > Math.abs(a.base) ? b : a);
+  const owner = /^2/.test(main.code ?? "") ? "asset_suppliers" : "suppliers";
   const check = self ? "reverse_charge" : country !== "RO" || reversed ? "foreign_vat" : prepaid !== 0 || !small ? "amounts" : undefined;
   const base = { currency, number, partner };
   const credit = i.doc_type === "credit_note";
@@ -666,21 +879,24 @@ function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
       rate: r || 1,
       description: `Primire ${named}`,
       lines: drop0([
-        { to: "purchases", amount: totalLei - vat },
-        { to: waits ? "vat_pending" : "vat_deductible", amount: vat },
-        { to: "vat_deductible", amount: self },
+        ...cost,
+        { to: waits ? "vat_pending" : "vat_deductible", amount: taken },
+        { to: "vat_deductible", amount: self - lost.self },
         { to: "vat_collected", amount: -self },
         { to: owedLei > totalLei ? "rounding_loss" : "rounding_gain", amount: owedLei - totalLei },
-        { to: "suppliers", amount: -owedLei, ...currency === "RON" ? {} : { foreign: owed } }
+        { to: owner, amount: -owedLei, ...currency === "RON" ? {} : { foreign: owed } }
       ]),
       ...check ? { check } : {},
+      ...lost.vat || lost.self ? { lost } : {},
       ...rate ? {} : { problem: noRate(currency, date) }
     }
   ];
-  const balance = new Balance(payable, times(payable, r), waits ? vat : 0, r);
+  const balance = new Balance(payable, times(payable, r), waits ? taken : 0, r);
+  const revalue = revaluation(balance, { ...base, key: `purchase_invoices:${i.id}`, way: "out", owner, issued: date, months: rate ? months : undefined, rateAt }, out);
   for (const p of [...payments].sort(byDate("payment_date"))) {
     const amount = toCents(p.amount);
     const paidOn = day2(p.payment_date);
+    revalue(paidOn);
     const today = currency === "RON" ? 1 : rateAt(currency, paidOn);
     out.push({
       ...base,
@@ -697,25 +913,34 @@ function purchaseEntries({ invoice: i, payments }, firm, rateAt) {
         rate: today,
         closed: balance.settle(amount),
         money: moneyIn(p.payment_method, PAID, currency),
-        partner: "suppliers"
+        partner: owner
       }),
       ...rate && today ? {} : { problem: noRate(currency, rate ? paidOn : date) }
     });
   }
+  revalue();
   return out;
 }
 
 // engine/documents.ts
 var DOCS = "posted_documents";
-var SETTINGS = "posting_settings";
+var SETTINGS2 = "posting_settings";
 var ACCOUNTS = "posting_accounts";
 var SUPPLIERS = "supplier_accounts";
+var PARTS = "purchase_parts";
+var AGAIN = "again";
+var MOVES = "stock_movements";
+var TILLS = "pos_sessions";
+var CLAIMS = "expense_reports";
+var MONTHS = "payroll_periods";
+var BY_ROW = new Set([CLAIMS, MONTHS]);
+var ASKED = { [MOVES]: "stock_cost", [TILLS]: "till", [CLAIMS]: "expenses", [MONTHS]: "payroll" };
 var RATE_DAYS = 7;
 var records = (res) => res.records ?? [];
 async function settings(host) {
-  return records(await host.collections.list(SETTINGS, { limit: 1, count: "none" }))[0];
+  return records(await host.collections.list(SETTINGS2, { limit: 1, count: "none" }))[0];
 }
-var shift = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+var shift2 = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 async function installed(read) {
   try {
     return await read;
@@ -730,7 +955,7 @@ async function ratesFor(run, currency, dates) {
     const filter = { from_currency: from, to_currency: to, date: { lte: date } };
     const r = records(await run.host.collections.list("exchange_rates", { filter, limit: 1, sort: "date", order: "desc", count: "none" }))[0];
     run.calls++;
-    return r && Number(r.rate) > 0 && day(r.date) >= shift(date, -RATE_DAYS) ? { rate: Number(r.rate), date: day(r.date) } : null;
+    return r && Number(r.rate) > 0 && day(r.date) >= shift2(date, -RATE_DAYS) ? { rate: Number(r.rate), date: day(r.date) } : null;
   };
   if (currency !== "RON") {
     for (const date of new Set(dates)) {
@@ -744,8 +969,34 @@ async function ratesFor(run, currency, dates) {
   }
   return (c, date) => run.rates.get(`${c}:${date}`) ?? null;
 }
+function boughtOf(row, parts, codes) {
+  if (!parts.length)
+    return [{ base: 1, rate: 1, deduct: row?.deduct ?? "full", reduced: row?.reduced === true, code: codes.get(String(row?.account_id)) }];
+  const inOrder = [...parts].sort((a, b) => Number(a.sort_order) - Number(b.sort_order) || String(a.id).localeCompare(String(b.id)));
+  return inOrder.map((p) => ({
+    account: String(p.account_id),
+    code: codes.get(String(p.account_id)),
+    base: toCents(p.amount),
+    rate: Number(p.vat_rate ?? 0),
+    deduct: p.deduct ?? "full",
+    reduced: p.reduced === true
+  }));
+}
+var SCAN = {
+  invoices: {
+    filter: { status: { neq: "draft" }, doc_type: { in: ["invoice", "proforma"] } },
+    fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at"
+  },
+  credit_notes: { filter: { status: { neq: "draft" } }, fields: "id,updated_at,issue_date,status,original_invoice_id" },
+  purchase_invoices: { filter: {}, fields: "id,updated_at,issue_date,status,doc_type,currency,amount_paid,paid_at" },
+  [TILLS]: { filter: { status: "closed" }, fields: "id,updated_at,closed_at" },
+  [CLAIMS]: { filter: { status: { in: ["approved", "reimbursed"] } }, fields: "id,updated_at,reimbursed_at" },
+  [MONTHS]: { filter: { status: { in: ["approved", "closed"] } }, fields: "id,updated_at,paid_at" }
+};
 var COMMON = [
-  ["371", "M\u0103rfuri", "asset"],
+  ["2131", "Echipamente tehnologice (ma\u0219ini, utilaje \u0219i instala\u021Bii de lucru)", "asset"],
+  ["2133", "Mijloace de transport", "asset"],
+  ["214", "Mobilier, aparatur\u0103 birotic\u0103, echipamente de protec\u021Bie a valorilor umane \u0219i materiale \u0219i alte active corporale", "asset"],
   ["3021", "Materiale auxiliare", "asset"],
   ["303", "Materiale de natura obiectelor de inventar", "asset"],
   ["409", "Furnizori - debitori", "asset"],
@@ -762,7 +1013,7 @@ var COMMON = [
   ["627", "Cheltuieli cu serviciile bancare \u0219i asimilate", "expense"]
 ];
 var startPosting = async (input, host) => {
-  const { from } = input;
+  const { from, stock_cost, till, expenses, payroll } = input;
   const wanted = [...Object.values(PURPOSES).map((p) => [...p]), ...COMMON];
   const byCode = new Map((await all(host, "accounts", { code: { in: wanted.map(([code]) => code) } })).map((a) => [String(a.code), String(a.id)]));
   for (const [code, name, type] of wanted) {
@@ -775,10 +1026,11 @@ var startPosting = async (input, host) => {
       await host.collections.insert(ACCOUNTS, { purpose, account_id: byCode.get(PURPOSES[purpose][0]) });
   }
   const s = await settings(host);
+  const goods = { stock_day: null, month_end: null, ...stock_cost === undefined ? {} : { stock_cost }, ...till === undefined ? {} : { till }, ...expenses === undefined ? {} : { expenses }, ...payroll === undefined ? {} : { payroll } };
   if (s)
-    await host.collections.update(SETTINGS, String(s.id), { post_from: from, checked_on: null });
+    await host.collections.update(SETTINGS2, String(s.id), { post_from: from, checked_on: null, ...goods });
   else
-    await host.collections.insert(SETTINGS, { singleton: "posting", post_from: from });
+    await host.collections.insert(SETTINGS2, { singleton: "posting", post_from: from, ...goods });
   return { job: await enqueue(host) };
 };
 var enqueue = (host) => host.enqueue("postDocuments", {});
@@ -786,7 +1038,7 @@ var stopPosting = async (_input, host) => {
   const s = await settings(host);
   if (!s?.post_from)
     throw new ActionRefusal(409, "not_started", "Documents are not being posted.");
-  return host.collections.update(SETTINGS, String(s.id), { post_from: null });
+  return host.collections.update(SETTINGS2, String(s.id), { post_from: null });
 };
 var postDocuments = async (_input, host) => {
   if (!(await settings(host))?.post_from)
@@ -799,42 +1051,88 @@ async function posted(host, id) {
     throw new ActionRefusal(404, "document_not_found", "No such document.");
   return row;
 }
-var setPurchaseAccount = async (input, host) => {
-  const { id, account_id, remember } = input;
+async function purchaseRow(host, id) {
   const row = await posted(host, id);
   if (row.kind !== "purchase")
     throw new ActionRefusal(409, "not_a_purchase", "Only a supplier invoice has an account to choose.");
-  const account = await host.collections.read("accounts", account_id);
-  if (!account)
+  if (!(await settings(host))?.post_from)
+    throw new ActionRefusal(409, "not_started", "Say first from which day documents are posted.");
+  if (row.entry_id) {
+    const e = await host.collections.read(E, String(row.entry_id));
+    if (e?.status !== "posted")
+      throw new ActionRefusal(409, "entry_not_posted", "The entry of this invoice was voided by hand; book it by hand too.");
+    await openYear(host, day(e.date));
+  }
+  return row;
+}
+async function postAgain(host, id, data = {}) {
+  const row = await host.collections.update(DOCS, id, { ...data, fingerprint: null, seen: AGAIN });
+  await enqueue(host);
+  return row;
+}
+async function account(host, id) {
+  if (!await host.collections.read("accounts", id))
     throw new ActionRefusal(404, "account_not_found", "No such account.");
+}
+var setPurchaseAccount = async (input, host) => {
+  const { id, account_id, remember, deduct = "full", reduced = false } = input;
+  const row = await purchaseRow(host, id);
+  await account(host, account_id);
   if (remember !== false && row.supplier_id) {
     const rule = records(await host.collections.list(SUPPLIERS, { filter: { supplier_id: row.supplier_id }, limit: 1, count: "none" }))[0];
     if (rule)
-      await host.collections.update(SUPPLIERS, String(rule.id), { account_id });
+      await host.collections.update(SUPPLIERS, String(rule.id), { account_id, deduct, reduced });
     else
-      await host.collections.insert(SUPPLIERS, { supplier_id: row.supplier_id, supplier_name: row.partner, account_id });
+      await host.collections.insert(SUPPLIERS, { supplier_id: row.supplier_id, supplier_name: row.partner, account_id, deduct, reduced });
   }
-  const to_check = row.to_check === "account" ? null : row.to_check ?? null;
-  if (row.account_id === account_id || !row.entry_id)
-    return host.collections.update(DOCS, id, { account_id, to_check });
-  const e = await host.collections.read(E, String(row.entry_id));
-  if (e?.status !== "posted")
-    throw new ActionRefusal(409, "entry_not_posted", "The entry of this invoice was voided by hand; book it by hand too.");
-  const date = day(e.date);
-  const fy = await openYear(host, date);
-  const lines = (await all(host, "journal_lines", { entry_id: e.id })).map((l) => ({
-    ...l,
-    debit: Number(l.debit),
-    credit: Number(l.credit),
-    exchange_rate: Number(l.exchange_rate ?? 1),
-    amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign),
-    account_id: l.account_id === row.account_id ? account_id : String(l.account_id)
-  }));
-  await takeBack(host, e, date);
-  const again = await host.collections.insert(E, { date, description: e.description, reference: e.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, String(again.id), lines);
-  await host.collections.update(E, String(again.id), { status: "posted" }, { expect: { status: ["draft"] } });
-  return host.collections.update(DOCS, id, { account_id, to_check, entry_id: again.id }, { expect: { entry_id: [String(row.entry_id)] } });
+  for (const p of await all(host, PARTS, { document_id: id }))
+    await host.collections.delete(PARTS, String(p.id));
+  return postAgain(host, id, { account_id, deduct, reduced });
+};
+var splitPurchase = async (input, host) => {
+  const { id } = input;
+  const row = await purchaseRow(host, id);
+  if (!row.account_id)
+    throw new ActionRefusal(409, "account_not_chosen", "Choose the account of the whole invoice first.");
+  if ((await all(host, PARTS, { document_id: id })).length)
+    throw new ActionRefusal(409, "already_split", "This invoice is already divided by its lines.");
+  const lines = (await all(host, "purchase_lines", { invoice_id: String(row.root).split(":")[1] })).filter((l) => toCents(l.net_amount) !== 0);
+  lines.sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0));
+  if (!lines.length)
+    throw new ActionRefusal(409, "no_lines", "This invoice has no lines to divide it by.");
+  for (const [sort_order, l] of lines.entries()) {
+    await host.collections.insert(PARTS, {
+      document_id: id,
+      line_id: l.id,
+      description: l.description,
+      amount: l.net_amount,
+      vat_rate: l.vat_rate ?? 0,
+      account_id: row.account_id,
+      deduct: row.deduct ?? "full",
+      reduced: row.reduced === true,
+      sort_order
+    });
+  }
+  return { parts: lines.length };
+};
+var setPurchasePart = async (input, host) => {
+  const { id, account_id, deduct = "full", reduced = false, amount } = input;
+  const part = await host.collections.read(PARTS, id);
+  if (!part)
+    throw new ActionRefusal(404, "part_not_found", "No such part.");
+  await purchaseRow(host, String(part.document_id));
+  await account(host, account_id);
+  const whole = toCents(part.amount);
+  const taken = amount == null ? whole : toCents(amount);
+  if (Math.sign(taken) !== Math.sign(whole) || Math.abs(taken) > Math.abs(whole))
+    throw new ActionRefusal(400, "part_too_large", `Give at most the ${money(whole)} of this part.`);
+  if (taken !== whole) {
+    const { document_id, line_id, description, vat_rate, sort_order } = part;
+    await host.collections.insert(PARTS, { document_id, line_id, description, vat_rate, sort_order, account_id: part.account_id, deduct: part.deduct, reduced: part.reduced === true, amount: money(whole - taken) });
+  }
+  await host.collections.update(PARTS, id, { account_id, deduct, reduced, amount: money(taken) });
+  await postAgain(host, String(part.document_id));
+  return { id };
 };
 var confirmDocument = async (input, host) => {
   const { id } = input;
@@ -846,6 +1144,8 @@ var documentActions = {
   stopPosting,
   postDocuments,
   setPurchaseAccount,
+  splitPurchase,
+  setPurchasePart,
   confirmDocument
 };
 
@@ -943,7 +1243,8 @@ function returnRows(o) {
   const only = (vat) => ({ base: 0, vat });
   r["19"] = total(COLLECTED);
   r["30"] = total(DEDUCTIBLE);
-  r["31"] = only(Math.round(at("30").vat * o.proRata / 100) + at("31").vat);
+  const typed31 = typed["31"]?.vat ?? 0;
+  r["31"] = only(Math.round((at("30").vat + at("31").vat - typed31) * o.proRata / 100) + typed31);
   r["35"] = total(["31", "32", "33", "34"]);
   r["35"].base = 0;
   r["36"] = only(Math.max(at("35").vat - at("19").vat, 0));
@@ -1101,7 +1402,7 @@ function saleParts(s, rateAt) {
     const date = !note && delivered && delivered < e.date ? delivered : e.date;
     if (!charged) {
       const { rows, note: look } = untaxed(i, goods);
-      const base = -(sumOf(e, "sales_goods") + sumOf(e, "sales_services"));
+      const base = -(sumOf(e, "sales_goods") + sumOf(e, "sales_services") + sumOf(e, "advances"));
       for (const row of rows)
         out.parts.push(partOf(e, date, row, base, 0));
       if (look && !note)
@@ -1150,7 +1451,7 @@ function purchaseParts(o, firm, rateAt, account) {
   const out = { parts: [], notes: [], waiting: [] };
   if (firm === "none")
     return out;
-  const { invoice: i } = o;
+  const { invoice: i, bought = [{ base: 1, rate: 1, deduct: "full" }] } = o;
   const [e, ...paid] = purchaseEntries(o, firm, rateAt);
   if (e.problem) {
     out.notes.push(noted("no_rate", e));
@@ -1158,6 +1459,11 @@ function purchaseParts(o, firm, rateAt, account) {
   }
   const country = (text2(i.supplier_country) || "RO").toUpperCase();
   const date = day3(i.vat_date) || e.date;
+  const lost = e.lost ?? { vat: 0, self: 0 };
+  const less = (of, on, vat) => {
+    if (vat !== 0)
+      out.parts.push(partOf(of, on, "31", 0, -vat));
+  };
   const breakdown = Array.isArray(i.vat_breakdown) ? i.vat_breakdown : [];
   if (country !== "RO") {
     if (toCents(i.vat_total) !== 0)
@@ -1172,14 +1478,15 @@ function purchaseParts(o, firm, rateAt, account) {
       out.notes.push(noted("import", e));
       return out;
     }
-    const owed = -sumOf(e, "vat_collected") || times(lei, STANDARD_VAT / 100);
+    const owed = -sumOf(e, "vat_collected") || byOwnRate(lei, bought).reduce((s, [rate, part]) => s + times(part, rate / 100), 0);
     if (sumOf(e, "vat_collected") === 0)
       out.notes.push(noted("not_in_books", e));
     for (const row of goods ? ["5", "5.1"] : inEu ? ["7", "7.1"] : ["7"])
       out.parts.push(partOf(e, date, row, lei, owed));
+    less(e, date, lost.self);
     return out;
   }
-  const own = sumOf(e, "vat_deductible") + sumOf(e, "vat_collected") + sumOf(e, "vat_pending");
+  const own = sumOf(e, "vat_deductible") + sumOf(e, "vat_collected") + sumOf(e, "vat_pending") + lost.vat + lost.self;
   const by = inLei(rates(breakdown), e.rate, own);
   const waits = sumOf(e, "vat_pending") !== 0;
   const taxed = by.filter((r) => r.vat !== 0);
@@ -1189,20 +1496,25 @@ function purchaseParts(o, firm, rateAt, account) {
       if (!waits)
         out.parts.push(partOf(e, date, BOUGHT[r.rate] ?? "33", r.base, r.vat));
     } else if (b.category === "AE" || b.category === "K") {
-      const owed = times(r.base, STANDARD_VAT / 100);
-      for (const row of ["12", "12.1"])
-        out.parts.push(partOf(e, date, row, r.base, owed));
+      for (const [rate, part] of byOwnRate(r.base, bought)) {
+        for (const row of ["12", rate === STANDARD_VAT ? "12.1" : "12.2"])
+          out.parts.push(partOf(e, date, row, part, times(part, rate / 100)));
+      }
       out.notes.push(noted("reverse_charge", e));
     } else if (r.base !== 0)
       out.parts.push(partOf(e, date, "29", r.base, 0));
   });
+  less(e, date, lost.self + (waits ? 0 : lost.vat));
   if (!waits)
     return out;
+  const taken = own - lost.vat;
   const waiting = { side: "purchases", date: e.date, moves: [{ date: e.date, base: taxed.reduce((t, r) => t + r.base, 0), vat: own }] };
   for (const p of paid) {
-    const due = sumOf(p, "vat_deductible");
-    if (due === 0)
+    const back = sumOf(p, "vat_deductible");
+    if (back === 0)
       continue;
+    const due = portion(own, back, taken);
+    less(p, p.date, due - back);
     for (const [r, vat] of share(due, taxed.map((x) => [x, x.vat]))) {
       out.parts.push(partOf(p, p.date, BOUGHT[r.rate] ?? "33", portion(r.base, vat, r.vat), vat));
     }
@@ -1223,7 +1535,8 @@ var CORRECTED = {
   "12": "16",
   "12.1": null,
   "24": "33",
-  "25": "33"
+  "25": "33",
+  "31": "33"
 };
 function corrections(now, declared) {
   const left = new Map;
@@ -1316,7 +1629,7 @@ async function everyPart(host) {
     const rateAt = await ratesFor(run, text3(invoice.currency) || "RON", payments.filter((p) => p.payment_method !== "credit_note").map((p) => day(p.payment_date)));
     take(saleParts({
       invoice,
-      lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text3(l.product_id)) })),
+      lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text3(l.product_id)), advance: Boolean(l.advance) })),
       notes,
       payments,
       noteRates: new Map(notes.map((c) => [text3(c.id), ratesOf(c)]))
@@ -1324,10 +1637,22 @@ async function everyPart(host) {
   }
   for (const c of notesOf.get("") ?? [])
     take(noteParts(c, ratesOf(c), await ratesFor(run, text3(c.currency) || "RON", [day(c.issue_date)])));
+  const byHand = await all(host, "journal_lines", { vat_kind: { in: Object.keys(VAT_KINDS) } });
+  const entries = new Map((await among(host, "journal_entries", "id", [...new Set(byHand.map((l) => text3(l.entry_id)))])).map((e) => [text3(e.id), e]));
+  for (const l of byHand) {
+    const e = entries.get(text3(l.entry_id));
+    const kind = VAT_KINDS[text3(l.vat_kind)];
+    if (!kind || !e || e.status === "draft")
+      continue;
+    const net = toCents(l.debit) - toCents(l.credit);
+    const vat = kind.on === "4427" ? -net : net;
+    out.parts.push({ key: `journal_lines:${l.id}`, date: day(e.date), number: text3(e.reference), partner: text3(l.partner) || text3(e.description).slice(0, 120), row: kind.row, base: Math.sign(vat) * toCents(l.vat_base), vat });
+  }
   const bought = await installed(all(host, "purchase_invoices", { status: { in: ["approved", "partially_paid", "paid"] } })) ?? [];
   const paid = by(await installed(all(host, "purchase_payments", {})) ?? [], "invoice_id");
   const posted = new Map((await all(host, "posted_documents", { kind: "purchase" })).map((p) => [text3(p.key), p]));
   const codes = new Map((await all(host, "accounts", {})).map((a) => [text3(a.id), text3(a.code)]));
+  const splits = by(await all(host, "purchase_parts", {}), "document_id");
   const c = await company(host);
   const now = c.vat_on_collection ? "cash" : "normal";
   for (const invoice of bought) {
@@ -1335,7 +1660,7 @@ async function everyPart(host) {
     const p = posted.get(`purchase_invoices:${invoice.id}`);
     const code = codes.get(text3(p?.account_id));
     const rateAt = await ratesFor(run, text3(invoice.currency) || "RON", [day(invoice.issue_date), ...payments.map((x) => day(x.payment_date))]);
-    take(purchaseParts({ invoice, payments }, p?.firm_vat ?? now, rateAt, code ? { code, chosen: p?.to_check !== "account" } : null));
+    take(purchaseParts({ invoice, payments, bought: boughtOf(p, splits.get(text3(p?.id)) ?? [], codes) }, p?.firm_vat ?? now, rateAt, code ? { code, chosen: p?.to_check !== "account" } : null));
   }
   return out;
 }
@@ -1385,7 +1710,8 @@ async function compute(host, report) {
   });
   const at = (row) => rows[row];
   if (books) {
-    const off = Math.max(Math.abs(money(books.collected) - at("19").vat), Math.abs(money(books.deductible) - at("30").vat));
+    const lost = money(parts.reduce((s, p) => s + (p.row === "31" ? p.vat : 0), 0));
+    const off = Math.max(Math.abs(money(books.collected) - at("19").vat), Math.abs(money(books.deductible) - at("30").vat - lost));
     if (off > ROUNDING)
       notes.unshift({ ...NAMELESS, note: "books_differ", amount: toCents(off) });
   }
@@ -1599,11 +1925,7 @@ var returnActions = {
 
 // engine/index.ts
 var extension = {
-  name: "finance/accounting",
-  category: "finance",
-  mountStrategy: "subapp",
-  actions: { ...accountingActions, ...documentActions, ...returnActions },
-  async register() {}
+  actions: { ...accountingActions, ...documentActions, ...returnActions, ...bnrActions }
 };
 var engine_default = extension;
 export {

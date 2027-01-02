@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.7 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 2.1.6 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 2.1.5 (2026-12-27)
 
 - docs: a user's guide, `README.md`

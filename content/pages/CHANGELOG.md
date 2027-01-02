@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.20.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 2.20.0 (2027-01-01)
+
+- feat: a page taken off the site and published again keeps its old addresses. Each publish writes them in its revision, so this works for a page published at least once with this version
+- feat: a record page (one that shows a record of a collection) names the same record in the other languages, as other pages do (`alternates` of `loadPage`)
+- feat: `loadAddress` (`client/`) answers what is at a path of the site: a page whose slug has `/` in it, a record page with its record, or where either moved
+- feat: `useServerSanitizer` and `HTML_RULES` (`client/`): a site drawn on a server keeps the headings, links and lists of authored text in its first answer, where it had only the words
+- fix: `sitemap.xml` no longer lists the bare address of a record page, which is a 404
+
+## 2.19.2 (2027-01-01)
+
+- fix: a link that opens in the same tab keeps only `nofollow` of its `rel`, and one that opens another keeps `noopener noreferrer`, as before. A shared section could hold a link whose `rel="opener"` let the page it opens reach back
+
+## 2.19.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 2.19.0 (2026-12-29)
+
+- feat: a data block may have a search box (`search_text`, the text shown in it). It searches the collection as the visitor, over every page of the list and not only the one shown; without that text there is no box, as before
+
+## 2.18.0 (2026-12-28)
+
+- feat: the sites, pages, publications, revisions, sections and menus are views of the current format (`zveltio.view/2`): every list is searched and paged, instead of showing the first 500 records, and says which site a page and a publication belong to; pages are narrowed to pages or pop-ups. Making and changing a site or a page is a screen of its own, and a site's form also has the menu's position and the page path
+- feat: action `unpublish` (`execute` on `page_publications`) takes a page off the site, from its row under **Published**; its draft and its revisions stay. Deleting the publication through the data API does the same, as before
+- **Translation of** offers pop-ups too: the current format has no condition on what a picker offers
+- A section is made in the page builder, by saving a block as one; the list renames it, moves it to another site and deletes it
+
 ## 2.17.0 (2026-12-27)
 
 - feat: a page that is published at a new address keeps the ones it had (`former_slugs` of `page_publications`), and a visitor who follows an old link is taken to it. `movedTo` answers where to; Zveltio's own site host asks it and answers 301. A page that takes an old address over is shown there instead. Needs nothing new from the operator: whoever reads the published pages follows their old addresses

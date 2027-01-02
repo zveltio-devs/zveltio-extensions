@@ -129,6 +129,122 @@
           "label": "Konto"
         }
       }
+    },
+    {
+      "name": "deduct",
+      "type": "enum",
+      "label": "VAT taken back",
+      "options": {
+        "values": [
+          "full",
+          "half",
+          "none"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "full": "All",
+            "half": "Half (cars)",
+            "none": "None"
+          }
+        },
+        "ro": {
+          "label": "TVA dedusă",
+          "values": {
+            "full": "Toată",
+            "half": "Jumătate (mașini)",
+            "none": "Deloc"
+          }
+        },
+        "de": {
+          "label": "Abgezogene Vorsteuer",
+          "values": {
+            "full": "Ganz",
+            "half": "Zur Hälfte (Fahrzeuge)",
+            "none": "Nicht"
+          }
+        },
+        "fr": {
+          "label": "TVA déduite",
+          "values": {
+            "full": "En totalité",
+            "half": "À moitié (véhicules)",
+            "none": "Aucune"
+          }
+        },
+        "es": {
+          "label": "IVA deducido",
+          "values": {
+            "full": "Todo",
+            "half": "La mitad (vehículos)",
+            "none": "Nada"
+          }
+        },
+        "it": {
+          "label": "IVA detratta",
+          "values": {
+            "full": "Tutta",
+            "half": "Metà (veicoli)",
+            "none": "Nessuna"
+          }
+        },
+        "hu": {
+          "label": "Levont áfa",
+          "values": {
+            "full": "Teljes",
+            "half": "Fele (járművek)",
+            "none": "Semmi"
+          }
+        },
+        "nl": {
+          "label": "Afgetrokken btw",
+          "values": {
+            "full": "Alles",
+            "half": "De helft (auto’s)",
+            "none": "Niets"
+          }
+        },
+        "pl": {
+          "label": "Odliczony VAT",
+          "values": {
+            "full": "Cały",
+            "half": "Połowa (pojazdy)",
+            "none": "Wcale"
+          }
+        }
+      }
+    },
+    {
+      "name": "reduced",
+      "type": "boolean",
+      "label": "Reverse charge at 11%",
+      "translations": {
+        "ro": {
+          "label": "Taxare inversă la 11%"
+        },
+        "de": {
+          "label": "Reverse-Charge zu 11 %"
+        },
+        "fr": {
+          "label": "Autoliquidation à 11 %"
+        },
+        "es": {
+          "label": "Inversión del sujeto pasivo al 11 %"
+        },
+        "it": {
+          "label": "Inversione contabile all’11%"
+        },
+        "hu": {
+          "label": "Fordított adózás 11%-kal"
+        },
+        "nl": {
+          "label": "Verlegde btw tegen 11%"
+        },
+        "pl": {
+          "label": "Odwrotne obciążenie 11%"
+        }
+      }
     }
   ],
   "relations": [

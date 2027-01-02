@@ -4,7 +4,7 @@
   "translations": {
     "ro": { "displayName": "Setări facturare" },
     "de": { "displayName": "Abrechnungseinstellungen" },
-    "fr": { "displayName": "Réglages de facturation" },
+    "fr": { "displayName": "Paramètres de facturation" },
     "es": { "displayName": "Ajustes de facturación" },
     "it": { "displayName": "Impostazioni di fatturazione" },
     "hu": { "displayName": "Számlázási beállítások" },

@@ -123,6 +123,222 @@
           "label": "Ostatnio sprawdzono"
         }
       }
+    },
+    {
+      "name": "stock_cost",
+      "type": "boolean",
+      "label": "Cost of goods posted",
+      "translations": {
+        "ro": {
+          "label": "Costul mărfurilor se înregistrează"
+        },
+        "de": {
+          "label": "Wareneinsatz wird gebucht"
+        },
+        "fr": {
+          "label": "Coût des marchandises comptabilisé"
+        },
+        "es": {
+          "label": "Coste de mercancías contabilizado"
+        },
+        "it": {
+          "label": "Costo delle merci registrato"
+        },
+        "hu": {
+          "label": "Áruk költségének könyvelése"
+        },
+        "nl": {
+          "label": "Kostprijs goederen geboekt"
+        },
+        "pl": {
+          "label": "Koszt towarów księgowany"
+        }
+      }
+    },
+    {
+      "name": "stock_day",
+      "type": "date",
+      "label": "Cost posted up to",
+      "translations": {
+        "ro": {
+          "label": "Cost înregistrat până la"
+        },
+        "de": {
+          "label": "Wareneinsatz gebucht bis"
+        },
+        "fr": {
+          "label": "Coût comptabilisé jusqu’au"
+        },
+        "es": {
+          "label": "Coste contabilizado hasta"
+        },
+        "it": {
+          "label": "Costo registrato fino al"
+        },
+        "hu": {
+          "label": "Költség könyvelve eddig"
+        },
+        "nl": {
+          "label": "Kostprijs geboekt tot en met"
+        },
+        "pl": {
+          "label": "Koszt zaksięgowany do"
+        }
+      }
+    },
+    {
+      "name": "till",
+      "type": "boolean",
+      "label": "Till sales posted",
+      "translations": {
+        "ro": {
+          "label": "Vânzările casei se înregistrează"
+        },
+        "de": {
+          "label": "Kassenverkäufe werden gebucht"
+        },
+        "fr": {
+          "label": "Ventes en caisse comptabilisées"
+        },
+        "es": {
+          "label": "Ventas de caja contabilizadas"
+        },
+        "it": {
+          "label": "Vendite di cassa registrate"
+        },
+        "hu": {
+          "label": "Pénztári eladások könyvelése"
+        },
+        "nl": {
+          "label": "Kassaverkopen geboekt"
+        },
+        "pl": {
+          "label": "Sprzedaż z kasy księgowana"
+        }
+      }
+    },
+    {
+      "name": "expenses",
+      "type": "boolean",
+      "label": "Expense reports posted",
+      "translations": {
+        "ro": {
+          "label": "Deconturile se înregistrează"
+        },
+        "de": {
+          "label": "Spesenabrechnungen werden gebucht"
+        },
+        "fr": {
+          "label": "Notes de frais comptabilisées"
+        },
+        "es": {
+          "label": "Informes de gastos contabilizados"
+        },
+        "it": {
+          "label": "Note spese registrate"
+        },
+        "hu": {
+          "label": "Költségelszámolások könyvelése"
+        },
+        "nl": {
+          "label": "Onkostendeclaraties geboekt"
+        },
+        "pl": {
+          "label": "Rozliczenia wydatków księgowane"
+        }
+      }
+    },
+    {
+      "name": "payroll",
+      "type": "boolean",
+      "label": "Salaries posted",
+      "translations": {
+        "ro": {
+          "label": "Salariile se înregistrează"
+        },
+        "de": {
+          "label": "Gehälter werden gebucht"
+        },
+        "fr": {
+          "label": "Salaires comptabilisés"
+        },
+        "es": {
+          "label": "Nóminas contabilizadas"
+        },
+        "it": {
+          "label": "Stipendi registrati"
+        },
+        "hu": {
+          "label": "Bérek könyvelése"
+        },
+        "nl": {
+          "label": "Salarissen geboekt"
+        },
+        "pl": {
+          "label": "Wynagrodzenia księgowane"
+        }
+      }
+    },
+    {
+      "name": "month_end",
+      "type": "date",
+      "label": "Currencies revalued up to",
+      "translations": {
+        "ro": {
+          "label": "Valuta reevaluată până la"
+        },
+        "de": {
+          "label": "Währungen neu bewertet bis"
+        },
+        "fr": {
+          "label": "Devises réévaluées jusqu’au"
+        },
+        "es": {
+          "label": "Divisas revalorizadas hasta"
+        },
+        "it": {
+          "label": "Valute rivalutate fino al"
+        },
+        "hu": {
+          "label": "Devizák átértékelve eddig"
+        },
+        "nl": {
+          "label": "Valuta geherwaardeerd tot en met"
+        },
+        "pl": {
+          "label": "Waluty przeszacowane do"
+        }
+      }
+    },
+    {
+      "name": "bnr_currencies",
+      "type": "text",
+      "label": "Rates taken from the BNR",
+      "translations": {
+        "ro": { "label": "Cursuri luate de la BNR" },
+        "de": { "label": "Kurse von der BNR" },
+        "fr": { "label": "Cours pris à la BNR" },
+        "es": { "label": "Tipos tomados del BNR" },
+        "it": { "label": "Tassi presi dalla BNR" },
+        "hu": { "label": "A BNR-től vett árfolyamok" },
+        "nl": { "label": "Koersen van de BNR" },
+        "pl": { "label": "Kursy pobierane z BNR" }
+      }
+    },
+    {
+      "name": "bnr_until",
+      "type": "date",
+      "label": "BNR rates up to",
+      "translations": {
+        "ro": { "label": "Cursuri BNR până la" },
+        "de": { "label": "BNR-Kurse bis" },
+        "fr": { "label": "Cours BNR jusqu’au" },
+        "es": { "label": "Tipos del BNR hasta" },
+        "it": { "label": "Tassi BNR fino al" },
+        "hu": { "label": "BNR-árfolyamok eddig" },
+        "nl": { "label": "BNR-koersen tot en met" },
+        "pl": { "label": "Kursy BNR do" }
+      }
     }
   ]
 }

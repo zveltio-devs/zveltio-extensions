@@ -1,0 +1,187 @@
+{
+  "name": "appointment_services",
+  "displayName": "Services",
+  "translations": {
+    "ro": {
+      "displayName": "Servicii"
+    },
+    "de": {
+      "displayName": "Leistungen"
+    },
+    "fr": {
+      "displayName": "Prestations"
+    },
+    "es": {
+      "displayName": "Servicios"
+    },
+    "it": {
+      "displayName": "Servizi"
+    },
+    "hu": {
+      "displayName": "Szolgáltatások"
+    },
+    "nl": {
+      "displayName": "Diensten"
+    },
+    "pl": {
+      "displayName": "Usługi"
+    }
+  },
+  "fields": [
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Denumire"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
+    },
+    {
+      "name": "minutes",
+      "type": "integer",
+      "label": "Length (minutes)",
+      "required": true,
+      "defaultValue": 30,
+      "translations": {
+        "ro": {
+          "label": "Durata (minute)"
+        },
+        "de": {
+          "label": "Dauer (Minuten)"
+        },
+        "fr": {
+          "label": "Durée (minutes)"
+        },
+        "es": {
+          "label": "Duración (minutos)"
+        },
+        "it": {
+          "label": "Durata (minuti)"
+        },
+        "hu": {
+          "label": "Időtartam (perc)"
+        },
+        "nl": {
+          "label": "Duur (minuten)"
+        },
+        "pl": {
+          "label": "Czas trwania (minuty)"
+        }
+      }
+    },
+    {
+      "name": "price",
+      "type": "money",
+      "label": "Price",
+      "translations": {
+        "ro": {
+          "label": "Preț"
+        },
+        "de": {
+          "label": "Preis"
+        },
+        "fr": {
+          "label": "Prix"
+        },
+        "es": {
+          "label": "Precio"
+        },
+        "it": {
+          "label": "Prezzo"
+        },
+        "hu": {
+          "label": "Ár"
+        },
+        "nl": {
+          "label": "Prijs"
+        },
+        "pl": {
+          "label": "Cena"
+        }
+      }
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "label": "Can be booked",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": {
+          "label": "Se poate rezerva"
+        },
+        "de": {
+          "label": "Buchbar"
+        },
+        "fr": {
+          "label": "Réservable"
+        },
+        "es": {
+          "label": "Se puede reservar"
+        },
+        "it": {
+          "label": "Prenotabile"
+        },
+        "hu": {
+          "label": "Foglalható"
+        },
+        "nl": {
+          "label": "Boekbaar"
+        },
+        "pl": {
+          "label": "Można rezerwować"
+        }
+      }
+    }
+  ],
+  "validation": [
+    {
+      "field": "minutes",
+      "rule": "min",
+      "config": {
+        "value": 5
+      },
+      "message": "Five minutes at least."
+    },
+    {
+      "field": "minutes",
+      "rule": "max",
+      "config": {
+        "value": 1440
+      },
+      "message": "A day at most."
+    },
+    {
+      "field": "price",
+      "rule": "min",
+      "config": {
+        "value": 0
+      },
+      "message": "A price is not negative."
+    }
+  ]
+}

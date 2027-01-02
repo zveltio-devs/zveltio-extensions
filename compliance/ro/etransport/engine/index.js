@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -37,12 +39,28 @@ async function load(host, id) {
     throw new ActionRefusal(404, "declaration_not_found", "No such declaration.");
   return row;
 }
+async function described(host, goods) {
+  const skus = [...new Set(goods.flatMap((g) => g.product?.trim() || []))];
+  const found = skus.length ? await host.collections.list("products", { filter: { sku: { in: skus } }, limit: 500, count: "none" }) : { records: [] };
+  const bySku = new Map(found.records.map((p) => [String(p.sku), p]));
+  return goods.map(({ product, ...g }, i) => {
+    const sku = product?.trim();
+    const p = sku ? bySku.get(sku) : undefined;
+    if (sku && !p)
+      throw new ActionRefusal(400, "product_not_found", `No product with the SKU ${sku}.`);
+    const description = g.description || p?.name;
+    if (!description)
+      throw new ActionRefusal(400, "description_required", `Line ${i + 1}: name a product, or say what the goods are.`);
+    const tariff = g.tariff_code || p?.nc_code;
+    return { ...g, description, ...tariff ? { tariff_code: tariff } : {}, ...g.unit || p?.unit ? { unit: g.unit || p?.unit } : {}, ...p ? { product_id: p.id } : {} };
+  });
+}
 var create = async (input, host) => {
   const { goods, ...rest } = input;
   const total = goods.reduce((sum, g) => sum + (g.weight_kg ?? 0), 0);
   return host.collections.insert(C, {
     ...rest,
-    goods,
+    goods: await described(host, goods),
     total_weight_kg: Math.round(total * 1000) / 1000,
     status: "draft"
   });
@@ -79,11 +97,7 @@ var etransportActions = { create, recordUit, complete, cancel };
 
 // engine/index.ts
 var extension = {
-  name: "compliance/ro/etransport",
-  category: "compliance",
-  mountStrategy: "subapp",
-  actions: etransportActions,
-  async register() {}
+  actions: etransportActions
 };
 var engine_default = extension;
 export {

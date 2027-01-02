@@ -61,11 +61,7 @@ var aiActions = { chat };
 
 // engine/index.ts
 var extension = {
-  name: "ai",
-  category: "intelligence",
-  mountStrategy: "subapp",
-  actions: aiActions,
-  async register() {}
+  actions: aiActions
 };
 var engine_default = extension;
 export {

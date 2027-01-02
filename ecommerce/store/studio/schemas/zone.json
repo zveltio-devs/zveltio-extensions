@@ -24,6 +24,7 @@
       "fields": [
         "name",
         "type",
+        "courier",
         "price",
         "min_weight",
         "max_weight",

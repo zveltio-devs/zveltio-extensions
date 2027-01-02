@@ -18,9 +18,6 @@ import {
  * itself is the engine's, through `host.identity` (ADR 0039 decision 9).
  */
 const extension: ZveltioExtension = {
-  name: 'auth/scim',
-  category: 'auth',
-  mountStrategy: 'subapp',
   routes: {
     serviceProviderConfig,
     listUsers,
@@ -31,8 +28,6 @@ const extension: ZveltioExtension = {
     deleteUser,
     listGroups,
   },
-
-  async register() {},
 };
 
 export default extension;

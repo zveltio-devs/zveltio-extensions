@@ -82,11 +82,7 @@ var documentTemplateActions = { generate };
 
 // engine/index.ts
 var extension = {
-  name: "content/document-templates",
-  category: "content",
-  mountStrategy: "subapp",
-  actions: documentTemplateActions,
-  async register() {}
+  actions: documentTemplateActions
 };
 var engine_default = extension;
 export {

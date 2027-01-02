@@ -241,7 +241,7 @@
           "label": "common.col.name"
         },
         {
-          "field": "supplier_name",
+          "field": "supplier_id",
           "label": "compliance.ro.procurement.col.supplier"
         },
         {

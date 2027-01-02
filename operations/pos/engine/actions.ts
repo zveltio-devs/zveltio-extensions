@@ -1,4 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
+import { receiptHtml } from './receipt.js';
 
 // What a till does beyond plain edits, as actions (`POST /ext/operations/pos/actions/<name>`).
 // The engine runs each as the caller, inside the request transaction, through
@@ -101,7 +102,7 @@ async function loyalty(host: Host, customerId: string): Promise<Row> {
   // Two first sales at once meet on the unique customer: the loser's
   // transaction is aborted by then, so it is refused and its retry finds the row.
   return host.collections.insert(LOYALTY, { customer_id: customerId }).catch((err) => {
-    if ((err as { code?: unknown }).code === '23505') throw customerBusy();
+    if ((err as { code?: unknown }).code === 'unique_violation') throw customerBusy();
     throw err;
   });
 }
@@ -228,8 +229,9 @@ const checkout: ExtensionAction = async (input, host) => {
     loyalty_points_redeemed: redeemed,
     notes: d.notes ?? null,
   });
-  for (const { net: _net, tax: _tax, stocked, ...l } of lines) {
-    await host.collections.insert('pos_order_lines', { order_id: order.id, ...l });
+  for (const [position, { net: _net, tax: _tax, stocked, ...l }] of lines.entries()) {
+    // One transaction gives them all one time, so the order is kept by itself.
+    await host.collections.insert('pos_order_lines', { order_id: order.id, position, ...l });
     // A till without a warehouse sells without moving stock; with one, a line
     // the warehouse cannot cover refuses the sale (inventory's `insufficient_stock`).
     if (stocked && session.warehouse_id) {
@@ -271,6 +273,26 @@ const refundOrder: ExtensionAction = async (input, host) => {
     await host.collections.insert('pos_loyalty_log', { customer_id: o.customer_id, order_id: id, delta, reason: 'refund' });
   }
   return refunded;
+};
+
+/** The firm on the receipt, from invoicing's company profile: none without invoicing, or for a cashier who may not read it. */
+async function firm(host: Host): Promise<Row | undefined> {
+  const res = await host.collections.list('company_profile', { sort: 'created_at', order: 'asc', limit: 1, count: 'none' }).catch((err) => {
+    if ([403, 404].includes((err as { status?: number }).status ?? 0)) return { records: [] };
+    throw err;
+  });
+  return ((res.records as Row[]) ?? [])[0];
+}
+
+/** A sale as a PDF for a till printer: answered as it is, the front end hands the file to the person. Not a fiscal receipt. */
+const printReceipt: ExtensionAction = async (input, host) => {
+  const { id, language } = input as { id: string; language?: string };
+  const order = await load(host, ORDERS, id, 'order');
+  const lines = (await all(host, 'pos_order_lines', { order_id: id })).sort((a, b) => n(a.position) - n(b.position));
+  if (!host.pdf || !host.files) throw new Error('This engine gives actions no host.pdf or host.files.');
+  const html = receiptHtml(order, lines, await firm(host), host.timezone, language, CURRENCY);
+  const pdf = await host.pdf.render(html, { pageSize: '80mm' });
+  return { file: (await host.files.put(pdf, { contentType: 'application/pdf' })).id };
 };
 
 const SIGN: Record<string, number> = { float_in: 1, float_out: -1, drop: -1, payout: -1 };
@@ -321,5 +343,6 @@ export const posActions: Record<string, ExtensionAction> = {
   recordCashMovement,
   checkout,
   refundOrder,
+  printReceipt,
   closeSession,
 };

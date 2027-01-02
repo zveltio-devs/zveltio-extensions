@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.0.2 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 5.0.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 5.0.0 (2026-12-26)
 
 - feat: `importEmployees` hires everybody in a CSV file, or nobody and names every row to correct. A column is the field's name or its label in any of the nine languages; departments and positions that do not exist are made, and a manager is an e-mail or an employee number. Only who may hire may import

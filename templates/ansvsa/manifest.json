@@ -3,8 +3,8 @@
   "displayName": "ANSVSA Official Control",
   "category": "templates",
   "description": "Starter app for the Romanian veterinary and food safety authority (ANSVSA): operators, units, requests, risk-based inspections, findings, samples, sanctions and alerts as 64 collections. Was the built-in ANSVSA template.",
-  "version": "1.1.2",
-  "zveltioMinVersion": "3.0.0-beta.149",
+  "version": "1.1.4",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-template-ansvsa",
   "i18nPrefixes": [
@@ -88,9 +88,7 @@
     "navGroup": "compliance"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -100,8 +98,8 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "1c1f34a1c811b65d405a444c4a2dedcfc4a0569540325b4ccfe300607b180541",
-    "sourceSha256": "943e6322c5bb86ca9b4a72e3c71f933a1b27b1cc5d83a218d089c613f582d8ec",
+    "engineSha256": "35efcde11df1fce00f311588d5ebd0b6e12f454b47ca64ea725a04f332766220",
+    "sourceSha256": "59289787dc9ffb95571c00c41ae6b133ea03fe877a775280bb089af2c1a9e473",
     "schemaSha256": "a17c9504d939f0bec058fd2e7075f90b9885677cc22cf025b98e8b3f44b00cba"
   },
   "permissions": [

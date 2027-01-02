@@ -1,6 +1,7 @@
 # Helpdesk
 
 Questions and problems from customers, each with its messages and a time to answer.
+Customers are those of **Partners and products**, which it needs.
 
 ## First steps
 
@@ -13,7 +14,8 @@ Questions and problems from customers, each with its messages and a time to answ
 
 ## A ticket
 
-**New ticket**, or one made by your site through the API. Then:
+**New ticket**, or one made by your site through the API. Pick the customer, or only write who
+asks. Then:
 
 - **Reply**: the first public answer stops the time to answer. Tick **Internal note**
   for what the customer must not see, or say that it is the customer's own answer.

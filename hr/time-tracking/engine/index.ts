@@ -8,13 +8,7 @@ import { timeTrackingActions } from "./actions.js";
 // left in code is what time tracking does beyond a plain edit: the actions in
 // `actions.ts`.
 const extension: ZveltioExtension = {
-	name: "hr/time-tracking",
-	category: "hr",
-	mountStrategy: "subapp",
-
 	actions: timeTrackingActions,
-
-	async register() {},
 };
 
 export default extension;

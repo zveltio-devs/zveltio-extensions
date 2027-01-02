@@ -123,7 +123,8 @@
             "in": "success",
             "out": "warning",
             "transfer": "info",
-            "adjustment": "muted"
+            "adjustment": "muted",
+            "return": "success"
           }
         },
         "quantity",
@@ -136,38 +137,6 @@
         "note"
       ],
       "sort": "-created_at"
-    },
-    {
-      "title": "inventory.variants",
-      "type": "list",
-      "collection": "product_variants",
-      "filter": [
-        {
-          "field": "product_id",
-          "op": "eq",
-          "value": {
-            "$record": "product_id"
-          }
-        }
-      ],
-      "fields": [
-        "name",
-        {
-          "field": "sku",
-          "display": "mono"
-        },
-        {
-          "field": "barcode",
-          "display": "mono"
-        },
-        "attributes",
-        "unit_price",
-        "is_active"
-      ],
-      "sort": "name",
-      "create": true,
-      "edit": true,
-      "delete": true
     },
     {
       "title": "inventory.tab.purchaseOrders",

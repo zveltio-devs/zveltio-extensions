@@ -20,7 +20,7 @@ describe('the morning warning', () => {
       row('F-3', '2026-12-29'),
     ];
     const m = (await warning(host(rows), {}))!;
-    expect(m.subject).toBe('e-Factura: termen depășit la 1 din 3 facturi netrimise');
+    expect(m.subject).toBe('e-Factura: facturi netrimise 3, cu termenul depășit 1');
     expect(m.text).toContain('- F-1, Ana Pop: termen depășit 24.12.2026, refuzată de ANAF\n');
     expect(m.text).toContain('- F-2, Ana Pop: termen 28.12.2026, are date de completat\n');
     expect(m.text).toContain('- F-3, Ana Pop: termen 29.12.2026\n');

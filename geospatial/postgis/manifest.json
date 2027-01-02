@@ -3,8 +3,8 @@
   "displayName": "PostGIS",
   "category": "geospatial",
   "description": "Location history and map components — proximity and bounding-box search through the data API",
-  "version": "2.3.4",
-  "zveltioMinVersion": "3.0.0-beta.112",
+  "version": "2.3.6",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-postgis",
   "permissions": [],
@@ -29,17 +29,7 @@
     "navGroup": "developer"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "client": true,
-    "clientComponents": [
-      "MapPicker"
-    ],
-    "studioComponents": [
-      "MapPicker",
-      "LocationField",
-      "MapView"
-    ]
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -52,8 +42,8 @@
     "geo_location_history"
   ],
   "integrity": {
-    "engineSha256": "f4fc51e7e56960de0c173e49e704cf3038a4282d1b7cf0b8cce922bfe977b597",
-    "sourceSha256": "781336334955cc4533ee92a6f6c3b83dd931b1069cfc8200aefd32d3ff21a880",
+    "engineSha256": "f1378c7be08cd3aa4d5d53f55edd428827a98ea05e7c6021112107084083ae70",
+    "sourceSha256": "07ef5a1368b0d7aed61a351cea6876c62292a32ca3c0ead8808e6c95580dacf4",
     "schemaSha256": "7a26264021b706007898b31d70dce5b795fd68ab951e56fec014d7b6ac47d79e"
   }
 }

@@ -47,11 +47,7 @@ var translationsActions = { approve };
 
 // engine/index.ts
 var extension = {
-  name: "i18n/translations",
-  category: "i18n",
-  mountStrategy: "subapp",
-  actions: translationsActions,
-  async register() {}
+  actions: translationsActions
 };
 var engine_default = extension;
 export {

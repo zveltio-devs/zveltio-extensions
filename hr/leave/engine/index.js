@@ -288,11 +288,7 @@ var leaveActions = {
 
 // engine/index.ts
 var extension = {
-  name: "hr/leave",
-  category: "hr",
-  mountStrategy: "subapp",
-  actions: leaveActions,
-  async register() {}
+  actions: leaveActions
 };
 var engine_default = extension;
 export {

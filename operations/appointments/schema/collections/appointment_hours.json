@@ -1,0 +1,417 @@
+{
+  "name": "appointment_hours",
+  "displayName": "Working hours",
+  "translations": {
+    "ro": {
+      "displayName": "Program de lucru"
+    },
+    "de": {
+      "displayName": "Arbeitszeiten"
+    },
+    "fr": {
+      "displayName": "Horaires"
+    },
+    "es": {
+      "displayName": "Horario"
+    },
+    "it": {
+      "displayName": "Orari"
+    },
+    "hu": {
+      "displayName": "Munkaidő"
+    },
+    "nl": {
+      "displayName": "Werktijden"
+    },
+    "pl": {
+      "displayName": "Godziny pracy"
+    }
+  },
+  "fields": [
+    {
+      "name": "resource_id",
+      "type": "m2o",
+      "label": "With",
+      "options": {
+        "related_collection": "appointment_resources"
+      },
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "La"
+        },
+        "de": {
+          "label": "Bei"
+        },
+        "fr": {
+          "label": "Avec"
+        },
+        "es": {
+          "label": "Con"
+        },
+        "it": {
+          "label": "Con"
+        },
+        "hu": {
+          "label": "Kinél"
+        },
+        "nl": {
+          "label": "Bij"
+        },
+        "pl": {
+          "label": "U kogo"
+        }
+      }
+    },
+    {
+      "name": "first_day",
+      "type": "enum",
+      "label": "From",
+      "required": true,
+      "defaultValue": "mon",
+      "options": {
+        "values": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "mon": "Monday",
+            "tue": "Tuesday",
+            "wed": "Wednesday",
+            "thu": "Thursday",
+            "fri": "Friday",
+            "sat": "Saturday",
+            "sun": "Sunday"
+          }
+        },
+        "ro": {
+          "label": "De",
+          "values": {
+            "mon": "Luni",
+            "tue": "Marți",
+            "wed": "Miercuri",
+            "thu": "Joi",
+            "fri": "Vineri",
+            "sat": "Sâmbătă",
+            "sun": "Duminică"
+          }
+        },
+        "de": {
+          "label": "Von",
+          "values": {
+            "mon": "Montag",
+            "tue": "Dienstag",
+            "wed": "Mittwoch",
+            "thu": "Donnerstag",
+            "fri": "Freitag",
+            "sat": "Samstag",
+            "sun": "Sonntag"
+          }
+        },
+        "fr": {
+          "label": "Du",
+          "values": {
+            "mon": "Lundi",
+            "tue": "Mardi",
+            "wed": "Mercredi",
+            "thu": "Jeudi",
+            "fri": "Vendredi",
+            "sat": "Samedi",
+            "sun": "Dimanche"
+          }
+        },
+        "es": {
+          "label": "De",
+          "values": {
+            "mon": "Lunes",
+            "tue": "Martes",
+            "wed": "Miércoles",
+            "thu": "Jueves",
+            "fri": "Viernes",
+            "sat": "Sábado",
+            "sun": "Domingo"
+          }
+        },
+        "it": {
+          "label": "Da",
+          "values": {
+            "mon": "Lunedì",
+            "tue": "Martedì",
+            "wed": "Mercoledì",
+            "thu": "Giovedì",
+            "fri": "Venerdì",
+            "sat": "Sabato",
+            "sun": "Domenica"
+          }
+        },
+        "hu": {
+          "label": "Ettől",
+          "values": {
+            "mon": "Hétfő",
+            "tue": "Kedd",
+            "wed": "Szerda",
+            "thu": "Csütörtök",
+            "fri": "Péntek",
+            "sat": "Szombat",
+            "sun": "Vasárnap"
+          }
+        },
+        "nl": {
+          "label": "Van",
+          "values": {
+            "mon": "Maandag",
+            "tue": "Dinsdag",
+            "wed": "Woensdag",
+            "thu": "Donderdag",
+            "fri": "Vrijdag",
+            "sat": "Zaterdag",
+            "sun": "Zondag"
+          }
+        },
+        "pl": {
+          "label": "Od",
+          "values": {
+            "mon": "Poniedziałek",
+            "tue": "Wtorek",
+            "wed": "Środa",
+            "thu": "Czwartek",
+            "fri": "Piątek",
+            "sat": "Sobota",
+            "sun": "Niedziela"
+          }
+        }
+      }
+    },
+    {
+      "name": "last_day",
+      "type": "enum",
+      "label": "To",
+      "required": true,
+      "defaultValue": "fri",
+      "options": {
+        "values": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "mon": "Monday",
+            "tue": "Tuesday",
+            "wed": "Wednesday",
+            "thu": "Thursday",
+            "fri": "Friday",
+            "sat": "Saturday",
+            "sun": "Sunday"
+          }
+        },
+        "ro": {
+          "label": "Până",
+          "values": {
+            "mon": "Luni",
+            "tue": "Marți",
+            "wed": "Miercuri",
+            "thu": "Joi",
+            "fri": "Vineri",
+            "sat": "Sâmbătă",
+            "sun": "Duminică"
+          }
+        },
+        "de": {
+          "label": "Bis",
+          "values": {
+            "mon": "Montag",
+            "tue": "Dienstag",
+            "wed": "Mittwoch",
+            "thu": "Donnerstag",
+            "fri": "Freitag",
+            "sat": "Samstag",
+            "sun": "Sonntag"
+          }
+        },
+        "fr": {
+          "label": "Au",
+          "values": {
+            "mon": "Lundi",
+            "tue": "Mardi",
+            "wed": "Mercredi",
+            "thu": "Jeudi",
+            "fri": "Vendredi",
+            "sat": "Samedi",
+            "sun": "Dimanche"
+          }
+        },
+        "es": {
+          "label": "A",
+          "values": {
+            "mon": "Lunes",
+            "tue": "Martes",
+            "wed": "Miércoles",
+            "thu": "Jueves",
+            "fri": "Viernes",
+            "sat": "Sábado",
+            "sun": "Domingo"
+          }
+        },
+        "it": {
+          "label": "A",
+          "values": {
+            "mon": "Lunedì",
+            "tue": "Martedì",
+            "wed": "Mercoledì",
+            "thu": "Giovedì",
+            "fri": "Venerdì",
+            "sat": "Sabato",
+            "sun": "Domenica"
+          }
+        },
+        "hu": {
+          "label": "Eddig",
+          "values": {
+            "mon": "Hétfő",
+            "tue": "Kedd",
+            "wed": "Szerda",
+            "thu": "Csütörtök",
+            "fri": "Péntek",
+            "sat": "Szombat",
+            "sun": "Vasárnap"
+          }
+        },
+        "nl": {
+          "label": "Tot en met",
+          "values": {
+            "mon": "Maandag",
+            "tue": "Dinsdag",
+            "wed": "Woensdag",
+            "thu": "Donderdag",
+            "fri": "Vrijdag",
+            "sat": "Zaterdag",
+            "sun": "Zondag"
+          }
+        },
+        "pl": {
+          "label": "Do",
+          "values": {
+            "mon": "Poniedziałek",
+            "tue": "Wtorek",
+            "wed": "Środa",
+            "thu": "Czwartek",
+            "fri": "Piątek",
+            "sat": "Sobota",
+            "sun": "Niedziela"
+          }
+        }
+      }
+    },
+    {
+      "name": "opens",
+      "type": "text",
+      "label": "Opens at (HH:MM)",
+      "required": true,
+      "defaultValue": "09:00",
+      "translations": {
+        "ro": {
+          "label": "Începe la (HH:MM)"
+        },
+        "de": {
+          "label": "Öffnet um (HH:MM)"
+        },
+        "fr": {
+          "label": "Ouvre à (HH:MM)"
+        },
+        "es": {
+          "label": "Abre a las (HH:MM)"
+        },
+        "it": {
+          "label": "Apre alle (HH:MM)"
+        },
+        "hu": {
+          "label": "Nyitás (HH:MM)"
+        },
+        "nl": {
+          "label": "Opent om (HH:MM)"
+        },
+        "pl": {
+          "label": "Otwarcie (HH:MM)"
+        }
+      }
+    },
+    {
+      "name": "closes",
+      "type": "text",
+      "label": "Closes at (HH:MM)",
+      "required": true,
+      "defaultValue": "17:00",
+      "translations": {
+        "ro": {
+          "label": "Se termină la (HH:MM)"
+        },
+        "de": {
+          "label": "Schließt um (HH:MM)"
+        },
+        "fr": {
+          "label": "Ferme à (HH:MM)"
+        },
+        "es": {
+          "label": "Cierra a las (HH:MM)"
+        },
+        "it": {
+          "label": "Chiude alle (HH:MM)"
+        },
+        "hu": {
+          "label": "Zárás (HH:MM)"
+        },
+        "nl": {
+          "label": "Sluit om (HH:MM)"
+        },
+        "pl": {
+          "label": "Zamknięcie (HH:MM)"
+        }
+      }
+    }
+  ],
+  "validation": [
+    {
+      "field": "opens",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      "message": "Write the hour as 09:30."
+    },
+    {
+      "field": "closes",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      "message": "Write the hour as 09:30."
+    }
+  ],
+  "relations": [
+    {
+      "name": "appointment_hours_resource_id",
+      "type": "m2o",
+      "field": "resource_id",
+      "target": "appointment_resources",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

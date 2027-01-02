@@ -170,11 +170,7 @@ var approvalsActions = {
 
 // engine/index.ts
 var extension = {
-  name: "workflow/approvals",
-  category: "workflow",
-  mountStrategy: "subapp",
-  actions: approvalsActions,
-  async register() {}
+  actions: approvalsActions
 };
 var engine_default = extension;
 export {

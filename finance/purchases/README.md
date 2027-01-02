@@ -7,6 +7,10 @@ What your suppliers bill you: recorded, checked, approved, paid. Suppliers are t
 2. **To check**: open it, compare it with what you received, **Set the partner** if none was found, then **Approve** or **Reject**.
 3. **To pay**: **Record a payment**, all of it or a part. It records the payment; it does not make the bank transfer.
 
+4. **Product** on a line says which of your products it is, and how many stock units one invoiced unit holds. It is remembered for
+   the supplier's next invoices. **Into stock** then brings the goods into **Inventory**, at their cost, each line once.
+   Goods received on a purchase order in Inventory are in stock already.
+
 **Not recorded** lists the e-Facturi that could not be read, with the reason; **Retry** once it is solved.
 What the supplier wrote is not edited. An invoice that came through ANAF is rejected, not deleted, or it would come again.
 Approved invoices and their payments post themselves in **Accounting**, once posting is started there.

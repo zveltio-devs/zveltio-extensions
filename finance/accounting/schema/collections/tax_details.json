@@ -315,6 +315,121 @@
           "label": "Proporcja (%)"
         }
       }
+    },
+    {
+      "name": "chart",
+      "type": "enum",
+      "label": "Chart of accounts",
+      "options": {
+        "values": [
+          "A",
+          "IFRS",
+          "ONG",
+          "NORMA39",
+          "NORMA36",
+          "NORMA14"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "A": "General (OMFP 1802/2014)",
+            "IFRS": "IFRS (OMFP 2844/2016)",
+            "ONG": "Non-profit (OMFP 3103/2017)",
+            "NORMA39": "Leasing and investment, IFRS (ASF 39/2015)",
+            "NORMA36": "Insurance brokers (ASF 36/2015)",
+            "NORMA14": "Private pensions (ASF 14/2015)"
+          }
+        },
+        "ro": {
+          "label": "Planul de conturi",
+          "values": {
+            "A": "General (OMFP 1802/2014)",
+            "IFRS": "IFRS (OMFP 2844/2016)",
+            "ONG": "Fără scop patrimonial (OMFP 3103/2017)",
+            "NORMA39": "Leasing și investiții, IFRS (ASF 39/2015)",
+            "NORMA36": "Brokeri de asigurări (ASF 36/2015)",
+            "NORMA14": "Pensii private (ASF 14/2015)"
+          }
+        },
+        "de": {
+          "label": "Kontenplan",
+          "values": {
+            "A": "Allgemein (OMFP 1802/2014)",
+            "IFRS": "IFRS (OMFP 2844/2016)",
+            "ONG": "Gemeinnützig (OMFP 3103/2017)",
+            "NORMA39": "Leasing und Investment, IFRS (ASF 39/2015)",
+            "NORMA36": "Versicherungsmakler (ASF 36/2015)",
+            "NORMA14": "Private Renten (ASF 14/2015)"
+          }
+        },
+        "fr": {
+          "label": "Plan comptable",
+          "values": {
+            "A": "Général (OMFP 1802/2014)",
+            "IFRS": "IFRS (OMFP 2844/2016)",
+            "ONG": "Sans but lucratif (OMFP 3103/2017)",
+            "NORMA39": "Crédit-bail et investissement, IFRS (ASF 39/2015)",
+            "NORMA36": "Courtiers en assurances (ASF 36/2015)",
+            "NORMA14": "Pensions privées (ASF 14/2015)"
+          }
+        },
+        "es": {
+          "label": "Plan de cuentas",
+          "values": {
+            "A": "General (OMFP 1802/2014)",
+            "IFRS": "NIIF (OMFP 2844/2016)",
+            "ONG": "Sin ánimo de lucro (OMFP 3103/2017)",
+            "NORMA39": "Leasing e inversión, NIIF (ASF 39/2015)",
+            "NORMA36": "Corredores de seguros (ASF 36/2015)",
+            "NORMA14": "Pensiones privadas (ASF 14/2015)"
+          }
+        },
+        "it": {
+          "label": "Piano dei conti",
+          "values": {
+            "A": "Generale (OMFP 1802/2014)",
+            "IFRS": "IFRS (OMFP 2844/2016)",
+            "ONG": "Senza scopo di lucro (OMFP 3103/2017)",
+            "NORMA39": "Leasing e investimenti, IFRS (ASF 39/2015)",
+            "NORMA36": "Broker assicurativi (ASF 36/2015)",
+            "NORMA14": "Pensioni private (ASF 14/2015)"
+          }
+        },
+        "hu": {
+          "label": "Számlatükör",
+          "values": {
+            "A": "Általános (OMFP 1802/2014)",
+            "IFRS": "IFRS (OMFP 2844/2016)",
+            "ONG": "Nonprofit (OMFP 3103/2017)",
+            "NORMA39": "Lízing és befektetés, IFRS (ASF 39/2015)",
+            "NORMA36": "Biztosítási alkuszok (ASF 36/2015)",
+            "NORMA14": "Magánnyugdíj (ASF 14/2015)"
+          }
+        },
+        "nl": {
+          "label": "Rekeningschema",
+          "values": {
+            "A": "Algemeen (OMFP 1802/2014)",
+            "IFRS": "IFRS (OMFP 2844/2016)",
+            "ONG": "Zonder winstoogmerk (OMFP 3103/2017)",
+            "NORMA39": "Leasing en belegging, IFRS (ASF 39/2015)",
+            "NORMA36": "Verzekeringsmakelaars (ASF 36/2015)",
+            "NORMA14": "Particuliere pensioenen (ASF 14/2015)"
+          }
+        },
+        "pl": {
+          "label": "Plan kont",
+          "values": {
+            "A": "Ogólny (OMFP 1802/2014)",
+            "IFRS": "MSSF (OMFP 2844/2016)",
+            "ONG": "Organizacje non-profit (OMFP 3103/2017)",
+            "NORMA39": "Leasing i inwestycje, MSSF (ASF 39/2015)",
+            "NORMA36": "Brokerzy ubezpieczeniowi (ASF 36/2015)",
+            "NORMA14": "Emerytury prywatne (ASF 14/2015)"
+          }
+        }
+      }
     }
   ],
   "validation": [

@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Month (the last one of a quarter)",
   "compliance.ro.saft.input.kind": "Period (empty: as the VAT return)",
   "compliance.ro.saft.input.anaf_ref": "Number received from ANAF",
-  "compliance.ro.saft.toCheck": "To check before filing"
+  "compliance.ro.saft.toCheck": "To check before filing",
+  "compliance.ro.saft.btn.assets": "File of a year’s assets",
+  "compliance.ro.saft.btn.stocks": "File of stocks",
+  "compliance.ro.saft.input.from": "From",
+  "compliance.ro.saft.input.to": "To"
 }

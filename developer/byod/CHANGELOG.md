@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.6 (2027-01-01)
+
+- fix: the Italian word for a collection is the one the rest of Zveltio uses
+
+## 3.0.5 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads
+
 ## 3.0.4 (2026-12-27)
 
 - docs: a user's guide, `README.md`

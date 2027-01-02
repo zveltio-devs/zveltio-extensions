@@ -2,80 +2,17 @@
 // filters, `expect` on update and paging. The engine's own data API and its
 // checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from "bun:test";
+import { testHost } from "@zveltio/sdk/testing";
+import { author, nums, seed } from "../../../testing/seed";
 import { ActionRefusal } from "@zveltio/sdk/extension";
 import { subscriptionsActions as a, addInterval, proration } from "./actions";
 import jobs from "./jobs";
 
-const DEFAULTS: Record<string, Record<string, unknown>> = {
-	subscribers: { cancel_at_period_end: false, dunning_count: 0 },
-	subscription_invoices: { status: "open" },
-};
-
 type Row = Record<string, unknown>;
 
 function fakeHost() {
-	const tables: Record<string, Row[]> = {};
-	let seq = 0;
-	const rows = (c: string) => (tables[c] ??= []);
-	const host = {
-		timezone: "UTC",
-		enqueue: async () => "",
-		collections: {
-			read: async (c: string, id: string) => {
-				const r = rows(c).find((x) => x.id === id);
-				return r ? { ...r } : null;
-			},
-			list: async (
-				c: string,
-				q: { filter?: Row; sort?: string; order?: "asc" | "desc"; limit?: number; page?: number } = {},
-			) => {
-				const out = rows(c).filter((r) =>
-					Object.entries(q.filter ?? {}).every(([k, v]) =>
-						// The engine's: an empty field is `{ null: true }`; a plain null matches nothing.
-						(v as Row | null)?.null === true
-							? r[k] == null
-							: typeof v === "object" && v && "lte" in v
-								? String(r[k]) <= String((v as Row).lte)
-								: v !== null && r[k] === v,
-					),
-				);
-				// As the data API: without `order`, descending.
-				if (q.sort) out.sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])) * (q.order === "asc" ? 1 : -1));
-				const lim = q.limit ?? 100;
-				const from = ((q.page ?? 1) - 1) * lim;
-				return { records: out.slice(from, from + lim).map((r) => ({ ...r })) };
-			},
-			insert: async (c: string, data: Row) => {
-				const row = {
-					...DEFAULTS[c],
-					id: `00000000-0000-0000-0000-${String(++seq).padStart(12, "0")}`,
-					// The engine stamps who wrote a row.
-					created_by: `u_${c}`,
-					...data,
-				};
-				rows(c).push(row);
-				return { ...row };
-			},
-			update: async (
-				c: string,
-				id: string,
-				data: Row,
-				opts?: { expect?: Record<string, unknown[]> },
-			) => {
-				const row = rows(c).find((r) => r.id === id);
-				if (!row) throw new ActionRefusal(404, "not_found", "");
-				for (const [k, vs] of Object.entries(opts?.expect ?? {})) {
-					const met = vs.some((v) =>
-						v === null ? row[k] == null : String(row[k]) === String(v),
-					);
-					if (!met) throw new ActionRefusal(409, "precondition_failed", k);
-				}
-				return { ...Object.assign(row, data) };
-			},
-			delete: async () => {},
-		},
-	};
-	return { host, rows };
+	const host = testHost({ dir: new URL("..", import.meta.url), actions: a, jobs });
+	return { host, rows: host.rows };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {
@@ -89,7 +26,7 @@ const refusal = async (p: Promise<unknown>, code: string) => {
 
 async function setup(plan: Row = {}) {
 	const f = fakeHost();
-	const p = await f.host.collections.insert("subscription_plans", {
+	const p = seed(f.host, "subscription_plans", {
 		name: "Pro",
 		price: "49.00",
 		currency: "RON",
@@ -100,7 +37,10 @@ async function setup(plan: Row = {}) {
 		usage_unit_price: "0.50",
 		...plan,
 	});
-	const run = (name: string, input: Row) => a[name](input, f.host as never) as Promise<Row>;
+	const run = (name: string, input: Row) => {
+		author(f.host, "subscribers", "subscription_invoices");
+		return f.host.action(name, input).then(nums) as Promise<Row>;
+	};
 	const s = await run("subscribe", {
 		plan_id: p.id,
 		name: "Acme",
@@ -137,7 +77,7 @@ describe("subscribe", () => {
 
 	it("refuses an inactive plan", async () => {
 		const { run, host } = await setup();
-		const off = await host.collections.insert("subscription_plans", { is_active: false });
+		const off = seed(host, "subscription_plans", { is_active: false });
 		await refusal(run("subscribe", { plan_id: off.id, name: "x", email: "x@x.test" }), "plan_inactive");
 	});
 });
@@ -211,12 +151,12 @@ describe("invoices", () => {
 		const unbilled = await add("unbilled", ago(5));
 		const kept = await add("kept", ago(40));
 		for (const s of [paid, running, unbilled]) await run("cancel", { id: s.id, at_period_end: true });
-		await jobs.cancellations({}, host as never);
+		await host.job("cancellations");
 		expect([paid, running, unbilled, kept].map((s) => status(s.id))).toEqual(["cancelled", "active", "active", "active"]);
 		const trial = await add("trial", ago(1));
 		Object.assign(rows("subscribers").find((x) => x.id === trial.id) as Row, { status: "trialing" });
 		await run("cancel", { id: trial.id, at_period_end: true });
-		await jobs.cancellations({}, host as never);
+		await host.job("cancellations");
 		expect(status(trial.id)).toBe("cancelled");
 		expect(rows("subscribers").find((x) => x.id === paid.id)).toMatchObject({ cancel_at_period_end: false });
 	});
@@ -256,7 +196,7 @@ describe("lifecycle", () => {
 		const today = new Date().toISOString().slice(0, 10);
 		const s = await run("subscribe", { plan_id: plan.id, name: "Now", email: "n@x.test", start_date: today });
 		const first = await run("issueInvoice", { id: s.id });
-		const big = await host.collections.insert("subscription_plans", {
+		const big = seed(host, "subscription_plans", {
 			price: "99.00",
 			currency: "RON",
 			interval: "monthly",
@@ -269,17 +209,17 @@ describe("lifecycle", () => {
 		expect(first.period_start).toBe(today);
 		// The next period starts in the future; the proration waits for its invoice.
 		expect(rows("plan_changes")[0]).toMatchObject({ from_plan_id: plan.id, to_plan_id: big.id });
-		expect(rows("plan_changes")[0].invoice_id).toBeUndefined();
+		expect(rows("plan_changes")[0].invoice_id).toBeNull();
 		await refusal(run("changePlan", { id: s.id, plan_id: big.id }), "same_plan");
-		const eur = await host.collections.insert("subscription_plans", { currency: "EUR", interval: "monthly", is_active: true });
+		const eur = seed(host, "subscription_plans", { currency: "EUR", interval: "monthly", is_active: true });
 		await refusal(run("changePlan", { id: s.id, plan_id: eur.id }), "currency_mismatch");
-		const yearly = await host.collections.insert("subscription_plans", { currency: "RON", interval: "yearly", is_active: true });
+		const yearly = seed(host, "subscription_plans", { currency: "RON", interval: "yearly", is_active: true });
 		await refusal(run("changePlan", { id: s.id, plan_id: yearly.id }), "interval_mismatch");
 	});
 
 	it("adds unbilled proration to the next invoice", async () => {
 		const { run, host, rows, s } = await setup();
-		const big = await host.collections.insert("subscription_plans", { price: "99.00", currency: "RON", interval: "monthly", is_active: true });
+		const big = seed(host, "subscription_plans", { price: "99.00", currency: "RON", interval: "monthly", is_active: true });
 		// No billed period covers today: nothing to settle.
 		expect((await run("changePlan", { id: s.id, plan_id: big.id })).proration_amount).toBe(0);
 		rows("plan_changes")[0].proration_amount = "12.50";

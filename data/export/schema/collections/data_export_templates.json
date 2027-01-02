@@ -48,19 +48,19 @@
       "name": "format",
       "type": "enum",
       "label": "Format",
-      "options": { "values": ["csv", "json", "ndjson"] },
+      "options": { "values": ["csv", "xlsx", "json", "ndjson"] },
       "required": true,
       "defaultValue": "csv",
       "translations": {
-        "en": { "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
-        "ro": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
-        "de": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
-        "fr": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
-        "es": { "label": "Formato", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
-        "it": { "label": "Formato", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
-        "hu": { "label": "Formátum", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
-        "nl": { "label": "Formaat", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } },
-        "pl": { "label": "Format", "values": { "csv": "CSV", "json": "JSON", "ndjson": "NDJSON" } }
+        "en": { "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } },
+        "ro": { "label": "Format", "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } },
+        "de": { "label": "Format", "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } },
+        "fr": { "label": "Format", "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } },
+        "es": { "label": "Formato", "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } },
+        "it": { "label": "Formato", "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } },
+        "hu": { "label": "Formátum", "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } },
+        "nl": { "label": "Formaat", "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } },
+        "pl": { "label": "Format", "values": { "csv": "CSV", "xlsx": "Excel", "json": "JSON", "ndjson": "NDJSON" } }
       }
     },
     {

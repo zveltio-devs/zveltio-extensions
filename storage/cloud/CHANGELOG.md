@@ -1,5 +1,29 @@
 # Changelog
 
+## 4.1.4 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 4.1.3 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 4.1.2 (2026-12-29)
+
+- fix: asks for an engine of 3.0.0-beta.156 or later. The library needs what `host.files.share` answers from that version on; on an older engine adding a document failed
+
+## 4.1.1 (2026-12-29)
+
+- fix: the addresses of documents and the history of their versions are written by the library's actions only. Whoever could edit records, but not documents, could make a published address lead to another document
+
+## 4.1.0 (2026-12-29)
+
+- feat: a document library. A document has a title, a category (a tree), a number, a date, an issuer and an address made from its file's name, `/ext/storage/cloud/d/<name>`. The address stays the same when the file is replaced; the ones a document had before keep leading to it
+- feat: the last 10 versions behind the current one are kept, and any can be brought back; the engine deletes the files of the older ones
+- feat: several files at once (30 at most): a file whose name a document already has becomes its new version, the others become new documents, and the list is shown before anything is added
+- feat: a document is a draft, published or withdrawn. A visitor opens only a published one, and only after an administrator opened the library to visitors (`README.md`); an update opens nothing
+- the document library needs an engine newer than 3.0.0-beta.155; the rest of the extension works on 3.0.0-beta.155 too
+
 ## 4.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

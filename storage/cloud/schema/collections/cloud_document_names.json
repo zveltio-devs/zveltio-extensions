@@ -1,0 +1,114 @@
+{
+  "name": "cloud_document_names",
+  "displayName": "Document addresses",
+  "translations": {
+    "ro": {
+      "displayName": "Adresele documentelor"
+    },
+    "de": {
+      "displayName": "Dokumentadressen"
+    },
+    "fr": {
+      "displayName": "Adresses des documents"
+    },
+    "es": {
+      "displayName": "Direcciones de documentos"
+    },
+    "it": {
+      "displayName": "Indirizzi dei documenti"
+    },
+    "hu": {
+      "displayName": "Dokumentumok webcímei"
+    },
+    "nl": {
+      "displayName": "Documentadressen"
+    },
+    "pl": {
+      "displayName": "Adresy dokumentów"
+    }
+  },
+  "fields": [
+    {
+      "name": "name",
+      "writtenBy": "actions",
+      "type": "text",
+      "label": "Address",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": {
+          "label": "Adresă"
+        },
+        "de": {
+          "label": "Adresse"
+        },
+        "fr": {
+          "label": "Adresse"
+        },
+        "es": {
+          "label": "Dirección"
+        },
+        "it": {
+          "label": "Indirizzo"
+        },
+        "hu": {
+          "label": "Webcím"
+        },
+        "nl": {
+          "label": "Adres"
+        },
+        "pl": {
+          "label": "Adres"
+        }
+      }
+    },
+    {
+      "name": "document_id",
+      "writtenBy": "actions",
+      "type": "m2o",
+      "label": "Document",
+      "options": {
+        "related_collection": "cloud_documents"
+      },
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Document"
+        },
+        "de": {
+          "label": "Dokument"
+        },
+        "fr": {
+          "label": "Document"
+        },
+        "es": {
+          "label": "Documento"
+        },
+        "it": {
+          "label": "Documento"
+        },
+        "hu": {
+          "label": "Dokumentum"
+        },
+        "nl": {
+          "label": "Document"
+        },
+        "pl": {
+          "label": "Dokument"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "cloud_document_names_document_id",
+      "type": "m2o",
+      "field": "document_id",
+      "target": "cloud_documents",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

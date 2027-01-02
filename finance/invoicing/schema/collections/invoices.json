@@ -898,6 +898,23 @@
         "nl": { "label": "Herhaald van" },
         "pl": { "label": "Powtórzono z" }
       }
+    },
+    {
+      "name": "advance_for_id",
+      "type": "m2o",
+      "label": "Advance on",
+      "options": { "related_collection": "invoices" },
+      "writtenBy": "actions",
+      "translations": {
+        "ro": { "label": "Avans pentru" },
+        "de": { "label": "Anzahlung auf" },
+        "fr": { "label": "Acompte sur" },
+        "es": { "label": "Anticipo de" },
+        "it": { "label": "Acconto su" },
+        "hu": { "label": "Előleg erre" },
+        "nl": { "label": "Voorschot op" },
+        "pl": { "label": "Zaliczka do" }
+      }
     }
   ],
   "relations": [
@@ -905,6 +922,16 @@
       "name": "invoices_converted_from_id",
       "type": "m2o",
       "field": "converted_from_id",
+      "target": "invoices",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "invoices_advance_for_id",
+      "type": "m2o",
+      "field": "advance_for_id",
       "target": "invoices",
       "targetField": "id",
       "onDelete": "SET NULL",

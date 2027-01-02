@@ -13,6 +13,8 @@ export const LINES = 'purchase_lines';
 export const PAYMENTS = 'purchase_payments';
 export const PROBLEMS = 'purchase_problems';
 export const PARTNERS = 'partners';
+/** Which product a supplier's item is, as a person last said (`setLineProduct`). */
+export const ITEMS = 'purchase_items';
 /** `compliance/ro/efactura`'s messages: an optional dependency. */
 const MESSAGES = 'efactura_messages';
 
@@ -66,31 +68,61 @@ export async function sameDocument(host: Data, of: Row): Promise<Row | undefined
   return records(await host.collections.list(INVOICES, { filter, limit: 1, count: 'none' }))[0];
 }
 
+/** What a supplier's item is known by: their code, or its name where they give none. */
+export const itemOf = (line: Row): string => String(line.item_code || line.description).slice(0, 500);
+
+/** To the four decimals stock keeps. */
+export const qty = (v: number): number => Math.round(v * 1e4) / 1e4;
+
+/** The lines with the product each was tied to before, from the same supplier. */
+export async function withProducts(host: Data, supplierId: unknown, lines: Row[]): Promise<Row[]> {
+  const items = [...new Set(lines.filter((l) => !l.product_id).map(itemOf))];
+  if (!supplierId || !items.length) return lines;
+  const known = new Map<string, Row>();
+  // The names go in a query: a few at a time.
+  for (let i = 0; i < items.length; i += 50) {
+    const filter = { supplier_id: supplierId, item: { in: items.slice(i, i + 50) } };
+    for (const k of records(await host.collections.list(ITEMS, { filter, limit: 50, count: 'none' }))) known.set(String(k.item), k);
+  }
+  return lines.map((l) => {
+    const k = l.product_id ? undefined : known.get(itemOf(l));
+    return k ? { ...l, product_id: k.product_id, stock_quantity: qty(Number(l.quantity) * Number(k.units)) } : l;
+  });
+}
+
 export async function insertLines(host: Data, invoiceId: unknown, lines: Row[]): Promise<void> {
   for (const [sort_order, l] of lines.entries()) await host.collections.insert(LINES, { invoice_id: invoiceId, sort_order, ...l });
 }
 
-async function dropLines(host: Data, invoiceId: string): Promise<void> {
+/** Deletes an invoice's lines; answers when their goods went into stock, if they did. */
+async function dropLines(host: Data, invoiceId: string): Promise<unknown> {
+  let stocked: unknown = null;
   for (;;) {
     const ls = records(await host.collections.list(LINES, { filter: { invoice_id: invoiceId }, limit: 500, count: 'none' }));
-    for (const l of ls) await host.collections.delete(LINES, String(l.id));
-    if (ls.length < 500) return;
+    for (const l of ls) {
+      stocked ??= l.stocked_at;
+      await host.collections.delete(LINES, String(l.id));
+    }
+    if (ls.length < 500) return stocked;
   }
 }
 
 /**
  * Record what was read. An invoice someone typed before its e-Factura came is
  * the same invoice: the e-Factura completes it, unless it was already decided
- * on with another total, which a person settles.
+ * on with another total, which a person settles. One read from a file is that
+ * e-Factura already: ANAF's message only gives it its id, and what a person
+ * changed on it since stays.
  */
 export async function recordRead(host: Data, inv: ReadInvoice, from: Row): Promise<Row> {
   const supplier_id = await supplierId(host, inv.supplier);
   const row: Row = { ...inv.head, ...supplierCopy(inv.supplier), supplier_id, ...from };
   const same = await sameDocument(host, row);
+  const lines = await withProducts(host, supplier_id, inv.lines as unknown as Row[]);
   if (!same) {
     const made = await host.collections.insert(INVOICES, row);
     try {
-      await insertLines(host, made.id, inv.lines as unknown as Row[]);
+      await insertLines(host, made.id, lines);
     } catch (err) {
       // The job goes on past a refusal, in the same transaction: no invoice stays without its lines.
       await host.collections.delete(INVOICES, String(made.id));
@@ -99,12 +131,13 @@ export async function recordRead(host: Data, inv: ReadInvoice, from: Row): Promi
     return made;
   }
   const id = String(same.id);
-  if (same.source !== 'manual') {
+  if (same.source !== 'manual' && !(same.source === 'file' && from.efactura_id)) {
     throw new ActionRefusal(409, 'already_recorded', `Invoice ${same.number} of ${same.supplier_name} is already recorded.`);
   }
-  if (same.status === 'received') {
-    await dropLines(host, id);
-    await insertLines(host, id, inv.lines as unknown as Row[]);
+  if (same.source === 'manual' && same.status === 'received') {
+    // Goods taken in from what was typed are not taken in again from the e-Factura's lines.
+    const stocked_at = await dropLines(host, id);
+    await insertLines(host, id, stocked_at ? lines.map((l) => ({ ...l, stocked_at })) : lines);
     // The term a person set stands where the invoice states none.
     return host.collections.update(INVOICES, id, { ...row, due_date: row.due_date ?? same.due_date }, { expect: { status: ['received'] } });
   }
@@ -112,7 +145,7 @@ export async function recordRead(host: Data, inv: ReadInvoice, from: Row): Promi
     throw new ActionRefusal(
       409,
       'recorded_otherwise',
-      `Invoice ${same.number} of ${same.supplier_name} was entered by hand with a total of ${same.total} ${same.currency}; its e-Factura says ${inv.head.total} ${inv.head.currency}.`,
+      `Invoice ${same.number} of ${same.supplier_name} is recorded with a total of ${same.total} ${same.currency}; its e-Factura says ${inv.head.total} ${inv.head.currency}.`,
     );
   }
   return host.collections.update(INVOICES, id, from);

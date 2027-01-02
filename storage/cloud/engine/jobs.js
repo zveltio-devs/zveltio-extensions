@@ -1,3 +1,32 @@
+// /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
+var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
+// /zveltio-extension/packages/sdk/src/extension/reserved-paths.ts
+var RESERVED_PATH_SEGMENTS = Object.freeze([
+  "api",
+  "ext",
+  "files",
+  "health",
+  "metrics",
+  "admin",
+  "app",
+  "auth",
+  "_app",
+  "_server",
+  ".well-known",
+  "robots.txt",
+  "sitemap.xml"
+]);
+// engine/library.ts
+var UPLOADS = "cloud_document_uploads";
+var rows = async (c, collection, filter, sort = "created_at") => (await c.list(collection, { filter, sort, order: "desc", limit: 200, count: "none" })).records;
+var clearUploads = async (_input, host) => {
+  const before = new Date(Date.now() - 86400000).toISOString();
+  for (const old of await rows(host.collections, UPLOADS, { created_at: { lt: before } })) {
+    await host.collections.delete(UPLOADS, String(old.id));
+  }
+};
+var libraryJobs = { clearUploads };
+
 // engine/retention.ts
 var RULES = "cloud_retention_policies";
 var RUNS = "cloud_retention_runs";
@@ -73,7 +102,7 @@ var applyRules = async (_input, host) => {
 var retentionJobs = { retention: applyRules };
 
 // engine/jobs.ts
-var jobs_default = retentionJobs;
+var jobs_default = { ...retentionJobs, ...libraryJobs };
 export {
   jobs_default as default
 };

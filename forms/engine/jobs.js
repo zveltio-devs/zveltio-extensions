@@ -39,6 +39,7 @@ var RESERVED_PATH_SEGMENTS = Object.freeze([
 ]);
 // engine/actions.ts
 var F = "forms";
+var FF = "form_fields";
 var S = "form_submissions";
 var A = "form_answers";
 var R = "form_recurrences";
@@ -70,17 +71,9 @@ async function get(host, collection, id, what) {
     throw new ActionRefusal(404, `${what}_not_found`, `No such ${what}.`);
   return row;
 }
-function fieldsOf(form) {
-  let fields = form.fields;
-  try {
-    if (typeof fields === "string")
-      fields = JSON.parse(fields);
-  } catch {
-    fields = null;
-  }
-  if (!Array.isArray(fields))
-    throw new ActionRefusal(409, "form_fields_invalid", "This form's fields are not a list; fix the form.");
-  return fields;
+async function fieldsOf(host, form) {
+  const rows = await all(host, FF, { form_id: String(form.id) });
+  return rows.sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0));
 }
 function score(fields, values, threshold) {
   let earned = 0;
@@ -90,11 +83,11 @@ function score(fields, values, threshold) {
     const weight = Number(f.weight ?? 0);
     if (!(weight > 0))
       continue;
-    const ok = answered(f, values[f.id]);
+    const ok = answered(f, values[f.key]);
     possible += weight;
     if (ok)
       earned += weight;
-    items.push({ field_id: f.id, label: f.label ?? f.id, weight, answered: ok });
+    items.push({ field_id: f.key, label: f.label ?? f.key, weight, answered: ok });
   }
   if (possible === 0)
     return { score: null, passed: null, score_snapshot: null };
@@ -107,12 +100,12 @@ function score(fields, values, threshold) {
 }
 var thresholdOf = (form) => form.pass_threshold == null ? null : Number(form.pass_threshold);
 async function settle(host, sub, form) {
-  const fields = fieldsOf(form);
+  const fields = await fieldsOf(host, form);
   const values = {};
   for (const a of await all(host, A, { submission_id: String(sub.id) }))
     values[String(a.field_id)] = decode(a.value);
-  const data = Object.fromEntries(fields.filter((f) => (f.id in values)).map((f) => [f.id, values[f.id]]));
-  const complete = fields.every((f) => !f.required || answered(f, values[f.id]));
+  const data = Object.fromEntries(fields.filter((f) => (f.key in values)).map((f) => [f.key, values[f.key]]));
+  const complete = fields.every((f) => !f.required || answered(f, values[f.key]));
   const now = new Date;
   await host.collections.update(S, String(sub.id), {
     data,
@@ -130,8 +123,7 @@ function usable(form, collection) {
   if (form.collection && form.collection !== collection)
     throw new ActionRefusal(409, "form_collection_mismatch", `This form is for ${form.collection}.`);
 }
-async function attachTo(host, form, d) {
-  const fields = fieldsOf(form);
+async function attachTo(host, form, fields, d) {
   const sub = await host.collections.insert(S, {
     form_id: form.id,
     collection: d.collection,
@@ -142,7 +134,7 @@ async function attachTo(host, form, d) {
   for (const f of fields)
     await host.collections.insert(A, {
       submission_id: sub.id,
-      field_id: f.id,
+      field_id: f.key,
       value: null,
       assignee_user_id: f.assignee ?? null
     });
@@ -190,17 +182,17 @@ async function runDue(host) {
       if (!form)
         throw new ActionRefusal(404, "form_not_found", "No such form.");
       usable(form, String(s.collection));
-      fieldsOf(form);
     } catch (err) {
       skipped.push({ schedule_id: id, error: err.code });
       continue;
     }
-    const sub = await attachTo(host, form, {
+    const fields = await fieldsOf(host, form);
+    const sub = await attachTo(host, form, fields, {
       collection: String(s.collection),
       record_id: String(s.record_id),
       name: `${form.name} (${todayIn(host.timezone)})`
     });
-    rows += fieldsOf(form).length + 4;
+    rows += fields.length + 4;
     let next = nextRun(new Date(String(s.next_run_at)), s.frequency);
     while (next <= now)
       next = nextRun(next, s.frequency);

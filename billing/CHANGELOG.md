@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.0.12 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 3.0.11 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 3.0.10 (2026-12-28)
+
+- docs: the guide says which field an administrator permits on an engine newer than 3.0.0-beta.155,
+  so that the webhook's job may link its records
+
+## 3.0.9 (2026-12-28)
+
+- chore: the jobs are exported from `engine/jobs.ts` alone. Nothing changes in use.
+
+## 3.0.8 (2026-12-28)
+
+- chore: the module is a plain `ZveltioExtension`; `defineExtension` leaves the SDK. Nothing changes in use.
+
 ## 3.0.7 (2026-12-27)
 
 - docs: a user's guide, `README.md`

@@ -1,5 +1,27 @@
 # Changelog
 
+## 4.1.2 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 4.1.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 4.1.0 (2026-12-29)
+
+- feat: **Print receipt** makes a PDF of a sale for a till printer (80 mm): the firm's name from Invoicing, if installed, what was sold, the VAT of each rate, how it was paid. In the nine languages, Romanian unless another is asked for. It is not a fiscal receipt and says so
+- fix: the lines of a sale are shown in the order they were rung up; until now two lines of one sale could change places
+- the extension asks for two more permissions, `documents` and `files`: until an administrator approves them after the update, only the receipt does not work. The receipt needs an engine newer than 3.0.0-beta.156; the rest works as before
+
+## 4.0.4 (2026-12-28)
+
+- two people saving the same number at the same moment are told apart by the engine's name for it, `unique_violation`, which it gives from the version after 3.0.0-beta.155. On an older engine that moment ends in a general error instead of a request to try again
+
+## 4.0.3 (2026-12-28)
+
+- docs: Accounting can post a closed till
+
 ## 4.0.2 (2026-12-27)
 
 - docs: a user's guide, `README.md`

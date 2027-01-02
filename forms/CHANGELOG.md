@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.0.3 (2027-01-01)
+
+- fix: the Italian word for a collection is the one the rest of Zveltio uses
+
+## 4.0.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 4.0.1 (2026-12-29)
+
+- docs: what a key that only sends a form needs: `create` on `form_submissions` and `form_answers` was missing from the README. From engine 3.0.0-beta.156 it needs no `read` on them
+
+## 4.0.0 (2026-12-28)
+
+- feat!: a form's fields are records, in the new collection `form_fields` (`form_id`, `position`, `label`, `key`, `type`, `required`, `options`, `weight`, `placeholder`, `assignee`), and the JSON field `forms.fields` is gone. Each field is checked as it is written, and two fields of a form cannot share a key. `key` replaces the field's `id`: it names the answer in `submit`, `answer`, `form_submissions.data` and `form_answers.field_id`, as `id` did. The refusal `form_fields_invalid` is gone with the list
+- Not carried over: the fields of the forms you have. An instance that already has the column refuses this update until its database is reset: an extension cannot drop a field yet
+- **Before you update**, whoever submits or fills a form needs `read` on `form_fields` too
+- feat: the screens are views of the current format (`zveltio.view/2`). A form is made and changed on one screen, its fields as lines below it; a form's page shows its fields and its responses; a response opens with its answers, each ticked, answered in words, or given its notes, person, due date and time spent
+- `updateAnswer` takes `time_spent_minutes: null`, to clear it
+- Dropped, because the current format has no such thing: dragging fields into order (change a field's `position` instead), and choices shown only for a field that has them
+
 ## 3.1.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

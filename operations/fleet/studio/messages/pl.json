@@ -1,0 +1,16 @@
+{
+  "operations.fleet.cost": "Koszt",
+  "operations.fleet.date": "Data",
+  "operations.fleet.km": "Przebieg (km)",
+  "operations.fleet.notes": "Wykonane prace",
+  "operations.fleet.number": "Numer",
+  "operations.fleet.papers": "Dokumenty",
+  "operations.fleet.recordService": "Zapisz wizytę w serwisie",
+  "operations.fleet.renew": "Odnów",
+  "operations.fleet.services": "Wizyty w serwisie",
+  "operations.fleet.settings": "Ustawienia",
+  "operations.fleet.title": "Flota",
+  "operations.fleet.validUntil": "Ważne do",
+  "operations.fleet.vehicle": "Pojazd",
+  "operations.fleet.vehicles": "Pojazdy"
+}

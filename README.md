@@ -52,7 +52,7 @@ for end-user applications. Import them directly:
 | `auth` | `scim` |
 | `billing` | `billing` |
 | `communications` | `mail` |
-| `compliance` | `gdpr`, `ro/documents`, `ro/efactura`, `ro/etransport`, `ro/procurement`, `ro/saft` |
+| `compliance` | `gdpr`, `ro/documents`, `ro/efactura`, `ro/etransport`, `ro/handover`, `ro/procurement`, `ro/saft` |
 | `content` | `document-templates`, `documents`, `drafts`, `media`, `pages`, `pdf-viewer` |
 | `business` | `crm`, `masterdata` (partners and products, shared by the others) |
 | `data` | `export`, `import` |
@@ -64,16 +64,16 @@ for end-user applications. Import them directly:
 | `hr` | `employees`, `leave`, `payroll`, `time-tracking` |
 | `i18n` | `translations` |
 | `integrations` | `api-connector` |
-| `operations` | `assets`, `inventory`, `pos`, `traceability` |
+| `operations` | `appointments`, `assets`, `fleet`, `inventory`, `pos`, `traceability` |
 | `projects` | `helpdesk`, `management` |
 | `sms` | `sms` |
 | `storage` | `cloud` |
 | `templates` | `ansvsa`, `helpdesk`, `inventory`, `invoicing`, `project` (starter apps: collections and a page, no code) |
 | `workflow` | `approvals`, `checklists` |
 
-**Catalog size:** 56 official extensions across 23 categories.
+**Catalog size:** 59 official extensions across 23 categories.
 
-Admin Studio pages are **SDUI schemas** unless listed in [STUDIO-DEFERRED.md](./STUDIO-DEFERRED.md).
+Admin Studio pages are **views** (`zveltio.view/2`) unless listed in [STUDIO-DEFERRED.md](./STUDIO-DEFERRED.md).
 
 ## Using in Zveltio
 

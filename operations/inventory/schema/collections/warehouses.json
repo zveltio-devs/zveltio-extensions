@@ -44,6 +44,24 @@
       }
     },
     {
+      "name": "for_shop",
+      "type": "boolean",
+      "label": "Supplies the shop",
+      "required": true,
+      "defaultValue": false,
+      "description": "The online shop offers what is here, and its orders are sent from here.",
+      "translations": {
+        "ro": { "label": "Aprovizionează magazinul" },
+        "de": { "label": "Beliefert den Shop" },
+        "fr": { "label": "Approvisionne la boutique" },
+        "es": { "label": "Abastece la tienda" },
+        "it": { "label": "Rifornisce il negozio" },
+        "hu": { "label": "Ellátja a webshopot" },
+        "nl": { "label": "Levert aan de webwinkel" },
+        "pl": { "label": "Zaopatruje sklep" }
+      }
+    },
+    {
       "name": "notes",
       "type": "textarea",
       "label": "Notes",

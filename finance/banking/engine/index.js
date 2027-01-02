@@ -1,6 +1,7 @@
 // @bun
 // engine/actions.ts
 import { createHash } from "crypto";
+
 // /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
@@ -460,7 +461,7 @@ var importMT940 = async (input, host) => {
   }
   const parsed = parseMT940(content);
   if (parsed.unparsed.length) {
-    throw new ActionRefusal(400, "mt940_unparsed", `${parsed.unparsed.length} statement line(s) could not be read; nothing was imported.`);
+    throw new ActionRefusal(400, "mt940_unparsed", `Statement lines that could not be read: ${parsed.unparsed.length}. Nothing was imported.`);
   }
   if (!parsed.transactions.length)
     throw new ActionRefusal(400, "mt940_empty", "The statement holds no transactions.");
@@ -601,11 +602,7 @@ var bankingActions = {
 
 // engine/index.ts
 var extension = {
-  name: "finance/banking",
-  category: "finance",
-  mountStrategy: "subapp",
-  actions: bankingActions,
-  async register() {}
+  actions: bankingActions
 };
 var engine_default = extension;
 export {

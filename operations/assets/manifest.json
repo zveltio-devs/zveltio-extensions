@@ -3,8 +3,8 @@
   "displayName": "Fixed Assets",
   "category": "operations",
   "description": "Fixed asset register, straight-line and declining balance depreciation posted to the ledger, maintenance, insurance, revaluations and transfers",
-  "version": "3.2.2",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "3.4.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-assets",
   "permissions": [
@@ -19,6 +19,10 @@
     {
       "name": "finance/accounting",
       "minVersion": "2.1.1"
+    },
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
     }
   ],
   "studio": {
@@ -39,9 +43,7 @@
     "navGroup": "operations"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -104,9 +106,19 @@
             "title": "operations.assets.input.description",
             "maxLength": 2000
           },
+          "catalogue_code": {
+            "type": "string",
+            "maxLength": 18,
+            "title": "operations.assets.ui.catalogue_code"
+          },
           "serial_number": {
             "type": "string",
             "title": "assets.form.serialNumber"
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "operations.assets.input.supplier_id"
           },
           "supplier": {
             "type": "string",
@@ -490,9 +502,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "e74f675700d3a05d242eb3399f3e087e4453e1d3f55c98f8bdc62561b86fd72c",
-    "sourceSha256": "bb0bc99b802f8a340e1ac2421ca5998c99f945081f56a2c9787af1db768e596a",
-    "schemaSha256": "6f2ce330c8fda7ac8efc0cf8822be8c6d0054c560fbf2b4583d5028bf61b8706",
+    "engineSha256": "54f3f6a902c600bfbfc11362ced0f26d893457c703db2e5cc491f51979f133ac",
+    "sourceSha256": "6ccc002c7c568b07ac20a413118cb2be4d1eeb4f424cd83735eeb27a5680a7f2",
+    "schemaSha256": "79e2c800cea3a284545d15bdcb7cf095b2266e6849018442116c87d3e1c6ec37",
     "jobsSha256": "95ac1464081ae131b3ae4e62c3d153ab43d1842ba5f9a007e57495c808eac3a5"
   }
 }

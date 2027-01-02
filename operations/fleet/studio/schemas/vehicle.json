@@ -1,0 +1,125 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "fleet.vehicle",
+  "title": "operations.fleet.vehicle",
+  "type": "detail",
+  "collection": "fleet_vehicles",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "plate",
+    "make",
+    "model",
+    "year",
+    "vin",
+    "driver",
+    "last_km",
+    "status"
+  ],
+  "actions": [
+    {
+      "action": "recordService",
+      "label": "operations.fleet.recordService",
+      "input": {
+        "vehicle_id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "visited_on",
+        "km",
+        "total",
+        "notes"
+      ],
+      "when": [
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "sold"
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "title": "operations.fleet.papers",
+      "collection": "fleet_papers",
+      "fields": [
+        "kind",
+        "number",
+        "valid_until",
+        "cost",
+        "file",
+        {
+          "field": "state",
+          "display": "badge",
+          "tones": {
+            "valid": "success",
+            "expiring": "warning",
+            "expired": "danger",
+            "replaced": "muted"
+          }
+        }
+      ],
+      "filter": [
+        {
+          "field": "vehicle_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "-valid_until",
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "rowActions": [
+        {
+          "action": "renewPaper",
+          "label": "operations.fleet.renew",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "valid_until",
+            "number",
+            "cost"
+          ],
+          "when": [
+            {
+              "field": "state",
+              "op": "neq",
+              "value": "replaced"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.fleet.services",
+      "collection": "fleet_services",
+      "fields": [
+        "visited_on",
+        "km",
+        "total",
+        "notes"
+      ],
+      "filter": [
+        {
+          "field": "vehicle_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "sort": "-visited_on"
+    }
+  ]
+}

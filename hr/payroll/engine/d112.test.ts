@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { type TestHostOptions, testHost } from '@zveltio/sdk/testing';
+import { nums } from '../../../testing/seed';
 import { payrollActions } from './actions';
 import { easter, workingDays } from './calendar';
 import { pays } from './sick';
@@ -26,6 +27,8 @@ interface Person {
   own?: Row;
   contract?: Row;
   extra?: Row;
+  /** A second contract. */
+  also?: Row;
 }
 
 function firm(people: Person[], rates: Row = {}, employer: Row = {}) {
@@ -37,17 +40,20 @@ function firm(people: Person[], rates: Row = {}, employer: Row = {}) {
     rows: {
       employees: people.map((p, k) => ({ id: id(k), first_name: 'Ion & Ana', last_name: p.name, email: `p${k}@example.ro`, status: 'active', employment_type: 'full_time', hire_date: '2024-01-08' })),
       employee_private: people.map((p, k) => ({ id: uid(200 + k), employee_id: id(k), national_id: cnp(k + 1), birth_date: '1990-01-01', ...p.own })),
-      employment_contracts: people.map((p, k) => ({
-        id: uid(300 + k), contract_number: `C${k}`, employee_id: id(k), status: 'active', contract_type: 'indefinite', salary: p.salary, salary_period: 'month',
-        currency: 'RON', weekly_hours: p.hours ?? 40, start_date: '2024-01-08', ...p.contract,
-      })),
+      employment_contracts: people.flatMap((p, k) =>
+        [p.contract ?? {}, ...(p.also ? [p.also] : [])].map((over, i) => ({
+          id: uid(300 + k + i * 50), contract_number: `C${k}-${i}`, employee_id: id(k), status: 'active', contract_type: 'indefinite', salary: p.salary, salary_period: 'month',
+          currency: 'RON', weekly_hours: p.hours ?? 40, start_date: '2024-01-08', ...over,
+        })),
+      ),
+      payroll_offices: [{ id: uid(800), name: 'Punct de lucru Cluj', tax_id: 'RO18547290' }, { id: uid(801), name: 'Punct de lucru Iași', tax_id: '1590082' }],
       payroll_people: people.flatMap((p, k) => (p.extra ? [{ id: uid(400 + k), employee_id: id(k), pensioner: false, ...p.extra }] : [])),
       payroll_employer: [
         { singleton: 'employer', name: 'Firma "Noastră" & Fiii SRL', tax_id: 'RO 14399840', reg_no: 'J2026000123456', caen: '4321', address: 'Str. Lungă 1, Brașov', phone: '0722000000', email: 'a@b.ro', health_house: 'BV', last_name: 'Pop', first_name: 'Ana', role: 'Administrator', ...employer },
       ],
       payroll_rates: [
         {
-          valid_from: '2026-07-01', cas_employee: 25, cass_employee: 10, income_tax: 10, cas_employer: 0, cam_employer: 2.25, meal_voucher_value: 40, minimum_wage: 4325, untaxed_amount: 200, untaxed_income_limit: 4600,
+          valid_from: '2026-07-01', cas_employee: 25, cass_employee: 10, income_tax: 10, cas_employer: 0, cas_particular: 4, cas_special: 8, cam_employer: 2.25, meal_voucher_value: 40, minimum_wage: 4325, untaxed_amount: 200, untaxed_income_limit: 4600,
           deduction_income_limit: 2000, deduction_step: 50, deduction_step_percent: 0.5, personal_deduction_base: 20, deduction_percent_1: 25, deduction_percent_2: 30, deduction_percent_3: 35, deduction_percent_4: 45,
           deduction_young_percent: 15, deduction_young_age: 26, deduction_child_amount: 100, meal_vouchers_cass: true, meal_vouchers_income_tax: true, ...rates,
         },
@@ -148,6 +154,54 @@ describe('declaration 112', () => {
     }
   });
 
+  it('several contracts of one person, particular and special conditions, offices, work accidents', async () => {
+    const f = firm([
+      { name: 'Alături', salary: 6000, own: { dependents: 1 }, also: { salary: 2001, weekly_hours: 20 } }, // 0
+      { name: 'Schimbat', salary: 4325, contract: { status: 'ended', end_date: '2026-09-11' }, also: { salary: 7001, start_date: '2026-09-14' } },
+      { name: 'Două jumătăți', salary: 1501, hours: 20, also: { salary: 1403, weekly_hours: 20 } },
+      { name: 'Deosebite', salary: 6000, extra: { working_conditions: 'particular', office_id: uid(800) } },
+      { name: 'Miner', salary: 8000, extra: { working_conditions: '1', office_id: uid(801) } },
+      { name: 'Miner bolnav', salary: 8000, extra: { working_conditions: '1', office_id: uid(801) } }, // 5
+      { name: 'Accidentat', salary: 6000 },
+      { name: 'Accident și boală', salary: 6000 },
+      { name: 'Bolnav alături', salary: 6000, also: { salary: 2001, weekly_hours: 20 } },
+      { name: 'Accident lung', salary: 6000 },
+    ]);
+    await f.sick(5, 'AB0000001', '01', '2026-09-07', '2026-09-11');
+    // Thursday to the Wednesday after: the employer bears Thursday to Saturday, the pension fund three working days.
+    const hurt = await f.sick(6, 'AB0000002', '03', '2026-09-10', '2026-09-16');
+    expect(nums(hurt)).toMatchObject({ percent: 80, cut: false, employer_days: 2, fund_days: 3, employer_amount: 461, fund_amount: 691, amount: 1152 });
+    expect(nums(await f.sick(7, 'AB0000003', '02', '2026-09-10', '2026-09-11', { emergency_code: '1' }))).toMatchObject({ percent: 100, employer_amount: 576 });
+    await f.sick(7, 'AB0000004', '01', '2026-09-21', '2026-09-25');
+    await f.sick(8, 'AB0000005', '01', '2026-09-07', '2026-09-11');
+    await f.sick(9, 'AB0000006', '04', '2026-09-01', '2026-09-15');
+    await f.sick(9, 'AB0000007', '04', '2026-09-16', '2026-09-30', { initial_series: 'AB', initial_number: '0000006' });
+    expect(await f.run('generatePayroll', { period_id: SEPTEMBER })).toEqual({ generated: 14, skipped: [] });
+    const of = (k: number) => f.t.rows('payroll_entries').filter((e) => e.employee_id === uid(100 + k)).sort((a, b) => Number(b.gross_salary) - Number(a.gross_salary)) as Row[];
+
+    // One beside the other: the second is no main workplace and has no deduction. CAS is 25% of 8,001 together.
+    expect(of(0).map((e) => [e.main_workplace, e.cas_employee, e.cass_employee, e.personal_deduction])).toEqual([[true, 1500, 600, 346], [false, 500, 200, 0]]);
+    // One after the other: the same workplace, one deduction, by the income of both.
+    expect(of(1).map((e) => [e.main_workplace, e.worked_days, e.left_on && String(e.left_on).slice(0, 10)])).toEqual([[true, 13, null], [true, 9, '2026-09-11']]);
+    // Two halves under the minimum wage: the difference goes by both, 1031 - 726 and 413 - 290.
+    expect(of(2).map((e) => [e.cas_employee, e.minimum_cas_base, e.cas_difference, e.cass_difference])).toEqual([[375, 0, 0, 0], [351, 4125, 305, 123]]);
+    expect(of(3)[0]).toMatchObject({ cas_employer: 240, office_tax_id: 'RO18547290' });
+    // What an accident pays owes no contributions, only tax; CAM on the employer's part.
+    expect(of(6)[0]).toMatchObject({ sick_leave_days: 5, sick_leave_amount: 1152, cas_base: 4636, cas_employee: 1159, cass_employee: 464, cam: 114.68 });
+
+    const xml = await f.file(SEPTEMBER, 'contracts');
+    const [c1] = attrs(xml, 'angajatorC1');
+    expect(c1).toMatchObject({ C1_21: '6000', C1_22: '0', C1_7: attrs(xml, 'angajatorC3')[0]!.C3_14 });
+    expect(attrs(xml, 'angajatorC3')[0]).toMatchObject({ C3_11: '3' });
+    expect(attrs(xml, 'angajatorF2').map((a) => a.F2_cif)).toEqual(['1590082', '18547290']);
+    expect(attrs(xml, 'asigurat')).toHaveLength(10);
+    expect(attrs(xml, 'asiguratD').map((a) => a.D_9)).toEqual(['01', '01', '01']);
+    const owed = Object.fromEntries(attrs(xml, 'angajatorA').map((a) => [a.A_codOblig, Number(a.A_datorat)]));
+    expect(owed['481']).toBe(240);
+    const tax = (tag: string, key: string) => attrs(xml, tag).reduce((t, a) => t + Number(a[key]), 0);
+    expect(owed['602']).toBe(tax('angajatorF1', 'F1_suma') + tax('angajatorF2', 'F2_suma'));
+  });
+
   it('the minimum wage: 200 lei free, for the part of the month worked, up to 4,600 lei gross', async () => {
     const f = firm([
       { name: 'Minim', salary: 4325 },
@@ -193,16 +247,16 @@ describe('declaration 112', () => {
     const f = firm([{ name: 'Bolnav', salary: 6000 }]);
     // Daily 288. Three working days, the first not paid, at 55%: 2 × 288 × 55% = 317.
     const first = await f.sick(0, 'AB0000001', '01', '2026-09-28', '2026-09-30');
-    expect(first).toMatchObject({ days: 3, percent: 55, cut: true, employer_days: 3, employer_paid_days: 2, employer_amount: 317, fund_amount: 0, amount: 317 });
+    expect(nums(first)).toMatchObject({ days: 3, percent: 55, cut: true, employer_days: 3, employer_paid_days: 2, employer_amount: 317, fund_amount: 0, amount: 317 });
     await f.run('generatePayroll', { period_id: SEPTEMBER });
     await f.file(SEPTEMBER);
     // 12 days in all: 65%. The employer bears up to the sixth day (1 to 3 October), the fund the five working days after it.
     // The September days at 65% are 374, so 57 more.
     const second = await f.sick(0, 'AB0000002', '01', '2026-10-01', '2026-10-09', { initial_series: 'AB', initial_number: '0000001' });
-    expect(second).toMatchObject({ percent: 65, cut: false, employer_days: 2, fund_days: 5, employer_amount: 374, fund_amount: 936, previous_employer: 57, previous_fund: 0, amount: 1367 });
+    expect(nums(second)).toMatchObject({ percent: 65, cut: false, employer_days: 2, fund_days: 5, employer_amount: 374, fund_amount: 936, previous_employer: 57, previous_fund: 0, amount: 1367 });
     // 19 days in all: 75%, for October's first certificate too, and 432 - 317 for September.
     const third = await f.sick(0, 'AB0000003', '01', '2026-10-10', '2026-10-16', { initial_series: 'AB', initial_number: '0000001' });
-    expect(third).toMatchObject({ percent: 75, employer_days: 0, fund_days: 5, fund_amount: 1080, previous_employer: 0, amount: 1080 });
+    expect(nums(third)).toMatchObject({ percent: 75, employer_days: 0, fund_days: 5, fund_amount: 1080, previous_employer: 0, amount: 1080 });
     const now = () => f.t.rows('payroll_sick_leave').find((r) => r.number === '0000002') as Row;
     expect(now()).toMatchObject({ percent: 75, employer_amount: 432, fund_amount: 1080, previous_employer: 115, amount: 1627 });
     // September stays as it was approved; without the third certificate October goes back.
@@ -221,7 +275,7 @@ describe('declaration 112', () => {
       f.t.rows('payroll_entries').push({ id: uid(700 + k), period_id: id, employee_id: uid(100), employee_name: 'Bolnav', gross_salary: k === 4 ? 90000 : 6000, worked_days: 20, sick_leave_days: 0, status: 'paid' });
     }
     // 90,000 counts as 12 minimum wages, 51,900.
-    expect(await f.sick(0, 'AB0000001', '01', '2026-10-05', '2026-10-07', paper)).toMatchObject({ income: 81900, income_days: 120, daily_income: 682.5 });
+    expect(nums(await f.sick(0, 'AB0000001', '01', '2026-10-05', '2026-10-07', paper))).toMatchObject({ income: 81900, income_days: 120, daily_income: 682.5 });
     const refused = (series: string, c: string, from: string, to: string, over: Row = {}) => code(f.sick(0, series, c, from, to, over));
     expect(await refused('AB0000001', '01', '2026-10-12', '2026-10-13')).toBe('already_recorded');
     expect(await refused('AB0000002', '01', '2026-10-07', '2026-10-08')).toBe('certificate_overlaps');

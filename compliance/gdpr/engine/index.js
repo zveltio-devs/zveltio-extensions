@@ -103,6 +103,15 @@ var submitRequest = async (input, host) => {
     due_date: due.toISOString().slice(0, 10)
   });
 };
+var withdrawRequest = async (input, host) => {
+  const { id } = input;
+  const request = await load(host, REQUESTS, id, "request");
+  const from = String(request.status);
+  if (!NEXT[from]?.includes("withdrawn")) {
+    throw new ActionRefusal(409, "invalid_transition", `A ${from} request cannot become withdrawn.`);
+  }
+  return move(host, REQUESTS, id, "status", from, { status: "withdrawn" });
+};
 var setRequestStatus = async (input, host) => {
   const d = input;
   const request = await load(host, REQUESTS, d.id, "request");
@@ -116,6 +125,10 @@ var setRequestStatus = async (input, host) => {
   const updated = await move(host, REQUESTS, d.id, "status", from, {
     status: d.status,
     completed_at: d.status === "completed" ? new Date().toISOString() : null
+  }).catch((err) => {
+    if (err.code !== "row_level_security_violation")
+      throw err;
+    throw new ActionRefusal(403, "decider_is_member", "You are a member of this tenant, and a member changes only their own requests. Ask an administrator to give you another grade (viewer) beside the role that decides requests.");
   });
   await host.collections.insert(DECISIONS, {
     request_id: d.id,
@@ -129,16 +142,13 @@ var gdprActions = {
   giveConsent,
   withdrawConsent,
   submitRequest,
+  withdrawRequest,
   setRequestStatus
 };
 
 // engine/index.ts
 var extension = {
-  name: "compliance/gdpr",
-  category: "compliance",
-  mountStrategy: "subapp",
-  actions: gdprActions,
-  async register() {}
+  actions: gdprActions
 };
 var engine_default = extension;
 export {

@@ -7,13 +7,7 @@ import { procurementActions } from './actions.js';
 // serves them through the data API. What is left in code is what procurement
 // does beyond a plain edit: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'compliance/ro/procurement',
-  category: 'compliance',
-  mountStrategy: 'subapp',
-
   actions: procurementActions,
-
-  async register() {},
 };
 
 export default extension;

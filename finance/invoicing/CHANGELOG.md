@@ -1,5 +1,31 @@
 # Changelog
 
+## 4.1.5 (2027-01-01)
+
+- chore: a needless conversion removed. The note of 4.1.4 about due dates years away was wrong and is taken out: due dates followed the partner's payment terms before it too
+
+## 4.1.4 (2027-01-01)
+
+- fix: the card of overdue invoices is in the user's language
+- chore: leaves out texts no screen shows any more
+
+## 4.1.3 (2027-01-01)
+
+- fix: an invoice to a private person may carry their personal numeric code (CNP), checked by its check digit; before, only a company tax code was taken
+
+## 4.1.2 (2027-01-01)
+
+- fix: the notice about overdue invoices counts in words: "1 overdue invoice", "3 overdue invoices", in each language
+
+## 4.1.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 4.1.0 (2026-12-28)
+
+- feat: an advance paid on a proforma has an invoice of its own, as VAT is due when it is received (Cod fiscal art. 282): **Invoice an advance**, for a percentage or an amount, one line for each VAT rate. **Convert to invoice** takes the advances off, less what was credited; when they cover all of it, the final invoice is paid once issued. Only for proformas in RON
+- feat: `invoice_lines.advance` marks a line that is an advance, also on an invoice made by hand, and `invoices.advance_for_id` names the proforma
+
 ## 4.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

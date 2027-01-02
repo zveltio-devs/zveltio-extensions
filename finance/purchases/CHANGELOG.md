@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.1 (2027-01-01)
+
+- chore: its tests run on the test host of the SDK
+
+## 1.1.0 (2027-01-01)
+
+- feat: each line of a supplier's invoice can be tied to a product (**Product** on the line), with how many stock units one invoiced unit holds. It is remembered for that supplier's next invoices. A line typed by hand takes the product's SKU
+- feat: **Into stock** brings an invoice's goods into Inventory (5.2.0), each line once, at their cost in lei. It refuses goods already received on the purchase order the invoice names
+
+## 1.0.5 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 1.0.4 (2026-12-28)
+
+- fix: an invoice read from a file takes its id at ANAF when its e-Factura arrives through SPV, instead of staying listed as a problem. What a person changed on it, its supplier among them, stays
+
 ## 1.0.3 (2026-12-27)
 
 - docs: a user's guide, `README.md`

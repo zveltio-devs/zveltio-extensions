@@ -1,5 +1,57 @@
 # Changelog
 
+## 3.7.1 (2027-01-01)
+
+- chore: its tests run on the test host of the SDK
+
+## 3.7.0 (2027-01-01)
+
+- feat: a purchase with reverse charge at 11%, in Romania or from abroad, has ANAF's code for 11%
+- feat: a product's tariff code (NC8) is in the file, in the list of products and in that of stocks; products named on supplier invoices are listed too
+- feat: the file names the chart the books are kept by, from the details for returns in Accounting, and accounts are checked against it: general, IFRS, non-profit, leasing and investment, insurance brokers or private pensions
+- perf: a long ledger is read about twice as fast: 50,000 entries take 6 seconds instead of 12. Needs Accounting 4.11.0 or newer
+
+## 3.6.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 3.6.1 (2026-12-28)
+
+- feat: salaries posted by **Accounting** 4.9.0 are in the declaration, and what is paid to employees is among the payments
+
+## 3.6.0 (2026-12-28)
+
+- feat: the file of a year's **fixed assets** (header A), from `operations/assets`, and the file of **stocks** between two days (header C), which ANAF asks for by letter, from `operations/inventory`. ANAF's validator takes both
+- feat: they list what to fill in: an asset without its account or its classification code, depreciation not posted, a product without a cost
+
+## 3.5.0 (2026-12-28)
+
+- feat: what employees spent, posted by **Accounting** 4.8.0, has its tax codes, and what is paid back on it is among the payments
+
+## 3.4.0 (2026-12-28)
+
+- feat: what a till sold, posted by **Accounting** 4.7.0, has its tax codes and is in the journal of sales
+
+## 3.3.0 (2026-12-28)
+
+- feat: VAT booked by hand that says what it is for (**Accounting** 4.6.0) has its tax code, on its line and on the line of its base. Imports have theirs (301204, 301205)
+
+## 3.2.0 (2026-12-28)
+
+- feat: an amount booked by hand on a customer's or a supplier's account is in that partner's balance, when its line names the partner (**Accounting** 4.5.0). Without one it is listed, as before
+
+## 3.1.0 (2026-12-28)
+
+- feat: purchases whose VAT is taken back by half, or not at all, have their own tax codes (series 34 and 39, and 35), and an invoice split over several accounts has each part on its account. Needs **Accounting** 4.4.0
+
+## 3.0.3 (2026-12-28)
+
+- fix: the lines of an advance invoice, and of the final one that takes it off, are reported on 419 with the tax code of their rate
+
+## 3.0.2 (2026-12-28)
+
+- the month-end revaluation of what is owed in another currency, which **Accounting** 4.2.0 posts, stays with its customer or supplier when it is taken back; one that could not be posted is listed, and so is a day's cost of goods
+
 ## 3.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

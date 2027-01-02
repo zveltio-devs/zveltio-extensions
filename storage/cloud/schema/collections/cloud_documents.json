@@ -1,0 +1,490 @@
+{
+  "name": "cloud_documents",
+  "displayName": "Library documents",
+  "translations": {
+    "ro": {
+      "displayName": "Documentele bibliotecii"
+    },
+    "de": {
+      "displayName": "Bibliotheksdokumente"
+    },
+    "fr": {
+      "displayName": "Documents de la bibliothèque"
+    },
+    "es": {
+      "displayName": "Documentos de la biblioteca"
+    },
+    "it": {
+      "displayName": "Documenti della biblioteca"
+    },
+    "hu": {
+      "displayName": "A könyvtár dokumentumai"
+    },
+    "nl": {
+      "displayName": "Bibliotheekdocumenten"
+    },
+    "pl": {
+      "displayName": "Dokumenty biblioteki"
+    }
+  },
+  "fields": [
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Titlu"
+        },
+        "de": {
+          "label": "Titel"
+        },
+        "fr": {
+          "label": "Titre"
+        },
+        "es": {
+          "label": "Título"
+        },
+        "it": {
+          "label": "Titolo"
+        },
+        "hu": {
+          "label": "Cím"
+        },
+        "nl": {
+          "label": "Titel"
+        },
+        "pl": {
+          "label": "Tytuł"
+        }
+      }
+    },
+    {
+      "name": "category_id",
+      "type": "m2o",
+      "label": "Category",
+      "options": {
+        "related_collection": "cloud_document_categories"
+      },
+      "translations": {
+        "ro": {
+          "label": "Categorie"
+        },
+        "de": {
+          "label": "Kategorie"
+        },
+        "fr": {
+          "label": "Catégorie"
+        },
+        "es": {
+          "label": "Categoría"
+        },
+        "it": {
+          "label": "Categoria"
+        },
+        "hu": {
+          "label": "Kategória"
+        },
+        "nl": {
+          "label": "Categorie"
+        },
+        "pl": {
+          "label": "Kategoria"
+        }
+      }
+    },
+    {
+      "name": "number",
+      "type": "text",
+      "label": "Number",
+      "translations": {
+        "ro": {
+          "label": "Număr"
+        },
+        "de": {
+          "label": "Nummer"
+        },
+        "fr": {
+          "label": "Numéro"
+        },
+        "es": {
+          "label": "Número"
+        },
+        "it": {
+          "label": "Numero"
+        },
+        "hu": {
+          "label": "Szám"
+        },
+        "nl": {
+          "label": "Nummer"
+        },
+        "pl": {
+          "label": "Numer"
+        }
+      }
+    },
+    {
+      "name": "document_date",
+      "type": "date",
+      "label": "Date",
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Data"
+        },
+        "de": {
+          "label": "Datum"
+        },
+        "fr": {
+          "label": "Date"
+        },
+        "es": {
+          "label": "Fecha"
+        },
+        "it": {
+          "label": "Data"
+        },
+        "hu": {
+          "label": "Dátum"
+        },
+        "nl": {
+          "label": "Datum"
+        },
+        "pl": {
+          "label": "Data"
+        }
+      }
+    },
+    {
+      "name": "issuer",
+      "type": "text",
+      "label": "Issued by",
+      "translations": {
+        "ro": {
+          "label": "Emitent"
+        },
+        "de": {
+          "label": "Herausgeber"
+        },
+        "fr": {
+          "label": "Émis par"
+        },
+        "es": {
+          "label": "Emitido por"
+        },
+        "it": {
+          "label": "Emesso da"
+        },
+        "hu": {
+          "label": "Kiadó"
+        },
+        "nl": {
+          "label": "Uitgegeven door"
+        },
+        "pl": {
+          "label": "Wydane przez"
+        }
+      }
+    },
+    {
+      "name": "description",
+      "type": "textarea",
+      "label": "Description",
+      "translations": {
+        "ro": {
+          "label": "Descriere"
+        },
+        "de": {
+          "label": "Beschreibung"
+        },
+        "fr": {
+          "label": "Description"
+        },
+        "es": {
+          "label": "Descripción"
+        },
+        "it": {
+          "label": "Descrizione"
+        },
+        "hu": {
+          "label": "Leírás"
+        },
+        "nl": {
+          "label": "Beschrijving"
+        },
+        "pl": {
+          "label": "Opis"
+        }
+      }
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "label": "Status",
+      "required": true,
+      "defaultValue": "draft",
+      "writtenBy": "actions",
+      "indexed": true,
+      "options": {
+        "values": [
+          "draft",
+          "published",
+          "withdrawn"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "draft": "Draft",
+            "published": "Published",
+            "withdrawn": "Withdrawn"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "draft": "Ciornă",
+            "published": "Publicat",
+            "withdrawn": "Retras"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "draft": "Entwurf",
+            "published": "Veröffentlicht",
+            "withdrawn": "Zurückgezogen"
+          }
+        },
+        "fr": {
+          "label": "Statut",
+          "values": {
+            "draft": "Brouillon",
+            "published": "Publié",
+            "withdrawn": "Retiré"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "draft": "Borrador",
+            "published": "Publicado",
+            "withdrawn": "Retirado"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "draft": "Bozza",
+            "published": "Pubblicato",
+            "withdrawn": "Ritirato"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "draft": "Piszkozat",
+            "published": "Közzétéve",
+            "withdrawn": "Visszavonva"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "draft": "Concept",
+            "published": "Gepubliceerd",
+            "withdrawn": "Ingetrokken"
+          }
+        },
+        "pl": {
+          "label": "Status",
+          "values": {
+            "draft": "Szkic",
+            "published": "Opublikowany",
+            "withdrawn": "Wycofany"
+          }
+        }
+      }
+    },
+    {
+      "name": "published_on",
+      "type": "date",
+      "label": "Published on",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "Publicat la"
+        },
+        "de": {
+          "label": "Veröffentlicht am"
+        },
+        "fr": {
+          "label": "Publié le"
+        },
+        "es": {
+          "label": "Publicado el"
+        },
+        "it": {
+          "label": "Pubblicato il"
+        },
+        "hu": {
+          "label": "Közzététel napja"
+        },
+        "nl": {
+          "label": "Gepubliceerd op"
+        },
+        "pl": {
+          "label": "Opublikowano dnia"
+        }
+      }
+    },
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Address",
+      "unique": true,
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "Adresă"
+        },
+        "de": {
+          "label": "Adresse"
+        },
+        "fr": {
+          "label": "Adresse"
+        },
+        "es": {
+          "label": "Dirección"
+        },
+        "it": {
+          "label": "Indirizzo"
+        },
+        "hu": {
+          "label": "Webcím"
+        },
+        "nl": {
+          "label": "Adres"
+        },
+        "pl": {
+          "label": "Adres"
+        }
+      }
+    },
+    {
+      "name": "version",
+      "type": "integer",
+      "label": "Version",
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "Versiune"
+        },
+        "de": {
+          "label": "Version"
+        },
+        "fr": {
+          "label": "Version"
+        },
+        "es": {
+          "label": "Versión"
+        },
+        "it": {
+          "label": "Versione"
+        },
+        "hu": {
+          "label": "Verzió"
+        },
+        "nl": {
+          "label": "Versie"
+        },
+        "pl": {
+          "label": "Wersja"
+        }
+      }
+    },
+    {
+      "name": "file",
+      "type": "file",
+      "label": "File",
+      "ownsFile": true,
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "Fișier"
+        },
+        "de": {
+          "label": "Datei"
+        },
+        "fr": {
+          "label": "Fichier"
+        },
+        "es": {
+          "label": "Archivo"
+        },
+        "it": {
+          "label": "File"
+        },
+        "hu": {
+          "label": "Fájl"
+        },
+        "nl": {
+          "label": "Bestand"
+        },
+        "pl": {
+          "label": "Plik"
+        }
+      }
+    },
+    {
+      "name": "earlier",
+      "type": "file",
+      "label": "Earlier versions",
+      "options": {
+        "multiple": true
+      },
+      "ownsFile": true,
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "Versiuni anterioare"
+        },
+        "de": {
+          "label": "Frühere Versionen"
+        },
+        "fr": {
+          "label": "Versions précédentes"
+        },
+        "es": {
+          "label": "Versiones anteriores"
+        },
+        "it": {
+          "label": "Versioni precedenti"
+        },
+        "hu": {
+          "label": "Korábbi verziók"
+        },
+        "nl": {
+          "label": "Eerdere versies"
+        },
+        "pl": {
+          "label": "Wcześniejsze wersje"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "cloud_documents_category_id",
+      "type": "m2o",
+      "field": "category_id",
+      "target": "cloud_document_categories",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

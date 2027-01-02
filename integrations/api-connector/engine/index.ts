@@ -1,6 +1,5 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import { connectorActions } from './actions.js';
-import runnerJobs from './jobs.js';
 import { receiveWebhook } from './routes.js';
 
 // Connections, endpoints, the call log, incoming webhooks and their events are
@@ -11,17 +10,8 @@ import { receiveWebhook } from './routes.js';
 // operator bound to the `api` egress slot (ADR 0026). `receive`, which the
 // public webhook route queues, is a job in the same runner.
 const extension: ZveltioExtension = {
-  name: 'integrations/api-connector',
-  category: 'integrations',
-  mountStrategy: 'subapp',
-
   actions: connectorActions,
   routes: { receiveWebhook },
-
-  // A worker runs `receive` in the Deno runner from `jobs.js`; the module export is
-  // what an in-process load (the test harness's `onEngine`) runs: same code.
-  jobs: { receive: runnerJobs.receive },
-  async register() {},
 };
 
 export default extension;

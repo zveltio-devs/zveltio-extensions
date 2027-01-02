@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.1.2 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 3.1.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 3.1.0 (2026-12-28)
+
+- feat: a collection can be saved as an Excel workbook (`.xlsx`): numbers add up, dates and times sort, and a phone or a tax number keeps its zeros
+- needs engine 3.0.0-beta.135
+
 ## 3.0.5 (2026-12-27)
 
 - docs: a user's guide, `README.md`

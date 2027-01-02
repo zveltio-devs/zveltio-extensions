@@ -201,6 +201,9 @@
       "options": {
         "values": [
           "01",
+          "02",
+          "03",
+          "04",
           "05",
           "06",
           "07",
@@ -221,6 +224,9 @@
         "en": {
           "values": {
             "01": "01 Ordinary illness",
+            "02": "02 Accident on the way to or from work",
+            "03": "03 Work accident",
+            "04": "04 Occupational disease",
             "05": "05 Infectious disease, group A",
             "06": "06 Medical or surgical emergency",
             "07": "07 Quarantine",
@@ -241,6 +247,9 @@
           "label": "Cod indemnizație",
           "values": {
             "01": "01 Boală obișnuită",
+            "02": "02 Accident de traseu",
+            "03": "03 Accident de muncă",
+            "04": "04 Boală profesională",
             "05": "05 Boală infectocontagioasă din grupa A",
             "06": "06 Urgență medico-chirurgicală",
             "07": "07 Carantină",
@@ -261,6 +270,9 @@
           "label": "Leistungscode",
           "values": {
             "01": "01 Gewöhnliche Krankheit",
+            "02": "02 Wegeunfall",
+            "03": "03 Arbeitsunfall",
+            "04": "04 Berufskrankheit",
             "05": "05 Infektionskrankheit, Gruppe A",
             "06": "06 Medizinischer Notfall",
             "07": "07 Quarantäne",
@@ -281,6 +293,9 @@
           "label": "Code d'indemnité",
           "values": {
             "01": "01 Maladie ordinaire",
+            "02": "02 Accident de trajet",
+            "03": "03 Accident du travail",
+            "04": "04 Maladie professionnelle",
             "05": "05 Maladie infectieuse, groupe A",
             "06": "06 Urgence médico-chirurgicale",
             "07": "07 Quarantaine",
@@ -301,6 +316,9 @@
           "label": "Código de prestación",
           "values": {
             "01": "01 Enfermedad común",
+            "02": "02 Accidente in itinere",
+            "03": "03 Accidente laboral",
+            "04": "04 Enfermedad profesional",
             "05": "05 Enfermedad infecciosa, grupo A",
             "06": "06 Urgencia médico-quirúrgica",
             "07": "07 Cuarentena",
@@ -321,6 +339,9 @@
           "label": "Codice indennità",
           "values": {
             "01": "01 Malattia comune",
+            "02": "02 Infortunio in itinere",
+            "03": "03 Infortunio sul lavoro",
+            "04": "04 Malattia professionale",
             "05": "05 Malattia infettiva, gruppo A",
             "06": "06 Urgenza medico-chirurgica",
             "07": "07 Quarantena",
@@ -341,6 +362,9 @@
           "label": "Ellátás kódja",
           "values": {
             "01": "01 Közönséges betegség",
+            "02": "02 Úti baleset",
+            "03": "03 Munkahelyi baleset",
+            "04": "04 Foglalkozási betegség",
             "05": "05 Fertőző betegség, A csoport",
             "06": "06 Orvosi-sebészeti sürgősség",
             "07": "07 Karantén",
@@ -361,6 +385,9 @@
           "label": "Uitkeringscode",
           "values": {
             "01": "01 Gewone ziekte",
+            "02": "02 Ongeval onderweg van of naar het werk",
+            "03": "03 Arbeidsongeval",
+            "04": "04 Beroepsziekte",
             "05": "05 Infectieziekte, groep A",
             "06": "06 Medisch-chirurgisch spoedgeval",
             "07": "07 Quarantaine",
@@ -381,6 +408,9 @@
           "label": "Kod zasiłku",
           "values": {
             "01": "01 Zwykła choroba",
+            "02": "02 Wypadek w drodze do lub z pracy",
+            "03": "03 Wypadek przy pracy",
+            "04": "04 Choroba zawodowa",
             "05": "05 Choroba zakaźna, grupa A",
             "06": "06 Nagły przypadek medyczny",
             "07": "07 Kwarantanna",

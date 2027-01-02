@@ -334,6 +334,7 @@
         "pl": { "label": "Paczkomat" }
       }
     },
+    {"name": "courier", "type": "enum", "label": "Courier", "options": {"values": ["sameday", "cargus", "fancourier"]}, "translations": {"en": {"values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "ro": {"label": "Curier", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "de": {"label": "Kurier", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "fr": {"label": "Transporteur", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "es": {"label": "Mensajería", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "it": {"label": "Corriere", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "hu": {"label": "Futárszolgálat", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "nl": {"label": "Koerier", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "pl": {"label": "Kurier", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}}},
     {
       "name": "tracking_number",
       "type": "text",
@@ -347,6 +348,23 @@
         "hu": { "label": "Csomagszám" },
         "nl": { "label": "Trackingnummer" },
         "pl": { "label": "Nr przesyłki" }
+      }
+    },
+    {
+      "name": "goods_out_at",
+      "type": "datetime",
+      "label": "Left the warehouse",
+      "writtenBy": "actions",
+      "description": "When the goods were taken out of the stock of Inventory.",
+      "translations": {
+        "ro": { "label": "Ieșită din depozit" },
+        "de": { "label": "Lager verlassen" },
+        "fr": { "label": "Sortie de l’entrepôt" },
+        "es": { "label": "Salida del almacén" },
+        "it": { "label": "Uscita dal magazzino" },
+        "hu": { "label": "Raktárból kiadva" },
+        "nl": { "label": "Uit magazijn" },
+        "pl": { "label": "Wydano z magazynu" }
       }
     },
     {

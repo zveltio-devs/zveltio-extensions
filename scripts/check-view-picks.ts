@@ -28,6 +28,8 @@ interface Manifest {
 /** `<extension> <action>.<input>`: why it cannot be picked. */
 const EXCEPTIONS: Record<string, string> = {
   'storage/cloud addFileVersion.file_id': 'a stored file is not a record of a collection',
+  'forms attach.record_id':
+    'a record of whichever collection the `collection` input names; `pick` takes one fixed collection',
   'workflow/checklists attachChecklist.record_id':
     'a record of whichever collection the `collection` input names; `pick` takes one fixed collection',
 };

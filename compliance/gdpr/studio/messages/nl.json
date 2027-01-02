@@ -18,17 +18,11 @@
   "compliance.gdpr.col.severity": "Ernst",
   "compliance.gdpr.col.withdrawn": "Ingetrokken",
   "compliance.gdpr.confirm.withdraw": "Deze toestemming intrekken? Ze kan op deze registratie niet opnieuw worden gegeven.",
-  "compliance.gdpr.empty": "Nog geen gegevens.",
+  "compliance.gdpr.confirm.withdrawRequest": "Dit verzoek intrekken? Dien een nieuw verzoek in om het opnieuw te vragen.",
   "compliance.gdpr.in.source": "Waar gegeven (web, papier, telefoon)",
-  "compliance.gdpr.subtitle": "Beheer verzoeken van betrokkenen, inbreuken, toestemmingen en verwerkingsregisters",
   "compliance.gdpr.tab.breaches": "Inbreuken",
   "compliance.gdpr.tab.consents": "Toestemmingen",
   "compliance.gdpr.tab.records": "Verwerkingsregisters",
   "compliance.gdpr.tab.requests": "Toegangsverzoeken",
-  "compliance.gdpr.title": "AVG-naleving",
-  "compliance.gdpr.toast.fulfilled": "Verzoek vervuld.",
-  "compliance.gdpr.toast.rejected": "Verzoek afgewezen.",
-  "compliance.gdpr.ui.no_breach_incidents_recorded": "Geen inbreuken geregistreerd.",
-  "compliance.gdpr.ui.no_consents_recorded": "Geen toestemmingen geregistreerd.",
-  "compliance.gdpr.ui.no_records_of_processing_yet": "Nog geen verwerkingsregisters."
+  "compliance.gdpr.title": "AVG-naleving"
 }

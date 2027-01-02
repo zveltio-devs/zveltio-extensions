@@ -3,8 +3,8 @@
   "displayName": "Accounting",
   "category": "finance",
   "description": "Double-entry bookkeeping: chart of accounts, journal entries, fiscal years, budgets, trial balance, P&L and balance sheet; issued and supplier invoices, credit notes and payments post themselves; the Romanian VAT return (D300) from them, as the file ANAF takes",
-  "version": "4.0.2",
-  "zveltioMinVersion": "3.0.0-beta.154",
+  "version": "4.11.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-accounting",
   "permissions": [
@@ -18,18 +18,36 @@
   ],
   "optionalDependencies": [
     {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    },
+    {
       "name": "finance/invoicing",
       "minVersion": "4.0.0"
     },
     {
       "name": "finance/purchases",
       "minVersion": "1.0.0"
+    },
+    {
+      "name": "operations/inventory",
+      "minVersion": "5.1.0"
+    },
+    {
+      "name": "operations/pos",
+      "minVersion": "4.0.0"
+    },
+    {
+      "name": "finance/expenses",
+      "minVersion": "3.0.0"
+    },
+    {
+      "name": "hr/payroll",
+      "minVersion": "4.1.0"
     }
   ],
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "studio": {
     "navGroup": "finance",
@@ -90,7 +108,8 @@
     "posting_accounts",
     "supplier_accounts",
     "posting_settings",
-    "posted_documents"
+    "posted_documents",
+    "purchase_parts"
   ],
   "actions": [
     {
@@ -172,6 +191,33 @@
                   "maxLength": 100,
                   "title": "finance.accounting.input.cost_center_id",
                   "description": "The cost centre's code, or its id."
+                },
+                "partner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "finance.accounting.input.partner",
+                  "description": "For what a customer or a supplier owes: the partner's tax code, its name, or its id."
+                },
+                "vat_kind": {
+                  "type": "string",
+                  "enum": [
+                    "sold_21",
+                    "sold_11",
+                    "sold_9",
+                    "bought_21",
+                    "bought_11",
+                    "import_21",
+                    "import_11"
+                  ],
+                  "title": "finance.accounting.input.vat_kind",
+                  "description": "On the line of 4426 or 4427: what this VAT is for, so that D300 and D406 hold it."
+                },
+                "vat_base": {
+                  "type": "number",
+                  "minimum": 0,
+                  "title": "finance.accounting.input.vat_base",
+                  "description": "The amount without VAT. Left out, it is what the rate makes of this line."
                 }
               }
             }
@@ -182,7 +228,8 @@
         "fiscal_years",
         "accounts",
         "cost_centers",
-        "exchange_rates"
+        "exchange_rates",
+        "partners"
       ],
       "writes": [
         "journal_entries",
@@ -354,6 +401,33 @@
                   "maxLength": 100,
                   "title": "finance.accounting.input.cost_center_id",
                   "description": "The cost centre's code, or its id."
+                },
+                "partner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "finance.accounting.input.partner",
+                  "description": "For what a customer or a supplier owes: the partner's tax code, its name, or its id."
+                },
+                "vat_kind": {
+                  "type": "string",
+                  "enum": [
+                    "sold_21",
+                    "sold_11",
+                    "sold_9",
+                    "bought_21",
+                    "bought_11",
+                    "import_21",
+                    "import_11"
+                  ],
+                  "title": "finance.accounting.input.vat_kind",
+                  "description": "On the line of 4426 or 4427: what this VAT is for, so that D300 and D406 hold it."
+                },
+                "vat_base": {
+                  "type": "number",
+                  "minimum": 0,
+                  "title": "finance.accounting.input.vat_base",
+                  "description": "The amount without VAT. Left out, it is what the rate makes of this line."
                 }
               }
             }
@@ -366,7 +440,8 @@
         "fiscal_years",
         "accounts",
         "cost_centers",
-        "exchange_rates"
+        "exchange_rates",
+        "partners"
       ],
       "writes": [
         "journal_entries",
@@ -478,6 +553,13 @@
                   "maxLength": 100,
                   "title": "finance.accounting.input.cost_center_id",
                   "description": "The cost centre's code, or its id."
+                },
+                "partner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "finance.accounting.input.partner",
+                  "description": "For what a customer or a supplier owes: the partner's tax code, its name, or its id."
                 }
               }
             }
@@ -494,7 +576,8 @@
       },
       "reads": [
         "accounts",
-        "cost_centers"
+        "cost_centers",
+        "partners"
       ],
       "writes": [
         "recurring_journals",
@@ -740,7 +823,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -785,7 +869,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -875,7 +960,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -978,7 +1064,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -1024,7 +1111,8 @@
         "credit_notes",
         "credit_note_lines",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "purchase_parts"
       ],
       "writes": [
         "tax_reports",
@@ -1221,6 +1309,22 @@
             "type": "string",
             "format": "date",
             "title": "finance.accounting.input.from"
+          },
+          "stock_cost": {
+            "type": "boolean",
+            "title": "finance.accounting.input.stock_cost"
+          },
+          "till": {
+            "type": "boolean",
+            "title": "finance.accounting.input.till"
+          },
+          "expenses": {
+            "type": "boolean",
+            "title": "finance.accounting.input.expenses"
+          },
+          "payroll": {
+            "type": "boolean",
+            "title": "finance.accounting.input.payroll"
           }
         }
       },
@@ -1254,6 +1358,38 @@
       ],
       "writes": [
         "posting_settings"
+      ]
+    },
+    {
+      "name": "chooseRates",
+      "permission": {
+        "resource": "posting_settings",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currencies": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "finance.accounting.input.currencies"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "title": "finance.accounting.input.ratesFrom"
+          }
+        }
+      },
+      "reads": [
+        "posting_settings"
+      ],
+      "writes": [
+        "posting_settings"
+      ],
+      "enqueues": [
+        "bnrRates"
       ]
     },
     {
@@ -1301,22 +1437,128 @@
           "remember": {
             "type": "boolean",
             "title": "finance.accounting.input.remember"
+          },
+          "deduct": {
+            "enum": [
+              "full",
+              "half",
+              "none"
+            ],
+            "title": "finance.accounting.input.deduct",
+            "type": "string"
+          },
+          "reduced": {
+            "type": "boolean",
+            "title": "finance.accounting.input.reduced"
           }
         }
       },
       "reads": [
         "posted_documents",
+        "posting_settings",
         "supplier_accounts",
         "accounts",
         "journal_entries",
-        "journal_lines",
-        "fiscal_years"
+        "fiscal_years",
+        "purchase_parts"
       ],
       "writes": [
         "posted_documents",
         "supplier_accounts",
+        "purchase_parts"
+      ],
+      "enqueues": [
+        "postDocuments"
+      ]
+    },
+    {
+      "name": "splitPurchase",
+      "permission": {
+        "resource": "posted_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "posted_documents",
+        "posting_settings",
+        "accounts",
         "journal_entries",
-        "journal_lines"
+        "fiscal_years",
+        "purchase_parts",
+        "purchase_lines"
+      ],
+      "writes": [
+        "purchase_parts"
+      ]
+    },
+    {
+      "name": "setPurchasePart",
+      "permission": {
+        "resource": "posted_documents",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "account_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "common.col.account"
+          },
+          "deduct": {
+            "enum": [
+              "full",
+              "half",
+              "none"
+            ],
+            "title": "finance.accounting.input.deduct",
+            "type": "string"
+          },
+          "reduced": {
+            "type": "boolean",
+            "title": "finance.accounting.input.reduced"
+          },
+          "amount": {
+            "type": "number",
+            "title": "finance.accounting.input.part_amount"
+          }
+        }
+      },
+      "reads": [
+        "posted_documents",
+        "posting_settings",
+        "accounts",
+        "journal_entries",
+        "fiscal_years",
+        "purchase_parts"
+      ],
+      "writes": [
+        "posted_documents",
+        "purchase_parts"
+      ],
+      "enqueues": [
+        "postDocuments"
       ]
     },
     {
@@ -1392,13 +1634,30 @@
         "invoice_payments",
         "credit_notes",
         "purchase_invoices",
-        "purchase_payments"
+        "purchase_payments",
+        "stock_movements",
+        "stock_items",
+        "accounts",
+        "purchase_parts",
+        "pos_sessions",
+        "pos_orders",
+        "pos_order_lines",
+        "expense_reports",
+        "expenses",
+        "mileage_entries",
+        "per_diem_entries",
+        "expense_reimbursements",
+        "payroll_periods",
+        "payroll_entries",
+        "payroll_sick_leave",
+        "payroll_adjustments"
       ],
       "writes": [
         "posting_settings",
         "posted_documents",
         "journal_entries",
-        "journal_lines"
+        "journal_lines",
+        "purchase_parts"
       ],
       "schedule": "*/5 * * * *",
       "retry": {
@@ -1406,12 +1665,36 @@
         "backoff": true
       },
       "timeoutSeconds": 60
+    },
+    {
+      "name": "bnrRates",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "reads": [
+        "posting_settings",
+        "exchange_rates"
+      ],
+      "writes": [
+        "posting_settings",
+        "exchange_rates"
+      ],
+      "egress": [
+        "curs.bnr.ro"
+      ],
+      "schedule": "15 * * * *",
+      "retry": {
+        "limit": 1,
+        "backoff": true
+      },
+      "timeoutSeconds": 120
     }
   ],
   "integrity": {
-    "engineSha256": "b487c0aedad7c6976427ece3ba462341749aa4d29381e4dcb5467843a82a19fb",
-    "sourceSha256": "baf2285b467d55c3f6b050309e25757869aeb2d7f03a107d90f953198b7b8ccf",
-    "schemaSha256": "cc77e86fec20b4f01e07e66dbad1ac1bdb21c85c8019d6c757e4c89800d37d31",
-    "jobsSha256": "64525f26b66e872adcf8fe0099d8e4da041338cf225fc467bf92e039a5295c23"
+    "engineSha256": "71daa13e3ca04577df79e474c7655ad00b6f953e0d75cd6453bdad6601e56ad9",
+    "sourceSha256": "afbc99426e187417babb114bebaa10d4344ca22405a3a1935f1295a033eed4cb",
+    "schemaSha256": "55b4d76b6d386203563c1b549c29c775e27134c32e940b3a13ca39cb76611a96",
+    "jobsSha256": "f56b60495bfddfaf052fcea793576550e8f7fec0aff1ff4d6e1b4fff0a820465"
   }
 }

@@ -1,5 +1,77 @@
 # Changelog
 
+## 4.11.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 4.11.0 (2027-01-01)
+
+- feat: **Reverse charge at 11%** on a purchase, on one of its parts and on what is remembered for a supplier: the VAT owed is worked out at 11%, and it is in row 12.2 of the D300. Until now every reverse charge was at 21%
+- feat: **Chart of accounts** in the details for returns says which chart the books are kept by, for the D406: the general one when left empty, or IFRS, non-profit, leasing and investment, insurance brokers, private pensions
+
+## 4.10.3 (2027-01-01)
+
+- test: the checks pass in 2027 too; they took today for a day of 2026. Nothing changes in use
+
+## 4.10.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 4.10.1 (2026-12-29)
+
+- test: the check of the entries for goods passes in the first ten minutes after midnight UTC too. Nothing changes in use
+
+## 4.10.0 (2026-12-28)
+
+- feat: the exchange rates of the National Bank of Romania come by themselves, for the currencies chosen with **Take rates from the BNR**, from the start of the year or another day. A rate typed for a day stays as it is. It is off until chosen. The administrator approves the new address `curs.bnr.ro` at update
+
+## 4.9.1 (2026-12-28)
+
+- fix: a document deleted after it was posted keeps no entry: within a day what it posted is taken back with a reversal, its payments too, and a credit note that corrected it stands by itself. Where the other extension was removed, the books stay as they are
+
+## 4.9.0 (2026-12-28)
+
+- feat: the salaries of a month post by themselves when **Payroll** approves them, as one entry of totals: 641 = 421, 6458 and 4382 = 423, 6422 = 5328, what is withheld from both, and what the employer owes; then 421 and 423 = 5121 when they are marked as paid. Choose it with **Post documents from a day on**; it is off until then
+
+## 4.8.0 (2026-12-28)
+
+- feat: an expense report posts by itself when it is approved, and so does what is paid back on it: 625, 623, 6022, 604 or 628 and 4426 = 4281, then 4281 = 5121 or 5311. VAT is taken back from receipts in lei at 21% or 11%, half of it for fuel, and D300 holds it. What the firm paid itself waits on 473. Choose it with **Post documents from a day on**; it is off until then
+
+## 4.7.0 (2026-12-28)
+
+- feat: a till of **Point of Sale** posts by itself when its session is closed: 5311, 5125 or 5121 = 707/704 + 4427, by VAT rate, with the loyalty points used taken off the price. D300 holds it. Choose it with **Post documents from a day on**; it is off until then. A sale without VAT, or at a rate the return has no row for, is under **To check**
+
+## 4.6.0 (2026-12-28)
+
+- feat: VAT booked by hand says what it is for: sold, bought or imported, and its rate. The line of 4426 or 4427 takes `vat_kind`, and `vat_base` where the rate does not make it. D300 holds it in its row (9, 10, 11, 24 or 25), so a customs declaration, a day at the till or an expense no longer needs a change by hand in the return. A reversal takes it back on its own day
+
+## 4.5.0 (2026-12-28)
+
+- feat: a line of an entry names its partner, by tax code, name or id, for what is booked by hand on a customer's or a supplier's account, opening balances included. A template's lines too, and a reversal keeps it. Needs **Partners and products**
+
+## 4.4.0 (2026-12-28)
+
+- feat: a supplier's invoice says how much of its VAT is taken back: all, half (cars, Cod fiscal art. 298) or none, also for the supplier's next invoices. What is not goes to 635, or into the cost of an asset or stock. D300 has the whole VAT in its row, and row 31 only what is taken back
+- feat: **Split by its lines** gives each line of a supplier's invoice an account and a VAT rule of its own, and a line can be divided by amount. An invoice sent back to be corrected is whole again
+- feat: an invoice that is mostly for assets (class 2) is owed on 404
+- **Choose the account** posts the invoice again through the posting job, a moment later. It needs posting to be on
+- where posting was started before this version, use **Post documents from a day on** once more, with the same day: it adds the new purposes 404 and 635
+
+## 4.3.0 (2026-12-28)
+
+- feat: a line of an invoice marked as an advance (**Invoicing** 4.1.0) is posted to advances from customers (419) and its VAT is collected at once; the final invoice takes it out of 419 and books the whole income. Money recorded on a proforma itself is still posted to 419 without VAT: invoice it as an advance instead
+
+## 4.2.0 (2026-12-28)
+
+- feat: once a month is over, what customers and suppliers owe in another currency, and the money in bank and cash in another currency, are revalued at the rate of its last day (OMFP 1802/2014): the difference is income (7651) or expense (6651) of that month, and a payment settles against the last value. It was all shown at the payment. The rate of each month's last day is needed in **Exchange rates**; without it the document waits under **Not posted**
+- fix: the reversal of an entry in another currency left out the amount in that currency
+
+## 4.1.0 (2026-12-28)
+
+- feat: the cost of the goods that leave the stock of **Inventory** (5.1.0) is posted, 607 = 371: one entry for each day, once the day is over, less what customers returned and what a count found over. Asked for with **Post documents from a day on**, and off until then: a firm that books its goods straight to 607 leaves it off. A day with a product nobody costed waits under **Not posted**, with the product's name
+- fix: with **Invoicing** or **Purchases** missing, no document was posted at all: the job ended on the collection it did not find
+- the accounts **Goods in stock** (371) and **Cost of goods sold** (607) can be changed like the others, in **Accounts for documents**
+
 ## 4.0.2 (2026-12-27)
 
 - requires engine 3.0.0-beta.154. On an engine before it, with Valkey, a list inside an action or a job could miss a record the same run had just written: an adjustment of the VAT return was left out of the return, and the job that posts documents could post one twice or fail

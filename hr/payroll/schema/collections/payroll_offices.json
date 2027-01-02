@@ -1,0 +1,108 @@
+{
+  "name": "payroll_offices",
+  "displayName": "Secondary offices",
+  "translations": {
+    "ro": {
+      "displayName": "Sedii secundare"
+    },
+    "de": {
+      "displayName": "Nebenstellen"
+    },
+    "fr": {
+      "displayName": "Établissements secondaires"
+    },
+    "es": {
+      "displayName": "Sedes secundarias"
+    },
+    "it": {
+      "displayName": "Sedi secondarie"
+    },
+    "hu": {
+      "displayName": "Telephelyek"
+    },
+    "nl": {
+      "displayName": "Nevenvestigingen"
+    },
+    "pl": {
+      "displayName": "Oddziały"
+    }
+  },
+  "defaultGrants": false,
+  "fields": [
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Denumire"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
+    },
+    {
+      "name": "tax_id",
+      "type": "text",
+      "label": "Tax code of the office",
+      "required": true,
+      "unique": true,
+      "translations": {
+        "ro": {
+          "label": "Codul fiscal al sediului"
+        },
+        "de": {
+          "label": "Steuernummer der Nebenstelle"
+        },
+        "fr": {
+          "label": "Code fiscal de l’établissement"
+        },
+        "es": {
+          "label": "Código fiscal de la sede"
+        },
+        "it": {
+          "label": "Codice fiscale della sede"
+        },
+        "hu": {
+          "label": "A telephely adószáma"
+        },
+        "nl": {
+          "label": "Fiscaal nummer van de vestiging"
+        },
+        "pl": {
+          "label": "Numer podatkowy oddziału"
+        }
+      }
+    }
+  ],
+  "validation": [
+    {
+      "field": "tax_id",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^(RO)? ?[0-9]{2,10}$"
+      },
+      "message": "The tax code of an office is a number of 2 to 10 digits."
+    }
+  ]
+}

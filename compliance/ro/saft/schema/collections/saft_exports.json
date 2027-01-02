@@ -38,70 +38,90 @@
       "options": {
         "values": [
           "monthly",
-          "quarterly"
+          "quarterly",
+          "assets",
+          "stocks"
         ]
       },
       "translations": {
         "en": {
           "values": {
             "monthly": "Monthly",
-            "quarterly": "Quarterly"
+            "quarterly": "Quarterly",
+            "assets": "Assets of a year",
+            "stocks": "Stocks, on request"
           }
         },
         "ro": {
           "label": "Perioada",
           "values": {
             "monthly": "Lunar",
-            "quarterly": "Trimestrial"
+            "quarterly": "Trimestrial",
+            "assets": "Imobilizările unui an",
+            "stocks": "Stocuri, la cerere"
           }
         },
         "de": {
           "label": "Zeitraum",
           "values": {
             "monthly": "Monatlich",
-            "quarterly": "Vierteljährlich"
+            "quarterly": "Vierteljährlich",
+            "assets": "Anlagen eines Jahres",
+            "stocks": "Bestände, auf Anforderung"
           }
         },
         "fr": {
           "label": "Période",
           "values": {
             "monthly": "Mensuel",
-            "quarterly": "Trimestriel"
+            "quarterly": "Trimestriel",
+            "assets": "Immobilisations d’une année",
+            "stocks": "Stocks, sur demande"
           }
         },
         "es": {
           "label": "Período",
           "values": {
             "monthly": "Mensual",
-            "quarterly": "Trimestral"
+            "quarterly": "Trimestral",
+            "assets": "Activos de un año",
+            "stocks": "Existencias, a petición"
           }
         },
         "it": {
           "label": "Periodo",
           "values": {
             "monthly": "Mensile",
-            "quarterly": "Trimestrale"
+            "quarterly": "Trimestrale",
+            "assets": "Beni di un anno",
+            "stocks": "Scorte, su richiesta"
           }
         },
         "hu": {
           "label": "Időszak",
           "values": {
             "monthly": "Havi",
-            "quarterly": "Negyedéves"
+            "quarterly": "Negyedéves",
+            "assets": "Egy év eszközei",
+            "stocks": "Készletek, kérésre"
           }
         },
         "nl": {
           "label": "Periode",
           "values": {
             "monthly": "Maandelijks",
-            "quarterly": "Per kwartaal"
+            "quarterly": "Per kwartaal",
+            "assets": "Activa van een jaar",
+            "stocks": "Voorraden, op verzoek"
           }
         },
         "pl": {
           "label": "Okres",
           "values": {
             "monthly": "Miesięcznie",
-            "quarterly": "Kwartalnie"
+            "quarterly": "Kwartalnie",
+            "assets": "Środki trwałe za rok",
+            "stocks": "Zapasy, na żądanie"
           }
         }
       }

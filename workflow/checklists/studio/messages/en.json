@@ -11,7 +11,6 @@
   "workflow.checklists.col.record": "Record",
   "workflow.checklists.col.template": "Template",
   "workflow.checklists.confirmDelete": "Delete this checklist?",
-  "workflow.checklists.pageSubtitle": "Templates and recent activity",
   "workflow.checklists.scheme": "Scoring scheme",
   "workflow.checklists.schemes": "Scoring schemes",
   "workflow.checklists.scores": "Scores",
@@ -22,10 +21,6 @@
   "workflow.checklists.tab.templateItems": "Template items",
   "workflow.checklists.tab.templates": "Templates",
   "workflow.checklists.title": "Checklists",
-  "workflow.checklists.ui.daily": "Daily",
-  "workflow.checklists.ui.monthly": "Monthly",
-  "workflow.checklists.ui.quarterly": "Quarterly",
-  "workflow.checklists.ui.weekly": "Weekly",
   "workflow.checklists.weight": "Weight (0 takes the item out)",
   "workflow.checklists.weights": "Weights"
 }

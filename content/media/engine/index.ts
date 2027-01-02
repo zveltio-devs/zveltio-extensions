@@ -8,13 +8,7 @@ import { mediaActions } from './actions.js';
 // through the data API. What is left in code is `actions.ts`: putting a stored
 // file into a media collection, and changing its place there.
 const extension: ZveltioExtension = {
-  name: 'content/media',
-  category: 'content',
-  mountStrategy: 'subapp',
-
   actions: mediaActions,
-
-  async register() {},
 };
 
 export default extension;

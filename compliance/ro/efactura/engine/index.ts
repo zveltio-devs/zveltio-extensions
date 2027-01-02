@@ -8,14 +8,8 @@ import { oauthCallback } from './routes.js';
 // Building the XML and moving an invoice through its states are the actions;
 // every call to ANAF is a job in the engine's Deno runner (`jobs.ts`, ADR 0022).
 const extension: ZveltioExtension = {
-  name: 'compliance/ro/efactura',
-  category: 'compliance',
-  mountStrategy: 'subapp',
-
   actions: efacturaActions,
   routes: { oauthCallback },
-
-  async register() {},
 };
 
 export default extension;

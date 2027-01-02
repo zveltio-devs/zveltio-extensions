@@ -61,23 +61,6 @@
       }
     },
     {
-      "name": "fields",
-      "type": "json",
-      "label": "Fields",
-      "required": true,
-      "defaultValue": [],
-      "translations": {
-        "ro": { "label": "Câmpuri" },
-        "de": { "label": "Felder" },
-        "fr": { "label": "Champs" },
-        "es": { "label": "Campos" },
-        "it": { "label": "Campi" },
-        "hu": { "label": "Mezők" },
-        "nl": { "label": "Velden" },
-        "pl": { "label": "Pola" }
-      }
-    },
-    {
       "name": "active",
       "type": "boolean",
       "label": "Active",
@@ -103,7 +86,7 @@
         "de": { "label": "Sammlung" },
         "fr": { "label": "Collection" },
         "es": { "label": "Colección" },
-        "it": { "label": "Collezione" },
+        "it": { "label": "Raccolta" },
         "hu": { "label": "Gyűjtemény" },
         "nl": { "label": "Collectie" },
         "pl": { "label": "Kolekcja" }

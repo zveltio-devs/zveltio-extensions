@@ -6,23 +6,17 @@
  * (`engine/index.js` — the exact file the engine loads) and a REAL Postgres
  * (TEST_DATABASE_URL; suite self-skips when unset):
  *
- *   1. manifest.json parses and matches the packed extension's `name`;
+ * *   1. manifest.json parses and the packed extension loads;
  *   2. every `getMigrations()` path exists and its UP section applies cleanly
  *      (server-side PG extensions that aren't installed — e.g. postgis — skip
  *      with a reason instead of failing);
- *   3. `register(app, ctx)` mounts without throwing on a tolerant mock ctx;
- *   4. no parameterless GET route crashes (status < 500) for an authenticated
- *      admin session, and the first GET route doesn't crash unauthenticated;
- *   5. no parameterless POST route crashes on an empty body.
+ *   3. every route the manifest declares has its handler;
+ *   4. no declared route without a path parameter crashes on an empty request,
+ *      signed in or not, on a real engine with the extension in its worker.
  *
- * Check 5 exists because checks 1-4 never touched a write path. Across 57
- * extensions this suite was green while `created_by` was being stripped from
- * every insert, `tenant_id` was being taken from the request body, and a POS
- * sale could not be written at all — none of which a GET can see. An empty body
- * is the one request that can be sent to any route without knowing what it
- * wants, and a 5xx answer to it means the handler either does not validate
- * before it reaches SQL, or reaches SQL that does not match the schema. Both
- * were live defects found by hand in this audit.
+ * Check 4 exists because the others never touch a write path. An empty body is
+ * the one request that can be sent to any route without knowing what it wants,
+ * and a 5xx answer to it means the handler does not validate before it writes.
  *
  * Deliberate constraints:
  *   - `hono` and `kysely` are loaded via explicit file paths, NOT bare
@@ -127,34 +121,10 @@ const RECORDED_STUBS = new Set(
 const ENGINE_SRC = join(REPO, '..', 'zveltio', 'packages', 'engine', 'src');
 const ENGINE_LIB = join(ENGINE_SRC, 'lib', 'extensions');
 const capsP = import(join(ENGINE_LIB, 'capabilities.js'));
-const internalsP = import(join(ENGINE_LIB, 'internals.js'));
 const actionsP = import(join(ENGINE_LIB, 'actions.js'));
 const problemP = import(join(ENGINE_LIB, '..', 'problem.js'));
 const tenancyP = import(join(ENGINE_LIB, '..', 'tenancy', 'index.js'));
 const ddlP = import(join(ENGINE_LIB, '..', 'data', 'index.js'));
-
-/**
- * Members of `ctx.internals` that are the ENGINE's here, called through the
- * engine's own bag (`buildExtensionInternals`) and capability gate.
- *
- * They are what replaced the raw SQL #858 refuses on `"user"`, `zv_tenants`,
- * `zv_tenant_users`, `zv_audit_log` and the catalogue. Each one reads the tenant
- * the work RUNS as and refuses a god, an instance admin or another tenant's
- * account. A copy here would decide those questions for itself, and a test that
- * passes against a copy proves nothing about the product.
- */
-const ENGINE_MEMBERS = [
-  'isSingleTenantInstance',
-  'audit',
-  'getUserNames',
-  'exportUserData',
-  'resolveUserRole',
-  // The data API's read gate: a stub would answer every caller the same.
-  'checkAccess',
-  // The FIELD keyring: a stub hands an encrypted column back as `undefined`.
-  'maybeDecrypt',
-  'readScope',
-] as const;
 
 /**
  * `ctx.DDLManager` reads, the engine's: the catalogue an extension may not read
@@ -375,7 +345,6 @@ async function makeCtx(
     authed: boolean;
     admin: boolean;
     user?: { id: string; email: string };
-    grants?: ReadonlyArray<{ resource: string; action: string }>;
     /** The tenant requests run as (`mountForTest`'s); the default tenant when absent. */
     tenant?: string;
   },
@@ -482,18 +451,7 @@ async function makeCtx(
         },
       },
     );
-  const { buildExtensionInternals } = (await internalsP) as any;
   const { DDLManager: engineDDL } = (await ddlP) as any;
-  // The engine's bag behind the engine's gate, bound to this extension as the
-  // caller: what `provisionUser` records as the actor.
-  const engineBag = gateInternals(extName, buildExtensionInternals(), capabilities);
-  const engineMembers: Record<string, unknown> = {};
-  for (const m of ENGINE_MEMBERS) {
-    engineMembers[m] = async (...a: unknown[]) => {
-      await engineUsers();
-      return engineBag[m](...a);
-    };
-  }
   const ddlManager = new Proxy(
     {},
     {
@@ -532,11 +490,6 @@ async function makeCtx(
         },
       },
     },
-    // Exact resource and action, as the engine's Casbin matcher compares them:
-    // answering `admin` for every name could not tell `orders` from `data:orders`.
-    checkPermission: async (_uid: string, resource: string, action: string) =>
-      opts.admin ||
-      (opts.grants ?? []).some((g) => g.resource === resource && g.action === action),
     getUserRoles: async () => (opts.admin ? ['god'] : []),
     // `emitAsync` as well as `emit`: the host bus moved to the awaited form —
     // plain `emit` is EventEmitter's synchronous fan-out, which drops an async
@@ -567,7 +520,6 @@ async function makeCtx(
     // NOTE: anyStub()'s `get` trap ignores its target, so Object.assign onto it
     // is invisible. The real members have to be consulted BEFORE falling back.
     internals: gateInternals(extName, bindsCaller(realInternals({
-      ...engineMembers,
       // ── URL guards: REAL, all three ────────────────────────────────────
       //
       // These are the members whose stub fails OPEN, and the direction is decided
@@ -595,17 +547,7 @@ async function makeCtx(
       // Imported from the engine rather than reimplemented, so there is one list
       // of blocked addresses and the harness cannot drift into agreeing with a
       // guard the engine no longer has.
-      // `isTenantAdmin` is the SAME check as `ctx.checkPermission(uid, 'admin',
-      // '*')` — it is that call with a name (`permissions.ts:905`), and the two
-      // helpers exist so a call site says which of the two meanings it holds.
-      //
-      // So it must answer what `checkPermission` answers here, or moving a route
-      // from the bare form to the named one silently removes it from the
-      // harness's `admin` switch: the stub returns `undefined`, every gated route
-      // answers 403, and the suite stays green because nothing was exercising the
-      // allow path anyway. Measured on `content/pages/engine/editor.ts` — forcing
-      // its gate to deny left all 196 tests passing.
-      //
+      // The harness's `admin` switch.
       // `requireInstanceAdmin` is deliberately NOT aliased: it means something
       // genuinely different (whole-instance power), and a test that needs it
       // should say so rather than inherit a tenant-level answer.
@@ -670,7 +612,7 @@ async function makeCtx(
      * as `ctx.config?.x` — defensiveness against a shape only this file ever
      * produced. Giving it the real shape means those can stop, and means an
      * extension that reads `ctx.config.vars` is exercised rather than throwing
-     * on the first line of `register()`.
+     * at its first read.
      *
      * `vars` is empty on purpose: the contract suite runs an extension as an
      * instance that has configured nothing, which is the state a fresh install
@@ -772,14 +714,6 @@ async function tenantApp(tenant?: string, transaction = false, userId?: string):
 }
 
 export interface ContractOptions {
-  /** GET paths to skip in the route smoke (e.g. routes needing live externals). */
-  skipRoutes?: string[];
-  /** GET paths allowed to return 5xx (documented per-extension exceptions). */
-  allow500?: string[];
-  /** POST paths allowed to return 5xx on an empty body (documented exceptions). */
-  allow500Post?: string[];
-  /** POST paths to skip entirely in the write smoke (e.g. ones that call out). */
-  skipPostRoutes?: string[];
   /**
    * Extensions whose migrations must be applied first (repo-relative names,
    * e.g. 'hr/employees'). Mirrors a real cross-extension data dependency.
@@ -883,11 +817,9 @@ export async function mountForTest(
      * it the transaction sees its own tenant only.
      */
     transactionUser?: string;
-    /** Permissions a non-admin holds, matched exactly by `ctx.checkPermission`. */
-    grants?: ReadonlyArray<{ resource: string; action: string }>;
   } = {},
 ): Promise<{ app: any; publicRoutes: any[]; migrated: boolean; ctx: any }> {
-  const { authed = true, admin = true, user, grants } = opts;
+  const { authed = true, admin = true, user } = opts;
   const db = await getDb();
   const mod = await import(join(engineDir, 'index.js'));
   // Apply the extension's OWN migrations so DB-backed routes have their tables,
@@ -908,11 +840,11 @@ export async function mountForTest(
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null;
   if (manifest) await applyDeclared(relative(REPO, extDir), extDir, manifest);
   const wiring = await productionWiring(extDir, relative(REPO, extDir), mod.default);
-  const ctx = await makeCtx(db, { authed, admin, user, grants, tenant: opts.tenant }, publicRoutes, wiring);
-  // The manifest's declared routes (ADR 0039), mounted before `register` as the
-  // engine mounts them (`mountDeclaredRoutes`): the handler gets the request,
-  // the path parameters and the route host. Without this a test reached them
-  // only on a live engine (`onEngine`).
+  const ctx = await makeCtx(db, { authed, admin, user, tenant: opts.tenant }, publicRoutes, wiring);
+  // The manifest's declared routes (ADR 0039), mounted as the engine mounts them
+  // (`mountDeclaredRoutes`): the handler gets the request, the path parameters
+  // and the route host. Without this a test reached them only on a live engine
+  // (`onEngine`).
   for (const r of manifest?.routes ?? []) {
     const run = mod.default.routes?.[r.handler];
     if (typeof run !== 'function') {
@@ -931,7 +863,6 @@ export async function mountForTest(
       }),
     );
   }
-  await mod.default.register(app, ctx);
   // Mount collected root-level public routes on the same app so tests can hit
   // them at their absolute paths (mirrors the engine mounting them globally).
   for (const spec of publicRoutes) app.on(spec.method, spec.path, spec.handler);
@@ -986,10 +917,6 @@ export async function godAcrossFirms(
 export async function extensionContract(engineDir: string, opts: ContractOptions = {}) {
   const extDir = dirname(engineDir);
   const name = relative(REPO, extDir); // e.g. "hr/employees"
-  const skip = new Set(opts.skipRoutes ?? []);
-  const allow500 = new Set(opts.allow500 ?? []);
-  const allow500Post = new Set(opts.allow500Post ?? []);
-  const skipPost = new Set(opts.skipPostRoutes ?? []);
 
   d(`extension contract: ${name}`, () => {
     let ext: any;
@@ -998,13 +925,11 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
     // postgis not installed in the CI image) — route smoke must skip too.
     let envUnsupported = false;
 
-    it('packed engine/index.js loads and matches manifest.json', async () => {
+    it('packed engine/index.js loads', async () => {
       manifest = JSON.parse(readFileSync(join(extDir, 'manifest.json'), 'utf8'));
       const mod = await import(join(engineDir, 'index.js'));
       ext = mod.default;
       expect(ext).toBeDefined();
-      expect(ext.name).toBe(manifest.name);
-      expect(typeof ext.register).toBe('function');
     });
 
     it('migrations exist and apply cleanly', async () => {
@@ -1027,83 +952,56 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
       envUnsupported = !(await applyMigrations(ext));
     });
 
-    it('register(app, ctx) mounts without throwing', async () => {
-      const db = await getDb();
-      const app = await tenantApp();
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
-      expect(Array.isArray(app.routes)).toBe(true);
+    it('exports a handler for every declared route, and no other', () => {
+      const declared = (manifest.routes ?? []).map((r: { handler: string }) => r.handler);
+      expect(Object.keys(ext.routes ?? {}).sort()).toEqual([...new Set<string>(declared)].sort());
     });
 
-    it('no parameterless GET route crashes (authed admin)', async () => {
-      if (envUnsupported) return; // migrations env-skipped → tables absent by design
-      const db = await getDb();
-      const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
-      const gets: string[] = [
-        ...new Set(
-          (app.routes as Array<{ method: string; path: string }>)
-            .filter((r) => r.method === 'GET' && !r.path.includes(':') && !r.path.includes('*'))
-            .map((r) => r.path),
-        ),
-      ].filter((p) => !skip.has(p)).slice(0, 20);
-      for (const p of gets) {
-        const res = await app.request(p);
-        // 501/503 are legitimate "not implemented / not configured" states on a
-        // bare install (e.g. SAML without IdP config) — only crash-class fails.
-        if ([500, 502, 504].includes(res.status) && !allow500.has(p)) {
-          throw new Error(`${name} GET ${p} → ${res.status}: ${(await res.text()).slice(0, 300)}`);
-        }
-      }
-    });
-
-    it('no parameterless POST route crashes on an empty body', async () => {
-      if (envUnsupported) return; // migrations env-skipped → tables absent by design
-      const db = await getDb();
-      const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: true, admin: true }, undefined, await productionWiring(extDir, name, ext)));
-      const posts: string[] = [
-        ...new Set(
-          (app.routes as Array<{ method: string; path: string }>)
-            .filter((r) => r.method === 'POST' && !r.path.includes(':') && !r.path.includes('*'))
-            .map((r) => r.path),
-        ),
-      ]
-        .filter((p) => !skipPost.has(p))
-        .slice(0, 20);
-      const broken: string[] = [];
-      for (const p of posts) {
-        if (allow500Post.has(p)) continue;
-        const res = await app.request(p, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: '{}',
-        });
-        // 400/422 is the CORRECT answer here — the body is empty on purpose, and
-        // a route that says so is a route that validates. 401/403/404/409 are
-        // fine too. Only a crash is a defect: it means the missing fields
-        // travelled as far as the database.
-        if (res.status >= 500 && res.status !== 501 && res.status !== 503) {
-          broken.push(`POST ${p} → ${res.status}: ${(await res.text()).slice(0, 200)}`);
-        }
-      }
-      if (broken.length > 0) {
-        throw new Error(`${name} does not survive an empty body:\n  ${broken.join('\n  ')}`);
-      }
-    });
-
-    it('unauthenticated request does not crash', async () => {
-      if (envUnsupported) return; // migrations env-skipped → tables absent by design
-      const db = await getDb();
-      const app = await tenantApp(undefined, true);
-      await ext.register(app, await makeCtx(db, { authed: false, admin: false }, undefined, await productionWiring(extDir, name, ext)));
-      const first = (app.routes as Array<{ method: string; path: string }>).find(
-        (r) => r.method === 'GET' && !r.path.includes(':') && !r.path.includes('*'),
+    it('no declared route crashes on an empty request', async () => {
+      const routes = ((manifest.routes ?? []) as Array<{ method: string; path: string }>).filter(
+        (r) => !r.path.includes(':'),
       );
-      if (!first) return;
-      const res = await app.request(first.path);
-      expect([500, 502, 504]).not.toContain(res.status);
-    });
+      if (envUnsupported || routes.length === 0) return;
+      const e = await onEngine(engineDir);
+      try {
+        const cookie = await e.harness.createGodSession(e.engineApp, e.db);
+        const broken: string[] = [];
+        for (const r of routes) {
+          for (const session of [{ cookie }, {}]) {
+            const res = await e.app.request(`/ext/${name}${r.path}`, {
+              method: r.method,
+              headers: { 'content-type': 'application/json', ...session },
+              ...(r.method === 'GET' ? {} : { body: '{}' }),
+            });
+            // 501 and 503 say "not configured", which a fresh install is.
+            if (res.status >= 500 && res.status !== 501 && res.status !== 503) {
+              broken.push(`${r.method} ${r.path} → ${res.status}: ${(await res.text()).slice(0, 300)}`);
+            }
+          }
+        }
+        expect(broken).toEqual([]);
+      } finally {
+        await e.done();
+      }
+    }, 180_000);
   });
+}
+
+/**
+ * The collections other extensions' tests left in the shared database. An
+ * extension that asks whether another is installed would find it, depending on
+ * which file ran first.
+ */
+async function dropLeftovers(db: any, sql: any, harness: any, DDLManager: any): Promise<void> {
+  const { rows } = await sql`SELECT name FROM zvd_collections WHERE owner_extension IS NOT NULL ORDER BY created_at DESC`.execute(db);
+  const names = rows.map((r: { name: string }) => r.name);
+  if (!names.length) return;
+  await sql`DELETE FROM zvd_relations WHERE source_collection IN (${sql.join(names)})`.execute(db);
+  await sql`DELETE FROM zvd_rls_policies WHERE collection IN (${sql.join(names)})`.execute(db);
+  await sql`DELETE FROM zv_validation_rules WHERE collection IN (${sql.join(names)})`.execute(db);
+  for (const name of names) await harness.dropTestCollection(db, name);
+  // The engine keeps a definition 30 seconds: a read of a dropped collection would fail, not find nothing.
+  DDLManager.invalidateCache();
 }
 
 /**
@@ -1116,11 +1014,13 @@ export async function extensionContract(engineDir: string, opts: ContractOptions
  * `secret` fields (ADR 0024).
  *
  * `app` serves `/ext/<name>/…`; `engineApp` is the engine's own (`/api/…`).
+ * `beside` names extensions of this repository to load first, the way it is loaded:
+ * those whose actions it runs.
  * Call `done()` from `afterAll`: it unloads the registry row, drops the
  * declared collections and gives the god seat back to the harness user, which
  * the suite's `harness.createGodSession` took (see `seatHarnessGod`).
  */
-export async function onEngine(engineDir: string): Promise<{
+export async function onEngine(engineDir: string, { beside = [] }: { beside?: string[] } = {}): Promise<{
   app: any;
   engineApp: any;
   db: any;
@@ -1148,14 +1048,21 @@ export async function onEngine(engineDir: string): Promise<{
   const { toJsonb } = await mod('lib/jsonb.js');
 
   const { app: engineApp, db } = await harness.getTestApp();
-  await applyDeclared(name, extDir, manifest);
+  const { DDLManager } = await mod('lib/data/index.js');
+  await dropLeftovers(db, sql, harness, DDLManager);
+  const others = beside.map((other) => {
+    const dir = join(REPO, other);
+    return { name: other, dir, manifest: JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) };
+  });
+  const all = [...others, { name, dir: extDir, manifest }];
+  for (const x of all) await applyDeclared(x.name, x.dir, x.manifest);
   const app = new Hono();
   app.use('/ext/*', sessionPrefetch(getAuth(), db));
   app.use('/ext/*', tenantMiddleware);
   app.use('/ext/*', tenantMembershipMiddleware(getAuth(), createRequestScopedDb(db)));
   app.use('/ext/*', extensionAuthGate(getAuth(), db));
   const fx = workerFixtures(db, app);
-  await fx.loadDir(extDir);
+  for (const x of all) await fx.loadDir(x.dir);
   invalidateActivationCache();
   return {
     app,
@@ -1165,16 +1072,19 @@ export async function onEngine(engineDir: string): Promise<{
     harness,
     done: async () => {
       await fx.stop();
-      await sql`DELETE FROM zv_extension_registry WHERE name = ${name}`.execute(db);
-      // dropTestCollection leaves the relation rows; a later apply of the same
-      // collections would then build foreign keys onto columns not there yet.
-      // It leaves the row rules too: a later apply would keep a declared rule
-      // the files no longer declare, as if an operator had added it.
-      if (manifest.collections?.length) {
-        await sql`DELETE FROM zvd_relations WHERE source_collection IN (${sql.join(manifest.collections)})`.execute(db);
-        await sql`DELETE FROM zvd_rls_policies WHERE collection IN (${sql.join(manifest.collections)})`.execute(db);
+      for (const x of all.toReversed()) {
+        await sql`DELETE FROM zv_extension_registry WHERE name = ${x.name}`.execute(db);
+        const collections: string[] = x.manifest.collections ?? [];
+        // dropTestCollection leaves the relation rows; a later apply of the same
+        // collections would then build foreign keys onto columns not there yet.
+        // It leaves the row rules too: a later apply would keep a declared rule
+        // the files no longer declare, as if an operator had added it.
+        if (collections.length) {
+          await sql`DELETE FROM zvd_relations WHERE source_collection IN (${sql.join(collections)})`.execute(db);
+          await sql`DELETE FROM zvd_rls_policies WHERE collection IN (${sql.join(collections)})`.execute(db);
+        }
+        for (const c of collections.toReversed()) await harness.dropTestCollection(db, c);
       }
-      for (const c of [...(manifest.collections ?? [])].reverse()) await harness.dropTestCollection(db, c);
       await seatHarnessGod();
     },
   };

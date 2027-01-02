@@ -1,0 +1,16 @@
+{
+  "operations.fleet.cost": "Cost",
+  "operations.fleet.date": "Data",
+  "operations.fleet.km": "Kilometraj",
+  "operations.fleet.notes": "Lucrări",
+  "operations.fleet.number": "Număr",
+  "operations.fleet.papers": "Acte",
+  "operations.fleet.recordService": "Înregistrează o vizită la service",
+  "operations.fleet.renew": "Reînnoiește",
+  "operations.fleet.services": "Vizite la service",
+  "operations.fleet.settings": "Setări",
+  "operations.fleet.title": "Parc auto",
+  "operations.fleet.validUntil": "Valabil până la",
+  "operations.fleet.vehicle": "Vehicul",
+  "operations.fleet.vehicles": "Vehicule"
+}

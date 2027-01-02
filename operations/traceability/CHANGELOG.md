@@ -1,5 +1,23 @@
 # Changelog
 
+## 4.1.2 (2027-01-02)
+
+- Critical-point checks sent together when an order is completed carry the same time, so the HACCP report lists them by name; they could come in the order they were written.
+
+## 4.1.1 (2027-01-01)
+
+- fix: the title of a sheet of labels reads well for one lot too
+- fix: the checks in the HACCP report stand in the order they were made, and the lines of an invoice are given lots in their own order
+- chore: leaves out texts no screen shows any more
+
+## 4.1.0 (2027-01-01)
+
+- feat: **From an invoice** proposes a lot for each line that is a traced product: the one that expires first and still holds enough. Where none does, the dispatch waits for a lot to be assigned
+
+## 4.0.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 4.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

@@ -4,9 +4,9 @@
 // person files it in SPV and records that here. What was filed stays as it was;
 // a document changed later corrects the next return.
 import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/extension';
-import { type Host, type Row, all, bookedLines, day, load, money } from './actions.js';
+import { type Host, type Row, VAT_KINDS, all, bookedLines, day, load, money } from './actions.js';
 import { type Amounts, type Kind, type Line, ROWS, type Waits, periodOf, returnRows, returnXml } from './d300.js';
-import { installed, ratesFor } from './documents.js';
+import { boughtOf, installed, ratesFor } from './documents.js';
 import { type FirmVat, toCents } from './entries.js';
 import { type Noted, type Part, type Parts, corrections, noteParts, noteRates, purchaseParts, saleParts } from './vat.js';
 
@@ -88,7 +88,7 @@ async function everyPart(host: Host): Promise<Parts> {
       saleParts(
         {
           invoice,
-          lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text(l.product_id)) })),
+          lines: (lines.get(id) ?? []).map((l) => ({ base: n(l.quantity) * n(l.unit_price), goods: goods.has(text(l.product_id)), advance: Boolean(l.advance) })),
           notes,
           payments,
           noteRates: new Map(notes.map((c) => [text(c.id), ratesOf(c)])),
@@ -99,10 +99,23 @@ async function everyPart(host: Host): Promise<Parts> {
   }
   for (const c of notesOf.get('') ?? []) take(noteParts(c, ratesOf(c), await ratesFor(run, text(c.currency) || 'RON', [day(c.issue_date)])));
 
+  // VAT booked by hand that says what it is for: a customs declaration, a day at the till. Its reversal takes it back on its own day.
+  const byHand = await all(host, 'journal_lines', { vat_kind: { in: Object.keys(VAT_KINDS) } });
+  const entries = new Map((await among(host, 'journal_entries', 'id', [...new Set(byHand.map((l) => text(l.entry_id)))])).map((e) => [text(e.id), e]));
+  for (const l of byHand) {
+    const e = entries.get(text(l.entry_id));
+    const kind = VAT_KINDS[text(l.vat_kind)];
+    if (!kind || !e || e.status === 'draft') continue;
+    const net = toCents(l.debit) - toCents(l.credit);
+    const vat = kind.on === '4427' ? -net : net;
+    out.parts.push({ key: `journal_lines:${l.id}`, date: day(e.date), number: text(e.reference), partner: text(l.partner) || text(e.description).slice(0, 120), row: kind.row, base: Math.sign(vat) * toCents(l.vat_base), vat });
+  }
+
   const bought = (await installed(all(host, 'purchase_invoices', { status: { in: ['approved', 'partially_paid', 'paid'] } }))) ?? [];
   const paid = by((await installed(all(host, 'purchase_payments', {}))) ?? [], 'invoice_id');
   const posted = new Map((await all(host, 'posted_documents', { kind: 'purchase' })).map((p) => [text(p.key), p]));
   const codes = new Map((await all(host, 'accounts', {})).map((a) => [text(a.id), text(a.code)]));
+  const splits = by(await all(host, 'purchase_parts', {}), 'document_id');
   const c = await company(host);
   const now: FirmVat = c.vat_on_collection ? 'cash' : 'normal';
   for (const invoice of bought) {
@@ -110,7 +123,7 @@ async function everyPart(host: Host): Promise<Parts> {
     const p = posted.get(`purchase_invoices:${invoice.id}`);
     const code = codes.get(text(p?.account_id));
     const rateAt = await ratesFor(run, text(invoice.currency) || 'RON', [day(invoice.issue_date), ...payments.map((x) => day(x.payment_date))]);
-    take(purchaseParts({ invoice, payments }, (p?.firm_vat as FirmVat | null) ?? now, rateAt, code ? { code, chosen: p?.to_check !== 'account' } : null));
+    take(purchaseParts({ invoice, payments, bought: boughtOf(p, splits.get(text(p?.id)) ?? [], codes) }, (p?.firm_vat as FirmVat | null) ?? now, rateAt, code ? { code, chosen: p?.to_check !== 'account' } : null));
   }
   return out;
 }
@@ -171,7 +184,9 @@ async function compute(host: Host, report: Row): Promise<Row> {
   });
   const at = (row: string) => rows[row] as Amounts;
   if (books) {
-    const off = Math.max(Math.abs(money(books.collected) - at('19').vat), Math.abs(money(books.deductible) - at('30').vat));
+    // The books hold on 4426 only what is taken back.
+    const lost = money(parts.reduce((s, p) => s + (p.row === '31' ? p.vat : 0), 0));
+    const off = Math.max(Math.abs(money(books.collected) - at('19').vat), Math.abs(money(books.deductible) - at('30').vat - lost));
     if (off > ROUNDING) notes.unshift({ ...NAMELESS, note: 'books_differ', amount: toCents(off) });
   }
 

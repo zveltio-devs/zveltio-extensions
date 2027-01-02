@@ -15,6 +15,10 @@ products**, which it needs.
 4. When the goods come, **Reception note for everything ordered**, or **Record
    reception** when something is missing or differs; write it under discrepancies.
 5. **Confirm** the note, and **Mark received** on the order.
+6. **Tie an invoice**: the supplier's invoices that name the order, or the one whose number
+   you give, from **Supplier invoices**.
+
+A line names a product by its SKU, or is described in words.
 
 The order and the note both print as PDF.
 

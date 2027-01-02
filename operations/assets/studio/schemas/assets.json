@@ -120,7 +120,9 @@
         "code",
         "category",
         "description",
+        "catalogue_code",
         "serial_number",
+        "supplier_id",
         "supplier",
         "location",
         "purchase_date",
@@ -137,6 +139,7 @@
         "disposal_loss_account_id"
       ],
       "pick": {
+        "supplier_id": "partners",
         "depreciation_account_id": "accounts",
         "accumulated_dep_account_id": "accounts",
         "asset_account_id": "accounts",

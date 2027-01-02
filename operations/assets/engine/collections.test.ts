@@ -6,6 +6,7 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { applyDependencies } from '../../../testing/ext-harness';
 
 const ENGINE = join(import.meta.dir, '../../../../zveltio/packages/engine/src');
 const EXT_DIR = join(import.meta.dir, '..');
@@ -36,6 +37,7 @@ d(`${NAME}: declared collections`, () => {
     );
     ({ db } = await getTestApp());
     const files = await readDeclaredCollections(NAME, EXT_DIR, COLLECTIONS, manifest.integrity?.schemaSha256);
+    await applyDependencies(manifest);
     await applyDeclaredCollections(db, NAME, files, true);
     // `false` is the boot / firm-activation path: it throws while any step is owed.
     await applyDeclaredCollections(db, NAME, files, false);

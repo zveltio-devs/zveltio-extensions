@@ -246,6 +246,19 @@ describe('a parcel under way', () => {
     expect(d.order_()).toMatchObject({ status: 'delivered', payment_status: 'paid' });
   }, 30_000);
 
+  it('refused, then taken out again and delivered, is followed to the end', async () => {
+    const events: Row[] = [{ id: 'S6' }];
+    const s = underWay({ status: 'shipped' }, { state: 'sent' }, events);
+    await s.run('followParcels');
+    expect(s.parcel(s.p.id).state).toBe('returned');
+    expect(s.parcel(s.p.id).next_look_at).toBeTruthy();
+    events.push({ id: 'S35' }, { id: 'S2' });
+    await s.act('checkParcel', { id: s.p.id });
+    await s.drain();
+    expect(s.parcel(s.p.id)).toMatchObject({ state: 'delivered', next_look_at: null });
+    expect(s.order_().status).toBe('delivered');
+  }, 30_000);
+
   it('delivered with nothing to collect, leaves the payment as it was', async () => {
     const s = underWay({}, {}, [{ id: 'S2' }]);
     await s.run('followParcels');
@@ -305,6 +318,8 @@ describe('what the couriers say', () => {
     expect(samedayWhere({ expeditionHistory: [{ statusLabel: 'Coletul nu a fost livrat' }] })).toBe('moving');
     const fan = (...events: Row[]) => fanWhere({ data: [{ events }] });
     expect([fan({ id: 'S6' }, { id: 'S2' }), fan({ id: 'S43', name: 'Retur' }, { id: 'S2' }), fan({ id: 'S15' }), fan({ id: 'S3', name: 'Livrat' })]).toEqual(['returned', 'returned', 'returned', 'moving']);
+    const again = [{ id: 'S6' }, { id: 'S35' }];
+    expect([fan(...again), fan(...again, { id: 'S2' }), fan(...again, { id: 'S43' }, { id: 'S2' })]).toEqual(['moving', 'delivered', 'returned']);
   });
 
   it('is read to the last page, and no further', async () => {
@@ -323,4 +338,79 @@ describe('what the couriers say', () => {
     expect(townKey('Târgu Mureş')).toBe('targumures');
     expect(townKey('București, Sectorul 4')).toBe('bucuresti');
   });
+});
+
+describe('the price of a delivery', () => {
+  const PRICES: Record<string, Route> = {
+    'POST /api/awb/estimate-cost': () => ({ body: { amount: 17.856, currency: 'RON', time: 24 } }),
+    'GET /api/PickupLocations': () => ({ body: [{ LocationId: 3, LocalityId: 150, CountyName: 'Brasov', LocalityName: 'Brasov' }] }),
+    'POST /api/ShippingCalculation': () => ({ body: { Subtotal: 21.5, Tax: 4.52, GrandTotal: 26.02 } }),
+    'GET /reports/awb/internal-tariff': () => ({ body: { status: 'success', data: { costNoVAT: 19.2, vat: 4.03, total: 23.23 } } }),
+  };
+  const lines = [{ product_id: 'MUG', quantity: 2 }];
+  const to = { shipping_city: 'Cluj-Napoca', shipping_region: 'Cluj' };
+  const buyer = { customer_email: 'ana@example.ro', customer_name: 'Ana', lines };
+  const priced = (courier: string, over: Record<string, Route> = {}) => {
+    const s = shop(couriers([], { ...PRICES, ...over }));
+    const p = s.put('products', { sku: 'MUG', name: 'Mug', currency: 'RON', is_active: true });
+    s.put('ec_products', { product_id: p.id, sku: 'MUG', slug: 'mug', status: 'active', price: '50', weight: '0.35', track_inventory: false });
+    const zone = s.put('ec_shipping_zones', { name: 'Romania', countries: [], regions: [], is_active: true });
+    const rate = s.put('ec_shipping_rates', { zone_id: zone.id, name: 'Courier', type: 'courier', courier, price: '25', is_active: true });
+    return { ...s, rate, quote: (id: string) => s.table('ec_delivery_quotes').get(id)! };
+  };
+
+  it.each([
+    ['sameday', 17.86],
+    ['cargus', 21.5],
+    ['fancourier', 19.2],
+  ])('is asked of %s, and is what the buyer pays', async (courier, price) => {
+    const s = priced(courier as string);
+    const q = await s.act('askDeliveryPrice', { shipping_rate_id: s.rate.id, lines, ...to });
+    expect(q).toMatchObject({ state: 'asking', weight: 0.7, cod: 0, town_key: 'clujnapoca' });
+    expect((await s.act('askDeliveryPrice', { shipping_rate_id: s.rate.id, lines, ...to })).id).toBe(q.id);
+    expect(s.queued).toHaveLength(1);
+    expect(await refusal(s.act('checkout', { ...buyer, ...to, shipping_rate_id: s.rate.id, quote_id: q.id }))).toBe('delivery_quote');
+    await s.drain();
+    expect(s.quote(q.id)).toMatchObject({ state: 'ready', price, error: null });
+    const o = await s.act('checkout', { ...buyer, ...to, shipping_rate_id: s.rate.id, quote_id: q.id });
+    expect(o).toMatchObject({ shipping_cost: price, courier });
+  }, 30_000);
+
+  it('is not good for another town, a heavier cart, or after it expired', async () => {
+    const s = priced('sameday');
+    const q = await s.act('askDeliveryPrice', { shipping_rate_id: s.rate.id, lines, ...to });
+    await s.drain();
+    const order = (over: Row) => refusal(s.act('checkout', { ...buyer, ...to, shipping_rate_id: s.rate.id, quote_id: q.id, ...over }));
+    expect(await order({ shipping_city: 'Turda' })).toBe('delivery_quote');
+    expect(await order({ lines: [{ product_id: 'MUG', quantity: 3 }] })).toBe('delivery_quote');
+    s.table('ec_delivery_quotes').set(q.id, { ...s.quote(q.id), expires_at: new Date(Date.now() - 1000).toISOString() });
+    expect(await order({})).toBe('delivery_quote');
+    const again = await s.act('askDeliveryPrice', { shipping_rate_id: s.rate.id, lines, ...to });
+    expect(again.id).not.toBe(q.id);
+  }, 30_000);
+
+  it('that does not come leaves the price of the rate, and says why', async () => {
+    const s = priced('cargus', { 'POST /api/ShippingCalculation': () => ({ status: 400, body: { message: 'Unknown locality' } }) });
+    const old = s.put('ec_delivery_quotes', { state: 'ready', expires_at: new Date(Date.now() - 3 * 86_400_000).toISOString() });
+    const q = await s.act('askDeliveryPrice', { shipping_rate_id: s.rate.id, lines, ...to });
+    await s.drain();
+    expect(s.quote(q.id)).toMatchObject({ state: 'failed', error: 'Cargus answered 400: Unknown locality' });
+    expect(s.quote(old.id)).toBeUndefined();
+    expect((await s.act('checkout', { ...buyer, ...to, shipping_rate_id: s.rate.id })).shipping_cost).toBe(25);
+    expect((await s.act('askDeliveryPrice', { shipping_rate_id: s.rate.id, lines, ...to })).id).not.toBe(q.id);
+  }, 30_000);
+
+  it('to a locker is asked for that locker, of its own courier', async () => {
+    const s = priced('sameday');
+    const locker = s.put('ec_lockers', { name: 'easybox', courier: 'sameday', external_id: '88', town: 'Cluj-Napoca', town_key: 'clujnapoca', is_active: true });
+    const other = s.put('ec_lockers', { name: 'FANbox', courier: 'fancourier', external_id: 'F1', town: 'Cluj-Napoca', town_key: 'clujnapoca', is_active: true });
+    expect(await refusal(s.act('askDeliveryPrice', { shipping_rate_id: s.rate.id, lines, locker_id: other.id }))).toBe('locker_of_another');
+    const q = await s.act('askDeliveryPrice', { shipping_rate_id: s.rate.id, lines, ...to, locker_id: locker.id, cash_on_delivery: true });
+    await s.drain();
+    const asked = Object.fromEntries(new URLSearchParams(s.seen.find((r) => r.url.endsWith('/estimate-cost'))!.body));
+    expect(asked).toMatchObject({ service: '15', lockerLastMile: '88', cashOnDelivery: '100', packageWeight: '0.7' });
+    const o = { ...buyer, ...to, shipping_rate_id: s.rate.id, quote_id: q.id };
+    expect(await refusal(s.act('checkout', o))).toBe('delivery_quote');
+    expect((await s.act('checkout', { ...o, locker_id: locker.id })).shipping_cost).toBe(17.86);
+  }, 30_000);
 });

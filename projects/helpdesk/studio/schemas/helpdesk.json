@@ -18,6 +18,10 @@
           "label": "common.col.title"
         },
         {
+          "field": "customer_id",
+          "label": "projects.helpdesk.ui.customer_id"
+        },
+        {
           "field": "requester_email",
           "label": "common.col.email"
         },
@@ -97,6 +101,7 @@
           "label": "projects.helpdesk.btn.new",
           "prompt": [
             "title",
+            "customer_id",
             "requester_email",
             "requester_name",
             "category_id",
@@ -105,6 +110,7 @@
             "description"
           ],
           "pick": {
+            "customer_id": "partners",
             "category_id": "ticket_categories"
           }
         },

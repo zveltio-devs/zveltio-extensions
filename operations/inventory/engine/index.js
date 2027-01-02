@@ -5,11 +5,13 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
+  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message) {
+  constructor(status, code, message, errors) {
     super(message);
     this.status = status;
     this.code = code;
+    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -96,7 +98,7 @@ async function stockItem(host, productId) {
   if (item)
     return item;
   return host.collections.insert(ITEMS, { product_id: productId }).catch((err) => {
-    if (err.code === "23505")
+    if (err.code === "unique_violation")
       throw productBusy();
     throw err;
   });
@@ -130,24 +132,107 @@ var moveStock = async (input, host) => {
   const product = await load(host, PRODUCTS, d.product_id, "product");
   if (product.kind === "service")
     throw new ActionRefusal(409, "not_stocked", `${product.name} is a service and has no stock.`);
-  await stockItem(host, d.product_id);
+  const item = await stockItem(host, d.product_id);
   const q = qty(d.quantity);
   await shift(host, d.product_id, d.warehouse_id, d.type === "out" || transfer ? -q : q);
   if (transfer)
     await shift(host, d.product_id, d.destination_warehouse_id, q);
-  const costed = d.type === "in" && d.unit_cost !== undefined;
-  const avg = costed ? await average(host, d.product_id, q, d.unit_cost) : null;
+  const adds = d.type === "in" || d.type === "return" || d.type === "adjustment";
+  const own = adds ? d.unit_cost : undefined;
+  const avg = own === undefined ? null : await average(host, d.product_id, q, own);
   return host.collections.insert(MOVES, {
     product_id: d.product_id,
     warehouse_id: d.warehouse_id,
     destination_warehouse_id: d.destination_warehouse_id ?? null,
     type: d.type,
     quantity: q,
-    unit_cost: d.unit_cost ?? null,
+    unit_cost: own ?? (d.type === "in" ? null : knownCost(item)),
     avg_cost_after: avg,
     reference: d.reference ?? null,
     note: d.note ?? null
   });
+};
+var takeOut = async (input, host) => {
+  const d = input;
+  const wanted = new Map;
+  for (const l of d.lines)
+    wanted.set(l.product_id, qty((wanted.get(l.product_id) ?? 0) + Number(l.quantity)));
+  const warehouses = (await all(host, "warehouses", { for_shop: true, is_active: true })).sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  const ids = [...wanted.keys()].sort();
+  const kept = new Map((warehouses.length ? await all(host, ITEMS, { product_id: { in: ids } }) : []).map((i) => [String(i.product_id), i]));
+  let moved = 0;
+  for (const id of ids.filter((x) => kept.has(x))) {
+    const q = wanted.get(id);
+    const held = new Map((await all(host, LEVELS, { product_id: id })).map((l) => [String(l.warehouse_id), qty(l.quantity)]));
+    const from = warehouses.find((w) => (held.get(String(w.id)) ?? 0) >= q);
+    if (!from) {
+      const product = await load(host, PRODUCTS, id, "product");
+      const most = Math.max(...warehouses.map((w) => held.get(String(w.id)) ?? 0));
+      throw new ActionRefusal(409, "insufficient_stock", `${product.name}: ${q} to send and only ${most} in one warehouse that supplies the shop.`);
+    }
+    await shift(host, id, String(from.id), -q);
+    await host.collections.insert(MOVES, { product_id: id, warehouse_id: from.id, type: "out", quantity: q, unit_cost: knownCost(kept.get(id)), reference: d.reference });
+    moved++;
+  }
+  return { moved };
+};
+async function warehouseNamed(host, name) {
+  const found = await all(host, "warehouses", { is_active: true });
+  const same = (w) => String(w.name).trim().toLowerCase() === name?.trim().toLowerCase();
+  const of = name ? found.filter(same) : found;
+  if (of.length === 1)
+    return of[0];
+  const names = found.map((w) => w.name).sort().join(", ");
+  if (!names)
+    throw new ActionRefusal(409, "no_warehouse", "Add a warehouse in Inventory first.");
+  throw new ActionRefusal(409, "which_warehouse", `Say which warehouse the goods go into: ${names}.`);
+}
+var takeIn = async (input, host) => {
+  const d = input;
+  const order = d.order ? await first(host, "purchase_orders", { number: d.order.trim() }) : null;
+  if (order && ["partial", "received"].includes(String(order.status))) {
+    throw new ActionRefusal(409, "already_received", `Goods of order ${order.number} were received on the order; what is left comes in there too.`);
+  }
+  const warehouse = await warehouseNamed(host, d.warehouse);
+  let moved = 0;
+  for (const l of [...d.lines].sort((x, y) => x.product_id.localeCompare(y.product_id))) {
+    const product = await load(host, PRODUCTS, l.product_id, "product");
+    const q = qty(l.quantity);
+    if (product.kind === "service" || q <= 0)
+      continue;
+    await shift(host, l.product_id, String(warehouse.id), q);
+    const avg = await average(host, l.product_id, q, l.unit_cost);
+    await host.collections.insert(MOVES, {
+      product_id: l.product_id,
+      warehouse_id: warehouse.id,
+      type: "in",
+      quantity: q,
+      unit_cost: l.unit_cost,
+      avg_cost_after: avg,
+      reference: d.reference
+    });
+    moved++;
+  }
+  return { moved, warehouse: warehouse.name };
+};
+var putBack = async (input, host) => {
+  const { reference } = input;
+  const out = new Map;
+  for (const m of await all(host, MOVES, { reference })) {
+    const key = `${m.product_id} ${m.warehouse_id}`;
+    const at = out.get(key) ?? { product_id: String(m.product_id), warehouse_id: String(m.warehouse_id), quantity: 0, unit_cost: null };
+    at.quantity = qty(at.quantity + (m.type === "out" ? 1 : -1) * Number(m.quantity));
+    if (m.type === "out" && m.unit_cost != null)
+      at.unit_cost = Number(m.unit_cost);
+    out.set(key, at);
+  }
+  const back = [...out.values()].filter((x) => x.quantity > 0).sort((x, y) => x.product_id.localeCompare(y.product_id));
+  for (const x of back) {
+    await shift(host, x.product_id, x.warehouse_id, x.quantity);
+    const avg = x.unit_cost === null ? null : await average(host, x.product_id, x.quantity, x.unit_cost);
+    await host.collections.insert(MOVES, { ...x, type: "return", avg_cost_after: avg, reference });
+  }
+  return { moved: back.length };
 };
 async function series(host) {
   const s = await first(host, SERIES, {});
@@ -156,7 +241,7 @@ async function series(host) {
   const res = await host.collections.list("purchase_orders", { sort: "number", order: "desc", limit: 1, count: "none" });
   const last = Number(/(\d+)$/.exec(String((res.records ?? [])[0]?.number ?? ""))?.[1] ?? 0);
   return host.collections.insert(SERIES, { next_number: last + 1 }).catch((err) => {
-    if (err.code === "23505")
+    if (err.code === "unique_violation")
       throw seriesBusy();
     throw err;
   });
@@ -245,6 +330,11 @@ var receivePurchaseOrder = async (input, host) => {
   }
   if (!po.warehouse_id)
     throw new ActionRefusal(409, "no_warehouse", "Name the warehouse the order is received into first.");
+  const foreign = String(po.currency ?? "RON") !== "RON";
+  if (foreign && !d.exchange_rate) {
+    throw new ActionRefusal(409, "exchange_rate", `The order is in ${po.currency}: say how many lei one is worth on the day the goods came in.`);
+  }
+  const inLei = (cost) => foreign ? Math.round(Number(cost) * d.exchange_rate * 1e4) / 1e4 : Number(cost);
   const warehouseId = String(po.warehouse_id);
   await host.collections.update("purchase_orders", d.id, { status: po.status }, { expect: { status: [String(po.status)] } });
   const receiving = d.lines ?? (await all(host, "purchase_order_lines", { po_id: po.id })).map((l) => ({ line_id: String(l.id), quantity_received: qty(Number(l.quantity_ordered) - Number(l.quantity_received)) })).filter((l) => l.quantity_received > 0);
@@ -262,16 +352,16 @@ var receivePurchaseOrder = async (input, host) => {
     if (recv.batch_number) {
       const key = { product_id: line.product_id, warehouse_id: warehouseId, batch_number: recv.batch_number };
       const batch = await first(host, "product_batches", key);
-      batchId = batch ? (await host.collections.update("product_batches", String(batch.id), { quantity: qty(Number(batch.quantity) + q) }, { expect: { quantity: [String(batch.quantity)] } })).id : (await host.collections.insert("product_batches", { ...key, quantity: q, expiry_date: recv.expiry_date ?? null, unit_cost: line.unit_cost })).id;
+      batchId = batch ? (await host.collections.update("product_batches", String(batch.id), { quantity: qty(Number(batch.quantity) + q) }, { expect: { quantity: [String(batch.quantity)] } })).id : (await host.collections.insert("product_batches", { ...key, quantity: q, expiry_date: recv.expiry_date ?? null, unit_cost: inLei(line.unit_cost) })).id;
     }
     await shift(host, productId, warehouseId, q);
-    const avg = await average(host, productId, q, Number(line.unit_cost));
+    const avg = await average(host, productId, q, inLei(line.unit_cost));
     await host.collections.insert(MOVES, {
       product_id: productId,
       warehouse_id: warehouseId,
       type: "in",
       quantity: q,
-      unit_cost: line.unit_cost,
+      unit_cost: inLei(line.unit_cost),
       avg_cost_after: avg,
       reference: po.number,
       batch_id: batchId,
@@ -283,9 +373,9 @@ var receivePurchaseOrder = async (input, host) => {
   return host.collections.update("purchase_orders", d.id, { status, received_date: d.received_date ?? todayIn(host.timezone) }, { expect: { status: [String(po.status)] } });
 };
 var receiveLine = async (input, host) => {
-  const { received_date, ...line } = input;
+  const { received_date, exchange_rate, ...line } = input;
   const row = await load(host, "purchase_order_lines", line.line_id, "order_line");
-  return receivePurchaseOrder({ id: row.po_id, received_date, lines: [line] }, host);
+  return receivePurchaseOrder({ id: row.po_id, received_date, exchange_rate, lines: [line] }, host);
 };
 var SHOWN = 200;
 var NONE = "00000000-0000-0000-0000-000000000000";
@@ -315,6 +405,7 @@ var showLowStock = async (input, host) => {
   };
 };
 var unitCost = (item) => Number(item.avg_cost ?? item.cost_price ?? 0);
+var knownCost = (item) => item.avg_cost == null && !Number(item.cost_price ?? 0) ? null : unitCost(item);
 var valuation = async (_input, host) => {
   const rows = (await holdings(host)).map(({ item, product, total_stock }) => ({
     id: product.id,
@@ -365,6 +456,9 @@ var showExpiring = async (input, host) => {
 };
 var inventoryActions = {
   moveStock,
+  takeOut,
+  takeIn,
+  putBack,
   createPurchaseOrder,
   sendPurchaseOrder,
   cancelPurchaseOrder,
@@ -380,11 +474,7 @@ var inventoryActions = {
 
 // engine/index.ts
 var extension = {
-  name: "operations/inventory",
-  category: "operations",
-  mountStrategy: "subapp",
-  actions: inventoryActions,
-  async register() {}
+  actions: inventoryActions
 };
 var engine_default = extension;
 export {
