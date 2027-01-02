@@ -140,6 +140,21 @@ d('storage/cloud — file versions', () => {
     expect(await fileRow(fileId)).toBeDefined();
   });
 
+  it('owns a file no other version names, so deleting one version takes no file of another', async () => {
+    const u = who.pruner;
+    const give = (fileId: string, file: string) => act(u, 'addFileVersion', { file_id: fileId, file, $files: { read: [file] } });
+    const drop = (id: string) =>
+      e.engineApp.request(`/api/data/${V}/${id}`, { method: 'DELETE', headers: { cookie: u.cookie } });
+    // `other` has a history of its own; `twice` is given two times.
+    const [fileId, other, twice] = [await original(u), await original(u), await original(u)];
+    await upload(u, other, `${tag}-o2.txt`);
+    for (const f of [other, twice, twice]) expect((await give(fileId, f)).status).toBe(200);
+    const [, v2, , v4] = await history(fileId);
+    for (const v of [v2!, v4!]) expect((await drop(v.id)).ok).toBe(true);
+    expect(await fileRow(other)).toBeDefined();
+    expect(await fileRow(twice)).toBeDefined();
+  });
+
   it('keeps an old version while one restored from it is kept', async () => {
     const u = who.pruner;
     const fileId = await original(u);

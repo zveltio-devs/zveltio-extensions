@@ -328,7 +328,8 @@ var addFileVersion = async (input, host) => {
   if (!host.files)
     throw new Error("This engine gives actions no host.files.");
   await host.files.read(file);
-  const owns = file.toLowerCase() !== file_id.toLowerCase();
+  const named = async (field) => (await host.collections.list(VERSIONS, { filter: { [field]: file }, limit: 1, count: "none" })).records.length > 0;
+  const owns = file.toLowerCase() !== file_id.toLowerCase() && !await named("version_file_id") && !await named("file_id");
   const { row, versions } = await addVersion(host.collections, file_id, file, note || null, owns);
   const kept = new Set(versions.slice(0, KEEP_VERSIONS).map((v) => v.version_file_id));
   for (const old of versions.slice(KEEP_VERSIONS).reverse()) {
