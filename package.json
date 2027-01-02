@@ -3,7 +3,7 @@
   "license": "AGPL-3.0-only",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "description": "Official Zveltio extensions — analytics, auth, automation, communications, compliance, content, CRM, data, developer tools, geospatial, i18n, multitenancy, operations, storage, workflow.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
@@ -23,7 +23,7 @@
     "@types/node": "^26.6.12",
     "@types/sanitize-html": "^2.16.2",
     "bun-types": "latest",
-    "dompurify": "3.5.1",
+    "dompurify": "3.5.2",
     "hoodiecrow-imap": "^2.1.0",
     "imapflow": "^1.7.8",
     "nanoid": "^5.1.16",
