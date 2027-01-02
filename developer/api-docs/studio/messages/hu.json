@@ -1,26 +1,10 @@
 {
   "developer.api-docs.action.openapi": "OpenAPI-specifikáció",
   "developer.api-docs.action.postman": "Postman-gyűjtemény",
-  "developer.api-docs.btn.create": "Létrehozás",
-  "developer.api-docs.btn.newPage": "Új oldal",
   "developer.api-docs.btn.unpublish": "Közzététel visszavonása",
   "developer.api-docs.col.public": "Nyilvános",
   "developer.api-docs.col.updated": "Frissítve",
-  "developer.api-docs.empty": "Még nincsenek adatok.",
-  "developer.api-docs.empty.changelog": "Nincsenek változásnapló-bejegyzések.",
-  "developer.api-docs.form.breaking": "Breaking changes",
-  "developer.api-docs.form.changes": "Changes",
-  "developer.api-docs.form.migration": "Migration guide",
-  "developer.api-docs.link.openApi": "View OpenAPI spec →",
-  "developer.api-docs.subtitle": "Changelog, custom pages, and access tokens",
   "developer.api-docs.tab.changelog": "Változásnapló",
   "developer.api-docs.tab.customPages": "Egyéni oldalak",
-  "developer.api-docs.title": "API-dokumentáció",
-  "developer.api-docs.ui.body_markdown": "Body (Markdown)",
-  "developer.api-docs.ui.getting_started": "getting-started",
-  "developer.api-docs.ui.new_doc_page": "Új dokumentációs oldal",
-  "developer.api-docs.ui.no_custom_doc_pages": "Nincsenek egyéni dokumentációs oldalak.",
-  "developer.api-docs.ui.public": "Nyilvános",
-  "developer.api-docs.ui.slug": "Slug",
-  "developer.api-docs.ui.title": "Cím *"
+  "developer.api-docs.title": "API-dokumentáció"
 }

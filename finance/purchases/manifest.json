@@ -3,8 +3,8 @@
   "displayName": "Supplier invoices",
   "category": "finance",
   "description": "Invoices from suppliers: recorded from the e-Facturi received through SPV, a file or by hand, tied to the shared partner, then approved and paid",
-  "version": "1.0.3",
-  "zveltioMinVersion": "3.0.0-beta.154",
+  "version": "1.1.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-purchases",
   "permissions": [
@@ -25,13 +25,18 @@
     {
       "name": "compliance/ro/efactura",
       "minVersion": "5.3.0"
+    },
+    {
+      "name": "operations/inventory",
+      "minVersion": "5.2.0"
     }
   ],
   "collections": [
     "purchase_invoices",
     "purchase_lines",
     "purchase_payments",
-    "purchase_problems"
+    "purchase_problems",
+    "purchase_items"
   ],
   "studio": {
     "pages": [
@@ -57,9 +62,7 @@
     "navGroup": "finance"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -170,6 +173,11 @@
                   "minimum": 0,
                   "maximum": 100,
                   "title": "purchases.field.vat_rate"
+                },
+                "product": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "title": "purchases.field.product"
                 }
               }
             }
@@ -178,12 +186,15 @@
       },
       "reads": [
         "purchase_invoices",
-        "partners"
+        "partners",
+        "products",
+        "purchase_items"
       ],
       "writes": [
         "purchase_invoices",
         "purchase_lines",
-        "partners"
+        "partners",
+        "purchase_items"
       ]
     },
     {
@@ -209,7 +220,8 @@
       "reads": [
         "purchase_invoices",
         "purchase_lines",
-        "partners"
+        "partners",
+        "purchase_items"
       ],
       "writes": [
         "purchase_invoices",
@@ -277,11 +289,89 @@
       },
       "reads": [
         "purchase_invoices",
-        "partners"
+        "partners",
+        "purchase_lines",
+        "purchase_items"
       ],
       "writes": [
         "purchase_invoices",
-        "partners"
+        "partners",
+        "purchase_lines"
+      ]
+    },
+    {
+      "name": "setLineProduct",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "purchases.field.product_id"
+          },
+          "units": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "purchases.field.units"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices",
+        "purchase_lines",
+        "purchase_items",
+        "products"
+      ],
+      "writes": [
+        "purchase_lines",
+        "purchase_items"
+      ]
+    },
+    {
+      "name": "intoStock",
+      "permission": {
+        "resource": "purchase_invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "purchases.field.warehouse"
+          }
+        }
+      },
+      "reads": [
+        "purchase_invoices",
+        "purchase_lines"
+      ],
+      "writes": [
+        "purchase_lines"
+      ],
+      "calls": [
+        "operations/inventory.takeIn"
       ]
     },
     {
@@ -492,7 +582,8 @@
         "purchase_lines",
         "purchase_problems",
         "partners",
-        "efactura_messages"
+        "efactura_messages",
+        "purchase_items"
       ],
       "writes": [
         "purchase_invoices",
@@ -509,9 +600,9 @@
     }
   ],
   "integrity": {
-    "engineSha256": "d8882a0e352c429b42aaf97532b8e1e3b153965f296052cb505e2cfc95fe2ac2",
-    "sourceSha256": "ef6e39f8cb6c6860784a16949e5f0a40fb480e5ea934fdb7614b1f08f090f470",
-    "schemaSha256": "fbf04f406983bb1d8283e5fa84d5ab9e10f08f759139d43c0f6ef5039aa64d44",
-    "jobsSha256": "125fdba4174e5676334f1c3d7d61f93717fab49818b5b3f24ee708839cefe234"
+    "engineSha256": "0008ab536070b2eeb6bf3f0380ff526039f0d66c956bb40d2661653215cc754c",
+    "sourceSha256": "e00b8760c712c2bf9764925049ee18c056e9614119758748986e2f73e90f1a80",
+    "schemaSha256": "4bc1be4f72f6e55a09c8ca6524d2d7260b1f5ce6bba5cb00c6a97ccee5b22a16",
+    "jobsSha256": "b73d1dd1c0f5ed91c267ecbb1a8fd37521f8687225b318e7116df45b35a310c8"
   }
 }

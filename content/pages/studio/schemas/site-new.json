@@ -1,0 +1,22 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "pages.siteNew",
+  "title": "content.pages.newSite",
+  "type": "form",
+  "collection": "page_sites",
+  "fields": [
+    "name",
+    {
+      "field": "slug",
+      "display": "mono"
+    },
+    "description",
+    "base_path",
+    "is_active",
+    "site_name",
+    "site_logo_url",
+    "nav_position",
+    "show_breadcrumbs",
+    "theme"
+  ]
+}

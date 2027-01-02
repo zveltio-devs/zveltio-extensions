@@ -1,362 +1,162 @@
 {
-  "sduiSchema": 1,
+  "spec": "zveltio.view/2",
+  "id": "forms.all",
   "title": "forms.title",
-  "subtitle": "forms.subtitle",
-  "newLabel": "forms.btn.new",
-  "resources": [
+  "type": "tabs",
+  "items": [
     {
-      "id": "forms",
-      "dataSource": "/api/data/forms?sort=created_at&order=desc&limit=500",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "collection": "forms",
+      "title": "forms.tab.forms",
+      "fields": [
+        "name",
         {
-          "key": "name",
-          "label": "forms.form.name"
+          "field": "slug",
+          "display": "mono"
         },
         {
-          "key": "slug",
-          "label": "forms.form.slug",
-          "type": "mono"
-        },
-        {
-          "key": "collection",
+          "field": "collection",
           "label": "forms.form.collection",
-          "type": "mono"
+          "display": "mono"
         },
+        "active"
+      ],
+      "sort": "-created_at",
+      "search": true,
+      "facets": [
+        "active"
+      ],
+      "actions": [
         {
-          "key": "active",
-          "label": "forms.form.active",
-          "type": "boolean"
+          "navigate": "forms.new",
+          "label": "forms.btn.new"
         }
       ],
+      "open": "forms.one",
       "rowActions": [
         {
-          "id": "edit",
-          "kind": "navigate",
-          "href": "/forms/{id}",
-          "icon": "Pencil",
-          "label": "common.edit"
-        },
-        {
-          "id": "responses",
-          "kind": "navigate",
-          "href": "/forms/{id}?panel=responses",
-          "icon": "Inbox",
-          "label": "forms.btn.responses"
-        },
-        {
-          "id": "delete",
-          "icon": "Trash2",
-          "variant": "text-error",
-          "label": "common.delete",
-          "method": "DELETE",
-          "endpoint": "/api/data/forms/{id}",
-          "confirm": "ext.confirm.deleteForm"
+          "navigate": "forms.edit",
+          "label": "forms.btn.builder",
+          "params": {
+            "id": {
+              "$record": "id"
+            }
+          }
         }
       ],
-      "form": {
-        "endpoint": "/api/data/forms",
-        "fields": [
-          {
-            "name": "name",
-            "label": "forms.form.name",
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "slug",
-            "label": "forms.form.slug",
-            "required": true,
-            "mono": true,
-            "colSpan": 1
-          },
-          {
-            "name": "description",
-            "label": "forms.form.description",
-            "type": "textarea",
-            "colSpan": 2
-          },
-          {
-            "name": "collection",
-            "label": "forms.form.collection",
-            "mono": true,
-            "colSpan": 1
-          },
-          {
-            "name": "pass_threshold",
-            "label": "forms.form.passThreshold",
-            "type": "number",
-            "colSpan": 1
-          },
-          {
-            "name": "active",
-            "label": "forms.form.active",
-            "type": "boolean",
-            "default": true,
-            "colSpan": 1
-          }
-        ]
-      },
-      "label": "forms.tab.forms"
+      "delete": true
     },
     {
-      "id": "responses",
-      "label": "forms.tab.responses",
-      "newLabel": "forms.btn.attach",
-      "dataSource": "/api/data/form_submissions?sort=created_at&order=desc&limit=500&expand=form_id",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "collection": "form_submissions",
+      "title": "forms.tab.responses",
+      "fields": [
         {
-          "key": "name",
+          "field": "name",
           "label": "common.col.name"
         },
         {
-          "key": "form_id_expanded.name",
-          "label": "forms.col.form"
+          "field": "form_id"
         },
         {
-          "key": "collection",
-          "label": "common.col.collection",
-          "type": "mono"
+          "field": "collection",
+          "display": "mono"
         },
         {
-          "key": "record_id",
-          "label": "forms.col.record",
-          "type": "mono"
+          "field": "completed_at"
         },
         {
-          "key": "completed_at",
-          "label": "forms.col.completed",
-          "type": "date"
+          "field": "score"
         },
         {
-          "key": "score",
-          "label": "forms.col.score"
+          "field": "passed",
+          "display": "flag"
         },
         {
-          "key": "passed",
-          "label": "forms.col.passed",
-          "type": "boolean"
+          "field": "created_at",
+          "label": "forms.col.submittedAt"
         }
       ],
+      "sort": "-created_at",
+      "open": "forms.response",
       "rowActions": [
         {
-          "id": "delete",
-          "icon": "Trash2",
-          "variant": "text-error",
+          "action": "deleteSubmission",
           "label": "common.delete",
-          "method": "POST",
-          "endpoint": "/ext/forms/actions/deleteSubmission",
-          "body": {
-            "id": "{id}"
+          "tone": "danger",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
           },
           "confirm": "forms.confirm.deleteResponse"
         }
       ],
-      "form": {
-        "endpoint": "/ext/forms/actions/attach",
-        "fields": [
-          {
-            "name": "form_id",
-            "label": "forms.col.form",
-            "type": "relation",
-            "required": true,
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/data/forms?active[eq]=true&sort=name&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": "name"
-            }
-          },
-          {
-            "name": "name",
-            "label": "common.col.name",
-            "colSpan": 2
-          },
-          {
-            "name": "collection",
-            "label": "common.col.collection",
-            "mono": true,
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "record_id",
-            "label": "forms.col.record",
-            "mono": true,
-            "required": true,
-            "colSpan": 1
-          }
-        ]
-      }
-    },
-    {
-      "id": "answers",
-      "label": "forms.tab.answers",
-      "dataSource": "/api/data/form_answers?sort=updated_at&order=desc&limit=500&expand=submission_id",
-      "dataPath": "records",
-      "columns": [
-        {
-          "key": "submission_id_expanded.name",
-          "label": "forms.col.response"
-        },
-        {
-          "key": "field_id",
-          "label": "forms.col.field",
-          "type": "mono"
-        },
-        {
-          "key": "value",
-          "label": "forms.col.value"
-        },
-        {
-          "key": "assignee_user_id",
-          "label": "forms.col.assignee",
-          "type": "mono"
-        },
-        {
-          "key": "due_at",
-          "label": "forms.col.due",
-          "type": "date"
-        }
+      "search": true,
+      "facets": [
+        "passed"
       ],
-      "rowActions": [
+      "actions": [
         {
-          "id": "check",
-          "icon": "Check",
-          "label": "forms.action.check",
-          "method": "POST",
-          "endpoint": "/ext/forms/actions/updateAnswer",
-          "body": {
-            "id": "{id}",
-            "value": true
-          }
-        },
-        {
-          "id": "uncheck",
-          "icon": "Undo2",
-          "label": "forms.action.uncheck",
-          "method": "POST",
-          "endpoint": "/ext/forms/actions/updateAnswer",
-          "body": {
-            "id": "{id}",
-            "value": null
-          },
-          "visibleWhen": {
-            "field": "value",
-            "equals": "true"
+          "action": "attach",
+          "label": "forms.btn.attach",
+          "prompt": [
+            "form_id",
+            "name",
+            "collection",
+            "record_id"
+          ],
+          "pick": {
+            "form_id": "forms"
           }
         }
       ]
     },
     {
-      "id": "recurrences",
-      "label": "forms.tab.recurrences",
-      "icon": "Repeat",
-      "dataSource": "/api/data/form_recurrences?is_active[eq]=true&sort=next_run_at&order=asc&limit=500&expand=form_id",
-      "dataPath": "records",
-      "columns": [
+      "type": "list",
+      "collection": "form_answers",
+      "title": "forms.tab.answers",
+      "fields": [
         {
-          "key": "form_id_expanded.name",
-          "label": "forms.col.form"
+          "field": "submission_id",
+          "label": "forms.col.response"
         },
         {
-          "key": "collection",
-          "label": "common.col.collection",
-          "type": "mono"
+          "field": "field_id",
+          "display": "mono"
         },
-        {
-          "key": "record_id",
-          "label": "forms.col.record",
-          "type": "mono"
-        },
-        {
-          "key": "frequency",
-          "label": "forms.col.frequency"
-        },
-        {
-          "key": "next_run_at",
-          "label": "forms.col.nextRun",
-          "type": "date"
-        },
-        {
-          "key": "is_active",
-          "label": "common.col.active",
-          "type": "boolean"
-        }
+        "value",
+        "assignee_user_id",
+        "due_at"
       ],
-      "rowActions": [
+      "sort": "due_at",
+      "search": true
+    },
+    {
+      "type": "list",
+      "collection": "form_recurrences",
+      "title": "forms.tab.recurrences",
+      "fields": [
+        "form_id",
         {
-          "id": "edit",
-          "kind": "edit",
-          "label": "common.edit"
-        }
+          "field": "collection",
+          "display": "mono"
+        },
+        {
+          "field": "record_id",
+          "display": "mono"
+        },
+        "frequency",
+        "next_run_at",
+        "is_active"
       ],
-      "form": {
-        "endpoint": "/api/data/form_recurrences",
-        "fields": [
-          {
-            "name": "form_id",
-            "label": "forms.col.form",
-            "type": "relation",
-            "required": true,
-            "colSpan": 2,
-            "relation": {
-              "dataSource": "/api/data/forms?active[eq]=true&sort=name&order=asc&limit=500",
-              "dataPath": "records",
-              "valueKey": "id",
-              "labelKey": "name"
-            }
-          },
-          {
-            "name": "collection",
-            "label": "common.col.collection",
-            "mono": true,
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "record_id",
-            "label": "forms.col.record",
-            "mono": true,
-            "required": true,
-            "colSpan": 1
-          },
-          {
-            "name": "frequency",
-            "label": "forms.col.frequency",
-            "type": "select",
-            "default": "weekly",
-            "colSpan": 1,
-            "options": [
-              {
-                "value": "daily",
-                "label": "forms.ui.daily"
-              },
-              {
-                "value": "weekly",
-                "label": "forms.ui.weekly"
-              },
-              {
-                "value": "monthly",
-                "label": "forms.ui.monthly"
-              },
-              {
-                "value": "quarterly",
-                "label": "forms.ui.quarterly"
-              }
-            ]
-          },
-          {
-            "name": "next_run_at",
-            "label": "forms.col.nextRun",
-            "type": "datetime",
-            "required": true,
-            "colSpan": 1
-          }
-        ]
-      }
+      "facets": [
+        "is_active"
+      ],
+      "sort": "next_run_at",
+      "create": true,
+      "edit": true,
+      "delete": true
     }
   ]
 }

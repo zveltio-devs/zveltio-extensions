@@ -847,10 +847,7 @@ var ansvsaActions = { seed };
 
 // engine/index.ts
 var extension = {
-  name: "templates/ansvsa",
-  category: "templates",
-  actions: ansvsaActions,
-  async register() {}
+  actions: ansvsaActions
 };
 var engine_default = extension;
 export {

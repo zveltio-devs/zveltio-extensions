@@ -78,6 +78,7 @@
         }
       ],
       "fields": [
+        "product_id",
         "description",
         "ordered_qty",
         "received_qty",

@@ -1,63 +1,16 @@
-// The payroll actions over an in-memory data API: the filters they use (eq),
-// `expect` on update, and paging. The figures are checked by hand. The engine's own data API
+// The payroll actions on `testHost`. The figures are checked by hand. The engine's own data API
 // and its checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from 'bun:test';
+import { testHost } from '@zveltio/sdk/testing';
+import { reading, seed, uid } from '../../../testing/seed';
 import { ActionRefusal } from '@zveltio/sdk/extension';
 import { computeRO, payrollActions as a, personalDeduction } from './actions';
 
 type Row = Record<string, unknown>;
 
-const DEFAULTS: Record<string, Row> = {
-  payroll_periods: { status: 'open' },
-  payroll_entries: { status: 'draft' },
-};
-
 function fakeHost() {
-  const tables: Record<string, Row[]> = {};
-  let seq = 0;
-  const rows = (c: string) => (tables[c] ??= []);
-  const match = (r: Row, filter: Row) =>
-    Object.entries(filter).every(([k, cond]) => {
-      if (cond === null || typeof cond !== 'object') return r[k] === cond;
-      const [op, v] = Object.entries(cond)[0] as [string, unknown];
-      const x = r[k] as string;
-      if (op === 'in') return (v as unknown[]).includes(r[k]);
-      if (op === 'lte') return x <= (v as string);
-      if (op === 'gte') return x >= (v as string);
-      throw new Error(`op ${op}`);
-    });
-  const host = {
-    timezone: 'UTC',
-    enqueue: async () => '',
-    collections: {
-      read: async (c: string, id: string) => rows(c).find((r) => r.id === id) ?? null,
-      list: async (c: string, q: { filter?: Row; sort?: string; order?: string; limit?: number; page?: number } = {}) => {
-        let out = rows(c).filter((r) => match(r, q.filter ?? {}));
-        if (q.sort) out = [...out].sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!])));
-        if (q.order === 'desc') out.reverse();
-        const lim = q.limit ?? 100;
-        const from = ((q.page ?? 1) - 1) * lim;
-        return { records: out.slice(from, from + lim) };
-      },
-      insert: async (c: string, data: Row) => {
-        const row = { id: `00000000-0000-0000-0000-${String(++seq).padStart(12, '0')}`, ...DEFAULTS[c], ...data };
-        rows(c).push(row);
-        return row;
-      },
-      update: async (c: string, id: string, data: Row, opts?: { expect?: Record<string, unknown[]> }) => {
-        const row = rows(c).find((r) => r.id === id);
-        if (!row) throw new ActionRefusal(404, 'not_found', '');
-        for (const [k, vs] of Object.entries(opts?.expect ?? {})) {
-          if (!vs.map(String).includes(String(row[k]))) throw new ActionRefusal(409, 'precondition_failed', k);
-        }
-        return Object.assign(row, data);
-      },
-      delete: async (c: string, id: string) => {
-        tables[c] = rows(c).filter((r) => r.id !== id);
-      },
-    },
-  };
-  return { host, rows };
+  const host = reading(testHost({ dir: new URL('..', import.meta.url), actions: a }));
+  return { host, rows: host.rows };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {
@@ -74,7 +27,9 @@ const RATES = {
   cas_employee: 25,
   cass_employee: 10,
   income_tax: 10,
-  cas_employer: 4,
+  cas_employer: 0,
+  cas_particular: 4,
+  cas_special: 8,
   cam_employer: 2.25,
   meal_voucher_value: 40,
   minimum_wage: 4325,
@@ -95,7 +50,7 @@ const RATES = {
   meal_vouchers_income_tax: false,
 };
 
-const EMP = '10000000-0000-0000-0000-000000000001';
+const EMP = uid('ana');
 
 /** Three days of an ordinary illness, on the income of 36,000 lei in 125 days. */
 const sick = (period: Row) => ({
@@ -104,30 +59,30 @@ const sick = (period: Row) => ({
 
 async function setup() {
   const f = fakeHost();
-  const r = f.rows;
-  r('employees').push(
+  const add = (c: string, ...rows: Row[]) => rows.map((x) => seed(f.host, c, x));
+  add('employees',
     { id: EMP, first_name: 'Ana', last_name: 'Pop', status: 'active', employment_type: 'full_time' },
-    { id: 'c', first_name: 'Ion', last_name: 'Contractor', status: 'active', employment_type: 'contractor' },
-    { id: 's', first_name: 'Dan', last_name: 'Suspended', status: 'active', employment_type: 'full_time' },
-    { id: 'h', first_name: 'Eva', last_name: 'Hourly', status: 'active', employment_type: 'part_time' },
+    { id: uid('c'), first_name: 'Ion', last_name: 'Contractor', status: 'active', employment_type: 'contractor' },
+    { id: uid('s'), first_name: 'Dan', last_name: 'Suspended', status: 'active', employment_type: 'full_time' },
+    { id: uid('h'), first_name: 'Eva', last_name: 'Hourly', status: 'active', employment_type: 'part_time' },
   );
-  r('employee_private').push(
+  add('employee_private',
     { employee_id: EMP, salary: 5000, national_id: '<1>' },
-    { employee_id: 'h', salary: 50 },
+    { employee_id: uid('h'), salary: 50 },
   );
-  r('employment_contracts').push(
+  add('employment_contracts',
     { id: 'k1', employee_id: EMP, status: 'active', salary: 6000, salary_period: 'month', weekly_hours: 40, contract_type: 'indefinite', position_id: 'p1', start_date: '2026-01-05T00:00:00.000Z' },
-    { id: 'k2', employee_id: 's', status: 'suspended', salary: 9000, salary_period: 'month', start_date: '2026-01-05T00:00:00.000Z' },
-    { id: 'k3', employee_id: 'h', status: 'active', salary: 50, salary_period: 'hour', start_date: '2026-01-05T00:00:00.000Z' },
+    { id: 'k2', employee_id: uid('s'), status: 'suspended', salary: 9000, salary_period: 'month', start_date: '2026-01-05T00:00:00.000Z' },
+    { id: 'k3', employee_id: uid('h'), status: 'active', salary: 50, salary_period: 'hour', start_date: '2026-01-05T00:00:00.000Z' },
   );
-  r('payroll_rates').push({ id: 'r1', ...RATES });
-  const period = await f.host.collections.insert('payroll_periods', { year: 2026, month: 8 });
+  add('payroll_rates', { id: 'r1', ...RATES });
+  const period = seed(f.host, 'payroll_periods', { year: 2026, month: 8 });
   return { ...f, period };
 }
 
 describe('hr/payroll actions', () => {
   it('computeRO follows the rates it is given', () => {
-    expect(computeRO({ gross: 6000 }, RATES)).toMatchObject({
+    expect(computeRO({ gross: 6000, cas_employer_rate: 4 }, RATES)).toMatchObject({
       cas_employee: 1500,
       cass_employee: 600,
       personal_deduction: 130, // 3 percent of 4325: 1675 above the minimum wage
@@ -142,16 +97,16 @@ describe('hr/payroll actions', () => {
 
   it('generatePayroll pays monthly subjects from the contract and recomputes with adjustments', async () => {
     const { host, rows, period } = await setup();
-    await host.collections.insert('payroll_meal_vouchers', { period_id: period.id, employee_id: EMP, quantity: 20, face_value: 40 });
-    const res = await a.generatePayroll({ period_id: period.id }, host);
+    seed(host, 'payroll_meal_vouchers', { period_id: period.id, employee_id: EMP, quantity: 20, face_value: 40 });
+    const res = await host.action('generatePayroll', { period_id: period.id });
     expect(res).toEqual({ generated: 1, skipped: [{ employee: 'Dan Suspended', reason: 'no_days' }, { employee: 'Eva Hourly', reason: 'salary_period=hour' }] });
     const [e] = rows('payroll_entries');
     expect(e).toMatchObject({ employee_id: EMP, gross_salary: 6000, meal_vouchers_amount: 800, net_salary: 4323, cas_employee_rate: 25 });
-    expect(period.status).toBe('calculated');
+    expect(rows('payroll_periods')[0]!.status).toBe('calculated');
 
-    await host.collections.insert('payroll_adjustments', { entry_id: e.id, type: 'bonus', amount: 1000 });
-    await host.collections.insert('payroll_adjustments', { entry_id: e.id, type: 'advance', amount: 500 });
-    await a.generatePayroll({ period_id: period.id }, host);
+    seed(host, 'payroll_adjustments', { entry_id: e.id, type: 'bonus', amount: 1000 });
+    seed(host, 'payroll_adjustments', { entry_id: e.id, type: 'advance', amount: 500 });
+    await host.action('generatePayroll', { period_id: period.id });
     expect(rows('payroll_entries')).toHaveLength(1);
     expect(rows('payroll_entries')[0]).toMatchObject({ taxable_bonuses: 1000, deductions: 500, cas_employee: 1750 });
   });
@@ -187,7 +142,7 @@ describe('hr/payroll actions', () => {
     const { host, rows, period } = await setup();
     rows('employment_contracts')[0].salary = 4325;
     Object.assign(rows('employee_private')[0], { dependents: 2, school_children: 1, birth_date: '2000-08-02T00:00:00.000Z' });
-    await a.generatePayroll({ period_id: period.id }, host);
+    await host.action('generatePayroll', { period_id: period.id });
     expect(rows('payroll_entries')[0]).toMatchObject({ dependents: 2, basic_deduction: 1298, extra_deduction: 749, personal_deduction: 2047 });
   });
 
@@ -211,45 +166,45 @@ describe('hr/payroll actions', () => {
       { id: 'r2', ...RATES, valid_from: '2026-08-15T00:00:00.000Z', cas_employee: 30 },
       { id: 'r3', ...RATES, valid_from: '2027-01-01T00:00:00.000Z', cas_employee: 20 },
     );
-    await a.generatePayroll({ period_id: period.id }, host);
+    await host.action('generatePayroll', { period_id: period.id });
     expect(rows('payroll_entries')[0]).toMatchObject({ cas_employee: 1500, cas_employee_rate: 25 });
-    const february = await host.collections.insert('payroll_periods', { year: 2027, month: 2 });
-    await a.generatePayroll({ period_id: february.id }, host);
+    const february = seed(host, 'payroll_periods', { year: 2027, month: 2 });
+    await host.action('generatePayroll', { period_id: february.id });
     expect(rows('payroll_entries')[1]).toMatchObject({ cas_employee: 1200, cas_employee_rate: 20 });
-    expect((await a.simulate({ gross_salary: 1000, date: '2026-09-01' }, host)).cas_employee).toBe(300);
+    expect((await host.action('simulate', { gross_salary: 1000, date: '2026-09-01' })).cas_employee).toBe(300);
   });
 
   it('without rates in force nothing is computed', async () => {
     const { host, rows } = await setup();
-    const past = await host.collections.insert('payroll_periods', { year: 2025, month: 12 });
-    await refusal(a.generatePayroll({ period_id: past.id }, host), 'no_rates');
+    const past = seed(host, 'payroll_periods', { year: 2025, month: 12 });
+    await refusal(host.action('generatePayroll', { period_id: past.id }), 'no_rates');
     expect(rows('payroll_entries')).toHaveLength(0);
-    expect(past.status).toBe('open');
+    expect(rows('payroll_periods')[1]!.status).toBe('open');
   });
 
   it('approve then pay move the period and its entries; a locked period refuses', async () => {
     const { host, rows, period } = await setup();
-    await refusal(a.approvePeriod({ id: period.id }, host), 'period_not_ready');
-    await a.generatePayroll({ period_id: period.id }, host);
-    await a.approvePeriod({ id: period.id }, host);
+    await refusal(host.action('approvePeriod', { id: period.id }), 'period_not_ready');
+    await host.action('generatePayroll', { period_id: period.id });
+    await host.action('approvePeriod', { id: period.id });
     expect(rows('payroll_entries')[0].status).toBe('approved');
-    await refusal(a.generatePayroll({ period_id: period.id }, host), 'period_locked');
-    await refusal(a.recordOvertime({ period_id: period.id, employee_id: EMP, hours: 2 }, host), 'period_locked');
-    await a.payPeriod({ id: period.id }, host);
-    expect(period.status).toBe('closed');
+    await refusal(host.action('generatePayroll', { period_id: period.id }), 'period_locked');
+    await refusal(host.action('recordOvertime', { period_id: period.id, employee_id: EMP, hours: 2 }), 'period_locked');
+    await host.action('payPeriod', { id: period.id });
+    expect(rows('payroll_periods')[0]!.status).toBe('closed');
     expect(rows('payroll_entries')[0].paid_at).toBeString();
   });
 
   it('overtime is priced from the terms', async () => {
     const { host, period } = await setup();
-    const o = await a.recordOvertime({ period_id: period.id, employee_id: EMP, hours: 4 }, host);
+    const o = await host.action('recordOvertime', { period_id: period.id, employee_id: EMP, hours: 4 });
     expect(o).toMatchObject({ rate_multiplier: 1.75, amount: 242.31 }); // 6000 / 173.33 × 4 × 1.75
   });
 
   it('days on sick leave are paid by the indemnity instead of the salary', async () => {
     const { host, rows, period } = await setup();
-    await a.recordSickLeave(sick(period), host);
-    await a.generatePayroll({ period_id: period.id }, host);
+    await host.action('recordSickLeave', sick(period));
+    await host.action('generatePayroll', { period_id: period.id });
     // August has 21 working days: 6000 × 18 / 21 = 5142.86. Three days of illness, one not paid: 288 × 2 × 55% = 316.8.
     // CAS on 5143 + 317, CASS too (code 01); the deduction at 5459.86 is 8.5% of 4325; the tax on 5460 - 1365 - 546 - 368.
     expect(rows('payroll_entries')[0]).toMatchObject({
@@ -261,51 +216,51 @@ describe('hr/payroll actions', () => {
   it('Revisal neutralises formulas', async () => {
     const { host, rows } = await setup();
     rows('employee_private')[0].national_id = '=cmd';
-    const r = await a.exportRevisal({}, host);
+    const r = await host.action('exportRevisal', {});
     expect(r.file_content).toContain(`"'=cmd","Pop","Ana","2026-01-05","p1","6000","indefinite",""`);
   });
 
   it('meal vouchers take the value of the rates, and are replaced when said again', async () => {
     const { host, rows, period } = await setup();
-    await a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 20 }, host);
-    await a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 18 }, host);
+    await host.action('recordMealVouchers', { period_id: period.id, employee_id: EMP, quantity: 20 });
+    await host.action('recordMealVouchers', { period_id: period.id, employee_id: EMP, quantity: 18 });
     expect(rows('payroll_meal_vouchers')).toHaveLength(1);
     expect(rows('payroll_meal_vouchers')[0]).toMatchObject({ quantity: 18, face_value: 40, employee_name: 'Ana Pop' });
   });
 
   it('a bonus that is not taxed reaches the net as it is', async () => {
     const { host, rows, period } = await setup();
-    await a.generatePayroll({ period_id: period.id }, host);
+    await host.action('generatePayroll', { period_id: period.id });
     const [e] = rows('payroll_entries');
-    await a.recordAdjustment({ entry_id: e.id, type: 'bonus', amount: 300, tax_free: true, description: 'Crăciun' }, host);
-    await a.generatePayroll({ period_id: period.id }, host);
+    await host.action('recordAdjustment', { entry_id: e.id, type: 'bonus', amount: 300, tax_free: true, description: 'Crăciun' });
+    await host.action('generatePayroll', { period_id: period.id });
     expect(e).toMatchObject({ taxable_bonuses: 0, untaxed_bonuses: 300, income_tax: 377, net_salary: 3823 });
   });
 
   it('a period is not approved while a payslip is out of date', async () => {
     const { host, rows, period } = await setup();
-    await a.generatePayroll({ period_id: period.id }, host);
-    await a.recordSickLeave(sick(period), host);
-    await refusal(a.approvePeriod({ id: period.id }, host), 'payslips_out_of_date');
-    expect(period.status).toBe('calculated');
-    await a.generatePayroll({ period_id: period.id }, host);
-    await a.approvePeriod({ id: period.id }, host);
-    expect(period.status).toBe('approved');
-    await refusal(a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 1 }, host), 'period_locked');
-    await refusal(a.recordAdjustment({ entry_id: rows('payroll_entries')[0].id, type: 'bonus', amount: 1, description: 'x' }, host), 'period_locked');
+    await host.action('generatePayroll', { period_id: period.id });
+    await host.action('recordSickLeave', sick(period));
+    await refusal(host.action('approvePeriod', { id: period.id }), 'payslips_out_of_date');
+    expect(rows('payroll_periods')[0]!.status).toBe('calculated');
+    await host.action('generatePayroll', { period_id: period.id });
+    await host.action('approvePeriod', { id: period.id });
+    expect(rows('payroll_periods')[0]!.status).toBe('approved');
+    await refusal(host.action('recordMealVouchers', { period_id: period.id, employee_id: EMP, quantity: 1 }), 'period_locked');
+    await refusal(host.action('recordAdjustment', { entry_id: rows('payroll_entries')[0].id, type: 'bonus', amount: 1, description: 'x' }), 'period_locked');
   });
 
   it('a recorded row is taken out while the period is worked on, and kept once it is approved', async () => {
     const { host, rows, period } = await setup();
-    const voucher = (await a.recordMealVouchers({ period_id: period.id, employee_id: EMP, quantity: 5 }, host)) as Row;
-    await a.recordSickLeave(sick(period), host);
-    const overtime = (await a.recordOvertime({ period_id: period.id, employee_id: EMP, hours: 2 }, host)) as Row;
-    await a.generatePayroll({ period_id: period.id }, host);
-    await a.removeOvertime({ id: overtime.id }, host);
+    const voucher = (await host.action('recordMealVouchers', { period_id: period.id, employee_id: EMP, quantity: 5 })) as Row;
+    await host.action('recordSickLeave', sick(period));
+    const overtime = (await host.action('recordOvertime', { period_id: period.id, employee_id: EMP, hours: 2 })) as Row;
+    await host.action('generatePayroll', { period_id: period.id });
+    await host.action('removeOvertime', { id: overtime.id });
     expect(rows('payroll_overtime')).toHaveLength(0);
-    await a.generatePayroll({ period_id: period.id }, host);
-    await a.approvePeriod({ id: period.id }, host);
-    await refusal(a.removeMealVouchers({ id: voucher.id }, host), 'period_locked');
-    await refusal(a.removeSickLeave({ id: rows('payroll_sick_leave')[0].id }, host), 'period_locked');
+    await host.action('generatePayroll', { period_id: period.id });
+    await host.action('approvePeriod', { id: period.id });
+    await refusal(host.action('removeMealVouchers', { id: voucher.id }), 'period_locked');
+    await refusal(host.action('removeSickLeave', { id: rows('payroll_sick_leave')[0].id }), 'period_locked');
   });
 });

@@ -21,16 +21,18 @@ import {
 /** What an action and the recurrence job both have. */
 type Host = Pick<JobHost, "collections" | "timezone">;
 type Row = Record<string, unknown>;
+/** A row of `form_fields`; its `key` names the answer. */
 type Field = {
-	id: string;
+	key: string;
 	label?: string;
-	type?: string;
-	required?: boolean;
-	weight?: number;
-	assignee?: string;
+	type?: string | null;
+	required?: boolean | null;
+	weight?: number | string | null;
+	assignee?: string | null;
 };
 
 const F = "forms";
+const FF = "form_fields";
 const S = "form_submissions";
 const A = "form_answers";
 const R = "form_recurrences";
@@ -75,30 +77,22 @@ async function get(host: Host, collection: string, id: string, what: string) {
 	return row;
 }
 
-/** The form's fields; a form whose fields are not a list would keep no answer at all. */
-function fieldsOf(form: Row): Field[] {
-	let fields = form.fields;
-	try {
-		if (typeof fields === "string") fields = JSON.parse(fields);
-	} catch {
-		fields = null;
-	}
-	if (!Array.isArray(fields))
-		throw new ActionRefusal(409, "form_fields_invalid", "This form's fields are not a list; fix the form.");
-	return fields as Field[];
+/** The form's fields, in their order. */
+async function fieldsOf(host: Host, form: Row): Promise<Field[]> {
+	const rows = await all(host, FF, { form_id: String(form.id) });
+	return rows.sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0)) as unknown as Field[];
 }
 
 /**
- * The answers to keep: only the form's own field ids, every required one
+ * The answers to keep: only the form's own field keys, every required one
  * answered. Refuses with the labels of the missing ones.
  */
-export function answers(fields: unknown, data: Row): Row {
-	const list = fieldsOf({ fields });
-	const missing = list.filter((f) => f.required && !answered(f, data[f.id])).map((f) => f.label ?? f.id);
+export function answers(list: Field[], data: Row): Row {
+	const missing = list.filter((f) => f.required && !answered(f, data[f.key])).map((f) => f.label ?? f.key);
 	if (missing.length)
 		throw new ActionRefusal(422, "missing_fields", `Missing required fields: ${missing.join(", ")}`);
-	const ids = new Set(list.map((f) => f.id));
-	return Object.fromEntries(Object.entries(data).filter(([k]) => ids.has(k)));
+	const keys = new Set(list.map((f) => f.key));
+	return Object.fromEntries(Object.entries(data).filter(([k]) => keys.has(k)));
 }
 
 /**
@@ -113,10 +107,10 @@ export function score(fields: Field[], values: Row, threshold: number | null) {
 	for (const f of fields) {
 		const weight = Number(f.weight ?? 0);
 		if (!(weight > 0)) continue;
-		const ok = answered(f, values[f.id]);
+		const ok = answered(f, values[f.key]);
 		possible += weight;
 		if (ok) earned += weight;
-		items.push({ field_id: f.id, label: f.label ?? f.id, weight, answered: ok });
+		items.push({ field_id: f.key, label: f.label ?? f.key, weight, answered: ok });
 	}
 	if (possible === 0) return { score: null, passed: null, score_snapshot: null };
 	const value = Math.round((earned / possible) * 10000) / 100;
@@ -135,11 +129,11 @@ const thresholdOf = (form: Row) => (form.pass_threshold == null ? null : Number(
  * response locked.
  */
 async function settle(host: Host, sub: Row, form: Row): Promise<void> {
-	const fields = fieldsOf(form);
+	const fields = await fieldsOf(host, form);
 	const values: Row = {};
 	for (const a of await all(host, A, { submission_id: String(sub.id) })) values[String(a.field_id)] = decode(a.value);
-	const data = Object.fromEntries(fields.filter((f) => f.id in values).map((f) => [f.id, values[f.id]]));
-	const complete = fields.every((f) => !f.required || answered(f, values[f.id]));
+	const data = Object.fromEntries(fields.filter((f) => f.key in values).map((f) => [f.key, values[f.key]]));
+	const complete = fields.every((f) => !f.required || answered(f, values[f.key]));
 	const now = new Date();
 	await host.collections.update(S, String(sub.id), {
 		data,
@@ -178,8 +172,7 @@ function usable(form: Row, collection: string) {
 }
 
 /** A response on a record, with an empty answer per field carrying the field's assignee. */
-async function attachTo(host: Host, form: Row, d: { collection: string; record_id: string; name?: string }) {
-	const fields = fieldsOf(form);
+async function attachTo(host: Host, form: Row, fields: Field[], d: { collection: string; record_id: string; name?: string }) {
 	const sub = await host.collections.insert(S, {
 		form_id: form.id,
 		collection: d.collection,
@@ -190,7 +183,7 @@ async function attachTo(host: Host, form: Row, d: { collection: string; record_i
 	for (const f of fields)
 		await host.collections.insert(A, {
 			submission_id: sub.id,
-			field_id: f.id,
+			field_id: f.key,
 			value: null,
 			assignee_user_id: f.assignee ?? null,
 		});
@@ -211,7 +204,7 @@ const submit: ExtensionAction = async (input, host) => {
 	if (!form) throw new ActionRefusal(404, "form_not_found", "No such form.");
 	if (form.collection)
 		throw new ActionRefusal(409, "form_for_records", `This form is filled on records of ${form.collection}.`);
-	const fields = fieldsOf(form);
+	const fields = await fieldsOf(host, form);
 	const data = answers(fields, d.data);
 	const now = new Date().toISOString();
 	const submission = await host.collections.insert(S, {
@@ -236,15 +229,15 @@ const attach: ExtensionAction = async (input, host) => {
 	const d = input as { form_id: string; collection: string; record_id: string; name?: string };
 	const form = await get(host, F, d.form_id, "form");
 	usable(form, d.collection);
-	return attachTo(host, form, d);
+	return attachTo(host, form, await fieldsOf(host, form), d);
 };
 
-/** Fills fields of a record-attached response: `answers` maps field ids to values. */
+/** Fills fields of a record-attached response: `answers` maps field keys to values. */
 const answer: ExtensionAction = async (input, host) => {
 	const d = input as { submission_id: string; answers: Row };
 	const sub = await lockOpen(host, d.submission_id);
 	const form = await get(host, F, String(sub.form_id), "form");
-	const fields = new Map(fieldsOf(form).map((f) => [f.id, f]));
+	const fields = new Map((await fieldsOf(host, form)).map((f) => [f.key, f]));
 	const stray = Object.keys(d.answers).filter((k) => !fields.has(k));
 	if (stray.length)
 		throw new ActionRefusal(400, "field_not_in_form", `Not fields of this form: ${stray.join(", ")}`);
@@ -271,7 +264,7 @@ const updateAnswer: ExtensionAction = async (input, host) => {
 	for (const k of WORKING) if (d[k] !== undefined) data[k] = d[k];
 	if (d.value !== undefined) {
 		// A field since removed from the form is answered when it holds something.
-		const field = fieldsOf(form).find((f) => f.id === row.field_id) ?? { id: String(row.field_id) };
+		const field = (await fieldsOf(host, form)).find((f) => f.key === row.field_id) ?? { key: String(row.field_id) };
 		data.value = encode(d.value);
 		data.answered_at = answered(field, d.value) ? new Date().toISOString() : null;
 	}
@@ -347,18 +340,18 @@ export async function runDue(host: Host) {
 		try {
 			if (!form) throw new ActionRefusal(404, "form_not_found", "No such form.");
 			usable(form, String(s.collection));
-			fieldsOf(form);
 		} catch (err) {
 			// Raised before this schedule wrote anything; the others go ahead.
 			skipped.push({ schedule_id: id, error: (err as ActionRefusal).code });
 			continue;
 		}
-		const sub = await attachTo(host, form, {
+		const fields = await fieldsOf(host, form);
+		const sub = await attachTo(host, form, fields, {
 			collection: String(s.collection),
 			record_id: String(s.record_id),
 			name: `${form.name} (${todayIn(host.timezone)})`,
 		});
-		rows += fieldsOf(form).length + 4;
+		rows += fields.length + 4;
 		let next = nextRun(new Date(String(s.next_run_at)), s.frequency);
 		while (next <= now) next = nextRun(next, s.frequency);
 		await host.collections.update(R, id, { last_run_at: now.toISOString(), next_run_at: next.toISOString() });

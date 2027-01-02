@@ -17,8 +17,8 @@ The extension declares it; there is no setup step (ADR 0058 decision 3):
   rule reaches their API keys and MCP too (ADR 0028). `created_by` is written by
   the engine, so it cannot be forged.
 - `gdpr_request_decisions` has `"defaultGrants": false`: no role gets a default
-  grant on it, so no member decides a request (their own included; a member no
-  longer withdraws their own request, the DPO records it). A tenant admin, whose
+  grant on it, so no member decides a request, their own included. They may take
+  their own back while it is open (`withdrawRequest`). A tenant admin, whose
   grant is total, decides.
 
 ### The DPO
@@ -29,9 +29,10 @@ Anyone else who handles requests needs a role granted `execute`, `create` and
 Permissions page), **and must not hold `tenant_member`** in that tenant: the
 declared rule binds every caller who holds the role, and `data:view_all`
 exempts reads only (ADR 0037). A DPO who is a plain member with
-`data:view_all` sees every request but is refused (403,
-`row_level_security_violation`) when deciding another member's. Give the DPO a
-tenant grade other than `member` (`viewer`, say) plus that role.
+`data:view_all` sees every request but is refused (403, `decider_is_member`,
+which says what to do) when deciding another member's. Give the DPO a tenant
+grade other than `member` (`viewer`, say), that role, and the roles their other
+work needs.
 
 ## The subject's export (Art. 15)
 

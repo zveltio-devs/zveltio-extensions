@@ -1,5 +1,6 @@
 import type { ZveltioExtension } from '@zveltio/sdk/extension';
 import { accountingActions } from './actions.js';
+import { bnrActions } from './bnr.js';
 import { documentActions } from './documents.js';
 import { returnActions } from './returns.js';
 
@@ -11,13 +12,7 @@ import { returnActions } from './returns.js';
 // reports, the actions in `actions.ts`, the invoices that post themselves, in `documents.ts`,
 // and the VAT return, in `returns.ts`.
 const extension: ZveltioExtension = {
-  name: 'finance/accounting',
-  category: 'finance',
-  mountStrategy: 'subapp',
-
-  actions: { ...accountingActions, ...documentActions, ...returnActions },
-
-  async register() {},
+  actions: { ...accountingActions, ...documentActions, ...returnActions, ...bnrActions },
 };
 
 export default extension;

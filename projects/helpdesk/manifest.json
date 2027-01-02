@@ -3,8 +3,8 @@
   "displayName": "Helpdesk",
   "category": "projects",
   "description": "Support ticket management with SLA timers, priorities, assignments and message threads",
-  "version": "2.5.1",
-  "zveltioMinVersion": "3.0.0-beta.133",
+  "version": "2.6.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-helpdesk",
   "permissions": [
@@ -32,9 +32,7 @@
     "navGroup": "projects"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -67,11 +65,17 @@
     }
   ],
   "integrity": {
-    "engineSha256": "348d0b583321084883bf23461f76a9211705438b6a70f6785c3426c4470c09c9",
-    "sourceSha256": "b863d27d00408a5b478b4b0eb23ed30fafd7438a6cae0981fa014412e349b0cb",
-    "schemaSha256": "275663faffcc19cba14e427a1a12fae59e7fc22db65fd9c4114fff530c10da40",
+    "engineSha256": "1359decb9d86d6cfa7fed4a99098c19be6f5afe7beac17a5d52c2287d6fddd1a",
+    "sourceSha256": "1386a4da0954f72f4a18fbcb48b70447cbf70049f56d66137d1a8e23a8a7a5cb",
+    "schemaSha256": "35020f5546e39083e61f602f2ab8ca0d9cbe56207703d759d31f3d5df1bb9800",
     "jobsSha256": "77221de47a786577a8d8965fdcba059d9b8838a18211b9489287304a055bbe85"
   },
+  "dependencies": [
+    {
+      "name": "masterdata",
+      "minVersion": "1.0.0"
+    }
+  ],
   "collections": [
     "ticket_categories",
     "tickets",
@@ -92,8 +96,7 @@
         "type": "object",
         "required": [
           "title",
-          "description",
-          "requester_email"
+          "description"
         ],
         "additionalProperties": false,
         "properties": {
@@ -108,6 +111,11 @@
             "minLength": 1,
             "title": "common.col.description",
             "maxLength": 20000
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "projects.helpdesk.ui.customer_id"
           },
           "requester_email": {
             "type": "string",
@@ -159,7 +167,8 @@
       },
       "reads": [
         "tickets",
-        "ticket_categories"
+        "ticket_categories",
+        "partners"
       ],
       "writes": [
         "tickets",

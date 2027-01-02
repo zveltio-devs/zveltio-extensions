@@ -84,7 +84,11 @@
           "zero_rate",
           "import",
           "foreign_vat",
-          "earlier_period"
+          "earlier_period",
+          "asset_account",
+          "asset_group",
+          "depreciation_due",
+          "stock_cost"
         ]
       },
       "translations": {
@@ -102,7 +106,11 @@
             "zero_rate": "Rate 0 without a reason: written as exempt without deduction",
             "import": "Imported goods: book the VAT of the customs declaration",
             "foreign_vat": "Another country's VAT: written without a VAT code",
-            "earlier_period": "Cancelled now, but it is in an earlier file: correct that one too"
+            "earlier_period": "Cancelled now, but it is in an earlier file: correct that one too",
+            "asset_account": "The asset has no account of its own: one of its kind was written",
+            "asset_group": "The asset has no code of the legal catalogue (HG 2139/2004)",
+            "depreciation_due": "Depreciation not posted yet, so not in the file",
+            "stock_cost": "The product has no cost: its stock is written at 0"
           }
         },
         "ro": {
@@ -120,7 +128,11 @@
             "zero_rate": "Cotă 0 fără motiv: trecută ca scutită fără drept de deducere",
             "import": "Import de bunuri: înregistrează TVA din declarația vamală",
             "foreign_vat": "TVA din altă țară: trecută fără cod de taxă",
-            "earlier_period": "Anulată acum, dar apare într-un fișier anterior: corectează-l și pe acela"
+            "earlier_period": "Anulată acum, dar apare într-un fișier anterior: corectează-l și pe acela",
+            "asset_account": "Mijlocul fix nu are cont ales: s-a trecut unul după categorie",
+            "asset_group": "Mijlocul fix nu are cod de clasificare (HG 2139/2004)",
+            "depreciation_due": "Amortizare neînregistrată încă, deci absentă din fișier",
+            "stock_cost": "Produsul nu are cost: stocul lui este trecut cu valoarea 0"
           }
         },
         "de": {
@@ -138,7 +150,11 @@
             "zero_rate": "Satz 0 ohne Grund: als steuerfrei ohne Vorsteuerabzug geführt",
             "import": "Einfuhr: Umsatzsteuer der Zollanmeldung buchen",
             "foreign_vat": "MwSt. eines anderen Landes: ohne Steuercode",
-            "earlier_period": "Jetzt storniert, steht aber in einer früheren Datei: auch diese berichtigen"
+            "earlier_period": "Jetzt storniert, steht aber in einer früheren Datei: auch diese berichtigen",
+            "asset_account": "Die Anlage hat kein Konto: eines ihrer Art wurde eingetragen",
+            "asset_group": "Die Anlage hat keinen Code des gesetzlichen Katalogs (HG 2139/2004)",
+            "depreciation_due": "Abschreibung noch nicht gebucht, daher nicht in der Datei",
+            "stock_cost": "Das Produkt hat keine Kosten: sein Bestand steht mit 0"
           }
         },
         "fr": {
@@ -156,7 +172,11 @@
             "zero_rate": "Taux 0 sans motif : exonéré sans droit à déduction",
             "import": "Importation : comptabilisez la TVA de la déclaration en douane",
             "foreign_vat": "TVA d'un autre pays : sans code de taxe",
-            "earlier_period": "Annulée maintenant, mais présente dans un fichier antérieur : corrigez-le aussi"
+            "earlier_period": "Annulée maintenant, mais présente dans un fichier antérieur : corrigez-le aussi",
+            "asset_account": "L’immobilisation n’a pas de compte : un compte de sa catégorie a été inscrit",
+            "asset_group": "L’immobilisation n’a pas de code du catalogue légal (HG 2139/2004)",
+            "depreciation_due": "Amortissement pas encore comptabilisé, donc absent du fichier",
+            "stock_cost": "Le produit n’a pas de coût : son stock est inscrit à 0"
           }
         },
         "es": {
@@ -174,7 +194,11 @@
             "zero_rate": "Tipo 0 sin motivo: exento sin derecho a deducción",
             "import": "Importación: contabilice el IVA de la declaración aduanera",
             "foreign_vat": "IVA de otro país: sin código de impuesto",
-            "earlier_period": "Anulada ahora, pero está en un archivo anterior: corríjalo también"
+            "earlier_period": "Anulada ahora, pero está en un archivo anterior: corríjalo también",
+            "asset_account": "El activo no tiene cuenta: se puso una de su categoría",
+            "asset_group": "El activo no tiene código del catálogo legal (HG 2139/2004)",
+            "depreciation_due": "Amortización sin contabilizar, por tanto no está en el archivo",
+            "stock_cost": "El producto no tiene coste: sus existencias figuran a 0"
           }
         },
         "it": {
@@ -192,7 +216,11 @@
             "zero_rate": "Aliquota 0 senza motivo: esente senza detrazione",
             "import": "Importazione: registrare l'IVA della bolla doganale",
             "foreign_vat": "IVA di un altro paese: senza codice imposta",
-            "earlier_period": "Annullata ora, ma presente in un file precedente: correggere anche quello"
+            "earlier_period": "Annullata ora, ma presente in un file precedente: correggere anche quello",
+            "asset_account": "Il bene non ha un conto: ne è stato scritto uno della sua categoria",
+            "asset_group": "Il bene non ha un codice del catalogo legale (HG 2139/2004)",
+            "depreciation_due": "Ammortamento non ancora registrato, quindi non nel file",
+            "stock_cost": "Il prodotto non ha costo: la sua scorta è scritta a 0"
           }
         },
         "hu": {
@@ -210,7 +238,11 @@
             "zero_rate": "0% indok nélkül: levonási jog nélkül mentesként szerepel",
             "import": "Import: könyvelje a vámáru-nyilatkozat áfáját",
             "foreign_vat": "Más ország áfája: adókód nélkül szerepel",
-            "earlier_period": "Most törölve, de egy korábbi fájlban szerepel: azt is javítsa"
+            "earlier_period": "Most törölve, de egy korábbi fájlban szerepel: azt is javítsa",
+            "asset_account": "Az eszköznek nincs számlája: a fajtája szerinti került be",
+            "asset_group": "Az eszköznek nincs kódja a törvényi katalógusban (HG 2139/2004)",
+            "depreciation_due": "Még nem könyvelt értékcsökkenés, ezért nincs a fájlban",
+            "stock_cost": "A terméknek nincs költsége: készlete 0 értékkel szerepel"
           }
         },
         "nl": {
@@ -228,7 +260,11 @@
             "zero_rate": "Tarief 0 zonder reden: vrijgesteld zonder aftrek",
             "import": "Invoer: boek de btw van de douaneaangifte",
             "foreign_vat": "Btw van een ander land: zonder btw-code",
-            "earlier_period": "Nu geannuleerd, maar staat in een eerder bestand: corrigeer dat ook"
+            "earlier_period": "Nu geannuleerd, maar staat in een eerder bestand: corrigeer dat ook",
+            "asset_account": "Het activum heeft geen rekening: er is een van zijn soort ingevuld",
+            "asset_group": "Het activum heeft geen code uit de wettelijke catalogus (HG 2139/2004)",
+            "depreciation_due": "Afschrijving nog niet geboekt, dus niet in het bestand",
+            "stock_cost": "Het product heeft geen kostprijs: de voorraad staat op 0"
           }
         },
         "pl": {
@@ -246,7 +282,11 @@
             "zero_rate": "Stawka 0 bez powodu: zwolnione bez prawa do odliczenia",
             "import": "Import: zaksięguj VAT ze zgłoszenia celnego",
             "foreign_vat": "VAT innego kraju: bez kodu podatku",
-            "earlier_period": "Anulowano teraz, lecz jest w wcześniejszym pliku: popraw też tamten"
+            "earlier_period": "Anulowano teraz, lecz jest w wcześniejszym pliku: popraw też tamten",
+            "asset_account": "Środek trwały nie ma konta: wpisano konto jego rodzaju",
+            "asset_group": "Środek trwały nie ma kodu katalogu ustawowego (HG 2139/2004)",
+            "depreciation_due": "Amortyzacja jeszcze niezaksięgowana, więc nie ma jej w pliku",
+            "stock_cost": "Produkt nie ma kosztu: jego zapas zapisano z wartością 0"
           }
         }
       }

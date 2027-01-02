@@ -6,6 +6,7 @@
 // request's `$files.write` named (ADR 0052).
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
+import { readXlsx } from '@zveltio/sdk/xlsx';
 import { onEngine } from '../../../testing/ext-harness';
 
 // biome-ignore lint/suspicious/noExplicitAny: engine modules imported by path
@@ -183,6 +184,53 @@ d('data/export — what the data API gives the caller, and no more', () => {
   it('CSV starts with a byte order mark, once', async () => {
     const { bytes } = await run({ format: 'csv', fields: 'label', limit: 1 });
     expect([...(bytes as Uint8Array).slice(0, 4)]).toEqual([0xef, 0xbb, 0xbf, 0x22]);
+  });
+
+  it('Excel holds numbers, dates and times of their kind, on the clock of the organization', async () => {
+    const T = `${C}_t`;
+    const { sql, db } = e;
+    const data = (await import(join(ENGINE, 'lib', 'data', 'index.js'))) as Any;
+    const field = (name: string, type: string) => ({ name, type, required: false, unique: false, indexed: false });
+    await data.DDLManager.createCollection(db, {
+      name: T,
+      fields: [field('phone', 'text'), field('sum', 'money'), field('qty', 'integer'), field('day', 'date'), field('at', 'datetime'), field('ok', 'boolean')],
+    });
+    for (let i = 0; i < 100; i++) {
+      if ((await sql`SELECT to_regclass(${`zvd_${T}`}) AS t`.execute(db)).rows[0].t) break;
+      await Bun.sleep(100);
+    }
+    try {
+      const reader = await e.harness.createMemberSession(e.engineApp, db, {
+        grants: [
+          { collection: T, actions: ['read'] },
+          { collection: 'data_export_templates', actions: ['execute'] },
+        ],
+      });
+      const excel = async (fields?: string) => {
+        const res = await run({ collection: T, format: 'xlsx', sort: 'phone', ...(fields ? { fields } : {}) }, reader.cookie, { write: { name: 'export.xlsx', maxBytes: 33554432 } });
+        expect([res.status, res.type]).toEqual([200, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        return readXlsx(res.bytes as Uint8Array, { maxBytes: 1e7 });
+      };
+      // With no rows, the titles are the fields the caller may read.
+      expect((await excel())[0]).toEqual(expect.arrayContaining(['phone', 'sum', 'qty', 'day', 'at', 'ok']));
+      await sql`INSERT INTO ${sql.table(`zvd_${T}`)} (phone, sum, qty, day, at, ok) VALUES
+        ('0722000111', 10.50, 3, '2026-02-28', '2026-07-01T21:30:00Z', true),
+        ('=1+1', -0.07, NULL, NULL, NULL, false)`.execute(db);
+      const names = 'phone,sum,qty,day,at,ok';
+      expect(await excel(names)).toEqual([
+        names.split(','),
+        ['0722000111', 10.5, 3, { date: '2026-02-28' }, { dateTime: '2026-07-01T21:30:00' }, true],
+        ['=1+1', -0.07, null, null, null, false],
+      ]);
+      const created = (await excel('created_at'))[1]?.[0];
+      expect(created).toEqual({ dateTime: expect.stringMatching(/^20\d\d-/) });
+      await sql`UPDATE ${sql.table(`zvd_${T}`)} SET phone = repeat('x', 40000) WHERE qty = 3`.execute(db);
+      const res = await run({ collection: T, format: 'xlsx' }, reader.cookie);
+      expect([res.status, (res.body as Any).code]).toEqual([422, 'text_too_long']);
+      expect((res.body as Any).detail).toStartWith('phone ');
+    } finally {
+      await e.harness.dropTestCollection(db, T).catch(() => undefined);
+    }
   });
 
   it('refuses a column that does not exist or that the caller may not read', async () => {

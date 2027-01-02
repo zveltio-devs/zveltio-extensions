@@ -57,7 +57,7 @@ async function nextNumber(host: Host, type: string): Promise<string> {
     const s =
       (await first(host, SERIES, { type, year })) ??
       (await host.collections.insert(SERIES, { type, year }).catch((err) => {
-        if ((err as { code?: unknown }).code === '23505') throw busy();
+        if ((err as { code?: unknown }).code === 'unique_violation') throw busy();
         throw err;
       }));
     const n = Number(s.next_number);

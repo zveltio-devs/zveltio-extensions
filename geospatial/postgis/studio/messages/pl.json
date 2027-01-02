@@ -4,8 +4,5 @@
   "geospatial.postgis.col.location": "Lokalizacja",
   "geospatial.postgis.col.recordedAt": "Zarejestrowano",
   "geospatial.postgis.col.source": "Źródło",
-  "geospatial.postgis.empty": "Brak danych.",
-  "geospatial.postgis.subtitle": "Historia lokalizacji i wyszukiwanie w pobliżu",
-  "geospatial.postgis.tab.history": "Historia lokalizacji",
   "geospatial.postgis.title": "Geoprzestrzenny"
 }

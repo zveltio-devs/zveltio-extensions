@@ -3,8 +3,8 @@
   "displayName": "Document Templates",
   "category": "content",
   "description": "HTML templates with {{variable}} interpolation, rendered to PDF as the caller",
-  "version": "3.0.4",
-  "zveltioMinVersion": "3.0.0-beta.147",
+  "version": "3.0.6",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-document-templates",
   "permissions": [
@@ -31,9 +31,7 @@
     "navGroup": "content"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -43,9 +41,9 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "872558eb77e71e292a197a68823d5b4a97e407300b0ae1abf3285f768bc38b47",
-    "sourceSha256": "c5db4dcdd641499c72b911af3d28b3f2d14f1d2fd7c4f274e2c7bea784890595",
-    "schemaSha256": "b5c3c68cf129469579eee488964e0d1ee0d46085e7b4f278e071a1be677d8399"
+    "engineSha256": "f370ac250cbae0aaef6eacc20b6d8e81ca86bd556065e71931fe98c0b8d97a32",
+    "sourceSha256": "f8e34546b729047507d7b6b2868fd79b8b8e1670e5c5546edcc299bdcb0aea59",
+    "schemaSha256": "21eed20e16fd82ae469773783881d57787b3042bef0016379457591d0b0bfccc"
   },
   "actions": [
     {

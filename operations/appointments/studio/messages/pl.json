@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Zarezerwuj",
+  "operations.appointments.calendar": "Kalendarz",
+  "operations.appointments.cancel": "Anuluj wizytę",
+  "operations.appointments.client": "Klient",
+  "operations.appointments.closures": "Dni wolne",
+  "operations.appointments.done": "Zrealizowana",
+  "operations.appointments.email": "E-mail",
+  "operations.appointments.hours": "Godziny pracy",
+  "operations.appointments.list": "Lista",
+  "operations.appointments.missed": "Nie przyszedł",
+  "operations.appointments.move": "Przenieś",
+  "operations.appointments.notes": "Uwagi",
+  "operations.appointments.phone": "Telefon",
+  "operations.appointments.requests": "Ze strony",
+  "operations.appointments.resource": "U kogo",
+  "operations.appointments.resources": "Osoby i sale",
+  "operations.appointments.service": "Usługa",
+  "operations.appointments.services": "Usługi",
+  "operations.appointments.settings": "Ustawienia",
+  "operations.appointments.start": "Początek",
+  "operations.appointments.title": "Wizyty"
+}

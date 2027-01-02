@@ -6,6 +6,7 @@
 // the request's transaction, and its throw rolls the whole import back.
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
+import { writeXlsx, type XlsxCell } from '@zveltio/sdk/xlsx';
 import { onEngine } from '../../../testing/ext-harness';
 
 // biome-ignore lint/suspicious/noExplicitAny: engine modules imported by path
@@ -39,6 +40,7 @@ d('data/import — all or nothing, as the caller', () => {
       fields: [
         { name: 'label', type: 'text', required: true, unique: true, indexed: false },
         { name: 'qty', type: 'integer', required: false, unique: false, indexed: false },
+        ...[['price', 'money'], ['day', 'date'], ['at', 'datetime'], ['ok', 'boolean'], ['hour', 'time']].map(([name, type]) => ({ name, type, required: false, unique: false, indexed: false })),
       ],
     });
     for (let i = 0; i < 100; i++) {
@@ -68,8 +70,10 @@ d('data/import — all or nothing, as the caller', () => {
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.code).toBe('invalid_rows');
-    expect(body.detail).toContain('row 2:');
-    expect(body.detail).toContain('row 3:');
+    // The field and the reason in words, never the refusal's JSON.
+    expect(body.detail).toContain('row 2: qty: ');
+    expect(body.detail).toContain('row 3: label: ');
+    expect(body.detail).not.toContain('{');
     expect(body.detail).not.toContain('row 1:');
     expect(await labels()).toEqual([]);
     expect(await jobs()).toEqual([]);
@@ -78,6 +82,13 @@ d('data/import — all or nothing, as the caller', () => {
   it('a row the database refuses rolls back the rows before it', async () => {
     const res = await run('importRows', { collection: C, rows: [{ label: 'x' }, { label: 'x' }] });
     expect(res.status).toBe(409);
+    expect((await res.json()).detail).toStartWith('Row 2:');
+    expect(await labels()).toEqual([]);
+  });
+
+  it('a value the database refuses ends the import at its row, though the answer is a 422', async () => {
+    const res = await run('importRows', { collection: C, rows: [{ label: 'x' }, { label: 'y', qty: 99999999999999999999 }, { label: 'z' }] });
+    expect(res.status).toBe(422);
     expect((await res.json()).detail).toStartWith('Row 2:');
     expect(await labels()).toEqual([]);
   });
@@ -120,6 +131,41 @@ d('data/import — all or nothing, as the caller', () => {
     expect(job).toMatchObject({ format: 'csv', created_by: member.userId });
     expect((await run('importRows', { collection: C, file: fileId, text: 'x', $files: { read: [fileId] } })).status).toBe(400);
     await e.sql`DELETE FROM ${e.sql.table(`zvd_${C}`)}`.execute(e.db);
+  });
+
+  it('imports an Excel workbook by the kind of each cell, with no format named', async () => {
+    const send = async (bytes: Uint8Array, name: string, more: Record<string, unknown> = {}) => {
+      const form = new FormData();
+      form.append('file', new File([bytes as Uint8Array<ArrayBuffer>], name));
+      const up = await e.engineApp.request('/api/storage/upload', { method: 'POST', headers: { cookie: member.cookie }, body: form });
+      expect(up.status).toBe(201);
+      const file = ((await up.json()) as { file: { id: string } }).file.id;
+      return run('importRows', { collection: C, file, ...more, $files: { read: [file] } });
+    };
+    const sheet = (titles: string[], rows: XlsxCell[][]) => writeXlsx([{ name: 'S', columns: titles.map((t) => [t, 12]), rows }], '2026-12-28');
+    const book = await sheet(['Cod', 'qty', 'price', 'day', 'at', 'ok', 'hour'], [
+      [712345678, 5, 10.5, { date: '2026-02-28' }, { dateTime: '2026-07-01T21:30:00' }, true, { time: '09:30:00' }],
+      [],
+      ['b', null, 0.0000001, { dateTime: '2026-03-01T00:00:00' }, { date: '2026-03-01' }, false, null],
+    ]);
+    const res = await send(book, 'stoc.xlsx', { mapping: { Cod: 'label' } });
+    expect([res.status, (await res.clone().json()).detail]).toEqual([200, undefined]);
+    const { rows } = await e.sql`SELECT label, qty::int, price::text, day::text, at::text, ok, hour::text FROM ${e.sql.table(`zvd_${C}`)} ORDER BY label`.execute(e.db);
+    expect(rows[0]).toMatchObject({ label: '712345678', qty: 5, day: '2026-02-28', ok: true, hour: '09:30:00' });
+    expect(Number(rows[0].price)).toBe(10.5);
+    expect(new Date(rows[0].at).toISOString()).toBe('2026-07-01T21:30:00.000Z');
+    expect(rows[1]).toMatchObject({ label: 'b', qty: null, day: '2026-03-01', ok: false, hour: null });
+    expect((await jobs()).find((j: Any) => j.filename === 'stoc.xlsx')).toMatchObject({ format: 'xlsx', imported_rows: '2' });
+    await e.sql`DELETE FROM ${e.sql.table(`zvd_${C}`)}`.execute(e.db);
+
+    const wrong = await send(await sheet(['label', 'qty'], [['c', 'multe']]), 'a.xlsx');
+    expect(wrong.status).toBe(422);
+    const refused = async (r: Promise<Response>) => [(await r).status, (await (await r).json()).detail];
+    expect(await refused(send(book.slice(0, book.length - 40), 'cut.xlsx'))).toEqual([400, expect.stringContaining('Could not read the Excel workbook')]);
+    expect(await refused(send(new TextEncoder().encode('label\nx\n'), 'x.csv', { format: 'xlsx' }))).toEqual([400, expect.stringContaining('not an Excel workbook')]);
+    expect(await refused(send(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), 'old.csv'))).toEqual([400, expect.stringContaining('.xls')]);
+    expect(await refused(run('importRows', { collection: C, text: 'x', format: 'xlsx' }) as Promise<Response>)).toEqual([400, expect.stringContaining('from a file')]);
+    expect(await labels()).toEqual([]);
   });
 
   it('NDJSON text is parsed as NDJSON', async () => {

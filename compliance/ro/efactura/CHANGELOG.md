@@ -1,5 +1,24 @@
 # Changelog
 
+## 5.5.5 (2027-01-01)
+
+- fix: the subject of the filing reminder reads well for one invoice too
+- chore: leaves out texts no screen shows any more
+
+## 5.5.4 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 5.5.3 (2026-12-28)
+
+- fix: a company with more than 500 messages at ANAF in the period asked for gets them. ANAF's plain list answers such a period with an error, so neither its messages nor its supplier invoices came in; the list is now read page by page, up to 4000 messages at a time
+
+## 5.5.2 (2026-12-28)
+
+- fix: an invoice with an amount to pay and no due date is refused before the XML is written, with the reason; ANAF refused it after the upload (BR-CO-25)
+- fix: one invoice is no longer taken back twice. A storno is refused when a credit note already corrects the invoice, and a credit note when a storno already reversed it
+- fix: a line of a credit note is filed with the unit of the invoice's line of the same name, not always in pieces
+
 ## 5.5.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

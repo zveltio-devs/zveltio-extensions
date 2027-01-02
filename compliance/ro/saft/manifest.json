@@ -3,8 +3,8 @@
   "displayName": "SAF-T RO",
   "category": "compliance/ro",
   "description": "Romanian SAF-T (D406), monthly or quarterly, from the ledger, invoices and payments, as the file ANAF takes, with a list of what to check before it is filed",
-  "version": "3.0.1",
-  "zveltioMinVersion": "3.0.0-beta.147",
+  "version": "3.7.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-saft",
   "permissions": [
@@ -32,9 +32,7 @@
     "navGroup": "compliance"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -44,14 +42,14 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "671090a8c709bfe4c26a5589380dbb3ced3889942c2578ba6f91f8e36de5c089",
-    "sourceSha256": "4bfba93de6c479430da248285d00482eda3fb0134ccfbf580d535dd961d97eb5",
-    "schemaSha256": "0977c6b886ab1c230c5640c34511cf41c3336701e128f3bbacafeb4b4654ee08"
+    "engineSha256": "c8be6ba6cd859b435bf3e58e302b025947781207ad572979be5fadf5aa2871db",
+    "sourceSha256": "f453e0cbe15cc23943335f2a58073f8463b1faeaac7d89d4013e1e411bb2b023",
+    "schemaSha256": "417f352c535943b7db18dc6036775a13327aedb3cf990b45f90f4385c376fcc0"
   },
   "dependencies": [
     {
       "name": "finance/accounting",
-      "minVersion": "4.0.0"
+      "minVersion": "4.11.0"
     }
   ],
   "optionalDependencies": [
@@ -62,6 +60,14 @@
     {
       "name": "finance/purchases",
       "minVersion": "1.0.0"
+    },
+    {
+      "name": "operations/assets",
+      "minVersion": "3.3.0"
+    },
+    {
+      "name": "operations/inventory",
+      "minVersion": "5.0.0"
     }
   ],
   "collections": [
@@ -115,6 +121,7 @@
         "journal_entries",
         "journal_lines",
         "posted_documents",
+        "purchase_parts",
         "posting_accounts",
         "invoices",
         "invoice_lines",
@@ -126,6 +133,97 @@
         "purchase_payments",
         "products",
         "partners"
+      ],
+      "writes": [
+        "saft_exports",
+        "saft_files",
+        "saft_notes"
+      ]
+    },
+    {
+      "name": "generateAssets",
+      "permission": {
+        "resource": "saft_exports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "year"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2100,
+            "title": "compliance.ro.saft.input.year"
+          }
+        }
+      },
+      "reads": [
+        "saft_exports",
+        "saft_files",
+        "saft_notes",
+        "company_profile",
+        "tax_details",
+        "accounts",
+        "journal_entries",
+        "journal_lines",
+        "assets",
+        "asset_depreciation",
+        "asset_revaluations",
+        "asset_transfers"
+      ],
+      "writes": [
+        "saft_exports",
+        "saft_files",
+        "saft_notes"
+      ]
+    },
+    {
+      "name": "generateStocks",
+      "permission": {
+        "resource": "saft_exports",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "title": "compliance.ro.saft.input.from"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "title": "compliance.ro.saft.input.to"
+          }
+        }
+      },
+      "reads": [
+        "saft_exports",
+        "saft_files",
+        "saft_notes",
+        "company_profile",
+        "tax_details",
+        "accounts",
+        "journal_entries",
+        "journal_lines",
+        "stock_movements",
+        "stock_items",
+        "warehouses",
+        "purchase_order_lines",
+        "purchase_orders",
+        "products",
+        "partners",
+        "posting_accounts"
       ],
       "writes": [
         "saft_exports",
@@ -162,6 +260,7 @@
         "journal_entries",
         "journal_lines",
         "posted_documents",
+        "purchase_parts",
         "posting_accounts",
         "invoices",
         "invoice_lines",
@@ -172,7 +271,16 @@
         "purchase_lines",
         "purchase_payments",
         "products",
-        "partners"
+        "partners",
+        "assets",
+        "asset_depreciation",
+        "asset_revaluations",
+        "asset_transfers",
+        "stock_movements",
+        "stock_items",
+        "warehouses",
+        "purchase_order_lines",
+        "purchase_orders"
       ],
       "writes": [
         "saft_exports",

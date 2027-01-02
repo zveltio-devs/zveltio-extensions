@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.2 (2027-01-01)
+
+- fix: the refusal of a statement says how many lines could not be read without "line(s)"
+- chore: leaves out texts no screen shows any more
+
+## 2.7.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 2.7.0 (2026-12-26)
 
 - feat: a statement is imported from a bank's CSV file (`importCSV`). A format (`bank_csv_formats`, the "CSV formats" tab) names the bank's columns once: the date, the description, one signed amount or money out and money in, the reference and the other party, and how dates, decimals and text are written. The separator and the row of the headings are found. A line that cannot be read stops the import and is named, and a statement imported twice adds nothing

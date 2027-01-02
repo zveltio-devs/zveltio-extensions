@@ -1,0 +1,267 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "appointments.home",
+  "title": "operations.appointments.title",
+  "type": "tabs",
+  "items": [
+    {
+      "type": "timeline",
+      "title": "operations.appointments.calendar",
+      "collection": "appointments",
+      "start": "starts_at",
+      "end": "ends_at",
+      "scale": "week",
+      "filter": [
+        {
+          "field": "status",
+          "op": "neq",
+          "value": "cancelled"
+        }
+      ],
+      "actions": [
+        {
+          "action": "book",
+          "label": "operations.appointments.book",
+          "prompt": [
+            "resource_id",
+            "service_id",
+            "starts_at",
+            "client_name",
+            "client_email",
+            "client_phone",
+            "notes"
+          ],
+          "pick": {
+            "resource_id": "appointment_resources",
+            "service_id": "appointment_services"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.appointments.list",
+      "collection": "appointments",
+      "fields": [
+        "starts_at",
+        "client_name",
+        "resource_id",
+        "service_id",
+        "client_phone",
+        {
+          "field": "status",
+          "display": "badge",
+          "tones": {
+            "done": "success",
+            "cancelled": "muted",
+            "missed": "danger"
+          }
+        }
+      ],
+      "facets": [
+        "status"
+      ],
+      "search": true,
+      "sort": "-starts_at",
+      "actions": [
+        {
+          "action": "book",
+          "label": "operations.appointments.book",
+          "prompt": [
+            "resource_id",
+            "service_id",
+            "starts_at",
+            "client_name",
+            "client_email",
+            "client_phone",
+            "notes"
+          ],
+          "pick": {
+            "resource_id": "appointment_resources",
+            "service_id": "appointment_services"
+          }
+        }
+      ],
+      "rowActions": [
+        {
+          "action": "setStatus",
+          "label": "operations.appointments.done",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "done"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "booked"
+            }
+          ],
+          "tone": "success"
+        },
+        {
+          "action": "move",
+          "label": "operations.appointments.move",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "resource_id",
+            "starts_at"
+          ],
+          "prefill": {
+            "resource_id": {
+              "$record": "resource_id"
+            },
+            "starts_at": {
+              "$record": "starts_at"
+            }
+          },
+          "pick": {
+            "resource_id": "appointment_resources"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "booked"
+            }
+          ]
+        },
+        {
+          "action": "setStatus",
+          "label": "operations.appointments.missed",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "missed"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "booked"
+            }
+          ]
+        },
+        {
+          "action": "setStatus",
+          "label": "operations.appointments.cancel",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "status": "cancelled"
+          },
+          "when": [
+            {
+              "field": "status",
+              "op": "eq",
+              "value": "booked"
+            }
+          ],
+          "tone": "danger"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.appointments.requests",
+      "collection": "appointment_requests",
+      "fields": [
+        "created_at",
+        "client_name",
+        "client_email",
+        "starts_at",
+        "refused",
+        {
+          "field": "answer",
+          "display": "badge",
+          "tones": {
+            "sent": "success",
+            "failed": "danger"
+          }
+        }
+      ],
+      "sort": "-created_at"
+    },
+    {
+      "type": "list",
+      "title": "operations.appointments.services",
+      "collection": "appointment_services",
+      "fields": [
+        "name",
+        "minutes",
+        "price",
+        "active"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "sort": "name"
+    },
+    {
+      "type": "list",
+      "title": "operations.appointments.resources",
+      "collection": "appointment_resources",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "sort": "name"
+    },
+    {
+      "type": "list",
+      "title": "operations.appointments.hours",
+      "collection": "appointment_hours",
+      "fields": [
+        "resource_id",
+        "first_day",
+        "last_day",
+        "opens",
+        "closes"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "sort": "resource_id"
+    },
+    {
+      "type": "list",
+      "title": "operations.appointments.closures",
+      "collection": "appointment_closures",
+      "fields": [
+        "starts_on",
+        "ends_on",
+        "resource_id",
+        "reason"
+      ],
+      "create": true,
+      "edit": true,
+      "delete": true,
+      "sort": "-starts_on"
+    },
+    {
+      "type": "form",
+      "title": "operations.appointments.settings",
+      "collection": "appointment_settings",
+      "record": "singleton",
+      "fields": [
+        "remind_hours",
+        "language",
+        "signature",
+        "online",
+        "days_ahead",
+        "notify_email"
+      ]
+    }
+  ]
+}

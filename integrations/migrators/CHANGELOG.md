@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.11 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 3.0.10 (2027-01-01)
+
+- fix: a fetch is imported once even when two requests come at the same moment
+
+## 3.0.9 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 3.0.8 (2026-12-27)
 
 - docs: a user's guide, `README.md`

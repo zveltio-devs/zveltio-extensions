@@ -3,8 +3,8 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "4.0.1",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "version": "4.1.5",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
@@ -78,13 +78,7 @@
     "navGroup": "finance"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": [],
-    "slots": [
-      "dashboard.widgets",
-      "dashboard.suggestions"
-    ]
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -94,10 +88,10 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "445267b2a142496f747fc60a7cf903b2efe7f624c3251769f03fc54ddb8a9d2a",
-    "sourceSha256": "ef60318169fba2d31f91bb9cf7c1ca765dfe59f3dcee3005a9802557083e8e34",
-    "schemaSha256": "7555223d279cc6ff3731af0f5661937de270f806aabce543f857adee15c00050",
-    "jobsSha256": "59b0a6073bc945e857dbb49f56c835f480c68c80f6e92441193bc06c02fb6cff"
+    "engineSha256": "03d67bc1fc116e4511a04eaf98247f8d18ca94cd563250451a8029500dbe0674",
+    "sourceSha256": "6823a495ef0983561717de77b65eb8a9bb616b6e56702f5ab05a274dfe5e3324",
+    "schemaSha256": "6e5ef74e662979fb25cbe55b99e0fe43bd2f67a8d625bea04857d1dd4fcafb74",
+    "jobsSha256": "4d6e5440b44416a0d3dad54dfe3b10ccc852e5329827d282d9c18cc2c18ee82f"
   },
   "optionalDependencies": [
     {
@@ -443,6 +437,11 @@
                 },
                 "metadata": {
                   "type": "object"
+                },
+                "advance": {
+                  "type": "boolean",
+                  "title": "invoicing.line.advance",
+                  "description": "The line is an advance, not goods or services: it is posted to advances from customers."
                 }
               }
             }
@@ -536,6 +535,45 @@
       ]
     },
     {
+      "name": "createAdvance",
+      "permission": {
+        "resource": "invoices",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "percent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "title": "invoicing.advance.percent"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "invoicing.advance.amount"
+          }
+        }
+      },
+      "reads": [
+        "invoices",
+        "credit_notes"
+      ],
+      "writes": [
+        "invoices",
+        "invoice_lines"
+      ]
+    },
+    {
       "name": "convertProforma",
       "permission": {
         "resource": "invoices",
@@ -556,7 +594,8 @@
       },
       "reads": [
         "invoices",
-        "invoice_lines"
+        "invoice_lines",
+        "credit_notes"
       ],
       "writes": [
         "invoices",

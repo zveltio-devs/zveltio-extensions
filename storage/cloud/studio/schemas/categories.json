@@ -1,0 +1,17 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "cloud.categories",
+  "title": "storage.cloud.tab.categories",
+  "type": "list",
+  "collection": "cloud_document_categories",
+  "fields": [
+    "name",
+    "parent_id",
+    "position"
+  ],
+  "sort": "position",
+  "search": true,
+  "create": true,
+  "edit": true,
+  "delete": true
+}

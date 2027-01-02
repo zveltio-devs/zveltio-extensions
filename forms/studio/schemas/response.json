@@ -1,0 +1,136 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "forms.response",
+  "title": "forms.col.response",
+  "type": "detail",
+  "collection": "form_submissions",
+  "record": {
+    "$param": "id"
+  },
+  "fields": [
+    "name",
+    "form_id",
+    {
+      "field": "collection",
+      "display": "mono"
+    },
+    {
+      "field": "record_id",
+      "display": "mono"
+    },
+    {
+      "field": "created_at",
+      "label": "forms.col.submittedAt"
+    },
+    "completed_at",
+    "time_to_complete_minutes",
+    "score",
+    "passed"
+  ],
+  "panels": [
+    {
+      "type": "list",
+      "collection": "form_answers",
+      "title": "forms.tab.answers",
+      "filter": [
+        {
+          "field": "submission_id",
+          "op": "eq",
+          "value": {
+            "$record": "id"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "field": "field_id",
+          "display": "mono"
+        },
+        "value",
+        "answered_at",
+        "assignee_user_id",
+        "due_at",
+        "notes"
+      ],
+      "sort": "created_at",
+      "pageSize": 100,
+      "rowActions": [
+        {
+          "action": "updateAnswer",
+          "label": "forms.action.check",
+          "tone": "success",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "value": true
+          },
+          "when": [
+            {
+              "field": "value",
+              "op": "null"
+            }
+          ]
+        },
+        {
+          "action": "updateAnswer",
+          "label": "forms.action.uncheck",
+          "input": {
+            "id": {
+              "$record": "id"
+            },
+            "value": null
+          },
+          "when": [
+            {
+              "field": "value",
+              "op": "eq",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "action": "updateAnswer",
+          "label": "forms.action.answer",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "value"
+          ]
+        },
+        {
+          "action": "updateAnswer",
+          "label": "common.edit",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "notes",
+            "assignee_user_id",
+            "due_at",
+            "time_spent_minutes"
+          ],
+          "prefill": {
+            "notes": {
+              "$record": "notes"
+            },
+            "assignee_user_id": {
+              "$record": "assignee_user_id"
+            },
+            "due_at": {
+              "$record": "due_at"
+            },
+            "time_spent_minutes": {
+              "$record": "time_spent_minutes"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

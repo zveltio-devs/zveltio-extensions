@@ -155,6 +155,10 @@ export async function prepareXml(host: Data, id: string): Promise<Row> {
   if (problems.length) throw new ActionRefusal(422, 'address_incomplete', `ANAF would refuse this invoice: ${problems.join('; ')}.`);
   const vat = vatProblems(data);
   if (vat.length) throw new ActionRefusal(422, 'vat_incomplete', `This invoice cannot be filed as it is: ${vat.join('; ')}.`);
+  if (data.total > 0 && !data.due_date) {
+    // BR-CO-25; the XML states no payment terms (BT-20), which is the other way to meet it.
+    throw new ActionRefusal(422, 'due_date_missing', 'ANAF would refuse this invoice: due_date is missing, and an amount to pay needs a term.');
+  }
   const xml = generateUBLXML(data);
   const file = await fileOf(host, id);
   // A new XML makes the PDF rendered from the old one wrong.
@@ -215,6 +219,12 @@ const renderPdf: ExtensionAction = async (input, host) => {
   return { job: await host.enqueue('renderPdf', { id }) };
 };
 
+/** The documents here that take back an invoice, whole or in part: its storno, or credit notes. */
+async function correctionsOf(host: Data, number: unknown): Promise<Row[]> {
+  const { records } = await host.collections.list(INVOICES, { filter: { corrects_number: String(number) }, limit: 500, count: 'none' });
+  return records as Row[];
+}
+
 /**
  * The storno of a filed invoice: a new draft with every quantity and amount
  * negated, naming the original. One per original (`storno_of` is unique): a
@@ -228,6 +238,10 @@ const storno: ExtensionAction = async (input, host) => {
   }
   const { records } = await host.collections.list(INVOICES, { filter: { storno_of: id }, limit: 1, count: 'none' });
   if ((records as Row[]).length) throw new ActionRefusal(409, 'storno_exists', 'This invoice already has a storno.');
+  const note = (await correctionsOf(host, o.invoice_number)).find((c) => c.source_credit_note_id);
+  if (note) {
+    throw new ActionRefusal(409, 'credit_note_exists', `Credit note ${note.invoice_number} already corrects this invoice; what is left is given back by another credit note.`);
+  }
   const keep = [
     'currency',
     'exchange_rate',
@@ -421,12 +435,18 @@ export async function draftCreditNote(host: Data, cn: Row): Promise<Row> {
   if (!src?.number) {
     throw new ActionRefusal(409, 'corrects_nothing', 'This credit note names no issued invoice, and ANAF asks which one it corrects.');
   }
+  const storno = (await correctionsOf(host, src.number)).find((c) => c.storno_of);
+  if (storno) {
+    throw new ActionRefusal(409, 'storno_exists', `Invoice ${src.number} is already reversed in full by ${storno.invoice_number}; a credit note would take it back twice.`);
+  }
   const parties = issuedUnder(src);
+  // A note's line keeps no unit; the invoice's line of the same name has it.
+  const units = new Map((await issuedLines(host, 'invoice_lines', 'invoice_id', src.id)).map((l) => [String(l.description).trim(), l.unit]));
   const ls = (await issuedLines(host, 'credit_note_lines', 'credit_note_id', cn.id)).map((l) => {
     const line = {
       description: String(l.description),
       quantity: -num(l.quantity),
-      unit: 'H87',
+      unit: String(units.get(String(l.description).trim()) || 'H87'),
       unit_price: num(l.unit_price),
       vat_rate: chargesVat(src.vat_regime) ? num(l.tax_rate) : 0,
     };

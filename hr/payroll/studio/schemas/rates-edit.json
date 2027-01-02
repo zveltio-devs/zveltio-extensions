@@ -48,6 +48,14 @@
           "label": "hr.payroll.rates.casEmployer"
         },
         {
+          "field": "cas_particular",
+          "label": "hr.payroll.rates.casParticular"
+        },
+        {
+          "field": "cas_special",
+          "label": "hr.payroll.rates.casSpecial"
+        },
+        {
           "field": "cam_employer",
           "label": "hr.payroll.rates.camEmployer"
         },

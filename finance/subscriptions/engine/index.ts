@@ -7,13 +7,7 @@ import { subscriptionsActions } from "./actions.js";
 // through the data API. What is left in code is the billing lifecycle: the
 // actions in `actions.ts`.
 const extension: ZveltioExtension = {
-	name: "finance/subscriptions",
-	category: "finance",
-	mountStrategy: "subapp",
-
 	actions: subscriptionsActions,
-
-	async register() {},
 };
 
 export default extension;

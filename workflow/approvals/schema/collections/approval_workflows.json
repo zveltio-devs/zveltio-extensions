@@ -3,12 +3,12 @@
   "displayName": "Approval flows",
   "translations": {
     "ro": { "displayName": "Fluxuri de aprobare" },
-    "de": { "displayName": "Genehmigungsabläufe" },
+    "de": { "displayName": "Genehmigungsflows" },
     "fr": { "displayName": "Circuits d'approbation" },
     "es": { "displayName": "Flujos de aprobación" },
     "it": { "displayName": "Flussi di approvazione" },
     "hu": { "displayName": "Jóváhagyási folyamatok" },
-    "nl": { "displayName": "Goedkeuringsstromen" },
+    "nl": { "displayName": "Goedkeuringsflows" },
     "pl": { "displayName": "Ścieżki zatwierdzania" }
   },
   "fields": [
@@ -54,7 +54,7 @@
         "de": { "label": "Sammlung" },
         "fr": { "label": "Collection" },
         "es": { "label": "Colección" },
-        "it": { "label": "Collezione" },
+        "it": { "label": "Raccolta" },
         "hu": { "label": "Gyűjtemény" },
         "nl": { "label": "Collectie" },
         "pl": { "label": "Kolekcja" }

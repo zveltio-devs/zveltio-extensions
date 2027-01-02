@@ -13,10 +13,10 @@ import { ActionRefusal, type ExtensionAction, todayIn } from '@zveltio/sdk/exten
 /** What an action and the scheduled job (`jobs.ts`) both have. */
 export type Host = Pick<Parameters<ExtensionAction>[1], 'collections' | 'timezone'>;
 export type Row = Record<string, unknown>;
-export type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string };
+export type Line = { account_id: string; debit?: number; credit?: number; description?: string; currency?: string; exchange_rate?: number; amount_foreign?: number; cost_center_id?: string; partner_id?: string | null; partner?: string | null; vat_kind?: string | null; vat_base?: number | null };
 
 export const E = 'journal_entries';
-const L = 'journal_lines';
+export const L = 'journal_lines';
 const PAGE = 500;
 
 /** Money as whole cents: sums in cents are exact, sums in floats are not. */
@@ -82,6 +82,45 @@ export async function openYear(host: Host, date: string): Promise<string | null>
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+/** What VAT booked by hand is for: the account it is on, its rate, and its row in D300. Imports are declared with the purchases (rows 24 and 25). */
+export const VAT_KINDS: Record<string, { on: string; rate: number; row: string }> = {
+  sold_21: { on: '4427', rate: 21, row: '9' },
+  sold_11: { on: '4427', rate: 11, row: '10' },
+  sold_9: { on: '4427', rate: 9, row: '11' },
+  bought_21: { on: '4426', rate: 21, row: '24' },
+  bought_11: { on: '4426', rate: 11, row: '25' },
+  import_21: { on: '4426', rate: 21, row: '24' },
+  import_11: { on: '4426', rate: 11, row: '25' },
+};
+
+/** VAT lines that say what they are for, each on its account and with its base: the one given, or the one its rate makes. */
+async function forVat(host: Host, lines: Line[]): Promise<Line[]> {
+  if (!lines.some((l) => l.vat_kind)) return lines;
+  const codes = new Map((await all(host, 'accounts', { id: { in: lines.map((l) => l.account_id) } })).map((a) => [String(a.id), String(a.code)]));
+  return lines.map((l) => {
+    const kind = l.vat_kind ? VAT_KINDS[l.vat_kind] : undefined;
+    if (!kind) return { ...l, vat_kind: null, vat_base: null };
+    if (!codes.get(l.account_id)?.startsWith(kind.on)) throw new ActionRefusal(400, 'vat_account', `This kind of VAT is booked on ${kind.on}: put it on the line of that account.`);
+    const vat = Math.max(cents(l.debit), cents(l.credit));
+    return { ...l, vat_base: Math.abs(l.vat_base ?? money(Math.round((vat * 100) / kind.rate))) };
+  });
+}
+
+/** The partner a line names by its tax code, its name or its id: what is owed is kept by partner (D406). */
+async function partnerOf(host: Host, ref: string): Promise<Pick<Line, 'partner_id' | 'partner'>> {
+  const code = ref.trim().replace(/^RO\s*/i, '');
+  const by = UUID.test(ref) ? [{ id: ref }] : [...(/^\d+$/.test(code) ? [{ tax_id: { in: [ref.trim(), code, `RO${code}`] } }] : []), { name: ref.trim() }];
+  for (const filter of by) {
+    const found = await all(host, 'partners', filter).catch((err) => {
+      if ((err as { status?: number }).status === 404) return [];
+      throw err;
+    });
+    if (found.length > 1) throw new ActionRefusal(409, 'partner_not_clear', `More than one partner is called ${ref}: give its tax code.`);
+    if (found[0]) return { partner_id: String(found[0].id), partner: String(found[0].name) };
+  }
+  throw new ActionRefusal(400, 'partner_not_found', `No partner with the tax code or the name ${ref}.`);
+}
+
 /**
  * Lines naming their accounts and cost centres by id. A person types a code
  * ("4111"); another extension passes the id it stores.
@@ -97,7 +136,15 @@ async function named(host: Host, lines: Line[]): Promise<Line[]> {
   };
   const account = await ids('accounts', 'account', lines.map((l) => l.account_id));
   const centre = await ids('cost_centers', 'cost_center', lines.map((l) => l.cost_center_id));
-  return lines.map((l) => ({ ...l, account_id: account(l.account_id), ...(l.cost_center_id && { cost_center_id: centre(l.cost_center_id) }) }));
+  const partners = new Map<string, Pick<Line, 'partner_id' | 'partner'>>();
+  for (const l of lines) if (l.partner && !partners.has(l.partner)) partners.set(l.partner, await partnerOf(host, l.partner));
+  const out = lines.map((l) => ({
+    ...l,
+    account_id: account(l.account_id),
+    ...(l.cost_center_id && { cost_center_id: centre(l.cost_center_id) }),
+    ...(l.partner && partners.get(l.partner)),
+  }));
+  return forVat(host, out);
 }
 
 /**
@@ -148,6 +195,10 @@ export async function writeLines(host: Host, entryId: string, lines: Line[]) {
       exchange_rate: l.exchange_rate ?? 1,
       amount_foreign: l.amount_foreign ?? null,
       cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null,
+      vat_kind: l.vat_kind ?? null,
+      vat_base: l.vat_base ?? null,
     });
   }
 }
@@ -204,7 +255,7 @@ export async function takeBack(host: Host, e: Row, date: string) {
     reference: `VOID-${e.reference ?? e.id}`,
     fiscal_year_id: fy,
   });
-  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...(l as Line), debit: Number(l.credit), credit: Number(l.debit), amount_foreign: undefined }));
+  const lines = (await all(host, L, { entry_id: id })).map((l) => ({ ...(l as Line), debit: Number(l.credit), credit: Number(l.debit), amount_foreign: l.amount_foreign == null ? undefined : Number(l.amount_foreign) }));
   await writeLines(host, reversal.id as string, lines);
   return { reversal: await host.collections.update(E, reversal.id as string, { status: 'posted' }), original };
 }
@@ -284,6 +335,8 @@ const createRecurring: ExtensionAction = async (input, host) => {
       credit: money(cents(l.credit)),
       description: l.description ?? null,
       cost_center_id: l.cost_center_id ?? null,
+      partner_id: l.partner_id ?? null,
+      partner: l.partner ?? null,
     });
   }
   return rec;
@@ -327,7 +380,7 @@ async function runTemplate(host: Host, id: string) {
     { expect: { next_run_date: [r.next_run_date as string] } },
   );
   const entry = await host.collections.insert(E, { date, description: r.description, reference: r.reference ?? null, fiscal_year_id: fy });
-  await writeLines(host, entry.id as string, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id })));
+  await writeLines(host, entry.id as string, lines.map((l) => ({ account_id: l.account_id, debit: Number(l.debit), credit: Number(l.credit), description: l.description, cost_center_id: l.cost_center_id, partner_id: l.partner_id, partner: l.partner })));
   return { entry, next: is_active ? next : null, lines: lines.length };
 }
 

@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Mes (el último del trimestre)",
   "compliance.ro.saft.input.kind": "Período (vacío: como la declaración de IVA)",
   "compliance.ro.saft.input.anaf_ref": "Número recibido de ANAF",
-  "compliance.ro.saft.toCheck": "Por revisar antes de presentar"
+  "compliance.ro.saft.toCheck": "Por revisar antes de presentar",
+  "compliance.ro.saft.btn.assets": "Archivo de activos",
+  "compliance.ro.saft.btn.stocks": "Archivo de existencias",
+  "compliance.ro.saft.input.from": "Desde",
+  "compliance.ro.saft.input.to": "Hasta"
 }

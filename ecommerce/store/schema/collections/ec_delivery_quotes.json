@@ -1,0 +1,587 @@
+{
+  "name": "ec_delivery_quotes",
+  "displayName": "Couriers' prices",
+  "translations": {
+    "ro": {
+      "displayName": "Prețuri de la curieri"
+    },
+    "de": {
+      "displayName": "Preise der Kuriere"
+    },
+    "fr": {
+      "displayName": "Prix des transporteurs"
+    },
+    "es": {
+      "displayName": "Precios de los transportistas"
+    },
+    "it": {
+      "displayName": "Prezzi dei corrieri"
+    },
+    "hu": {
+      "displayName": "A futárszolgálatok árai"
+    },
+    "nl": {
+      "displayName": "Prijzen van koeriers"
+    },
+    "pl": {
+      "displayName": "Ceny kurierów"
+    }
+  },
+  "writtenBy": "actions",
+  "fields": [
+    {
+      "name": "rate_id",
+      "type": "m2o",
+      "label": "Delivery rate",
+      "indexed": true,
+      "required": true,
+      "options": {
+        "related_collection": "ec_shipping_rates"
+      },
+      "translations": {
+        "ro": {
+          "label": "Tarif de livrare"
+        },
+        "de": {
+          "label": "Versandtarif"
+        },
+        "fr": {
+          "label": "Tarif de livraison"
+        },
+        "es": {
+          "label": "Tarifa de envío"
+        },
+        "it": {
+          "label": "Tariffa di spedizione"
+        },
+        "hu": {
+          "label": "Szállítási díj"
+        },
+        "nl": {
+          "label": "Verzendtarief"
+        },
+        "pl": {
+          "label": "Stawka dostawy"
+        }
+      }
+    },
+    {
+      "name": "courier",
+      "type": "enum",
+      "label": "Courier",
+      "options": {
+        "values": [
+          "sameday",
+          "cargus",
+          "fancourier"
+        ]
+      },
+      "indexed": true,
+      "required": true,
+      "translations": {
+        "en": {
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "ro": {
+          "label": "Curier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "de": {
+          "label": "Kurier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "fr": {
+          "label": "Transporteur",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "es": {
+          "label": "Mensajería",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "it": {
+          "label": "Corriere",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "hu": {
+          "label": "Futárszolgálat",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "nl": {
+          "label": "Koerier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        },
+        "pl": {
+          "label": "Kurier",
+          "values": {
+            "sameday": "Sameday",
+            "cargus": "Cargus",
+            "fancourier": "FAN Courier"
+          }
+        }
+      }
+    },
+    {
+      "name": "state",
+      "type": "enum",
+      "label": "Status",
+      "options": {
+        "values": [
+          "asking",
+          "ready",
+          "failed"
+        ]
+      },
+      "required": true,
+      "defaultValue": "asking",
+      "translations": {
+        "en": {
+          "values": {
+            "asking": "Asking",
+            "ready": "Received",
+            "failed": "Failed"
+          }
+        },
+        "ro": {
+          "label": "Stare",
+          "values": {
+            "asking": "Se întreabă",
+            "ready": "Primit",
+            "failed": "Eșuat"
+          }
+        },
+        "de": {
+          "label": "Status",
+          "values": {
+            "asking": "Wird angefragt",
+            "ready": "Erhalten",
+            "failed": "Fehlgeschlagen"
+          }
+        },
+        "fr": {
+          "label": "État",
+          "values": {
+            "asking": "Demande en cours",
+            "ready": "Reçu",
+            "failed": "Échoué"
+          }
+        },
+        "es": {
+          "label": "Estado",
+          "values": {
+            "asking": "Consultando",
+            "ready": "Recibido",
+            "failed": "Fallido"
+          }
+        },
+        "it": {
+          "label": "Stato",
+          "values": {
+            "asking": "Richiesta in corso",
+            "ready": "Ricevuto",
+            "failed": "Non riuscito"
+          }
+        },
+        "hu": {
+          "label": "Állapot",
+          "values": {
+            "asking": "Lekérdezés alatt",
+            "ready": "Megérkezett",
+            "failed": "Sikertelen"
+          }
+        },
+        "nl": {
+          "label": "Status",
+          "values": {
+            "asking": "Wordt gevraagd",
+            "ready": "Ontvangen",
+            "failed": "Mislukt"
+          }
+        },
+        "pl": {
+          "label": "Stan",
+          "values": {
+            "asking": "Zapytanie w toku",
+            "ready": "Otrzymano",
+            "failed": "Nieudane"
+          }
+        }
+      }
+    },
+    {
+      "name": "price",
+      "type": "decimal",
+      "label": "Price without VAT (RON)",
+      "translations": {
+        "ro": {
+          "label": "Preț fără TVA (RON)"
+        },
+        "de": {
+          "label": "Preis ohne MwSt. (RON)"
+        },
+        "fr": {
+          "label": "Prix hors TVA (RON)"
+        },
+        "es": {
+          "label": "Precio sin IVA (RON)"
+        },
+        "it": {
+          "label": "Prezzo senza IVA (RON)"
+        },
+        "hu": {
+          "label": "Ár áfa nélkül (RON)"
+        },
+        "nl": {
+          "label": "Prijs zonder btw (RON)"
+        },
+        "pl": {
+          "label": "Cena bez VAT (RON)"
+        }
+      }
+    },
+    {
+      "name": "town",
+      "type": "text",
+      "label": "Town",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Localitate"
+        },
+        "de": {
+          "label": "Ort"
+        },
+        "fr": {
+          "label": "Ville"
+        },
+        "es": {
+          "label": "Localidad"
+        },
+        "it": {
+          "label": "Località"
+        },
+        "hu": {
+          "label": "Település"
+        },
+        "nl": {
+          "label": "Plaats"
+        },
+        "pl": {
+          "label": "Miejscowość"
+        }
+      }
+    },
+    {
+      "name": "town_key",
+      "type": "text",
+      "label": "Town, for searching",
+      "indexed": true,
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Localitate, pentru căutare"
+        },
+        "de": {
+          "label": "Ort, für die Suche"
+        },
+        "fr": {
+          "label": "Ville, pour la recherche"
+        },
+        "es": {
+          "label": "Localidad, para buscar"
+        },
+        "it": {
+          "label": "Località, per la ricerca"
+        },
+        "hu": {
+          "label": "Település, kereséshez"
+        },
+        "nl": {
+          "label": "Plaats, om te zoeken"
+        },
+        "pl": {
+          "label": "Miejscowość, do wyszukiwania"
+        }
+      }
+    },
+    {
+      "name": "county",
+      "type": "text",
+      "label": "County",
+      "translations": {
+        "ro": {
+          "label": "Județ"
+        },
+        "de": {
+          "label": "Kreis"
+        },
+        "fr": {
+          "label": "Département"
+        },
+        "es": {
+          "label": "Provincia"
+        },
+        "it": {
+          "label": "Provincia"
+        },
+        "hu": {
+          "label": "Megye"
+        },
+        "nl": {
+          "label": "Provincie"
+        },
+        "pl": {
+          "label": "Województwo"
+        }
+      }
+    },
+    {
+      "name": "postal_code",
+      "type": "text",
+      "label": "Postal code",
+      "translations": {
+        "ro": {
+          "label": "Cod poștal"
+        },
+        "de": {
+          "label": "Postleitzahl"
+        },
+        "fr": {
+          "label": "Code postal"
+        },
+        "es": {
+          "label": "Código postal"
+        },
+        "it": {
+          "label": "CAP"
+        },
+        "hu": {
+          "label": "Irányítószám"
+        },
+        "nl": {
+          "label": "Postcode"
+        },
+        "pl": {
+          "label": "Kod pocztowy"
+        }
+      }
+    },
+    {
+      "name": "locker_id",
+      "type": "m2o",
+      "label": "Locker",
+      "indexed": true,
+      "options": {
+        "related_collection": "ec_lockers"
+      },
+      "translations": {
+        "ro": {
+          "label": "Locker"
+        },
+        "de": {
+          "label": "Paketautomat"
+        },
+        "fr": {
+          "label": "Consigne"
+        },
+        "es": {
+          "label": "Taquilla"
+        },
+        "it": {
+          "label": "Locker"
+        },
+        "hu": {
+          "label": "Csomagautomata"
+        },
+        "nl": {
+          "label": "Pakketautomaat"
+        },
+        "pl": {
+          "label": "Paczkomat"
+        }
+      }
+    },
+    {
+      "name": "weight",
+      "type": "decimal",
+      "label": "Weight (kg)",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Greutate (kg)"
+        },
+        "de": {
+          "label": "Gewicht (kg)"
+        },
+        "fr": {
+          "label": "Poids (kg)"
+        },
+        "es": {
+          "label": "Peso (kg)"
+        },
+        "it": {
+          "label": "Peso (kg)"
+        },
+        "hu": {
+          "label": "Súly (kg)"
+        },
+        "nl": {
+          "label": "Gewicht (kg)"
+        },
+        "pl": {
+          "label": "Waga (kg)"
+        }
+      }
+    },
+    {
+      "name": "cod",
+      "type": "decimal",
+      "label": "Cash to collect (RON)",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Ramburs (RON)"
+        },
+        "de": {
+          "label": "Nachnahme (RON)"
+        },
+        "fr": {
+          "label": "Contre-remboursement (RON)"
+        },
+        "es": {
+          "label": "Contra reembolso (RON)"
+        },
+        "it": {
+          "label": "Contrassegno (RON)"
+        },
+        "hu": {
+          "label": "Utánvét (RON)"
+        },
+        "nl": {
+          "label": "Rembours (RON)"
+        },
+        "pl": {
+          "label": "Pobranie (RON)"
+        }
+      }
+    },
+    {
+      "name": "error",
+      "type": "textarea",
+      "label": "What went wrong",
+      "translations": {
+        "ro": {
+          "label": "Ce nu a mers"
+        },
+        "de": {
+          "label": "Was schiefging"
+        },
+        "fr": {
+          "label": "Ce qui n’a pas marché"
+        },
+        "es": {
+          "label": "Qué falló"
+        },
+        "it": {
+          "label": "Che cosa è andato storto"
+        },
+        "hu": {
+          "label": "Mi nem sikerült"
+        },
+        "nl": {
+          "label": "Wat er misging"
+        },
+        "pl": {
+          "label": "Co się nie udało"
+        }
+      }
+    },
+    {
+      "name": "expires_at",
+      "type": "datetime",
+      "label": "Good until",
+      "required": true,
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Valabil până la"
+        },
+        "de": {
+          "label": "Gültig bis"
+        },
+        "fr": {
+          "label": "Valable jusqu’au"
+        },
+        "es": {
+          "label": "Válido hasta"
+        },
+        "it": {
+          "label": "Valido fino al"
+        },
+        "hu": {
+          "label": "Érvényes eddig"
+        },
+        "nl": {
+          "label": "Geldig tot"
+        },
+        "pl": {
+          "label": "Ważna do"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "ec_delivery_quotes_rate_id",
+      "type": "m2o",
+      "field": "rate_id",
+      "target": "ec_shipping_rates",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "ec_delivery_quotes_locker_id",
+      "type": "m2o",
+      "field": "locker_id",
+      "target": "ec_lockers",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

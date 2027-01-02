@@ -2,9 +2,9 @@
   "name": "crm",
   "displayName": "CRM",
   "category": "business",
-  "description": "Contacts and transactions of the shared partners",
-  "version": "3.0.1",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "description": "Deals through their stages on a board, the calls, meetings and tasks around them, and the contacts of the shared partners",
+  "version": "4.0.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
@@ -18,10 +18,10 @@
   ],
   "collections": [
     "contacts",
-    "transactions"
+    "deals",
+    "crm_activities"
   ],
   "i18nPrefixes": [
-    "briefing",
     "crm"
   ],
   "studio": {
@@ -31,17 +31,24 @@
         "label": "CRM",
         "icon": "Users",
         "schema": "schemas/crm.json"
+      },
+      {
+        "path": "/admin/crm/deals/:id",
+        "label": "crm.deal",
+        "icon": "Users",
+        "schema": "schemas/deal.json"
+      },
+      {
+        "path": "/admin/crm/contacts/:id",
+        "label": "crm.contact",
+        "icon": "Users",
+        "schema": "schemas/contact.json"
       }
     ],
     "navGroup": "business"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": [],
-    "slots": [
-      "dashboard.widgets"
-    ]
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -51,15 +58,58 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "61754bfec97579a9e87a67a60767e151f772f2aa54c8d169273f4ad6623c48b6",
-    "sourceSha256": "8f6f22f173a4d73bfa0d42be34ad6dd0af4f99406667486b8303bc5df56ef73e",
-    "schemaSha256": "6886c5fb07d6cc3b438a69f2bcdd9b77c43c49f0c1ee6c70fe6144c96a0b8b3b"
+    "engineSha256": "527ea1dddc4db1613530c3d96b3c093c79f80a67d232297e9468f66942009a43",
+    "sourceSha256": "cdcf1e219215e298e3211d5b3c1011b96fc907094517381219c631e8d70a2e42",
+    "schemaSha256": "d7f90bea521169293c3b2a9760392cfef14d63fade0f3b7d9ee5dd74e27810c5"
   },
   "actions": [
     {
-      "name": "markPaid",
+      "name": "moveDeal",
       "permission": {
-        "resource": "transactions",
+        "resource": "deals",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "stage"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "enum": [
+              "new",
+              "qualified",
+              "proposal",
+              "negotiation",
+              "won",
+              "lost"
+            ],
+            "title": "crm.input.stage"
+          },
+          "lost_reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "crm.input.lost_reason"
+          }
+        }
+      },
+      "reads": [
+        "deals"
+      ],
+      "writes": [
+        "deals"
+      ]
+    },
+    {
+      "name": "completeActivity",
+      "permission": {
+        "resource": "crm_activities",
         "action": "execute"
       },
       "input": {
@@ -72,19 +122,21 @@
           "id": {
             "type": "string",
             "format": "uuid"
-          },
-          "paid_date": {
-            "type": "string",
-            "format": "date"
           }
         }
       },
       "reads": [
-        "transactions"
+        "crm_activities"
       ],
       "writes": [
-        "transactions"
+        "crm_activities"
       ]
+    }
+  ],
+  "optionalDependencies": [
+    {
+      "name": "finance/quotes",
+      "minVersion": "3.1.0"
     }
   ]
 }

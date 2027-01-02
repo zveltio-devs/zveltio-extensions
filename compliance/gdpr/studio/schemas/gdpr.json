@@ -107,6 +107,27 @@
           "prompt": [
             "notes"
           ]
+        },
+        {
+          "action": "withdrawRequest",
+          "label": "compliance.gdpr.btn.withdraw",
+          "tone": "warning",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "confirm": "compliance.gdpr.confirm.withdrawRequest",
+          "when": [
+            {
+              "field": "status",
+              "op": "in",
+              "value": [
+                "pending",
+                "in_progress"
+              ]
+            }
+          ]
         }
       ],
       "facets": [

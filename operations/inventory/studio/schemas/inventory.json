@@ -45,6 +45,7 @@
           "field": "location",
           "label": "inventory.col.location"
         },
+        "for_shop",
         {
           "field": "is_active",
           "label": "inventory.col.active"
@@ -137,7 +138,8 @@
             "in": "success",
             "out": "warning",
             "transfer": "info",
-            "adjustment": "muted"
+            "adjustment": "muted",
+            "return": "success"
           }
         },
         {
@@ -304,7 +306,41 @@
                     "sent",
                     "partial"
                   ]
+                },
+                {
+                  "field": "currency",
+                  "op": "eq",
+                  "value": "RON"
                 }
+              ]
+            },
+            {
+              "action": "receivePurchaseOrder",
+              "label": "inventory.btn.receiveAll",
+              "tone": "success",
+              "input": {
+                "id": {
+                  "$record": "id"
+                }
+              },
+              "when": [
+                {
+                  "field": "status",
+                  "op": "in",
+                  "value": [
+                    "draft",
+                    "sent",
+                    "partial"
+                  ]
+                },
+                {
+                  "field": "currency",
+                  "op": "neq",
+                  "value": "RON"
+                }
+              ],
+              "prompt": [
+                "exchange_rate"
               ]
             },
             {
@@ -389,7 +425,8 @@
               "prompt": [
                 "quantity_received",
                 "batch_number",
-                "expiry_date"
+                "expiry_date",
+                "exchange_rate"
               ]
             }
           ]

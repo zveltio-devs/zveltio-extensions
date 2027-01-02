@@ -32,6 +32,21 @@
       }
     },
     {
+      "name": "position",
+      "type": "integer",
+      "label": "Position",
+      "translations": {
+        "ro": { "label": "Poziție" },
+        "de": { "label": "Position" },
+        "fr": { "label": "Position" },
+        "es": { "label": "Posición" },
+        "it": { "label": "Posizione" },
+        "hu": { "label": "Pozíció" },
+        "nl": { "label": "Positie" },
+        "pl": { "label": "Pozycja" }
+      }
+    },
+    {
       "name": "product_id",
       "type": "m2o",
       "label": "Product",

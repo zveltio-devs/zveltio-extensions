@@ -1,6 +1,6 @@
-# Studio — what SDUI covers vs what is deferred
+# Studio — what views cover vs what is deferred
 
-**Purpose:** a single place for "admin page = JSON schema" and for what is **not**
+**Purpose:** a single place for "admin page = view (`zveltio.view/2`)" and for what is **not**
 there yet. This is not a migration backlog — the structural migration is done.
 Tier-3 pages appear only where the product calls for them (e.g.
 `ai/studio/pages/chat`).
@@ -9,19 +9,19 @@ Tier-3 pages appear only where the product calls for them (e.g.
 
 | Kind | Meaning |
 |------|-----------|
-| `tier3` | UI that does not fit the SDUI vocabulary → a code page or a large widget (rare) |
-| `polish` | CRUD/settings covered; missing UX refinement or a future SDUI field |
+| `tier3` | UI that does not fit the view vocabulary → a code page or a large widget (rare) |
+| `polish` | CRUD/settings covered; missing UX refinement or a future view field |
 | `code` | Svelte source kept but **not wired up** (see `_deferred/`) |
 
 ---
 
 ## Tier-3 / escape (large product surface)
 
-| Extension | Admin today (SDUI) | Deferred | Notes |
+| Extension | Admin today (views) | Deferred | Notes |
 |-----------|------------------|--------|------|
 | `ai` | providers, templates, history tabs | **Chat shipped** (`/admin/ai/chat`, Tier-3, non-streaming). Still deferred: query, schema gen, search UI; token streaming needs engine | `AiPromptBar` + `dashboard.hero` → chat |
 | `communications/mail` | accounts, identities, signatures, filters, contacts | **Inbox, compose and conversation are `view/2` views** (2.2.0, ADR 0042 slice 5; no Studio code). Still deferred: a remote-images switch (undecided, ADR 0042 decision 10), an address and folder picker | Folders, read/compose/reply, attachments, sync, flags |
-| `content/pages` | sites + page metadata list | **Block builder shipped** (`/admin/pages/builder/:id`). Still optional: live resolved preview, templates/menus/insights shell | Canvas under `studio/src/components/builder/` |
+| `content/pages` | sites, pages, publications, revisions, sections, menus | **Block builder shipped** (`/admin/pages/builder/:id`). Still optional: live resolved preview, templates/menus/insights shell | Canvas under `studio/src/components/builder/` |
 | `content/media` | metadata CRUD | File browser + upload UI | |
 | `geospatial/postgis` | geofences CRUD | **Explore shipped** (`/admin/geospatial/postgis/explore`) — near/cluster/bbox | MapView |
 | `projects/management` | projects CRUD | **Kanban shipped** (`/admin/projects/management/kanban`) | Drag → PATCH status |
@@ -30,7 +30,7 @@ Tier-3 pages appear only where the product calls for them (e.g.
 
 ---
 
-## Polish (SDUI is sufficient; gaps documented)
+## Polish (views are sufficient; gaps documented)
 
 | Extension | Gap |
 |-----------|-----|

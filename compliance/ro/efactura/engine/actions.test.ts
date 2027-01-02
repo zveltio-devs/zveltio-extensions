@@ -1,60 +1,83 @@
-// The actions over an in-memory data API that answers like the engine's: an
-// update with `expect` is refused 409 when the row moved, decimals come back as
-// strings. What the data API checks is tested in the engine; this proves what
-// each action asks of it, what it writes and what it queues.
+// The actions over the SDK's test host, which answers as the data API does: what
+// each action asks of it, what it writes and what it queues. Nothing here
+// reaches ANAF: a queued job is only looked at.
 import { describe, expect, it } from 'bun:test';
-import { efacturaActions as A } from './actions';
+import { testHost } from '@zveltio/sdk/testing';
+import { seed, through, uid } from '../../../../testing/seed';
+import { efacturaActions } from './actions';
 
+// biome-ignore lint/suspicious/noExplicitAny: rows of the data API
 type Row = Record<string, any>;
+type Tables = Record<string, Row[]>;
+type Host = ReturnType<typeof fakeHost>['host'];
 
-function fakeHost(tables: Record<string, Row[]>) {
-  let seq = 0;
-  const queued: { job: string; input: unknown }[] = [];
-  const rows = (c: string) => (tables[c] ??= []);
-  const host = {
+const at = (path: string) => new URL(path, import.meta.url);
+/** What the test host's answers hold as exact numbers, as text. */
+const NUMBERS = /^(subtotal|total|position|quantity|unit_price|.*_total|vat_rate|vat_amount)$/;
+const LINK = /^(id|deleted|storno_of|.*(?<!tax)_id)$/;
+const UUID = /^[0-9a-f]{8}-/;
+
+/**
+ * A test host over `tables`, which the tests read and change between actions.
+ * In them a record has a short id, and exact numbers are numbers.
+ */
+function fakeHost(tables: Tables) {
+  const names = new Map<string, string>();
+  const each = (v: unknown, change: (key: string, x: unknown) => unknown): any =>
+    Array.isArray(v)
+      ? v.map((x) => each(x, change))
+      : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x && typeof x === 'object' ? each(x, change) : change(k, x)]))
+        : v;
+  const inward = (v: unknown) =>
+    each(v, (k, x) => {
+      if (!LINK.test(k) || typeof x !== 'string' || UUID.test(x)) return x;
+      names.set(uid(x), x);
+      return uid(x);
+    });
+  const outward = (v: unknown) =>
+    each(v, (k, x) => (LINK.test(k) ? (names.get(String(x)) ?? x) : NUMBERS.test(k) && x !== null && x !== undefined ? Number(x) : x));
+  const made = testHost({
+    dir: at('..'),
+    // Invoicing may be absent: the engine then answers 404 for its collections.
+    actions: through(efacturaActions, (c) => ({
+      read: async (name, id) => {
+        if (name === 'invoices' && !(name in tables)) throw Object.assign(new Error('no such collection'), { status: 404 });
+        return c.read(name, id);
+      },
+    })),
+    with: [{ dir: at('../../../../masterdata/') }, { dir: at('../../../../finance/invoicing/') }],
     timezone: 'Europe/Bucharest',
-    enqueue: async (job: string, input: unknown) => {
-      queued.push({ job, input });
-      return `job-${queued.length}`;
-    },
-    collections: {
-      read: async (c: string, id: string) => {
-        if (!(c in tables)) throw Object.assign(new Error('no such collection'), { status: 404 });
-        return rows(c).find((x) => x.id === id) ?? null;
-      },
-      list: async (c: string, q: { filter?: Row; sort?: string; order?: 'asc' | 'desc'; limit?: number; page?: number } = {}) => {
-        const all = rows(c).filter((r) => Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v));
-        // As the data API: without `order`, descending.
-        if (q.sort) all.sort((x, y) => String(x[q.sort!]).localeCompare(String(y[q.sort!]), 'en', { numeric: true }) * (q.order === 'asc' ? 1 : -1));
-        const limit = q.limit ?? 100;
-        const from = ((q.page ?? 1) - 1) * limit;
-        return { records: all.slice(from, from + limit) };
-      },
-      insert: async (c: string, data: Row) => {
-        const row = { id: `id-${++seq}`, ...data };
-        rows(c).push(row);
-        return row;
-      },
-      update: async (c: string, id: string, data: Row, o: { expect?: Record<string, unknown[]> } = {}) => {
-        const row = rows(c).find((r) => r.id === id)!;
-        for (const [f, vs] of Object.entries(o.expect ?? {})) {
-          if (!vs.map(String).includes(String(row[f]))) {
-            throw Object.assign(new Error('precondition failed'), { status: 409 });
-          }
-        }
-        return Object.assign(row, data);
-      },
-      delete: async () => {},
+  });
+  const files = { files: { write: { name: 'document', maxBytes: 1_000_000 } } };
+  const run = async (name: string, input: Row): Promise<Row> => {
+    for (const [c, rows] of Object.entries(tables)) {
+      made.rows(c).length = 0;
+      for (const r of rows) seed(made, c, inward(r));
+    }
+    try {
+      return outward(await made.action(name, inward(input), files));
+    } finally {
+      for (const c of new Set([...Object.keys(tables), 'efactura_invoices', 'efactura_lines', 'efactura_files'])) tables[c] = outward(made.rows(c));
+    }
+  };
+  return {
+    host: { run, stored: made.stored },
+    get queued() {
+      return made.queued.map(({ job, input }) => ({ job, input: outward(input) }));
     },
   };
-  return { host: host as never, queued };
 }
+const A = new Proxy({} as Record<string, (input: Row, host: Host) => Promise<Row>>, {
+  get: (_, name) => (input: Row, host: Host) => host.run(String(name), input),
+});
 
 const draft = (extra: Row = {}): Row => ({
   id: 'i1',
   status: 'draft',
   invoice_number: 'F-7',
   invoice_date: '2026-11-06',
+  due_date: '2026-12-06',
   currency: 'RON',
   seller_name: 'Seller SRL',
   seller_cui: '18547290',
@@ -146,6 +169,15 @@ describe('generateXml', () => {
     expect(await refused({ buyer_city: 'București' })).toContain('buyer_city must name the sector');
   });
 
+  it('asks for the term of an amount to pay, and of nothing else', async () => {
+    const make = (extra: Row, line: Row = {}) => {
+      const t: Record<string, Row[]> = { efactura_invoices: [draft({ due_date: null, ...extra })], efactura_files: [], efactura_lines: [work(line)] };
+      return A.generateXml({ id: 'i1' }, fakeHost(t).host);
+    };
+    await expect(make({})).rejects.toMatchObject({ code: 'due_date_missing' });
+    expect(await make({ subtotal: '-100', vat_total: '-19', total: '-119' }, { quantity: '-2', vat_amount: '-19', line_total: '-119' })).toMatchObject({ status: 'xml_generated' });
+  });
+
   it('a buyer abroad needs no county', async () => {
     const t: Record<string, Row[]> = {
       efactura_invoices: [draft({ buyer_city: 'Wien', buyer_county: null, buyer_country: 'AT' })],
@@ -176,23 +208,25 @@ describe('generateXml', () => {
 describe('submit', () => {
   it('claims xml_generated as submitting and queues one upload', async () => {
     const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [], efactura_lines: [work()] };
-    const { host, queued } = fakeHost(t);
+    const h = fakeHost(t);
+    const { host } = h;
     await A.generateXml({ id: 'i1' }, host);
     await A.submit({ id: 'i1' }, host);
     expect(t.efactura_invoices[0].status).toBe('submitting');
-    expect(queued).toEqual([{ job: 'submit', input: { id: 'i1' } }]);
+    expect(h.queued).toEqual([{ job: 'submit', input: { id: 'i1' } }]);
     // The second click finds it submitting: refused, nothing queued.
     await expect(A.submit({ id: 'i1' }, host)).rejects.toMatchObject({ code: 'not_ready' });
-    expect(queued).toHaveLength(1);
+    expect(h.queued).toHaveLength(1);
   });
 
   it('refuses an invoice edited since its XML was generated', async () => {
     const t: Record<string, Row[]> = { efactura_invoices: [draft()], efactura_files: [], efactura_lines: [work()] };
-    const { host, queued } = fakeHost(t);
+    const h = fakeHost(t);
+    const { host } = h;
     await A.generateXml({ id: 'i1' }, host);
     t.efactura_invoices[0].buyer_name = 'Someone else';
     await expect(A.submit({ id: 'i1' }, host)).rejects.toMatchObject({ code: 'changed_since_xml' });
-    expect(queued).toHaveLength(0);
+    expect(h.queued).toHaveLength(0);
   });
 
   it('a rejected (nok) invoice is corrected and generated again', async () => {
@@ -202,9 +236,10 @@ describe('submit', () => {
   });
 
   it('refuses a draft without XML', async () => {
-    const { host, queued } = fakeHost({ efactura_invoices: [draft()] });
+    const h = fakeHost({ efactura_invoices: [draft()] });
+    const { host } = h;
     await expect(A.submit({ id: 'i1' }, host)).rejects.toMatchObject({ code: 'not_ready' });
-    expect(queued).toHaveLength(0);
+    expect(h.queued).toHaveLength(0);
   });
 });
 
@@ -225,6 +260,12 @@ describe('storno', () => {
     expect(t.efactura_lines[1]).toMatchObject({ invoice_id: s.id, quantity: -2, vat_amount: -19, line_total: -119, unit_price: 50 });
     expect(s.invoice_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await expect(A.storno({ id: 'i1', reason: 'again' }, host)).rejects.toMatchObject({ code: 'storno_exists' });
+  });
+
+  it('refuses an invoice that a credit note already corrects', async () => {
+    const note = draft({ id: 'n1', invoice_number: 'NC-1', corrects_number: 'F-7', source_credit_note_id: 'c1', total: '-10' });
+    const { host } = fakeHost({ efactura_invoices: [draft({ status: 'accepted' }), note], efactura_lines: [work()] });
+    await expect(A.storno({ id: 'i1', reason: 'x' }, host)).rejects.toMatchObject({ code: 'credit_note_exists' });
   });
 
   it('refuses an invoice ANAF never had', async () => {
@@ -268,11 +309,11 @@ describe('fromInvoice', () => {
       buyer_cui: '14399840',
       total: 119,
     });
-    expect(t.efactura_lines).toEqual([
+    expect(t.efactura_lines).toMatchObject([
       { id: expect.any(String), invoice_id: d.id, position: 0, description: 'Work', quantity: 2, unit: 'H87', unit_price: 50, vat_rate: 19, vat_amount: 19, line_total: 119 },
     ]);
-    expect(await A.fromInvoice({ invoice_id: 'v1' }, host)).toBe(d);
-    expect(await A.fromInvoice({ number: ' FCT-0007 ' }, host)).toBe(d);
+    expect(await A.fromInvoice({ invoice_id: 'v1' }, host)).toEqual(d);
+    expect(await A.fromInvoice({ number: ' FCT-0007 ' }, host)).toEqual(d);
     expect(t.efactura_invoices).toHaveLength(1);
   });
 
@@ -287,9 +328,8 @@ describe('fromInvoice', () => {
       };
       const { host } = fakeHost(t);
       const d = (await A.fromInvoice({ invoice_id: 'v1' }, host)) as Row;
-      d.status = 'draft';
       await A.generateXml({ id: d.id }, host);
-      return { d, line: t.efactura_lines[0], xml: String(t.efactura_files[0].xml) };
+      return { d: t.efactura_invoices[0], line: t.efactura_lines[0], xml: String(t.efactura_files[0].xml) };
     };
     // Invoicing keeps the goods' own rate on a line under reverse charge.
     const ae = await filed({ vat_regime: 'reverse_charge' }, { unit_price: '50', tax_rate: '21', total: '150' });
@@ -332,6 +372,7 @@ describe('fromCreditNote', () => {
   const tables = (note: Row = {}, invoice: Row = {}): Record<string, Row[]> => ({
     credit_notes: [{ id: 'c1', number: 'NC-3', status: 'applied', original_invoice_id: 'v1', reason: 'one camera returned', issue_date: '2026-11-20', currency: 'RON', ...note }],
     credit_note_lines: [{ id: 'cl', credit_note_id: 'c1', sort_order: 0, description: 'Camera', quantity: '1', unit_price: '50', tax_rate: '21', total: '60.5' }],
+    invoice_lines: [{ id: 'il', invoice_id: 'v1', sort_order: 0, description: 'Cable ', quantity: '30', unit: 'm', unit_price: '2', tax_rate: '21', total: '72.6' }],
     invoices: [{ id: 'v1', number: 'FCT-7', issue_date: '2026-11-05', currency: 'RON', seller_name: 'S', seller_cui: '18547290', seller_tax_id: '18547290', client_name: 'Ana Pop', client_type: 'individual', client_address: 'Str. 2', ...invoice }],
     efactura_invoices: [],
     efactura_lines: [],
@@ -343,7 +384,21 @@ describe('fromCreditNote', () => {
     const d = (await A.fromCreditNote({ number: 'NC-3' }, host)) as Row;
     expect(d).toMatchObject({ invoice_number: 'NC-3', corrects_number: 'FCT-7', corrects_date: '2026-11-05', buyer_type: 'individual', buyer_address: 'Str. 2', vat_total: -10.5, total: -60.5 });
     expect(t.efactura_lines[0]).toMatchObject({ quantity: -1, unit_price: 50, vat_amount: -10.5, line_total: -60.5 });
-    expect(await A.fromCreditNote({ credit_note_id: 'c1' }, host)).toBe(d);
+    expect(await A.fromCreditNote({ credit_note_id: 'c1' }, host)).toEqual(d);
+    expect(t.efactura_invoices).toHaveLength(1);
+  });
+
+  it("takes a line's unit from the invoice, and pieces for one the invoice does not have", async () => {
+    const t = tables();
+    t.credit_note_lines.push({ id: 'c2', credit_note_id: 'c1', sort_order: 1, description: 'Cable', quantity: '10', unit_price: '2', tax_rate: '21', total: '24.2' });
+    await A.fromCreditNote({ number: 'NC-3' }, fakeHost(t).host);
+    expect(t.efactura_lines.map((l) => l.unit)).toEqual(['H87', 'm']);
+  });
+
+  it('refuses to correct an invoice already reversed in full', async () => {
+    const t = tables();
+    t.efactura_invoices.push({ id: 's1', invoice_number: 'STORNO-FCT-7', corrects_number: 'FCT-7', storno_of: 'e1' });
+    await expect(A.fromCreditNote({ number: 'NC-3' }, fakeHost(t).host)).rejects.toMatchObject({ code: 'storno_exists' });
     expect(t.efactura_invoices).toHaveLength(1);
   });
 
@@ -378,11 +433,12 @@ describe('leaveOut / bringBack', () => {
 describe('the ANAF actions queue their job', () => {
   it('checkStatus needs an upload index; syncMessages defaults to 30 days', async () => {
     const t = { efactura_invoices: [draft({ status: 'submitted', anaf_index: '77' }), draft({ id: 'i2' })] };
-    const { host, queued } = fakeHost(t);
+    const h = fakeHost(t);
+    const { host } = h;
     await A.checkStatus({ id: 'i1' }, host);
     await expect(A.checkStatus({ id: 'i2' }, host)).rejects.toMatchObject({ code: 'not_submitted' });
     await A.syncMessages({}, host);
-    expect(queued).toEqual([
+    expect(h.queued).toEqual([
       { job: 'checkStatus', input: { id: 'i1' } },
       { job: 'syncMessages', input: { days: 30 } },
     ]);
@@ -406,9 +462,10 @@ describe('startSignIn / finishSignIn', () => {
       { oauth_state: state, oauth_state_expires_at: future, oauth_started_by: null },
     ]) {
       const t = { efactura_settings: [settings(extra)] };
-      const { host, queued } = fakeHost(t);
+      const h = fakeHost(t);
+      const { host } = h;
       await expect(A.finishSignIn({ id: 's1', code: 'c', state }, host)).rejects.toMatchObject({ status: 409 });
-      expect(queued).toEqual([]);
+      expect(h.queued).toEqual([]);
       expect(t.efactura_settings[0].oauth_state).toBe(state);
     }
   });
@@ -428,6 +485,8 @@ describe('createInvoice', () => {
         seller_city: 'Cluj',
         seller_county: 'CJ',
         buyer_name: 'B',
+        buyer_address: 'X',
+        buyer_city: 'Cluj',
         lines: [
           { description: 'Work', quantity: 2, unit_price: 50, vat_rate: 19 },
           { description: 'Book', unit_price: 10.05, vat_rate: 5 },
@@ -436,7 +495,7 @@ describe('createInvoice', () => {
       host,
     )) as Row;
     const at = (position: number) => ({ id: expect.any(String), invoice_id: row.id, position });
-    expect(t.efactura_lines).toEqual([
+    expect(t.efactura_lines).toMatchObject([
       { ...at(0), description: 'Work', quantity: 2, unit: 'H87', unit_price: 50, vat_rate: 19, vat_amount: 19, line_total: 119 },
       { ...at(1), description: 'Book', quantity: 1, unit: 'H87', unit_price: 10.05, vat_rate: 5, vat_amount: 0.5, line_total: 10.55 },
     ]);
@@ -445,7 +504,7 @@ describe('createInvoice', () => {
   });
 
   it('takes a seller left out from the settings, and says what neither has', async () => {
-    const input = { invoice_number: 'F-9', invoice_date: '2026-11-20', buyer_name: 'B', lines: [{ description: 'x', unit_price: 1 }] };
+    const input = { invoice_number: 'F-9', invoice_date: '2026-11-20', buyer_name: 'B', buyer_address: 'X', buyer_city: 'Cluj', lines: [{ description: 'x', unit_price: 1 }] };
     const saved = { id: 's1', seller_name: 'Seller SRL', seller_cif: '18547290', seller_address: 'A', seller_city: 'Cluj', seller_county: 'CJ' };
     const row = (await A.createInvoice({ ...input }, fakeHost({ efactura_settings: [saved] }).host)) as Row;
     expect(row).toMatchObject({ seller_name: 'Seller SRL', seller_cui: '18547290', seller_county: 'CJ' });
@@ -486,24 +545,21 @@ describe('computeTotals', () => {
 });
 
 describe('download / messageArchive', () => {
-  const withFiles = (tables: Record<string, Row[]>) => {
+  const withFiles = (tables: Tables) => {
     const { host } = fakeHost(tables);
-    const put: { bytes: string; contentType?: string }[] = [];
-    (host as Row).files = {
-      put: async (bytes: Uint8Array, o: { contentType?: string } = {}) => {
-        put.push({ bytes: new TextDecoder().decode(bytes), contentType: o.contentType });
-        return { id: `file-${put.length}` };
-      },
+    return {
+      host,
+      put: () => host.stored.map(({ bytes, contentType }) => ({ bytes: new TextDecoder().decode(bytes), contentType })),
+      id: (n: number) => host.stored[n]?.id,
     };
-    return { host, put };
   };
   const b64 = (s: string) => Buffer.from(s).toString('base64');
 
   it('hands the XML as text and the PDF and archive decoded, as { file }', async () => {
     const t = withFiles({ efactura_files: [{ id: 'f1', invoice_id: 'i1', xml: '<Invoice/>', pdf: b64('%PDF-1.4') }] });
-    expect(await A.download({ id: 'i1', document: 'xml' }, t.host)).toEqual({ file: 'file-1' });
-    expect(await A.download({ id: 'i1', document: 'pdf' }, t.host)).toEqual({ file: 'file-2' });
-    expect(t.put).toEqual([
+    expect(await A.download({ id: 'i1', document: 'xml' }, t.host)).toEqual({ file: t.id(0) });
+    expect(await A.download({ id: 'i1', document: 'pdf' }, t.host)).toEqual({ file: t.id(1) });
+    expect(t.put()).toEqual([
       { bytes: '<Invoice/>', contentType: 'application/xml' },
       { bytes: '%PDF-1.4', contentType: 'application/pdf' },
     ]);
@@ -513,13 +569,13 @@ describe('download / messageArchive', () => {
     const t = withFiles({ efactura_files: [{ id: 'f1', invoice_id: 'i1', xml: '<Invoice/>' }] });
     await expect(A.download({ id: 'i1', document: 'archive' }, t.host)).rejects.toMatchObject({ status: 404 });
     await expect(A.download({ id: 'i2', document: 'xml' }, t.host)).rejects.toMatchObject({ status: 404 });
-    expect(t.put).toEqual([]);
+    expect(t.put()).toEqual([]);
   });
 
   it("hands a message's archive once fetched, 404 before", async () => {
     const t = withFiles({ efactura_messages: [{ id: 'm1', archive: b64('PK') }, { id: 'm2', archive: null }] });
-    expect(await A.messageArchive({ id: 'm1' }, t.host)).toEqual({ file: 'file-1' });
-    expect(t.put).toEqual([{ bytes: 'PK', contentType: 'application/zip' }]);
+    expect(await A.messageArchive({ id: 'm1' }, t.host)).toEqual({ file: t.id(0) });
+    expect(t.put()).toEqual([{ bytes: 'PK', contentType: 'application/zip' }]);
     await expect(A.messageArchive({ id: 'm2' }, t.host)).rejects.toMatchObject({ status: 404 });
     await expect(A.messageArchive({ id: 'm3' }, t.host)).rejects.toMatchObject({ status: 404 });
   });
@@ -528,13 +584,9 @@ describe('download / messageArchive', () => {
 describe('deleteDraft', () => {
   it('deletes a draft and refuses 409 a generated or filed invoice', async () => {
     const tables = { efactura_invoices: [draft(), draft({ id: 'i2', status: 'accepted' })] };
-    const deleted: string[] = [];
     const { host } = fakeHost(tables);
-    (host as Row).collections.delete = async (_c: string, id: string) => {
-      deleted.push(id);
-    };
     expect(await A.deleteDraft({ id: 'i1' }, host)).toEqual({ deleted: 'i1' });
     await expect(A.deleteDraft({ id: 'i2' }, host)).rejects.toMatchObject({ status: 409 });
-    expect(deleted).toEqual(['i1']);
+    expect(tables.efactura_invoices.map((r) => r.id)).toEqual(['i2']);
   });
 });

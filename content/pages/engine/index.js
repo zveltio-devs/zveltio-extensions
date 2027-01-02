@@ -10515,6 +10515,7 @@ var ICON_NAMES = Object.keys(ICONS).sort();
 
 // client/motion.ts
 var MOTION_TYPES = ["none", "fade", "up", "down", "left", "right", "zoom"];
+
 // /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
@@ -11251,6 +11252,7 @@ function languageTag(locale) {
     return null;
   }
 }
+var isRecordPage = (p) => Boolean(p.content?.record_collection);
 function alternatesOf(pubs) {
   const at = (p, language) => ({
     language,
@@ -11330,7 +11332,9 @@ function renameInPage(page, r) {
 
 // engine/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html());
-var OPTIONS = {
+
+// client/html-rules.ts
+var HTML_RULES = {
   allowedTags: [
     "p",
     "br",
@@ -11399,19 +11403,23 @@ var OPTIONS = {
   },
   transformTags: {
     a: (tagName, attribs) => {
-      if (!attribs.target)
-        return { tagName, attribs };
-      const { target, rel: _, ...rest } = attribs;
+      const { target, rel, ...rest } = attribs;
+      if (!target) {
+        const nofollow = /(^|\s)nofollow(\s|$)/i.test(rel ?? "");
+        return { tagName, attribs: nofollow ? { ...rest, rel: "nofollow" } : rest };
+      }
       return { tagName, attribs: { ...rest, target, rel: "noopener noreferrer" } };
     }
   },
   nonTextTags: ["script", "style", "textarea", "option", "noscript"],
   disallowedTagsMode: "discard"
 };
+
+// engine/sanitize.ts
 function scrubHtml(input) {
   if (typeof input !== "string" || input.length === 0)
     return input;
-  return import_sanitize_html.default(input, OPTIONS);
+  return import_sanitize_html.default(input, HTML_RULES);
 }
 var HTML_FIELDS = ["html", "code", "content"];
 function scrubItem(v) {
@@ -11517,6 +11525,22 @@ async function translationGroup(host, page) {
   }
   return group;
 }
+function addressesLeft(at, site_id, now) {
+  if (!at || at.site_id !== site_id)
+    return null;
+  return groupedAddresses([...formerAddresses(at.former_slugs), String(at.slug)].filter((s) => s !== now));
+}
+async function lastAddress(host, page_id) {
+  try {
+    const list = await host.collections.list("page_revisions", { filter: { page_id }, limit: 1, sort: "created_at", order: "desc", count: "none" });
+    const [latest] = list.records ?? [];
+    return latest?.content?.address ?? null;
+  } catch (err) {
+    if (err.status === 403)
+      return null;
+    throw err;
+  }
+}
 var publish = async (input, host) => {
   const { id } = input;
   const page = await one(host, "pages", id, "page");
@@ -11557,11 +11581,9 @@ var publish = async (input, host) => {
     published_at: new Date().toISOString()
   };
   const existing = await first(host, "page_publications", { page_id: id });
-  const publication = existing ? await host.collections.update("page_publications", String(existing.id), {
-    ...snapshot,
-    former_slugs: existing.site_id === page.site_id ? groupedAddresses([...formerAddresses(existing.former_slugs), String(existing.slug)].filter((s) => s !== slug)) : null
-  }) : await host.collections.insert("page_publications", { page_id: id, ...snapshot });
-  await host.collections.insert("page_revisions", { page_id: id, content });
+  const former_slugs = addressesLeft(existing ?? await lastAddress(host, id), page.site_id, slug);
+  const publication = existing ? await host.collections.update("page_publications", String(existing.id), { ...snapshot, former_slugs }) : await host.collections.insert("page_publications", { page_id: id, ...snapshot, former_slugs });
+  await host.collections.insert("page_revisions", { page_id: id, content: { ...content, address: { site_id: page.site_id, slug, former_slugs } } });
   return publication;
 };
 var SECTION_MAX_LENGTH = 30000;
@@ -11581,6 +11603,12 @@ var saveSection = async (input, host) => {
     return host.collections.insert("page_sections", { site_id, ...row });
   await one(host, "page_sections", id, "section");
   return host.collections.update("page_sections", id, row);
+};
+var unpublish = async (input, host) => {
+  const { id } = input;
+  await one(host, "page_publications", id, "publication");
+  await host.collections.delete("page_publications", id);
+  return { unpublished: id };
 };
 var restoreRevision = async (input, host) => {
   const { id } = input;
@@ -11691,7 +11719,7 @@ var renameField = async (input, host) => {
   }
   return count;
 };
-var pagesActions = { publish, restoreRevision, seed, renameField, saveSection };
+var pagesActions = { publish, unpublish, restoreRevision, seed, renameField, saveSection };
 
 // engine/sitemap.ts
 var PAGE2 = 500;
@@ -11722,7 +11750,7 @@ var sitemap = async (request, { host }) => {
   const base = origin(request);
   const urls = new Set;
   for (const site of sites) {
-    const pubs = await all(list, "page_publications", { site_id: site.id, kind: "page", is_noindex: false });
+    const pubs = (await all(list, "page_publications", { site_id: site.id, kind: "page", is_noindex: false })).filter((p) => !isRecordPage(p));
     const path = String(site.base_path ?? "/").replace(/^\/*/, "/").replace(/\/+$/, "");
     const root = `${base}${path}/`;
     const loc = (p) => escapeXml(p.is_homepage ? root : root + encodeURI(String(p.slug)));
@@ -11760,16 +11788,12 @@ Sitemap: ${origin(request)}${at.pathname}
 
 // engine/index.ts
 var extension = {
-  name: "content/pages",
-  category: "content",
-  mountStrategy: "subapp",
   actions: pagesActions,
   routes: {
     sitemap,
     robots,
     vocabulary: () => Response.json({ icons: ICON_NAMES, iconPaths: ICONS, motion: MOTION_TYPES })
-  },
-  async register() {}
+  }
 };
 var engine_default = extension;
 export {

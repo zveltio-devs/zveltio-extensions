@@ -1,48 +1,33 @@
-// The actions over a fake host: what they record and queue. The engine's action
-// pipeline (the caller's grants, the input schema) is the contract test's.
+// The actions over the SDK's test host: what they record and queue.
 import { describe, expect, it } from 'bun:test';
-import { join } from 'node:path';
+import { testHost } from '@zveltio/sdk/testing';
+import { nums, seed, uid } from '../../../testing/seed';
 
-const ext = (await import(join(import.meta.dir, 'index.js'))).default;
-type Row = Record<string, any>;
+// The packed file, as the engine loads it.
+const ext = (await import(new URL('index.js', import.meta.url).pathname)).default;
 
-function host(connections: Row[] = [{ id: 'c1', source: 'notion' }]) {
-  const inserted: Row[] = [];
-  const queued: { job: string; input: Row }[] = [];
-  return {
-    inserted,
-    queued,
-    collections: {
-      read: async (_c: string, id: string) => connections.find((r) => r.id === id) ?? null,
-      insert: async (_c: string, row: Row) => {
-        const r = { id: `f${inserted.length + 1}`, ...row };
-        inserted.push(r);
-        return r;
-      },
-    },
-    enqueue: async (job: string, input: Row) => {
-      queued.push({ job, input });
-      return 'j1';
-    },
-  };
+function setup() {
+  const host = testHost({ dir: new URL('..', import.meta.url), actions: ext.actions });
+  return { host, connection_id: seed(host, 'migrator_connections', { name: 'N', source: 'notion' }).id };
 }
 
 describe('actions', () => {
-  it('fetch records a pending fetch with the source and a capped limit, and queues it', async () => {
-    const h = host();
-    const f = await ext.actions.fetch({ connection_id: 'c1', object: 'db1', limit: 5000 }, h);
-    expect(f).toMatchObject({ connection_id: 'c1', source: 'notion', object: 'db1', row_limit: 1000, status: 'pending' });
-    expect(h.queued).toEqual([{ job: 'fetch', input: { id: 'f1' } }]);
+  it('fetch records a pending fetch with the source and its limit, and queues it', async () => {
+    const { host, connection_id } = setup();
+    const f = (await host.action('fetch', { connection_id, object: 'db1', limit: 1000 })) as { id: string };
+    expect(nums(f)).toMatchObject({ connection_id, source: 'notion', object: 'db1', row_limit: 1000, status: 'pending' });
+    expect(host.queued).toMatchObject([{ job: 'fetch', input: { id: f.id } }]);
   });
 
   it('discover queues the connection', async () => {
-    const h = host();
-    await ext.actions.discover({ connection_id: 'c1' }, h);
-    expect(h.queued).toEqual([{ job: 'discover', input: { id: 'c1' } }]);
+    const { host, connection_id } = setup();
+    await host.action('discover', { connection_id });
+    expect(host.queued).toMatchObject([{ job: 'discover', input: { id: connection_id } }]);
   });
 
   it('refuses a connection the caller cannot see', async () => {
-    await expect(ext.actions.fetch({ connection_id: 'x', object: 'o' }, host())).rejects.toMatchObject({ status: 404 });
-    await expect(ext.actions.discover({ connection_id: 'x' }, host())).rejects.toMatchObject({ status: 404 });
+    const { host } = setup();
+    await expect(host.action('fetch', { connection_id: uid('x'), object: 'o' })).rejects.toMatchObject({ status: 404 });
+    await expect(host.action('discover', { connection_id: uid('x') })).rejects.toMatchObject({ status: 404 });
   });
 });

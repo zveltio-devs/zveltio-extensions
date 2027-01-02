@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.1.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 5.1.0 (2027-01-01)
+
+- feat: an order's line can name a product by its SKU, which gives its name and unit and goes on to the reception note
+- feat: **Tie an invoice** on an approved order finds the supplier's invoices that name it, or the one with the number given, in Supplier invoices
+- a contract needs only its supplier from Partners and products; the name and tax code typed beside it are optional, and the list shows the partner
+
+## 5.0.2 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 5.0.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`

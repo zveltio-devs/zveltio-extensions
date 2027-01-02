@@ -1,50 +1,35 @@
-// The `chat` action over a fake host: what it records and queues. The engine's
-// action pipeline (the caller's grants, the input schema) is the contract test's.
+// The `chat` action over the SDK's test host: what it records and queues.
 import { describe, expect, it } from 'bun:test';
-import { join } from 'node:path';
+import { testHost } from '@zveltio/sdk/testing';
+import { seed, uid } from '../../testing/seed';
 
-const ext = (await import(join(import.meta.dir, 'index.js'))).default;
-type Row = Record<string, any>;
+// The packed file, as the engine loads it.
+const ext = (await import(new URL('index.js', import.meta.url).pathname)).default;
 
-function host(rows: Row[], pending: Row[] = []) {
-  const inserted: Row[] = [];
-  const queued: { job: string; input: Row }[] = [];
-  return {
-    inserted,
-    queued,
-    collections: {
-      read: async (_c: string, id: string) => rows.find((r) => r.id === id) ?? null,
-      list: async () => ({ records: pending }),
-      insert: async (_c: string, row: Row) => {
-        const r = { id: `m${inserted.length + 1}`, ...row };
-        inserted.push(r);
-        return r;
-      },
-    },
-    enqueue: async (job: string, input: Row) => {
-      queued.push({ job, input });
-      return 'j1';
-    },
-  };
-}
+const setup = () => {
+  const host = testHost({ dir: new URL('..', import.meta.url), actions: ext.actions });
+  const conversation_id = seed(host, 'ai_conversations', { title: 'A' }).id;
+  return { host, conversation_id, said: () => host.rows('ai_messages').map((m) => [m.conversation_id, m.role, m.content, m.status]) };
+};
 
 describe('chat', () => {
   it('records the question and a pending answer, and queues the answer', async () => {
-    const h = host([{ id: 'c1' }]);
-    const a = await ext.actions.chat({ conversation_id: 'c1', content: 'Hi' }, h);
-    expect(h.inserted).toEqual([
-      { id: 'm1', conversation_id: 'c1', role: 'user', content: 'Hi', status: 'done' },
-      { id: 'm2', conversation_id: 'c1', role: 'assistant', content: '', status: 'pending' },
+    const { host, conversation_id, said } = setup();
+    const a = (await host.action('chat', { conversation_id, content: 'Hi' })) as { id: string };
+    expect(said()).toEqual([
+      [conversation_id, 'user', 'Hi', 'done'],
+      [conversation_id, 'assistant', '', 'pending'],
     ]);
-    expect(a.id).toBe('m2');
-    expect(h.queued).toEqual([{ job: 'complete', input: { id: 'm2' } }]);
+    expect(a.id).toBe(host.rows('ai_messages')[1].id);
+    expect(host.queued).toMatchObject([{ job: 'complete', input: { id: a.id } }]);
   });
 
   it('refuses a conversation the caller cannot read, or one still being answered', async () => {
-    const h = host([{ id: 'c1' }], [{ id: 'm9' }]);
-    await expect(ext.actions.chat({ conversation_id: 'nope', content: 'x' }, h)).rejects.toMatchObject({ status: 404 });
-    await expect(ext.actions.chat({ conversation_id: 'c1', content: 'x' }, h)).rejects.toMatchObject({ status: 409 });
-    expect(h.inserted).toHaveLength(0);
-    expect(h.queued).toHaveLength(0);
+    const { host, conversation_id } = setup();
+    await expect(host.action('chat', { conversation_id: uid('nope'), content: 'x' })).rejects.toMatchObject({ status: 404 });
+    seed(host, 'ai_messages', { conversation_id, role: 'assistant', content: '', status: 'pending' });
+    await expect(host.action('chat', { conversation_id, content: 'x' })).rejects.toMatchObject({ status: 409 });
+    expect(host.rows('ai_messages')).toHaveLength(1);
+    expect(host.queued).toHaveLength(0);
   });
 });

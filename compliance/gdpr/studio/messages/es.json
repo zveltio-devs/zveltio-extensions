@@ -18,17 +18,11 @@
   "compliance.gdpr.col.severity": "Gravedad",
   "compliance.gdpr.col.withdrawn": "Retirado",
   "compliance.gdpr.confirm.withdraw": "¿Retirar este consentimiento? No se podrá volver a dar en este registro.",
-  "compliance.gdpr.empty": "Aún no hay datos.",
+  "compliance.gdpr.confirm.withdrawRequest": "¿Retirar esta solicitud? Para volver a pedirlo, envíe una nueva.",
   "compliance.gdpr.in.source": "Dónde se dio (web, papel, teléfono)",
-  "compliance.gdpr.subtitle": "Gestiona solicitudes de interesados, brechas, consentimientos y registros de tratamiento",
   "compliance.gdpr.tab.breaches": "Brechas",
   "compliance.gdpr.tab.consents": "Consentimientos",
   "compliance.gdpr.tab.records": "Registros de tratamiento",
   "compliance.gdpr.tab.requests": "Solicitudes de acceso",
-  "compliance.gdpr.title": "Cumplimiento del RGPD",
-  "compliance.gdpr.toast.fulfilled": "Solicitud atendida.",
-  "compliance.gdpr.toast.rejected": "Solicitud rechazada.",
-  "compliance.gdpr.ui.no_breach_incidents_recorded": "No se registraron brechas.",
-  "compliance.gdpr.ui.no_consents_recorded": "No se registraron consentimientos.",
-  "compliance.gdpr.ui.no_records_of_processing_yet": "Aún no hay registros de tratamiento."
+  "compliance.gdpr.title": "Cumplimiento del RGPD"
 }

@@ -25,6 +25,10 @@
     "compare_price",
     "stock_qty",
     {
+      "field": "in_warehouse",
+      "display": "flag"
+    },
+    {
       "field": "track_stock",
       "display": "flag"
     },
@@ -44,12 +48,13 @@
       "title": "ecommerce.store.variants",
       "fields": [
         "name",
-        {
-          "field": "sku",
-          "display": "mono"
-        },
+        "variant_id",
         "price",
         "stock_qty",
+        {
+          "field": "in_warehouse",
+          "display": "flag"
+        },
         "weight",
         "sort_order",
         {

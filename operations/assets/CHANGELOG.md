@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.4.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 3.4.0 (2027-01-01)
+
+- feat: an asset's supplier is a partner from Partners and products; one that is not there is still typed, under **Other supplier**. Now needs **Partners and products**
+
+## 3.3.1 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 3.3.0 (2026-12-28)
+
+- feat: an asset has its classification code of the legal catalogue (HG 2139/2004), which the yearly D406 of `compliance/ro/saft` writes
+
 ## 3.2.2 (2026-12-27)
 
 - docs: a user's guide, `README.md`

@@ -191,10 +191,7 @@ var apiDocsActions = { publish, unpublish, openapi, postman };
 
 // engine/index.ts
 var extension = {
-  name: "developer/api-docs",
-  category: "developer",
-  actions: apiDocsActions,
-  async register() {}
+  actions: apiDocsActions
 };
 var engine_default = extension;
 export {

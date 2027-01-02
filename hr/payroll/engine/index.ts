@@ -8,13 +8,7 @@ import { payrollActions } from './actions.js';
 // `hr/employees`' collections, read through the same API. What is left in code
 // is what payroll does beyond a plain edit: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-  name: 'hr/payroll',
-  category: 'hr',
-  mountStrategy: 'subapp',
-
   actions: payrollActions,
-
-  async register() {},
 };
 
 export default extension;

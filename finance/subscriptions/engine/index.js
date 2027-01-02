@@ -316,11 +316,7 @@ var subscriptionsActions = {
 
 // engine/index.ts
 var extension = {
-  name: "finance/subscriptions",
-  category: "finance",
-  mountStrategy: "subapp",
-  actions: subscriptionsActions,
-  async register() {}
+  actions: subscriptionsActions
 };
 var engine_default = extension;
 export {

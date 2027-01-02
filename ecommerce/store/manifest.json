@@ -3,13 +3,19 @@
   "displayName": "eCommerce",
   "category": "ecommerce",
   "description": "Product catalog, orders, card payments, couriers, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "4.3.0",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "version": "5.1.4",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
       "name": "masterdata",
-      "minVersion": "1.0.0"
+      "minVersion": "1.1.0"
+    }
+  ],
+  "optionalDependencies": [
+    {
+      "name": "operations/inventory",
+      "minVersion": "5.0.0"
     }
   ],
   "package": "@zveltio/ext-ecommerce",
@@ -96,9 +102,7 @@
     "navGroup": "business"
   },
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "engine": {
     "entry": "engine/index.js",
@@ -113,6 +117,7 @@
     "ec_product_variants",
     "ec_shipping_zones",
     "ec_shipping_rates",
+    "ec_delivery_quotes",
     "ec_tax_rules",
     "ec_coupons",
     "ec_order_series",
@@ -154,10 +159,12 @@
       },
       "reads": [
         "products",
-        "ec_products"
+        "ec_products",
+        "ec_product_variants"
       ],
       "writes": [
-        "ec_products"
+        "ec_products",
+        "ec_product_variants"
       ]
     },
     {
@@ -236,6 +243,12 @@
             "format": "uuid",
             "title": "ecommerce.store.input.shipping_rate_id"
           },
+          "quote_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "ecommerce.store.input.quote_id",
+            "description": "The courier's price, as `askDeliveryPrice` got it for this rate and this delivery. Without it the rate's own price stands."
+          },
           "locker_id": {
             "type": "string",
             "format": "uuid",
@@ -295,6 +308,7 @@
         "ec_abandoned_carts",
         "ec_tax_rules",
         "products",
+        "ec_delivery_quotes",
         "ec_lockers"
       ],
       "writes": [
@@ -341,10 +355,16 @@
         }
       },
       "reads": [
-        "ec_orders"
+        "ec_orders",
+        "ec_order_items",
+        "ec_products",
+        "ec_product_variants"
       ],
       "writes": [
         "ec_orders"
+      ],
+      "calls": [
+        "operations/inventory.takeOut"
       ]
     },
     {
@@ -439,6 +459,9 @@
         "ec_products",
         "ec_product_variants",
         "ec_coupons"
+      ],
+      "calls": [
+        "operations/inventory.putBack"
       ]
     },
     {
@@ -479,6 +502,9 @@
       ],
       "enqueues": [
         "refundPayment"
+      ],
+      "calls": [
+        "operations/inventory.putBack"
       ]
     },
     {
@@ -644,6 +670,9 @@
       ],
       "enqueues": [
         "makeAwb"
+      ],
+      "calls": [
+        "operations/inventory.takeOut"
       ]
     },
     {
@@ -749,6 +778,110 @@
       "writes": [
         "ec_parcels",
         "ec_orders"
+      ]
+    },
+    {
+      "name": "askDeliveryPrice",
+      "permission": {
+        "resource": "ec_orders",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "shipping_rate_id",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "shipping_rate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "ecommerce.store.input.shipping_rate_id"
+          },
+          "locker_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "ecommerce.store.input.locker_id"
+          },
+          "cash_on_delivery": {
+            "type": "boolean",
+            "title": "ecommerce.store.input.cash_on_delivery"
+          },
+          "shipping_address": {
+            "type": "object",
+            "description": "`country` and `region` are compared with those of the rate's zone and of the tax rules, as written there. The `shipping_…` inputs fill its keys one by one."
+          },
+          "shipping_city": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_city"
+          },
+          "shipping_region": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_region"
+          },
+          "shipping_postal_code": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_postal_code"
+          },
+          "shipping_country": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "ecommerce.store.input.shipping_country"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "product_id",
+                "quantity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "product_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "common.col.sku",
+                  "description": "The SKU of the product or of its variant, or the product's id."
+                },
+                "variant_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "title": "ecommerce.store.input.variant_id",
+                  "description": "The variant's SKU, or its id."
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "title": "common.col.quantity"
+                }
+              }
+            }
+          }
+        }
+      },
+      "reads": [
+        "ec_products",
+        "ec_product_variants",
+        "products",
+        "ec_tax_rules",
+        "ec_shipping_rates",
+        "ec_shipping_zones",
+        "ec_lockers",
+        "ec_delivery_quotes"
+      ],
+      "writes": [
+        "ec_delivery_quotes"
+      ],
+      "enqueues": [
+        "askPrice"
       ]
     },
     {
@@ -1176,6 +1309,40 @@
       "timeoutSeconds": 300
     },
     {
+      "name": "askPrice",
+      "input": {
+        "type": "object",
+        "required": [
+          "quote_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "ec_delivery_quotes",
+        "ec_lockers",
+        "ec_courier_settings"
+      ],
+      "writes": [
+        "ec_delivery_quotes"
+      ],
+      "egress": [
+        "api.sameday.ro",
+        "sameday-api.demo.zitec.com",
+        "urgentcargus.azure-api.net",
+        "api.fancourier.ro"
+      ],
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 60
+    },
+    {
       "name": "listLockers",
       "input": {
         "type": "object",
@@ -1219,12 +1386,38 @@
         "backoff": true
       },
       "timeoutSeconds": 300
+    },
+    {
+      "name": "followStock",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "reads": [
+        "ec_products",
+        "ec_product_variants",
+        "ec_orders",
+        "ec_order_items",
+        "warehouses",
+        "stock_items",
+        "stock_levels"
+      ],
+      "writes": [
+        "ec_products",
+        "ec_product_variants"
+      ],
+      "schedule": "*/5 * * * *",
+      "retry": {
+        "limit": 0
+      },
+      "timeoutSeconds": 60
     }
   ],
   "integrity": {
-    "engineSha256": "8d5035a20e581333a0e4cc3bd024d03919036366f3c381fbdb85c8db39c4be1b",
-    "sourceSha256": "37c7a9f36d9f3862d61fbd2ba708207ccd81db7357f031bbca0513d038df3ee8",
-    "schemaSha256": "1d1f09bdbf9fb008d01c719ab334d72ad29376b88cb21bf664b60b742bb37b32",
-    "jobsSha256": "4b3684256075e9b0a1ca19b9a99e743b20548a1ffd7e9bd1fe5d84b76cc54d9c"
+    "engineSha256": "f0b27e9c83041c00ec49bedbd61aed307292e885c4e3d93cc9418a28c264b427",
+    "sourceSha256": "2afa23301af329a9a8fb77dd57b80b86a8728199b0ff12dec101be94390151ce",
+    "schemaSha256": "c6a2882950bc77797b11f435522f334c49d6f5264d75e2b29d267e2ec3a38480",
+    "jobsSha256": "05ab0b999b54593e6098e7af1d60749e0fc605d35b957a061c32cc1c070d0c03"
   }
 }

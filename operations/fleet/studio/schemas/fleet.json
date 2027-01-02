@@ -1,0 +1,138 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "fleet.home",
+  "title": "operations.fleet.title",
+  "type": "tabs",
+  "items": [
+    {
+      "type": "list",
+      "title": "operations.fleet.vehicles",
+      "collection": "fleet_vehicles",
+      "fields": [
+        "plate",
+        "make",
+        "model",
+        "driver",
+        "last_km",
+        {
+          "field": "status",
+          "display": "badge"
+        }
+      ],
+      "search": true,
+      "facets": [
+        "status"
+      ],
+      "sort": "plate",
+      "create": true,
+      "edit": true,
+      "open": "fleet.vehicle",
+      "rowActions": [
+        {
+          "action": "recordService",
+          "label": "operations.fleet.recordService",
+          "input": {
+            "vehicle_id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "visited_on",
+            "km",
+            "total",
+            "notes"
+          ],
+          "when": [
+            {
+              "field": "status",
+              "op": "neq",
+              "value": "sold"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.fleet.papers",
+      "collection": "fleet_papers",
+      "fields": [
+        "vehicle_id",
+        "kind",
+        "number",
+        "valid_until",
+        "cost",
+        {
+          "field": "state",
+          "display": "badge",
+          "tones": {
+            "valid": "success",
+            "expiring": "warning",
+            "expired": "danger",
+            "replaced": "muted"
+          }
+        }
+      ],
+      "filter": [
+        {
+          "field": "state",
+          "op": "neq",
+          "value": "replaced"
+        }
+      ],
+      "facets": [
+        "kind"
+      ],
+      "sort": "valid_until",
+      "create": true,
+      "edit": true,
+      "rowActions": [
+        {
+          "action": "renewPaper",
+          "label": "operations.fleet.renew",
+          "input": {
+            "id": {
+              "$record": "id"
+            }
+          },
+          "prompt": [
+            "valid_until",
+            "number",
+            "cost"
+          ],
+          "when": [
+            {
+              "field": "state",
+              "op": "neq",
+              "value": "replaced"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "title": "operations.fleet.services",
+      "collection": "fleet_services",
+      "fields": [
+        "vehicle_id",
+        "visited_on",
+        "km",
+        "total",
+        "notes"
+      ],
+      "sort": "-visited_on"
+    },
+    {
+      "type": "form",
+      "title": "operations.fleet.settings",
+      "collection": "fleet_settings",
+      "record": "singleton",
+      "fields": [
+        "notify_email",
+        "warn_days",
+        "language"
+      ]
+    }
+  ]
+}

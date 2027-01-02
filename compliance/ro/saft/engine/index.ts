@@ -5,13 +5,7 @@ import { saftActions } from './actions.js';
 // (manifest `collections`); the engine creates them, owns their rules and serves
 // them through the data API. What is left in code is working the file out.
 const extension: ZveltioExtension = {
-  name: 'compliance/ro/saft',
-  category: 'compliance',
-  mountStrategy: 'subapp',
-
   actions: saftActions,
-
-  async register() {},
 };
 
 export default extension;

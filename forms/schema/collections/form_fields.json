@@ -1,0 +1,506 @@
+{
+  "name": "form_fields",
+  "displayName": "Form fields",
+  "translations": {
+    "ro": {
+      "displayName": "Câmpurile formularelor"
+    },
+    "de": {
+      "displayName": "Formularfelder"
+    },
+    "fr": {
+      "displayName": "Champs de formulaire"
+    },
+    "es": {
+      "displayName": "Campos de formularios"
+    },
+    "it": {
+      "displayName": "Campi dei moduli"
+    },
+    "hu": {
+      "displayName": "Űrlapmezők"
+    },
+    "nl": {
+      "displayName": "Formuliervelden"
+    },
+    "pl": {
+      "displayName": "Pola formularzy"
+    }
+  },
+  "fields": [
+    {
+      "name": "form_id",
+      "type": "m2o",
+      "label": "Form",
+      "indexed": true,
+      "options": {
+        "related_collection": "forms"
+      },
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Formular"
+        },
+        "de": {
+          "label": "Formular"
+        },
+        "fr": {
+          "label": "Formulaire"
+        },
+        "es": {
+          "label": "Formulario"
+        },
+        "it": {
+          "label": "Modulo"
+        },
+        "hu": {
+          "label": "Űrlap"
+        },
+        "nl": {
+          "label": "Formulier"
+        },
+        "pl": {
+          "label": "Formularz"
+        }
+      }
+    },
+    {
+      "name": "position",
+      "type": "integer",
+      "label": "Position",
+      "required": true,
+      "defaultValue": 0,
+      "translations": {
+        "ro": {
+          "label": "Poziție"
+        },
+        "de": {
+          "label": "Position"
+        },
+        "fr": {
+          "label": "Position"
+        },
+        "es": {
+          "label": "Posición"
+        },
+        "it": {
+          "label": "Posizione"
+        },
+        "hu": {
+          "label": "Pozíció"
+        },
+        "nl": {
+          "label": "Positie"
+        },
+        "pl": {
+          "label": "Pozycja"
+        }
+      }
+    },
+    {
+      "name": "label",
+      "type": "text",
+      "label": "Label",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Etichetă"
+        },
+        "de": {
+          "label": "Beschriftung"
+        },
+        "fr": {
+          "label": "Libellé"
+        },
+        "es": {
+          "label": "Etiqueta"
+        },
+        "it": {
+          "label": "Etichetta"
+        },
+        "hu": {
+          "label": "Címke"
+        },
+        "nl": {
+          "label": "Label"
+        },
+        "pl": {
+          "label": "Etykieta"
+        }
+      }
+    },
+    {
+      "name": "key",
+      "type": "text",
+      "label": "Key",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Cheie"
+        },
+        "de": {
+          "label": "Schlüssel"
+        },
+        "fr": {
+          "label": "Clé"
+        },
+        "es": {
+          "label": "Clave"
+        },
+        "it": {
+          "label": "Chiave"
+        },
+        "hu": {
+          "label": "Kulcs"
+        },
+        "nl": {
+          "label": "Sleutel"
+        },
+        "pl": {
+          "label": "Klucz"
+        }
+      }
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "label": "Type",
+      "options": {
+        "values": [
+          "text",
+          "textarea",
+          "email",
+          "number",
+          "select",
+          "multiselect",
+          "checkbox",
+          "date",
+          "file"
+        ]
+      },
+      "defaultValue": "text",
+      "translations": {
+        "en": {
+          "values": {
+            "text": "Text",
+            "textarea": "Long text",
+            "email": "E-mail",
+            "number": "Number",
+            "select": "One choice",
+            "multiselect": "Several choices",
+            "checkbox": "Checkbox",
+            "date": "Date",
+            "file": "File"
+          }
+        },
+        "ro": {
+          "label": "Tip",
+          "values": {
+            "text": "Text",
+            "textarea": "Text lung",
+            "email": "E-mail",
+            "number": "Număr",
+            "select": "O singură variantă",
+            "multiselect": "Mai multe variante",
+            "checkbox": "Bifă",
+            "date": "Dată",
+            "file": "Fișier"
+          }
+        },
+        "de": {
+          "label": "Typ",
+          "values": {
+            "text": "Text",
+            "textarea": "Langer Text",
+            "email": "E-Mail",
+            "number": "Zahl",
+            "select": "Eine Auswahl",
+            "multiselect": "Mehrere Auswahlen",
+            "checkbox": "Kontrollkästchen",
+            "date": "Datum",
+            "file": "Datei"
+          }
+        },
+        "fr": {
+          "label": "Type",
+          "values": {
+            "text": "Texte",
+            "textarea": "Texte long",
+            "email": "E-mail",
+            "number": "Nombre",
+            "select": "Un seul choix",
+            "multiselect": "Plusieurs choix",
+            "checkbox": "Case à cocher",
+            "date": "Date",
+            "file": "Fichier"
+          }
+        },
+        "es": {
+          "label": "Tipo",
+          "values": {
+            "text": "Texto",
+            "textarea": "Texto largo",
+            "email": "Correo electrónico",
+            "number": "Número",
+            "select": "Una opción",
+            "multiselect": "Varias opciones",
+            "checkbox": "Casilla",
+            "date": "Fecha",
+            "file": "Archivo"
+          }
+        },
+        "it": {
+          "label": "Tipo",
+          "values": {
+            "text": "Testo",
+            "textarea": "Testo lungo",
+            "email": "E-mail",
+            "number": "Numero",
+            "select": "Una sola scelta",
+            "multiselect": "Più scelte",
+            "checkbox": "Casella di spunta",
+            "date": "Data",
+            "file": "File"
+          }
+        },
+        "hu": {
+          "label": "Típus",
+          "values": {
+            "text": "Szöveg",
+            "textarea": "Hosszú szöveg",
+            "email": "E-mail",
+            "number": "Szám",
+            "select": "Egy választás",
+            "multiselect": "Több választás",
+            "checkbox": "Jelölőnégyzet",
+            "date": "Dátum",
+            "file": "Fájl"
+          }
+        },
+        "nl": {
+          "label": "Type",
+          "values": {
+            "text": "Tekst",
+            "textarea": "Lange tekst",
+            "email": "E-mail",
+            "number": "Getal",
+            "select": "Eén keuze",
+            "multiselect": "Meerdere keuzes",
+            "checkbox": "Selectievakje",
+            "date": "Datum",
+            "file": "Bestand"
+          }
+        },
+        "pl": {
+          "label": "Typ",
+          "values": {
+            "text": "Tekst",
+            "textarea": "Długi tekst",
+            "email": "E-mail",
+            "number": "Liczba",
+            "select": "Jeden wybór",
+            "multiselect": "Kilka wyborów",
+            "checkbox": "Pole wyboru",
+            "date": "Data",
+            "file": "Plik"
+          }
+        }
+      }
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "label": "Required",
+      "defaultValue": false,
+      "translations": {
+        "ro": {
+          "label": "Obligatoriu"
+        },
+        "de": {
+          "label": "Pflichtfeld"
+        },
+        "fr": {
+          "label": "Obligatoire"
+        },
+        "es": {
+          "label": "Obligatorio"
+        },
+        "it": {
+          "label": "Obbligatorio"
+        },
+        "hu": {
+          "label": "Kötelező"
+        },
+        "nl": {
+          "label": "Verplicht"
+        },
+        "pl": {
+          "label": "Wymagane"
+        }
+      }
+    },
+    {
+      "name": "options",
+      "type": "text",
+      "label": "Choices (comma separated)",
+      "translations": {
+        "ro": {
+          "label": "Variante (separate prin virgulă)"
+        },
+        "de": {
+          "label": "Auswahl (durch Komma getrennt)"
+        },
+        "fr": {
+          "label": "Choix (séparés par des virgules)"
+        },
+        "es": {
+          "label": "Opciones (separadas por comas)"
+        },
+        "it": {
+          "label": "Scelte (separate da virgole)"
+        },
+        "hu": {
+          "label": "Választások (vesszővel elválasztva)"
+        },
+        "nl": {
+          "label": "Keuzes (gescheiden door komma's)"
+        },
+        "pl": {
+          "label": "Opcje (rozdzielone przecinkami)"
+        }
+      }
+    },
+    {
+      "name": "weight",
+      "type": "decimal",
+      "label": "Weight",
+      "translations": {
+        "ro": {
+          "label": "Pondere"
+        },
+        "de": {
+          "label": "Gewicht"
+        },
+        "fr": {
+          "label": "Poids"
+        },
+        "es": {
+          "label": "Peso"
+        },
+        "it": {
+          "label": "Peso"
+        },
+        "hu": {
+          "label": "Súly"
+        },
+        "nl": {
+          "label": "Gewicht"
+        },
+        "pl": {
+          "label": "Waga"
+        }
+      }
+    },
+    {
+      "name": "placeholder",
+      "type": "text",
+      "label": "Placeholder",
+      "translations": {
+        "ro": {
+          "label": "Text orientativ"
+        },
+        "de": {
+          "label": "Platzhalter"
+        },
+        "fr": {
+          "label": "Texte indicatif"
+        },
+        "es": {
+          "label": "Texto de ejemplo"
+        },
+        "it": {
+          "label": "Testo segnaposto"
+        },
+        "hu": {
+          "label": "Helyőrző"
+        },
+        "nl": {
+          "label": "Tijdelijke tekst"
+        },
+        "pl": {
+          "label": "Tekst zastępczy"
+        }
+      }
+    },
+    {
+      "name": "assignee",
+      "type": "text",
+      "label": "Assignee ID",
+      "translations": {
+        "ro": {
+          "label": "ID responsabil"
+        },
+        "de": {
+          "label": "ID der zuständigen Person"
+        },
+        "fr": {
+          "label": "ID du responsable"
+        },
+        "es": {
+          "label": "ID del responsable"
+        },
+        "it": {
+          "label": "ID dell'assegnatario"
+        },
+        "hu": {
+          "label": "Felelős azonosítója"
+        },
+        "nl": {
+          "label": "ID van verantwoordelijke"
+        },
+        "pl": {
+          "label": "ID osoby odpowiedzialnej"
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "fields": [
+        "form_id",
+        "key"
+      ],
+      "unique": true
+    }
+  ],
+  "relations": [
+    {
+      "name": "form_fields_form_id",
+      "type": "m2o",
+      "field": "form_id",
+      "target": "forms",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "validation": [
+    {
+      "field": "key",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "message": "A key is lowercase letters, digits and underscores, and starts with a letter."
+    },
+    {
+      "field": "weight",
+      "rule": "min",
+      "config": {
+        "value": 0
+      },
+      "message": "A weight is zero or more."
+    }
+  ]
+}

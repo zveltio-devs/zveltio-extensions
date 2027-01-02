@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Programează",
+  "operations.appointments.calendar": "Calendar",
+  "operations.appointments.cancel": "Anulează programarea",
+  "operations.appointments.client": "Client",
+  "operations.appointments.closures": "Zile libere",
+  "operations.appointments.done": "Efectuată",
+  "operations.appointments.email": "E-mail",
+  "operations.appointments.hours": "Program de lucru",
+  "operations.appointments.list": "Listă",
+  "operations.appointments.missed": "Neprezentat",
+  "operations.appointments.move": "Mută",
+  "operations.appointments.notes": "Observații",
+  "operations.appointments.phone": "Telefon",
+  "operations.appointments.requests": "De pe site",
+  "operations.appointments.resource": "La",
+  "operations.appointments.resources": "Persoane și săli",
+  "operations.appointments.service": "Serviciu",
+  "operations.appointments.services": "Servicii",
+  "operations.appointments.settings": "Setări",
+  "operations.appointments.start": "Începe",
+  "operations.appointments.title": "Programări"
+}

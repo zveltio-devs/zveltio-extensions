@@ -1,47 +1,84 @@
-// The actions over a fake host: what each records and queues. The engine's
-// action pipeline (the caller's grants and row rules, the input schema) is the
-// contract test's; here a row the host does not return is one the caller
-// cannot read.
+// The actions over the SDK's test host, which answers as the data API does: what
+// each records and queues. A row that is not there is one the caller cannot read.
 import { describe, expect, it } from 'bun:test';
-import { join } from 'node:path';
+import type { ExtensionAction } from '@zveltio/sdk/extension';
+import { testHost } from '@zveltio/sdk/testing';
+import { seed, uid } from '../../../testing/seed';
 
-const ext = (await import(join(import.meta.dir, 'index.js'))).default;
+// The packed file, as the engine loads it.
+const ext = (await import(new URL('index.js', import.meta.url).pathname)).default as { actions: Record<string, ExtensionAction> };
+// biome-ignore lint/suspicious/noExplicitAny: rows of the data API
 type Row = Record<string, any>;
+
+/** The collection of a row, by the first letter of its short id. */
+const IN: Record<string, string> = {
+  a: 'mail_accounts', c: 'mail_contacts', d: 'mail_drafts', f: 'mail_folders', i: 'mail_identities', m: 'mail_messages', s: 'mail_signatures', t: 'mail_attachments',
+};
+/** What the collections require and these tests do not look at. */
+const REST: Record<string, Row> = {
+  mail_accounts: { name: 'A', email_address: 'me@x.test', imap_host: 'imap.x.test', imap_user: 'me', smtp_host: 'smtp.x.test' },
+  mail_attachments: { filename: 'a.pdf', section: '2' },
+  mail_drafts: { to_recipients: [] },
+  mail_messages: { uid: 1 },
+};
+const SHORT = /^[acdfimstxz][0-9z]$/;
+/** Short ids as UUIDs, and back. */
+const full = (v: unknown): any =>
+  typeof v === 'string' ? (SHORT.test(v) ? uid(v) : v) : Array.isArray(v) ? v.map(full) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, full(x)])) : v;
 
 /** `handed`: the request carried `$files`, which the engine hands one `files: true` enqueue (ADR 0032). */
 function host(rows: Row[], handed = false) {
+  const names = new Map<string, string>();
+  const collect = (v: unknown): void => {
+    if (typeof v === 'string' && SHORT.test(v)) names.set(uid(v), v);
+    else if (v && typeof v === 'object') Object.values(v).forEach(collect);
+  };
+  const short = (v: unknown): any => {
+    let text = JSON.stringify(v);
+    for (const [id, name] of names) text = text.replaceAll(id, name);
+    return JSON.parse(text);
+  };
   const updates: { id: string; data: Row; expect?: Row }[] = [];
   const queued: { job: string; input: Row; options?: Row }[] = [];
   const inserted: { collection: string; data: Row }[] = [];
-  return {
-    updates,
-    queued,
-    inserted,
-    collections: {
-      read: async (_c: string, id: string) => rows.find((r) => r.id === id) ?? null,
-      // A row with `in` belongs to that collection alone. The data API's `{ field: { eq } }` filter, which is all these actions ask.
-      // Without `order`, a sorted list is descending, as the data API's.
-      list: async (c: string, q: { filter?: Record<string, { eq: unknown }>; sort?: string; order?: 'asc' | 'desc' }) => {
-        const records = rows.filter((r) => (r.in ?? c) === c && Object.entries(q.filter ?? {}).every(([k, v]) => r[k] === v.eq));
-        const by = q.sort;
-        if (by) records.sort((x, y) => String(x[by] ?? '').localeCompare(String(y[by] ?? '')) * (q.order === 'asc' ? 1 : -1));
-        return { records };
-      },
-      insert: async (collection: string, data: Row) => {
-        inserted.push({ collection, data });
-        return { id: `new${inserted.length}`, ...data };
-      },
-      update: async (_c: string, id: string, data: Row, o?: { expect?: Row }) => {
-        updates.push({ id, data, expect: o?.expect });
-        return { id, created_by: rows.find((r) => r.id === id)?.created_by, updated_by: 'me', ...data };
-      },
-    },
-    enqueue: async (job: string, input: Row, options?: Row) => {
-      if (options?.files && !handed) throw new Error(`action could not enqueue job "${job}": the request carried no $files`);
-      queued.push(options ? { job, input, options } : { job, input });
-      return 'j1';
-    },
-  };
+  const actions = Object.fromEntries(
+    Object.entries(ext.actions).map(([name, act]): [string, ExtensionAction] => [
+      name,
+      (input, h) =>
+        act(input, {
+          ...h,
+          collections: {
+            ...h.collections,
+            insert: async (c, data) => {
+              const row = await h.collections.insert(c, data);
+              names.set(String(row.id), `new${inserted.length + 1}`);
+              inserted.push(short({ collection: c, data }));
+              return row;
+            },
+            // The engine answers who wrote it: here always the caller.
+            update: async (c, id, data, o) => {
+              const row = await h.collections.update(c, id, data, o);
+              updates.push(short({ id, data, expect: o?.expect }));
+              return { ...row, updated_by: 'me' };
+            },
+          },
+          enqueue: async (job, jobInput, options) => {
+            if (options?.files && !handed) throw new Error(`action could not enqueue job "${job}": the request carried no $files`);
+            const id = await h.enqueue(job, jobInput, options);
+            names.set(id, 'j1');
+            queued.push(short(options ? { job, input: jobInput, options } : { job, input: jobInput }));
+            return id;
+          },
+        }),
+    ]),
+  );
+  const made = testHost({ dir: new URL('..', import.meta.url), actions });
+  for (const row of rows) {
+    collect(row);
+    const collection = IN[row.id[0]]!;
+    seed(made, collection, { ...REST[collection], ...full(row) });
+  }
+  return { updates, queued, inserted, run: async (name: string, input: Row) => (collect(input), short(await made.action(name, full(input)))) };
 }
 
 const now = new Date().toISOString();
@@ -51,7 +88,34 @@ const archive = { id: 'f2', account_id: 'a1', type: 'archive' };
 const other = { id: 'f9', account_id: 'a2', type: 'other' };
 const m1 = { id: 'm1', account_id: 'a1', folder_id: 'f1' };
 const m2 = { id: 'm2', account_id: 'a2', folder_id: 'f9' };
-const run = (name: string, input: Row, h: ReturnType<typeof host>) => ext.actions[name](input, h);
+const run = (name: string, input: Row, h: ReturnType<typeof host>) => h.run(name, input);
+
+describe('trustSender', () => {
+  const from = { ...m1, from_address: 'Ana@firma.ro', from_name: 'Ana' };
+  it("makes the sender a contact whose images are shown", async () => {
+    const h = host([from]);
+    expect(await run('trustSender', { message_id: 'm1' }, h)).toEqual({ ok: true });
+    expect(h.inserted).toEqual([{ collection: 'mail_contacts', data: { email_address: 'Ana@firma.ro', display_name: 'Ana', show_images: true } }]);
+  });
+
+  it("changes the caller's own contact, never a colleague's", async () => {
+    const colleague = { id: 'c1', email_address: 'Ana@firma.ro', created_by: 'dan' };
+    const own = { ...colleague, id: 'c2', created_by: 'me' };
+    const h = host([from, colleague, own]);
+    await run('trustSender', { message_id: 'm1' }, h);
+    expect(h.updates.at(-1)).toMatchObject({ id: 'c2', data: { show_images: true } });
+    expect(h.inserted).toEqual([]);
+    const admin = host([from, colleague]);
+    await run('trustSender', { message_id: 'm1' }, admin);
+    expect(admin.updates.map((u) => u.id)).toEqual(['m1']);
+    expect(admin.inserted).toHaveLength(1);
+  });
+
+  it('refuses a message the caller cannot read, or one with no sender', async () => {
+    await expect(run('trustSender', { message_id: 'm1' }, host([]))).rejects.toMatchObject({ status: 404 });
+    await expect(run('trustSender', { message_id: 'm1' }, host([m1]))).rejects.toMatchObject({ code: 'no_sender' });
+  });
+});
 
 describe('sync', () => {
   it('queues an idle account, under a precondition on its status', async () => {
@@ -77,7 +141,7 @@ describe('sync', () => {
   });
 
   it('refuses an account the caller cannot see, or an inactive one', async () => {
-    await expect(run('sync', { account_id: 'nope' }, host([]))).rejects.toMatchObject({ status: 404 });
+    await expect(run('sync', { account_id: 'zz' }, host([]))).rejects.toMatchObject({ status: 404 });
     await expect(run('sync', { account_id: 'a1' }, host([{ ...acct, is_active: false }]))).rejects.toMatchObject({ status: 409 });
   });
 });
@@ -212,9 +276,9 @@ describe('compose (ADR 0042 slice 5: an action answers a view)', () => {
   });
 
   it('a draft starts from the default identity of its account, with its signature', async () => {
-    const who = { id: 'i1', in: 'mail_identities', account_id: 'a1', is_default: true, signature_id: 's2' };
-    const plain = { id: 's1', in: 'mail_signatures', is_default: true, body_text: 'Me & co\nTel. 1' };
-    const own = { id: 's2', in: 'mail_signatures', is_default: false, body_html: '<p>Work</p>' };
+    const who = { id: 'i1', account_id: 'a1', is_default: true, signature_id: 's2' };
+    const plain = { id: 's1', is_default: true, body_text: 'Me & co\nTel. 1' };
+    const own = { id: 's2', is_default: false, body_html: '<p>Work</p>' };
     const h = host([mailAcct, msg, who, plain, own]);
     await run('newDraft', { account_id: 'a1' }, h);
     await run('reply', { message_id: 'm1', mode: 'reply' }, h);

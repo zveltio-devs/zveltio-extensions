@@ -116,7 +116,42 @@
         {
           "field": "body_html",
           "label": "communications.mail.ui.body",
-          "fallback": "body_text"
+          "fallback": "body_text",
+          "remote": {
+            "trusted": {
+              "collection": "mail_contacts",
+              "filter": [
+                {
+                  "field": "email_address",
+                  "op": "eq",
+                  "value": {
+                    "$record": "from_address"
+                  }
+                },
+                {
+                  "field": "created_by",
+                  "op": "eq",
+                  "value": {
+                    "$user": "id"
+                  }
+                },
+                {
+                  "field": "show_images",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
+            },
+            "trust": {
+              "action": "trustSender",
+              "label": "communications.mail.ui.alwaysShowImages",
+              "input": {
+                "message_id": {
+                  "$record": "id"
+                }
+              }
+            }
+          }
         }
       ]
     }

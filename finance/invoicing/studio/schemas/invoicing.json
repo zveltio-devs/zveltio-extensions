@@ -127,6 +127,35 @@
       }
     },
     {
+      "action": "createAdvance",
+      "label": "invoicing.action.advance",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      },
+      "prompt": [
+        "percent",
+        "amount"
+      ],
+      "when": [
+        {
+          "field": "doc_type",
+          "op": "eq",
+          "value": "proforma"
+        },
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "sent",
+            "overdue",
+            "partially_paid"
+          ]
+        }
+      ]
+    },
+    {
       "action": "convertProforma",
       "label": "invoicing.action.convert",
       "input": {

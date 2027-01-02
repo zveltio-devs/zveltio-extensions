@@ -1,0 +1,16 @@
+{
+  "operations.fleet.cost": "Kosten",
+  "operations.fleet.date": "Datum",
+  "operations.fleet.km": "Kilometerstand",
+  "operations.fleet.notes": "Ausgeführte Arbeiten",
+  "operations.fleet.number": "Nummer",
+  "operations.fleet.papers": "Papiere",
+  "operations.fleet.recordService": "Werkstattbesuch erfassen",
+  "operations.fleet.renew": "Erneuern",
+  "operations.fleet.services": "Werkstattbesuche",
+  "operations.fleet.settings": "Einstellungen",
+  "operations.fleet.title": "Fuhrpark",
+  "operations.fleet.validUntil": "Gültig bis",
+  "operations.fleet.vehicle": "Fahrzeug",
+  "operations.fleet.vehicles": "Fahrzeuge"
+}

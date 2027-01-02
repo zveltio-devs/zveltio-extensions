@@ -13,11 +13,16 @@ interface Code {
   cass?: true;
   /** No day is taken off (the exceptions to OUG 91/2025). */
   whole?: true;
+  /** A work accident or an occupational disease the pension house confirmed (Law 346/2002): only the tax is owed on it. */
+  accident?: true;
 }
 
-/** The indemnity codes a certificate can carry. Work accidents (02 to 04), shorter hours (10) and other work (11) are declared elsewhere or otherwise. */
+/** The indemnity codes a certificate can carry. Shorter hours (10) and other work (11) are declared elsewhere or otherwise. */
 export const CODES: Record<string, Code> = {
   '01': { percent: 0, cass: true },
+  '02': { percent: 80, accident: true, whole: true },
+  '03': { percent: 80, accident: true, whole: true },
+  '04': { percent: 80, accident: true, whole: true },
   '05': { percent: 100 },
   '06': { percent: 100 },
   '07': { percent: 75, fund: true, cass: true },
@@ -44,6 +49,8 @@ export interface Certificate {
   /** Who prescribed it: 1 family doctor, 2 hospital, 3 outpatient, 4 health house, 5 expert commission. */
   place: string;
   national_programme: boolean;
+  /** A medical and surgical emergency. */
+  emergency?: boolean;
   /** Instead of the one the code gives. */
   percent: number | null;
   /** The average daily income of the last six months. */
@@ -67,11 +74,12 @@ export interface Paid {
 export function pays(c: Certificate, start: string, end: string): Paid {
   const rule = CODES[c.code]!;
   const length = span(start, end);
-  const percent = c.percent ?? (c.code === '01' ? (length <= 7 ? 55 : length <= 14 ? 65 : 75) : rule.percent);
+  const percent = c.percent ?? (c.code === '01' ? (length <= 7 ? 55 : length <= 14 ? 65 : 75) : rule.accident && c.emergency ? 100 : rule.percent);
   const cuts = c.issued >= '2026-02-01' && c.issued <= '2027-12-31' && !rule.whole && !c.national_programme && c.place !== HOSPITAL;
   const days = workingDays(c.from, c.to);
-  // The employer bears the first five calendar days of the illness; the second to the sixth where the first is not paid.
-  const employer_days = rule.fund ? 0 : days.filter((d) => span(start, d) <= (cuts ? 6 : 5)).length;
+  // The employer bears the first five calendar days of the illness; the second to the sixth where the first is not paid;
+  // the first three of a work accident.
+  const employer_days = rule.fund ? 0 : days.filter((d) => span(start, d) <= (rule.accident ? 3 : cuts ? 6 : 5)).length;
   const fund_days = days.length - employer_days;
   // One day for the whole illness: the first working one.
   const cut = cuts && days.length > 0 && workingDays(start, days[0]!).length === 1;

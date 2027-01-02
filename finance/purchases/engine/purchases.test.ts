@@ -2,7 +2,9 @@
 // host: the extension's own manifest and collections decide what it may reach.
 import { describe, expect, it } from 'bun:test';
 import { type TestHostOptions, testHost } from '@zveltio/sdk/testing';
+import { nums } from '../../../testing/seed';
 import { generateUBLXML } from '../../../compliance/ro/efactura/engine/ubl-generator';
+import { inventoryActions } from '../../../operations/inventory/engine/actions';
 import { purchaseActions as actions } from './actions';
 import { Unreadable, invoiceXml } from './archive';
 import jobs from './jobs';
@@ -226,10 +228,33 @@ describe('receive', () => {
     const typed = (await t.action('createInvoice', {
       supplier_id: t.rows('partners')[0]!.id, number: 'FCT 0012', issue_date: '2026-12-10', due_date: '2027-02-01', lines: [{ description: 'Cablu', unit_price: 1, vat_rate: 21 }],
     })) as Row;
-    expect(typed).toMatchObject({ total: 1.21, source: 'manual' });
+    expect(nums(typed)).toMatchObject({ total: 1.21, source: 'manual' });
     await t.job('receive', {});
     expect(t.rows('purchase_invoices')).toMatchObject([{ id: typed.id, total: 226.95, efactura_id: '1', source: 'efactura', due_date: '2027-02-01' }]);
     expect(t.rows('purchase_lines')).toHaveLength(2);
+  });
+
+  it('gives the invoice read from a file its id at ANAF, and keeps what a person changed on it', async () => {
+    const t = world({ efactura_messages: [message('1', efactura({ vat: 'RO1', legal: 'x' })), message('2', efactura({ number: 'B' })), message('3', efactura({ number: 'C' }))], partners: [{ name: 'Ana' }] });
+    const file = async (o: Row) => {
+      const read = { id: crypto.randomUUID(), name: 'factura.xml', contentType: 'text/xml', bytes: new TextEncoder().encode(efactura(o)) };
+      return (await t.action('importFile', { file: read.id }, { files: { read: [read] } })) as Row;
+    };
+    const a = await file({ vat: 'RO1', legal: 'x' });
+    await t.action('editInvoice', { id: a.id, supplier_id: t.rows('partners')[0]!.id });
+    const b = await file({ number: 'B' });
+    await t.action('approve', { id: b.id });
+    const c = await file({ number: 'C', total: '300.00' });
+    await t.job('receive', {});
+    expect(t.rows('purchase_invoices')).toMatchObject([
+      { id: a.id, efactura_id: '1', source: 'efactura', supplier_id: t.rows('partners')[0]!.id },
+      { id: b.id, efactura_id: '2', source: 'efactura', status: 'approved' },
+      { id: c.id, efactura_id: null, source: 'file', total: 300 },
+    ]);
+    // The file says another total than ANAF: a person settles it.
+    expect(t.rows('purchase_problems')).toMatchObject([{ efactura_id: '3' }]);
+    expect(await refusal(file({ number: 'B' }))).toBe('already_recorded');
+    expect(t.rows('purchase_lines')).toHaveLength(6);
   });
 
   it('leaves to a person an approved invoice whose e-Factura says another total, and the same invoice sent twice', async () => {
@@ -305,13 +330,71 @@ describe('by hand', () => {
       supplier_id: t.rows('partners')[0]!.id, number: 'R1', issue_date: '2026-12-25', currency: 'EUR',
       lines: [{ description: 'VPS', quantity: 3, unit_price: 3.333, vat_rate: 19 }, { description: 'IP', unit_price: 0.5, vat_rate: 19 }, { description: 'x', unit_price: 2, vat_rate: 0 }],
     };
-    expect(await t.action('createInvoice', input)).toMatchObject({
+    expect(nums(await t.action('createInvoice', input))).toMatchObject({
       supplier_name: 'Hetzner Online GmbH', supplier_tax_id: 'DE812871812', due_date: '2027-01-08', subtotal: 12.5, vat_total: 2, total: 14.5, payable: 14.5,
     });
     expect(await refusal(t.action('createInvoice', input))).toBe('already_recorded');
-    expect(await t.action('createInvoice', { ...input, doc_type: 'credit_note' })).toMatchObject({ total: -14.5 });
+    expect(nums(await t.action('createInvoice', { ...input, doc_type: 'credit_note' }))).toMatchObject({ total: -14.5 });
     const [first] = t.rows('purchase_invoices') as Row[];
     await t.action('deleteInvoice', { id: first!.id });
     expect(t.rows('purchase_invoices')).toHaveLength(1);
+  });
+});
+
+describe('products and stock', () => {
+  const INVENTORY = { dir: new URL('../../../operations/inventory/', import.meta.url), actions: inventoryActions };
+  const stocked = (rows: Row = {}) =>
+    world(
+      {
+        products: [
+          { id: P1, sku: 'UTP', name: 'Cablu', unit: 'm', kind: 'product', is_active: true },
+          { id: P2, sku: 'RJ45', name: 'Mufe', unit: 'buc', kind: 'product', is_active: true },
+        ],
+        warehouses: [{ id: W1, name: 'Central', is_active: true }],
+        ...rows,
+      },
+      { with: [MASTER, INVENTORY] },
+    );
+  const P1 = '00000000-0000-4000-8000-0000000000a1';
+  const P2 = '00000000-0000-4000-8000-0000000000a2';
+  const W1 = '00000000-0000-4000-8000-0000000000b1';
+  const lineOf = (t: ReturnType<typeof stocked>, invoice: Row) => (t.rows('purchase_lines') as Row[]).filter((l) => l.invoice_id === invoice.id);
+  const read = async (t: ReturnType<typeof stocked>, o: Row) => {
+    const file = { id: '00000000-0000-4000-8000-0000000000f1', name: 'f.xml', mimetype: 'text/xml', size: 1, bytes: new TextEncoder().encode(efactura(o)) };
+    return (await t.action('importFile', { file: file.id }, { files: { read: [file] } })) as Row;
+  };
+
+  it('remembers the product a supplier’s item is, and takes the goods in once, at what they cost', async () => {
+    const t = stocked();
+    const first = await read(t, {});
+    expect(await refusal(t.action('intoStock', { id: first.id }))).toBe('nothing_to_stock');
+    const [cable] = lineOf(t, first);
+    await t.action('setLineProduct', { id: cable!.id, product_id: P1, units: 2 });
+    expect(await t.action('intoStock', { id: first.id })).toEqual({ moved: 1, warehouse: 'Central' });
+    expect(t.rows('stock_levels')).toMatchObject([{ product_id: P1, quantity: 400 }]);
+    expect(t.rows('stock_movements')).toMatchObject([{ type: 'in', quantity: 400, unit_cost: 0.25, reference: 'Dante International SA: FCT 0012' }]);
+    expect(await refusal(t.action('intoStock', { id: first.id }))).toBe('nothing_to_stock');
+    expect(await refusal(t.action('setLineProduct', { id: cable!.id, product_id: P2 }))).toBe('in_stock');
+
+    const next = await read(t, { number: 'FCT 0013' });
+    expect(lineOf(t, next)).toMatchObject([{ product_id: P1, stock_quantity: 400 }, { description: 'Carte' }]);
+    await t.action('setLineProduct', { id: lineOf(t, next)[0]!.id });
+    expect(lineOf(t, next)[0]).toMatchObject({ product_id: null, stock_quantity: null });
+    expect(t.rows('purchase_items')).toHaveLength(0);
+  });
+
+  it('does not take in twice goods of an invoice typed before its e-Factura, or received on their order', async () => {
+    const supplier = { id: '00000000-0000-4000-8000-0000000000c1', name: 'Dante', legal_name: 'Dante International SA', tax_id: '14399840', is_supplier: true };
+    const t = stocked({ partners: [supplier] });
+    const line = { description: 'Cablu', quantity: 100, unit_price: 1, vat_rate: 21 };
+    const typed = { supplier_id: supplier.id, number: 'FCT 0012', issue_date: '2026-12-10' };
+    expect(await refusal(t.action('createInvoice', { ...typed, lines: [{ ...line, product: 'nope' }] }))).toBe('product_not_found');
+    const inv = (await t.action('createInvoice', { ...typed, lines: [{ ...line, product: 'UTP' }] })) as Row;
+    await t.action('intoStock', { id: inv.id, warehouse: 'central' });
+    await read(t, {});
+    const lines = lineOf(t, inv);
+    expect(lines).toHaveLength(2);
+    expect(lines.every((l) => l.stocked_at)).toBe(true);
+    expect(t.rows('stock_levels')).toMatchObject([{ quantity: 100 }]);
   });
 });

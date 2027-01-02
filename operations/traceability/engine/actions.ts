@@ -323,7 +323,7 @@ const cancelProduction: ExtensionAction = async (input, host) => {
 type Check = { ccp: string; value: number; unit: string; limit_min?: number; limit_max?: number; ok: boolean; checked_at?: string };
 
 /** A reading outside its limits is not ok, whatever was ticked; the time defaults to now. */
-const checkRow = (orderId: unknown, c: Check) => ({
+const checkRow = (orderId: unknown, c: Check, at = now()) => ({
   production_order_id: orderId,
   ccp: c.ccp,
   value: c.value,
@@ -331,7 +331,7 @@ const checkRow = (orderId: unknown, c: Check) => ({
   limit_min: c.limit_min ?? null,
   limit_max: c.limit_max ?? null,
   ok: c.ok && (c.limit_min == null || c.value >= c.limit_min) && (c.limit_max == null || c.value <= c.limit_max),
-  checked_at: c.checked_at ?? now(),
+  checked_at: c.checked_at ?? at,
 });
 
 /** One critical-control-point reading; the engine stamps who recorded it. */
@@ -376,7 +376,9 @@ const completeProduction: ExtensionAction = async (input, host) => {
     reference_id: order.id,
     reference_number: order.order_number,
   });
-  for (const c of d.haccp_checks ?? []) await host.collections.insert(CHECKS, checkRow(order.id, c));
+  // Checks sent together are of one moment, so the report orders them by name.
+  const at = now();
+  for (const c of d.haccp_checks ?? []) await host.collections.insert(CHECKS, checkRow(order.id, c, at));
   return done;
 };
 
@@ -683,10 +685,15 @@ const directDispatch: ExtensionAction = async (input, host) => {
   });
 };
 
+/** The units a lot is counted in; a product's own unit may be another word. */
+const UNITS = ['kg', 'g', 'l', 'ml', 'buc', 'cutie', 'sac', 'palet'];
+
 /**
- * One pending dispatch per line of an invoice (`finance/invoicing`) whose
- * `metadata.lot_id` names an available lot. A line already imported is skipped,
- * so importing the same invoice again adds nothing.
+ * One pending dispatch per line of an invoice (`finance/invoicing`) that is a
+ * traced product, or whose `metadata.lot_id` names an available lot. For a
+ * product it proposes the lot that expires first and still holds all of it;
+ * with none, the dispatch waits for a person to assign one. A line already
+ * imported is skipped, so importing the same invoice again adds nothing.
  */
 const importInvoice: ExtensionAction = async (input, host) => {
   const { invoice_id } = input as { invoice_id: string };
@@ -696,12 +703,30 @@ const importInvoice: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'invoice_not_issued', `The ${invoice.doc_type} is ${invoice.status}.`);
   }
   const created: Row[] = [];
-  for (const line of await all(host, 'invoice_lines', { invoice_id })) {
-    const lotId = (line.metadata as Row | null)?.lot_id;
-    if (typeof lotId !== 'string') continue;
-    const lot = await host.collections.read(LOTS, lotId);
-    if (lot?.status !== 'available') continue;
+  const lines = (await all(host, 'invoice_lines', { invoice_id })).sort((x, y) => Number(x.sort_order ?? 0) - Number(y.sort_order ?? 0));
+  const products = [...new Set(lines.flatMap((l) => (l.product_id ? [String(l.product_id)] : [])))];
+  const traced = new Set((products.length ? await all(host, PROFILES, { product_id: { in: products } }) : []).map((p) => String(p.product_id)));
+  // What other dispatches, and this invoice's earlier lines, already ask of each lot.
+  const asked = new Map<string, number>();
+  const ask = (lot: unknown, q: unknown) => lot && asked.set(String(lot), qty((asked.get(String(lot)) ?? 0) + qty(q)));
+  if (traced.size) for (const d of await all(host, DISPATCHES, { status: 'pending' })) ask(d.lot_id, d.quantity_invoiced);
+  const soonest = (l: Row) => String(l.best_before_date ?? '9999').slice(0, 10);
+  const unitOf = (line: Row) => UNITS.find((u) => u === String(line.unit ?? '').toLowerCase());
+  const propose = async (product: string, q: number, unit?: string) =>
+    (await all(host, LOTS, { product_id: product, status: 'available' }))
+      .filter((l) => !unit || l.unit === unit)
+      .filter((l) => qty(qty(l.quantity_remaining) - (asked.get(String(l.id)) ?? 0)) >= q && soonest(l) >= todayIn(host.timezone))
+      .sort((x, y) => soonest(x).localeCompare(soonest(y)) || String(x.lot_number).localeCompare(String(y.lot_number)))[0];
+  for (const line of lines) {
+    const named = (line.metadata as Row | null)?.lot_id;
+    const product = line.product_id && traced.has(String(line.product_id)) ? String(line.product_id) : null;
+    if (typeof named !== 'string' && !product) continue;
     if (await first(host, DISPATCHES, { invoice_line_id: line.id })) continue;
+    let lot = typeof named === 'string' ? await host.collections.read(LOTS, named) : null;
+    if (lot?.status !== 'available') lot = product ? ((await propose(product, qty(line.quantity), unitOf(line))) ?? null) : null;
+    if (!lot && !product) continue;
+    ask(lot?.id, line.quantity);
+    const unit = lot?.unit ?? unitOf(line) ?? 'buc';
     created.push(
       await host.collections.insert(DISPATCHES, {
         invoice_id,
@@ -709,10 +734,10 @@ const importInvoice: ExtensionAction = async (input, host) => {
         invoice_line_id: line.id,
         customer_id: invoice.client_id ?? null,
         customer_name: invoice.client_name ?? null,
-        lot_id: lotId,
+        lot_id: lot?.id ?? null,
         item_name_from_invoice: line.description ?? null,
         quantity_invoiced: qty(line.quantity),
-        unit: lot.unit,
+        unit,
         status: 'pending',
       }),
     );
@@ -809,6 +834,9 @@ const inRange = (d: string | null, from?: string, to?: string) =>
   d != null && (!from || d >= from) && (!to || d <= to);
 
 /** One check as a sentence: `Temperatură: 90 C (min 80) conform`. */
+/** The order checks were made in; those recorded at once, by name. */
+const byTime = (x: Row, y: Row) =>
+  Date.parse(String(x.checked_at)) - Date.parse(String(y.checked_at)) || String(x.ccp).localeCompare(String(y.ccp));
 const checkText = (c: Row) => {
   const limits = [c.limit_min == null ? '' : `min ${c.limit_min}`, c.limit_max == null ? '' : `max ${c.limit_max}`].filter(Boolean);
   const value = [c.value, c.unit].filter((v) => v != null && v !== '').join(' ');
@@ -989,7 +1017,7 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
         Produs: (await cached(host, cache, PRODUCTS, lot.product_id))?.name ?? null,
         'Cantitate produsă': o.actual_quantity,
         UM: o.unit,
-        'Verificări CCP': (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join('; '),
+        'Verificări CCP': (await all(host, CHECKS, { production_order_id: o.id })).sort(byTime).map(checkText).join('; '),
       });
     }
   }

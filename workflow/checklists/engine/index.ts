@@ -7,13 +7,7 @@ import { checklistsActions } from "./actions.js";
 // owns their rules and serves them through the data API. What is left in code
 // is completion, scoring and recurrence: the actions in `actions.ts`.
 const extension: ZveltioExtension = {
-	name: "workflow/checklists",
-	category: "workflow",
-	mountStrategy: "subapp",
-
 	actions: checklistsActions,
-
-	async register() {},
 };
 
 export default extension;

@@ -52,19 +52,20 @@
       "label": "Type",
       "required": true,
       "defaultValue": "flat",
-      "options": { "values": ["flat", "weight", "free_above"] },
+      "options": { "values": ["flat", "weight", "free_above", "courier"] },
       "translations": {
-        "en": { "values": { "flat": "Flat rate", "weight": "By weight", "free_above": "Free above an amount" } },
-        "ro": { "label": "Tip", "values": { "flat": "Tarif fix", "weight": "După greutate", "free_above": "Gratuit peste o sumă" } },
-        "de": { "label": "Typ", "values": { "flat": "Pauschale", "weight": "Nach Gewicht", "free_above": "Kostenlos ab Betrag" } },
-        "fr": { "label": "Type", "values": { "flat": "Forfait", "weight": "Au poids", "free_above": "Gratuit au-delà d'un montant" } },
-        "es": { "label": "Tipo", "values": { "flat": "Tarifa plana", "weight": "Por peso", "free_above": "Gratis a partir de un importe" } },
-        "it": { "label": "Tipo", "values": { "flat": "Tariffa fissa", "weight": "A peso", "free_above": "Gratis oltre un importo" } },
-        "hu": { "label": "Típus", "values": { "flat": "Átalánydíj", "weight": "Súly szerint", "free_above": "Ingyenes egy összeg felett" } },
-        "nl": { "label": "Type", "values": { "flat": "Vast tarief", "weight": "Op gewicht", "free_above": "Gratis boven bedrag" } },
-        "pl": { "label": "Typ", "values": { "flat": "Stawka stała", "weight": "Według wagi", "free_above": "Bezpłatnie od kwoty" } }
+        "en": { "values": { "flat": "Flat rate", "weight": "By weight", "free_above": "Free above an amount", "courier": "The courier's price" } },
+        "ro": { "label": "Tip", "values": { "flat": "Tarif fix", "weight": "După greutate", "free_above": "Gratuit peste o sumă", "courier": "Prețul curierului" } },
+        "de": { "label": "Typ", "values": { "flat": "Pauschale", "weight": "Nach Gewicht", "free_above": "Kostenlos ab Betrag", "courier": "Preis des Kuriers" } },
+        "fr": { "label": "Type", "values": { "flat": "Forfait", "weight": "Au poids", "free_above": "Gratuit au-delà d'un montant", "courier": "Prix du transporteur" } },
+        "es": { "label": "Tipo", "values": { "flat": "Tarifa plana", "weight": "Por peso", "free_above": "Gratis a partir de un importe", "courier": "Precio del transportista" } },
+        "it": { "label": "Tipo", "values": { "flat": "Tariffa fissa", "weight": "A peso", "free_above": "Gratis oltre un importo", "courier": "Prezzo del corriere" } },
+        "hu": { "label": "Típus", "values": { "flat": "Átalánydíj", "weight": "Súly szerint", "free_above": "Ingyenes egy összeg felett", "courier": "A futárszolgálat ára" } },
+        "nl": { "label": "Type", "values": { "flat": "Vast tarief", "weight": "Op gewicht", "free_above": "Gratis boven bedrag", "courier": "Prijs van de koerier" } },
+        "pl": { "label": "Typ", "values": { "flat": "Stawka stała", "weight": "Według wagi", "free_above": "Bezpłatnie od kwoty", "courier": "Cena kuriera" } }
       }
     },
+    {"name": "courier", "type": "enum", "label": "Courier", "options": {"values": ["sameday", "cargus", "fancourier"]}, "translations": {"en": {"values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "ro": {"label": "Curier", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "de": {"label": "Kurier", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "fr": {"label": "Transporteur", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "es": {"label": "Mensajería", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "it": {"label": "Corriere", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "hu": {"label": "Futárszolgálat", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "nl": {"label": "Koerier", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}, "pl": {"label": "Kurier", "values": {"sameday": "Sameday", "cargus": "Cargus", "fancourier": "FAN Courier"}}}},
     {
       "name": "price",
       "type": "decimal",

@@ -167,6 +167,7 @@
               "field": "description",
               "label": "common.col.description"
             },
+            "partner",
             {
               "field": "cost_center_id",
               "label": "finance.accounting.col.costCenter"
@@ -228,6 +229,8 @@
               },
               "prompt": [
                 "account_id",
+                "deduct",
+                "reduced",
                 "remember"
               ],
               "pick": {
@@ -237,7 +240,13 @@
                 "account_id": {
                   "$record": "account_id"
                 },
-                "remember": true
+                "deduct": {
+                  "$record": "deduct"
+                },
+                "remember": true,
+                "reduced": {
+                  "$record": "reduced"
+                }
               },
               "when": [
                 {
@@ -295,6 +304,8 @@
               },
               "prompt": [
                 "account_id",
+                "deduct",
+                "reduced",
                 "remember"
               ],
               "pick": {
@@ -304,7 +315,13 @@
                 "account_id": {
                   "$record": "account_id"
                 },
-                "remember": true
+                "deduct": {
+                  "$record": "deduct"
+                },
+                "remember": true,
+                "reduced": {
+                  "$record": "reduced"
+                }
               },
               "when": [
                 {
@@ -366,7 +383,9 @@
           "collection": "supplier_accounts",
           "fields": [
             "supplier_name",
-            "account_id"
+            "account_id",
+            "deduct",
+            "reduced"
           ],
           "sort": "supplier_name",
           "edit": true,
@@ -389,15 +408,33 @@
           "collection": "posting_settings",
           "fields": [
             "post_from",
-            "checked_on"
+            "checked_on",
+            "stock_cost",
+            "stock_day",
+            "till",
+            "expenses",
+            "payroll",
+            "month_end",
+            "bnr_currencies",
+            "bnr_until"
           ],
           "actions": [
             {
               "action": "startPosting",
               "label": "finance.accounting.btn.startPosting",
               "prompt": [
-                "from"
-              ]
+                "from",
+                "stock_cost",
+                "till",
+                "expenses",
+                "payroll"
+              ],
+              "prefill": {
+                "stock_cost": true,
+                "till": true,
+                "expenses": true,
+                "payroll": true
+              }
             }
           ],
           "rowActions": [
@@ -523,6 +560,7 @@
               "field": "credit",
               "label": "common.col.credit"
             },
+            "partner",
             {
               "field": "cost_center_id",
               "label": "finance.accounting.col.costCenter"
@@ -926,7 +964,20 @@
       "sort": "-date",
       "create": true,
       "edit": true,
-      "delete": true
+      "delete": true,
+      "actions": [
+        {
+          "action": "chooseRates",
+          "label": "finance.accounting.btn.chooseRates",
+          "prompt": [
+            "currencies",
+            "from"
+          ],
+          "prefill": {
+            "currencies": "EUR, USD"
+          }
+        }
+      ]
     },
     {
       "id": "returns",
@@ -991,7 +1042,8 @@
             "role",
             "caen",
             "return_kind",
-            "pro_rata"
+            "pro_rata",
+            "chart"
           ]
         }
       ]

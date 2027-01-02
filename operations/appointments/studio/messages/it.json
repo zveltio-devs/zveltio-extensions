@@ -1,0 +1,23 @@
+{
+  "operations.appointments.book": "Prenota",
+  "operations.appointments.calendar": "Calendario",
+  "operations.appointments.cancel": "Annulla l'appuntamento",
+  "operations.appointments.client": "Cliente",
+  "operations.appointments.closures": "Giorni di chiusura",
+  "operations.appointments.done": "Svolto",
+  "operations.appointments.email": "E-mail",
+  "operations.appointments.hours": "Orari",
+  "operations.appointments.list": "Elenco",
+  "operations.appointments.missed": "Non presentato",
+  "operations.appointments.move": "Sposta",
+  "operations.appointments.notes": "Note",
+  "operations.appointments.phone": "Telefono",
+  "operations.appointments.requests": "Dal sito",
+  "operations.appointments.resource": "Con",
+  "operations.appointments.resources": "Persone e sale",
+  "operations.appointments.service": "Servizio",
+  "operations.appointments.services": "Servizi",
+  "operations.appointments.settings": "Impostazioni",
+  "operations.appointments.start": "Inizio",
+  "operations.appointments.title": "Appuntamenti"
+}

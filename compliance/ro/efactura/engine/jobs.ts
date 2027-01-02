@@ -293,16 +293,37 @@ const syncMessages = settled(async (input, host) => {
   await fetchReceived(host, s, token);
 });
 
+/** Pages of 500 messages one run reads: a run may make 50 requests, and the archives and verdicts take the rest. */
+const PAGES = 8;
+
+/**
+ * Page by page: past 500 messages ANAF's plain list (`listaMesajeFactura`) gives
+ * none at all, only the advice to use this one. Each page is saved before the
+ * next is asked for.
+ */
 async function listMessages(host: JobHost, s: Row, cif: string, token: string, days: number, filter?: string): Promise<void> {
-  let url = `${anafApi(s.environment)}/listaMesajeFactura?zile=${days}&cif=${encodeURIComponent(cif)}`;
-  if (filter) url += `&filtru=${filter}`;
-  const res = await fetchOf(host)(url, { headers: { Authorization: `Bearer ${token}` } });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`ANAF's message list answered ${res.status}: ${text.slice(0, 300)}`);
-  const body = JSON.parse(text) as { mesaje?: Row[]; eroare?: string };
-  // "Nu exista mesaje in ultimele N zile" arrives as an error; it is an empty list.
-  if (body.eroare && !/nu exista mesaje/i.test(body.eroare)) throw new Settled(`ANAF: ${body.eroare}`);
-  const mesaje = (body.mesaje ?? []).filter((m) => m?.id);
+  // ANAF refuses an end in the future and a start more than 60 days back, both by its own clock.
+  const now = Date.now();
+  const range = `startTime=${now - days * 86_400_000 + 300_000}&endTime=${now - 60_000}`;
+  for (let page = 1, pages = 1; page <= pages; page++) {
+    let url = `${anafApi(s.environment)}/listaMesajePaginatieFactura?${range}&cif=${encodeURIComponent(cif)}&pagina=${page}`;
+    if (filter) url += `&filtru=${filter}`;
+    const res = await fetchOf(host)(url, { headers: { Authorization: `Bearer ${token}` } });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`ANAF's message list answered ${res.status}: ${text.slice(0, 300)}`);
+    const body = JSON.parse(text) as { mesaje?: Row[]; eroare?: string; numar_total_pagini?: number };
+    // "Nu exista mesaje in intervalul selectat" arrives as an error; it is an empty list.
+    if (body.eroare && !/nu exista mesaje/i.test(body.eroare)) throw new Settled(`ANAF: ${body.eroare}`);
+    await saveMessages(host, (body.mesaje ?? []).filter((m) => m?.id));
+    const total = Number(body.numar_total_pagini) || 1;
+    pages = Math.min(total, PAGES);
+    if (page === PAGES && total > PAGES) {
+      console.error(`[efactura] ANAF lists ${total} pages of messages, ${PAGES} were read: ask for fewer days`);
+    }
+  }
+}
+
+async function saveMessages(host: JobHost, mesaje: Row[]): Promise<void> {
   for (let i = 0; i < mesaje.length; i += 100) {
     const chunk = mesaje.slice(i, i + 100);
     const { records } = await host.collections.list(MESSAGES, {

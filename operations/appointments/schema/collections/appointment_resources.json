@@ -1,0 +1,131 @@
+{
+  "name": "appointment_resources",
+  "displayName": "People and rooms",
+  "translations": {
+    "ro": {
+      "displayName": "Persoane și săli"
+    },
+    "de": {
+      "displayName": "Personen und Räume"
+    },
+    "fr": {
+      "displayName": "Personnes et salles"
+    },
+    "es": {
+      "displayName": "Personas y salas"
+    },
+    "it": {
+      "displayName": "Persone e sale"
+    },
+    "hu": {
+      "displayName": "Személyek és termek"
+    },
+    "nl": {
+      "displayName": "Personen en ruimtes"
+    },
+    "pl": {
+      "displayName": "Osoby i sale"
+    }
+  },
+  "fields": [
+    {
+      "name": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Denumire"
+        },
+        "de": {
+          "label": "Name"
+        },
+        "fr": {
+          "label": "Nom"
+        },
+        "es": {
+          "label": "Nombre"
+        },
+        "it": {
+          "label": "Nome"
+        },
+        "hu": {
+          "label": "Név"
+        },
+        "nl": {
+          "label": "Naam"
+        },
+        "pl": {
+          "label": "Nazwa"
+        }
+      }
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "label": "Can be booked",
+      "required": true,
+      "defaultValue": true,
+      "translations": {
+        "ro": {
+          "label": "Se poate rezerva"
+        },
+        "de": {
+          "label": "Buchbar"
+        },
+        "fr": {
+          "label": "Réservable"
+        },
+        "es": {
+          "label": "Se puede reservar"
+        },
+        "it": {
+          "label": "Prenotabile"
+        },
+        "hu": {
+          "label": "Foglalható"
+        },
+        "nl": {
+          "label": "Boekbaar"
+        },
+        "pl": {
+          "label": "Można rezerwować"
+        }
+      }
+    },
+    {
+      "name": "turn",
+      "type": "integer",
+      "label": "Bookings made",
+      "required": true,
+      "defaultValue": 0,
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "Rezervări făcute"
+        },
+        "de": {
+          "label": "Buchungen"
+        },
+        "fr": {
+          "label": "Réservations faites"
+        },
+        "es": {
+          "label": "Reservas hechas"
+        },
+        "it": {
+          "label": "Prenotazioni fatte"
+        },
+        "hu": {
+          "label": "Foglalások száma"
+        },
+        "nl": {
+          "label": "Gemaakte boekingen"
+        },
+        "pl": {
+          "label": "Liczba rezerwacji"
+        }
+      }
+    }
+  ]
+}

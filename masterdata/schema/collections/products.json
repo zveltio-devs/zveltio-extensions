@@ -45,6 +45,22 @@
       }
     },
     {
+      "name": "nc_code",
+      "type": "text",
+      "label": "Tariff code (NC8)",
+      "description": "Its eight digits in the Combined Nomenclature.",
+      "translations": {
+        "ro": { "label": "Cod tarifar (NC8)", "description": "Cele opt cifre din Nomenclatura Combinată." },
+        "de": { "label": "Zolltarifnummer (KN8)", "description": "Die acht Stellen der Kombinierten Nomenklatur." },
+        "fr": { "label": "Code douanier (NC8)", "description": "Ses huit chiffres dans la nomenclature combinée." },
+        "es": { "label": "Código arancelario (NC8)", "description": "Sus ocho cifras en la nomenclatura combinada." },
+        "it": { "label": "Codice doganale (NC8)", "description": "Le otto cifre della nomenclatura combinata." },
+        "hu": { "label": "Vámtarifaszám (KN8)", "description": "A Kombinált Nómenklatúra szerinti nyolc számjegy." },
+        "nl": { "label": "Tariefcode (GN8)", "description": "De acht cijfers in de gecombineerde nomenclatuur." },
+        "pl": { "label": "Kod taryfy (CN8)", "description": "Osiem cyfr w Nomenklaturze scalonej." }
+      }
+    },
+    {
       "name": "name",
       "type": "text",
       "label": "Name",
@@ -110,6 +126,42 @@
         "hu": { "label": "Kategória" },
         "nl": { "label": "Categorie" },
         "pl": { "label": "Kategoria" }
+      }
+    },
+    {
+      "name": "variant_of",
+      "type": "m2o",
+      "label": "Variant of",
+      "indexed": true,
+      "description": "The product this one is a size, a colour or another kind of.",
+      "options": {
+        "related_collection": "products"
+      },
+      "translations": {
+        "ro": { "label": "Variantă a" },
+        "de": { "label": "Variante von" },
+        "fr": { "label": "Variante de" },
+        "es": { "label": "Variante de" },
+        "it": { "label": "Variante di" },
+        "hu": { "label": "Változata ennek" },
+        "nl": { "label": "Variant van" },
+        "pl": { "label": "Wariant produktu" }
+      }
+    },
+    {
+      "name": "attributes",
+      "type": "json",
+      "label": "Attributes",
+      "description": "What sets the variant apart, such as {\"size\": \"M\", \"colour\": \"red\"}.",
+      "translations": {
+        "ro": { "label": "Atribute" },
+        "de": { "label": "Eigenschaften" },
+        "fr": { "label": "Attributs" },
+        "es": { "label": "Atributos" },
+        "it": { "label": "Attributi" },
+        "hu": { "label": "Jellemzők" },
+        "nl": { "label": "Kenmerken" },
+        "pl": { "label": "Cechy" }
       }
     },
     {
@@ -213,7 +265,25 @@
       }
     }
   ],
+  "relations": [
+    {
+      "name": "products_variant_of",
+      "type": "m2o",
+      "field": "variant_of",
+      "target": "products",
+      "targetField": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
   "validation": [
+    {
+      "field": "nc_code",
+      "rule": "pattern",
+      "config": { "pattern": "^[0-9]{8}$" },
+      "message": "A tariff code has eight digits."
+    },
     {
       "field": "sale_price",
       "rule": "min",

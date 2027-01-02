@@ -3,13 +3,13 @@
   "displayName": "Inventory",
   "category": "operations",
   "description": "Warehouses, stock movements, average cost, purchase orders and reorder alerts for the shared products",
-  "version": "4.0.1",
-  "zveltioMinVersion": "3.0.0-beta.153",
+  "version": "5.2.1",
+  "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
       "name": "masterdata",
-      "minVersion": "1.0.0"
+      "minVersion": "1.1.0"
     }
   ],
   "package": "@zveltio/ext-inventory",
@@ -21,9 +21,7 @@
     "operations.inventory"
   ],
   "contributes": {
-    "engine": true,
-    "studio": true,
-    "fieldTypes": []
+    "engine": true
   },
   "studio": {
     "pages": [
@@ -64,7 +62,6 @@
   "collections": [
     "warehouses",
     "stock_items",
-    "product_variants",
     "stock_levels",
     "purchase_orders",
     "purchase_order_series",
@@ -105,7 +102,8 @@
               "in",
               "out",
               "transfer",
-              "adjustment"
+              "adjustment",
+              "return"
             ],
             "title": "common.col.type"
           },
@@ -138,6 +136,161 @@
       "reads": [
         "stock_levels",
         "products",
+        "stock_items"
+      ],
+      "writes": [
+        "stock_levels",
+        "stock_items",
+        "stock_movements"
+      ]
+    },
+    {
+      "name": "takeOut",
+      "permission": {
+        "resource": "stock_movements",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "reference",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "product_id",
+                "quantity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "product_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "quantity": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "reads": [
+        "warehouses",
+        "stock_items",
+        "stock_levels",
+        "products"
+      ],
+      "writes": [
+        "stock_levels",
+        "stock_movements"
+      ]
+    },
+    {
+      "name": "takeIn",
+      "permission": {
+        "resource": "stock_movements",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "reference",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "order": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "warehouse": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "product_id",
+                "quantity",
+                "unit_cost"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "product_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "quantity": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit_cost": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "reads": [
+        "warehouses",
+        "stock_items",
+        "stock_levels",
+        "products",
+        "purchase_orders"
+      ],
+      "writes": [
+        "stock_items",
+        "stock_levels",
+        "stock_movements"
+      ]
+    },
+    {
+      "name": "putBack",
+      "permission": {
+        "resource": "stock_movements",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "reference"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "reads": [
+        "stock_movements",
+        "stock_levels",
         "stock_items"
       ],
       "writes": [
@@ -335,6 +488,11 @@
               }
             },
             "description": "What came in, per line; without it, everything still outstanding."
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "operations.inventory.input.exchangeRate"
           }
         }
       },
@@ -391,6 +549,11 @@
           "received_date": {
             "type": "string",
             "format": "date"
+          },
+          "exchange_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "operations.inventory.input.exchangeRate"
           }
         }
       },
@@ -541,8 +704,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "5749bcf96e7e0ea3e108d9a909f01d5634236fb27d261805f40815b9424b2ea0",
-    "sourceSha256": "32d1021161f45f6f1bd01ed30d1c77edb01005bb8a9140fa1d08108c20d9d457",
-    "schemaSha256": "33f160b4f37f55a002aeec8b855effec9af9c6fad7b30e83bf5bd8fd8e57b1f0"
+    "engineSha256": "151b49759d9e2f91bb189fc99ed2ea668509c8e9eb7fa466e79f459fdb728fcb",
+    "sourceSha256": "874dbdc1eb8bcbdd7683a71ba8e32d23a03a189127b3aa6dd438ddc3c7d86ac3",
+    "schemaSha256": "99ac8c000a84a9f602668c1a769df506badffa9dfff1da458ec853127d058c2e"
   }
 }

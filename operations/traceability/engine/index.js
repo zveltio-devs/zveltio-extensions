@@ -8664,6 +8664,7 @@ var require_browser = __commonJS(function(exports) {
     return SvgRenderer.render(data, opts);
   });
 });
+
 // /zveltio-extension/packages/sdk/src/extension/action-refusal.ts
 var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 
@@ -11286,7 +11287,7 @@ function timestamp() {
   var time = [pad(d.getHours()), pad(d.getMinutes()), pad(d.getSeconds())].join(":");
   return [d.getDate(), months[d.getMonth()], time].join(" ");
 }
-function log2() {
+function log() {
   console.log("%s - %s", timestamp(), format.apply(null, arguments));
 }
 function _extend(origin, add) {
@@ -11305,7 +11306,7 @@ function hasOwnProperty(obj, prop) {
 var require$$3 = {
   inherits: inherits$1,
   _extend,
-  log: log2,
+  log,
   isBuffer,
   isPrimitive,
   isFunction,
@@ -29506,11 +29507,11 @@ var base64DeflatedTrie = "eJwBAyH83gARAAAAAAAAAAFQcF14dyCb+/v26XFKh3FoUbGOqloNVX
 var data = JSON.parse(String.fromCharCode.apply(String, import_pako.default.inflate(base64Arraybuffer_2(base64DeflatedData))));
 var trieData = import_pako.default.inflate(base64Arraybuffer_2(base64DeflatedTrie));
 var trie = new unicodeTrie(trieData);
-var log22 = Math.log2 || function(n) {
+var log2 = Math.log2 || function(n) {
   return Math.log(n) / Math.LN2;
 };
 var bits = function bits(n) {
-  return log22(n) + 1 | 0;
+  return log2(n) + 1 | 0;
 };
 var CATEGORY_BITS = bits(data.categories.length - 1);
 var COMBINING_BITS = bits(data.combiningClasses.length - 1);
@@ -56474,7 +56475,7 @@ class LabelService {
   static async generateBatchLabels(lots) {
     if (lots.length === 0)
       throw new Error("No lots to label");
-    return render2(lots, `Etichete \u2014 ${lots.length} loturi`);
+    return render2(lots, `Etichete, loturi: ${lots.length}`);
   }
 }
 
@@ -56715,7 +56716,7 @@ var cancelProduction = async (input, host) => {
   }
   return done;
 };
-var checkRow = (orderId, c) => ({
+var checkRow = (orderId, c, at = now()) => ({
   production_order_id: orderId,
   ccp: c.ccp,
   value: c.value,
@@ -56723,7 +56724,7 @@ var checkRow = (orderId, c) => ({
   limit_min: c.limit_min ?? null,
   limit_max: c.limit_max ?? null,
   ok: c.ok && (c.limit_min == null || c.value >= c.limit_min) && (c.limit_max == null || c.value <= c.limit_max),
-  checked_at: c.checked_at ?? now()
+  checked_at: c.checked_at ?? at
 });
 var recordHaccp = async (input, host) => {
   const d = input;
@@ -56752,8 +56753,9 @@ var completeProduction = async (input, host) => {
     reference_id: order.id,
     reference_number: order.order_number
   });
+  const at = now();
   for (const c of d.haccp_checks ?? [])
-    await host.collections.insert(CHECKS, checkRow(order.id, c));
+    await host.collections.insert(CHECKS, checkRow(order.id, c, at));
   return done;
 };
 async function cached(host, cache, collection, id) {
@@ -57016,6 +57018,7 @@ var directDispatch = async (input, host) => {
     notes: d.notes ?? null
   });
 };
+var UNITS = ["kg", "g", "l", "ml", "buc", "cutie", "sac", "palet"];
 var importInvoice = async (input, host) => {
   const { invoice_id } = input;
   const invoice = await load(host, "invoices", invoice_id, "invoice");
@@ -57023,25 +57026,41 @@ var importInvoice = async (input, host) => {
     throw new ActionRefusal(409, "invoice_not_issued", `The ${invoice.doc_type} is ${invoice.status}.`);
   }
   const created = [];
-  for (const line of await all(host, "invoice_lines", { invoice_id })) {
-    const lotId = line.metadata?.lot_id;
-    if (typeof lotId !== "string")
-      continue;
-    const lot = await host.collections.read(LOTS, lotId);
-    if (lot?.status !== "available")
+  const lines = (await all(host, "invoice_lines", { invoice_id })).sort((x, y) => Number(x.sort_order ?? 0) - Number(y.sort_order ?? 0));
+  const products = [...new Set(lines.flatMap((l) => l.product_id ? [String(l.product_id)] : []))];
+  const traced = new Set((products.length ? await all(host, PROFILES, { product_id: { in: products } }) : []).map((p) => String(p.product_id)));
+  const asked = new Map;
+  const ask = (lot, q) => lot && asked.set(String(lot), qty((asked.get(String(lot)) ?? 0) + qty(q)));
+  if (traced.size)
+    for (const d of await all(host, DISPATCHES, { status: "pending" }))
+      ask(d.lot_id, d.quantity_invoiced);
+  const soonest = (l) => String(l.best_before_date ?? "9999").slice(0, 10);
+  const unitOf = (line) => UNITS.find((u) => u === String(line.unit ?? "").toLowerCase());
+  const propose = async (product, q, unit) => (await all(host, LOTS, { product_id: product, status: "available" })).filter((l) => !unit || l.unit === unit).filter((l) => qty(qty(l.quantity_remaining) - (asked.get(String(l.id)) ?? 0)) >= q && soonest(l) >= todayIn(host.timezone)).sort((x, y) => soonest(x).localeCompare(soonest(y)) || String(x.lot_number).localeCompare(String(y.lot_number)))[0];
+  for (const line of lines) {
+    const named = line.metadata?.lot_id;
+    const product = line.product_id && traced.has(String(line.product_id)) ? String(line.product_id) : null;
+    if (typeof named !== "string" && !product)
       continue;
     if (await first(host, DISPATCHES, { invoice_line_id: line.id }))
       continue;
+    let lot = typeof named === "string" ? await host.collections.read(LOTS, named) : null;
+    if (lot?.status !== "available")
+      lot = product ? await propose(product, qty(line.quantity), unitOf(line)) ?? null : null;
+    if (!lot && !product)
+      continue;
+    ask(lot?.id, line.quantity);
+    const unit = lot?.unit ?? unitOf(line) ?? "buc";
     created.push(await host.collections.insert(DISPATCHES, {
       invoice_id,
       invoice_number: invoice.number ?? null,
       invoice_line_id: line.id,
       customer_id: invoice.client_id ?? null,
       customer_name: invoice.client_name ?? null,
-      lot_id: lotId,
+      lot_id: lot?.id ?? null,
       item_name_from_invoice: line.description ?? null,
       quantity_invoiced: qty(line.quantity),
-      unit: lot.unit,
+      unit,
       status: "pending"
     }));
   }
@@ -57123,6 +57142,7 @@ function localTime(v, timeZone) {
   return `${todayIn(timeZone, at)} ${clock.format(at)}`;
 }
 var inRange = (d, from, to) => d != null && (!from || d >= from) && (!to || d <= to);
+var byTime = (x, y) => Date.parse(String(x.checked_at)) - Date.parse(String(y.checked_at)) || String(x.ccp).localeCompare(String(y.ccp));
 var checkText = (c) => {
   const limits = [c.limit_min == null ? "" : `min ${c.limit_min}`, c.limit_max == null ? "" : `max ${c.limit_max}`].filter(Boolean);
   const value = [c.value, c.unit].filter((v) => v != null && v !== "").join(" ");
@@ -57289,7 +57309,7 @@ var buildReport = async (input, host) => {
         Produs: (await cached(host, cache, PRODUCTS, lot.product_id))?.name ?? null,
         "Cantitate produs\u0103": o.actual_quantity,
         UM: o.unit,
-        "Verific\u0103ri CCP": (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join("; ")
+        "Verific\u0103ri CCP": (await all(host, CHECKS, { production_order_id: o.id })).sort(byTime).map(checkText).join("; ")
       });
     }
   }
@@ -57328,10 +57348,7 @@ var traceabilityActions = {
 
 // engine/index.ts
 var extension = {
-  name: "operations/traceability",
-  category: "operations",
-  actions: traceabilityActions,
-  async register() {}
+  actions: traceabilityActions
 };
 var engine_default = extension;
 export {

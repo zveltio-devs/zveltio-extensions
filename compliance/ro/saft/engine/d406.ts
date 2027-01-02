@@ -1,8 +1,9 @@
 // The D406 file itself: ANAF's SAF-T schema 2.4.9, in its order of elements.
-// What is reported each month or quarter is written; stocks (on request) and
-// assets (yearly) are other files, so their sections stand empty here.
-import { type Amount, type Balance, type Books, type Invoice, type Party, type Tax, total } from './books.js';
-import { NO_TAX, TAX_CODES, UNIT_NAMES, countyCode, natureOf } from './codes.js';
+// Three files come from it: what is reported each month or quarter, the assets of
+// a year, and the stocks ANAF asks for. Each leaves empty what is the others'.
+import { type Amount, type Balance, type Books, type Invoice, type Party, type Product, type Tax, total } from './books.js';
+import type { AssetBooks, StockBooks } from './registers.js';
+import { MOVEMENTS, NO_TAX, TAX_CODES, UNIT_NAMES, countyCode, natureOf } from './codes.js';
 
 const NAMESPACE = 'mfp:anaf:dgti:d406:declaratie:v1';
 
@@ -18,6 +19,8 @@ export interface Company {
   phone: string;
   email?: string;
   iban?: string;
+  /** `TaxAccountingBasis`: the chart the books are kept by. */
+  basis?: string;
 }
 
 // Only what XML 1.0 allows, and no line breaks: a description is one line in the file.
@@ -123,79 +126,101 @@ const invoice = (i: Invoice, side: 'C' | 'D') => {
 const totals = (count: number, debit: number, credit: number) => [num('NumberOfEntries', count), num('TotalDebit', lei(debit)), num('TotalCredit', lei(credit))];
 const sum = <T>(list: T[], of: (x: T) => number) => total(list.map(of));
 
-export function d406Xml(o: { company: Company; quarterly: boolean; from: string; to: string; created: string; books: Books }): string {
-  const { company: c, books: b } = o;
+/** What the file reports: a month (L), a quarter (T), the assets of a year (A), or the stocks ANAF asked for (C). */
+export type Report = 'L' | 'T' | 'A' | 'C';
+export interface Made {
+  company: Company;
+  from: string;
+  to: string;
+  created: string;
+}
+
+const header = ({ company: c, from, to, created }: Made, report: Report) =>
+  el(
+    'Header',
+    num('AuditFileVersion', '2.0'),
+    num('AuditFileCountry', 'RO'),
+    countyCode(c.county) && num('AuditFileRegion', countyCode(c.county)),
+    num('AuditFileDateCreated', created),
+    num('SoftwareCompanyName', 'Zveltio'),
+    num('SoftwareID', 'Zveltio'),
+    num('SoftwareVersion', '3.0'),
+    el(
+      'Company',
+      tx('RegistrationNumber', c.cui, MIDDLE1),
+      tx('Name', c.name, LONG),
+      address('Address', { street: c.address, city: c.city, county: c.county, country: c.country }),
+      el('Contact', el('ContactPerson', tx('FirstName', c.first_name, MIDDLE1), tx('LastName', c.last_name, MIDDLE2)), tx('Telephone', c.phone, SHORT), optional('Email', c.email, MIDDLE2)),
+      el('BankAccount', c.iban ? num('IBANNumber', c.iban) : num('BankAccountNumber', 'Fara cont bancar')),
+    ),
+    num('DefaultCurrencyCode', 'RON'),
+    el('SelectionCriteria', num('SelectionStartDate', from), num('SelectionEndDate', to)),
+    num('HeaderComment', report),
+    num('SegmentIndex', 1),
+    num('TotalSegmentsInsequence', 1),
+    num('TaxAccountingBasis', c.basis ?? 'A'),
+  );
+
+const ledgerAccounts = (list: Books['accounts']) =>
+  el(
+    'GeneralLedgerAccounts',
+    list.map((a) => el('Account', tx('AccountID', a.account, MIDDLE2), tx('AccountDescription', a.name, LONG), num('AccountType', a.nature), balances(a, natureOf('', a.type) === 'Pasiv'))),
+  );
+
+const NO_TAX_NAME = 'Fără relevanță pentru taxe';
+const taxEntry = (type: string, description: string, list: string[]) =>
+  list.length > 0 &&
+  el(
+    'TaxTableEntry',
+    num('TaxType', type),
+    tx('Description', description, LONG),
+    list.map((x) => el('TaxCodeDetails', num('TaxCode', x), tx('Description', TAX_CODES[x]?.[1] ?? description, LONG), num('TaxPercentage', TAX_CODES[x]?.[0] ?? 0), num('BaseRate', 1), num('Country', 'RO'))),
+  );
+
+const unitTable = (units: Iterable<string>) => el('UOMTable', [...new Set(units)].sort().map((u) => el('UOMTableEntry', num('UnitOfMeasure', u), tx('Description', UNIT_NAMES[u], LONG))));
+
+const productTable = (list: Product[]) =>
+  el(
+    'Products',
+    list.map((p) =>
+      el(
+        'Product',
+        tx('ProductCode', p.code, MIDDLE2),
+        num('GoodsServicesID', p.goods ? '01' : '02'),
+        tx('Description', p.name, LONG),
+        num('ProductCommodityCode', p.nc ?? '0'),
+        num('UOMBase', p.unit),
+        num('UOMStandard', p.unit),
+        num('UOMToUOMBaseConversionFactor', 1),
+      ),
+    ),
+  );
+
+const auditFile = (...body: string[]) => `<?xml version="1.0" encoding="UTF-8"?>\n<AuditFile xmlns="${NAMESPACE}">${body.join('\n')}</AuditFile>\n`;
+
+export function d406Xml(o: Made & { quarterly: boolean; books: Books }): string {
+  const { books: b } = o;
   const entries = b.journals.flatMap((j) => j.entries);
   const codes = new Set([...entries.flatMap((t) => t.lines.flatMap((l) => l.taxes)), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.tax))].map((t) => t.code));
   codes.add(NO_TAX);
-  const units = new Set([...b.products.map((p) => p.unit), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.unit))]);
+  const units = [...b.products.map((p) => p.unit), ...[...b.sales, ...b.purchases].flatMap((i) => i.lines.map((l) => l.unit))];
   const side = (s: 'D' | 'C') => sum(entries, (t) => sum(t.lines, (l) => (l.side === s ? l.amount.lei : 0)));
   const paid = (s: 'D' | 'C') => sum(b.payments, (p) => sum(p.lines, (l) => (l.side === s ? l.amount.lei : 0)));
   const vat = [...codes].filter((x) => x !== NO_TAX).sort();
-  const taxEntry = (type: string, description: string, list: string[]) =>
-    list.length > 0 &&
-    el(
-      'TaxTableEntry',
-      num('TaxType', type),
-      tx('Description', description, LONG),
-      list.map((x) => el('TaxCodeDetails', num('TaxCode', x), tx('Description', TAX_CODES[x]?.[1] ?? description, LONG), num('TaxPercentage', TAX_CODES[x]?.[0] ?? 0), num('BaseRate', 1), num('Country', 'RO'))),
-    );
   let record = 0;
 
   const body = [
-    el(
-      'Header',
-      num('AuditFileVersion', '2.0'),
-      num('AuditFileCountry', 'RO'),
-      countyCode(c.county) && num('AuditFileRegion', countyCode(c.county)),
-      num('AuditFileDateCreated', o.created),
-      num('SoftwareCompanyName', 'Zveltio'),
-      num('SoftwareID', 'Zveltio'),
-      num('SoftwareVersion', '3.0'),
-      el(
-        'Company',
-        tx('RegistrationNumber', c.cui, MIDDLE1),
-        tx('Name', c.name, LONG),
-        address('Address', { street: c.address, city: c.city, county: c.county, country: c.country }),
-        el('Contact', el('ContactPerson', tx('FirstName', c.first_name, MIDDLE1), tx('LastName', c.last_name, MIDDLE2)), tx('Telephone', c.phone, SHORT), optional('Email', c.email, MIDDLE2)),
-        el('BankAccount', c.iban ? num('IBANNumber', c.iban) : num('BankAccountNumber', 'Fara cont bancar')),
-      ),
-      num('DefaultCurrencyCode', 'RON'),
-      el('SelectionCriteria', num('SelectionStartDate', o.from), num('SelectionEndDate', o.to)),
-      num('HeaderComment', o.quarterly ? 'T' : 'L'),
-      num('SegmentIndex', 1),
-      num('TotalSegmentsInsequence', 1),
-      num('TaxAccountingBasis', 'A'),
-    ),
+    header(o, o.quarterly ? 'T' : 'L'),
     el(
       'MasterFiles',
-      el(
-        'GeneralLedgerAccounts',
-        b.accounts.map((a) =>
-          el('Account', tx('AccountID', a.account, MIDDLE2), tx('AccountDescription', a.name, LONG), num('AccountType', a.nature), balances(a, natureOf('', a.type) === 'Pasiv')),
-        ),
-      ),
+      ledgerAccounts(b.accounts),
       el('Customers', b.customers.map((p) => partner('Customer', p))),
       el('Suppliers', b.suppliers.map((p) => partner('Supplier', p))),
-      el('TaxTable', taxEntry('000', 'Fără relevanță pentru taxe', [NO_TAX]), taxEntry('300', 'Taxa pe valoarea adăugată', vat)),
-      el('UOMTable', [...units].sort().map((u) => el('UOMTableEntry', num('UnitOfMeasure', u), tx('Description', UNIT_NAMES[u], LONG)))),
+      el('TaxTable', taxEntry('000', NO_TAX_NAME, [NO_TAX]), taxEntry('300', 'Taxa pe valoarea adăugată', vat)),
+      unitTable(units),
       el('AnalysisTypeTable'),
       el('MovementTypeTable'),
-      el(
-        'Products',
-        b.products.map((p) =>
-          el(
-            'Product',
-            tx('ProductCode', p.code, MIDDLE2),
-            num('GoodsServicesID', p.goods ? '01' : '02'),
-            tx('Description', p.name, LONG),
-            num('ProductCommodityCode', '0'),
-            num('UOMBase', p.unit),
-            num('UOMStandard', p.unit),
-            num('UOMToUOMBaseConversionFactor', 1),
-          ),
-        ),
-      ),
+      productTable(b.products),
       el('Owners'),
       el('Assets'),
     ),
@@ -273,5 +298,175 @@ export function d406Xml(o: { company: Company; quarterly: boolean; from: string;
       el('MovementOfGoods'),
     ),
   ];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<AuditFile xmlns="${NAMESPACE}">${body.join('\n')}</AuditFile>\n`;
+  return auditFile(...body);
+}
+
+/** Sections of the other files, which ANAF's validator asks for even so. */
+const empty = (...names: string[]) => names.map((n) => el(n));
+
+/** The assets of a year: what each is worth, and what happened to it. */
+export function assetsXml(o: Made & { books: AssetBooks }): string {
+  const { accounts, assets, moves } = o.books;
+  return auditFile(
+    header(o, 'A'),
+    el(
+      'MasterFiles',
+      ledgerAccounts(accounts),
+      empty('Customers', 'Suppliers', 'TaxTable', 'UOMTable', 'AnalysisTypeTable', 'MovementTypeTable', 'Products', 'Owners'),
+      el(
+        'Assets',
+        assets.map((a) =>
+          el(
+            'Asset',
+            tx('AssetID', a.code, MIDDLE1),
+            tx('AccountID', a.account, MIDDLE2),
+            tx('Description', a.name, LONG),
+            num('DateOfAcquisition', a.acquired),
+            num('StartUpDate', a.acquired),
+            el(
+              'Valuations',
+              el(
+                'Valuation',
+                num('AssetValuationType', VALUATION),
+                tx('ValuationClass', a.group, SHORT),
+                num('AcquisitionAndProductionCostsBegin', lei(a.costBegin)),
+                num('AcquisitionAndProductionCostsEnd', lei(a.costEnd)),
+                num('InvestmentSupport', lei(0)),
+                num('AssetLifeYear', a.years),
+                num('AssetAddition', lei(a.added)),
+                num('Transfers', lei(0)),
+                num('AssetDisposal', lei(a.disposed)),
+                num('BookValueBegin', lei(a.begin)),
+                tx('DepreciationMethod', a.method, MIDDLE1),
+                num('DepreciationPercentage', (100 / a.years).toFixed(2)),
+                num('DepreciationForPeriod', lei(a.depreciation)),
+                num('AppreciationForPeriod', lei(a.up)),
+                el(
+                  'ExtraordinaryDepreciationsForPeriod',
+                  el('ExtraordinaryDepreciationForPeriod', tx('ExtraordinaryDepreciationMethod', a.down ? 'reevaluare' : '0', MIDDLE1), num('ExtraordinaryDepreciationAmountForPeriod', lei(a.down))),
+                ),
+                num('AccumulatedDepreciation', lei(a.accumulated)),
+                num('BookValueEnd', lei(a.end)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+    el('GeneralLedgerEntries'),
+    el(
+      'SourceDocuments',
+      empty('SalesInvoices', 'PurchaseInvoices', 'Payments', 'MovementOfGoods'),
+      el(
+        'AssetTransactions',
+        num('NumberOfAssetTransactions', moves.length),
+        moves.map((m) =>
+          el(
+            'AssetTransaction',
+            tx('AssetTransactionID', m.id, MIDDLE2),
+            tx('AssetID', m.asset, MIDDLE1),
+            num('AssetTransactionType', m.type),
+            tx('Description', m.description, LONG),
+            num('AssetTransactionDate', m.date),
+            tx('TransactionID', m.entry, MIDDLE2, '0'),
+            el(
+              'AssetTransactionValuations',
+              el(
+                'AssetTransactionValuation',
+                num('AssetValuationType', VALUATION),
+                num('AcquisitionAndProductionCostsOnTransaction', lei(m.cost)),
+                num('BookValueOnTransaction', lei(m.book)),
+                num('AssetTransactionAmount', lei(m.amount)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+const VALUATION = 'contabil';
+
+/** The stocks of a period, by warehouse, and each movement of them. */
+export function stocksXml(o: Made & { books: StockBooks }): string {
+  const { accounts, products, stock, moves, owner, account } = o.books;
+  const nc = new Map(products.map((p) => [p.code, p.nc]));
+  const qty = (name: string, q: number) => num(name, Number(q.toFixed(6)));
+  const received = moves.reduce((s, m) => s + (m.sign > 0 ? m.quantity : 0), 0);
+  const issued = moves.reduce((s, m) => s + (m.sign < 0 ? m.quantity : 0), 0);
+  return auditFile(
+    header(o, 'C'),
+    el(
+      'MasterFiles',
+      ledgerAccounts(accounts),
+      empty('Customers', 'Suppliers'),
+      el('TaxTable', taxEntry('000', NO_TAX_NAME, [NO_TAX])),
+      unitTable(products.map((p) => p.unit)),
+      empty('AnalysisTypeTable'),
+      el('MovementTypeTable', [...new Set(moves.map((m) => m.type))].sort().map((t) => el('MovementTypeTableEntry', num('MovementType', t), tx('Description', MOVEMENTS[t], LONG)))),
+      productTable(products),
+      stock.length > 0 &&
+        el(
+          'PhysicalStock',
+          stock.map((x) =>
+            el(
+              'PhysicalStockEntry',
+              tx('WarehouseID', x.warehouse, MIDDLE1),
+              tx('ProductCode', x.product, MIDDLE2),
+              num('ProductType', 'marfa'),
+              num('StockAccountCommodityCode', nc.get(x.product) ?? '0'),
+              num('OwnerID', owner),
+              num('UOMPhysicalStock', x.unit),
+              num('UOMToUOMBaseConversionFactor', 1),
+              num('UnitPrice', lei(x.price)),
+              qty('OpeningStockQuantity', x.openingQuantity),
+              num('OpeningStockValue', lei(x.opening)),
+              qty('ClosingStockQuantity', x.closingQuantity),
+              num('ClosingStockValue', lei(x.closing)),
+              el('StockCharacteristics', num('StockCharacteristic', '0'), num('StockCharacteristicValue', '0')),
+            ),
+          ),
+        ),
+      el(
+        'Owners',
+        el('Owner', el('CompanyStructure', tx('RegistrationNumber', owner, MIDDLE1), tx('Name', o.company.name, LONG), address('Address', { street: o.company.address, city: o.company.city, county: o.company.county, country: o.company.country })), num('OwnerID', owner), num('AccountID', account)),
+      ),
+      empty('Assets'),
+    ),
+    el('GeneralLedgerEntries'),
+    el(
+      'SourceDocuments',
+      empty('SalesInvoices', 'PurchaseInvoices', 'Payments'),
+      el(
+        'MovementOfGoods',
+        // ANAF's validator takes the counts only with a movement after them.
+        moves.length > 0 && [num('NumberOfMovementLines', moves.length), qty('TotalQuantityReceived', received), qty('TotalQuantityIssued', issued)],
+        moves.map((m) =>
+          el(
+            'StockMovement',
+            tx('MovementReference', m.id, MIDDLE1),
+            num('MovementDate', m.date),
+            num('MovementType', m.type),
+            m.document && el('DocumentReference', num('DocumentType', 'document'), tx('DocumentNumber', m.document, MIDDLE1)),
+            el(
+              'StockMovementLine',
+              num('LineNumber', 1),
+              num('AccountID', account),
+              num('CustomerID', m.supplier ? '0' : owner),
+              num('SupplierID', m.supplier ?? '0'),
+              m.to && el('ShipTo', tx('WarehouseID', m.to, MIDDLE1)),
+              m.from && el('ShipFrom', tx('WarehouseID', m.from, MIDDLE1)),
+              tx('ProductCode', m.product, MIDDLE2),
+              qty('Quantity', m.quantity),
+              num('UnitOfMeasure', m.unit),
+              num('UOMToUOMPhysicalStockConversionFactor', 1),
+              num('BookValue', lei(m.value)),
+              num('MovementSubType', m.type),
+              optional('MovementComments', m.note, LONG),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

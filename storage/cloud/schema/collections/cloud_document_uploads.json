@@ -1,0 +1,180 @@
+{
+  "name": "cloud_document_uploads",
+  "displayName": "Document uploads",
+  "translations": {
+    "ro": {
+      "displayName": "Încărcări de documente"
+    },
+    "de": {
+      "displayName": "Dokument-Uploads"
+    },
+    "fr": {
+      "displayName": "Envois de documents"
+    },
+    "es": {
+      "displayName": "Cargas de documentos"
+    },
+    "it": {
+      "displayName": "Caricamenti di documenti"
+    },
+    "hu": {
+      "displayName": "Dokumentumfeltöltések"
+    },
+    "nl": {
+      "displayName": "Documentuploads"
+    },
+    "pl": {
+      "displayName": "Przesłane dokumenty"
+    }
+  },
+  "fields": [
+    {
+      "name": "category_id",
+      "type": "m2o",
+      "label": "Category",
+      "options": {
+        "related_collection": "cloud_document_categories"
+      },
+      "translations": {
+        "ro": {
+          "label": "Categorie"
+        },
+        "de": {
+          "label": "Kategorie"
+        },
+        "fr": {
+          "label": "Catégorie"
+        },
+        "es": {
+          "label": "Categoría"
+        },
+        "it": {
+          "label": "Categoria"
+        },
+        "hu": {
+          "label": "Kategória"
+        },
+        "nl": {
+          "label": "Categorie"
+        },
+        "pl": {
+          "label": "Kategoria"
+        }
+      }
+    },
+    {
+      "name": "files",
+      "type": "file",
+      "label": "Files",
+      "options": {
+        "multiple": true
+      },
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Fișiere"
+        },
+        "de": {
+          "label": "Dateien"
+        },
+        "fr": {
+          "label": "Fichiers"
+        },
+        "es": {
+          "label": "Archivos"
+        },
+        "it": {
+          "label": "File"
+        },
+        "hu": {
+          "label": "Fájlok"
+        },
+        "nl": {
+          "label": "Bestanden"
+        },
+        "pl": {
+          "label": "Pliki"
+        }
+      }
+    },
+    {
+      "name": "publish",
+      "type": "boolean",
+      "label": "Publish at once",
+      "required": true,
+      "defaultValue": false,
+      "translations": {
+        "ro": {
+          "label": "Publică imediat"
+        },
+        "de": {
+          "label": "Sofort veröffentlichen"
+        },
+        "fr": {
+          "label": "Publier tout de suite"
+        },
+        "es": {
+          "label": "Publicar de inmediato"
+        },
+        "it": {
+          "label": "Pubblica subito"
+        },
+        "hu": {
+          "label": "Azonnali közzététel"
+        },
+        "nl": {
+          "label": "Direct publiceren"
+        },
+        "pl": {
+          "label": "Opublikuj od razu"
+        }
+      }
+    },
+    {
+      "name": "added",
+      "type": "boolean",
+      "label": "Added to the library",
+      "required": true,
+      "defaultValue": false,
+      "writtenBy": "actions",
+      "translations": {
+        "ro": {
+          "label": "Adăugate în bibliotecă"
+        },
+        "de": {
+          "label": "Zur Bibliothek hinzugefügt"
+        },
+        "fr": {
+          "label": "Ajoutés à la bibliothèque"
+        },
+        "es": {
+          "label": "Añadidos a la biblioteca"
+        },
+        "it": {
+          "label": "Aggiunti alla biblioteca"
+        },
+        "hu": {
+          "label": "Hozzáadva a könyvtárhoz"
+        },
+        "nl": {
+          "label": "Aan bibliotheek toegevoegd"
+        },
+        "pl": {
+          "label": "Dodane do biblioteki"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "cloud_document_uploads_category_id",
+      "type": "m2o",
+      "field": "category_id",
+      "target": "cloud_document_categories",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

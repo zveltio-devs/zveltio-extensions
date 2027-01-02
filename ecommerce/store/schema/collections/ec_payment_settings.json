@@ -4,7 +4,7 @@
   "translations": {
     "ro": { "displayName": "Setări pentru plata cu cardul" },
     "de": { "displayName": "Einstellungen für Kartenzahlung" },
-    "fr": { "displayName": "Réglages du paiement par carte" },
+    "fr": { "displayName": "Paramètres du paiement par carte" },
     "es": { "displayName": "Ajustes de pago con tarjeta" },
     "it": { "displayName": "Impostazioni dei pagamenti con carta" },
     "hu": { "displayName": "Kártyás fizetés beállításai" },

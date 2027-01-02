@@ -10,12 +10,18 @@ import {
   PAID_BY,
   type Row,
   TAX_CODES,
+  type Deduct,
+  notTaken,
   type Who,
   boughtAbroad,
+  boughtFor,
+  byHand,
   boughtAt,
   day,
   dueCode,
   inChart,
+  reversedAt,
+  type Basis,
   isGoods,
   natureOf,
   partnerCode,
@@ -123,6 +129,8 @@ export interface Product {
   goods: boolean;
   name: string;
   unit: string;
+  /** Its code in the Combined Nomenclature, eight digits. */
+  nc?: string;
 }
 export interface Note {
   note: NoteKind;
@@ -144,6 +152,8 @@ export interface Books {
 }
 
 export interface Records {
+  /** The chart the books are kept by; the general one when it is not said. */
+  basis?: Basis;
   from: string;
   to: string;
   /** The firm's own code: `00` and its CUI. */
@@ -160,6 +170,8 @@ export interface Records {
   purchases: Map<string, Row>;
   /** Lines of the documents that have an entry in the period, by the document's key. */
   documentLines: Map<string, Row[]>;
+  /** The parts a purchase was divided in, by the document's key. */
+  parts: Map<string, Row[]>;
   /** Payments of the period, by their key. */
   paid: Map<string, Row>;
   products: Map<string, Row>;
@@ -174,13 +186,14 @@ const isMoney = (account: string) => /^(511|512|531|541)/.test(account);
 /** What stands beside a payment and is not paid to anybody: VAT falling due, rate differences, transfers between own accounts. */
 const beside = (account: string) => /^(442|665|765|581)/.test(account);
 
-type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment';
+type Kind = 'sale' | 'credit_note' | 'receipt' | 'purchase' | 'payment' | 'revaluation' | 'till' | 'expenses' | 'payroll';
 const KIND_OF: [RegExp, Kind][] = [
   [/^Factura /, 'sale'],
   [/^Notă de credit /, 'credit_note'],
   [/^(Încasare|Avans) /, 'receipt'],
   [/^Primire /, 'purchase'],
   [/^Plată /, 'payment'],
+  [/^Reevaluare /, 'revaluation'],
 ];
 
 /** One line of a document: what it is, and what part of the document's base it has. */
@@ -189,6 +202,10 @@ interface Item {
   rate: number;
   weight: number;
   goods?: boolean;
+  /** An advance, or one taken off: its base is on 419. */
+  advance?: boolean;
+  /** The account of this part of a purchase, when it was divided. */
+  account?: string;
   product?: string;
   description: string;
   quantity: number;
@@ -211,7 +228,9 @@ interface Piece {
 }
 
 /** Owed by the buyer: the VAT is not on the invoice, it is the rate of its base. */
-const owedByBuyer = (code: string) => ['300204', '300504', '300704', '300906'].includes(code);
+const owedByBuyer = (code: string) => /^3[0459](020[45]|050[45]|070[45]|090[67])$/.test(code);
+/** The line of VAT that is not taken back, as `finance/accounting` words it. */
+const isLost = (l: Row) => l.description === 'TVA nedeductibilă';
 
 export function booksOf(r: Records): Books {
   const notes: Note[] = [];
@@ -267,6 +286,18 @@ export function booksOf(r: Records): Books {
     return party;
   };
 
+  /** The partner a person named on a line booked by hand. */
+  const lineParty = (l: Row): Party | null => {
+    const id = text(l.partner_id);
+    if (!id) return null;
+    const had = byKey.get(id);
+    if (had) return had;
+    const p = r.partners.get(id);
+    const party = partyOf({ id, name: text(p?.name ?? l.partner), taxId: p?.tax_id, individual: p?.type === 'individual', city: text(p?.city), county: text(p?.county), country: country(p?.country) });
+    byKey.set(id, party);
+    return party;
+  };
+
   // ── Which document an entry is of ──
   const byEntry = new Map(r.posted.filter((p) => p.entry_id).map((p) => [text(p.entry_id), p]));
   const byNumber = new Map<string, Row[]>();
@@ -314,20 +345,28 @@ export function booksOf(r: Records): Books {
       const p = r.products.get(text(l.product_id));
       const goods = p?.kind === 'product';
       const unit = unitCode(l.unit ?? p?.unit);
-      const product = p && (text(p.sku) || text(p.id));
-      if (p && product) products.set(product, { code: product, goods, name: text(p.name), unit: unitCode(p.unit) });
       const rate = charged ? Number(l.tax_rate ?? 0) : 0;
       return {
         code: code(rate, goods),
         rate,
         weight: cents(Number(l.quantity ?? 0) * Number(l.unit_price ?? 0)),
         goods,
-        product: product || undefined,
+        advance: Boolean(l.advance),
+        product: named(l.product_id),
         description: text(l.description),
         quantity: Number(l.quantity ?? 0),
         unit,
       };
     });
+  };
+
+  /** A product a line names, put in the file's list. */
+  const named = (id: unknown): string | undefined => {
+    const p = r.products.get(text(id));
+    const code = p && (text(p.sku) || text(p.id));
+    if (!p || !code) return undefined;
+    products.set(code, { code, goods: p.kind === 'product', name: text(p.name), unit: unitCode(p.unit), nc: text(p.nc_code) || undefined });
+    return code;
   };
 
   const noteItems = (key: string, n: Row): Item[] => {
@@ -346,31 +385,45 @@ export function booksOf(r: Records): Books {
   };
 
   /** `bought` is the account of what was bought, and `deducted` whether the firm takes the VAT back. */
-  const purchaseItems = (key: string, i: Row, bought: string, firm: string): Item[] => {
+  const purchaseItems = (key: string, i: Row, bought: string, row: Row | undefined): Item[] => {
+    const firm = text(row?.firm_vat);
     const from = country(i.supplier_country);
     const about = { date: day(i.issue_date), number: text(i.number), partner: text(i.supplier_name), amount: cents(i.total) };
     const cash = firm === 'cash' || i.vat_on_collection === true;
-    const code = (rate: number, category: string): string => {
+    const code = (rate: number, category: string, account: string, reduced: boolean): string => {
       if (firm === 'none') return NO_TAX;
       if (from !== 'RO') {
         if (cents(i.vat_total) !== 0) {
           note({ note: 'foreign_vat', ...about });
           return NO_TAX;
         }
-        const goods = category === 'K' || isGoods(bought);
+        const goods = category === 'K' || isGoods(account);
         if (goods && !EU.has(from)) note({ note: 'import', ...about });
-        return boughtAbroad(from, goods);
+        return boughtAbroad(from, goods, reduced);
       }
-      if (category === 'AE' || category === 'K') return '300906';
+      if (category === 'AE' || category === 'K') return reversedAt(reduced);
       return rate === 0 ? '308302' : (boughtAt(rate, cash) ?? NO_TAX);
     };
     const lines = r.documentLines.get(key) ?? [];
-    const of = lines.length
-      ? lines.map((l) => ({ rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit) }))
-      : breakdown(i).map((b) => ({ rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: 'C62' }));
-    return of.map(({ rate, category, ...x }) => {
-      const c = code(rate, category);
-      return { ...x, code: c, rate: TAX_CODES[c]?.[0] ?? 0, goods: isGoods(bought) };
+    const parts = r.parts.get(key) ?? [];
+    const whole = { account: undefined as string | undefined, deduct: (row?.deduct ?? 'full') as Deduct, reduced: row?.reduced === true };
+    const line = new Map(lines.map((l) => [text(l.id), l]));
+    const of = parts.length
+      ? parts.map((p) => {
+          const l = line.get(text(p.line_id));
+          const [weight, all] = [cents(p.amount), cents(l?.net_amount)];
+          return {
+            rate: Number(p.vat_rate ?? 0), category: text(l?.vat_category), weight, description: text(p.description),
+            quantity: l && all ? (Number(l.quantity ?? 1) * weight) / all : 1, unit: unitCode(l?.unit), account: text(p.account_id), deduct: (p.deduct ?? 'full') as Deduct, reduced: p.reduced === true, product: named(l?.product_id),
+          };
+        })
+      : lines.length
+      ? lines.map((l) => ({ ...whole, rate: Number(l.vat_rate ?? 0), category: text(l.vat_category), weight: cents(l.net_amount), description: text(l.description), quantity: Number(l.quantity ?? 1), unit: unitCode(l.unit), product: named(l.product_id) }))
+      : breakdown(i).map((b) => ({ ...whole, rate: Number(b.rate ?? 0), category: text(b.category), weight: cents(b.base), description: about.number, quantity: 1, unit: 'C62', product: undefined }));
+    return of.flatMap(({ rate, category, deduct, reduced, ...x }) => {
+      const at = x.account ? codeOf(x.account) : bought;
+      const codes = boughtFor(code(rate, category, at, reduced), deduct);
+      return codes.map((c) => ({ ...x, weight: x.weight / codes.length, quantity: x.quantity / codes.length, code: c, rate: TAX_CODES[c]?.[0] ?? 0, goods: isGoods(at) }));
     });
   };
 
@@ -387,8 +440,7 @@ export function booksOf(r: Records): Books {
       doc = { key, kind: 'credit_note', row, party, items: noteItems(key, row) };
     } else if (party && collection === 'purchase_invoices') {
       const row = r.purchases.get(id) as Row;
-      const firm = text(r.posted.find((p) => p.key === key)?.firm_vat);
-      doc = { key, kind: 'purchase', row, party, items: purchaseItems(key, row, bought, firm) };
+      doc = { key, kind: 'purchase', row, party, items: purchaseItems(key, row, bought, r.posted.find((p) => p.key === key)) };
     }
     docs.set(key, doc);
     return doc;
@@ -429,14 +481,17 @@ export function booksOf(r: Records): Books {
   /** What is booked for a document, divided over its lines. */
   const piecesOf = (doc: Doc, lines: Row[]): Map<Row, Piece[]> => {
     const out = new Map<Row, Piece[]>();
-    const plain = lines.filter((l) => !sideOf(codeOf(l.account_id)) && !isVat(codeOf(l.account_id)));
-    // A supplier's invoice has one such line, beside a cent or two of rounding.
-    const base = doc.kind === 'purchase' ? plain.sort((a, b) => Math.abs(net(b)) - Math.abs(net(a))).slice(0, 1) : plain;
+    const advance = (l: Row) => doc.kind !== 'purchase' && codeOf(l.account_id).startsWith('419');
+    const plain = lines.filter((l) => (!sideOf(codeOf(l.account_id)) || advance(l)) && !isVat(codeOf(l.account_id)) && !isLost(l));
+    const divided = new Set(doc.items.map((i) => i.account).filter(Boolean));
+    // A supplier's invoice has one such line, unless it was divided, beside a cent or two of rounding.
+    const base =
+      doc.kind !== 'purchase' ? plain : divided.size ? plain.filter((l) => divided.has(text(l.account_id))) : plain.sort((a, b) => Math.abs(net(b)) - Math.abs(net(a))).slice(0, 1);
     const sign = doc.kind === 'purchase' ? 1 : -1;
     const goodsAccount = r.purposes.get('sales_goods');
     const apart = doc.kind === 'sale' && new Set(base.map((l) => text(l.account_id))).size > 1;
     for (const l of base) {
-      const own = apart ? doc.items.filter((i) => (i.goods === true) === (text(l.account_id) === goodsAccount)) : doc.items;
+      const own = divided.size ? doc.items.filter((i) => i.account === text(l.account_id)) : apart ? doc.items.filter((i) => (advance(l) ? i.advance : !i.advance && (i.goods === true) === (text(l.account_id) === goodsAccount))) : doc.items;
       const items = own.length ? own : doc.items;
       const amounts = share(sign * net(l), items.map((i) => i.weight));
       out.set(l, items.map((item, k) => ({ item, account: codeOf(l.account_id), amount: amounts[k] as number, tax: 0 })));
@@ -444,12 +499,35 @@ export function booksOf(r: Records): Books {
     const all = [...out.values()].flat();
     for (const p of all) if (owedByBuyer(p.item.code)) p.tax = Math.round((p.amount * p.item.rate) / 100);
     // The VAT that is booked, less what a buyer owes on both sides of the ledger.
-    const vat = sign * total(lines.filter((l) => isVat(codeOf(l.account_id))).map((l) => net(l)));
+    const vat = sign * total(lines.filter((l) => isVat(codeOf(l.account_id)) || isLost(l)).map((l) => net(l)));
     const taxed = all.filter((p) => p.item.rate && !owedByBuyer(p.item.code));
     share(vat, taxed.map((p) => p.amount * p.item.rate)).forEach((t, k) => {
       (taxed[k] as Piece).tax = t;
     });
     return out;
+  };
+
+  /**
+   * VAT a person booked, and said what it is for: its code goes on its line and
+   * on the line of its base, which is the one of that amount, or all that is
+   * left when there is one kind of VAT. A customs declaration has no such line:
+   * the goods are on the supplier's invoice.
+   */
+  const handVat = (lines: Row[], on: string): Map<Row, { code: string; tax: number }> => {
+    const found = new Map<Row, { code: string; tax: number }>();
+    const vats = lines.filter((l) => l.vat_kind);
+    const bases = lines.filter((l) => !isVat(codeOf(l.account_id)) && !sideOf(codeOf(l.account_id)) && !isMoney(codeOf(l.account_id)));
+    for (const v of vats) {
+      const code = byHand(text(v.vat_kind), on);
+      if (!code) continue;
+      found.set(v, { code, tax: 0 });
+      const left = bases.filter((l) => !found.has(l));
+      const base = cents(v.vat_base);
+      const one = left.find((l) => Math.abs(net(l)) === base);
+      const of = one ? [one] : vats.length === 1 && Math.abs(Math.abs(total(left.map(net))) - base) <= 2 ? left : [];
+      share(Math.abs(net(v)), of.map((l) => Math.abs(net(l)))).forEach((tax, k) => found.set(of[k] as Row, { code, tax }));
+    }
+    return found;
   };
 
   const entries = [...r.entries].sort((a, b) => day(a.date).localeCompare(day(b.date)) || text(a.created_at).localeCompare(text(b.created_at)) || text(a.id).localeCompare(text(b.id)));
@@ -463,7 +541,8 @@ export function booksOf(r: Records): Books {
       const code = codeOf(l.account_id);
       move(balances, code, { account: code, opening: 0, closing: 0 }, net(l), before);
       const side = sideOf(code);
-      if (side && party) move(partnerBalances[side], `${party.code}|${code}`, { code: party.code, account: code, opening: 0, closing: 0 }, net(l), before);
+      const of = side && (party ?? lineParty(l));
+      if (side && of) move(partnerBalances[side], `${of.code}|${code}`, { code: of.code, account: code, opening: 0, closing: 0 }, net(l), before);
     }
     if (before || date > r.to || !lines.length) continue;
 
@@ -473,7 +552,11 @@ export function booksOf(r: Records): Books {
     const isDoc = from && (from.kind === 'sale' || from.kind === 'credit_note' || from.kind === 'purchase');
     const doc = from && docOf(isDoc ? from.key : from.root, bought);
     const pieces = doc && isDoc ? piecesOf(doc, lines) : new Map<Row, Piece[]>();
-    const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate).map((i) => i.code))];
+    const codes = [...new Set((doc?.items ?? []).filter((i) => i.rate && !notTaken(i.code)).map((i) => i.code))];
+    // What a till sold and what employees spent say their VAT the same way: there is no invoice to read it from.
+    const till = from?.kind === 'till';
+    const says = till || from?.kind === 'expenses';
+    const hand = from && !says ? new Map<Row, { code: string; tax: number }>() : handVat(lines, date);
     const closing = !from && lines.some((l) => /^442[34]/.test(codeOf(l.account_id)));
 
     const out: LedgerLine[] = [];
@@ -481,9 +564,10 @@ export function booksOf(r: Records): Books {
       const code = codeOf(l.account_id);
       const kept = sideOf(code);
       const who = { customer: r.own, supplier: r.own };
-      if (kept && party) {
-        who.customer = kept === 'customer' ? party.code : '0';
-        who.supplier = kept === 'supplier' ? party.code : '0';
+      const of = kept && (party ?? lineParty(l));
+      if (kept && of) {
+        who.customer = kept === 'customer' ? of.code : '0';
+        who.supplier = kept === 'supplier' ? of.code : '0';
       } else if (kept) note({ note: 'no_partner', date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
       const amount = amountOf(l);
       const common = { account: code, document: number, ...who, description: text(l.description) || text(e.description), side: net(l) < 0 || (net(l) === 0 && cents(l.credit)) ? ('C' as const) : ('D' as const) };
@@ -501,11 +585,16 @@ export function booksOf(r: Records): Books {
         continue;
       }
       let own = [NO_TAX];
+      const mine = hand.get(l);
+      if (mine) {
+        out.push({ ...common, amount, taxes: [{ code: mine.code, base: isVat(code) ? 0 : amount.lei, amount: mine.tax }] });
+        continue;
+      }
       if (isVat(code)) {
         // The amount stays 0 on the VAT accounts (ANAF's consistency tests 4 to 6): it is on the line of its base.
         if (codes.length) own = [...new Set(codes.map((c) => (code.startsWith('4428') ? c : dueCode(c))))];
         else if (closing) own = ['380200'];
-        else if (!from) note({ note: 'vat_by_hand', date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
+        else if (!from || says) note({ note: 'vat_by_hand', date, number: number || undefined, partner: text(e.description).slice(0, 120), amount: Math.abs(net(l)) });
       }
       out.push({ ...common, amount, taxes: own.map((c) => ({ code: c, base: 0, amount: 0 })) });
     }
@@ -513,7 +602,7 @@ export function booksOf(r: Records): Books {
     const money = lines.filter((l) => isMoney(codeOf(l.account_id)));
     const settles = from ? from.kind === 'receipt' || from.kind === 'payment' : money.length > 0;
     const sold = from?.kind === 'sale' || from?.kind === 'credit_note';
-    (journals[sold ? 0 : from?.kind === 'purchase' ? 1 : settles ? 2 : 3] as Books['journals'][number]).entries.push({
+    (journals[sold || till ? 0 : from?.kind === 'purchase' ? 1 : settles ? 2 : 3] as Books['journals'][number]).entries.push({
       id: text(e.id),
       date,
       entered: day(e.created_at) || date,
@@ -531,7 +620,7 @@ export function booksOf(r: Records): Books {
 
     if (isDoc && doc) {
       const row = doc.row;
-      const partner = lines.find((l) => sideOf(codeOf(l.account_id)));
+      const partner = lines.find((l) => sideOf(codeOf(l.account_id)) && !codeOf(l.account_id).startsWith('419'));
       const all = [...pieces.values()].flat().filter((p) => p.amount !== 0 || p.item.weight !== 0);
       const base = total(all.map((p) => p.amount));
       const tax = total(all.map((p) => (owedByBuyer(p.item.code) ? 0 : p.tax)));
@@ -575,7 +664,7 @@ export function booksOf(r: Records): Books {
       const how = paid ? text(paid.payment_method) : at.some((c) => /^53[12]/.test(c)) ? 'cash' : at.some((c) => c.startsWith('5125')) ? 'card' : 'transfer';
       const [method, mechanism] = PAID_BY[how] ?? (PAID_BY.other as [string, string]);
       // Money between the firm's own accounts pays nobody.
-      const to = lines.filter((l) => (from ? sideOf(codeOf(l.account_id)) : !isMoney(codeOf(l.account_id)) && !beside(codeOf(l.account_id))));
+      const to = lines.filter((l) => (party ? sideOf(codeOf(l.account_id)) : !isMoney(codeOf(l.account_id)) && !beside(codeOf(l.account_id))));
       if (to.length) {
         payments.push({
           reference: text(paid?.reference) || number || text(e.id).replace(/-/g, ''),
@@ -586,12 +675,13 @@ export function booksOf(r: Records): Books {
           description: text(e.description),
           lines: to.map((l) => {
             const code = codeOf(l.account_id);
-            const kept = party ? sideOf(code) : null;
+            const of = sideOf(code) && (party ?? lineParty(l));
+            const kept = of ? sideOf(code) : null;
             return {
               document: number,
               account: code,
-              customer: kept === 'customer' ? (party as Party).code : kept ? '0' : r.own,
-              supplier: kept === 'supplier' ? (party as Party).code : kept ? '0' : r.own,
+              customer: kept === 'customer' ? (of as Party).code : kept ? '0' : r.own,
+              supplier: kept === 'supplier' ? (of as Party).code : kept ? '0' : r.own,
               side: net(l) < 0 ? ('C' as const) : ('D' as const),
               amount: amountOf(l),
             };
@@ -614,7 +704,7 @@ export function booksOf(r: Records): Books {
     }
   }
   const chart = new Map([...r.accounts].reverse().map((a) => [codeOf(a.id), a]));
-  for (const code of balances.keys()) if (!inChart(code)) note({ note: 'account_code', number: text(chart.get(code)?.code), partner: text(chart.get(code)?.name) });
+  for (const code of balances.keys()) if (!inChart(code, r.basis)) note({ note: 'account_code', number: text(chart.get(code)?.code), partner: text(chart.get(code)?.name) });
   const customers = listed(partnerBalances.customer, used.customer);
   const suppliers = listed(partnerBalances.supplier, used.supplier);
   for (const p of new Map([...customers, ...suppliers].map((x) => [x.code, x])).values()) {

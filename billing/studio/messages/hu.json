@@ -1,7 +1,4 @@
 {
-  "billing.badge.current": "Aktuális",
-  "billing.btn.newPlan": "New plan",
-  "billing.btn.upgradeTo": "Frissítés erre",
   "billing.col.collection": "Gyűjtemény",
   "billing.col.interval": "Időköz",
   "billing.col.metric": "Mérőszám",
@@ -11,22 +8,9 @@
   "billing.col.quantity": "Mennyiség",
   "billing.col.stripePrice": "Stripe árazonosító",
   "billing.col.stripeSubscription": "Stripe előfizetés-azonosító",
-  "billing.empty": "Még nincsenek adatok.",
-  "billing.empty.noSubscription": "Nincs aktív előfizetés. Válassz csomagot lentebb.",
-  "billing.form.limits": "Limits (JSON)",
-  "billing.form.priceCents": "Price (cents)",
-  "billing.form.webhookSecret": "Stripe webhook aláírási titok (whsec_…)",
-  "billing.interval.month": "Monthly",
-  "billing.interval.year": "Yearly",
-  "billing.metric.apiCalls": "API-hívások",
-  "billing.metric.recordsCreated": "Létrehozott rekordok",
-  "billing.metric.storageWrites": "Storage Writes",
-  "billing.subtitle": "Csomagok, előfizetés és használat",
   "billing.tab.settings": "Beállítások",
   "billing.tab.subscription": "Előfizetés",
   "billing.tab.usage": "Használat",
   "billing.title": "Számlázás",
-  "billing.ui.available_plans": "Elérhető csomagok",
-  "billing.ui.usage_this_period": "Usage This Period",
-  "billing.usage.percentUsed": "{pct}% used"
+  "billing.ui.available_plans": "Elérhető csomagok"
 }

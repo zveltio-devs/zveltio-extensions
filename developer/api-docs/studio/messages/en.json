@@ -1,26 +1,10 @@
 {
   "developer.api-docs.action.openapi": "OpenAPI spec",
   "developer.api-docs.action.postman": "Postman collection",
-  "developer.api-docs.btn.create": "Create",
-  "developer.api-docs.btn.newPage": "New page",
   "developer.api-docs.btn.unpublish": "Unpublish",
   "developer.api-docs.col.public": "Public",
   "developer.api-docs.col.updated": "Updated",
-  "developer.api-docs.empty": "No data yet.",
-  "developer.api-docs.empty.changelog": "No changelog entries.",
-  "developer.api-docs.form.breaking": "Breaking changes",
-  "developer.api-docs.form.changes": "Changes",
-  "developer.api-docs.form.migration": "Migration guide",
-  "developer.api-docs.link.openApi": "View OpenAPI spec →",
-  "developer.api-docs.subtitle": "Changelog, custom pages, and access tokens",
   "developer.api-docs.tab.changelog": "Changelog",
   "developer.api-docs.tab.customPages": "Custom pages",
-  "developer.api-docs.title": "API Docs",
-  "developer.api-docs.ui.body_markdown": "Body (Markdown)",
-  "developer.api-docs.ui.getting_started": "getting-started",
-  "developer.api-docs.ui.new_doc_page": "New doc page",
-  "developer.api-docs.ui.no_custom_doc_pages": "No custom doc pages.",
-  "developer.api-docs.ui.public": "Public",
-  "developer.api-docs.ui.slug": "Slug",
-  "developer.api-docs.ui.title": "Title *"
+  "developer.api-docs.title": "API Docs"
 }

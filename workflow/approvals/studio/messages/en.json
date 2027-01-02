@@ -3,7 +3,6 @@
   "workflow.approvals.btn.newRequest": "New request",
   "workflow.approvals.cancelRequest": "Cancel request",
   "workflow.approvals.col.approverRole": "Approver role",
-  "workflow.approvals.col.approverUser": "Approver user",
   "workflow.approvals.col.deadlineHours": "Deadline (hours)",
   "workflow.approvals.col.record": "Record",
   "workflow.approvals.col.step": "Current step",
@@ -11,17 +10,11 @@
   "workflow.approvals.comment": "Comment",
   "workflow.approvals.confirmCancel": "Cancel this approval request?",
   "workflow.approvals.decisions": "Decisions",
-  "workflow.approvals.empty": "No data yet.",
-  "workflow.approvals.empty.requests": "No approval requests found.",
-  "workflow.approvals.empty.workflows": "No workflows configured.",
   "workflow.approvals.markOverdue": "Mark overdue",
   "workflow.approvals.rejectSelected": "Reject selected",
   "workflow.approvals.request": "Approval request",
-  "workflow.approvals.subtitle": "Manage approval requests and workflow definitions",
   "workflow.approvals.tab.requests": "Requests",
   "workflow.approvals.tab.steps": "Steps",
   "workflow.approvals.tab.workflows": "Workflows",
-  "workflow.approvals.tab.workflowsLabel": "Workflows",
-  "workflow.approvals.title": "Approvals",
-  "workflow.approvals.toast.cancelled": "Cancelled."
+  "workflow.approvals.title": "Approvals"
 }

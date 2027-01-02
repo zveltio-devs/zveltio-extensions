@@ -25,8 +25,16 @@ An issued invoice is never deleted. **Cancel** one that nobody paid; otherwise m
 
 A pro forma is a request for payment: **Convert to invoice** when it is paid.
 
+If the client pays part of it before the goods or the work, make an invoice for that
+part from the pro forma, with **Invoice an advance**: a percentage, or an amount with
+VAT. Issue it and record the payment on it, not on the pro forma. **Convert to
+invoice** then takes every advance off, with its VAT, and only the rest is left to pay.
+An advance in another currency is made by hand: a new invoice, with the line marked
+**Advance**.
+
 An invoice in another currency needs its rate to RON. A firm needs a tax code on its
-invoice, and an exempt one the legal reason.
+invoice, and an exempt one the legal reason. A private person needs none, but may have their
+personal numeric code (CNP) on it if they ask.
 
 ## By itself
 

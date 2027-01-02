@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.4 (2027-01-01)
+
+- chore: its tests run on the test host of the SDK
+
+## 1.1.3 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
 ## 1.1.2 (2026-12-27)
 
 - docs: a user's guide, `README.md`

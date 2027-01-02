@@ -126,6 +126,7 @@
       }
     }
   ],
+  "indexes": [{ "fields": ["fetch_id", "source"], "unique": true }],
   "relations": [
     {
       "name": "migrator_runs_fetch_id",

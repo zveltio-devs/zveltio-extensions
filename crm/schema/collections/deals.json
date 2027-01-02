@@ -1,0 +1,567 @@
+{
+  "name": "deals",
+  "displayName": "Deals",
+  "translations": {
+    "ro": {
+      "displayName": "Oportunități"
+    },
+    "de": {
+      "displayName": "Verkaufschancen"
+    },
+    "fr": {
+      "displayName": "Opportunités"
+    },
+    "es": {
+      "displayName": "Oportunidades"
+    },
+    "it": {
+      "displayName": "Opportunità"
+    },
+    "hu": {
+      "displayName": "Értékesítési lehetőségek"
+    },
+    "nl": {
+      "displayName": "Kansen"
+    },
+    "pl": {
+      "displayName": "Szanse sprzedaży"
+    }
+  },
+  "fields": [
+    {
+      "name": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Titlu"
+        },
+        "de": {
+          "label": "Titel"
+        },
+        "fr": {
+          "label": "Titre"
+        },
+        "es": {
+          "label": "Título"
+        },
+        "it": {
+          "label": "Titolo"
+        },
+        "hu": {
+          "label": "Cím"
+        },
+        "nl": {
+          "label": "Titel"
+        },
+        "pl": {
+          "label": "Tytuł"
+        }
+      }
+    },
+    {
+      "name": "stage",
+      "type": "enum",
+      "label": "Stage",
+      "required": true,
+      "indexed": true,
+      "defaultValue": "new",
+      "translations": {
+        "en": {
+          "values": {
+            "new": "New",
+            "qualified": "Qualified",
+            "proposal": "Offer made",
+            "negotiation": "Negotiation",
+            "won": "Won",
+            "lost": "Lost"
+          }
+        },
+        "ro": {
+          "label": "Etapă",
+          "values": {
+            "new": "Nouă",
+            "qualified": "Calificată",
+            "proposal": "Ofertă trimisă",
+            "negotiation": "Negociere",
+            "won": "Câștigată",
+            "lost": "Pierdută"
+          }
+        },
+        "de": {
+          "label": "Phase",
+          "values": {
+            "new": "Neu",
+            "qualified": "Qualifiziert",
+            "proposal": "Angebot gemacht",
+            "negotiation": "Verhandlung",
+            "won": "Gewonnen",
+            "lost": "Verloren"
+          }
+        },
+        "fr": {
+          "label": "Étape",
+          "values": {
+            "new": "Nouvelle",
+            "qualified": "Qualifiée",
+            "proposal": "Offre faite",
+            "negotiation": "Négociation",
+            "won": "Gagnée",
+            "lost": "Perdue"
+          }
+        },
+        "es": {
+          "label": "Etapa",
+          "values": {
+            "new": "Nueva",
+            "qualified": "Calificada",
+            "proposal": "Oferta hecha",
+            "negotiation": "Negociación",
+            "won": "Ganada",
+            "lost": "Perdida"
+          }
+        },
+        "it": {
+          "label": "Fase",
+          "values": {
+            "new": "Nuova",
+            "qualified": "Qualificata",
+            "proposal": "Offerta fatta",
+            "negotiation": "Trattativa",
+            "won": "Vinta",
+            "lost": "Persa"
+          }
+        },
+        "hu": {
+          "label": "Szakasz",
+          "values": {
+            "new": "Új",
+            "qualified": "Minősített",
+            "proposal": "Ajánlat elküldve",
+            "negotiation": "Tárgyalás",
+            "won": "Megnyert",
+            "lost": "Elveszett"
+          }
+        },
+        "nl": {
+          "label": "Fase",
+          "values": {
+            "new": "Nieuw",
+            "qualified": "Gekwalificeerd",
+            "proposal": "Offerte gedaan",
+            "negotiation": "Onderhandeling",
+            "won": "Gewonnen",
+            "lost": "Verloren"
+          }
+        },
+        "pl": {
+          "label": "Etap",
+          "values": {
+            "new": "Nowa",
+            "qualified": "Zakwalifikowana",
+            "proposal": "Oferta złożona",
+            "negotiation": "Negocjacje",
+            "won": "Wygrana",
+            "lost": "Przegrana"
+          }
+        }
+      },
+      "options": {
+        "values": [
+          "new",
+          "qualified",
+          "proposal",
+          "negotiation",
+          "won",
+          "lost"
+        ]
+      }
+    },
+    {
+      "name": "partner_id",
+      "type": "m2o",
+      "label": "Partner",
+      "indexed": true,
+      "options": {
+        "related_collection": "partners"
+      },
+      "translations": {
+        "ro": {
+          "label": "Partener"
+        },
+        "de": {
+          "label": "Geschäftspartner"
+        },
+        "fr": {
+          "label": "Partenaire"
+        },
+        "es": {
+          "label": "Tercero"
+        },
+        "it": {
+          "label": "Partner"
+        },
+        "hu": {
+          "label": "Partner"
+        },
+        "nl": {
+          "label": "Relatie"
+        },
+        "pl": {
+          "label": "Kontrahent"
+        }
+      }
+    },
+    {
+      "name": "contact_id",
+      "type": "m2o",
+      "label": "Contact",
+      "indexed": true,
+      "options": {
+        "related_collection": "contacts"
+      },
+      "translations": {
+        "ro": {
+          "label": "Contact"
+        },
+        "de": {
+          "label": "Kontakt"
+        },
+        "fr": {
+          "label": "Contact"
+        },
+        "es": {
+          "label": "Contacto"
+        },
+        "it": {
+          "label": "Contatto"
+        },
+        "hu": {
+          "label": "Kapcsolattartó"
+        },
+        "nl": {
+          "label": "Contact"
+        },
+        "pl": {
+          "label": "Kontakt"
+        }
+      }
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "label": "Value",
+      "translations": {
+        "ro": {
+          "label": "Valoare"
+        },
+        "de": {
+          "label": "Wert"
+        },
+        "fr": {
+          "label": "Valeur"
+        },
+        "es": {
+          "label": "Valor"
+        },
+        "it": {
+          "label": "Valore"
+        },
+        "hu": {
+          "label": "Érték"
+        },
+        "nl": {
+          "label": "Waarde"
+        },
+        "pl": {
+          "label": "Wartość"
+        }
+      }
+    },
+    {
+      "name": "currency",
+      "type": "text",
+      "label": "Currency",
+      "required": true,
+      "defaultValue": "RON",
+      "translations": {
+        "ro": {
+          "label": "Monedă"
+        },
+        "de": {
+          "label": "Währung"
+        },
+        "fr": {
+          "label": "Devise"
+        },
+        "es": {
+          "label": "Moneda"
+        },
+        "it": {
+          "label": "Valuta"
+        },
+        "hu": {
+          "label": "Pénznem"
+        },
+        "nl": {
+          "label": "Valuta"
+        },
+        "pl": {
+          "label": "Waluta"
+        }
+      }
+    },
+    {
+      "name": "expected_close",
+      "type": "date",
+      "label": "Expected close",
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Închidere estimată"
+        },
+        "de": {
+          "label": "Erwarteter Abschluss"
+        },
+        "fr": {
+          "label": "Clôture prévue"
+        },
+        "es": {
+          "label": "Cierre previsto"
+        },
+        "it": {
+          "label": "Chiusura prevista"
+        },
+        "hu": {
+          "label": "Várható zárás"
+        },
+        "nl": {
+          "label": "Verwachte afsluiting"
+        },
+        "pl": {
+          "label": "Przewidywane zamknięcie"
+        }
+      }
+    },
+    {
+      "name": "assigned_to",
+      "type": "text",
+      "label": "Responsible",
+      "translations": {
+        "ro": {
+          "label": "Responsabil"
+        },
+        "de": {
+          "label": "Zuständig"
+        },
+        "fr": {
+          "label": "Responsable"
+        },
+        "es": {
+          "label": "Responsable"
+        },
+        "it": {
+          "label": "Responsabile"
+        },
+        "hu": {
+          "label": "Felelős"
+        },
+        "nl": {
+          "label": "Verantwoordelijke"
+        },
+        "pl": {
+          "label": "Odpowiedzialny"
+        }
+      }
+    },
+    {
+      "name": "source",
+      "type": "text",
+      "label": "Source",
+      "translations": {
+        "ro": {
+          "label": "Sursă"
+        },
+        "de": {
+          "label": "Quelle"
+        },
+        "fr": {
+          "label": "Source"
+        },
+        "es": {
+          "label": "Origen"
+        },
+        "it": {
+          "label": "Origine"
+        },
+        "hu": {
+          "label": "Forrás"
+        },
+        "nl": {
+          "label": "Bron"
+        },
+        "pl": {
+          "label": "Źródło"
+        }
+      }
+    },
+    {
+      "name": "closed_on",
+      "type": "date",
+      "label": "Closed on",
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Închisă la"
+        },
+        "de": {
+          "label": "Abgeschlossen am"
+        },
+        "fr": {
+          "label": "Clôturée le"
+        },
+        "es": {
+          "label": "Cerrada el"
+        },
+        "it": {
+          "label": "Chiusa il"
+        },
+        "hu": {
+          "label": "Lezárva"
+        },
+        "nl": {
+          "label": "Afgesloten op"
+        },
+        "pl": {
+          "label": "Zamknięto"
+        }
+      }
+    },
+    {
+      "name": "lost_reason",
+      "type": "textarea",
+      "label": "Why it was lost",
+      "translations": {
+        "ro": {
+          "label": "De ce s-a pierdut"
+        },
+        "de": {
+          "label": "Verlustgrund"
+        },
+        "fr": {
+          "label": "Raison de la perte"
+        },
+        "es": {
+          "label": "Motivo de la pérdida"
+        },
+        "it": {
+          "label": "Motivo della perdita"
+        },
+        "hu": {
+          "label": "Elvesztés oka"
+        },
+        "nl": {
+          "label": "Reden van verlies"
+        },
+        "pl": {
+          "label": "Powód przegranej"
+        }
+      }
+    },
+    {
+      "name": "tags",
+      "type": "tags",
+      "label": "Tags",
+      "translations": {
+        "ro": {
+          "label": "Etichete"
+        },
+        "de": {
+          "label": "Schlagwörter"
+        },
+        "fr": {
+          "label": "Étiquettes"
+        },
+        "es": {
+          "label": "Etiquetas"
+        },
+        "it": {
+          "label": "Etichette"
+        },
+        "hu": {
+          "label": "Címkék"
+        },
+        "nl": {
+          "label": "Labels"
+        },
+        "pl": {
+          "label": "Tagi"
+        }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": {
+          "label": "Note"
+        },
+        "de": {
+          "label": "Notizen"
+        },
+        "fr": {
+          "label": "Notes"
+        },
+        "es": {
+          "label": "Notas"
+        },
+        "it": {
+          "label": "Note"
+        },
+        "hu": {
+          "label": "Jegyzetek"
+        },
+        "nl": {
+          "label": "Notities"
+        },
+        "pl": {
+          "label": "Notatki"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "deals_partner_id",
+      "type": "m2o",
+      "field": "partner_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "deals_contact_id",
+      "type": "m2o",
+      "field": "contact_id",
+      "target": "contacts",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ],
+  "validation": [
+    {
+      "field": "currency",
+      "rule": "pattern",
+      "config": {
+        "pattern": "^[A-Z]{3}$"
+      },
+      "message": "A currency is its three-letter code, as RON."
+    }
+  ]
+}

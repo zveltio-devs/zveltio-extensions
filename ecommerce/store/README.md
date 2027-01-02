@@ -12,7 +12,9 @@ themselves. The same product can be invoiced, stocked and sold in the shop.
 1. **Products → Put a product on sale.** Pick a product and give a price, or
    leave it empty for the product's own. It becomes a draft.
 2. Open it, write its text, add pictures and the stock, and set its status to
-   active. Only active products are sold.
+   active. Only active products are sold. Its variants (a size, a colour) come
+   with it from **Partners and products**; give each its own stock, and a price
+   where it differs.
 3. **Delivery** tab: add a zone (the countries or regions it serves), then its
    rates.
 4. **Orders** tab: take an order by phone here, or let the site do it. Prices,
@@ -24,6 +26,17 @@ paid when the buyer paid in cash or by a transfer. **Cancel** puts the goods
 back in stock. **Refund** is for an order that was paid; say whether the goods
 came back fit to sell. **Keep as partner** ties the order to a partner, so it can
 be invoiced.
+
+### Selling from the warehouse
+
+With **Inventory** installed, tick **Supplies the shop** on a warehouse. Every five
+minutes the shop then offers what is there, less what is ordered and not sent
+yet, for each product and variant that Inventory keeps (**Stock from the
+warehouse** on its page). The goods leave the warehouse when you give the order to a
+courier or mark it sent, and come back when you cancel it or refund it as fit to
+sell. An order whose goods are not in one such warehouse is not sent: correct
+the stock or move the goods first. Whoever sends orders needs the right to move
+stock. Without such a warehouse, the shop keeps the numbers you type.
 
 Taxes: each product has its own VAT rate. A line in **Tax rules** replaces it for
 a country or a region, for goods, digital products or delivery.
@@ -78,8 +91,9 @@ kept on the payment, and you give it back with **Give the money back**.
 
 - **Stripe:** refunding the order also gives the card its money back. If Stripe
   refuses, the order says paid again and the payment says why.
-- **NETOPIA:** give it back in the NETOPIA account. Its notice then marks the
-  payment and the order.
+- **NETOPIA:** give it back in the NETOPIA account: its specification has a call
+  for it, marked as not available yet. An order you refund here first says so on
+  its payment. NETOPIA's notice then marks the payment and the order.
 - Always the whole payment. A part of it is given back in the provider's account,
   and does not change the order here.
 
@@ -136,8 +150,27 @@ it?** asks now.
   it if it was not paid, or refund it if it was. Cancelling puts the goods back in
   stock.
 
-The buyer is not written to, and the price of delivery is the one in the
-**Delivery** tab: the courier is not asked for one.
+The buyer is not written to.
+
+### The courier's price
+
+What a buyer pays for delivery is the rate they chose, from the zones in the
+**Delivery** tab. A rate of the type **The courier's price** is asked of the courier
+instead:
+
+1. Open the zone, add a rate, and choose the type and the **Courier**.
+2. **Price** is what the buyer pays when the courier does not answer, so do not
+   leave it at zero.
+3. **Free above** still makes the delivery free from that amount.
+
+The shop's site asks for the price before the order (see below). An order made in
+Studio takes the rate's own price. The courier's price is taken without VAT, and
+the VAT of a delivery comes from your tax rules, as for the other rates. Sameday
+does not say whether its price holds VAT: compare one with your contract.
+
+The **Couriers' prices** tab shows what was asked and what came back, or why a
+price did not come. A price is good for six hours. The ones that expired over a day
+ago are deleted as new ones come.
 
 ### Lockers
 
@@ -183,3 +216,16 @@ and `read` on `ec_lockers`:
    and let the buyer choose.
 3. Give `checkout` the locker's id as `locker_id`, and the buyer's phone as
    `shipping_phone`.
+
+For a rate of the type `courier`, add the action `askDeliveryPrice` to the key's
+first scope, and `read` and `create` on `ec_delivery_quotes`:
+
+1. `POST …/actions/askDeliveryPrice` with `shipping_rate_id`, the `lines`,
+   `shipping_city`, `shipping_region` and, for a locker, `locker_id`. Set
+   `cash_on_delivery` when the courier is to collect the money.
+2. Read `/api/data/ec_delivery_quotes/<id>` every second or so until its state is
+   `ready`, and show its `price`, which is without VAT. When it is `failed`, or does
+   not come in half a minute, show the rate's own price.
+3. Give `checkout` the same rate and address, and the quote's id as `quote_id`. A
+   price that is too old, for another place, or for a lighter cart is refused with
+   `delivery_quote`: ask again.

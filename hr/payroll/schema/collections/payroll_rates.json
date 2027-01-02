@@ -164,33 +164,99 @@
     {
       "name": "cas_employer",
       "type": "decimal",
-      "label": "CAS, employer (%)",
+      "label": "CAS, employer, normal conditions (%)",
       "required": true,
       "defaultValue": 0,
       "translations": {
         "ro": {
-          "label": "CAS angajator (%)"
+          "label": "CAS angajator, condiții normale (%)"
         },
         "de": {
-          "label": "CAS, Arbeitgeber (%)"
+          "label": "CAS, Arbeitgeber, normale Bedingungen (%)"
         },
         "fr": {
-          "label": "CAS, employeur (%)"
+          "label": "CAS, employeur, conditions normales (%)"
         },
         "es": {
-          "label": "CAS, empleador (%)"
+          "label": "CAS, empleador, condiciones normales (%)"
         },
         "it": {
-          "label": "CAS, datore di lavoro (%)"
+          "label": "CAS, datore di lavoro, condizioni normali (%)"
         },
         "hu": {
-          "label": "CAS, munkáltató (%)"
+          "label": "CAS, munkáltató, normál körülmények (%)"
         },
         "nl": {
-          "label": "CAS, werkgever (%)"
+          "label": "CAS, werkgever, normale omstandigheden (%)"
         },
         "pl": {
-          "label": "CAS, pracodawca (%)"
+          "label": "CAS, pracodawca, warunki normalne (%)"
+        }
+      }
+    },
+    {
+      "name": "cas_particular",
+      "type": "decimal",
+      "label": "CAS, employer, particular conditions (%)",
+      "required": true,
+      "defaultValue": 4,
+      "translations": {
+        "ro": {
+          "label": "CAS angajator, condiții deosebite (%)"
+        },
+        "de": {
+          "label": "CAS, Arbeitgeber, erschwerte Bedingungen (%)"
+        },
+        "fr": {
+          "label": "CAS, employeur, conditions particulières (%)"
+        },
+        "es": {
+          "label": "CAS, empleador, condiciones particulares (%)"
+        },
+        "it": {
+          "label": "CAS, datore di lavoro, condizioni particolari (%)"
+        },
+        "hu": {
+          "label": "CAS, munkáltató, nehéz körülmények (%)"
+        },
+        "nl": {
+          "label": "CAS, werkgever, bijzondere omstandigheden (%)"
+        },
+        "pl": {
+          "label": "CAS, pracodawca, warunki szczególne (%)"
+        }
+      }
+    },
+    {
+      "name": "cas_special",
+      "type": "decimal",
+      "label": "CAS, employer, special conditions (%)",
+      "required": true,
+      "defaultValue": 8,
+      "translations": {
+        "ro": {
+          "label": "CAS angajator, condiții speciale (%)"
+        },
+        "de": {
+          "label": "CAS, Arbeitgeber, besondere Bedingungen (%)"
+        },
+        "fr": {
+          "label": "CAS, employeur, conditions spéciales (%)"
+        },
+        "es": {
+          "label": "CAS, empleador, condiciones especiales (%)"
+        },
+        "it": {
+          "label": "CAS, datore di lavoro, condizioni speciali (%)"
+        },
+        "hu": {
+          "label": "CAS, munkáltató, különleges körülmények (%)"
+        },
+        "nl": {
+          "label": "CAS, werkgever, speciale omstandigheden (%)"
+        },
+        "pl": {
+          "label": "CAS, pracodawca, warunki specjalne (%)"
         }
       }
     },
@@ -819,6 +885,24 @@
     },
     {
       "field": "cas_employer",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "cas_particular",
+      "rule": "range",
+      "config": {
+        "min": 0,
+        "max": 100
+      },
+      "message": "A rate is a percentage from 0 to 100."
+    },
+    {
+      "field": "cas_special",
       "rule": "range",
       "config": {
         "min": 0,

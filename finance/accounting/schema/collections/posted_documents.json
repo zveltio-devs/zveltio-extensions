@@ -107,7 +107,12 @@
           "credit_note",
           "receipt",
           "purchase",
-          "payment"
+          "payment",
+          "cost_of_goods",
+          "revaluation",
+          "till",
+          "expenses",
+          "payroll"
         ]
       },
       "translations": {
@@ -117,7 +122,12 @@
             "credit_note": "Credit note",
             "receipt": "Receipt",
             "purchase": "Supplier invoice",
-            "payment": "Payment"
+            "payment": "Payment",
+            "cost_of_goods": "Cost of goods",
+            "revaluation": "Revaluation",
+            "till": "Till",
+            "expenses": "Expense report",
+            "payroll": "Salaries"
           }
         },
         "ro": {
@@ -127,7 +137,12 @@
             "credit_note": "Notă de credit",
             "receipt": "Încasare",
             "purchase": "Factură de la furnizor",
-            "payment": "Plată"
+            "payment": "Plată",
+            "cost_of_goods": "Descărcare de gestiune",
+            "revaluation": "Reevaluare",
+            "till": "Casa de marcat",
+            "expenses": "Decont",
+            "payroll": "Salarii"
           }
         },
         "de": {
@@ -137,7 +152,12 @@
             "credit_note": "Gutschrift",
             "receipt": "Zahlungseingang",
             "purchase": "Eingangsrechnung",
-            "payment": "Zahlung"
+            "payment": "Zahlung",
+            "cost_of_goods": "Wareneinsatz",
+            "revaluation": "Neubewertung",
+            "till": "Kasse",
+            "expenses": "Spesenabrechnung",
+            "payroll": "Gehälter"
           }
         },
         "fr": {
@@ -147,7 +167,12 @@
             "credit_note": "Avoir",
             "receipt": "Encaissement",
             "purchase": "Facture fournisseur",
-            "payment": "Paiement"
+            "payment": "Paiement",
+            "cost_of_goods": "Coût des marchandises",
+            "revaluation": "Réévaluation",
+            "till": "Caisse",
+            "expenses": "Note de frais",
+            "payroll": "Salaires"
           }
         },
         "es": {
@@ -157,7 +182,12 @@
             "credit_note": "Nota de crédito",
             "receipt": "Cobro",
             "purchase": "Factura de proveedor",
-            "payment": "Pago"
+            "payment": "Pago",
+            "cost_of_goods": "Coste de mercancías",
+            "revaluation": "Revalorización",
+            "till": "Caja",
+            "expenses": "Informe de gastos",
+            "payroll": "Nóminas"
           }
         },
         "it": {
@@ -167,7 +197,12 @@
             "credit_note": "Nota di credito",
             "receipt": "Incasso",
             "purchase": "Fattura fornitore",
-            "payment": "Pagamento"
+            "payment": "Pagamento",
+            "cost_of_goods": "Costo delle merci",
+            "revaluation": "Rivalutazione",
+            "till": "Cassa",
+            "expenses": "Nota spese",
+            "payroll": "Stipendi"
           }
         },
         "hu": {
@@ -177,7 +212,12 @@
             "credit_note": "Jóváíró számla",
             "receipt": "Bevétel",
             "purchase": "Szállítói számla",
-            "payment": "Kifizetés"
+            "payment": "Kifizetés",
+            "cost_of_goods": "Áruk költsége",
+            "revaluation": "Átértékelés",
+            "till": "Pénztár",
+            "expenses": "Költségelszámolás",
+            "payroll": "Bérek"
           }
         },
         "nl": {
@@ -187,7 +227,12 @@
             "credit_note": "Creditnota",
             "receipt": "Ontvangst",
             "purchase": "Inkoopfactuur",
-            "payment": "Betaling"
+            "payment": "Betaling",
+            "cost_of_goods": "Kostprijs goederen",
+            "revaluation": "Herwaardering",
+            "till": "Kassa",
+            "expenses": "Onkostendeclaratie",
+            "payroll": "Salarissen"
           }
         },
         "pl": {
@@ -197,7 +242,12 @@
             "credit_note": "Faktura korygująca",
             "receipt": "Wpływ",
             "purchase": "Faktura zakupu",
-            "payment": "Płatność"
+            "payment": "Płatność",
+            "cost_of_goods": "Koszt towarów",
+            "revaluation": "Przeszacowanie",
+            "till": "Kasa",
+            "expenses": "Rozliczenie wydatków",
+            "payroll": "Wynagrodzenia"
           }
         }
       }
@@ -494,7 +544,9 @@
           "foreign_vat",
           "advance",
           "amounts",
-          "vat_timing"
+          "vat_timing",
+          "till_vat",
+          "receipt_vat"
         ]
       },
       "translations": {
@@ -505,7 +557,9 @@
             "foreign_vat": "VAT on a purchase from abroad",
             "advance": "Advance: its VAT is not posted",
             "amounts": "Paid in advance, or amounts that differ",
-            "vat_timing": "Reversal under VAT on collection"
+            "vat_timing": "Reversal under VAT on collection",
+            "till_vat": "Till sales without VAT, or at another rate: add them to the VAT return by hand",
+            "receipt_vat": "VAT on receipts: it is taken back only where the receipt names the firm's tax code"
           }
         },
         "ro": {
@@ -516,7 +570,9 @@
             "foreign_vat": "TVA la o achiziție din străinătate",
             "advance": "Avans: TVA nu este înregistrată",
             "amounts": "Plătit în avans sau sume diferite",
-            "vat_timing": "Stornare cu TVA la încasare"
+            "vat_timing": "Stornare cu TVA la încasare",
+            "till_vat": "Vânzări la casă fără TVA sau cu altă cotă: adaugă-le de mână în decont",
+            "receipt_vat": "TVA de pe bonuri: se deduce doar dacă bonul are codul fiscal al firmei"
           }
         },
         "de": {
@@ -527,7 +583,9 @@
             "foreign_vat": "USt bei Auslandseinkauf",
             "advance": "Anzahlung: USt nicht gebucht",
             "amounts": "Vorausbezahlt oder abweichende Beträge",
-            "vat_timing": "Storno bei Ist-Versteuerung"
+            "vat_timing": "Storno bei Ist-Versteuerung",
+            "till_vat": "Kassenverkäufe ohne USt. oder mit anderem Satz: von Hand in die USt.-Erklärung eintragen",
+            "receipt_vat": "USt. auf Belegen: Vorsteuer nur, wenn der Beleg die Steuernummer der Firma nennt"
           }
         },
         "fr": {
@@ -538,7 +596,9 @@
             "foreign_vat": "TVA sur un achat à l’étranger",
             "advance": "Acompte : TVA non comptabilisée",
             "amounts": "Payé d’avance ou montants différents",
-            "vat_timing": "Annulation avec TVA à l’encaissement"
+            "vat_timing": "Annulation avec TVA à l’encaissement",
+            "till_vat": "Ventes en caisse sans TVA ou à un autre taux : à ajouter à la main dans la déclaration de TVA",
+            "receipt_vat": "TVA des reçus : déductible seulement si le reçu porte le numéro fiscal de la société"
           }
         },
         "es": {
@@ -549,7 +609,9 @@
             "foreign_vat": "IVA de una compra en el extranjero",
             "advance": "Anticipo: IVA sin contabilizar",
             "amounts": "Pagado por adelantado o importes distintos",
-            "vat_timing": "Anulación con IVA de caja"
+            "vat_timing": "Anulación con IVA de caja",
+            "till_vat": "Ventas de caja sin IVA o con otro tipo: añádalas a mano a la declaración de IVA",
+            "receipt_vat": "IVA de los recibos: solo se deduce si el recibo lleva el NIF de la empresa"
           }
         },
         "it": {
@@ -560,7 +622,9 @@
             "foreign_vat": "IVA su acquisto estero",
             "advance": "Acconto: IVA non registrata",
             "amounts": "Pagato in anticipo o importi diversi",
-            "vat_timing": "Storno con IVA per cassa"
+            "vat_timing": "Storno con IVA per cassa",
+            "till_vat": "Vendite di cassa senza IVA o con altra aliquota: aggiungerle a mano nella dichiarazione IVA",
+            "receipt_vat": "IVA degli scontrini: detraibile solo se riportano il codice fiscale dell’azienda"
           }
         },
         "hu": {
@@ -571,7 +635,9 @@
             "foreign_vat": "Külföldi beszerzés áfája",
             "advance": "Előleg: áfa nincs könyvelve",
             "amounts": "Előre fizetve vagy eltérő összegek",
-            "vat_timing": "Sztornó pénzforgalmi áfával"
+            "vat_timing": "Sztornó pénzforgalmi áfával",
+            "till_vat": "Pénztári eladás áfa nélkül vagy más kulccsal: vegye fel kézzel az áfabevallásba",
+            "receipt_vat": "A bizonylatok áfája: csak akkor vonható le, ha rajta van a cég adószáma"
           }
         },
         "nl": {
@@ -582,7 +648,9 @@
             "foreign_vat": "Btw op buitenlandse aankoop",
             "advance": "Voorschot: btw niet geboekt",
             "amounts": "Vooruitbetaald of afwijkende bedragen",
-            "vat_timing": "Correctie met btw bij ontvangst"
+            "vat_timing": "Correctie met btw bij ontvangst",
+            "till_vat": "Kassaverkopen zonder btw of tegen een ander tarief: voeg ze met de hand toe aan de btw-aangifte",
+            "receipt_vat": "Btw op bonnen: alleen aftrekbaar als het btw-nummer van het bedrijf erop staat"
           }
         },
         "pl": {
@@ -593,7 +661,9 @@
             "foreign_vat": "VAT od zakupu zagranicznego",
             "advance": "Zaliczka: VAT niezaksięgowany",
             "amounts": "Zapłacono z góry lub różne kwoty",
-            "vat_timing": "Storno przy VAT kasowym"
+            "vat_timing": "Storno przy VAT kasowym",
+            "till_vat": "Sprzedaż z kasy bez VAT lub z inną stawką: dodaj ją ręcznie do deklaracji VAT",
+            "receipt_vat": "VAT z paragonów: odliczany tylko, gdy paragon ma NIP firmy"
           }
         }
       }
@@ -665,6 +735,122 @@
         },
         "pl": {
           "label": "Konto"
+        }
+      }
+    },
+    {
+      "name": "deduct",
+      "type": "enum",
+      "label": "VAT taken back",
+      "options": {
+        "values": [
+          "full",
+          "half",
+          "none"
+        ]
+      },
+      "translations": {
+        "en": {
+          "values": {
+            "full": "All",
+            "half": "Half (cars)",
+            "none": "None"
+          }
+        },
+        "ro": {
+          "label": "TVA dedusă",
+          "values": {
+            "full": "Toată",
+            "half": "Jumătate (mașini)",
+            "none": "Deloc"
+          }
+        },
+        "de": {
+          "label": "Abgezogene Vorsteuer",
+          "values": {
+            "full": "Ganz",
+            "half": "Zur Hälfte (Fahrzeuge)",
+            "none": "Nicht"
+          }
+        },
+        "fr": {
+          "label": "TVA déduite",
+          "values": {
+            "full": "En totalité",
+            "half": "À moitié (véhicules)",
+            "none": "Aucune"
+          }
+        },
+        "es": {
+          "label": "IVA deducido",
+          "values": {
+            "full": "Todo",
+            "half": "La mitad (vehículos)",
+            "none": "Nada"
+          }
+        },
+        "it": {
+          "label": "IVA detratta",
+          "values": {
+            "full": "Tutta",
+            "half": "Metà (veicoli)",
+            "none": "Nessuna"
+          }
+        },
+        "hu": {
+          "label": "Levont áfa",
+          "values": {
+            "full": "Teljes",
+            "half": "Fele (járművek)",
+            "none": "Semmi"
+          }
+        },
+        "nl": {
+          "label": "Afgetrokken btw",
+          "values": {
+            "full": "Alles",
+            "half": "De helft (auto’s)",
+            "none": "Niets"
+          }
+        },
+        "pl": {
+          "label": "Odliczony VAT",
+          "values": {
+            "full": "Cały",
+            "half": "Połowa (pojazdy)",
+            "none": "Wcale"
+          }
+        }
+      }
+    },
+    {
+      "name": "reduced",
+      "type": "boolean",
+      "label": "Reverse charge at 11%",
+      "translations": {
+        "ro": {
+          "label": "Taxare inversă la 11%"
+        },
+        "de": {
+          "label": "Reverse-Charge zu 11 %"
+        },
+        "fr": {
+          "label": "Autoliquidation à 11 %"
+        },
+        "es": {
+          "label": "Inversión del sujeto pasivo al 11 %"
+        },
+        "it": {
+          "label": "Inversione contabile all’11%"
+        },
+        "hu": {
+          "label": "Fordított adózás 11%-kal"
+        },
+        "nl": {
+          "label": "Verlegde btw tegen 11%"
+        },
+        "pl": {
+          "label": "Odwrotne obciążenie 11%"
         }
       }
     },

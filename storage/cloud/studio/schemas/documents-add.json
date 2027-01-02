@@ -1,0 +1,23 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "cloud.documentsAdd",
+  "title": "storage.cloud.uploadManyTitle",
+  "type": "form",
+  "collection": "cloud_document_uploads",
+  "fields": [
+    "files",
+    "category_id",
+    "publish"
+  ],
+  "submit": [
+    {
+      "action": "checkUpload",
+      "label": "storage.cloud.continue",
+      "input": {
+        "id": {
+          "$record": "id"
+        }
+      }
+    }
+  ]
+}

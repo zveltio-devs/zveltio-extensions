@@ -10,5 +10,9 @@
   "compliance.ro.saft.input.month": "Monat (der letzte des Quartals)",
   "compliance.ro.saft.input.kind": "Zeitraum (leer: wie die USt-Erklärung)",
   "compliance.ro.saft.input.anaf_ref": "Von ANAF erhaltene Nummer",
-  "compliance.ro.saft.toCheck": "Vor dem Einreichen prüfen"
+  "compliance.ro.saft.toCheck": "Vor dem Einreichen prüfen",
+  "compliance.ro.saft.btn.assets": "Datei der Anlagen",
+  "compliance.ro.saft.btn.stocks": "Datei der Bestände",
+  "compliance.ro.saft.input.from": "Von",
+  "compliance.ro.saft.input.to": "Bis"
 }

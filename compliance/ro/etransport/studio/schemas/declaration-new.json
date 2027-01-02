@@ -4,11 +4,13 @@
   "title": "compliance.ro.etransport.btn.newDeclaration",
   "type": "form",
   "action": "create",
+  "pick": { "partner_id": "partners" },
   "sections": [
     {
       "fields": [
         { "field": "transport_date", "label": "compliance.ro.etransport.ui.transport_date" },
         { "field": "purpose", "label": "compliance.ro.etransport.ui.purpose" },
+        { "field": "partner_id", "label": "compliance.ro.etransport.ui.partner_id" },
         { "field": "vehicle_plate", "label": "compliance.ro.etransport.ui.vehicle_plate" },
         { "field": "driver_name", "label": "compliance.ro.etransport.ui.driver_name" }
       ]

@@ -1,0 +1,434 @@
+{
+  "name": "crm_activities",
+  "displayName": "Activities",
+  "translations": {
+    "ro": {
+      "displayName": "Activități"
+    },
+    "de": {
+      "displayName": "Aktivitäten"
+    },
+    "fr": {
+      "displayName": "Activités"
+    },
+    "es": {
+      "displayName": "Actividades"
+    },
+    "it": {
+      "displayName": "Attività"
+    },
+    "hu": {
+      "displayName": "Tevékenységek"
+    },
+    "nl": {
+      "displayName": "Activiteiten"
+    },
+    "pl": {
+      "displayName": "Działania"
+    }
+  },
+  "fields": [
+    {
+      "name": "subject",
+      "type": "text",
+      "label": "Subject",
+      "required": true,
+      "translations": {
+        "ro": {
+          "label": "Subiect"
+        },
+        "de": {
+          "label": "Betreff"
+        },
+        "fr": {
+          "label": "Objet"
+        },
+        "es": {
+          "label": "Asunto"
+        },
+        "it": {
+          "label": "Oggetto"
+        },
+        "hu": {
+          "label": "Tárgy"
+        },
+        "nl": {
+          "label": "Onderwerp"
+        },
+        "pl": {
+          "label": "Temat"
+        }
+      }
+    },
+    {
+      "name": "kind",
+      "type": "enum",
+      "label": "Kind",
+      "required": true,
+      "defaultValue": "task",
+      "translations": {
+        "en": {
+          "values": {
+            "call": "Call",
+            "meeting": "Meeting",
+            "email": "E-mail",
+            "task": "To do",
+            "note": "Note"
+          }
+        },
+        "ro": {
+          "label": "Fel",
+          "values": {
+            "call": "Apel",
+            "meeting": "Întâlnire",
+            "email": "E-mail",
+            "task": "De făcut",
+            "note": "Notă"
+          }
+        },
+        "de": {
+          "label": "Art",
+          "values": {
+            "call": "Anruf",
+            "meeting": "Treffen",
+            "email": "E-Mail",
+            "task": "Aufgabe",
+            "note": "Notiz"
+          }
+        },
+        "fr": {
+          "label": "Type",
+          "values": {
+            "call": "Appel",
+            "meeting": "Réunion",
+            "email": "E-mail",
+            "task": "À faire",
+            "note": "Note"
+          }
+        },
+        "es": {
+          "label": "Tipo",
+          "values": {
+            "call": "Llamada",
+            "meeting": "Reunión",
+            "email": "Correo",
+            "task": "Tarea",
+            "note": "Nota"
+          }
+        },
+        "it": {
+          "label": "Tipo",
+          "values": {
+            "call": "Chiamata",
+            "meeting": "Riunione",
+            "email": "E-mail",
+            "task": "Da fare",
+            "note": "Nota"
+          }
+        },
+        "hu": {
+          "label": "Típus",
+          "values": {
+            "call": "Hívás",
+            "meeting": "Találkozó",
+            "email": "E-mail",
+            "task": "Teendő",
+            "note": "Jegyzet"
+          }
+        },
+        "nl": {
+          "label": "Soort",
+          "values": {
+            "call": "Telefoongesprek",
+            "meeting": "Afspraak",
+            "email": "E-mail",
+            "task": "Taak",
+            "note": "Notitie"
+          }
+        },
+        "pl": {
+          "label": "Rodzaj",
+          "values": {
+            "call": "Telefon",
+            "meeting": "Spotkanie",
+            "email": "E-mail",
+            "task": "Zadanie",
+            "note": "Notatka"
+          }
+        }
+      },
+      "options": {
+        "values": [
+          "call",
+          "meeting",
+          "email",
+          "task",
+          "note"
+        ]
+      }
+    },
+    {
+      "name": "deal_id",
+      "type": "m2o",
+      "label": "Deal",
+      "indexed": true,
+      "options": {
+        "related_collection": "deals"
+      },
+      "translations": {
+        "ro": {
+          "label": "Oportunitate"
+        },
+        "de": {
+          "label": "Verkaufschance"
+        },
+        "fr": {
+          "label": "Opportunité"
+        },
+        "es": {
+          "label": "Oportunidad"
+        },
+        "it": {
+          "label": "Opportunità"
+        },
+        "hu": {
+          "label": "Lehetőség"
+        },
+        "nl": {
+          "label": "Kans"
+        },
+        "pl": {
+          "label": "Szansa sprzedaży"
+        }
+      }
+    },
+    {
+      "name": "contact_id",
+      "type": "m2o",
+      "label": "Contact",
+      "indexed": true,
+      "options": {
+        "related_collection": "contacts"
+      },
+      "translations": {
+        "ro": {
+          "label": "Contact"
+        },
+        "de": {
+          "label": "Kontakt"
+        },
+        "fr": {
+          "label": "Contact"
+        },
+        "es": {
+          "label": "Contacto"
+        },
+        "it": {
+          "label": "Contatto"
+        },
+        "hu": {
+          "label": "Kapcsolattartó"
+        },
+        "nl": {
+          "label": "Contact"
+        },
+        "pl": {
+          "label": "Kontakt"
+        }
+      }
+    },
+    {
+      "name": "partner_id",
+      "type": "m2o",
+      "label": "Partner",
+      "indexed": true,
+      "options": {
+        "related_collection": "partners"
+      },
+      "translations": {
+        "ro": {
+          "label": "Partener"
+        },
+        "de": {
+          "label": "Geschäftspartner"
+        },
+        "fr": {
+          "label": "Partenaire"
+        },
+        "es": {
+          "label": "Tercero"
+        },
+        "it": {
+          "label": "Partner"
+        },
+        "hu": {
+          "label": "Partner"
+        },
+        "nl": {
+          "label": "Relatie"
+        },
+        "pl": {
+          "label": "Kontrahent"
+        }
+      }
+    },
+    {
+      "name": "due_at",
+      "type": "datetime",
+      "label": "When",
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Când"
+        },
+        "de": {
+          "label": "Wann"
+        },
+        "fr": {
+          "label": "Quand"
+        },
+        "es": {
+          "label": "Cuándo"
+        },
+        "it": {
+          "label": "Quando"
+        },
+        "hu": {
+          "label": "Mikor"
+        },
+        "nl": {
+          "label": "Wanneer"
+        },
+        "pl": {
+          "label": "Kiedy"
+        }
+      }
+    },
+    {
+      "name": "assigned_to",
+      "type": "text",
+      "label": "Responsible",
+      "translations": {
+        "ro": {
+          "label": "Responsabil"
+        },
+        "de": {
+          "label": "Zuständig"
+        },
+        "fr": {
+          "label": "Responsable"
+        },
+        "es": {
+          "label": "Responsable"
+        },
+        "it": {
+          "label": "Responsabile"
+        },
+        "hu": {
+          "label": "Felelős"
+        },
+        "nl": {
+          "label": "Verantwoordelijke"
+        },
+        "pl": {
+          "label": "Odpowiedzialny"
+        }
+      }
+    },
+    {
+      "name": "done_at",
+      "type": "datetime",
+      "label": "Done at",
+      "indexed": true,
+      "translations": {
+        "ro": {
+          "label": "Făcută la"
+        },
+        "de": {
+          "label": "Erledigt am"
+        },
+        "fr": {
+          "label": "Faite le"
+        },
+        "es": {
+          "label": "Hecha el"
+        },
+        "it": {
+          "label": "Fatta il"
+        },
+        "hu": {
+          "label": "Elvégezve"
+        },
+        "nl": {
+          "label": "Gedaan op"
+        },
+        "pl": {
+          "label": "Wykonano"
+        }
+      }
+    },
+    {
+      "name": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "translations": {
+        "ro": {
+          "label": "Note"
+        },
+        "de": {
+          "label": "Notizen"
+        },
+        "fr": {
+          "label": "Notes"
+        },
+        "es": {
+          "label": "Notas"
+        },
+        "it": {
+          "label": "Note"
+        },
+        "hu": {
+          "label": "Jegyzetek"
+        },
+        "nl": {
+          "label": "Notities"
+        },
+        "pl": {
+          "label": "Notatki"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "crm_activities_deal_id",
+      "type": "m2o",
+      "field": "deal_id",
+      "target": "deals",
+      "targetField": "id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "crm_activities_contact_id",
+      "type": "m2o",
+      "field": "contact_id",
+      "target": "contacts",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    },
+    {
+      "name": "crm_activities_partner_id",
+      "type": "m2o",
+      "field": "partner_id",
+      "target": "partners",
+      "targetField": "id",
+      "onDelete": "SET NULL",
+      "onUpdate": "CASCADE",
+      "metadata": {}
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { ActionRefusal, type ExtensionAction } from '@zveltio/sdk/extension';
-import { type CourierName, LOCKERS, PARCELS, TITLES, townKey } from './couriers.js';
+import { type CourierName, LOCKERS, PARCELS, QUOTES, TITLES, townKey } from './couriers.js';
 import { PAYMENTS, STARTING_MINUTES } from './payments.js';
 
 // What a shop does beyond plain edits, as actions (`POST /ext/ecommerce/store/actions/<name>`).
@@ -13,7 +13,10 @@ import { PAYMENTS, STARTING_MINUTES } from './payments.js';
 // key the operator issues: what it may read and run is the engine's rules on
 // these collections, not this file's. A shop product is a listing of a product of
 // `masterdata` (ADR 0101): its name, text, pictures and price are the shop's own,
-// its code, currency and VAT rate the product's. A customer becomes a partner only
+// its code, currency and VAT rate the product's. A variant is a product of its own
+// there, and `ec_product_variants` its listing (ADR 0103). Where Inventory runs, a
+// warehouse may supply the shop: the goods leave it when they are given to a courier
+// or marked sent, and the job `followStock` keeps what the shop offers. A customer becomes a partner only
 // when someone of the shop says so (`linkCustomer`), never by a purchase.
 
 type Host = Parameters<ExtensionAction>[1];
@@ -127,8 +130,40 @@ async function redeem(host: Host, code: string, subtotal: number): Promise<numbe
   throw new ActionRefusal(409, 'coupon_busy', 'The coupon is being used by other requests; try again.');
 }
 
-/** Give back what a cancelled or returned order took. */
-async function returnStock(host: Host, orderId: string) {
+/** The movements of an order in Inventory, by this reference. */
+const movedAs = (order: Row) => `shop:${order.order_number}`;
+
+/** Inventory's action, run by the engine in the same transaction; null where the firm has no Inventory. */
+async function inventory(host: Host, action: 'takeOut' | 'putBack', input: Row): Promise<Row | null> {
+  if (!host.actions) return null;
+  return (host.actions.run('operations/inventory', action, input) as Promise<Row>).catch((err) => {
+    // The engine's answer for an extension that is not there; a refusal of Inventory's own has a code of its own.
+    if ((err as { status?: unknown }).status === 404 && (err as { code?: unknown }).code === 'not_found') return null;
+    throw err;
+  });
+}
+
+/**
+ * The goods leave the warehouse that supplies the shop, once per order: whoever
+ * sends such an order needs the right to move stock. What the shop counts
+ * itself (not `in_warehouse`) moves nothing.
+ */
+async function goodsOut(host: Host, order: Row) {
+  if (order.goods_out_at) return;
+  const lines = [];
+  for (const i of await all(host, ITEMS, { order_id: order.id })) {
+    const [collection, id] = i.variant_id ? [VARIANTS, i.variant_id] : [PRODUCTS, i.product_id];
+    const sold = id ? await host.collections.read(collection, String(id)) : null;
+    if (yes(sold?.in_warehouse)) lines.push({ product_id: String(sold?.variant_id ?? sold?.product_id), quantity: n(i.quantity) });
+  }
+  const out = lines.length ? await inventory(host, 'takeOut', { reference: movedAs(order), lines }) : null;
+  if (n(out?.moved)) await host.collections.update(ORDERS, String(order.id), { goods_out_at: new Date().toISOString() });
+}
+
+/** Give back what a cancelled or returned order took, to the shop and to the warehouse it left. */
+async function returnStock(host: Host, order: Row) {
+  const orderId = String(order.id);
+  if (order.goods_out_at) await inventory(host, 'putBack', { reference: movedAs(order) });
   for (const i of await all(host, ITEMS, { order_id: orderId })) {
     const [collection, id] = i.variant_id ? [VARIANTS, i.variant_id] : [PRODUCTS, i.product_id];
     if (id) await takeStock(host, collection, String(id), -n(i.quantity), false, String(i.product_name));
@@ -153,7 +188,11 @@ async function unredeem(host: Host, code: unknown) {
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** What a line names by an id, or by the SKU a person reads on the label: a variant's own, or a product's. */
-const variantOf = (host: Host, key: string) => (UUID.test(key) ? host.collections.read(VARIANTS, key) : first(host, VARIANTS, { sku: key }));
+async function variantOf(host: Host, key: string): Promise<Row | null> {
+  if (UUID.test(key)) return host.collections.read(VARIANTS, key);
+  const shared = await first(host, SHARED, { sku: key });
+  return shared ? first(host, VARIANTS, { variant_id: shared.id }) : null;
+}
 
 async function listingOf(host: Host, key: string): Promise<Row | null> {
   if (UUID.test(key)) return host.collections.read(PRODUCTS, key);
@@ -193,7 +232,10 @@ const slugOf = (name: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** A product put in the shop, as a draft to dress up: its name, text and price to start from, and an address of its own. */
+/**
+ * A product put in the shop, as a draft to dress up: its name, text and price to
+ * start from, an address of its own, and its variants.
+ */
 const listProduct: ExtensionAction = async (input, host) => {
   const d = input as { product_id: string; price?: number };
   const p = await load(host, SHARED, d.product_id, 'product');
@@ -201,46 +243,44 @@ const listProduct: ExtensionAction = async (input, host) => {
   const base = slugOf(String(p.name)) || 'product';
   let slug = base;
   for (let i = 2; await first(host, PRODUCTS, { slug }); i++) slug = `${base}-${i}`;
-  return host.collections.insert(PRODUCTS, {
+  const price = d.price ?? n(p.sale_price);
+  const listing = await host.collections.insert(PRODUCTS, {
     product_id: p.id,
     name: p.name,
     slug,
     description: p.description ?? null,
-    price: d.price ?? n(p.sale_price),
+    price,
     images: p.image_url ? [p.image_url] : [],
   });
+  let sort_order = 0;
+  for (const v of await all(host, SHARED, { variant_of: p.id, is_active: true })) {
+    // One sold by itself already stays as it is.
+    if ((await first(host, PRODUCTS, { product_id: v.id })) || (await first(host, VARIANTS, { variant_id: v.id }))) continue;
+    await host.collections.insert(VARIANTS, {
+      product_id: listing.id,
+      variant_id: v.id,
+      name: v.name,
+      // Empty follows the product's price.
+      price: n(v.sale_price) && n(v.sale_price) !== price ? n(v.sale_price) : null,
+      image_url: v.image_url ?? null,
+      sort_order: sort_order++,
+    });
+  }
+  return listing;
 };
 
 type Line = { product_id: string; variant_id?: string; quantity: number };
 
-const checkout: ExtensionAction = async (input, host) => {
-  const d = input as {
-    customer_email: string;
-    customer_name: string;
-    billing_address?: Row;
-    shipping_address?: Row;
-    payment_method?: string;
-    coupon_code?: string;
-    locker_id?: string;
-    shipping_rate_id?: string;
-    notes?: string;
-    session_id?: string;
-    lines: Line[];
-  } & Row;
-  const address: Row = { ...d.shipping_address };
-  for (const k of ADDRESS) if (d[`shipping_${k}`]) address[k] = d[`shipping_${k}`];
-  if (d.locker_id && !yes((await load(host, LOCKERS, String(d.locker_id), 'locker')).is_active)) {
-    throw new ActionRefusal(409, 'locker_gone', 'This locker is no longer in use: choose another.');
-  }
-  const rateOf = await taxRates(host, address.country ? address : (d.billing_address ?? {}));
-  // Prices are the shop's, never the caller's: each line is priced from the product or variant.
+/** What is bought, each line at the shop's price and tax rate, never the caller's. */
+async function priced(host: Host, bought: Line[], address: Row) {
+  const rateOf = await taxRates(host, address);
   const lines = [];
-  for (const l of d.lines) {
+  for (const l of bought) {
     // The SKU of a variant names its product too.
     const named = l.variant_id ?? (UUID.test(l.product_id) ? null : l.product_id);
     const v = named ? await variantOf(host, named) : null;
     const p = await listingOf(host, v && !l.variant_id ? String(v.product_id) : l.product_id);
-    const shared = p?.status === 'active' ? await host.collections.read(SHARED, String(p.product_id)) : null;
+    const shared = p?.status === 'active' ? await host.collections.read(SHARED, String(v?.variant_id ?? p.product_id)) : null;
     if (!p || !shared || !yes(shared.is_active)) throw new ActionRefusal(404, 'product_not_found', `No product ${l.product_id} for sale.`);
     if ((l.variant_id && !v) || (v && (v.product_id !== p.id || !yes(v.is_active)))) {
       throw new ActionRefusal(404, 'variant_not_found', `No variant ${named} of ${p.name}.`);
@@ -256,6 +296,124 @@ const checkout: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'mixed_currencies', 'The products of one order are priced in one currency.');
   }
   const subtotal = round2(lines.reduce((s, l) => s + l.net, 0));
+  return { lines, currency, subtotal, rateOf, weight: lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0) };
+}
+
+/** A delivery rate in use, and its zone, for an address. */
+async function rateFor(host: Host, id: string, address: Row) {
+  const rate = await host.collections.read('ec_shipping_rates', id);
+  const zone = rate ? await host.collections.read('ec_shipping_zones', String(rate.zone_id)) : null;
+  if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
+    throw new ActionRefusal(404, 'shipping_rate_not_found', 'No such shipping rate.');
+  }
+  // A zone that lists countries or regions ships to those alone; one that lists none, anywhere. An address that does not say is not judged.
+  for (const [part, listed] of [['country', zone.countries], ['region', zone.regions]] as const) {
+    const names = ((listed as string[] | null) ?? []).filter((x) => x.trim());
+    if (address[part] && names.length && !names.some((x) => same(x, address[part]))) {
+      throw new ActionRefusal(409, `shipping_zone_${part}`, `${rate.name} does not ship to ${String(address[part])}.`);
+    }
+  }
+  return { rate, zone };
+}
+
+const abroad = (at: Row) => !/^(ro|rou|rom[aâ]nia)?$/i.test(String(at.country ?? '').trim());
+const addressAbroad = () => new ActionRefusal(409, 'address_abroad', 'These couriers are asked only for deliveries in Romania.');
+
+const lockerOfAnother = (locker: Row, rate: Row) => new ActionRefusal(409, 'locker_of_another', `The locker ${locker.name} is not of the courier of ${rate.name}.`);
+
+/** How long a courier's price is good for, and how long one may take to come. */
+const QUOTE_MS = 6 * 3_600_000;
+const ASKING_MS = 2 * 60_000;
+
+/** The buyer's address, whole or by its parts. */
+function addressOf(d: Row): Row {
+  const address: Row = { ...(d.shipping_address as Row | undefined) };
+  for (const k of ADDRESS) if (d[`shipping_${k}`]) address[k] = d[`shipping_${k}`];
+  return address;
+}
+
+/** What a courier charges for a parcel of this weight, a kilogram when the products do not say, up to the next 100 g. */
+const chargeable = (weight: number) => Math.ceil((weight > 0 ? weight : 1) * 10 - 1e-9) / 10;
+
+/**
+ * Ask the courier of a delivery rate what this cart costs to send. An action
+ * reaches nobody, so the question is recorded and a job asks it: read the row
+ * until it is `ready`, and give its id to `checkout`. The same question asked
+ * again finds the first one's answer.
+ */
+const askDeliveryPrice: ExtensionAction = async (input, host) => {
+  const d = input as { shipping_rate_id: string; locker_id?: string; cash_on_delivery?: boolean; lines: Line[] } & Row;
+  const address = addressOf(d);
+  const { rate } = await rateFor(host, d.shipping_rate_id, address);
+  if (rate.type !== 'courier' || !rate.courier) throw new ActionRefusal(409, 'rate_not_courier', `${rate.name} has a price of its own: no courier is asked for it.`);
+  const locker = d.locker_id ? await load(host, LOCKERS, d.locker_id, 'locker') : null;
+  if (locker && locker.courier !== rate.courier) throw lockerOfAnother(locker, rate);
+  if (abroad(address)) throw addressAbroad();
+  const town = String(address.city ?? locker?.town ?? '').trim();
+  const town_key = townKey(town);
+  if (!town_key || (town_key !== 'bucuresti' && !String(address.region ?? '').trim())) throw new ActionRefusal(409, 'address_incomplete', "The courier needs the buyer's town and county.");
+  const { currency, subtotal, weight } = await priced(host, d.lines, address);
+  if (currency !== 'RON') throw new ActionRefusal(409, 'courier_currency', 'The couriers give their prices in RON.');
+  const asked = {
+    rate_id: rate.id,
+    courier: rate.courier,
+    locker_id: locker?.id ?? null,
+    town_key,
+    county: String(address.region ?? '').trim(),
+    weight: chargeable(weight),
+    cod: d.cash_on_delivery ? subtotal : 0,
+  };
+  const { records } = await host.collections.list(QUOTES, { filter: { rate_id: rate.id, town_key }, sort: 'created_at', order: 'desc', limit: 50, count: 'none' });
+  const now = Date.now();
+  const known = (records as Row[]).find(
+    (q) =>
+      (q.state === 'ready' ? Date.parse(String(q.expires_at)) > now : q.state === 'asking' && Date.parse(String(q.created_at)) > now - ASKING_MS) &&
+      (q.locker_id ?? null) === asked.locker_id &&
+      same(q.county, asked.county) &&
+      n(q.weight) === asked.weight &&
+      n(q.cod) === asked.cod,
+  );
+  if (known) return known;
+  const quote = await host.collections.insert(QUOTES, { ...asked, town, postal_code: address.postal_code ?? null, state: 'asking', expires_at: new Date(now + QUOTE_MS).toISOString() });
+  await host.enqueue('askPrice', { quote_id: quote.id });
+  return quote;
+};
+
+/** The courier's price for this very delivery, or a refusal: a price asked for a lighter cart or a nearer town is not it. */
+async function quoted(host: Host, id: string, rate: Row, address: Row, locker_id: string | undefined, weight: number): Promise<number> {
+  const q = await load(host, QUOTES, id, 'delivery_quote');
+  const fits =
+    q.state === 'ready' &&
+    q.rate_id === rate.id &&
+    Date.parse(String(q.expires_at)) > Date.now() &&
+    (q.locker_id ?? undefined) === locker_id &&
+    (locker_id !== undefined || (q.town_key === townKey(String(address.city ?? '')) && same(q.county, address.region))) &&
+    n(q.weight) >= chargeable(weight);
+  if (!fits) throw new ActionRefusal(409, 'delivery_quote', "This price is not for this delivery, or is no longer good: ask the courier's price again.");
+  return n(q.price);
+}
+
+const checkout: ExtensionAction = async (input, host) => {
+  const d = input as {
+    customer_email: string;
+    customer_name: string;
+    billing_address?: Row;
+    shipping_address?: Row;
+    payment_method?: string;
+    coupon_code?: string;
+    locker_id?: string;
+    shipping_rate_id?: string;
+    quote_id?: string;
+    notes?: string;
+    session_id?: string;
+    lines: Line[];
+  } & Row;
+  const address = addressOf(d);
+  const locker = d.locker_id ? await load(host, LOCKERS, d.locker_id, 'locker') : null;
+  if (locker && !yes(locker.is_active)) {
+    throw new ActionRefusal(409, 'locker_gone', 'This locker is no longer in use: choose another.');
+  }
+  const { lines, currency, subtotal, weight, rateOf } = await priced(host, d.lines, address.country ? address : (d.billing_address ?? {}));
   const discount = d.coupon_code ? await redeem(host, d.coupon_code, subtotal) : 0;
   // A discount given at the sale lowers the taxed amount (Cod fiscal art. 286 (4) a): each line bears its share.
   const paid = subtotal > 0 ? 1 - discount / subtotal : 1;
@@ -263,28 +421,21 @@ const checkout: ExtensionAction = async (input, host) => {
 
   let shipping_cost = 0;
   let shipping_zone_id: unknown = null;
+  let courier: unknown = null;
   if (d.shipping_rate_id) {
-    const rate = await host.collections.read('ec_shipping_rates', d.shipping_rate_id);
-    const zone = rate ? await host.collections.read('ec_shipping_zones', String(rate.zone_id)) : null;
-    if (!rate || !zone || !yes(rate.is_active) || !yes(zone.is_active)) {
-      throw new ActionRefusal(404, 'shipping_rate_not_found', 'No such shipping rate.');
-    }
-    // A zone that lists countries or regions ships to those alone; one that lists none, anywhere. An address that does not say is not judged.
-    for (const [part, listed] of [['country', zone.countries], ['region', zone.regions]] as const) {
-      const names = ((listed as string[] | null) ?? []).filter((x) => x.trim());
-      if (address[part] && names.length && !names.some((x) => same(x, address[part]))) {
-        throw new ActionRefusal(409, `shipping_zone_${part}`, `${rate.name} does not ship to ${String(address[part])}.`);
-      }
-    }
+    const { rate, zone } = await rateFor(host, d.shipping_rate_id, address);
+    if (locker && rate.type === 'courier' && locker.courier !== rate.courier) throw lockerOfAnother(locker, rate);
     if (rate.type === 'weight') {
       // A rate by weight is for the parcels between its bounds; an open bound does not count.
-      const weight = lines.reduce((s, l) => s + n(l.v?.weight ?? l.p.weight) * l.quantity, 0);
       if ((rate.min_weight != null && weight < n(rate.min_weight)) || (rate.max_weight != null && weight > n(rate.max_weight))) {
         throw new ActionRefusal(409, 'shipping_rate_weight', `${rate.name} is not for a parcel of ${round2(weight)}.`);
       }
     }
-    const free = rate.type === 'free_above' && rate.free_above_amount != null && subtotal >= n(rate.free_above_amount);
-    shipping_cost = free ? 0 : round2(n(rate.price));
+    const free = ['free_above', 'courier'].includes(String(rate.type)) && rate.free_above_amount != null && subtotal >= n(rate.free_above_amount);
+    // Where the courier was not asked, or did not answer, the rate's own price stands.
+    const price = rate.type === 'courier' && d.quote_id ? await quoted(host, d.quote_id, rate, address, d.locker_id, weight) : n(rate.price);
+    shipping_cost = free ? 0 : round2(price);
+    if (rate.type === 'courier') courier = rate.courier;
     shipping_zone_id = zone.id;
   }
 
@@ -305,6 +456,7 @@ const checkout: ExtensionAction = async (input, host) => {
     coupon_code: d.coupon_code ?? null,
     shipping_zone_id,
     locker_id: d.locker_id ?? null,
+    courier,
     notes: d.notes ?? null,
   });
   for (const l of lines) {
@@ -314,7 +466,7 @@ const checkout: ExtensionAction = async (input, host) => {
       product_id: l.p.id,
       variant_id: l.v?.id ?? null,
       product_name: l.p.name,
-      sku: l.v?.sku ?? l.shared.sku ?? null,
+      sku: l.shared.sku ?? null,
       quantity: l.quantity,
       unit_price: l.unit_price,
       tax_rate: l.tax_rate,
@@ -384,8 +536,10 @@ const step = (host: Host, id: string, from: string[], patch: Row) =>
 /** The order moves on: taken into work, sent, delivered. */
 const advanceOrder: ExtensionAction = async (input, host) => {
   const d = input as { id: string; status: 'processing' | 'shipped' | 'delivered'; tracking_number?: string };
-  await load(host, ORDERS, d.id, 'order');
-  return step(host, d.id, BEFORE[d.status], { status: d.status, ...(d.tracking_number ? { tracking_number: d.tracking_number } : {}) });
+  const order = await load(host, ORDERS, d.id, 'order');
+  const moved = await step(host, d.id, BEFORE[d.status], { status: d.status, ...(d.tracking_number ? { tracking_number: d.tracking_number } : {}) });
+  if (d.status === 'shipped') await goodsOut(host, order);
+  return moved;
 };
 
 /** The order's money came in another way than by card here: in cash, by a transfer, or from a courier that does not say so surely. */
@@ -405,7 +559,7 @@ const cancelOrder: ExtensionAction = async (input, host) => {
   // One that left and came back unpaid is cancelled too; a paid one is refunded.
   const back = order.status === 'shipped' && order.payment_status === 'unpaid' && (await lastParcel(host, d.id))?.state === 'returned';
   const cancelled = await step(host, d.id, back ? ['shipped'] : BEFORE.cancelled, { status: 'cancelled' });
-  await returnStock(host, d.id);
+  await returnStock(host, order);
   if (order.coupon_code) await unredeem(host, order.coupon_code);
   return cancelled;
 };
@@ -470,6 +624,7 @@ async function giveBack(host: Host, payment: Row) {
 }
 
 /** Give one card payment back: one made twice, one made for a cancelled order, or one whose refund failed. */
+// NETOPIA's API has a call for it (`/operation/credit`), which its specification still marks as not available.
 const returnPayment: ExtensionAction = async (input, host) => {
   const payment = await load(host, PAYMENTS, (input as { id: string }).id, 'payment');
   if (payment.provider !== 'stripe') throw new ActionRefusal(409, 'refund_at_provider', 'Give this money back in the NETOPIA account; the payment follows by itself.');
@@ -522,7 +677,7 @@ const sendParcel: ExtensionAction = async (input, host) => {
 
   const locker_id = d.locker_id ?? order.locker_id ?? null;
   const locker = locker_id ? await load(host, LOCKERS, String(locker_id), 'locker') : null;
-  const courier = d.courier ?? (locker?.courier as CourierName | undefined);
+  const courier = d.courier ?? ((locker?.courier ?? order.courier ?? undefined) as CourierName | undefined);
   if (!courier) throw new ActionRefusal(400, 'courier_needed', 'Choose the courier.');
   if (locker && locker.courier !== courier) {
     throw new ActionRefusal(409, 'locker_of_another', `The locker ${locker.name} is ${TITLES[locker.courier as CourierName]}'s: send it with them, or choose another locker.`);
@@ -538,7 +693,7 @@ const sendParcel: ExtensionAction = async (input, host) => {
     ...(locker ? [] : ['street', 'city', 'region'].filter((k) => !String(at[k] ?? '').trim())),
   ];
   if (missing.length) throw new ActionRefusal(409, 'address_incomplete', `The courier needs the buyer's ${missing.join(', ')}.`);
-  if (!/^(ro|rou|rom[aâ]nia)?$/i.test(String(at.country ?? '').trim())) throw new ActionRefusal(409, 'address_abroad', 'These couriers are asked only for deliveries in Romania.');
+  if (abroad(at)) throw addressAbroad();
 
   let cod = 0;
   if (d.cash_on_delivery) {
@@ -546,6 +701,7 @@ const sendParcel: ExtensionAction = async (input, host) => {
     if (order.currency !== 'RON') throw new ActionRefusal(409, 'cash_currency', 'Cash is collected only in RON.');
     cod = n(order.total);
   }
+  await goodsOut(host, order);
   const items = await all(host, ITEMS, { order_id: d.order_id });
   const row = {
     courier,
@@ -635,8 +791,12 @@ const refundOrder: ExtensionAction = async (input, host) => {
   }
   if (order.status === 'refunded') throw new ActionRefusal(409, 'order_status', 'The order is already refunded.');
   const refunded = await step(host, d.id, [String(order.status)], { status: 'refunded', payment_status: 'refunded' });
-  if (d.restock && order.status !== 'cancelled') await returnStock(host, d.id);
-  for (const p of await all(host, PAYMENTS, { order_id: d.id, state: 'paid' })) if (p.provider === 'stripe') await giveBack(host, p);
+  if (d.restock && order.status !== 'cancelled') await returnStock(host, order);
+  for (const p of await all(host, PAYMENTS, { order_id: d.id, state: 'paid' })) {
+    if (p.provider === 'stripe') await giveBack(host, p);
+    // Said on the payment, or the order reads as refunded and nobody gives the money back. NETOPIA's notice clears it.
+    else await host.collections.update(PAYMENTS, String(p.id), { error: 'Not given back yet: do it in the NETOPIA account. This payment then follows by itself.' });
+  }
   return refunded;
 };
 
@@ -721,6 +881,7 @@ export const storeActions: Record<string, ExtensionAction> = {
   checkParcel,
   dropParcel,
   findLockers,
+  askDeliveryPrice,
   saveCart,
   submitReview,
   moderateReview,

@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.2.4 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
+## 3.2.3 (2026-12-31)
+
+- chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
+
+## 3.2.2 (2026-12-28)
+
+- docs: Accounting can post an approved report
+
 ## 3.2.1 (2026-12-27)
 
 - docs: a user's guide, `README.md`
