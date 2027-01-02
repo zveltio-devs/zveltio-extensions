@@ -1,7 +1,4 @@
 {
-  "billing.badge.current": "Aktuell",
-  "billing.btn.newPlan": "New plan",
-  "billing.btn.upgradeTo": "Upgrade auf",
   "billing.col.collection": "Sammlung",
   "billing.col.interval": "Intervall",
   "billing.col.metric": "Kennzahl",
@@ -11,22 +8,9 @@
   "billing.col.quantity": "Menge",
   "billing.col.stripePrice": "Stripe-Preis-ID",
   "billing.col.stripeSubscription": "Stripe-Abonnement-ID",
-  "billing.empty": "Noch keine Daten.",
-  "billing.empty.noSubscription": "Kein aktives Abonnement. Wählen Sie unten einen Tarif.",
-  "billing.form.limits": "Limits (JSON)",
-  "billing.form.priceCents": "Price (cents)",
-  "billing.form.webhookSecret": "Stripe-Webhook-Signaturgeheimnis (whsec_…)",
-  "billing.interval.month": "Monthly",
-  "billing.interval.year": "Yearly",
-  "billing.metric.apiCalls": "API-Aufrufe",
-  "billing.metric.recordsCreated": "Erstellte Datensätze",
-  "billing.metric.storageWrites": "Speicherschreibvorgänge",
-  "billing.subtitle": "Tarife, Abonnement und Nutzung",
   "billing.tab.settings": "Einstellungen",
   "billing.tab.subscription": "Abonnement",
   "billing.tab.usage": "Nutzung",
   "billing.title": "Abrechnung",
-  "billing.ui.available_plans": "Verfügbare Tarife",
-  "billing.ui.usage_this_period": "Nutzung in diesem Zeitraum",
-  "billing.usage.percentUsed": "{pct}% used"
+  "billing.ui.available_plans": "Verfügbare Tarife"
 }

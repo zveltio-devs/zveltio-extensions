@@ -1,22 +1,13 @@
 {
   "data.export.btn.csv": "CSV",
-  "data.export.btn.download": "Scarica",
   "data.export.btn.json": "JSON",
   "data.export.btn.ndjson": "NDJSON",
   "data.export.btn.xlsx": "Excel",
-  "data.export.col.collection": "Collezione",
   "data.export.col.fields": "Campi",
   "data.export.col.format": "Formato",
   "data.export.col.name": "Nome",
   "data.export.col.rows": "Righe",
-  "data.export.col.time": "Tempo",
-  "data.export.empty": "Ancora nessuna esportazione.",
   "data.export.filterHint": "Filter (Zveltio query, optional)",
   "data.export.rowLimit": "Limite righe (1–50000)",
-  "data.export.subtitle": "Export collection data as Excel, CSV, JSON or NDJSON with filtering support",
-  "data.export.title": "Esportazione dati",
-  "data.export.ui.excel_xlsx": "Excel (xlsx)",
-  "data.export.ui.export_collection": "Esporta collezione",
-  "data.export.ui.no_exports_recorded": "Nessuna esportazione registrata.",
-  "data.export.ui.select": "— Select —"
+  "data.export.title": "Esportazione dati"
 }

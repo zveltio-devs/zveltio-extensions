@@ -1,54 +1,16 @@
-// The approvals actions over an in-memory data API: equality and `lt`
-// filters, sort and `expect` on update. The engine's own data API and its
+// The approvals actions on `testHost`. The engine's own data API and its
 // checks are tested in the engine; this proves what the actions ask of it.
 import { describe, expect, it } from "bun:test";
+import { testHost } from '@zveltio/sdk/testing';
+import { seed, uid } from '../../../testing/seed';
 import { ActionRefusal } from "@zveltio/sdk/extension";
 import { approvalsActions as a } from "./actions";
 
 type Row = Record<string, unknown>;
 
 function fakeHost() {
-	const tables: Record<string, Row[]> = {};
-	let seq = 0;
-	const rows = (c: string) => (tables[c] ??= []);
-	const match = (r: Row, f: Row) =>
-		Object.entries(f).every(([k, v]) =>
-			v && typeof v === "object" && "lt" in v
-				? r[k] != null && String(r[k]) < String((v as { lt: unknown }).lt)
-				: r[k] === v,
-		);
-	const host = {
-		timezone: "UTC",
-		enqueue: async () => "",
-		collections: {
-			read: async (c: string, id: string) => {
-				const r = rows(c).find((x) => x.id === id);
-				return r ? { ...r } : null;
-			},
-			list: async (c: string, q: { filter?: Row; sort?: string; limit?: number } = {}) => {
-				// The data API refuses a page over 500.
-				if ((q.limit ?? 20) > 500) throw new ActionRefusal(400, "limit", "");
-				let out = rows(c).filter((r) => match(r, q.filter ?? {}));
-				if (q.sort) out = [...out].sort((x, y) => Number(x[q.sort!]) - Number(y[q.sort!]));
-				return { records: out.map((r) => ({ ...r })) };
-			},
-			insert: async (c: string, data: Row) => {
-				const row = { id: `id${++seq}`, ...data };
-				rows(c).push(row);
-				return { ...row };
-			},
-			update: async (c: string, id: string, data: Row, opts?: { expect?: Record<string, unknown[]> }) => {
-				const row = rows(c).find((r) => r.id === id);
-				if (!row) throw new ActionRefusal(404, "not_found", "");
-				for (const [k, vs] of Object.entries(opts?.expect ?? {}))
-					if (!vs.some((v) => (v === null ? row[k] == null : String(row[k]) === String(v))))
-						throw new ActionRefusal(409, "precondition_failed", k);
-				return { ...Object.assign(row, data) };
-			},
-			delete: async () => {},
-		},
-	};
-	return { host: host as never, rows };
+	const host = testHost({ dir: new URL('..', import.meta.url), actions: a });
+	return { host, rows: host.rows };
 }
 
 const refusal = async (p: Promise<unknown>, code: string) => {
@@ -62,13 +24,12 @@ const refusal = async (p: Promise<unknown>, code: string) => {
 
 async function setup() {
 	const f = fakeHost();
-	const c = (f.host as { collections: { insert: (c: string, d: Row) => Promise<Row> } }).collections;
-	const wf = await c.insert("approval_workflows", { name: "Spend", collection: "expenses", is_active: true });
+	const wf = seed(f.host, "approval_workflows", { name: "Spend", collection: "expenses", is_active: true });
 	// Inserted out of order: the request follows step_order.
-	const s2 = await c.insert("approval_steps", { workflow_id: wf.id, step_order: 2, name: "Finance" });
-	const s1 = await c.insert("approval_steps", { workflow_id: wf.id, step_order: 1, name: "Manager", deadline_hours: 24 });
+	const s2 = seed(f.host, "approval_steps", { workflow_id: wf.id, step_order: 2, name: "Finance" });
+	const s1 = seed(f.host, "approval_steps", { workflow_id: wf.id, step_order: 1, name: "Manager", deadline_hours: 24 });
 	const open = () =>
-		a.requestApproval({ workflow_id: wf.id, collection: "expenses", record_id: "e1" }, f.host) as Promise<Row>;
+		f.host.action('requestApproval', { workflow_id: wf.id, collection: "expenses", record_id: uid("e1") }) as Promise<Row>;
 	return { ...f, wf, s1, s2, open };
 }
 
@@ -82,11 +43,11 @@ describe("requestApproval", () => {
 
 	it("refuses another collection, an inactive workflow and one without steps", async () => {
 		const { host, rows, wf } = await setup();
-		await refusal(a.requestApproval({ workflow_id: wf.id, collection: "leave", record_id: "x" }, host), "workflow_collection_mismatch");
+		await refusal(host.action('requestApproval', { workflow_id: wf.id, collection: "leave", record_id: uid("x") }), "workflow_collection_mismatch");
 		rows("approval_steps").length = 0;
-		await refusal(a.requestApproval({ workflow_id: wf.id, collection: "expenses", record_id: "x" }, host), "workflow_has_no_steps");
+		await refusal(host.action('requestApproval', { workflow_id: wf.id, collection: "expenses", record_id: uid("x") }), "workflow_has_no_steps");
 		rows("approval_workflows")[0].is_active = false;
-		await refusal(a.requestApproval({ workflow_id: wf.id, collection: "expenses", record_id: "x" }, host), "workflow_inactive");
+		await refusal(host.action('requestApproval', { workflow_id: wf.id, collection: "expenses", record_id: uid("x") }), "workflow_inactive");
 	});
 });
 
@@ -94,18 +55,18 @@ describe("decide", () => {
 	it("moves step by step, records each decision, and approves after the last", async () => {
 		const { host, rows, open, s2 } = await setup();
 		const rq = await open();
-		const mid = (await a.decide({ id: rq.id, decision: "approved" }, host)) as Row;
+		const mid = (await host.action('decide', { id: rq.id, decision: "approved" })) as Row;
 		expect(mid).toMatchObject({ status: "pending", current_step_id: s2.id, sla_due_at: null });
-		const done = (await a.decide({ id: rq.id, decision: "approved", comment: "ok" }, host)) as Row;
+		const done = (await host.action('decide', { id: rq.id, decision: "approved", comment: "ok" })) as Row;
 		expect(done).toMatchObject({ status: "approved", current_step_id: null });
 		expect(rows("approval_decisions").map((d) => d.step_name)).toEqual(["Manager", "Finance"]);
-		await refusal(a.decide({ id: rq.id, decision: "approved" }, host), "request_not_pending");
+		await refusal(host.action('decide', { id: rq.id, decision: "approved" }), "request_not_pending");
 	});
 
 	it("a rejection ends the request with its reason", async () => {
 		const { host, open } = await setup();
 		const rq = await open();
-		expect(await a.decide({ id: rq.id, decision: "rejected", comment: "too much" }, host)).toMatchObject({
+		expect(await host.action('decide', { id: rq.id, decision: "rejected", comment: "too much" })).toMatchObject({
 			status: "rejected",
 			rejection_reason: "too much",
 		});
@@ -115,8 +76,8 @@ describe("decide", () => {
 		const { host, open } = await setup();
 		const r1 = await open();
 		const r2 = await open();
-		await a.cancel({ id: r2.id }, host);
-		const out = (await a.decideMany({ ids: [r1.id, r2.id, "nope"], decision: "rejected" }, host)) as Row;
+		await host.action('cancel', { id: r2.id });
+		const out = (await host.action('decideMany', { ids: [r1.id, r2.id, uid("nope")], decision: "rejected" })) as Row;
 		expect(out).toMatchObject({ succeeded: 1, failed: 2 });
 		expect((out.results as Row[]).map((r) => r.error ?? "ok")).toEqual(["ok", "request_not_pending", "request_not_found"]);
 	});
@@ -126,8 +87,8 @@ describe("cancel and markOverdue", () => {
 	it("cancels only a pending request", async () => {
 		const { host, open } = await setup();
 		const rq = await open();
-		expect(await a.cancel({ id: rq.id }, host)).toMatchObject({ status: "cancelled" });
-		await refusal(a.cancel({ id: rq.id }, host), "request_not_pending");
+		expect(await host.action('cancel', { id: rq.id })).toMatchObject({ status: "cancelled" });
+		await refusal(host.action('cancel', { id: rq.id }), "request_not_pending");
 	});
 
 	it("flags a pending request past its deadline once", async () => {
@@ -135,7 +96,7 @@ describe("cancel and markOverdue", () => {
 		await open();
 		rows("approval_requests")[0].sla_due_at = new Date(Date.now() - 1000).toISOString();
 		rows("approval_requests")[0].sla_breached = false;
-		expect(await a.markOverdue({}, host)).toEqual({ newly_breached: 1 });
-		expect(await a.markOverdue({}, host)).toEqual({ newly_breached: 0 });
+		expect(await host.action('markOverdue', {})).toEqual({ newly_breached: 1 });
+		expect(await host.action('markOverdue', {})).toEqual({ newly_breached: 0 });
 	});
 });

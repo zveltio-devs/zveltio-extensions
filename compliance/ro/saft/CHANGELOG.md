@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.7.1 (2027-01-01)
+
+- chore: its tests run on the test host of the SDK
+
 ## 3.7.0 (2027-01-01)
 
 - feat: a purchase with reverse charge at 11%, in Romania or from abroad, has ANAF's code for 11%

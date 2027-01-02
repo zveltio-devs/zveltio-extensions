@@ -1,26 +1,10 @@
 {
   "developer.api-docs.action.openapi": "OpenAPI-specificatie",
   "developer.api-docs.action.postman": "Postman-collectie",
-  "developer.api-docs.btn.create": "Aanmaken",
-  "developer.api-docs.btn.newPage": "Nieuwe pagina",
   "developer.api-docs.btn.unpublish": "Publicatie intrekken",
   "developer.api-docs.col.public": "Openbaar",
   "developer.api-docs.col.updated": "Bijgewerkt",
-  "developer.api-docs.empty": "Nog geen gegevens.",
-  "developer.api-docs.empty.changelog": "Geen wijzigingslogboekvermeldingen.",
-  "developer.api-docs.form.breaking": "Breaking changes",
-  "developer.api-docs.form.changes": "Changes",
-  "developer.api-docs.form.migration": "Migration guide",
-  "developer.api-docs.link.openApi": "View OpenAPI spec →",
-  "developer.api-docs.subtitle": "Changelog, custom pages, and access tokens",
   "developer.api-docs.tab.changelog": "Wijzigingslogboek",
   "developer.api-docs.tab.customPages": "Aangepaste pagina's",
-  "developer.api-docs.title": "API-documentatie",
-  "developer.api-docs.ui.body_markdown": "Body (Markdown)",
-  "developer.api-docs.ui.getting_started": "getting-started",
-  "developer.api-docs.ui.new_doc_page": "Nieuwe documentatiepagina",
-  "developer.api-docs.ui.no_custom_doc_pages": "Geen aangepaste documentatiepagina's.",
-  "developer.api-docs.ui.public": "Openbaar",
-  "developer.api-docs.ui.slug": "Slug",
-  "developer.api-docs.ui.title": "Titel *"
+  "developer.api-docs.title": "API-documentatie"
 }

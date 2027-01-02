@@ -3,7 +3,7 @@
   "displayName": "Cloud Storage",
   "category": "storage",
   "description": "A document library with fixed addresses and versions, favorites and retention rules over the engine's stored files",
-  "version": "4.1.3",
+  "version": "4.1.4",
   "zveltioMinVersion": "3.0.0-beta.156",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-cloud",

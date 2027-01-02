@@ -3,7 +3,7 @@
   "displayName": "Mail Client",
   "category": "communications",
   "description": "IMAP/SMTP mail client: accounts, folders, messages, drafts, identities, signatures, filters and contacts as collections; syncing and sending run as jobs that reach only the mail servers an operator binds to the \"mail\" slot.",
-  "version": "5.1.0",
+  "version": "5.1.2",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-mail",
@@ -789,8 +789,8 @@
   ],
   "integrity": {
     "engineSha256": "162c9ba796f6bbf79ca49ba590f7ac3c546d4daf711ed1b5a13cb4f9c1bee63f",
-    "sourceSha256": "d5e4e015177eab4f262a4357cc926fd981432c3bf781f0cc34e0b7c0edf7f66f",
+    "sourceSha256": "8a6e8fd43e90c6850fb143643b0b35b31e14b51384cb3a1bde61734e053c0c96",
     "schemaSha256": "f5dfeb743b855dc0574139ea850bf441814d71d047cd9e8e10f759a524ebc1ba",
-    "jobsSha256": "8bdee39162aa9cc4ae14b365b65551b90caa5137dc3266e2f3e1d486937f1aa4"
+    "jobsSha256": "c3f25121a30900ec6bb7c790aba3af7a784e0badc7eda47296295a98081dc801"
   }
 }

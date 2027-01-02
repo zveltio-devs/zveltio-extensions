@@ -11,7 +11,6 @@
   "workflow.checklists.col.record": "Înregistrare",
   "workflow.checklists.col.template": "Șablon",
   "workflow.checklists.confirmDelete": "Ștergeți această listă de verificare?",
-  "workflow.checklists.pageSubtitle": "Templates and recent activity",
   "workflow.checklists.scheme": "Schemă de punctaj",
   "workflow.checklists.schemes": "Scheme de punctare",
   "workflow.checklists.scores": "Punctaje",
@@ -22,10 +21,6 @@
   "workflow.checklists.tab.templateItems": "Elemente șablon",
   "workflow.checklists.tab.templates": "Șabloane",
   "workflow.checklists.title": "Liste de verificare",
-  "workflow.checklists.ui.daily": "Zilnic",
-  "workflow.checklists.ui.monthly": "Lunar",
-  "workflow.checklists.ui.quarterly": "Trimestrial",
-  "workflow.checklists.ui.weekly": "Săptămânal",
   "workflow.checklists.weight": "Pondere (0 scoate elementul)",
   "workflow.checklists.weights": "Ponderi"
 }

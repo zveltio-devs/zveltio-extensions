@@ -235,7 +235,7 @@ var setSchemeWeights = async (input, host) => {
   const allowed = new Set((await all(host, TI, { template_id: String(scheme.template_id) })).map((i) => String(i.id)));
   const stray = d.weights.filter((w) => !allowed.has(w.template_item_id));
   if (stray.length)
-    throw new ActionRefusal(400, "item_not_in_template", `${stray.length} item(s) do not belong to this scheme's template.`);
+    throw new ActionRefusal(400, "item_not_in_template", `Items that do not belong to this scheme's template: ${stray.length}.`);
   if (new Set(d.weights.map((w) => w.template_item_id)).size !== d.weights.length)
     throw new ActionRefusal(400, "item_twice", "An item has one weight.");
   for (const w of await all(host, W, { scheme_id: d.id }))

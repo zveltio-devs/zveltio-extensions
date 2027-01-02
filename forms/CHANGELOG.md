@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.3 (2027-01-01)
+
+- fix: the Italian word for a collection is the one the rest of Zveltio uses
+
 ## 4.0.2 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.11.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 4.11.0 (2027-01-01)
 
 - feat: **Reverse charge at 11%** on a purchase, on one of its parts and on what is remembered for a supplier: the VAT owed is worked out at 11%, and it is in row 12.2 of the D300. Until now every reverse charge was at 21%

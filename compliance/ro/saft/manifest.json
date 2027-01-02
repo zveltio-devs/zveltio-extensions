@@ -3,7 +3,7 @@
   "displayName": "SAF-T RO",
   "category": "compliance/ro",
   "description": "Romanian SAF-T (D406), monthly or quarterly, from the ledger, invoices and payments, as the file ANAF takes, with a list of what to check before it is filed",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-ro-saft",
@@ -42,7 +42,7 @@
     "bundlePeers": false
   },
   "integrity": {
-    "engineSha256": "839c5319b3208ef8bd60f740acf3d1f29a7aa61e6732b178a1d728867f948aa6",
+    "engineSha256": "c8be6ba6cd859b435bf3e58e302b025947781207ad572979be5fadf5aa2871db",
     "sourceSha256": "f453e0cbe15cc23943335f2a58073f8463b1faeaac7d89d4013e1e411bb2b023",
     "schemaSha256": "417f352c535943b7db18dc6036775a13327aedb3cf990b45f90f4385c376fcc0"
   },

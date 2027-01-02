@@ -8671,13 +8671,11 @@ var ACTION_REFUSAL = Symbol.for("zveltio.extension.action-refusal");
 class ActionRefusal extends Error {
   status;
   code;
-  errors;
   [ACTION_REFUSAL] = true;
-  constructor(status, code, message, errors) {
+  constructor(status, code, message) {
     super(message);
     this.status = status;
     this.code = code;
-    this.errors = errors;
     this.name = "ActionRefusal";
   }
 }
@@ -56477,7 +56475,7 @@ class LabelService {
   static async generateBatchLabels(lots) {
     if (lots.length === 0)
       throw new Error("No lots to label");
-    return render2(lots, `Etichete \u2014 ${lots.length} loturi`);
+    return render2(lots, `Etichete, loturi: ${lots.length}`);
   }
 }
 
@@ -56718,7 +56716,7 @@ var cancelProduction = async (input, host) => {
   }
   return done;
 };
-var checkRow = (orderId, c) => ({
+var checkRow = (orderId, c, at = now()) => ({
   production_order_id: orderId,
   ccp: c.ccp,
   value: c.value,
@@ -56726,7 +56724,7 @@ var checkRow = (orderId, c) => ({
   limit_min: c.limit_min ?? null,
   limit_max: c.limit_max ?? null,
   ok: c.ok && (c.limit_min == null || c.value >= c.limit_min) && (c.limit_max == null || c.value <= c.limit_max),
-  checked_at: c.checked_at ?? now()
+  checked_at: c.checked_at ?? at
 });
 var recordHaccp = async (input, host) => {
   const d = input;
@@ -56755,8 +56753,9 @@ var completeProduction = async (input, host) => {
     reference_id: order.id,
     reference_number: order.order_number
   });
+  const at = now();
   for (const c of d.haccp_checks ?? [])
-    await host.collections.insert(CHECKS, checkRow(order.id, c));
+    await host.collections.insert(CHECKS, checkRow(order.id, c, at));
   return done;
 };
 async function cached(host, cache, collection, id) {
@@ -57027,7 +57026,7 @@ var importInvoice = async (input, host) => {
     throw new ActionRefusal(409, "invoice_not_issued", `The ${invoice.doc_type} is ${invoice.status}.`);
   }
   const created = [];
-  const lines = await all(host, "invoice_lines", { invoice_id });
+  const lines = (await all(host, "invoice_lines", { invoice_id })).sort((x, y) => Number(x.sort_order ?? 0) - Number(y.sort_order ?? 0));
   const products = [...new Set(lines.flatMap((l) => l.product_id ? [String(l.product_id)] : []))];
   const traced = new Set((products.length ? await all(host, PROFILES, { product_id: { in: products } }) : []).map((p) => String(p.product_id)));
   const asked = new Map;
@@ -57143,6 +57142,7 @@ function localTime(v, timeZone) {
   return `${todayIn(timeZone, at)} ${clock.format(at)}`;
 }
 var inRange = (d, from, to) => d != null && (!from || d >= from) && (!to || d <= to);
+var byTime = (x, y) => Date.parse(String(x.checked_at)) - Date.parse(String(y.checked_at)) || String(x.ccp).localeCompare(String(y.ccp));
 var checkText = (c) => {
   const limits = [c.limit_min == null ? "" : `min ${c.limit_min}`, c.limit_max == null ? "" : `max ${c.limit_max}`].filter(Boolean);
   const value = [c.value, c.unit].filter((v) => v != null && v !== "").join(" ");
@@ -57309,7 +57309,7 @@ var buildReport = async (input, host) => {
         Produs: (await cached(host, cache, PRODUCTS, lot.product_id))?.name ?? null,
         "Cantitate produs\u0103": o.actual_quantity,
         UM: o.unit,
-        "Verific\u0103ri CCP": (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join("; ")
+        "Verific\u0103ri CCP": (await all(host, CHECKS, { production_order_id: o.id })).sort(byTime).map(checkText).join("; ")
       });
     }
   }

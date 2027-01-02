@@ -260,6 +260,6 @@ export class LabelService {
    */
   static async generateBatchLabels(lots: LotWithDetails[]): Promise<Buffer> {
     if (lots.length === 0) throw new Error('No lots to label');
-    return render(lots, `Etichete — ${lots.length} loturi`);
+    return render(lots, `Etichete, loturi: ${lots.length}`);
   }
 }

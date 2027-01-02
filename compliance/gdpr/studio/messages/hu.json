@@ -19,17 +19,10 @@
   "compliance.gdpr.col.withdrawn": "Visszavonva",
   "compliance.gdpr.confirm.withdraw": "Visszavonja ezt a hozzájárulást? Ezen a bejegyzésen nem adható meg újra.",
   "compliance.gdpr.confirm.withdrawRequest": "Visszavonja ezt a kérelmet? Az újbóli kéréshez nyújtson be egy újat.",
-  "compliance.gdpr.empty": "Még nincsenek adatok.",
   "compliance.gdpr.in.source": "Hol adták meg (web, papír, telefon)",
-  "compliance.gdpr.subtitle": "Érintetti kérelmek, incidensek, hozzájárulások és adatkezelési nyilvántartások kezelése",
   "compliance.gdpr.tab.breaches": "Incidensek",
   "compliance.gdpr.tab.consents": "Hozzájárulások",
   "compliance.gdpr.tab.records": "Adatkezelési nyilvántartások",
   "compliance.gdpr.tab.requests": "Hozzáférési kérelmek",
-  "compliance.gdpr.title": "GDPR-megfelelőség",
-  "compliance.gdpr.toast.fulfilled": "Kérés teljesítve.",
-  "compliance.gdpr.toast.rejected": "Kérés elutasítva.",
-  "compliance.gdpr.ui.no_breach_incidents_recorded": "Nincs rögzített incidens.",
-  "compliance.gdpr.ui.no_consents_recorded": "Nincsenek rögzített hozzájárulások.",
-  "compliance.gdpr.ui.no_records_of_processing_yet": "Még nincsenek adatkezelési nyilvántartások."
+  "compliance.gdpr.title": "GDPR-megfelelőség"
 }

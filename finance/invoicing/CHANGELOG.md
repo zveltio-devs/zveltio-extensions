@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.1.5 (2027-01-01)
+
+- chore: a needless conversion removed. The note of 4.1.4 about due dates years away was wrong and is taken out: due dates followed the partner's payment terms before it too
+
+## 4.1.4 (2027-01-01)
+
+- fix: the card of overdue invoices is in the user's language
+- chore: leaves out texts no screen shows any more
+
 ## 4.1.3 (2027-01-01)
 
 - fix: an invoice to a private person may carry their personal numeric code (CNP), checked by its check digit; before, only a company tax code was taken

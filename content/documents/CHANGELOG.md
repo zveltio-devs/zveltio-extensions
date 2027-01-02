@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.8 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 3.0.7 (2027-01-01)
 
 - chore: a text nobody showed is gone

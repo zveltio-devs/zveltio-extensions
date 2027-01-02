@@ -3,7 +3,6 @@
   "workflow.approvals.btn.newRequest": "Cerere nouă",
   "workflow.approvals.cancelRequest": "Anulează cererea",
   "workflow.approvals.col.approverRole": "Rol aprobator",
-  "workflow.approvals.col.approverUser": "Utilizator aprobator",
   "workflow.approvals.col.deadlineHours": "Termen (ore)",
   "workflow.approvals.col.record": "Înregistrare",
   "workflow.approvals.col.step": "Pas curent",
@@ -11,17 +10,11 @@
   "workflow.approvals.comment": "Comment",
   "workflow.approvals.confirmCancel": "Anulați această cerere de aprobare?",
   "workflow.approvals.decisions": "Decizii",
-  "workflow.approvals.empty": "Niciun date încă.",
-  "workflow.approvals.empty.requests": "Nu s-au găsit cereri de aprobare.",
-  "workflow.approvals.empty.workflows": "Niciun flux de lucru configurat.",
   "workflow.approvals.markOverdue": "Marchează întârziatele",
   "workflow.approvals.rejectSelected": "Respinge selecția",
   "workflow.approvals.request": "Cerere de aprobare",
-  "workflow.approvals.subtitle": "Gestionează cererile de aprobare și definițiile de flux",
   "workflow.approvals.tab.requests": "Solicitări",
   "workflow.approvals.tab.steps": "Pași",
   "workflow.approvals.tab.workflows": "Fluxuri de lucru",
-  "workflow.approvals.tab.workflowsLabel": "Fluxuri de lucru",
-  "workflow.approvals.title": "Aprobări",
-  "workflow.approvals.toast.cancelled": "Anulat."
+  "workflow.approvals.title": "Aprobări"
 }

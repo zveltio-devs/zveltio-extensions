@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2027-01-01)
+
+- chore: its tests run on the test host of the SDK
+
 ## 1.1.0 (2027-01-01)
 
 - feat: each line of a supplier's invoice can be tied to a product (**Product** on the line), with how many stock units one invoiced unit holds. It is remembered for that supplier's next invoices. A line typed by hand takes the product's SKU

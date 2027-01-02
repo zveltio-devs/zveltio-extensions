@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.11 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 3.0.10 (2027-01-01)
 
 - fix: a fetch is imported once even when two requests come at the same moment

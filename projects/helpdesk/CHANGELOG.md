@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 2.6.0 (2027-01-01)
 
 - feat: a ticket names its customer from Partners and products, whose e-mail and contact are who asks when nobody else is named. Now needs **Partners and products**

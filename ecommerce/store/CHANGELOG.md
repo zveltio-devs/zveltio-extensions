@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.1.4 (2027-01-01)
+
+- fix: an order refunded here and paid through NETOPIA says on its payment that the money is still to be given back, in the NETOPIA account; before, nothing said it
+
+## 5.1.3 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 5.1.2 (2027-01-01)
 
 - fix: a refused parcel that FAN Courier takes out again is followed on, and its order is delivered when it arrives; it stayed `returned`

@@ -1,22 +1,13 @@
 {
   "data.export.btn.csv": "CSV",
-  "data.export.btn.download": "Download",
   "data.export.btn.json": "JSON",
   "data.export.btn.ndjson": "NDJSON",
   "data.export.btn.xlsx": "Excel",
-  "data.export.col.collection": "Collection",
   "data.export.col.fields": "Fields",
   "data.export.col.format": "Format",
   "data.export.col.name": "Name",
   "data.export.col.rows": "Rows",
-  "data.export.col.time": "Time",
-  "data.export.empty": "No exports yet.",
   "data.export.filterHint": "Filter (Zveltio query, optional)",
   "data.export.rowLimit": "Row limit (1–50000)",
-  "data.export.subtitle": "Export collection data as Excel, CSV, JSON or NDJSON, as you, through the data API",
-  "data.export.title": "Data Export",
-  "data.export.ui.excel_xlsx": "Excel (xlsx)",
-  "data.export.ui.export_collection": "Export collection",
-  "data.export.ui.no_exports_recorded": "No exports recorded.",
-  "data.export.ui.select": "— Select —"
+  "data.export.title": "Data Export"
 }

@@ -1,110 +1,76 @@
-// The actions over an in-memory data API and file store. Grants, the unique
-// (collection, file) key and `host.files`' own checks are tested in the engine.
+// The actions over the SDK's test host, which answers as the data API does.
 import { describe, expect, it } from 'bun:test';
+import { testHost } from '@zveltio/sdk/testing';
+import { seed, uid } from '../../../testing/seed';
 import { mediaActions as a } from './actions';
 
-type Row = Record<string, unknown>;
+const file = { id: uid('f1'), name: 'photo.png', size: 3, type: 'image/png' };
+const handed = { files: { read: [{ id: file.id, name: file.name, contentType: file.type, bytes: new Uint8Array(3) }] } };
 
-function fakeHost(files: Row[] = []) {
-  const queries: unknown[] = [];
-  const updates: unknown[] = [];
-  const host = {
-    collections: {
-      read: async (_c: string, id: string) => (id === 'c1' ? { id } : null),
-      list: async (_c: string, q: unknown) => {
-        queries.push(q);
-        return { records: [...files].sort((x, y) => Number(y.sort_order) - Number(x.sort_order)).slice(0, 1) };
-      },
-      insert: async (_c: string, data: Row) => {
-        files.push(data);
-        return { id: 'new', ...data };
-      },
-      update: async (c: string, id: string, data: Row) => {
-        updates.push([c, id, data]);
-        return { id, ...data, file: {} };
-      },
-    },
-    files: {
-      read: async (id: string) => ({
-        id,
-        name: 'photo.png',
-        contentType: 'image/png',
-        size: 3,
-        bytes: new Uint8Array(3),
-      }),
-    },
+function setup() {
+  const host = testHost({ dir: new URL('..', import.meta.url), actions: a });
+  return {
+    host,
+    collection_id: seed(host, 'media_collections', { name: 'A' }).id,
+    files: () => host.rows('media_collection_files'),
   };
-  return { host: host as never, files, queries, updates };
 }
 
 describe('addFile', () => {
   it('stores the file with its name, first in an empty collection', async () => {
-    const { host, files, queries } = fakeHost();
+    const { host, collection_id, files } = setup();
+    const answer = await host.action('addFile', { collection_id, file: file.id }, handed);
+    expect(files()).toMatchObject([{ collection_id, file_id: file.id, file, sort_order: 0 }]);
     // The answer carries no `file`: a front end would take it for one to open.
-    expect(await a.addFile!({ collection_id: 'c1', file: 'f1' }, host)).toEqual({ id: 'new' });
-    expect(files).toEqual([
-      {
-        collection_id: 'c1',
-        file_id: 'f1',
-        file: { id: 'f1', name: 'photo.png', size: 3, type: 'image/png' },
-        sort_order: 0,
-      },
-    ]);
-    expect(queries).toEqual([{ filter: { collection_id: 'c1' }, sort: 'sort_order', order: 'desc', limit: 1 }]);
+    expect(answer).toEqual({ id: files()[0]!.id });
   });
 
-  it('puts the next file after the last one', async () => {
-    const { host, files } = fakeHost([{ sort_order: 2 }, { sort_order: 7 }]);
-    await a.addFile!({ collection_id: 'c1', file: 'f2' }, host);
-    expect(files.at(-1)!.sort_order).toBe(8);
+  it('puts the next file after the last one of its own collection', async () => {
+    const { host, collection_id, files } = setup();
+    for (const sort_order of [2, 7]) seed(host, 'media_collection_files', { collection_id, file_id: uid(`o${sort_order}`), file, sort_order });
+    seed(host, 'media_collection_files', { collection_id: uid('another'), file_id: uid('x'), file, sort_order: 30 });
+    await host.action('addFile', { collection_id, file: file.id }, handed);
+    expect(files().at(-1)!.sort_order).toBe(8);
   });
 
   it('refuses a collection the caller cannot see', async () => {
-    const { host, files } = fakeHost();
-    const refused = a.addFile!({ collection_id: 'other', file: 'f1' }, host);
-    await expect(refused).rejects.toMatchObject({ status: 404 });
-    expect(files).toEqual([]);
+    const { host, files } = setup();
+    await expect(host.action('addFile', { collection_id: uid('other'), file: file.id }, handed)).rejects.toMatchObject({ status: 404 });
+    expect(files()).toEqual([]);
   });
 });
 
 it('placeFile changes only the order', async () => {
-  const { host, updates } = fakeHost();
-  expect(await a.placeFile!({ id: 'r1', sort_order: 3 }, host)).toEqual({ id: 'r1' });
-  expect(updates).toEqual([['media_collection_files', 'r1', { sort_order: 3 }]]);
+  const { host, collection_id, files } = setup();
+  const before = { ...seed(host, 'media_collection_files', { collection_id, file_id: file.id, file, sort_order: 0 }) };
+  expect(await host.action('placeFile', { id: before.id, sort_order: 3 })).toEqual({ id: before.id });
+  expect({ ...files()[0], updated_at: null }).toEqual({ ...before, sort_order: 3, updated_at: null });
 });
 
 describe('covers and tags', () => {
-  const file = { id: 'f1', name: 'photo.png', size: 3, type: 'image/png' };
-  function host(tagged: Row[] = []) {
-    const rows: Record<string, Row> = { r1: { id: 'r1', collection_id: 'c1', file_id: 'f1', file }, t1: { id: 't1' } };
-    const writes: unknown[] = [];
-    const collections = {
-      read: async (_c: string, id: string) => rows[id] ?? null,
-      list: async () => ({ records: tagged }),
-      insert: async (c: string, data: Row) => (writes.push([c, data]), { id: 'new', ...data }),
-      update: async (c: string, id: string, data: Row) => (writes.push([c, id, data]), { id, ...data }),
-    };
-    return { host: { collections } as never, writes };
+  function withFile() {
+    const s = setup();
+    const row = seed(s.host, 'media_collection_files', { collection_id: s.collection_id, file_id: file.id, file, sort_order: 0 }).id;
+    return { ...s, row, tag_id: seed(s.host, 'media_tags', { name: 'T' }).id };
   }
 
   it('a file of the collection becomes its cover, and the cover is taken off', async () => {
-    const { host: h, writes } = host();
-    expect(await a.setCover!({ id: 'r1' }, h)).toEqual({ id: 'c1' });
-    expect(await a.clearCover!({ id: 'c1' }, h)).toEqual({ id: 'c1' });
-    expect(writes).toEqual([
-      ['media_collections', 'c1', { cover_file_id: 'f1', cover: file }],
-      ['media_collections', 'c1', { cover_file_id: null, cover: null }],
-    ]);
-    await expect(a.setCover!({ id: 'gone' }, h)).rejects.toMatchObject({ status: 404 });
+    const { host, collection_id, row } = withFile();
+    expect(await host.action('setCover', { id: row })).toEqual({ id: collection_id });
+    expect(host.rows('media_collections')).toMatchObject([{ cover_file_id: file.id, cover: file }]);
+    expect(await host.action('clearCover', { id: collection_id })).toEqual({ id: collection_id });
+    expect(host.rows('media_collections')).toMatchObject([{ cover_file_id: null, cover: null }]);
+    await expect(host.action('setCover', { id: uid('gone') })).rejects.toMatchObject({ status: 404 });
   });
 
   it('a file is tagged once, with its name', async () => {
-    const { host: h, writes } = host();
-    expect(await a.tagFile!({ id: 'r1', tag_id: 't1' }, h)).toEqual({ id: 'new' });
-    expect(writes).toEqual([['media_file_tags', { file_id: 'f1', file, tag_id: 't1' }]]);
-    const again = host([{ id: 'x' }]);
-    expect(await a.tagFile!({ id: 'r1', tag_id: 't1' }, again.host)).toEqual({ id: 'x' });
-    expect(again.writes).toEqual([]);
-    await expect(a.tagFile!({ id: 'r1', tag_id: 'gone' }, h)).rejects.toMatchObject({ status: 404 });
+    const { host, row, tag_id } = withFile();
+    const tags = () => host.rows('media_file_tags');
+    const first = await host.action('tagFile', { id: row, tag_id });
+    expect(tags()).toMatchObject([{ file_id: file.id, file, tag_id }]);
+    expect(first).toEqual({ id: tags()[0]!.id });
+    expect(await host.action('tagFile', { id: row, tag_id })).toEqual(first);
+    expect(tags()).toHaveLength(1);
+    await expect(host.action('tagFile', { id: row, tag_id: uid('gone') })).rejects.toMatchObject({ status: 404 });
   });
 });

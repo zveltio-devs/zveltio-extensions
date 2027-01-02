@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.2.1 (2027-01-01)
+
+- chore: leaves out texts no screen shows any more
+
 ## 5.2.0 (2027-01-01)
 
 - feat: the action `takeIn` brings in goods that came with another extension's document, such as a supplier's invoice

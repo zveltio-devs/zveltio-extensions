@@ -323,7 +323,7 @@ const cancelProduction: ExtensionAction = async (input, host) => {
 type Check = { ccp: string; value: number; unit: string; limit_min?: number; limit_max?: number; ok: boolean; checked_at?: string };
 
 /** A reading outside its limits is not ok, whatever was ticked; the time defaults to now. */
-const checkRow = (orderId: unknown, c: Check) => ({
+const checkRow = (orderId: unknown, c: Check, at = now()) => ({
   production_order_id: orderId,
   ccp: c.ccp,
   value: c.value,
@@ -331,7 +331,7 @@ const checkRow = (orderId: unknown, c: Check) => ({
   limit_min: c.limit_min ?? null,
   limit_max: c.limit_max ?? null,
   ok: c.ok && (c.limit_min == null || c.value >= c.limit_min) && (c.limit_max == null || c.value <= c.limit_max),
-  checked_at: c.checked_at ?? now(),
+  checked_at: c.checked_at ?? at,
 });
 
 /** One critical-control-point reading; the engine stamps who recorded it. */
@@ -376,7 +376,9 @@ const completeProduction: ExtensionAction = async (input, host) => {
     reference_id: order.id,
     reference_number: order.order_number,
   });
-  for (const c of d.haccp_checks ?? []) await host.collections.insert(CHECKS, checkRow(order.id, c));
+  // Checks sent together are of one moment, so the report orders them by name.
+  const at = now();
+  for (const c of d.haccp_checks ?? []) await host.collections.insert(CHECKS, checkRow(order.id, c, at));
   return done;
 };
 
@@ -701,7 +703,7 @@ const importInvoice: ExtensionAction = async (input, host) => {
     throw new ActionRefusal(409, 'invoice_not_issued', `The ${invoice.doc_type} is ${invoice.status}.`);
   }
   const created: Row[] = [];
-  const lines = await all(host, 'invoice_lines', { invoice_id });
+  const lines = (await all(host, 'invoice_lines', { invoice_id })).sort((x, y) => Number(x.sort_order ?? 0) - Number(y.sort_order ?? 0));
   const products = [...new Set(lines.flatMap((l) => (l.product_id ? [String(l.product_id)] : [])))];
   const traced = new Set((products.length ? await all(host, PROFILES, { product_id: { in: products } }) : []).map((p) => String(p.product_id)));
   // What other dispatches, and this invoice's earlier lines, already ask of each lot.
@@ -832,6 +834,9 @@ const inRange = (d: string | null, from?: string, to?: string) =>
   d != null && (!from || d >= from) && (!to || d <= to);
 
 /** One check as a sentence: `Temperatură: 90 C (min 80) conform`. */
+/** The order checks were made in; those recorded at once, by name. */
+const byTime = (x: Row, y: Row) =>
+  Date.parse(String(x.checked_at)) - Date.parse(String(y.checked_at)) || String(x.ccp).localeCompare(String(y.ccp));
 const checkText = (c: Row) => {
   const limits = [c.limit_min == null ? '' : `min ${c.limit_min}`, c.limit_max == null ? '' : `max ${c.limit_max}`].filter(Boolean);
   const value = [c.value, c.unit].filter((v) => v != null && v !== '').join(' ');
@@ -1012,7 +1017,7 @@ export const buildReport = async (input: unknown, host: Host): Promise<{ rows: R
         Produs: (await cached(host, cache, PRODUCTS, lot.product_id))?.name ?? null,
         'Cantitate produsă': o.actual_quantity,
         UM: o.unit,
-        'Verificări CCP': (await all(host, CHECKS, { production_order_id: o.id })).map(checkText).join('; '),
+        'Verificări CCP': (await all(host, CHECKS, { production_order_id: o.id })).sort(byTime).map(checkText).join('; '),
       });
     }
   }

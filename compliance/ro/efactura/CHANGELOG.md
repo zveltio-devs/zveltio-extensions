@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.5.5 (2027-01-01)
+
+- fix: the subject of the filing reminder reads well for one invoice too
+- chore: leaves out texts no screen shows any more
+
 ## 5.5.4 (2026-12-31)
 
 - chore: leaves out what the engine no longer reads; needs engine 3.0.0-beta.155 or newer
