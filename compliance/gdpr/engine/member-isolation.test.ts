@@ -26,7 +26,7 @@ const DPO_GRANTS = [
 
 d('compliance/gdpr — one member cannot act on another member’s records', () => {
   let e: Awaited<ReturnType<typeof onEngine>>;
-  const s = { a: { cookie: '', userId: '' }, b: { cookie: '', userId: '' }, dpo: { cookie: '', userId: '' } };
+  const s = { a: { cookie: '', userId: '' }, b: { cookie: '', userId: '' }, dpo: { cookie: '', userId: '' }, memberDpo: { cookie: '', userId: '' } };
 
   const run = (action: string, body: unknown, cookie: string) =>
     e.app.request(`/ext/compliance/gdpr/actions/${action}`, {
@@ -58,6 +58,7 @@ d('compliance/gdpr — one member cannot act on another member’s records', () 
     // The DPO is not a `tenant_member` (the declared rule would bind them): a
     // viewer holding the operator's `gdpr_dpo` role.
     s.dpo = await member('viewer');
+    s.memberDpo = await member('member');
     const god = await e.harness.createGodSession(e.engineApp, e.db);
     const admin = (path: string, body: unknown) =>
       e.engineApp.request(path, {
@@ -68,7 +69,10 @@ d('compliance/gdpr — one member cannot act on another member’s records', () 
     for (const [resource, action] of DPO_GRANTS) {
       expect((await admin('/api/permissions/policies', { subject: 'gdpr_dpo', resource, action })).status).toBe(200);
     }
-    expect((await admin('/api/permissions/roles', { userId: s.dpo.userId, role: 'gdpr_dpo' })).status).toBe(200);
+    expect((await admin('/api/permissions/policies', { subject: 'gdpr_dpo', resource: 'data', action: 'view_all' })).status).toBe(200);
+    for (const who of [s.dpo, s.memberDpo]) {
+      expect((await admin('/api/permissions/roles', { userId: who.userId, role: 'gdpr_dpo' })).status).toBe(200);
+    }
   }, 120_000);
 
   afterAll(async () => {
@@ -104,6 +108,22 @@ d('compliance/gdpr — one member cannot act on another member’s records', () 
     const decisions = await e.sql`SELECT created_by, to_status FROM zvd_gdpr_request_decisions
                                    WHERE request_id = ${req.id}`.execute(e.db);
     expect(decisions.rows).toEqual([{ created_by: s.dpo.userId, to_status: 'completed' }]);
+  });
+
+  it('a member takes back their own open request, no one else’s', async () => {
+    const req = await result(await run('submitRequest', { request_type: 'objection' }, s.b.cookie));
+    expect((await run('withdrawRequest', { id: req.id }, s.a.cookie)).status).toBe(404);
+    expect((await run('withdrawRequest', { id: req.id }, s.b.cookie)).status).toBe(200);
+    expect(await status(req.id)).toBe('withdrawn');
+    expect((await run('withdrawRequest', { id: req.id }, s.b.cookie)).status).toBe(409);
+  });
+
+  it('a DPO who is a plain member too is told why they cannot decide', async () => {
+    const req = await result(await run('submitRequest', { request_type: 'access' }, s.b.cookie));
+    const res = await run('setRequestStatus', { id: req.id, status: 'completed' }, s.memberDpo.cookie);
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain('decider_is_member');
+    expect(await status(req.id)).toBe('pending');
   });
 
   it('the Art. 15 read of their own rows: the data API filtered on created_by, no one else’s', async () => {
