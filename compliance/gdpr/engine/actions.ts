@@ -99,6 +99,20 @@ const submitRequest: ExtensionAction = async (input, host) => {
   });
 };
 
+/**
+ * Who submitted a request takes it back while it is open. No decision is
+ * recorded: nobody decided, and the request's history says who and when.
+ */
+const withdrawRequest: ExtensionAction = async (input, host) => {
+  const { id } = input as { id: string };
+  const request = await load(host, REQUESTS, id, 'request');
+  const from = String(request.status);
+  if (!NEXT[from]?.includes('withdrawn')) {
+    throw new ActionRefusal(409, 'invalid_transition', `A ${from} request cannot become withdrawn.`);
+  }
+  return move(host, REQUESTS, id, 'status', from, { status: 'withdrawn' });
+};
+
 /** A request's status changes, and the decision is recorded as a row of its own. */
 const setRequestStatus: ExtensionAction = async (input, host) => {
   const d = input as { id: string; status: string; notes?: string };
@@ -114,6 +128,15 @@ const setRequestStatus: ExtensionAction = async (input, host) => {
   const updated = await move(host, REQUESTS, d.id, 'status', from, {
     status: d.status,
     completed_at: d.status === 'completed' ? new Date().toISOString() : null,
+  }).catch((err) => {
+    // A row rule binds writes of whoever holds its role, also of someone who reads
+    // every record (ADR 0037): the one who decides here is a plain member too.
+    if ((err as { code?: unknown }).code !== 'row_level_security_violation') throw err;
+    throw new ActionRefusal(
+      403,
+      'decider_is_member',
+      'You are a member of this tenant, and a member changes only their own requests. Ask an administrator to give you another grade (viewer) beside the role that decides requests.',
+    );
   });
   await host.collections.insert(DECISIONS, {
     request_id: d.id,
@@ -128,5 +151,6 @@ export const gdprActions: Record<string, ExtensionAction> = {
   giveConsent,
   withdrawConsent,
   submitRequest,
+  withdrawRequest,
   setRequestStatus,
 };

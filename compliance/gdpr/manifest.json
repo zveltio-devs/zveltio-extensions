@@ -3,7 +3,7 @@
   "displayName": "GDPR Compliance",
   "category": "compliance",
   "description": "GDPR register: consents, data-subject requests, processing activities, breaches",
-  "version": "4.1.5",
+  "version": "4.2.0",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-gdpr",
@@ -164,6 +164,32 @@
       ]
     },
     {
+      "name": "withdrawRequest",
+      "permission": {
+        "resource": "gdpr_subject_requests",
+        "action": "execute"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "reads": [
+        "gdpr_subject_requests"
+      ],
+      "writes": [
+        "gdpr_subject_requests"
+      ]
+    },
+    {
       "name": "setRequestStatus",
       "permission": {
         "resource": "gdpr_request_decisions",
@@ -207,8 +233,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "7d40b46d2b03650cd9450cec0135589e5edcf666ae3f58f5d4631b0cbdbc99e0",
-    "sourceSha256": "f128b404d7b78a8f855e8b868144d4199b065c632cd18e59bfb0dc4159a2d201",
+    "engineSha256": "bcb0d59cdb11d5aae2c5380c03d026bfdbe2ec536edb9a2b07358eea51ce4889",
+    "sourceSha256": "7285c76cda1bd11bc335ab28364bfea290bc980c7dc72f238900d95dfa322074",
     "schemaSha256": "c818d5e7f01443996cb19dd2180677446b16cb012459a611a81b9383a3e9b795"
   }
 }
