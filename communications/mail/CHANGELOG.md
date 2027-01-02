@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.1.3 (2027-01-02)
+
+- fix: a long subject, a long list of recipients or a long file name is sent over several header lines. It went out as one line, which over 998 characters the mail standard forbids and a server may refuse
+- fix: a forwarded message names the attachments it does not carry, because they were not downloaded; they were left out without a word
+
 ## 5.1.2 (2027-01-01)
 
 - chore: a needless conversion removed. The note of 5.1.1 about the size of a forwarded attachment was wrong and is taken out: it was a number before too

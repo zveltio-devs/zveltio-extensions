@@ -304,6 +304,23 @@ export interface Outgoing {
 
 const noCrlf = (v: string) => v.replace(/[\r\n]+/g, ' ');
 
+/**
+ * A header folded at its spaces (RFC 5322 §2.2.3): a line over 998 bytes is
+ * forbidden and a server may refuse the message. Never right after the field's
+ * name, which would leave its first line empty.
+ */
+function fold(line: string): string {
+  const [field = '', first = '', ...rest] = line.split(/ (?=\S)/);
+  let out = `${field} ${first}`;
+  let width = out.length;
+  for (const word of rest) {
+    const folds = width + 1 + word.length > 76;
+    out += `${folds ? '\r\n' : ''} ${word}`;
+    width = (folds ? 0 : width) + 1 + word.length;
+  }
+  return out;
+}
+
 /** A complete message. Bcc stays out of the headers: it is only the envelope. */
 export function buildMessage(o: Outgoing): { raw: Uint8Array; messageId: string } {
   const domain = o.from.address.split('@')[1] ?? 'zveltio.invalid';
@@ -337,10 +354,10 @@ export function buildMessage(o: Outgoing): { raw: Uint8Array; messageId: string 
     for (const a of o.attachments) {
       const name = encodeWord(noCrlf(a.filename).replace(/"/g, ''));
       body +=
-        `--${boundary}\r\nContent-Type: ${noCrlf(a.mimeType)}; name="${name}"\r\n` +
-        `Content-Disposition: attachment; filename="${name}"\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64Lines(a.content)}\r\n`;
+        `--${boundary}\r\n${fold(`Content-Type: ${noCrlf(a.mimeType)}; name="${name}"`)}\r\n` +
+        `${fold(`Content-Disposition: attachment; filename="${name}"`)}\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64Lines(a.content)}\r\n`;
     }
     body += `--${boundary}--\r\n`;
   }
-  return { raw: enc.encode(`${h.join('\r\n')}\r\n${body}`), messageId };
+  return { raw: enc.encode(`${h.map(fold).join('\r\n')}\r\n${body}`), messageId };
 }

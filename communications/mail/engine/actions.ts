@@ -171,7 +171,7 @@ const who = (m: Row) => (m.from_name ? `${m.from_name} <${m.from_address}>` : St
 /**
  * A reply, a reply to all, or a forward of a message, as a new draft: its
  * recipients, subject, threading headers, signature and the quoted message; a forward
- * carries the attachments already downloaded. Answers the draft's compose view.
+ * carries the attachments already downloaded, and names the others. Answers the draft's compose view.
  */
 const reply: ExtensionAction = async (input, host) => {
   const { message_id, mode } = input as { message_id: string; mode: 'reply' | 'reply_all' | 'forward' };
@@ -195,6 +195,9 @@ const reply: ExtensionAction = async (input, host) => {
     const { records } = (await host.collections.list(ATTACHMENTS, { filter: { message_id: { eq: m.id } }, limit: 100 })) as { records?: Row[] };
     const files = (records ?? []).filter((x) => x.file_id && !x.is_inline);
     if (files.length) draft.attachments = files.map((x) => ({ id: String(x.file_id), name: String(x.filename), size: x.size ?? undefined, type: x.mime_type ?? undefined }));
+    const missing = (records ?? []).filter((x) => !x.file_id && !x.is_inline);
+    if (missing.length)
+      draft.body_html = `<p>[Not attached, because not downloaded: ${missing.map((x) => escape(x.filename)).join(', ')}]</p>${draft.body_html}`;
   } else {
     const own = String(a.email_address ?? '').toLowerCase();
     const to = m.reply_to ? [{ address: String(m.reply_to) }] : m.from_address ? [{ address: String(m.from_address), ...(m.from_name ? { name: String(m.from_name) } : {}) }] : [];
