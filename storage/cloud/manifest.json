@@ -3,7 +3,7 @@
   "displayName": "Cloud Storage",
   "category": "storage",
   "description": "A document library with fixed addresses and versions, favorites and retention rules over the engine's stored files",
-  "version": "4.2.1",
+  "version": "4.2.2",
   "zveltioMinVersion": "3.0.0-beta.159",
   "zveltioMaxVersion": "4.0.0",
   "package": "@zveltio/ext-cloud",
@@ -555,8 +555,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "834a2f2149a2c86a2fad54e29c9dd95126a51817eaaaa1d13b4e709a63f58b58",
-    "sourceSha256": "08a8cc2d201c81222b4708cb45f983c629e902f6416ac85d98755f4c7a59cf54",
+    "engineSha256": "ca7d1b72fdaa059d61d28acde2c8071291edced6bbda514651e99baa61aaf676",
+    "sourceSha256": "2922c524c4174965487c3b9584383f898422e4b7b6526cc33ff65c6abd5c8fca",
     "schemaSha256": "c98b55655495bc4af7b82d7200fca7a5e995a357a1ec67793bc2cdf24c4cdb51",
     "jobsSha256": "14365f758a2baeae3fa1a1bedc7b3a4f120211142515643ae121cc5354ec7632"
   },

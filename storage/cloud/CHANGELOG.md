@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2.2 (2027-01-02)
+
+- fix: a file that another file's history already names, given as a new version, is no longer deleted with that version
+
 ## 4.2.1 (2027-01-02)
 
 - fix: a file given as a new version of itself is no longer deleted with that version. Since 4.2.0 the version owned it, so deleting the version, or passing 20 versions, deleted the original

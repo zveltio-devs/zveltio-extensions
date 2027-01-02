@@ -88,8 +88,12 @@ const addFileVersion: ExtensionAction = async (input, host) => {
   // Present from engine 3.0.0-beta.123; the manifest asks for later.
   if (!host.files) throw new Error('This engine gives actions no host.files.');
   await host.files.read(file);
-  // The original handed as its own version stays its uploader's: a row that owned it would take it along.
-  const owns = file.toLowerCase() !== file_id.toLowerCase();
+  // A file some history already names (this one's original, another file, an older version) stays
+  // as it was: a row that owned it would take it along.
+  const named = async (field: string) =>
+    (await host.collections.list(VERSIONS, { filter: { [field]: file }, limit: 1, count: 'none' })).records.length > 0;
+  const owns =
+    file.toLowerCase() !== file_id.toLowerCase() && !(await named('version_file_id')) && !(await named('file_id'));
   const { row, versions } = await addVersion(host.collections, file_id, file, note || null, owns);
   const kept = new Set(versions.slice(0, KEEP_VERSIONS).map((v) => v.version_file_id));
   for (const old of versions.slice(KEEP_VERSIONS).reverse()) {
