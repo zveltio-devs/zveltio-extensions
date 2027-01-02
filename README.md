@@ -73,7 +73,7 @@ for end-user applications. Import them directly:
 
 **Catalog size:** 59 official extensions across 23 categories.
 
-Admin Studio pages are **views** (`zveltio.view/2`) unless listed in [STUDIO-DEFERRED.md](./STUDIO-DEFERRED.md).
+Admin Studio pages are **views** (`zveltio.view/2`) and nothing else: no extension code runs in a browser.
 
 ## Using in Zveltio
 

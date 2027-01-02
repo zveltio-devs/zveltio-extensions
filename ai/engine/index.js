@@ -36,7 +36,7 @@ var MESSAGES = "ai_messages";
 // engine/actions.ts
 var chat = async (input, host) => {
   const i = input;
-  const conv = await host.collections.read(CONVERSATIONS, i.conversation_id);
+  const conv = i.conversation_id ? await host.collections.read(CONVERSATIONS, i.conversation_id) : await host.collections.insert(CONVERSATIONS, { title: i.content.trim().slice(0, 60) });
   if (!conv)
     throw new ActionRefusal(404, "conversation_not_found", "No such conversation.");
   const busy = await host.collections.list(MESSAGES, {

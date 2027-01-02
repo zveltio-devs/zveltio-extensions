@@ -70,6 +70,7 @@
   "invoicing.line.product": "Kod produktu",
   "invoicing.line.unit": "J.m.",
   "invoicing.newInvoice": "Nowa faktura",
+  "invoicing.overdue": "Faktury przeterminowane",
   "invoicing.payment.amount": "Kwota",
   "invoicing.payment.date": "Data",
   "invoicing.payment.method": "Metoda",
@@ -99,19 +100,6 @@
   "invoicing.settings.vatExemptionReason": "Podstawa prawna faktur bez VAT",
   "invoicing.settings.vatPayer": "Płatnik VAT",
   "invoicing.settings.website": "Strona",
-  "invoicing.suggestions.overdueHint": "Sprawdź i wyślij przypomnienia z Fakturowania.",
-  "invoicing.suggestions.overdueTitle": {
-    "declarations": [
-      "local countPlural = count: plural"
-    ],
-    "match": {
-      "countPlural=one": "{count} zaległa faktura",
-      "countPlural=few": "{count} zaległe faktury",
-      "countPlural=*": "{count} zaległych faktur"
-    }
-  },
   "invoicing.title": "Fakturowanie",
-  "invoicing.vat.onCollection": "VAT kasowy",
-  "invoicing.widget.overdueCount": "Zaległe: {count}",
-  "invoicing.widget.title": "Nieopłacone faktury"
+  "invoicing.vat.onCollection": "VAT kasowy"
 }

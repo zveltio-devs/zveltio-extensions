@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 (2027-01-02)
+
+- Removes a Studio component nothing used.
+
 ## 1.0.3 (2027-01-01)
 
 - chore: no Studio texts; the extension has no screen

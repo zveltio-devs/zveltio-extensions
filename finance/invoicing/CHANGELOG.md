@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2.0 (2027-01-02)
+
+- Overdue invoices have a page of their own, drawn on the home of Studio and of the App. It replaces the two cards that Studio's home built in.
+
 ## 4.1.5 (2027-01-01)
 
 - chore: a needless conversion removed. The note of 4.1.4 about due dates years away was wrong and is taken out: due dates followed the partner's payment terms before it too

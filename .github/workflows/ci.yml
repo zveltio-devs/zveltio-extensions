@@ -127,14 +127,10 @@ jobs:
           MIGRATIONS_PATHSPEC: ':(glob)**/*.sql'
         run: bun ../zveltio/scripts/check-migration-safety.ts
 
-      - name: Validate bespoke page → engine contracts
-        # The views probe only reads the collections views name, and the
-        # contract tests only exercise engine routes. Nothing tied a
-        # hand-written studio page to the routes its extension registers, so
-        # accounting (/journal-entries) and quality (/scans) both shipped
-        # calling endpoints that never existed — pages rendering empty while
-        # every gate stayed green.
-        run: bun scripts/check-bespoke-contracts.ts
+      - name: studio/ holds views and words, no code
+        # Nothing of an extension is compiled into Studio (engine ADR 0109): a
+        # component left there would ship in the archive and never run.
+        run: bun scripts/check-studio-data-only.ts
 
       - name: Every extension's CHANGELOG.md has an entry for its manifest version
         # Merging publishes, and the engine's marketplace shows these entries

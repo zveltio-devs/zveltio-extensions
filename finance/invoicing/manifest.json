@@ -3,8 +3,8 @@
   "displayName": "Invoicing",
   "category": "finance",
   "description": "Recurring invoices, payment tracking and overdue management",
-  "version": "4.1.5",
-  "zveltioMinVersion": "3.0.0-beta.155",
+  "version": "4.2.0",
+  "zveltioMinVersion": "3.0.0-beta.159",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
     {
@@ -31,6 +31,13 @@
         "label": "finance.invoicing.title",
         "icon": "DollarSign",
         "schema": "schemas/invoicing.json"
+      },
+      {
+        "path": "/admin/finance/invoicing/overdue",
+        "label": "invoicing.overdue",
+        "icon": "FileWarning",
+        "home": true,
+        "schema": "schemas/overdue.json"
       },
       {
         "path": "/admin/finance/invoicing/new",

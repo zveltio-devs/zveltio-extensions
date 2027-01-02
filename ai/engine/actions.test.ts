@@ -24,6 +24,15 @@ describe('chat', () => {
     expect(host.queued).toMatchObject([{ job: 'complete', input: { id: a.id } }]);
   });
 
+  it('begins a conversation named after the first words, and answers its id', async () => {
+    const { host } = setup();
+    const a = (await host.action('chat', { content: ` ${'word '.repeat(30)}` })) as { conversation_id: string };
+    const made = host.rows('ai_conversations')[1];
+    expect(made.title).toBe('word '.repeat(12));
+    expect(a.conversation_id).toBe(made.id);
+    expect(host.rows('ai_messages').map((m) => m.conversation_id)).toEqual([made.id, made.id]);
+  });
+
   it('refuses a conversation the caller cannot read, or one still being answered', async () => {
     const { host, conversation_id } = setup();
     await expect(host.action('chat', { conversation_id: uid('nope'), content: 'x' })).rejects.toMatchObject({ status: 404 });

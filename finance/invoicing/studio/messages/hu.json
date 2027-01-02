@@ -70,6 +70,7 @@
   "invoicing.line.product": "Termékkód",
   "invoicing.line.unit": "M.e.",
   "invoicing.newInvoice": "Új számla",
+  "invoicing.overdue": "Lejárt számlák",
   "invoicing.payment.amount": "Összeg",
   "invoicing.payment.date": "Dátum",
   "invoicing.payment.method": "Mód",
@@ -99,18 +100,6 @@
   "invoicing.settings.vatExemptionReason": "Az áfa nélküli számlák jogalapja",
   "invoicing.settings.vatPayer": "ÁFA-alany",
   "invoicing.settings.website": "Weboldal",
-  "invoicing.suggestions.overdueHint": "Ellenőrizd és küldj emlékeztetőt a Számlázásból.",
-  "invoicing.suggestions.overdueTitle": {
-    "declarations": [
-      "local countPlural = count: plural"
-    ],
-    "match": {
-      "countPlural=one": "{count} lejárt számla",
-      "countPlural=*": "{count} lejárt számla"
-    }
-  },
   "invoicing.title": "Számlázás",
-  "invoicing.vat.onCollection": "Pénzforgalmi ÁFA",
-  "invoicing.widget.overdueCount": "{count} lejárt",
-  "invoicing.widget.title": "Kifizetetlen számlák"
+  "invoicing.vat.onCollection": "Pénzforgalmi ÁFA"
 }

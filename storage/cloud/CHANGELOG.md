@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.0 (2027-01-02)
+
+- Drive is a `files` view: folders, upload, open, share, delete and the star as before, in the App too.
+- fix: past 20 versions of a file, the oldest version's stored file is deleted with it. It stayed in storage and counted against its uploader's space
+
 ## 4.1.4 (2027-01-01)
 
 - chore: leaves out texts no screen shows any more

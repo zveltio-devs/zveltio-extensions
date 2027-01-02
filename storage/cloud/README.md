@@ -63,7 +63,8 @@ without a sign-in. Add its address to `CORS_ORIGINS`.
 - **Drive**: folders, **Upload**, share with the firm or keep for yourself. Deleting a
   folder moves what is in it to the root; no file is deleted.
 - **Versions → Upload a new version** of a file. **Restore** makes an older one the
-  newest; nothing is lost.
+  newest; nothing is lost. The last 20 versions are kept; an older one is deleted with
+  its file, unless one of the 20 was restored from it.
 - **Favorites** are yours alone.
 
 ## Rules that delete

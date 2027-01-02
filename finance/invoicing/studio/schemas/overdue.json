@@ -1,0 +1,40 @@
+{
+  "spec": "zveltio.view/2",
+  "id": "invoicing.overdue",
+  "title": "invoicing.overdue",
+  "type": "list",
+  "collection": "invoices",
+  "fields": [
+    {
+      "field": "number",
+      "label": "invoicing.col.number",
+      "display": "mono"
+    },
+    {
+      "field": "client_name",
+      "label": "invoicing.col.client"
+    },
+    {
+      "field": "due_date",
+      "label": "invoicing.col.dueDate"
+    },
+    {
+      "field": "total",
+      "label": "invoicing.col.total"
+    },
+    {
+      "field": "amount_paid",
+      "label": "invoicing.col.paid"
+    }
+  ],
+  "filter": [
+    {
+      "field": "status",
+      "op": "eq",
+      "value": "overdue"
+    }
+  ],
+  "sort": "due_date",
+  "pageSize": 5,
+  "open": "invoicing.invoice"
+}

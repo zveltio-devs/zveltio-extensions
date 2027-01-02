@@ -70,6 +70,7 @@
   "invoicing.line.product": "Code du produit",
   "invoicing.line.unit": "Unité",
   "invoicing.newInvoice": "Nouvelle facture",
+  "invoicing.overdue": "Factures en retard",
   "invoicing.payment.amount": "Montant",
   "invoicing.payment.date": "Date",
   "invoicing.payment.method": "Méthode",
@@ -99,18 +100,6 @@
   "invoicing.settings.vatExemptionReason": "Base légale des factures sans TVA",
   "invoicing.settings.vatPayer": "Assujetti à la TVA",
   "invoicing.settings.website": "Site web",
-  "invoicing.suggestions.overdueHint": "Vérifiez et envoyez des rappels depuis Facturation.",
-  "invoicing.suggestions.overdueTitle": {
-    "declarations": [
-      "local countPlural = count: plural"
-    ],
-    "match": {
-      "countPlural=one": "{count} facture en retard",
-      "countPlural=*": "{count} factures en retard"
-    }
-  },
   "invoicing.title": "Facturation",
-  "invoicing.vat.onCollection": "TVA sur encaissements",
-  "invoicing.widget.overdueCount": "En retard : {count}",
-  "invoicing.widget.title": "Factures impayées"
+  "invoicing.vat.onCollection": "TVA sur encaissements"
 }

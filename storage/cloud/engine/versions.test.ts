@@ -122,9 +122,26 @@ d('storage/cloud — file versions', () => {
         continue;
       }
       expect(rows.map((r) => r.version)).toEqual(Array.from({ length: 20 }, (_, i) => i + 3));
-      // Only rows go: an action cannot delete a stored file, so a pruned version's stays the caller's.
+      // Version 1 is the file itself: its row goes, the file stays. Version 2's file goes with it.
       expect(await fileRow(fileId)).toBeDefined();
-      expect(await named(`${tag}-${u.userId}-p2.txt`)).toBe(1);
+      expect(await named(`${tag}-${u.userId}-p2.txt`)).toBe(0);
+      expect(await named(`${tag}-${u.userId}-p3.txt`)).toBe(1);
     }
+  }, 120_000);
+
+  it('keeps an old version while one restored from it is kept', async () => {
+    const u = who.pruner;
+    const fileId = await original(u);
+    await upload(u, fileId, `${tag}-k2.txt`);
+    const v2 = (await history(fileId))[1]!;
+    expect((await act(u, 'restoreVersion', { version_id: v2.id })).status).toBe(200);
+    for (let i = 4; i <= 22; i++) await upload(u, fileId, `${tag}-k${i}.txt`);
+    // 3 (restored from 2) is among the last 20, so 2 and its file stay; 1 goes.
+    expect((await history(fileId)).map((r) => r.version)).toEqual(Array.from({ length: 21 }, (_, i) => i + 2));
+    expect(await fileRow(v2.version_file_id)).toBeDefined();
+    // 3 goes now, and 2, which no kept version names any more, with it.
+    await upload(u, fileId, `${tag}-k23.txt`);
+    expect((await history(fileId)).map((r) => r.version)).toEqual(Array.from({ length: 20 }, (_, i) => i + 4));
+    expect(await named(`${tag}-k2.txt`)).toBe(0);
   }, 120_000);
 });
