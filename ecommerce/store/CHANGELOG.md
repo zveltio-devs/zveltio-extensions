@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.4 (2027-01-01)
+
+- fix: an order refunded here and paid through NETOPIA says on its payment that the money is still to be given back, in the NETOPIA account; before, nothing said it
+
 ## 5.1.3 (2027-01-01)
 
 - chore: leaves out texts no screen shows any more

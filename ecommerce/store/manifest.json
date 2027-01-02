@@ -3,7 +3,7 @@
   "displayName": "eCommerce",
   "category": "ecommerce",
   "description": "Product catalog, orders, card payments, couriers, coupons, shipping, carts and reviews, with checkout and moderation as actions",
-  "version": "5.1.3",
+  "version": "5.1.4",
   "zveltioMinVersion": "3.0.0-beta.155",
   "zveltioMaxVersion": "4.0.0",
   "dependencies": [
@@ -1415,8 +1415,8 @@
     }
   ],
   "integrity": {
-    "engineSha256": "daacd93a6c65519634caf52dd521b68215e3d846e7e21cd66d2a28c5714e8317",
-    "sourceSha256": "fff8ef375087417144e82ee04f306669ab2dada12f6c91feb2a045d65a1614c6",
+    "engineSha256": "f0b27e9c83041c00ec49bedbd61aed307292e885c4e3d93cc9418a28c264b427",
+    "sourceSha256": "2afa23301af329a9a8fb77dd57b80b86a8728199b0ff12dec101be94390151ce",
     "schemaSha256": "c6a2882950bc77797b11f435522f334c49d6f5264d75e2b29d267e2ec3a38480",
     "jobsSha256": "05ab0b999b54593e6098e7af1d60749e0fc605d35b957a061c32cc1c070d0c03"
   }
