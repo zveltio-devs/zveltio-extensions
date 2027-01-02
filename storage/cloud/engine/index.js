@@ -328,7 +328,8 @@ var addFileVersion = async (input, host) => {
   if (!host.files)
     throw new Error("This engine gives actions no host.files.");
   await host.files.read(file);
-  const { row, versions } = await addVersion(host.collections, file_id, file, note || null, true);
+  const owns = file.toLowerCase() !== file_id.toLowerCase();
+  const { row, versions } = await addVersion(host.collections, file_id, file, note || null, owns);
   const kept = new Set(versions.slice(0, KEEP_VERSIONS).map((v) => v.version_file_id));
   for (const old of versions.slice(KEEP_VERSIONS).reverse()) {
     if (kept.has(old.version_file_id))
@@ -350,7 +351,7 @@ var extension = {
   actions: { ...cloudActions, ...retentionActions, ...libraryActions },
   routes: libraryRoutes
 };
-var engine_default = extension;
+var index_default = extension;
 export {
-  engine_default as default
+  index_default as default
 };

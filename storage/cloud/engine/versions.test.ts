@@ -129,6 +129,17 @@ d('storage/cloud — file versions', () => {
     }
   }, 120_000);
 
+  it('never owns the original, handed as its own new version', async () => {
+    const u = who.pruner;
+    const fileId = await original(u);
+    const handed = { file_id: fileId, file: fileId, $files: { read: [fileId] } };
+    expect((await act(u, 'addFileVersion', handed)).status).toBe(200);
+    const v2 = (await history(fileId))[1]!;
+    const gone = await e.engineApp.request(`/api/data/${V}/${v2.id}`, { method: 'DELETE', headers: { cookie: u.cookie } });
+    expect(gone.ok).toBe(true);
+    expect(await fileRow(fileId)).toBeDefined();
+  });
+
   it('keeps an old version while one restored from it is kept', async () => {
     const u = who.pruner;
     const fileId = await original(u);
